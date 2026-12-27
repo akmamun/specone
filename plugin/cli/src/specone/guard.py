@@ -2837,8 +2837,12 @@ def deny(reason: str) -> dict[str, Any]:
     }
 
 
-def human_only_reason(name: str, command: str) -> str:
-    """The refusal reason for a human-only command (HUMAN-ONLY-AC01)."""
+def human_only_reason(name: str, command: str, host: str | None = None) -> str:
+    """The refusal reason for a human-only command (HUMAN-ONLY-AC01).
+
+    With a `host` (OWNER-INPUT-AC06) the owner command is the launcher form
+    the owner types in that tool, never a slash command.
+    """
     if name == VARIABLE_CLI:  # GUARD-GAPS-TWO-AC05
         return (
             "specone: this call keeps the specone CLI in a shell variable and runs it "
@@ -2862,6 +2866,8 @@ def human_only_reason(name: str, command: str) -> str:
     sub = OWNER_SUB.search(command) if name == "owner" else None
     if sub:  # OWNER-COMMANDS-AC04: `owner <x>` names only its own slash command
         name = sub.group(1) if sub.group(1) == "approve" else f"findings {sub.group(1)}"
+    if host is not None and name not in ("--force", GH_REVIEW, GH_API):  # OWNER-INPUT-AC06
+        return f"{head} {_host_ask(host, _owner_commands(name, command))}"
     if name in SLASH_COMMANDS:  # OWNER-COMMANDS-AC04: the owner types the slash command
         return f"{head} Ask the owner to type {SLASH_COMMANDS[name]}, then check the result."
     if name in ("--force", GH_REVIEW, GH_API):
@@ -2870,6 +2876,76 @@ def human_only_reason(name: str, command: str) -> str:
             "then check the result."
         )
     return f"{head} Ask the owner to type {ALL_SLASH}, then check the result."
+
+
+# OWNER-INPUT-AC06: the hosts `guard --host` reads, and the ones whose prompt runs
+# a line starting with `!` as a shell command (checked in their docs 2026-12-27).
+HOSTS = ("codex", "copilot", "gemini")
+BANG_HOSTS = ("codex", "copilot")
+OWNER_CLI = ".specone/bin/specone"
+# The words that start each owner command, and the CLI words the owner types.
+OWNER_WORDS = {
+    "approve": (("approve",), ("owner", "approve")),
+    "findings waive": (("findings", "waive"), ("owner", "waive")),
+    "findings accept": (("findings", "accept"), ("owner", "accept")),
+    "audit waive": (("audit", "waive"),),
+}
+OWNER_TYPED = {
+    "approve": ("approve",),
+    "findings waive": ("findings", "waive"),
+    "findings accept": ("findings", "waive"),  # WAIVE-ONE-AC07: the waive command
+    "audit waive": ("audit", "waive"),
+}
+MAX_SHOWN = 500
+
+
+def _owner_name(name: str, command: str) -> str | None:
+    """The owner command (`approve`, `findings waive`, `audit waive`) a refusal names."""
+    if name == "waive":  # an unsplit line; `owner <x>` is mapped by the caller
+        return "audit waive" if RAW_AUDIT_WAIVE.search(command) else "findings waive"
+    if name == "accept":
+        return "findings accept"
+    return name if name in OWNER_WORDS else None
+
+
+def _owner_args(owner: str, command: str) -> list[str]:
+    """The words after the owner command in the refused call, or [] when unreadable."""
+    try:
+        lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|<>()")
+        lexer.whitespace_split = True
+        words = list(lexer)
+    except ValueError:
+        return []
+    for start in range(len(words)):
+        for lead in OWNER_WORDS[owner]:
+            if tuple(words[start : start + len(lead)]) != lead:
+                continue
+            if not any("specone" in word.lower() for word in words[:start]):
+                continue
+            rest = words[start + len(lead) :]
+            return list(itertools.takewhile(lambda w: w.strip(";&|<>()"), rest))
+    return []
+
+
+def _owner_commands(name: str, command: str) -> list[str]:
+    """The launcher commands the owner types for a refused call (OWNER-INPUT-AC06)."""
+    owner = _owner_name(name, command)
+    if owner is None:
+        return [f"{OWNER_CLI} approve", f"{OWNER_CLI} findings waive"]
+    shown = shlex.join([OWNER_CLI, *OWNER_TYPED[owner], *_owner_args(owner, command)])
+    return [shown if len(shown) <= MAX_SHOWN else shown[:MAX_SHOWN] + " ..."]
+
+
+def _host_ask(host: str, commands: list[str]) -> str:
+    """Asks the owner to type the commands in `host`: `! ...` only where verified."""
+    terminal = " or ".join(f"`{cmd}`" for cmd in commands)
+    if host in BANG_HOSTS:
+        typed = " or ".join(f"`! {cmd}`" for cmd in commands)
+        return (
+            f"Ask the owner to type {typed} in the prompt (in a terminal: {terminal}), "
+            "then check the result."
+        )
+    return f"Ask the owner to run {terminal} in a terminal, then check the result."
 
 
 def proof_file_reason(path: str) -> str:
@@ -2906,12 +2982,14 @@ def decision(name: str) -> dict[str, Any]:
     return deny(reason)
 
 
-def hook_main(stdin: IO[str], stdout: IO[str]) -> int:
+def hook_main(stdin: IO[str], stdout: IO[str], host: str | None = None) -> int:
     """Reads one hook payload and prints a decision when the call is refused.
 
     Args:
         stdin: The hook's input.
         stdout: Where the decision goes.
+        host: `codex`, `copilot` or `gemini` for that tool's payload and deny
+            form (OWNER-INPUT-AC06); None for Claude Code, as before.
 
     Returns:
         Always 0 (AC03): a refusal is the JSON decision, never an exit code.
@@ -2920,6 +2998,8 @@ def hook_main(stdin: IO[str], stdout: IO[str]) -> int:
         payload = json.loads(stdin.read() or "null")
         if not isinstance(payload, dict):
             return 0
+        if host is not None:
+            payload = host_payload(host, payload)
         tool, tool_input = payload.get("tool_name"), payload.get("tool_input")
         if not isinstance(tool, str) or not isinstance(tool_input, dict):
             return 0
@@ -2935,7 +3015,7 @@ def hook_main(stdin: IO[str], stdout: IO[str]) -> int:
         ]
         if tool in COMMAND_TOOLS and isinstance(command, str):
             plain = powershell_command(command) if tool == "PowerShell" else command
-            checks.append(lambda: _maybe(human_only(plain), _human_only_deny(command)))
+            checks.append(lambda: _maybe(human_only(plain), _human_only_deny(command, host)))
         with secrets.active(rules):
             for check in checks:
                 try:  # an error in one check never skips the others (final audit)
@@ -2943,11 +3023,61 @@ def hook_main(stdin: IO[str], stdout: IO[str]) -> int:
                 except Exception:  # the hook must never break the session (AC03)
                     found = None
                 if found:
+                    if host is not None:
+                        found = host_deny(host, found)
                     stdout.write(json.dumps(found) + "\n")
                     return 0
     except Exception:  # a hook must never break the session (AC03)
         return 0
     return 0
+
+
+# OWNER-INPUT-AC06: each host's shell tool, as the Claude Code tool the checks read.
+HOST_SHELLS = {
+    "codex": {"Bash": "Bash"},
+    "copilot": {"bash": "Bash", "powershell": "PowerShell", "Bash": "Bash"},
+    "gemini": {"run_shell_command": "Bash"},
+}
+
+
+def host_payload(host: str, payload: dict[str, Any]) -> dict[str, Any]:
+    """Maps a host's documented hook payload to `tool_name`, `tool_input` and `cwd`.
+
+    Codex `PreToolUse` sends `tool_name` `Bash`, `tool_input.command` and
+    `cwd`. Copilot CLI `preToolUse` sends `toolName` (`bash`, `powershell`)
+    and `toolArgs`, a JSON text or object with `command`; its `PreToolUse`
+    form sends `tool_name` `Bash` and `tool_input`. Gemini CLI `BeforeTool`
+    sends `tool_name` `run_shell_command` and `tool_input.command`, run in
+    `dir_path` below `cwd`. Any other call gives an empty payload: let through.
+    """
+    tool = payload.get("tool_name", payload.get("toolName"))
+    tool_input = payload.get("tool_input", payload.get("toolArgs"))
+    if isinstance(tool_input, str):
+        tool_input = json.loads(tool_input)
+    mapped = HOST_SHELLS[host].get(tool) if isinstance(tool, str) else None
+    if mapped is None or not isinstance(tool_input, dict):
+        return {}
+    cwd = payload.get("cwd")
+    where = cwd if isinstance(cwd, str) else ""
+    sub = tool_input.get("dir_path")
+    if host == "gemini" and where and isinstance(sub, str) and sub:
+        where = _join(where, sub)
+    return {"tool_name": mapped, "tool_input": tool_input, "cwd": where}
+
+
+def host_deny(host: str, found: dict[str, Any]) -> dict[str, Any]:
+    """Writes a Claude Code deny decision in the host's documented deny form.
+
+    Codex reads the same `hookSpecificOutput` object; Copilot CLI reads
+    `permissionDecision` and `permissionDecisionReason` at the top level;
+    Gemini CLI reads `decision` and `reason` (OWNER-INPUT-AC06).
+    """
+    reason = found["hookSpecificOutput"]["permissionDecisionReason"]
+    if host == "copilot":
+        return {"permissionDecision": "deny", "permissionDecisionReason": reason}
+    if host == "gemini":
+        return {"decision": "deny", "reason": reason}
+    return deny(reason)
 
 
 def _maybe(value: str | None, make: Callable[[str], dict[str, Any]]) -> dict[str, Any] | None:
@@ -2963,8 +3093,8 @@ def _setting_deny(path: str) -> dict[str, Any]:
     return deny(setting_reason(path))
 
 
-def _human_only_deny(command: str) -> Callable[[str], dict[str, Any]]:
-    return lambda name: deny(human_only_reason(name, command))
+def _human_only_deny(command: str, host: str | None = None) -> Callable[[str], dict[str, Any]]:
+    return lambda name: deny(human_only_reason(name, command, host))
 
 
 def run(args: Any, project: Any) -> Result:
@@ -2973,9 +3103,9 @@ def run(args: Any, project: Any) -> Result:
     GUARD-GAPS-TWO-AC04: the hook's output is captured, so `--json` prints one
     document with the deny object as `decision` (null when the call goes on).
     """
-    del args, project
+    del project
     out = io.StringIO()
-    hook_main(sys.stdin, out)
+    hook_main(sys.stdin, out, getattr(args, "host", None))
     text = out.getvalue()
     found = json.loads(text) if text.strip() else None
     return Result("specone.guard/1", {"decision": found}, 0, text.rstrip("\n"))
@@ -2992,4 +3122,6 @@ def register(subparsers: Subparsers) -> None:
         ),
         needs_config=False,
     )
+    # OWNER-INPUT-AC06: read this tool's hook payload and write its deny form.
+    parser.add_argument("--host", choices=HOSTS, help="the tool that runs the hook")
     parser.set_defaults(run=run)

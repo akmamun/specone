@@ -1105,6 +1105,133 @@ def claude_settings_file(
     ), None
 
 
+# OWNER-INPUT-AC06: the guard hook for Codex, Copilot CLI and Gemini CLI, in the
+# file, event and entry shape each tool's hook docs give (checked 2026-12-27).
+GUARD_HOOK_FILES = {
+    "codex": ".codex/hooks.json",
+    "copilot": ".github/hooks/specone.json",
+    "gemini": ".gemini/settings.json",
+}
+GUARD_HOOK_EVENTS = {"codex": "PreToolUse", "copilot": "preToolUse", "gemini": "BeforeTool"}
+# Codex may start in a subfolder: its docs build repo paths from the git top
+# level. Gemini CLI gives hooks GEMINI_PROJECT_DIR, the project root.
+GIT_TOP = '"$(git rev-parse --show-toplevel)"/'
+GEMINI_TOP = '"$GEMINI_PROJECT_DIR"/'
+
+
+def guard_hook_command(root: Path, tool: str) -> str:
+    """The shell command a tool's hook runs: the project launcher's `guard --host`.
+
+    The launcher is found from the git top level (Codex, Copilot CLI) or
+    `$GEMINI_PROJECT_DIR` (Gemini CLI), never from the caller's folder, and is
+    quoted so a path with spaces works (OWNER-INPUT-AC06).
+    """
+    if tool == "gemini":
+        return f"{GEMINI_TOP}{shlex.quote(LAUNCHER_PATH)} guard --host gemini"
+    rel = (git_text(root, "rev-parse", "--show-prefix") or "") + LAUNCHER_PATH
+    return f"{GIT_TOP}{shlex.quote(rel)} guard --host {tool}"
+
+
+def guard_hook_entry(tool: str, command: str) -> dict[str, Any]:
+    """One hook entry in the tool's documented shape (OWNER-INPUT-AC06)."""
+    if tool == "copilot":
+        return {"type": "command", "bash": command, "matcher": "bash", "timeoutSec": 30}
+    matcher = "Bash" if tool == "codex" else "run_shell_command"
+    handler: dict[str, Any] = {"type": "command", "command": command}
+    if tool == "gemini":
+        handler["name"] = "specone-guard"
+    return {"matcher": matcher, "hooks": [handler]}
+
+
+def _has_guard_hook(tool: str, entries: list[Any]) -> bool:
+    """Whether an event list already runs specone's `guard --host <tool>`."""
+    wanted = f"guard --host {tool}"
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        handlers = entry.get("hooks") if tool != "copilot" else [entry]
+        for handler in handlers if isinstance(handlers, list) else []:
+            if not isinstance(handler, dict):
+                continue
+            for key in ("command", "bash"):
+                value = handler.get(key)
+                if isinstance(value, str) and wanted in value and "specone" in value:
+                    return True
+    return False
+
+
+def guard_hook_file(
+    root: Path, tool: str
+) -> tuple[PlannedFile, dict[str, Any], dict[str, Any] | None]:
+    """Plans the tool's hooks file with the specone guard hook (OWNER-INPUT-AC06).
+
+    Every other key and hook is kept; an existing specone hook adds nothing.
+    A file that is not a JSON object, or whose `hooks` or event value has the
+    wrong type, is left alone with a `guard_hook_not_added` warning that holds
+    the hook to add by hand.
+
+    Args:
+        root: The project root.
+        tool: `codex`, `copilot` or `gemini`.
+
+    Returns:
+        The planned file, the `guard_hooks` row and a warning or None.
+    """
+    rel = GUARD_HOOK_FILES[tool]
+    event = GUARD_HOOK_EVENTS[tool]
+    command = guard_hook_command(root, tool)
+    entry = guard_hook_entry(tool, command)
+    row: dict[str, Any] = {"tool": tool, "file": rel, "event": event, "command": command}
+    path = root / rel
+    if not os.path.lexists(path):
+        fresh: dict[str, Any] = {"version": 1} if tool == "copilot" else {}
+        fresh["hooks"] = {event: [entry]}
+        text = json.dumps(fresh, indent=2) + "\n"
+        return PlannedFile(rel, "create", text, None), {**row, "action": "create"}, None
+    skip = PlannedFile(rel, "skip", None, None)
+    try:
+        data = json.loads(read_text(path))
+        json.dumps(data)  # one too deep to write back is invalid
+    except (ReadError, ValueError, RecursionError):
+        data = None
+    hooks = data.get("hooks", {}) if isinstance(data, dict) else None
+    entries = hooks.get(event, []) if isinstance(hooks, dict) else None
+    if path.is_symlink() or not isinstance(entries, list):
+        manual = json.dumps({"hooks": {event: [entry]}})
+        message = (
+            f"{rel} is not a JSON object with a `hooks` object and a `{event}` list; "
+            f"left as is. Add the specone guard hook by hand: {manual}"
+        )
+        warning = {"code": "guard_hook_not_added", "app": None, "files": [rel], "message": message}
+        return skip, {**row, "action": "not_added"}, warning
+    if _has_guard_hook(tool, entries):
+        return skip, {**row, "action": "unchanged"}, None
+    if not isinstance(data, dict) or not isinstance(hooks, dict):  # pragma: no cover
+        return skip, {**row, "action": "unchanged"}, None  # unreachable: see above
+    hooks[event] = [*entries, entry]
+    data["hooks"] = hooks
+    if tool == "copilot":
+        data.setdefault("version", 1)
+    text = json.dumps(data, indent=2) + "\n"
+    return PlannedFile(rel, "update", text, None), {**row, "action": "update"}, None
+
+
+def _guard_hook_lines(rows: Sequence[dict[str, Any]], dry_run: bool) -> list[str]:
+    """The report lines naming each guard hook and its file (OWNER-INPUT-AC06)."""
+    lines = []
+    for row in rows:
+        hook = f"{row['event']} hook `{row['command']}`"
+        if row["action"] in ("create", "update"):
+            verb = "would add" if dry_run else "added"
+            trust = " (review and trust it in Codex with /hooks)" if row["tool"] == "codex" else ""
+            lines.append(f"{verb} the specone guard {hook} to {row['file']}{trust}")
+        elif row["action"] == "unchanged":
+            lines.append(f"{row['file']} already has the specone guard {hook}")
+        else:
+            lines.append(f"add the specone guard {hook} to {row['file']} by hand (see warning)")
+    return lines
+
+
 CLAUDE_MD_PATH = "CLAUDE.md"
 DOT_CLAUDE_MD_PATH = ".claude/CLAUDE.md"
 RULE_OPEN = "<!-- specone:rule -->"
@@ -1754,6 +1881,7 @@ def _commit_command(plan: InitPlan, root: Path) -> str | None:
     # SCHEDULED-AUDIT-AC01, FLOW-SHIP-AC03: only a workflow init wrote; a kept one is skipped.
     add += [p for p in (AUDIT_WORKFLOW_PATH, CHECK_WORKFLOW_PATH) if p in written]
     add += [GITATTRIBUTES_PATH] if GITATTRIBUTES_PATH in written else []  # STATE-MERGE-AC04
+    add += [p for p in GUARD_HOOK_FILES.values() if p in written]  # OWNER-INPUT-AC06
     if (root / ".gitmodules").is_file():
         add.append(".gitmodules")
     if not git(root, "status", "--porcelain", "--", *add, *excludes):
@@ -1858,6 +1986,7 @@ def _report(
     replace_command: str | None = None,
     replace_skills: bool = False,
     driver_action: str | None = None,
+    hook_lines: Sequence[str] = (),
 ) -> str:
     """Builds the text report: paths, facts, warnings, AGENTS.md, next steps.
 
@@ -1879,6 +2008,7 @@ def _report(
         word = "would set" if dry_run and driver_action == "set" else driver_action
         lines.append(f"{word} git config merge.{MERGE_DRIVER}.driver")
     lines += tools.report_lines(plan.tools, dry_run, replace_command, replace_skills)
+    lines += hook_lines  # OWNER-INPUT-AC06
     # E2E-FIXES-AC03: guidance only on the run that links or copies that tool's skills.
     placed = {i.tool for i in plan.tools if i.method in ("link", "copy")}
     prompts = [p for p in prompts if p["tool"] in placed]
@@ -2102,6 +2232,18 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     claude_md, claude_md_warning = claude_md_file(root, rule_on and claude_code, skills)
     specs_dir = str(project.config.get("specs_dir", DEFAULT_CONFIG["specs_dir"]))
     plan = dataclasses.replace(plan, files=(*plan.files, _gitattributes_file(root, specs_dir)))
+    # OWNER-INPUT-AC06: the guard hook for each Codex, Copilot CLI or Gemini CLI set up.
+    guard_hooks: list[dict[str, Any]] = []
+    for tool in tools.order_tools(names):
+        if tool not in GUARD_HOOK_FILES:
+            continue
+        hook_file, hook_row, hook_warning = guard_hook_file(root, tool)
+        guard_hooks.append(hook_row)
+        plan = dataclasses.replace(
+            plan,
+            files=(*plan.files, hook_file),
+            warnings=(*plan.warnings, *((hook_warning,) if hook_warning else ())),
+        )
     driver, driver_warning = merge_driver(root, write=not dry_run)
     if driver_warning is not None:
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, driver_warning))
@@ -2187,6 +2329,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             "target": plan.launcher.target,
         },
         "tools": [item.to_dict() for item in plan.tools],
+        "guard_hooks": guard_hooks,
         "knowledge_templates": knowledge_templates(root, detection.apps, plan),
         # FLOW-TRIM-AC02, E2E-FIXES-AC02: the printed `git add` command; null on a dry run,
         # outside git or with nothing to commit.
@@ -2203,6 +2346,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         replace_command=replace_command,
         replace_skills=bool(args.replace_skills),
         driver_action=driver["action"],
+        hook_lines=_guard_hook_lines(guard_hooks, dry_run),
     )
     if no_tools:
         report = NO_TOOLS
