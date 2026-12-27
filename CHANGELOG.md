@@ -209,6 +209,8 @@ The detailed log of how 0.1.0 was built is in
   Windows: a fake home also sets `USERPROFILE`, a multi-line test program
   runs from a file, and a kept checkout lock is released before cleanup
   (WINDOWS-TESTS, AC01).
+- The Go fixture's red-run test puts its sample spec in `implementing`
+  first, as `specone testrun --phase red` now requires (GO-FIXTURE-AC03).
 
 ### Evals
 
