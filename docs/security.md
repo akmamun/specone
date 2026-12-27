@@ -14,7 +14,7 @@ whole project or one folder; the dependency check is always project-wide.
 - **Dependencies:** your Python, Node and Go packages are checked against OSV (osv.dev), with lockfiles where supported ([what the audit checks](#what-the-audit-checks)). For Go, the standard library is checked at the `toolchain` or `go` version in `go.mod`. A package from a private registry is not sent and is listed by name only. It needs the network: offline it shows the code findings, writes no report and fixes nothing.
 - **Fixes:** you pick what to fix; each item not picked needs your reason. A reproducible code finding goes through `/specone:fix` with a test that fails first. Other picked items and upgrades (each after your yes) go on a `fix/secure-<date>` branch, not committed, for your review. Each open item gets one `/specone:fix` command. An advisory with no fixed version can be replaced (or removed), mitigated in code, or waived with a reason. A SARIF report goes to `.specone/reports/`.
 - **Weekly:** `specone init --audit-schedule` adds a weekly dependency check ([details](https://github.com/visieai/specone#check-every-pull-request)).
-- **Limits:** an AI review can miss problems ([known gaps](#known-gaps)). A package whose lockfile does not record its registry is sent to OSV, unless the project sets a private registry or index, or `[audit] private_packages` covers it.
+- **Limits of the check:** an AI review can miss problems ([known gaps](#known-gaps)). A package whose lockfile does not record its registry is sent to OSV, unless the project sets a private registry or index, or `[audit] private_packages` covers it.
 
 A sample report:
 

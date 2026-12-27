@@ -87,6 +87,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "1d2257d2969518f0c035ad6c673488acc952d71f",
+      "dirty": false,
+      "duration_s": 398.27,
+      "started_at": "2026-12-27T17:24:48Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_audit_private (exit 1) ====\n..F..........................\n======================================================================\nFAIL: test_AUDIT_PRIVATE_AC04_security_limits_updated (tests.test_audit_private.DocsAC04.test_AUDIT_PRIVATE_AC04_security_limits_updated)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_private.py\", line 734, in test_AUDIT_PRIVATE_AC04_security_limits_updated\n    self.assertIn(\"yarn berry\", limits)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'yarn berry' not found in '** an AI review can miss problems ([known gaps](#known-gaps)). A package whose lockfile does not record its registry is sent to OSV, unless the project sets a private registry or index, or `[audit] private_packages` covers it. A sample report: ```text 1 code issue (1 critical) and 1 vulnerable package (1 high). F1 critical src/pay.py:12 Stripe key sk_live_**** committed in code Why it matters: anyone with the code can charge cards with this key Fix: read the key from the environment and rotate it GHSA-0000-0000-0000 high requirements.txt:3 example-lib 1.2.0 allows path traversal Why it matters: a crafted file name can read files outside the upload folder Fix: Upgrade example-lib to 1.2.5 ... Open items: F1 critical /specone:fix Stripe key committed in code (src/pay.py:12) Next: /specone:fix Stripe key committed in code (src/pay.py:12) ``` '\n\n----------------------------------------------------------------------\nRan 29 tests in 1.493s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_knowledge_fresh_repo (exit 1) ====\n...F\n======================================================================\nFAIL: test_ac03_validate_lists_no_pattern_warnings (tests.test_knowledge_fresh_repo.KnowledgeFreshRepoTest.test_ac03_validate_lists_no_pattern_warnings)\nKNOWLEDGE-FRESH-AC03: repo validate has no pattern budget or heading issue.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_knowledge_fresh_repo.py\", line 53, in test_ac03_validate_lists_no_pattern_warnings\n    self.assertEqual(found, [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^\nAssertionError: Lists differ: [{'severity': 'warning', 'code': 'patterns[251 chars]t.'}] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n{'severity': 'warning', 'code': 'patterns_over_budget', 'spec_id': None, 'file': '.specone/knowledge/apps/cli', 'line': None, 'message': '.specone/knowledge/apps/cli pattern files hold 8065 tokens, over [knowledge] patterns_token_budget = 8000', 'hint': 'Shorten or drop entries until they fit.'}\n\n+ []\n- [{'code': 'patterns_over_budget',\n-   'file': '.specone/knowledge/apps/cli',\n-   'hint': 'Shorten or drop entries until they fit.',\n-   'line': None,\n-   'message': '.specone/knowledge/apps/cli pattern files hold 8065 tokens, over '\n-              '[knowledge] patterns_token_budget = 8000',\n-   'severity': 'warning',\n-   'spec_id': None}]\n\n----------------------------------------------------------------------\nRan 4 tests in 1.435s\n\nFAILED (failures=1)\nFAILED: 2 of 272 modules failed (272 modules, 6204 tests, 5 workers (load 10.7 on 10 CPUs))\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [

@@ -8,8 +8,8 @@
 
 ## How we pick a spec's base and diff
 
-- Use: `plugin/cli/src/specone/branch.py:104` (`branch_start`: a valid recorded `branch_base`, else the merge base with `main`/`master`, or `origin/<name>` when the local one is a strict ancestor; refs are only read, never fetched)
-- Helper: lane count, review scope, task commits and `map --fill` all call `branch_start`; `findings scope` (`plugin/cli/src/specone/findings.py:2188`) adds `--base`, the last review and `--full`; `secret_renames` (`context.py`) keeps secret renames out. Agents never build review diffs with `git diff`
+- Use: `plugin/cli/src/specone/branch.py:104` (`branch_start`: a valid recorded `branch_base`, else the merge base with `main`/`master`, or `origin/<name>` when the local one is behind; refs are never fetched)
+- Helper: lane count, review scope, task commits and `map --fill` call `branch_start`; `findings scope` (`plugin/cli/src/specone/findings.py:2188`) adds `--base`, the last review and `--full`; `secret_renames` (`context.py`) keeps secret renames out; never build review diffs with `git diff`
 - Paths: `plugin/cli/src/specone/branch.py`, `plugin/cli/src/specone/findings.py`
 
 ## How we find a spec's own commits and their files
@@ -45,7 +45,7 @@
 ## How validate checks read each file once
 
 - Use: `plugin/cli/src/specone/trace.py:679` (`context_scan`: one `scan_tests` per `check_syntax` flag, cached in `ctx.cache`)
-- Helper: `ReadCache` holds `project_files` (`plugin/cli/src/specone/validate.py:140`), walked once; `file_tokens(..., text=)` counts text already read; `ReadCounter` in `test_fast_status.py` proves it. No `lru_cache` or module maps
+- Helper: `ReadCache` holds `project_files` (`plugin/cli/src/specone/validate.py:140`), walked once; `file_tokens(..., text=)` counts text already read; `ReadCounter` (`test_fast_status.py`) proves it; no `lru_cache` or module maps
 - Paths: `plugin/cli/src/specone/trace.py`, `plugin/cli/src/specone/validate.py`, `plugin/cli/tests/test_fast_status.py`
 
 ## How we check that a path is inside a folder
@@ -81,13 +81,13 @@
 ## What the approval covers
 
 - Use: `plugin/cli/src/specone/approve.py:344` (`test_field_hashes` of the `test`/`tests` front matter)
-- Helper: `not_proof_file` makes `config.toml` a feature file; `implementing_start` keeps the round across `LANE_SWITCH_NOTE`; state-file commits are checked with `COMMIT_RE`; releases tag only commits on main (`dist.py check-main`)
+- Helper: `not_proof_file` makes `config.toml` a feature file; `implementing_start` keeps the round across `LANE_SWITCH_NOTE`; `COMMIT_RE` checks state-file commits; releases tag only main commits (`dist.py check-main`)
 - Paths: `plugin/cli/src/specone/approve.py`, `plugin/cli/src/specone/tools.py`, `plugin/cli/src/specone/workflow.py`
 
 ## How to show the approve command
 
 - Use: `plugin/cli/src/specone/state.py:202` (`approve_hint`: the command plus the `--by` note)
-- Helper: `reapprove_hint` in `approve.py`; never hand-write `specone approve <ID>` text. Skills show the slash command in the plugin, `! <launcher> ...` with copied Claude Code skills, and the bare command in other tools
+- Helper: `reapprove_hint` in `approve.py`; never hand-write `specone approve <ID>`. Skills show the slash command in the plugin, `! <launcher> ...` with copied Claude Code skills, and the bare command in other tools
 - Paths: `plugin/cli/src/specone/state.py`, `plugin/cli/src/specone/approve.py`
 
 ## How runs are matched to a command
@@ -99,7 +99,7 @@
 ## How a test run is recorded and counted
 
 - Use: `plugin/cli/src/specone/workflow.py:2786` (`_run_lock_path`: one OS lock per commit, command and folder via `locked`, held until the run record is written)
-- Helper: a shell "not found" counts only with a non-zero exit and no `RUNNER_SUMMARY_RE` line; `failed_verify_stays` counts verify rounds; `Claims.move` follows `specone branch`; `ignored_loaders` lists git-ignored files a test runner loads
+- Helper: a shell "not found" counts only with a non-zero exit and no `RUNNER_SUMMARY_RE` line; `failed_verify_stays` counts verify rounds; `Claims.move` follows `specone branch`; `ignored_loaders` lists git-ignored files a runner loads
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/src/specone/state.py`, `plugin/cli/src/specone/claims.py`
 
 ## How testrun times out and stops a whole run
@@ -117,7 +117,7 @@
 ## How a spec leaves implementing or is mapped
 
 - Use: `plugin/cli/src/specone/state.py:954` (`no_behavior_change` waives only red/green and needs a green run; never `--force`)
-- Helper: `map --fill` never writes an approved spec's `tests`; new files go to `tests_left_out` (`plugin/cli/src/specone/map.py:472`); `_safe_entry` turns a path with a character in `_UNSAFE_ENTRY` into its nearest safe folder
+- Helper: `map --fill` never writes an approved spec's `tests`; new files go in `tests_left_out` (`plugin/cli/src/specone/map.py:472`); `_safe_entry` turns a path with a character in `_UNSAFE_ENTRY` into its nearest safe folder
 - Paths: `plugin/cli/src/specone/state.py`, `plugin/cli/src/specone/map.py`
 
 ## How JSON output carries fields and error codes
@@ -147,13 +147,13 @@
 ## How the guard reads the CLI kept in a shell variable
 
 - Use: `plugin/cli/src/specone/guard.py:1889` (`_human_only` reads the parts in order once; `_CliNames` keeps the CLI variables set so far, as a view over the outer call, never copied)
-- Helper: each quoted substitution is checked against the names set by then; an unquoted heredoc body gets all the call's names (fail closed). A human-only word wins over `VARIABLE_CLI`. Keep it linear: test counted work, not wall time
+- Helper: each quoted substitution is checked against the names set by then; an unquoted heredoc body gets all the call's names (fail closed). A human-only word wins over `VARIABLE_CLI`. Keep it linear: test counted work, not time
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/tests/test_guard_gaps_two.py`
 
 ## How the guard tells prose heredocs from commands
 
 - Use: `plugin/cli/src/specone/guard.py:479` (`_text_heredocs` drops a body only when every command is a `_text_reader`: bare `cat`, `tee`, `specone`, or `git`/`gh` with a `TEXT_SUBCOMMANDS` entry)
-- Helper: a `$`, `!`, quoted program, path flag, CR or odd delimiter keeps the body checked; a secret name in a dropped body counts as a path (`PATH_NAME`). Before the git subcommand only `-C <dir>`, `GIT_PLAIN_FLAGS` and safe `--name=value` may come. Add a reader only with a bypass test
+- Helper: a `$`, `!`, quoted program, path flag, CR or odd delimiter keeps the body checked; a secret name in a dropped body counts as a path (`PATH_NAME`). Before the git subcommand only `-C <dir>`, `GIT_PLAIN_FLAGS` and safe `--name=value` may come; add a reader only with a bypass test
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/tests/test_e2e_fixes_guard.py`
 
 ## A refusal prints the step `specone next` text prints
@@ -164,7 +164,7 @@
 ## How the guard reads word forms and drive paths
 
 - Use: `plugin/cli/src/specone/guard.py:945` (`_expand_words` with one budget per command; past it a specone command is too complex)
-- Helper: limits `MAX_BRACE_WORDS`, `MAX_BRACE_STEPS`, `MAX_BRACE_MARKS`; `_ansi_c` decodes `$'...'`; `_cli_name` matches any case and `.exe`/`.cmd`; `_absolute`, `_join`, `_colon_pieces` handle drive paths, never `posixpath.isabs`
+- Helper: limits `MAX_BRACE_WORDS`, `MAX_BRACE_STEPS`, `MAX_BRACE_MARKS`; `_ansi_c` decodes `$'...'`; `_cli_name` matches any case and `.exe`/`.cmd`; `_absolute`, `_join`, `_colon_pieces` handle drive paths (not `posixpath.isabs`)
 - Paths: `plugin/cli/src/specone/guard.py`
 
 ## How the guard checks a long command for secrets
@@ -230,7 +230,7 @@
 ## How init writes into user files and workflows
 
 - Use: `plugin/cli/src/specone/init.py:1482` (`_workflow_file`: renders a template, never changes an existing file, warns `_exists` or `_outdated`)
-- Helper: `write_claude_md` uses `O_EXCL` or `os.replace`; `PROMPT_SUGGESTION_KEY` is added only when absent; tests read workflows with `blocks`. A workflow that installs specone first installs the hash-pinned build backend, written by a quoted heredoc copied from `review/build-requirements.txt`, then specone with `--no-build-isolation --no-deps`; a test keeps the copy equal (SECURITY-CLAIMS-AC04)
+- Helper: `write_claude_md` uses `O_EXCL` or `os.replace`; `PROMPT_SUGGESTION_KEY` is added only when absent; tests read workflows with `blocks`. A workflow installs the hash-pinned build backend (a heredoc copy of `review/build-requirements.txt`, kept equal by a test), then specone with `--no-build-isolation --no-deps` (SECURITY-CLAIMS-AC04)
 - Paths: `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_scheduled_audit.py`, `plugin/cli/tests/test_security_claims.py`
 
 ## How init warns about unread settings
@@ -260,19 +260,19 @@
 ## How we add a deterministic audit check
 
 - Use: `plugin/cli/src/specone/audit_checks.py:511` (`run_checks`: one `list_project` listing, secret names never opened, one bounded read per file shared by the value scan and the workflow rules, findings unique by check ID)
-- Helper: `finding()` builds each item; `audit.run` (`plugin/cli/src/specone/audit.py:2948`) runs it in a worker thread during the OSV lookup, sorts with `LEVELS`, and `check_finding` / `mark_checks_waived` give SARIF and waivers. Check IDs match `CHECK_ID_RE`
+- Helper: `finding()` builds each item; `audit.run` (`plugin/cli/src/specone/audit.py:2948`) runs it in a thread during the OSV lookup, sorts with `LEVELS`; `check_finding` / `mark_checks_waived` give SARIF and waivers. Check IDs match `CHECK_ID_RE`
 - Paths: `plugin/cli/src/specone/audit_checks.py`, `plugin/cli/src/specone/audit.py`
 
 ## How we search for secret values fast
 
-- Use: `plugin/cli/src/specone/audit_checks.py:206` (`find_values`: each `secrets.SECRET_VALUE_KINDS` pattern searched on its own, leading `\b` and class checked by hand, leftmost non-overlapping, as the joined `SECRET_VALUE_RE` would)
-- Helper: add a new secret format to `SECRET_VALUE_KINDS` (`plugin/cli/src/specone/secrets.py:160`) only; never run the joined regex over whole files (19 s on this repo). `open_spy` (`plugin/cli/tests/test_audit_safe_install.py:184`) patches `SCAN_CAP` to 0 to prove a file is never opened
+- Use: `plugin/cli/src/specone/audit_checks.py:206` (`find_values`: each `secrets.SECRET_VALUE_KINDS` pattern searched alone, leading `\b` and class checked by hand, leftmost non-overlapping, like the joined `SECRET_VALUE_RE`)
+- Helper: add a new secret format to `SECRET_VALUE_KINDS` (`plugin/cli/src/specone/secrets.py:160`) only; never run the joined regex over whole files (19 s here). `open_spy` (`plugin/cli/tests/test_audit_safe_install.py:184`) patches `SCAN_CAP` to 0 to prove no file is opened
 - Paths: `plugin/cli/src/specone/audit_checks.py`, `plugin/cli/src/specone/secrets.py`, `plugin/cli/tests/test_audit_safe_install.py`, `plugin/cli/tests/test_more_lockfiles.py`
 
 ## How we add a security problem class
 
 - Use: `scripts/security_bench.py:142` (`class_of`: maps a finding by CWE first, then by the first class whose `slug` regex matches, so a broad slug regex such as `log` goes after narrower ones)
-- Helper: a class needs a checklist line in `plugin/agents/reviewer-security.md` (then `make skills`), an entry in `evals/security-bench/ground-truth-more.json` and one seed under `evals/seeds/security-bench-more/app/` listed in `planted`
+- Helper: a class needs a checklist line in `plugin/agents/reviewer-security.md` (then `make skills`), a `evals/security-bench/ground-truth-more.json` entry and one seed under `evals/seeds/security-bench-more/app/` listed in `planted`
 - Paths: `plugin/agents/reviewer-security.md`, `evals/security-bench/ground-truth-more.json`, `scripts/security_bench.py`
 
 ## How audit text names skills
@@ -302,12 +302,12 @@
 ## How a step gets only its knowledge and patterns
 
 - Use: `plugin/cli/src/specone/context.py:97` (`ROLE_KNOWLEDGE`: role to files kept; `--role` choices)
-- Helper: `is_patterns_file` keeps pattern files out of knowledge rows; a new role also needs its schema enum
+- Helper: `is_patterns_file` keeps pattern files out of knowledge rows; a new role needs its schema enum
 - Paths: `plugin/cli/src/specone/context.py`, `plugin/cli/src/specone/knowledge.py`
 
 ## How doc examples come from a recorded run
 
-- Use: `plugin/cli/tests/test_docs_site_more.py:154` (`fenced_blocks`: a CLI output block's first line names a `docs/examples/` file; every other line must be in it, so docs never show made-up output)
+- Use: `plugin/cli/tests/test_docs_site_more.py:154` (`fenced_blocks`: a `CLI output` block follows a `<!-- source: docs/examples/<file> -->` comment; each line must be in that file, so docs show no made-up output)
 - Helper: `link_problems` in `test_docs_site.py` checks links and anchors
 - Paths: `plugin/cli/tests/test_docs_site_more.py`, `plugin/cli/tests/test_docs_site.py`
 
@@ -413,26 +413,26 @@
 
 <!-- source: plugin/cli/src/specone/workflow.py:2674, updated: 2026-12-27 -->
 - Use: `plugin/cli/src/specone/workflow.py:2674` (`testrun --phase red|green` refuses outside `implementing`, E2E-FIXES-AC07; the payload then has no `run`)
-- Helper: put the sample spec in `implementing` first: `write_state` (`plugin/cli/tests/flow_support.py:157`); a test outside the CLI test package writes the same default state file itself (`evals/mass/tests/test_go_fixture.py:190`)
+- Helper: put the sample spec in `implementing` first: `write_state` (`plugin/cli/tests/flow_support.py:157`); a test outside the CLI package writes that state itself (`evals/mass/tests/test_go_fixture.py:190`)
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/tests/flow_support.py`, `evals/mass/tests/test_go_fixture.py`
 
 ## How skills share one file across a skill tree
 
 <!-- source: plugin/cli/src/specone/tools.py:562, updated: 2026-12-27 -->
 - Use: `plugin/cli/src/specone/tools.py:562` (`_sibling_links`: `SKILL_FILE_RE` turns `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/<f>` into `../specone-<skill>/<f>`; `SIBLING_CODE_RE` makes a code-span mention a Markdown link)
-- Helper: keep one copy (the question rules: `plugin/skills/spec/questions.md`) and name it in code form, never as a `]( ... )` link; the copies resolve because init writes every `specone-*` copy side by side. `refs`/`resolve` (`plugin/cli/tests/test_questions_once.py:78`) check that every reference in both trees resolves
+- Helper: keep one copy (the question rules: `plugin/skills/spec/questions.md`) and name it in code form, never as a `]( ... )` link; copies resolve because init writes them side by side; `refs`/`resolve` (`plugin/cli/tests/test_questions_once.py:78`) check both trees
 - Paths: `plugin/cli/src/specone/tools.py`, `plugin/skills/spec/questions.md`, `plugin/cli/tests/test_questions_once.py`
 
 ## How init plans and writes Codex roles
 
 <!-- source: plugin/cli/src/specone/codex_agents.py:91, updated: 2026-12-27 -->
 - Use: `plugin/cli/src/specone/codex_agents.py:91` (`plan`: seven `.codex/agents/specone-<role>.toml` files from the portable `references/<role>.md`; a differing file, a taken name or a missing reference is `not_added`)
-- Helper: `unsafe_directory` (`plugin/cli/src/specone/codex_agents.py:74`) is the one real-folder check, also for hook folders (`_unsafe_hook_folder`, `plugin/cli/src/specone/init.py:1156`); `apply_plan` checks again (`plugin/cli/src/specone/init.py:1793`)
+- Helper: `unsafe_directory` (`plugin/cli/src/specone/codex_agents.py:74`) is the one real-folder check, hook folders too (`_unsafe_hook_folder`, `plugin/cli/src/specone/init.py:1156`); `apply_plan` checks again (`plugin/cli/src/specone/init.py:1793`)
 - Paths: `plugin/cli/src/specone/codex_agents.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_codex_agents.py`
 
 ## How the guard hooks into Codex, Copilot CLI and Gemini CLI
 
 <!-- source: plugin/cli/src/specone/guard.py:3055, updated: 2026-12-27 -->
-- Use: `plugin/cli/src/specone/guard.py:3055` (`host_payload` maps the payload through `HOST_SHELLS` to Claude Code's shape, so every check runs unchanged; `host_deny` (`plugin/cli/src/specone/guard.py:3081`) writes the tool's deny form; `cli.py` calls `hook_main` before the parser)
-- Helper: `guard_hook_file` (`plugin/cli/src/specone/init.py:1164`) adds one entry, keeps other hooks, and on bad JSON or a linked folder warns `guard_hook_not_added` instead of writing. A new host needs `HOSTS`, `HOST_SHELLS`, a `host_deny` branch and a hook entry
+- Use: `plugin/cli/src/specone/guard.py:3055` (`host_payload` maps the payload via `HOST_SHELLS` to Claude Code's shape; `host_deny` (`plugin/cli/src/specone/guard.py:3081`) writes the tool's deny form; `cli.py` calls `hook_main` before the parser)
+- Helper: `guard_hook_file` (`plugin/cli/src/specone/init.py:1164`) adds one entry, keeps other hooks, and on bad JSON or a linked folder warns `guard_hook_not_added`. A new host needs `HOSTS`, `HOST_SHELLS`, a `host_deny` branch and a hook entry
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_owner_input_guard.py`
