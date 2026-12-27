@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GO-FIXTURE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -278,6 +278,22 @@
       "output_tail": "python3 scripts/test_spec.py \"GO-FIXTURE\"\nOK: 3 modules, 86 tests, 3 workers\n======================================================================\nERROR: test_GO_FIXTURE_AC03_red_run_is_go_test_of_the_ac_package_scoped_to_spec (evals.mass.tests.test_go_fixture.GoRunAC03.test_GO_FIXTURE_AC03_red_run_is_go_test_of_the_ac_package_scoped_to_spec)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/evals/mass/tests/test_go_fixture.py\", line 191, in test_GO_FIXTURE_AC03_red_run_is_go_test_of_the_ac_package_scoped_to_spec\n    run = payload[\"run\"]\n          ~~~~~~~^^^^^^^\nKeyError: 'run'\n\n----------------------------------------------------------------------\nRan 8 tests in 22.234s\n\nFAILED (errors=1, skipped=1)\n",
       "move_index": 19,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GO-FIXTURE && cd ../.. && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -q evals.mass.tests.test_go_fixture",
+      "command_sha256": "89403ce3c5f67725b17f95a847691483845914ca0065fc3fc9e9a35deb598630",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c5d34361b1295ea5ea006902e7b7ff6d0890fb1b",
+      "dirty": false,
+      "duration_s": 40.189,
+      "started_at": "2026-12-27T05:03:32Z",
+      "output_tail": "python3 scripts/test_spec.py \"GO-FIXTURE\"\nOK: 3 modules, 86 tests, 3 workers\n----------------------------------------------------------------------\nRan 8 tests in 24.305s\n\nOK (skipped=1)\n",
+      "move_index": 19,
+      "collection_error": false
     }
   ],
   "history": [
@@ -452,6 +468,16 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T05:04:16Z",
+      "by": "specone",
+      "note": "test fix for the E2E-FIXES red-run refusal, no product change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
