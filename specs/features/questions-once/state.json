@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "QUESTIONS-ONCE",
-  "state": "approved",
+  "state": "planned",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -51,6 +51,15 @@
       "at": "2026-12-27T09:45:57Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-27T09:46:07Z",
+      "by": "specone",
+      "note": "design.md",
       "rework": false,
       "forced": false
     }
