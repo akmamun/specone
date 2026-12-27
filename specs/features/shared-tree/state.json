@@ -110,6 +110,23 @@
       "move_index": 9,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SHARED-TREE",
+      "command_sha256": "ef45dac9307e933b5b274533e3cff97d63bda20bc82d2532d3208f4a4e595cca",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d41cc18ece10df6c27ca40d432ee8ea1f9396446",
+      "dirty": false,
+      "duration_s": 30.992,
+      "started_at": "2026-12-27T13:48:02Z",
+      "output_tail": "python3 scripts/test_spec.py \"SHARED-TREE\"\nOK: 1 modules, 17 tests, 5 workers (load 15.8 on 10 CPUs)\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
