@@ -415,3 +415,10 @@
 - Use: `plugin/cli/src/specone/workflow.py:2674` (`testrun --phase red|green` refuses outside `implementing`, E2E-FIXES-AC07; the payload then has no `run`)
 - Helper: put the sample spec in `implementing` first: `write_state` (`plugin/cli/tests/flow_support.py:157`); a test outside the CLI test package writes the same default state file itself (`evals/mass/tests/test_go_fixture.py:190`)
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/tests/flow_support.py`, `evals/mass/tests/test_go_fixture.py`
+
+## How skills share one file across a skill tree
+
+<!-- source: plugin/cli/src/specone/tools.py:562, updated: 2026-12-27 -->
+- Use: `plugin/cli/src/specone/tools.py:562` (`_sibling_links`: `SKILL_FILE_RE` turns `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/<f>` into `../specone-<skill>/<f>`; `SIBLING_CODE_RE` makes a code-span mention a Markdown link)
+- Helper: keep one copy (the question rules: `plugin/skills/spec/questions.md`) and name it in code form, never as a `]( ... )` link; the copies resolve because init writes every `specone-*` copy side by side. `refs`/`resolve` (`plugin/cli/tests/test_questions_once.py:78`) check that every reference in both trees resolves
+- Paths: `plugin/cli/src/specone/tools.py`, `plugin/skills/spec/questions.md`, `plugin/cli/tests/test_questions_once.py`
