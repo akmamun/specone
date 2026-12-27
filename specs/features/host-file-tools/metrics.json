@@ -1,0 +1,50 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "HOST-FILE-TOOLS",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC03 depends on later research; powershell unreachable",
+      "step": null,
+      "at": "2026-12-27T13:59:05Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC01 patch on shared hook files",
+      "step": null,
+      "at": "2026-12-27T13:59:05Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC01 malformed patch",
+      "step": null,
+      "at": "2026-12-27T13:59:05Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 Windows",
+      "step": null,
+      "at": "2026-12-27T13:59:05Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC03 VS Code form not tied to docs",
+      "step": null,
+      "at": "2026-12-27T13:59:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Glossary",
+      "step": null,
+      "at": "2026-12-27T13:59:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: not-guarded tools not in Constraints",
+      "step": null,
+      "at": "2026-12-27T13:59:06Z"
+    }
+  ],
+  "summary": null
+}

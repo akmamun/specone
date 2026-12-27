@@ -1,0 +1,80 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SECURITY-CLAIMS",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC04 hash file source",
+      "step": null,
+      "at": "2026-12-27T13:59:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 setuptools floor",
+      "step": null,
+      "at": "2026-12-27T13:59:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: FLOW-SHIP-AC03 missing from amend list",
+      "step": null,
+      "at": "2026-12-27T13:59:07Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC03 build decides Poetry/PDM/Pipenv",
+      "step": null,
+      "at": "2026-12-27T13:59:07Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC03 uv tree-wide failure message",
+      "step": null,
+      "at": "2026-12-27T13:59:07Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: AC03 copies",
+      "step": null,
+      "at": "2026-12-27T13:59:07Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC02 secrets setting meaning",
+      "step": null,
+      "at": "2026-12-27T13:59:07Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC02 existing AGENTS sections",
+      "step": null,
+      "at": "2026-12-27T13:59:07Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: AC05 attestation not in Purpose; tag constraint",
+      "step": null,
+      "at": "2026-12-27T13:59:08Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC05 no test",
+      "step": null,
+      "at": "2026-12-27T13:59:08Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 broad forbidden string",
+      "step": null,
+      "at": "2026-12-27T13:59:08Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Glossary",
+      "step": null,
+      "at": "2026-12-27T13:59:08Z"
+    }
+  ],
+  "summary": null
+}

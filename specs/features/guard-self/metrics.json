@@ -1,0 +1,44 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "GUARD-SELF",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: HUMAN-ONLY git-restore constraint not in amend list",
+      "step": null,
+      "at": "2026-12-27T13:59:02Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 accepted a shipped text with a changed TARGET",
+      "step": null,
+      "at": "2026-12-27T13:59:02Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC02 missed edits adding entries to the hook event",
+      "step": null,
+      "at": "2026-12-27T13:59:02Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC03 missed checkout without --, --source anywhere, git show redirect",
+      "step": null,
+      "at": "2026-12-27T13:59:03Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 chmod not in existing write forms",
+      "step": null,
+      "at": "2026-12-27T13:59:03Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC05 agent-run init and launcher mode",
+      "step": null,
+      "at": "2026-12-27T13:59:03Z"
+    }
+  ],
+  "summary": null
+}
