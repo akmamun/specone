@@ -1,32 +1,9 @@
 {
   "schema_version": 1,
   "id": "GUARD-SHELL",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-27T14:07:36Z",
-    "hash": "c20d1a32502d52b919907ea23b57f16c731d8e197c43dabb3d7df51e6087a5cd",
-    "ac_hashes": {
-      "GUARD-SHELL-AC01": "f5ed39fbdb975cad9bca848f149d88bc70d5c6e7e863436132cc1ba0b5ef1915",
-      "GUARD-SHELL-AC02": "27fdd46dfc00b1729dfe45eb20ee5b2343964ba5f4a244ba00120e0aba72abf0",
-      "GUARD-SHELL-AC03": "557f37e3954d84c3d38f268ebbb0495bfdd2cfc1d02fa145fc5e71d6ec37573b",
-      "GUARD-SHELL-AC04": "b91b811625cc308728801bcc4f71d98d594c7a7696e922034ddfda70e191fad2",
-      "GUARD-SHELL-AC05": "bc46374dd79e41569f3c84f775f20a74fc4ca49e7e698f6f7736a8b5f6f0df50",
-      "GUARD-SHELL-AC06": "d3a19d37eb6ecb96c012d92eadcaad768e50591c2623f6dea1c8f1a337f0c89c",
-      "GUARD-SHELL-AC07": "5aa9a7b285b5c6024d694ea0bb96c57486678b52c8a2984a87bac1efe39d4649"
-    },
-    "hash_version": 2,
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -318,10 +295,29 @@
       "note": "review: one minor open (F21)",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-27T17:31:30Z",
+      "by": "specone",
+      "note": "Owner answer 2026-12-27: name the fail-closed rules spec sync found (over MAX_COMMAND or an unsplittable part, a raw HTTP approval is refused whatever the program; an unsplittable heredoc segment counts as fed to a shell) and fix F21: a shell that reads stdin anywhere on a heredoc's command line (inside $(...), a { ...; } group, a subshell, or with a $ or backtick first operand) gets the heredoc checked. Also names MAX_INNER, quote removal, AppendAllLines and the stdin and pipe rules.",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "47c7d3f12106dbff999b5686be75c5ab8f90fd07",
     "at": "2026-12-27T16:55:01Z"
-  }
+  },
+  "previous_ac_hashes": {
+    "GUARD-SHELL-AC01": "f5ed39fbdb975cad9bca848f149d88bc70d5c6e7e863436132cc1ba0b5ef1915",
+    "GUARD-SHELL-AC02": "27fdd46dfc00b1729dfe45eb20ee5b2343964ba5f4a244ba00120e0aba72abf0",
+    "GUARD-SHELL-AC03": "557f37e3954d84c3d38f268ebbb0495bfdd2cfc1d02fa145fc5e71d6ec37573b",
+    "GUARD-SHELL-AC04": "b91b811625cc308728801bcc4f71d98d594c7a7696e922034ddfda70e191fad2",
+    "GUARD-SHELL-AC05": "bc46374dd79e41569f3c84f775f20a74fc4ca49e7e698f6f7736a8b5f6f0df50",
+    "GUARD-SHELL-AC06": "d3a19d37eb6ecb96c012d92eadcaad768e50591c2623f6dea1c8f1a337f0c89c",
+    "GUARD-SHELL-AC07": "5aa9a7b285b5c6024d694ea0bb96c57486678b52c8a2984a87bac1efe39d4649"
+  },
+  "previous_hash_version": 2
 }

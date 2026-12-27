@@ -51,6 +51,13 @@ these gaps, and keeps `specone init` able to write the files.
   writes, the system shall run the step itself and warn.
 - When the person or an agent runs `specone init`, the system shall still
   write these files.
+- If an agent's write would make a shared hook file too large to read or
+  hide the specone hook text, then the system shall refuse it.
+- When an owner step runs the project launcher, the system shall run the
+  same text it checked.
+- When `specone init` finds a launcher an older specone wrote for the same
+  CLI, the system shall rewrite it; when it finds any other launcher that
+  differs from the one it writes now, the system shall leave it and warn.
 
 ## Acceptance criteria
 
@@ -62,11 +69,26 @@ these gaps, and keeps `specone init` able to write the files.
   MultiEdit or NotebookEdit, or with a shell or PowerShell write form the
   guard already refuses on proof files (HUMAN-ONLY-AC06,
   GUARD-GAPS-TWO-AC03, SECURITY-HARDEN-AC02), such as `rm` and `mv`, and
-  also `chmod` (new, for these files only)
+  also `chmod` (new, for these files only); the same holds for any file
+  at any depth below `.specone/bin/` (Python loads modules from the
+  launcher's folder first) and for a glob that matches such a file
+- **And** a shell or PowerShell write form (such as `rm`, `mv`, `cp -r`,
+  `ln`) whose target or move source is a folder that holds such a file, or
+  a glob that matches one (`.specone`, `.github/hooks`, `.github`, `.`), is
+  refused the same way; a test shows `mv .specone .x` and `rm -rf .specone`
+  are refused
 - **Then** the guard refuses it with a reason saying only `specone init`
-  writes this file, and the owner may run `specone init` to rewrite it
+  writes this file (naming the `.specone/bin/` folder rule), and the owner
+  may run `specone init` to rewrite it
+- **And** a shell or PowerShell command over `MAX_COMMAND` (64,000)
+  characters is not split: it is refused when its text, in any letter case
+  and with `\` read as `/`, holds `.specone`, `specone.json`,
+  `.codex/hooks.json`, `.gemini/settings.json` or a proof-file name,
+  whatever the command does (also a read, and also when a shared hook file
+  lacks the specone hook)
 - **And** reading these files (Read, `cat`) and `git add`, `git diff` and
-  `git commit` stay allowed
+  `git commit` stay allowed, except in a command over `MAX_COMMAND`
+  characters, which the rule above refuses
 
 ### GUARD-SELF-AC02: Shared hook files keep the specone hook
 
@@ -82,7 +104,22 @@ these gaps, and keeps `specone init` able to write the files.
 - **And** an Edit or Write that leaves that hook event unchanged is
   allowed, for example a change of another key in `.gemini/settings.json`;
   a test that changes the specone entry's matcher is refused
-- **And** a file without the specone hook is not checked
+- **And** removing only the user's own entries from that hook event is
+  allowed; an Edit or MultiEdit whose old text is not in the file, or a
+  result that is not JSON, counts as a change and is refused
+- **And** a shared hook file counts as holding the specone hook, so every
+  change to it is refused, when it is over `MAX_HOOK_FILE` (8 MiB) and its
+  bytes hold `guard --host`, or when it cannot be read or parsed and its
+  text holds `guard --host` and `specone`
+- **And** an Edit, MultiEdit or Write to a file that holds the specone hook
+  is refused when its result would be over `MAX_HOOK_FILE` bytes in UTF-8,
+  or when its result still holds the specone hook entry but no longer
+  holds the plain texts `guard --host` and `specone` (for example written
+  with JSON `\u` escapes),
+  so a later change cannot pass as a change to a file without the hook
+  (review F18); a test pads a file past 8 MiB and one escapes the command,
+  and both are refused
+- **And** otherwise a file without the specone hook is not checked
 
 ### GUARD-SELF-AC03: Proof files cannot be restored or patched from git
 
@@ -121,6 +158,19 @@ these gaps, and keeps `specone init` able to write the files.
 - **And** a test with a changed launcher that would write a marker file,
   and one with the shipped text but `TARGET` set to a project script, show
   the marker is never written and the approval is recorded
+- **And** the step reads the launcher's bytes once, compares that text,
+  and runs that same text, never the file again: this CLI's Python, with
+  `-I` (no current folder or user site on the module path), runs the
+  compared text with `__file__` set to the launcher's path, the owner
+  words on stdin as today (review F14); a test replaces the launcher with
+  one that writes a marker right after the comparison and shows the marker
+  is never written and the approval is recorded
+- **And** the processes the launcher starts also run without the current
+  folder on the module path: the step sets `PYTHONSAFEPATH=1` in their
+  environment (no launcher template change); a test in `module` mode with
+  a `specone/` package at the project root that writes a marker shows the
+  marker is never written and the approval is recorded, and the delegated
+  step still works in `relative`, `plugin`, `absolute` and `module` mode
 
 ### GUARD-SELF-AC05: init still writes the launcher and the hooks
 
@@ -149,6 +199,39 @@ these gaps, and keeps `specone init` able to write the files.
   project launcher only when it matches the one specone writes, and
   otherwise run in the plugin's CLI with a warning
 
+### GUARD-SELF-AC07: init rewrites a launcher an older specone wrote
+
+- **Given** a project with `.specone/bin/specone`, for example after a
+  specone upgrade, when the launcher's text no longer equals the one
+  `specone init` writes now
+- **When** `specone init` runs
+- **Then** init rewrites the launcher (mode 0755, reported as updated; with
+  `--dry-run` listed as updated and not written) when its MODE and TARGET
+  equal the ones init chooses now and its text equals a launcher specone
+  shipped: the text with the JSON value on its `MODE = ` line and on its
+  `TARGET = ` line put back as `{{MODE}}` and `{{TARGET}}`, and the version
+  between `@v` and `#subdirectory` (every place) put back as
+  `{{VERSION}}`, has the
+  SHA-256 of a `launcher.tmpl` text in specone's history (v0.1.0 to now,
+  kept as a list in the CLI)
+- **And** after the rewrite, `specone owner approve` run by the same CLI in
+  the same environment runs the launcher with no warning (AC04)
+- **And** any other launcher that differs from the one init writes now
+  (edited by hand, or written for another MODE or TARGET) is left
+  unchanged, unless an existing rule rewrites it (a broken launcher, or a
+  specone-written absolute launcher when specone is inside the project,
+  CLI-INIT-AC05), and init warns `launcher_kept` with the file and the
+  message that owner steps run without it until it matches; a launcher
+  init cannot read, or one without a `MODE = ` or `TARGET = ` line, is
+  kept the same way; `--dry-run` lists the warning the same way
+- **And** a test renders each `launcher.tmpl` in the list (kept as test
+  fixtures) with an older version and shows each normalizes to its listed
+  SHA-256 and is rewritten; a test with one
+  edited line shows the file unchanged and the warning; a test checks the
+  list holds the current template's SHA-256
+- **And** `.specone/bin/specone.cmd` keeps today's rule, and
+  `docs/cli-json.md` lists the `launcher_kept` warning
+
 ## Constraints and non-goals
 
 - Amends these approved ACs, each by an `Amended by GUARD-SELF` History
@@ -170,6 +253,15 @@ these gaps, and keeps `specone init` able to write the files.
   - SECURITY-HARDEN-AC05: "the owner steps ... run the project's
     `.specone/bin/specone` launcher when it exists" now only when it
     matches (AC06).
+  - CLI-INIT-AC03: "the only files ever rewritten are a broken launcher or
+    a specone-written absolute launcher (CLI-INIT-AC05)" now also allows a
+    launcher an older specone shipped for the same MODE and TARGET (AC07).
+  - CLI-INIT-AC05: "an existing launcher whose target no longer exists is
+    rewritten and reported as updated; and an existing launcher that
+    specone wrote with an absolute path is rewritten to the relative form
+    when specone is inside the project, and reported as updated" now also
+    rewrites AC07's older launcher, and a kept launcher that differs warns
+    `launcher_kept` (AC07).
 - Owner decision 2026-12-27: fix AT-01 now. This supersedes the earlier
   "document only" choice for the launcher gap recorded in the OWNER-INPUT
   review.
@@ -198,9 +290,11 @@ these gaps, and keeps `specone init` able to write the files.
 ## Spec review
 
 - 2026-12-27: 6 findings applied: the HUMAN-ONLY git-restore constraint added to the amend list; AC04 matches only the launcher init would write for this project now (a shipped text with a changed TARGET falls back); AC02 also refuses edits that add or change entries in the specone hook event; AC03 covers `git checkout <rev> <path>` without `--`, `--source` in any position and `git show <rev>:<path> >`; AC01 names `chmod` as new; agent-run init noted in Constraints.
+- 2026-12-27 (amend): 10 findings applied: owner-step child processes run with `PYTHONSAFEPATH=1` (module mode); AC01 also refuses writes to a folder that holds a guarded file (`mv .specone`, `rm -rf .specone`); the over-size rule matches `.specone` and the shared hook names and overrides the read clause; F18 rule also needs plain `specone` and measures UTF-8 bytes; AC07 tests every listed template, covers unreadable launchers and `--dry-run`, and scopes the no-warning claim to the same environment.
 
 ## History
 
 - 2026-12-27: Created, from the v0.34 security audit (AT-01, AT-10); owner
   choice "address all valid issues in v0.34" and "Fix AT-01".
 - 2026-12-27: Review (security F9): AC01's guarded files also cover every file below `.specone/bin/`, since Python loads modules from the launcher's folder first; the refusal reason names that folder. Reads stay allowed. AC text unchanged.
+- 2026-12-27: GUARD-SELF-AC01, GUARD-SELF-AC02, GUARD-SELF-AC04, GUARD-SELF-AC07 amended: Owner answer 2026-12-27: fix F18 (writes that push a shared hook file past MAX_HOOK_FILE or hide the hook text are refused, AC02), the upgrade bug (init rewrites a launcher an older specone shipped for the same MODE and TARGET, else warns launcher_kept; new AC07, amends CLI-INIT-AC03 and AC05), and F14 (the owner step runs the launcher text it compared, with -I and PYTHONSAFEPATH, AC04). AC01 and AC02 also name the fail-closed rules the code has (.specone/bin folder rule, over-size commands, over-size or unparseable hook files) and parent-folder writes.

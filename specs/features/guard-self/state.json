@@ -1,31 +1,9 @@
 {
   "schema_version": 1,
   "id": "GUARD-SELF",
-  "state": "reviewing",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-27T14:07:35Z",
-    "hash": "ba11650b8e16d61e02d2b28cac6bcb173ca0940a4b6457a338f6697d8d65a1ba",
-    "ac_hashes": {
-      "GUARD-SELF-AC01": "ec04ce4fef8aa2b98fd3dd3f254d2f3608309ed33fd412adbe30d1fd9296df7e",
-      "GUARD-SELF-AC02": "f364ab79a8b5f6ae8b0c48a17eb37d25b9401fc93b6eb708e98df03d6f40d9e9",
-      "GUARD-SELF-AC03": "7460127b81143d39b1008c625c8a93bcef2310cedd5eda91598e40dae557f1c1",
-      "GUARD-SELF-AC04": "fcd3a08f1618ee9aaa4a5ccc0ff4475f24a22d349e3f20aa8374d4a24f9dce9f",
-      "GUARD-SELF-AC05": "2763b8e304bb1c4d7094462a4d7f529a4ce48de8f1ac95a71e7829114cbf7ec0",
-      "GUARD-SELF-AC06": "d610022f44943ae5670cefcb368b43b4de980a4b9ae9ac1d156d2ef14679e679"
-    },
-    "hash_version": 2,
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -369,10 +347,28 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "spec_review",
+      "at": "2026-12-27T17:31:29Z",
+      "by": "specone",
+      "note": "Owner answer 2026-12-27: fix F18 (writes that push a shared hook file past MAX_HOOK_FILE or hide the hook text are refused, AC02), the upgrade bug (init rewrites a launcher an older specone shipped for the same MODE and TARGET, else warns launcher_kept; new AC07, amends CLI-INIT-AC03 and AC05), and F14 (the owner step runs the launcher text it compared, with -I and PYTHONSAFEPATH, AC04). AC01 and AC02 also name the fail-closed rules the code has (.specone/bin folder rule, over-size commands, over-size or unparseable hook files) and parent-folder writes.",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "95c8b612bcabf055acd925d573b213ce04ec7016",
     "at": "2026-12-27T16:17:03Z"
-  }
+  },
+  "previous_ac_hashes": {
+    "GUARD-SELF-AC01": "ec04ce4fef8aa2b98fd3dd3f254d2f3608309ed33fd412adbe30d1fd9296df7e",
+    "GUARD-SELF-AC02": "f364ab79a8b5f6ae8b0c48a17eb37d25b9401fc93b6eb708e98df03d6f40d9e9",
+    "GUARD-SELF-AC03": "7460127b81143d39b1008c625c8a93bcef2310cedd5eda91598e40dae557f1c1",
+    "GUARD-SELF-AC04": "fcd3a08f1618ee9aaa4a5ccc0ff4475f24a22d349e3f20aa8374d4a24f9dce9f",
+    "GUARD-SELF-AC05": "2763b8e304bb1c4d7094462a4d7f529a4ce48de8f1ac95a71e7829114cbf7ec0",
+    "GUARD-SELF-AC06": "d610022f44943ae5670cefcb368b43b4de980a4b9ae9ac1d156d2ef14679e679"
+  },
+  "previous_hash_version": 2
 }
