@@ -374,10 +374,7 @@ def _knowledge_issues(project: Project, *, moved: bool) -> list[Issue]:
         blocks = parse_patterns(text, rel) if in_patterns else None
         if in_patterns:
             issues += _heading_issues(rel, lines)
-            folder = _app_patterns_folder(rel)
-            if folder is not None:
-                chars, per_spec = sizes.get(folder, (0, False))
-                sizes[folder] = (chars + len(text), per_spec or not rel.endswith(PATTERNS_FILE))
+            _add_size(sizes, rel, text)
         for line, value in _citations(text):
             if not _exists(project, bases, value, cache):
                 issues.append(
@@ -451,6 +448,26 @@ def _app_patterns_folder(rel: str) -> str | None:
     return folder.as_posix()
 
 
+def _add_size(sizes: dict[str, tuple[int, bool]], rel: str, text: str) -> None:
+    """Adds a pattern file to its app folder's size (KNOWLEDGE-FRESH-AC04, LOOP-SPEED-AC01).
+
+    Args:
+        sizes: Per app folder, the pattern characters together and whether
+            a `patterns/*.md` file exists; updated in place.
+        rel: The pattern file, root-relative POSIX.
+        text: Its text.
+    """
+    folder = _app_patterns_folder(rel)
+    if folder is not None:  # the common folder is never an app folder
+        chars, per_spec = sizes.get(folder, (0, False))
+        sizes[folder] = (chars + len(text), per_spec or not rel.endswith(PATTERNS_FILE))
+
+
+def _pattern_tokens(chars: int) -> int:
+    """Returns the tokens of pattern characters (CLI-CONTEXT-AC01: `context.tokens`)."""
+    return (chars + 3) // 4
+
+
 def _patterns_budget(project: Project) -> int:
     """Returns `[knowledge] patterns_token_budget`, else the default (KNOWLEDGE-FRESH-AC04)."""
     table = project.config.get("knowledge")
@@ -478,12 +495,13 @@ def _over_budget(project: Project, spec: Spec) -> str | None:
     if not isinstance(name, str) or not name:
         return None
     folder = (APPS_DIR / name).as_posix()
-    chars = 0
+    sizes: dict[str, tuple[int, bool]] = {}
     for path in knowledge_paths(project):
         rel = relative(path, project.root)
-        if _in_patterns_place(rel) and _app_patterns_folder(rel) == folder:
-            chars += len(_read(path) or "")
-    tokens = (chars + 3) // 4  # the formula of `_budget_issues`
+        text = _read(path) if _in_patterns_place(rel) else None
+        if text is not None:
+            _add_size(sizes, rel, text)
+    tokens = _pattern_tokens(sizes.get(folder, (0, False))[0])
     budget = _patterns_budget(project)
     if tokens <= budget:
         return None
@@ -508,7 +526,7 @@ def _budget_issues(project: Project, sizes: dict[str, tuple[int, bool]]) -> list
     budget = _patterns_budget(project)
     issues: list[Issue] = []
     for folder, (chars, per_spec) in sorted(sizes.items()):
-        tokens = (chars + 3) // 4  # CLI-CONTEXT-AC01: the formula of `context.tokens`
+        tokens = _pattern_tokens(chars)
         if tokens <= budget:
             continue
         merge = (

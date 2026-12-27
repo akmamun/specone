@@ -17,7 +17,7 @@ from unittest import mock
 
 from specone import workflow
 from tests.flow_support import json_out, spec_md, spec_rel, write_state
-from tests.support import make_project
+from tests.support import PY, make_project
 from tests.test_plugin_files import normalize
 
 REPO = Path(__file__).resolve().parents[3]
@@ -328,7 +328,8 @@ class AppTimeoutAC07Test(Case):
     def test_LOOP_SPEED_AC07_timed_out_run_still_fails(self) -> None:
         root = self.project(config=CONFIG + "timeout_s = 1\n")
         write_state(root, SPEC, state="implementing")
-        argv = ["testrun", SPEC, "--phase", "green", "--cmd", "sleep 5"]
+        slow = f'{PY} -c "import time; time.sleep(5)"'  # portable to Windows
+        argv = ["testrun", SPEC, "--phase", "green", "--cmd", slow]
         code, payload = self.cli(root, *argv)
         self.assertEqual(code, 1, payload)
         self.assertTrue(payload["run"]["timed_out"])

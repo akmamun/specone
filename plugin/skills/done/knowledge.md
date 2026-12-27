@@ -13,7 +13,7 @@ AskUserQuestion tool when it is present, else as lettered text.
   `<!-- source: <source>, updated: <today> -->`. A `patterns.md` item
   goes into `patterns/<spec-id-lower>.md` in that folder (make the
   folder and file when needed, same `## ` entry format); never add to
-  the app's `patterns.md`. In each entry,
+  the app's `patterns.md`, except the over-budget merge below. In each entry,
   `Paths` lists only the files the pattern is about, never a whole
   folder tree (`specone validate` warns `pattern_paths_broad` above 10
   files).
