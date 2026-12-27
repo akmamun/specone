@@ -124,3 +124,26 @@ class CodexSimpleTests(unittest.TestCase):
         self.assertIn("specone findings waive", text)
         self.assertIn("specone audit waive", text)
         self.assertIn("specone owner", text)
+
+    def test_owner_result_routes_to_the_current_step_before_repeating(self) -> None:
+        # covers: NEXT-HINT-AC01, OWNER-INPUT-AC05, CODEX-SIMPLE-AC04
+        for relative in ("review-and-approval.md", "../specone-fix/SKILL.md"):
+            with self.subTest(skill=relative):
+                text = self.guidance(relative)
+                rule = text.split("Codex approval handoff", 1)[-1]
+                self.assertIn("Codex approval handoff", text)
+                self.assertLess(
+                    rule.index("specone next <ID> --json"), rule.index("show the command again")
+                )
+                for token in (
+                    "`start build`",
+                    "`build`",
+                    "`step`",
+                    "`re-approve`",
+                    "only for `approve`",
+                ):
+                    self.assertIn(token, rule)
+                self.assertIn("without a resume prompt", rule)
+        agents = " ".join((self.root / "AGENTS.md").read_text(encoding="utf-8").split())
+        self.assertIn("specone next <ID> --json", agents)
+        self.assertIn("without a resume prompt", agents)

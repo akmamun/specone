@@ -63,14 +63,19 @@ recorded as `--spec-finding`).
      it with the launcher `.specone/bin/specone` (the approver name comes
      from `git config user.name`; add `--by "<name>"` only to approve under
      another name). The approval is the owner's act: never run `specone approve`
-     yourself (the plugin's hook refuses it). In Claude Code a successful
-     approve command goes on with the build. Otherwise, at the owner's next
-     message run `specone state get <ID> --json`; a pasted command or "done"
-     alone is not an approval. Still not `approved` for the same ID and revision: say so,
-     show each `refusals[].message` the command printed (with the `owner_command` it
-     is in the chat; otherwise ask the owner to paste it), fix it with the
-     user, then
-     show the command again and do not go on. Never pass `--force`, and never change the
+     yourself (the plugin's hook refuses it).
+     **Codex approval handoff.** On the next turn of an active run, first check
+     `specone next <ID> --json` for the same ID, even after an "already approved"
+     message. Respect a stop, change request or read-only question. For
+     `start build` or `build`, run the indicated `step` without a resume prompt.
+     For `re-approve`, return to spec review. For `done`, report completion.
+     Respect blockers and other decisions. Only repeat the approval command
+     when the same revision still needs it.
+     In Claude Code a successful approve command goes on with the build.
+     Otherwise run `specone state get <ID> --json` on the owner's next message.
+     A pasted command or "done" alone is not an approval. If still waiting
+     for the same ID and revision, explain any `refusals[].message` and
+     show the command again only for `approve`. Never pass `--force`, and never change the
      state another way. Once `approved`, go straight on with **Build**.
    - Developer: write `review-request.md` next to `spec.md` (D0004) with:
      the AC list to review, the open points, the rejected findings with

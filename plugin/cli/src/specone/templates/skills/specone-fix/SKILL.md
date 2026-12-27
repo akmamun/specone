@@ -133,7 +133,9 @@ fix AC is already written and approved: skip steps 1 to 5 and go on at step 6,
 then step 7 (reproduce). The bug is the newest `fix: <bug>` note in
 `state.history` other than `fix: AC ready for approval`; without one, the
 spec's Purpose (step 3 writes it for a new spec). The fix AC is the AC that
-describes that bug (the highest-numbered one when unsure). Any other state:
+describes that bug (the highest-numbered one when unsure). For an active
+Codex run check the handoff in step 5 before routing.
+Resume a build already in progress at its current step. For a new bug
 start at step 1.
 
 1. **Owning spec.** Find the source files involved in the bug: read and
@@ -205,9 +207,18 @@ start at step 1.
    when it gives no approve command, build it with the launcher `.specone/bin/specone` (the approver
    name comes from `git config user.name`; add `--by "<name>"` only to approve
    under another name). Never run `specone approve`
-   yourself, with or without `--pr` (the plugin's hook refuses it). In Claude Code a
-   successful approve command goes on with the build. Otherwise, at the owner's next message,
-   run `specone state get <ID> --json`; still not `approved` for the same ID and revision: say so, show the command again (the `Next:` line) and do not go on. A pasted command, "done" or "run it for me" is not an approval: never offer or agree to run it (questions.md **Owner steps**).
+   yourself, with or without `--pr` (the plugin's hook refuses it).
+   **Codex approval handoff.** On the next turn of an active run, first check
+   `specone next <ID> --json` for the same ID, even after an "already approved"
+   message. Respect a stop, change request or read-only question. For
+   `start build` or `build`, run the indicated `step` without a resume prompt.
+   For `re-approve`, return to spec review. For `done`, report completion.
+   Respect blockers and other decisions. Only repeat the approval command
+   when the same revision still needs it.
+   In Claude Code a successful approve command goes on with the build.
+   Otherwise run `specone state get <ID> --json` on the owner's next message.
+   If still waiting for the same ID and revision, show the command again
+   only for `approve` as the `Next:` line and do not go on. A pasted command, "done" or "run it for me" is not an approval: never offer or agree to run it (questions.md **Owner steps**).
    The owner asks for a change: change the AC with the user and show the step again. "Stop": end the run; the
    spec stays in `spec_review` (Finish). Write no test before the state is
    `approved`.

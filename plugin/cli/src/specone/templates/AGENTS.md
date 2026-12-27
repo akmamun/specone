@@ -36,6 +36,12 @@ directly to `specone-spec` with the user's words. No command is needed.
 Answer questions and reviews without starting a feature. Route bug reports
 to `specone-fix`. Respect requests for advice or a draft only.
 
+During an active Codex build, check `specone next <ID> --json` for the
+same ID on the next turn after an owner command. For `start build` or
+`build`, run its `step` without a resume prompt. Keep routine progress
+free of `Next:` lines. Ask only for an outstanding decision or owner action.
+Respect stop requests, changed criteria and read-only questions.
+
 Start a feature with the skill `specone-spec <idea>` and a bug with
 `specone-fix <bug>`. Small edits (typos, renames, docs) need no spec.
 When lost, use `specone-help` or `specone-status`;

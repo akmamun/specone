@@ -98,7 +98,14 @@ Start the line with `!`, as in `! .specone/bin/specone approve`. The local
 Codex CLI and Copilot CLI run a prompt line that starts with `!` as a shell
 command. Copy only the code span the skill shows after `Next:`. In a tool
 without that shell mode, or in Windows PowerShell or cmd, run the command in
-a terminal without the `!`. In bash or zsh a leading `!` does no harm.
+a terminal without the `!`. In bash or zsh a leading `!` reverses the exit status.
+
+In the local Codex CLI, use [`/copy`](https://developers.openai.com/codex/cli/slash-commands)
+to select the command as a quote from the latest response. Paste just the
+command, starting with `!`. Specone cannot prefill the Codex input box.
+If the shell reports success or "already approved", do not approve again.
+If Codex is idle, send `continue` once. On its next turn the active skill
+checks the same spec and runs the current step unless a decision is due.
 
 ## Done is refused: `done_uncommitted`
 
