@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SHELL",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -165,6 +165,23 @@
       "move_index": 11,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SHELL",
+      "command_sha256": "a82dd3d1118fe84f3052f86039077016561821e6f776db69b481fc8159657477",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "830dfe73b5e9d580c172d76c733e64903ddb3a20",
+      "dirty": false,
+      "duration_s": 7.32,
+      "started_at": "2026-12-27T16:53:29Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SHELL\"\nOK: 5 modules, 87 tests, 5 workers (load 5.6 on 10 CPUs)\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -265,6 +282,15 @@
       "by": "specone",
       "note": "review fixes round 3 (heredoc segments)",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T16:53:40Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
       "forced": false
     }
   ],
