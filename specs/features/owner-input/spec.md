@@ -359,3 +359,4 @@ those tools from running owner-only commands for the owner.
   question, and answered "yes go ahead".
 - 2026-12-27: OWNER-INPUT-AC01, OWNER-INPUT-AC02, OWNER-INPUT-AC03, OWNER-INPUT-AC04, OWNER-INPUT-AC05, OWNER-INPUT-AC06, OWNER-INPUT-AC07 amended: Owner-requested Codex review fixes for visible plan consent, separate waiver and upgrade decisions, owner-state verification, suggestion filtering, hook dispatch and trust.
 - 2026-12-27: Done (full lane); change note changes/2026-12-27-owner-input.md.
+- 2026-12-27: Amended by BANG-SPACE: OWNER-INPUT-AC01, OWNER-INPUT-AC07: the hint line gains "Put no space before the `!`.", and the troubleshooting section names the leading space (BANG-SPACE-AC01, AC02). AC text unchanged.

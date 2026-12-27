@@ -146,7 +146,10 @@ Next: `/specone:approve PWRESET`
 > /specone:approve PWRESET
 ```
 
-Only you can approve.
+Only you should approve. A hook refuses the usual approval forms an agent
+types in Claude Code (and Codex, Copilot CLI and Gemini CLI once their hook
+is active). The pull request diff of `state.json`, `review.sarif` and
+`.specone/audit-waivers.toml` is the control.
 
 **3. It builds without stopping:**
 
@@ -207,12 +210,11 @@ Spec  →  Approve  →  Build  →  Ship
   and nothing reaches done with an open blocker. The review and you judge
   whether a test really checks its AC.
 - **Your decisions stay yours:** in Claude Code, only a person can start
-  `/specone:approve`, and a hook stops agents from approving, waiving or
-  forcing on their own
+  `/specone:approve`
   ([details](docs/troubleshooting.md#is-a-human-only-command-or-written-only-by-the-specone-cli)).
-- **Secrets stay out:** agents never open keys, credentials and token files
-  (such as `.env`), or files you list in `[secrets] files`. In Claude Code a
-  hook refuses every tool call that names one
+- **Secrets stay out:** in the tools that have it, a hook refuses agent calls
+  that name keys, credentials and token files (such as `.env`), or files you
+  list in `[secrets] files`. It is not a sandbox
   ([details](docs/install.md#secret-files), [what specone trusts](SECURITY.md)).
 
 ## Requirements
@@ -236,11 +238,8 @@ Spec  →  Approve  →  Build  →  Ship
   off OSV, and the Go standard library is checked. An advisory with no fix
   can be replaced, mitigated or waived; only you store a waiver
   (`/specone:waive <advisory ID> <reason>`, for 30 days).
-- The security report uses four severities: critical, high, medium, low.
 - Questions come as a picker, or as lettered text with a recommended
   answer; `yes` accepts every recommendation.
-- Red and green runs run only the spec's own tests; the full suite runs in
-  verify.
 
 Full list, with the behavior changes: [CHANGELOG.md](CHANGELOG.md).
 
@@ -291,7 +290,7 @@ project root (Windows `.specone/bin/specone.cmd`).
 or ask for the skill `specone-security` in other tools. It checks
 the whole project or one folder; the dependency check is always project-wide.
 
-- **Code:** an AI security review (a separate read-only reviewer where the tool has subagents), then a second pass keeps only findings it can reproduce.
+- **Code:** an AI security review (a separate read-only reviewer: read-only by tool limits in Claude Code and by instruction in Codex), then a second pass keeps only findings it can reproduce.
 - **Dependencies:** your Python, Node and Go packages are checked against OSV (osv.dev), with lockfiles where supported ([docs/security.md](docs/security.md)). For Go, the standard library is checked at the `toolchain` or `go` version in `go.mod`. A package from a private registry is not sent and is listed by name only. It needs the network: offline it shows the code findings, writes no report and fixes nothing.
 - **Fixes:** you pick what to fix; each item not picked needs your reason. A reproducible code finding goes through `/specone:fix` with a test that fails first. Other picked items and upgrades (each after your yes) go on a `fix/secure-<date>` branch, not committed, for your review. Each open item gets one `/specone:fix` command. An advisory with no fixed version can be replaced (or removed), mitigated in code, or waived with a reason. A SARIF report goes to `.specone/reports/`.
 - **Weekly:** `specone init --audit-schedule` adds a weekly dependency check ([details](#check-every-pull-request)).
@@ -313,8 +312,8 @@ Next: /specone:fix Stripe key committed in code (src/pay.py:12)
 
 ## Supported AI tools
 
-Claude Code is the verified path: the plugin adds hooks that enforce the
-rules and the owner's slash commands, such as `/specone:approve`. Other
+Claude Code is the verified path: its plugin adds the guard hook and the
+owner's slash commands, such as `/specone:approve`. Other
 tools (Codex, Copilot, Cursor and more) get the same skills and
 `AGENTS.md` rules with `specone init --tools <names>`. [Every tool, its
 skills folder and status](docs/install.md#supported-ai-tools).
@@ -331,15 +330,15 @@ skills folder and status](docs/install.md#supported-ai-tools).
 ## How specone fits with other spec tools
 
 GitHub Spec Kit, Kiro and OpenSpec help you write specs and plans. specone
-does that too, and adds checks by code: approved ACs frozen by hash, a test per AC seen red then green,
-and a done guard the agent cannot skip. It also works alongside Spec Kit
+does that too, and adds checks by code: approved ACs frozen by hash and a test
+per AC seen red then green. The CLI refuses to mark a spec done without its
+proof, and the pull request diff shows a changed proof file. It also works alongside Spec Kit
 and Superpowers and checks their plans by code: [docs/install.md](docs/install.md).
 
-Its layout follows theirs: specs live in `specs/features/<id-lower>/`, each
-spec's `state.json` next to its `spec.md`. Settings and knowledge live in `.specone/`.
-The spec format is open and versioned, but specone-defined, not an industry standard:
+Its layout follows theirs: specs in `specs/features/<id-lower>/`, settings and knowledge in `.specone/`.
+The spec format is open, versioned and specone-defined, not an industry standard:
 [docs/spec-format.md](docs/spec-format.md).
-[A detailed comparison](docs/comparison.md).
+[Detailed comparison](docs/comparison.md).
 
 ## In a team
 
@@ -362,9 +361,8 @@ person approve each spec in one pull request and build it in a second:
 
 ## Security and performance
 
-In Claude Code a hook keeps agents out of
-[secret files](docs/install.md#secret-files) and human-only steps; it is a
-safety net, not a sandbox. specone has no runtime dependencies, pushes only
+The hook that guards [secret files](docs/install.md#secret-files) and
+human-only steps is a safety net, not a sandbox. specone has no runtime dependencies, pushes only
 after your yes, and never merges or deploys. Details: [docs/security.md](docs/security.md),
 [SECURITY.md](SECURITY.md) and [performance](docs/security.md#performance).
 

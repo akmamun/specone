@@ -93,8 +93,8 @@ elsewhere the exact `cli_command` from `specone next`, bare, never your own
 full CLI path. In a copied `specone-*` skill show `! ` followed by that
 `cli_command`, with this line right above the `Next:` line (below any
 `update` or `skills_outdated` line): "Copy only the command starting with
-`!` in the local Codex CLI or another tool with shell mode. In a terminal,
-drop the `!`." Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
+`!` in the local Codex CLI or another tool with shell mode. Put no space
+before the `!`. In a terminal, drop the `!`." Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
 and nothing else on the line. Put prerequisites, the offer to run the step
 and any question above that line. The `Next:` text is exactly what the owner types, never a `<placeholder>`.
 Ask for at most one command per reply, in that `Next:` line; ask for the next

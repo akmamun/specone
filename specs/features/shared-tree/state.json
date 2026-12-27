@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "id": "SHARED-TREE",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-27T13:23:51Z",
+    "hash": "5ba5419a9382a800418aabc500430e35550a8ef0b30cb63b74b820cfea17c42d",
+    "ac_hashes": {
+      "SHARED-TREE-AC01": "613186b8ff0c9430622f2247097d4762f014ff02411585ab0c8f32153354b08e",
+      "SHARED-TREE-AC02": "1ef053164ddc4fe602cc36d780d6684e882c7b6320ed9926be214c52211eb3fa",
+      "SHARED-TREE-AC03": "21f9871de9c7f0cae90384fd398aed9a5ce24d0f78733fe93e7143145f65f28e"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SHARED-TREE",
+      "command_sha256": "ef45dac9307e933b5b274533e3cff97d63bda20bc82d2532d3208f4a4e595cca",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4bf939027d570ecce9aa1803d962ca02a4b53c85",
+      "dirty": true,
+      "duration_s": 27.088,
+      "started_at": "2026-12-27T13:35:02Z",
+      "output_tail": "tures/other/changes/2026-12-27-[141 chars].md'] != []\n\nFirst list contains 5 additional elements.\nFirst extra element 0:\n'specs/features/other/changes/2026-12-27-other.md'\n\n+ []\n- ['specs/features/other/changes/2026-12-27-other.md',\n-  'specs/features/other/changes/a.md',\n-  'specs/features/other/pr.md',\n-  'specs/features/other/review.sarif',\n-  'specs/features/other/spec.md']\n\n======================================================================\nFAIL: test_SHARED_TREE_AC01_review_lens_not_dirty (tests.test_shared_tree.RecordFilesAC01Test.test_SHARED_TREE_AC01_review_lens_not_dirty)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_shared_tree.py\", line 122, in test_SHARED_TREE_AC01_review_lens_not_dirty\n    self.assertEqual(self.lenses_dirty(root), [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['security', 'spec-compliance'] != []\n\nFirst list contains 2 additional elements.\nFirst extra element 0:\n'security'\n\n- ['security', 'spec-compliance']\n+ []\n\n======================================================================\nFAIL: test_SHARED_TREE_AC01_testrun_not_dirty (tests.test_shared_tree.RecordFilesAC01Test.test_SHARED_TREE_AC01_testrun_not_dirty)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_shared_tree.py\", line 128, in test_SHARED_TREE_AC01_testrun_not_dirty\n    self.assertFalse(self.run_dirty(root))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not false\n\n======================================================================\nFAIL: test_SHARED_TREE_AC01_skip_proven_reuses (tests.test_shared_tree.SkipProvenAC01Test.test_SHARED_TREE_AC01_skip_proven_reuses)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_shared_tree.py\", line 150, in test_SHARED_TREE_AC01_skip_proven_reuses\n    self.assertEqual(payload.get(\"proven_by\"), OTHER, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'OTHER' : {'schema': 'specone.testrun/1', 'ok': True, 'id': 'DEMO', 'run': {'phase': 'verify', 'command': '/opt/homebrew/opt/python@3.15/bin/python3.15 -c \"import pathlib; pathlib.Path(r\\'/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmptd9q8_dp/ran\\').touch()\"', 'command_sha256': '5cacf44129f6cae35a308b95fec86420aa85a3e532b2529b54dae118e33e8adf', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': 'aa972b1da20f85ccbaad7dcd9f2a86d98eba64ff', 'dirty': True, 'duration_s': 0.031, 'started_at': '2026-12-27T13:35:15Z', 'output_tail': '', 'move_index': 7, 'collection_error': False}, 'reuse_refused': \"no reuse of another spec's run: 1 uncommitted feature files\", 'claim': {'folder': '/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmppxeaudw4', 'branch': 'main', 'tool': 'unknown', 'at': '2026-12-27T13:35:15Z', 'history': [], 'stalled': False}}\n\n======================================================================\nFAIL: test_SHARED_TREE_AC02_rename_across_the_line_and_own_entries (tests.test_shared_tree.StillDirtyAC02Test.test_SHARED_TREE_AC02_rename_across_the_line_and_own_entries)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_shared_tree.py\", line 170, in test_SHARED_TREE_AC02_rename_across_the_line_and_own_entries\n    self.assertIn(\"src/x.py\", dirty_list(root) or [])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'src/x.py' not found in ['specs/features/other/changes/x.md']\n\n----------------------------------------------------------------------\nRan 12 tests in 26.437s\n\nFAILED (failures=13)\nFAILED: 1 of 1 modules failed (1 modules, 12 tests, 5 workers (load 15.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SHARED-TREE",
+      "command_sha256": "ef45dac9307e933b5b274533e3cff97d63bda20bc82d2532d3208f4a4e595cca",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "53a9cea49bdad87d31b6a17aa8f21b90c3e76de5",
+      "dirty": false,
+      "duration_s": 21.198,
+      "started_at": "2026-12-27T13:37:46Z",
+      "output_tail": "python3 scripts/test_spec.py \"SHARED-TREE\"\nOK: 1 modules, 12 tests, 5 workers (load 7.5 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SHARED-TREE",
+      "command_sha256": "ef45dac9307e933b5b274533e3cff97d63bda20bc82d2532d3208f4a4e595cca",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "53a9cea49bdad87d31b6a17aa8f21b90c3e76de5",
+      "dirty": true,
+      "duration_s": 26.321,
+      "started_at": "2026-12-27T13:42:09Z",
+      "output_tail": "python3 scripts/test_spec.py \"SHARED-TREE\"\n==== FAILED cli: tests.test_shared_tree (exit 1) ====\n.......FFF......\n======================================================================\nFAIL: test_SHARED_TREE_AC02_rename_leaves_review_scope_unchanged (tests.test_shared_tree.ReviewFixesAC02Test.test_SHARED_TREE_AC02_rename_leaves_review_scope_unchanged)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_shared_tree.py\", line 219, in test_SHARED_TREE_AC02_rename_leaves_review_scope_unchanged\n    self.assertNotIn(\"src/x.py\", changed_files(load_project(str(root)), None) or [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'src/x.py' unexpectedly found in ['specs/features/other/changes/x.md', 'src/x.py']\n\n======================================================================\nFAIL: test_SHARED_TREE_AC02_specs_dir_root_docs_stay_dirty (tests.test_shared_tree.ReviewFixesAC02Test.test_SHARED_TREE_AC02_specs_dir_root_docs_stay_dirty)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_shared_tree.py\", line 237, in test_SHARED_TREE_AC02_specs_dir_root_docs_stay_dirty\n    self.assertEqual(dirty_list(root), [\"docs/pr.md\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != ['docs/pr.md']\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n'docs/pr.md'\n\n- []\n+ ['docs/pr.md']\n\n======================================================================\nFAIL: test_SHARED_TREE_AC02_worktree_rename_to_record_path_counts (tests.test_shared_tree.ReviewFixesAC02Test.test_SHARED_TREE_AC02_worktree_rename_to_record_path_counts)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_shared_tree.py\", line 209, in test_SHARED_TREE_AC02_worktree_rename_to_record_path_counts\n    self.assertIn(\"src/x.py\", dirty_list(root) or [])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'src/x.py' not found in ['/x.py']\n\n----------------------------------------------------------------------\nRan 16 tests in 25.749s\n\nFAILED (failures=3)\nFAILED: 1 of 1 modules failed (1 modules, 16 tests, 5 workers (load 14.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SHARED-TREE",
+      "command_sha256": "ef45dac9307e933b5b274533e3cff97d63bda20bc82d2532d3208f4a4e595cca",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f73f7abf334cece946a3d008d67ee5b784558312",
+      "dirty": false,
+      "duration_s": 23.835,
+      "started_at": "2026-12-27T13:44:26Z",
+      "output_tail": "python3 scripts/test_spec.py \"SHARED-TREE\"\nOK: 1 modules, 16 tests, 5 workers (load 8.3 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SHARED-TREE",
+      "command_sha256": "ef45dac9307e933b5b274533e3cff97d63bda20bc82d2532d3208f4a4e595cca",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "de6552e6fab57828af2466b1c799544f4cd11d56",
+      "dirty": true,
+      "duration_s": 31.353,
+      "started_at": "2026-12-27T13:46:55Z",
+      "output_tail": "python3 scripts/test_spec.py \"SHARED-TREE\"\n==== FAILED cli: tests.test_shared_tree (exit 1) ====\n.........F.......\n======================================================================\nFAIL: test_SHARED_TREE_AC02_worktree_rename_keeps_the_next_entry (tests.test_shared_tree.ReviewFixesAC02Test.test_SHARED_TREE_AC02_worktree_rename_keeps_the_next_entry)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_shared_tree.py\", line 220, in test_SHARED_TREE_AC02_worktree_rename_keeps_the_next_entry\n    self.assertIn(\"src/y.py\", dirty_list(root) or [])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'src/y.py' not found in ['DME.md', 'README.md']\n\n----------------------------------------------------------------------\nRan 17 tests in 30.759s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 17 tests, 5 workers (load 20.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SHARED-TREE",
+      "command_sha256": "ef45dac9307e933b5b274533e3cff97d63bda20bc82d2532d3208f4a4e595cca",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d41cc18ece10df6c27ca40d432ee8ea1f9396446",
+      "dirty": false,
+      "duration_s": 30.992,
+      "started_at": "2026-12-27T13:48:02Z",
+      "output_tail": "python3 scripts/test_spec.py \"SHARED-TREE\"\nOK: 1 modules, 17 tests, 5 workers (load 15.8 on 10 CPUs)\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1dfd853056286d1f579bf871333fdacd59b23813",
+      "dirty": false,
+      "duration_s": 245.353,
+      "started_at": "2026-12-27T13:50:09Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 269 modules, 6134 tests, 5 workers (load 9.1 on 10 CPUs)\n",
+      "move_index": 12,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "16cf02b279e81f8711fd12c9af3b0052d86e6347",
+      "duration_s": 2169.246,
+      "started_at": "2026-12-27T14:37:55Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 270 modules, 6143 tests, 3 workers\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 15,
+      "proven_by": "SYNC-AMEND"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "122aa83b267c6c88e384b1077f0e6dc6882055c7",
+      "duration_s": 1573.733,
+      "started_at": "2026-12-27T15:16:00Z",
+      "output_tail": "s/cli/patterns.md cites `plugin/cli/src/specone/workflow.py:1144`, but none of the entry's terms is near that line; the nearest line that holds one is line 1138\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:95: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/workflow.py:2876`, but none of the entry's terms is near that line; the nearest line that holds one is line 2886\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:101: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/workflow.py:2786`, but none of the entry's terms is near that line; the nearest line that holds one is line 2807\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:197: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/context.py:1924`, but none of the entry's terms is near that line; the nearest line that holds one is line 1911\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:334: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/workflow.py:1714`, but none of the entry's terms is near that line; the nearest line that holds one is line 1734\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 17 warning(s) in 242 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 17,
+      "proven_by": "BANG-SPACE"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-27T13:17:34Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-27T13:23:02Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-27T13:23:51Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-27T13:33:38Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-27T13:33:42Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T13:38:14Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-27T13:41:08Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3 F4 F6 F7 F8",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T13:44:58Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3 F4 F6 F7 F8 done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-27T13:46:45Z",
+      "by": "specone",
+      "note": "review fixes F10",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T13:48:43Z",
+      "by": "specone",
+      "note": "review fix F10 done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T13:49:03Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-27T13:50:07Z",
+      "by": "specone",
+      "note": "verify fix: rename_origins reads the prefix with secrets.git_text (MINORS-CLEANUP-AC02), no behavior change",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T13:54:29Z",
+      "by": "specone",
+      "note": "verify fix rename_origins git_text, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T13:54:38Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-27T14:21:39Z",
+      "by": "specone",
+      "note": "verify fix check (typecheck in test_sync_amend.py, pattern budget), no behavior change",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T15:14:19Z",
+      "by": "specone",
+      "note": "verify fix check, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T15:15:55Z",
+      "by": "specone",
+      "note": "review clean after the verify fix",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-27T15:43:30Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "dda6eb8d8854a5015d612f717f765e4c68af0ebc",
+    "at": "2026-12-27T15:43:28Z"
+  },
+  "last_sync": {
+    "commit": "e8983ea330d3d59eb994ab605640f9d208c1cd33",
+    "ac_sha256": "9ba07494fc25d7d35054f0abeae2af7e1c3232ae600ce2efb5886059c5574dda",
+    "at": "2026-12-27T15:15:55Z"
+  },
+  "knowledge": {
+    "at": "2026-12-27T15:42:55Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "knowledge was recorded before the verify fix; the fix (test helper rename, shorter pattern entry) adds nothing new",
+    "move_index": 17
+  }
+}
