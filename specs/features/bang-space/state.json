@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "BANG-SPACE",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -75,6 +75,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "9995e3b951da023d310d75b38e33afcecd4f130f",
+      "dirty": false,
+      "duration_s": 487.434,
+      "started_at": "2026-12-27T14:10:11Z",
+      "output_tail": "not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 18 warning(s) in 242 spec(s)\n== typecheck ==\ncd plugin/cli && <project>/.venv/bin/mypy\ntests/test_sync_amend.py:58: error: Argument 1 of \"verifying\" is incompatible with supertype \"tests.test_verify_once.SharedProofCase\"; supertype defines the argument type as \"Path\"  [override]\ntests/test_sync_amend.py:58: note: This violates the Liskov substitution principle\ntests/test_sync_amend.py:58: note: See https://mypy.readthedocs.io/en/stable/common_issues.html#incompatible-overrides\nFound 1 error in 1 file (checked 329 source files)\nmake[1]: *** [typecheck] Error 1\n== coverage ==\n==== FAILED cli: tests.test_knowledge_fresh_repo (exit 1) ====\n...F\n======================================================================\nFAIL: test_ac03_validate_lists_no_pattern_warnings (tests.test_knowledge_fresh_repo.KnowledgeFreshRepoTest.test_ac03_validate_lists_no_pattern_warnings)\nKNOWLEDGE-FRESH-AC03: repo validate has no pattern budget or heading issue.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_knowledge_fresh_repo.py\", line 53, in test_ac03_validate_lists_no_pattern_warnings\n    self.assertEqual(found, [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^\nAssertionError: Lists differ: [{'severity': 'warning', 'code': 'patterns[251 chars]t.'}] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n{'severity': 'warning', 'code': 'patterns_over_budget', 'spec_id': None, 'file': '.specone/knowledge/apps/cli', 'line': None, 'message': '.specone/knowledge/apps/cli pattern files hold 8006 tokens, over [knowledge] patterns_token_budget = 8000', 'hint': 'Shorten or drop entries until they fit.'}\n\n+ []\n- [{'code': 'patterns_over_budget',\n-   'file': '.specone/knowledge/apps/cli',\n-   'hint': 'Shorten or drop entries until they fit.',\n-   'line': None,\n-   'message': '.specone/knowledge/apps/cli pattern files hold 8006 tokens, over '\n-              '[knowledge] patterns_token_budget = 8000',\n-   'severity': 'warning',\n-   'spec_id': None}]\n\n----------------------------------------------------------------------\nRan 4 tests in 1.658s\n\nFAILED (failures=1)\nFAILED: 1 of 270 modules failed (270 modules, 6143 tests, 3 workers)\nmake[1]: *** [coverage] Error 1\nFAILED: typecheck coverage\nmake: *** [check] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -139,6 +156,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-27T14:21:39Z",
+      "by": "specone",
+      "note": "verify failed: check",
+      "rework": true,
       "forced": false
     }
   ],
