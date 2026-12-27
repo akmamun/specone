@@ -23,7 +23,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/codex-review-inline-fallback-gated",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "When Codex cannot delegate, a full-lane review has no inline per-lens checklist: the only fallback text that names references/reviewer-spec-compliance.md and the spec-compliance-then-security order is marked 'Outside Codex only' (portable copy templates/skills/specone-review/SKILL.md:130 too)."
           },
@@ -52,11 +53,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T11:10:23Z",
             "seen_commit": "051064b7b2aee3cda69e871c5b5d71cdb082cf2e",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T11:18:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "92aceceea3d1c93df5c411d884f2789d2ed6ac6c",
+              "at": "2026-12-27T11:18:41Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4f608dbfad5775c5fdd64f317d57230518922accc8697b479a52f433d336a7da"
@@ -65,7 +71,8 @@
         },
         {
           "ruleId": "spec-compliance/unsafe-directory-duplicates-is-real-dir",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "unsafe_directory is a second lstat real-folder helper next to init._is_real_dir (init.py:820); keep one."
           },
@@ -94,11 +101,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T11:10:23Z",
             "seen_commit": "051064b7b2aee3cda69e871c5b5d71cdb082cf2e",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T11:18:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "92aceceea3d1c93df5c411d884f2789d2ed6ac6c",
+              "at": "2026-12-27T11:18:41Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e5f42992926f6c4f75e24b6a4a9b11ae29fc8da4ee01cd3ca1e31e55c6ece83a"
@@ -151,15 +163,15 @@
       "properties": {
         "spec_id": "CODEX-AGENTS",
         "last_review": {
-          "commit": "051064b7b2aee3cda69e871c5b5d71cdb082cf2e",
+          "commit": "92aceceea3d1c93df5c411d884f2789d2ed6ac6c",
           "spec_sha256": "14f929008e99d1d34d894e4cdee6ab86704b823ce7f19c8c3be7d3c27d66e59b",
           "ac_sha256": "6cd26b2867e5868b1f92b45cb0f6759c28d9a82050b05d420e362dc32361c431",
-          "at": "2026-12-27T11:10:24Z",
+          "at": "2026-12-27T11:18:41Z",
           "lenses": {
-            "spec-compliance": "051064b7b2aee3cda69e871c5b5d71cdb082cf2e",
-            "security": "051064b7b2aee3cda69e871c5b5d71cdb082cf2e"
+            "spec-compliance": "92aceceea3d1c93df5c411d884f2789d2ed6ac6c",
+            "security": "92aceceea3d1c93df5c411d884f2789d2ed6ac6c"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }

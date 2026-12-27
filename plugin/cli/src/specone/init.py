@@ -1728,7 +1728,7 @@ def plan_init(
         )
         warnings.append({"code": "launcher_absolute", "app": None, "files": [], "message": message})
     specify = root / SPECIFY_DIR
-    if specify.is_dir() and not codex_agents.unsafe_directory(specify):  # P14-24 (CLI-INIT)
+    if specify.is_dir() and not specify.is_symlink():  # P14-24 (CLI-INIT Constraints)
         warnings.append(
             {
                 "code": "speckit_found",
