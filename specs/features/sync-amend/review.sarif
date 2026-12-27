@@ -21,6 +21,9 @@
               "id": "spec-compliance/refusal-case-message-untested"
             },
             {
+              "id": "spec-compliance/reopen-spec-sync-bullet-order"
+            },
+            {
               "id": "spec-compliance/reopen-step3-breaks-frozen-tests"
             }
           ]
@@ -29,7 +32,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/copy-source-rule-partial",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_copy_counts does not check that S is not cancelled or that S's run falls after S last entered implementing, so a VERIFY-ONCE copy counts where S's run no longer meets AMEND-PROOF's proof rule."
           },
@@ -58,11 +62,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T14:01:24Z",
             "seen_commit": "76d1f4f9003696a694b2f4748f9137e8b0970392",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T14:07:44Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "590a5110f718746ede059abd49246abbac08237a",
+              "at": "2026-12-27T14:07:44Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "2e8be536199f5465d4cfe19137f9f49a0d6ff6d4e9e65eae2b8e1318b4f64dd3"
@@ -71,7 +80,8 @@
         },
         {
           "ruleId": "spec-compliance/copy-test-not-isolated",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The refused half of the copy test spoils X's own copy through failed_by too, so it passes without the check of S's run."
           },
@@ -100,11 +110,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T14:01:24Z",
             "seen_commit": "76d1f4f9003696a694b2f4748f9137e8b0970392",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T14:07:44Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "590a5110f718746ede059abd49246abbac08237a",
+              "at": "2026-12-27T14:07:44Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "d8a2db9a124952ca185f35a7dbc50e94b5b26f5a4c4c5a7b9d2c7038d36e5d6b"
@@ -113,7 +128,8 @@
         },
         {
           "ruleId": "spec-compliance/refusal-case-message-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The refusal test checks SPEC in the output, which the `--source DEMO:` prefix always holds; it does not check the message names the case."
           },
@@ -142,11 +158,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T14:01:24Z",
             "seen_commit": "76d1f4f9003696a694b2f4748f9137e8b0970392",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T14:07:44Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "590a5110f718746ede059abd49246abbac08237a",
+              "at": "2026-12-27T14:07:44Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "d8a2db9a124952ca185f35a7dbc50e94b5b26f5a4c4c5a7b9d2c7038d36e5d6b"
@@ -155,7 +176,8 @@
         },
         {
           "ruleId": "spec-compliance/reopen-step3-breaks-frozen-tests",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The rewritten reopen step 3 drops text that SKILL-SPEC-REVIEW-AC03's test pins (the `approved` to `verifying`, or `done` bullet, `blocked`, `cancelled`, edit before amend) and AGENT-LOOP-AC07's test refuses any `--source` in step 3; the full suite fails."
           },
@@ -184,11 +206,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T14:01:24Z",
             "seen_commit": "76d1f4f9003696a694b2f4748f9137e8b0970392",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T14:07:44Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "590a5110f718746ede059abd49246abbac08237a",
+              "at": "2026-12-27T14:07:44Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e56189194823239d91a416de1be30efd36f034888cbfd7ae62cd1c1c40f87d46"
@@ -197,7 +224,8 @@
         },
         {
           "ruleId": "security/copy-proof-skips-source-window",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A VERIFY-ONCE copy counts without checking that S is not cancelled or that S's run is in S's current round."
           },
@@ -226,14 +254,61 @@
             "verified": false,
             "cwe": "CWE-345",
             "fix": "Load S's state, refuse when cancelled, accept only runs with move_index >= implementing_start.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T14:01:25Z",
             "seen_commit": "76d1f4f9003696a694b2f4748f9137e8b0970392",
+            "fixed_at": "2026-12-27T14:07:44Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "590a5110f718746ede059abd49246abbac08237a",
+              "at": "2026-12-27T14:07:44Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2e8be536199f5465d4cfe19137f9f49a0d6ff6d4e9e65eae2b8e1318b4f64dd3"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/reopen-spec-sync-bullet-order",
+          "level": "note",
+          "message": {
+            "text": "The spec-sync bullet comes after the general `approved` to `verifying` bullet, so an agent reading top-down may take the plain amend path first."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/spec/reopen.md"
+                },
+                "region": {
+                  "startLine": 38
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "reopen-spec-sync-bullet-order",
+            "file": "plugin/skills/spec/reopen.md",
+            "line": 38,
+            "ac": "SYNC-AMEND-AC03",
+            "summary": "The spec-sync bullet comes after the general `approved` to `verifying` bullet, so an agent reading top-down may take the plain amend path first.",
+            "evidence": "reopen.md:31 and reopen.md:38",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T14:07:44Z",
+            "seen_commit": "590a5110f718746ede059abd49246abbac08237a",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "2e8be536199f5465d4cfe19137f9f49a0d6ff6d4e9e65eae2b8e1318b4f64dd3"
+              "file_sha256": "ddb1f8184b800b65ef91838f95322c41ccb8908894a9def47909e69e50210c0a"
             }
           }
         }
@@ -241,15 +316,15 @@
       "properties": {
         "spec_id": "SYNC-AMEND",
         "last_review": {
-          "commit": "76d1f4f9003696a694b2f4748f9137e8b0970392",
+          "commit": "590a5110f718746ede059abd49246abbac08237a",
           "spec_sha256": "57509b288809e6b2c9139067c99b9890dca4675729f456e2008e2c057c8fb80b",
           "ac_sha256": "51af41b26a641e3869e3e15ae186d4f9cd018d5a27e18d48febea4dafa101aea",
-          "at": "2026-12-27T14:01:25Z",
+          "at": "2026-12-27T14:07:44Z",
           "lenses": {
-            "spec-compliance": "76d1f4f9003696a694b2f4748f9137e8b0970392",
-            "security": "76d1f4f9003696a694b2f4748f9137e8b0970392"
+            "spec-compliance": "590a5110f718746ede059abd49246abbac08237a",
+            "security": "590a5110f718746ede059abd49246abbac08237a"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }
