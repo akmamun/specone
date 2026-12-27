@@ -103,9 +103,10 @@ even for advanced steps.
 - **Stay on one release?** [Pin a tag](docs/install.md#pin-a-version).
 - **No AI tool?** Run `specone init` once, then
   `specone new <ID> --title "<title>"` and `specone validate <ID>`.
-- **Upgrading?** Update the plugin ([how](docs/install.md#upgrade)),
-  restart Claude Code, then run `/specone:init` (or `specone init`) once in
-  each project; `specone next` tells you when.
+- **Upgrading?** Update the plugin
+  ([how](docs/install.md#upgrade)) and restart Claude Code. Then
+  update with `/specone:init`, or `specone init` in a terminal, once in each
+  project; `specone next` tells you when.
 
 [Windows, uninstall and more](docs/install.md). New to
 spec-driven development? Read the [guide](docs/guide.md).
@@ -334,10 +335,10 @@ per AC seen red then green. The CLI refuses to mark a spec done without its
 proof, and the pull request diff shows a changed proof file. It also works alongside Spec Kit
 and Superpowers and checks their plans by code: [docs/install.md](docs/install.md).
 
-Its layout follows theirs: specs live in `specs/features/<id-lower>/`. Settings and knowledge live in `.specone/`.
-The spec format is open and versioned, but specone-defined, not an industry standard:
+Its layout follows theirs: specs in `specs/features/<id-lower>/`, settings and knowledge in `.specone/`.
+The spec format is open, versioned and specone-defined, not an industry standard:
 [docs/spec-format.md](docs/spec-format.md).
-[A detailed comparison](docs/comparison.md).
+[Detailed comparison](docs/comparison.md).
 
 ## In a team
 

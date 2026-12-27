@@ -79,6 +79,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-CLAIMS",
+      "command_sha256": "60290793a223bbf2ec246222dde36f8a083cee6aed8f5314accc6247a2b437f2",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1d234408a3a96a44589452f5138556b594c54908",
+      "dirty": false,
+      "duration_s": 3.728,
+      "started_at": "2026-12-27T14:57:52Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-CLAIMS\"\nOK: 3 modules, 74 tests, 5 workers (load 41.4 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -144,10 +161,38 @@
       "note": "review fixes F1 F2 F3 F4 F5 F6 F7",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T14:57:59Z",
+      "by": "specone",
+      "note": "review fix F1-F7, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T14:59:14Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-27T15:20:22Z",
+      "by": "specone",
+      "note": "verify fix: README upgrade sentence pinned by COMMAND-CONSISTENCY-AC04",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "a192fc39a31d086e46bb3ca8170100315092bac0",
-    "at": "2026-12-27T14:56:52Z"
+    "commit": "1d234408a3a96a44589452f5138556b594c54908",
+    "at": "2026-12-27T14:59:13Z"
   }
 }
