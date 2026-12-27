@@ -1,7 +1,7 @@
 ---
 id: OWNER-INPUT
 title: The owner always knows what to type next, in every tool
-status: draft
+status: active
 owner: akmamun
 app: cli
 code:
@@ -10,6 +10,38 @@ code:
   - plugin/cli/src/specone/init.py
   - plugin/hooks/next-suggest.js
   - plugin/skills/
+  - CONTRIBUTING.md
+  - README.md
+  - docs/PROGRESS.md
+  - docs/cli-json.md
+  - docs/install.md
+  - docs/proposals/2026-12-27-codex-owner-steps.md
+  - docs/schemas/init-1.schema.json
+  - docs/troubleshooting.md
+  - plugin/cli/src/specone/templates/AGENTS.md
+  - plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md
+  - plugin/cli/src/specone/templates/skills/specone-init/SKILL.md
+  - plugin/cli/src/specone/templates/skills/specone-plan/SKILL.md
+  - plugin/cli/src/specone/templates/skills/specone-review/findings.md
+  - plugin/cli/src/specone/templates/skills/specone-security/SKILL.md
+  - plugin/cli/src/specone/templates/skills/specone-security/triage.md
+  - plugin/cli/src/specone/templates/skills/specone-security/upgrades.md
+  - plugin/cli/src/specone/templates/skills/specone-spec/SKILL.md
+  - plugin/cli/src/specone/templates/skills/specone-spec/build-exceptions.md
+  - plugin/cli/src/specone/templates/skills/specone-spec/new-spec.md
+  - plugin/cli/src/specone/templates/skills/specone-spec/questions.md
+  - plugin/cli/src/specone/templates/skills/specone-spec/reopen.md
+  - plugin/cli/src/specone/templates/skills/specone-spec/review-and-approval.md
+  - plugin/cli/src/specone/templates/skills/specone-status/SKILL.md
+  - plugin/cli/src/specone/templates/skills/specone-verify/failures.md
+  - specs/features/clear-questions/spec.md
+  - specs/features/cli-prompt-suggestions/spec.md
+  - specs/features/next-hint/spec.md
+  - specs/features/next-suggest/spec.md
+  - specs/features/owner-commands/spec.md
+  - specs/features/security-clarity/spec.md
+  - specs/features/skill-secure/spec.md
+  - specs/features/waiver-human/spec.md
 tests:
   - plugin/cli/tests/test_owner_input_guard.py
   - plugin/cli/tests/test_owner_input_mod.py
@@ -326,3 +358,4 @@ those tools from running owner-only commands for the owner.
   questions, the owner asked "what should I do next", got one plan with one
   question, and answered "yes go ahead".
 - 2026-12-27: OWNER-INPUT-AC01, OWNER-INPUT-AC02, OWNER-INPUT-AC03, OWNER-INPUT-AC04, OWNER-INPUT-AC05, OWNER-INPUT-AC06, OWNER-INPUT-AC07 amended: Owner-requested Codex review fixes for visible plan consent, separate waiver and upgrade decisions, owner-state verification, suggestion filtering, hook dispatch and trust.
+- 2026-12-27: Done (full lane); change note changes/2026-12-27-owner-input.md.
