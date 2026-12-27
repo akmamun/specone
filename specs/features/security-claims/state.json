@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-CLAIMS",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -28,7 +28,42 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-CLAIMS",
+      "command_sha256": "60290793a223bbf2ec246222dde36f8a083cee6aed8f5314accc6247a2b437f2",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ae3449f2d7259d5dee536f8b0c7b1498c4709800",
+      "dirty": true,
+      "duration_s": 2.972,
+      "started_at": "2026-12-27T14:14:15Z",
+      "output_tail": "-------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 407, in test_SECURITY_CLAIMS_AC06_scanner_note\n    self.assertRegex(text, pattern)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: 'Python installs' not found in ''\n\n======================================================================\nFAIL: test_SECURITY_CLAIMS_AC06_scanner_note (tests.test_security_claims.SkillScanners.test_SECURITY_CLAIMS_AC06_scanner_note) (pattern='#known-gaps|wheels')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 407, in test_SECURITY_CLAIMS_AC06_scanner_note\n    self.assertRegex(text, pattern)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: '#known-gaps|wheels' not found in ''\n\n======================================================================\nFAIL: test_SECURITY_CLAIMS_AC04_install_order_and_flags (tests.test_security_claims.WorkflowInstall.test_SECURITY_CLAIMS_AC04_install_order_and_flags) (template='specone-check.yml.tmpl')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 317, in test_SECURITY_CLAIMS_AC04_install_order_and_flags\n    self.assertIn(first, lines)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 'pip install --require-hashes --no-deps -r ' not found in ['pip install \"git+https://github.com/visieai/specone.git@v{{VERSION}}#subdirectory=plugin/cli\"']\n\n======================================================================\nFAIL: test_SECURITY_CLAIMS_AC04_install_order_and_flags (tests.test_security_claims.WorkflowInstall.test_SECURITY_CLAIMS_AC04_install_order_and_flags) (template='specone-audit.yml.tmpl')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 317, in test_SECURITY_CLAIMS_AC04_install_order_and_flags\n    self.assertIn(first, lines)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 'pip install --require-hashes --no-deps -r ' not found in ['pip install \"git+https://github.com/visieai/specone.git@v{{VERSION}}#subdirectory=plugin/cli\"']\n\n======================================================================\nFAIL: test_SECURITY_CLAIMS_AC04_pins_from_build_requirements (tests.test_security_claims.WorkflowInstall.test_SECURITY_CLAIMS_AC04_pins_from_build_requirements) (template='specone-check.yml.tmpl')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 303, in test_SECURITY_CLAIMS_AC04_pins_from_build_requirements\n    self.assertTrue(path, script)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: '' is not true : pip install \"git+https://github.com/visieai/specone.git@v{{VERSION}}#subdirectory=plugin/cli\"\n\n======================================================================\nFAIL: test_SECURITY_CLAIMS_AC04_pins_from_build_requirements (tests.test_security_claims.WorkflowInstall.test_SECURITY_CLAIMS_AC04_pins_from_build_requirements) (template='specone-audit.yml.tmpl')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 303, in test_SECURITY_CLAIMS_AC04_pins_from_build_requirements\n    self.assertTrue(path, script)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: '' is not true : pip install \"git+https://github.com/visieai/specone.git@v{{VERSION}}#subdirectory=plugin/cli\"\n\n----------------------------------------------------------------------\nRan 20 tests in 0.089s\n\nFAILED (failures=77, errors=1)\nFAILED: 3 of 3 modules failed (3 modules, 74 tests, 5 workers (load 7.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-CLAIMS",
+      "command_sha256": "60290793a223bbf2ec246222dde36f8a083cee6aed8f5314accc6247a2b437f2",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ae3449f2d7259d5dee536f8b0c7b1498c4709800",
+      "dirty": true,
+      "duration_s": 2.756,
+      "started_at": "2026-12-27T14:14:29Z",
+      "output_tail": "-----------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 407, in test_SECURITY_CLAIMS_AC06_scanner_note\n    self.assertRegex(text, pattern)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: 'Python installs' not found in ''\n\n======================================================================\nFAIL: test_SECURITY_CLAIMS_AC06_scanner_note (tests.test_security_claims.SkillScanners.test_SECURITY_CLAIMS_AC06_scanner_note) (pattern='#known-gaps|wheels')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 407, in test_SECURITY_CLAIMS_AC06_scanner_note\n    self.assertRegex(text, pattern)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: '#known-gaps|wheels' not found in ''\n\n======================================================================\nFAIL: test_SECURITY_CLAIMS_AC04_install_order_and_flags (tests.test_security_claims.WorkflowInstall.test_SECURITY_CLAIMS_AC04_install_order_and_flags) (template='specone-check.yml.tmpl')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 317, in test_SECURITY_CLAIMS_AC04_install_order_and_flags\n    self.assertIn(first, lines)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 'pip install --require-hashes --no-deps -r ' not found in ['pip install \"git+https://github.com/visieai/specone.git@v{{VERSION}}#subdirectory=plugin/cli\"']\n\n======================================================================\nFAIL: test_SECURITY_CLAIMS_AC04_install_order_and_flags (tests.test_security_claims.WorkflowInstall.test_SECURITY_CLAIMS_AC04_install_order_and_flags) (template='specone-audit.yml.tmpl')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 317, in test_SECURITY_CLAIMS_AC04_install_order_and_flags\n    self.assertIn(first, lines)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 'pip install --require-hashes --no-deps -r ' not found in ['pip install \"git+https://github.com/visieai/specone.git@v{{VERSION}}#subdirectory=plugin/cli\"']\n\n======================================================================\nFAIL: test_SECURITY_CLAIMS_AC04_pins_from_build_requirements (tests.test_security_claims.WorkflowInstall.test_SECURITY_CLAIMS_AC04_pins_from_build_requirements) (template='specone-check.yml.tmpl')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 303, in test_SECURITY_CLAIMS_AC04_pins_from_build_requirements\n    self.assertTrue(path, script)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: '' is not true : pip install \"git+https://github.com/visieai/specone.git@v{{VERSION}}#subdirectory=plugin/cli\"\n\n======================================================================\nFAIL: test_SECURITY_CLAIMS_AC04_pins_from_build_requirements (tests.test_security_claims.WorkflowInstall.test_SECURITY_CLAIMS_AC04_pins_from_build_requirements) (template='specone-audit.yml.tmpl')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 303, in test_SECURITY_CLAIMS_AC04_pins_from_build_requirements\n    self.assertTrue(path, script)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: '' is not true : pip install \"git+https://github.com/visieai/specone.git@v{{VERSION}}#subdirectory=plugin/cli\"\n\n----------------------------------------------------------------------\nRan 20 tests in 0.068s\n\nFAILED (failures=78)\nFAILED: 3 of 3 modules failed (3 modules, 74 tests, 5 workers (load 8.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -63,6 +98,15 @@
       "at": "2026-12-27T14:12:11Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-27T14:12:20Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
