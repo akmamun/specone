@@ -41,7 +41,7 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for the installer, dispatch, worktree and continuation evidence (covers: CODEX-AGENTS-AC01, CODEX-AGENTS-AC02, CODEX-AGENTS-AC03, CODEX-AGENTS-AC04)
+- [x] 1.1 Write failing tests for the installer, dispatch, worktree and continuation evidence (covers: CODEX-AGENTS-AC01, CODEX-AGENTS-AC02, CODEX-AGENTS-AC03, CODEX-AGENTS-AC04)
 - [ ] 1.2 Install roles safely in each checkout, report results and document setup (covers: CODEX-AGENTS-AC01, CODEX-AGENTS-AC03; reuse: plan_init (plugin/cli/src/specone/init.py:1635))
 - [ ] 1.3 Prefer authorized roles and keep inline fallback and owner gates (covers: CODEX-AGENTS-AC02; reuse: step dispatch (plugin/skills/spec/SKILL.md:144))
 - [ ] 1.4 Implement the isolated opt-in continuation run and evidence scorer (covers: CODEX-AGENTS-AC04; reuse: live harness (scripts/tool_live.py:206))

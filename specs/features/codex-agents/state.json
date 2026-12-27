@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CODEX-AGENTS",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -26,7 +26,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=CODEX-AGENTS",
+      "command_sha256": "ae6fd0a0d4af061857a30b49919e0046c2cc63953cb6e6065ff3d4dbaf8ca44f",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a41efb6d30077d12025b7cc11027e2db73cc46b1",
+      "dirty": true,
+      "duration_s": 33.042,
+      "started_at": "2026-12-27T10:14:26Z",
+      "output_tail": "idate <id> --json: fix each plan_source_missing (a reuse: citation that does not exist) with the real file:line or new pattern: <why>, at most 3 tries, then ask the user (cli-knowledge-ac05). 7. **guard and move.** - from approved: run specone state set <id> planned --by specone --note \"plan written\" --json. if it refuses with plan_missing, it lists the ac ids that tasks does not mention: add tasks for them (fresh architect, or by hand), write the file and run it again; at most 3 tries, then ask the user. never pass --force. - from planned or implementing (a revision; no move re-enters planned): run specone context <id> --brief --json and read design.missing_acs, the ac ids the plan guard would name (the cli computes it; never compare the lists yourself). empty: done. else add tasks for them, write the file and check again, at most 3 tries, then ask the user. from planned, the build meets the plan guard again on the way to implementing. from implementing, move nothing; return to the build. - autonomy balanced (the only phase 1 level): do not ask for plan approval. 8. **report.** print one line: plan for <id>: <design.tasks_total> tasks, files: <paths>, with <design.tasks_total> from specone context <id> --brief --json and <paths> from the files to change rows of design.md; add host plan: <path> when there is one. ## blocked and handoff - {\"status\": \"blocked\", \"question\": ...} from the architect: ask the user, then start a fresh architect with the answer. - {\"status\": \"handoff\", \"notes\": ...}: run specone handoff <id> --note - --json (stdin: <its notes>), then start a fresh architect from specone context <id> --role plan --json and .specone/state/<id>.handoff.md only. - output that is not valid json: one fresh retry, then draft as in **without subagents or hooks**. - keep only the returned summary, never the agent\\'s transcript. ## without subagents or hooks draft the plan yourself, in a separate pass: read the agent file (${claude_plugin_root}/agents/architect.md, or ${claude_skill_dir}/references/architect.md; in other tools: references/architect.md in this skill\\'s folder) and follow its rules, reading only the files step 3 lists. the template is references/design.md in this skill\\'s folder when the plugin path is not filled in. everything else is the same. ## finish when specone-spec runs this step, return to it only: {\"step\": \"plan\", \"status\": \"ok\" | \"blocked\" | \"stopped\", \"summary\": \"...\", \"next\": \"implement\"}. when run alone, show the next step from specone next --json per the spec skill\\'s **tell the human the next step**: any offer above the next: line, the last line; never offer a human-only step. when only your own agents are still running and the owner has nothing to run, approve or answer, end the reply with one plain line saying you are waiting for them and will go on by yourself, and no next: line. add a next: line again only with a real step for the owner.' : Missing native routing for architect\n\n======================================================================\nFAIL: test_CODEX_AGENTS_AC03_linked_checkout (tests.test_codex_agents.CodexAgents.test_CODEX_AGENTS_AC03_linked_checkout)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_codex_agents.py\", line 108, in test_CODEX_AGENTS_AC03_linked_checkout\n    self.assertEqual({p.stem for p in paths}, {f\"specone-{r}\" for r in ROLES})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the second set but not the first:\n'specone-reviewer-security'\n'specone-implementer'\n'specone-reviewer-spec-compliance'\n'specone-spec-reviewer'\n'specone-architect'\n'specone-test-writer'\n'specone-knowledge-curator'\n\n----------------------------------------------------------------------\nRan 4 tests in 1.737s\n\nFAILED (failures=4)\nFAILED: 2 of 2 modules failed (2 modules, 36 tests, 5 workers (load 8.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -61,6 +79,15 @@
       "at": "2026-12-27T10:12:49Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-27T10:12:55Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
