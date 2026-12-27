@@ -1,0 +1,44 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SHARED-TREE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: DONE-SHARED-FILES second Constraint (dirty_feature_files and done_uncommitted unchanged) not amended",
+      "step": null,
+      "at": "2026-12-27T13:21:46Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC03 left out the CLI-MAP-AC07 build-branch path",
+      "step": null,
+      "at": "2026-12-27T13:21:46Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: deleted, renamed and index-hidden record files not stated",
+      "step": null,
+      "at": "2026-12-27T13:21:47Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: unparsable spec.md of another spec had no outcome",
+      "step": null,
+      "at": "2026-12-27T13:21:47Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Record files glossary narrower than AC01",
+      "step": null,
+      "at": "2026-12-27T13:21:47Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: specs_dir, index-hidden, HEAD not in Glossary",
+      "step": null,
+      "at": "2026-12-27T13:21:47Z"
+    }
+  ],
+  "summary": null
+}

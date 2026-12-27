@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "BANG-SPACE",
+  "state": "spec_review",
+  "lane": "full",
+  "approval": null,
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-27T13:17:34Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-27T13:23:02Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

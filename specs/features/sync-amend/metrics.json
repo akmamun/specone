@@ -1,0 +1,44 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SYNC-AMEND",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: --source X from any amendable state could reuse a verify run from before an earlier amend",
+      "step": null,
+      "at": "2026-12-27T13:22:24Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: reopen used --source ID for any verifying reopen, not only a spec-sync change",
+      "step": null,
+      "at": "2026-12-27T13:22:24Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: retry without --source on any refusal hid real errors",
+      "step": null,
+      "at": "2026-12-27T13:22:24Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: blocked_from and question after the move not stated",
+      "step": null,
+      "at": "2026-12-27T13:22:24Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: other blocked_from values (baselined draft) not covered",
+      "step": null,
+      "at": "2026-12-27T13:22:24Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Glossary missed blocked_from, red run, portable copies, amend",
+      "step": null,
+      "at": "2026-12-27T13:22:25Z"
+    }
+  ],
+  "summary": null
+}

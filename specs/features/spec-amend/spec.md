@@ -59,3 +59,4 @@ Changing an approved AC takes six hand steps today: edit, History line, a move b
 - 2026-12-23: Amended by AMEND-PROOF: SPEC-AMEND-AC01 gains the `--source` History line form; SPEC-AMEND-AC02 resumes the build at `verifying` with the source's proof, without a new red and green run (AMEND-PROOF-AC01, AC02).
 - 2026-12-23: SPEC-AMEND-AC01, SPEC-AMEND-AC02 amended: AMEND-PROOF adds the --source History line form and the amend path that resumes at verifying with the source's proof
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-spec-amend.md.
+- 2026-12-27: Amended by SYNC-AMEND: SPEC-AMEND-AC01, SPEC-AMEND-AC02: amend also accepts a `blocked` spec whose `blocked_from` is `approved` to `verifying` (AC01); with `--source` naming the spec itself, approval moves it straight to `verifying` with no new red run, which also changes the Constraint on the build after approval (AC02) (pending the owner's approval of SYNC-AMEND). AC text unchanged.

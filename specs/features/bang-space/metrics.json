@@ -1,0 +1,26 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "BANG-SPACE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "readability: hint sentence over 25 words; rule split into its own sentence",
+      "step": null,
+      "at": "2026-12-27T13:21:16Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: troubleshooting named only Codex and Copilot CLI; the real case was Claude Code",
+      "step": null,
+      "at": "2026-12-27T13:21:17Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Glossary missed copied skill and owner step; route name unclear",
+      "step": null,
+      "at": "2026-12-27T13:21:17Z"
+    }
+  ],
+  "summary": null
+}
