@@ -184,7 +184,8 @@
               "secret_allow_denied",
               "secrets_config_invalid",
               "merge_driver_kept",
-              "merge_driver_not_set"
+              "merge_driver_not_set",
+              "guard_hook_not_added"
             ]
           },
           "app": {
@@ -330,6 +331,22 @@
         "additionalProperties": false
       }
     },
+    "guard_hooks": {
+      "description": "OWNER-INPUT-AC06: the specone guard hook for each Codex, Copilot CLI or Gemini CLI set up; `not_added` when the file is left alone (warning `guard_hook_not_added`).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tool": {"enum": ["codex", "copilot", "gemini"]},
+          "file": {"type": "string"},
+          "event": {"type": "string"},
+          "command": {"type": "string"},
+          "action": {"enum": ["create", "update", "unchanged", "not_added"]}
+        },
+        "required": ["tool", "file", "event", "command", "action"],
+        "additionalProperties": false
+      }
+    },
     "completion_guidance": {
       "type": "array",
       "items": {
@@ -388,6 +405,7 @@
     "tools_detected",
     "launcher",
     "tools",
+    "guard_hooks",
     "completion_guidance",
     "prompt_guidance",
     "knowledge_templates",

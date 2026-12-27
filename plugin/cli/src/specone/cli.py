@@ -366,6 +366,10 @@ def read_free_text(args: argparse.Namespace) -> None:
             check_text(f"--{name.replace('_', '-')}", value, title=name == "title")
 
 
+# OWNER-INPUT-AC06: the hosts `guard --host` takes on the fast path (guard.HOSTS).
+GUARD_HOSTS = ("codex", "copilot", "gemini")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Runs the CLI.
 
@@ -384,6 +388,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         from specone.guard import hook_main
 
         return hook_main(sys.stdin, sys.stdout)
+    if raw[:2] == ["guard", "--host"] and len(raw) == 3 and raw[2] in GUARD_HOSTS:
+        # OWNER-INPUT-AC06: the same hook path for Codex, Copilot CLI and Gemini CLI.
+        from specone.guard import hook_main
+
+        return hook_main(sys.stdin, sys.stdout, raw[2])
     want_json = _wants_json(raw)
     try:
         parser = _build(None if COMMANDS is not None else _only_command(raw))[0]
