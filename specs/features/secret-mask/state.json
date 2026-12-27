@@ -1,31 +1,11 @@
 {
   "schema_version": 1,
   "id": "SECRET-MASK",
-  "state": "blocked",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-27T14:07:37Z",
-    "hash": "8577f2444500916b70d5db810e2385b0782c5f7522cd813e07cf2ca5168d278b",
-    "ac_hashes": {
-      "SECRET-MASK-AC01": "f8860c593bf8d0ba48bb7389b64596f8bd0a4340bb8449494bb3edd673e13661",
-      "SECRET-MASK-AC02": "66cbda425f3342b862228a4910893a7128df9407dc928aca6e725d3721cc3311",
-      "SECRET-MASK-AC03": "cbbc76153d7795b2a58a9173bf40d47a1e51751d0994261db9cd536ec6b83fbe",
-      "SECRET-MASK-AC04": "c64619cd3deabf84c5b4d7713d6b9746c2bf4f34459ca6948f86bce30e0cce85"
-    },
-    "hash_version": 2,
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
-  "blocked_from": "verifying",
-  "question": "SECRET-MASK verify: checks pass (make check exit 0, validate ok); the spec sync found mismatches, each the owner's choice (change the code or change the spec):\n1. AC01 says \"CLI-FINDINGS-AC04's words, or the name rule below\", but no name rule follows (dropped by the re-verification); Constraints say counts \"become 59\" (AC03 and code: 53), and the Spec review line says \"116 deny rules\" (AC03: 104). Recommended: change the spec (reopen, drop \"or the name rule below\", fix 59->53 and 116->104; code unchanged; re-approve).\n2. AUTH_HEADER_RE also masks a quoted header name (\"Authorization\": \"Bearer <v>\") and `authorization=Bearer <v>`, beyond AC01's `Authorization: Bearer|Basic <v>`. Recommended: change the spec (same reopen: AC01 names the quoted and `=` forms), keep the code, since JSON request logs carry the header that way.\n3. GUARD-WINDOWS-AC01's pinned test changed (`C:.env` is now named whole; the single-quote backtick case moved to `.npmrc`) because the new `*.env` pattern makes every such name secret; I added an \"Amended by SECRET-MASK-AC03\" History line to guard-windows (AC text unchanged). Recommended: keep the amend line (and list GUARD-WINDOWS-AC01 in SECRET-MASK's amend list in the same reopen).",
+  "approval": null,
+  "blocked_from": null,
+  "question": null,
   "runs": [
     {
       "phase": "red",
@@ -169,10 +149,27 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "blocked",
+      "to": "spec_review",
+      "at": "2026-12-27T16:44:24Z",
+      "by": "specone",
+      "note": "Spec sync, owner answer 2026-12-27 \"change the spec\", code unchanged: AC01 drops the dangling \"or the name rule below\" and names the quoted (\"Authorization\": \"Bearer <v>\") and authorization=Bearer <v> header forms; Constraints count 59 -> 53 and add GUARD-WINDOWS-AC01 to the amend list; Spec review line 116 -> 104 deny rules; Purpose drops the removed --password/DB_PASS/.htpasswd examples.",
+      "rework": true,
+      "forced": false,
+      "amend_source": "SECRET-MASK"
     }
   ],
   "last_review": {
     "commit": "183f458dffc639da7ec613d7dc8809c030dd442f",
     "at": "2026-12-27T15:56:31Z"
-  }
+  },
+  "previous_ac_hashes": {
+    "SECRET-MASK-AC01": "f8860c593bf8d0ba48bb7389b64596f8bd0a4340bb8449494bb3edd673e13661",
+    "SECRET-MASK-AC02": "66cbda425f3342b862228a4910893a7128df9407dc928aca6e725d3721cc3311",
+    "SECRET-MASK-AC03": "cbbc76153d7795b2a58a9173bf40d47a1e51751d0994261db9cd536ec6b83fbe",
+    "SECRET-MASK-AC04": "c64619cd3deabf84c5b4d7713d6b9746c2bf4f34459ca6948f86bce30e0cce85"
+  },
+  "previous_hash_version": 2
 }
