@@ -229,6 +229,14 @@ def _branch_files(project: Project, spec_id: str, branch: str) -> list[str]:
     return sorted({os.fsdecode(raw) for raw in diff.split(b"\0") if raw} & own)
 
 
+def own_entry_globs(spec: Spec) -> list[trace.Glob]:
+    """The compiled `code` and `tests` entries of a spec (CLI-MAP-AC05, SHARED-TREE-AC02)."""
+    return [
+        trace.compile_glob(trace.entry_glob(_without_comment(e)))
+        for e in spec.list_field("code") + spec.list_field("tests")
+    ]
+
+
 def _left_out(rel: str, spec: Spec, specs_dir: str) -> bool:
     """Tells whether a changed file is never added (CLI-MAP-AC05, SHARED-TREE-AC03).
 
@@ -496,10 +504,7 @@ def fill(project: Project, spec_arg: str) -> dict[str, Any]:
     specs_dir = relative(project.specs_dir, project.root)
     specs, _failures = load_specs(project)
     test_globs = trace._test_globs(specs)
-    own = [
-        trace.compile_glob(trace.entry_glob(_without_comment(e)))
-        for e in spec.list_field("code") + spec.list_field("tests")
-    ]
+    own = own_entry_globs(spec)
     code: list[str] = []
     tests: list[str] = []
     for rel in changed:

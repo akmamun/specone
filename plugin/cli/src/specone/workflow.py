@@ -713,27 +713,46 @@ def _shared_file(project: Project, spec: Spec, name: str, commits: tuple[str, st
         test-field hashes at both commits, or the spec's own `spec.md` as
         `_own_spec_kept` allows (DONE-LEAN-AC03). Paths match by exact text only.
     """
+    kind = _batch_kind(project, spec, name)
+    if kind == "spec":
+        before, after = (_spec_hashes(project, name, commit) for commit in commits)
+        return before is not None and before == after
+    if kind == "own-spec":
+        return _own_spec_kept(project, spec, commits)
+    return kind is not None
+
+
+def _batch_kind(project: Project, spec: Spec, name: str) -> str | None:
+    """Classifies a path as a shared batch file by its text (DONE-SHARED-FILES-AC01, AC03).
+
+    Args:
+        project: The project.
+        spec: The spec whose proof is checked.
+        name: A project-relative POSIX path.
+
+    Returns:
+        `pr` (any spec's `pr.md`), `change` (any spec's `changes/<name>.md`),
+        `sarif` (another spec's `review.sarif`), `spec` (another spec's
+        `spec.md`), `own-spec` (the spec's own `spec.md`), or None. Paths
+        match by exact text, one folder below `specs_dir`.
+    """
     specs = relative(project.specs_dir, project.root).strip("/")
     prefix = f"{specs}/" if specs and specs != "." else ""
     if not name.startswith(prefix):
-        return False
+        return None
     parts = name[len(prefix) :].split("/")
+    own_folder = spec.rel_path.rsplit("/", 1)[0] + "/"
     if len(parts) == 2 and parts[1] == "pr.md":
-        return True
-    if (
-        len(parts) == 2
-        and parts[1] == "review.sarif"
-        and name != spec.rel_path.rsplit("/", 1)[0] + "/review.sarif"
-    ):
-        return True  # another spec's review record (DONE-SHARED-FILES-AC01, amended 2026-12-24)
+        return "pr"
+    if len(parts) == 2 and parts[1] == "review.sarif" and not name.startswith(own_folder):
+        return "sarif"  # another spec's review record (DONE-SHARED-FILES-AC01, amended 2026-12-24)
     if len(parts) == 3 and parts[1] == "changes" and parts[2].endswith(".md"):
-        return True
-    if len(parts) == 2 and parts[1] == "spec.md" and name != spec.rel_path:
-        before, after = (_spec_hashes(project, name, commit) for commit in commits)
-        return before is not None and before == after
+        return "change"
     if name == spec.rel_path:
-        return _own_spec_kept(project, spec, commits)
-    return False
+        return "own-spec"
+    if len(parts) == 2 and parts[1] == "spec.md":
+        return "spec"
+    return None
 
 
 def _own_spec_kept(project: Project, spec: Spec, commits: tuple[str, str]) -> bool:
@@ -1946,7 +1965,10 @@ def dirty_feature_files(project: Project, spec: Spec) -> list[str] | None:
     Tracked files flagged skip-worktree or assume-unchanged count when their
     content differs from HEAD (review F10a, F13). The AC08 filter applies
     (`.specone/**` and caches do not count; lock files do), and so does the
-    spec's own folder, whose record files specone writes.
+    spec's own folder, whose record files specone writes. Other specs'
+    record files are left out too, unless one of the spec's own `code` or
+    `tests` entries matches them; the old path of a rename counts
+    (SHARED-TREE-AC01, AC02).
 
     Args:
         project: The project.
@@ -1957,36 +1979,35 @@ def dirty_feature_files(project: Project, spec: Spec) -> list[str] | None:
         repository and `[DIRTY_OTHER_TREE]` when it resolves another work
         tree, so the state is never taken as clean; None outside git.
     """
-    from specone.context import uncommitted_files  # context imports this module
+    from specone.context import rename_origins, uncommitted_files  # context imports this module
+    from specone.map import own_entry_globs  # map imports this module
 
     found = outside_spec_folder(spec, uncommitted_files(project))
     if not found or DIRTY_UNKNOWN in found or DIRTY_OTHER_TREE in found:
         return found
-    own = _own_entry_globs(spec)
-    return [
-        name
-        for name in found
-        if any(glob.fullmatch(name) for glob in own) or not _record_file(project, spec, name)
-    ]
-
-
-def _own_entry_globs(spec: Spec) -> list[Any]:
-    """The compiled `code` and `tests` entries of a spec (SHARED-TREE-AC02)."""
-    from specone import trace  # loaded only when a dirty list is computed
-    from specone.map import _without_comment  # map imports this module
-
-    entries = [_without_comment(e) for e in spec.list_field("code") + spec.list_field("tests")]
-    return [trace.compile_glob(trace.entry_glob(e)) for e in entries if e]
+    origins = rename_origins(project)
+    if origins is None:
+        return [DIRTY_UNKNOWN]
+    specs = relative(project.specs_dir, project.root)
+    extra = outside_spec_folder(spec, [p for p in origins if not not_proof_file(p, specs)]) or []
+    own = own_entry_globs(spec)
+    return sorted(
+        {
+            name
+            for name in [*found, *extra]
+            if any(glob.fullmatch(name) for glob in own) or not _record_file(project, spec, name)
+        }
+    )
 
 
 def _record_file(project: Project, spec: Spec, name: str) -> bool:
     """Tells whether an uncommitted path is another spec's record file (SHARED-TREE-AC01).
 
-    Record files are another spec's `review.sarif`, `pr.md`, `changes/<name>.md`
-    (one level) and its `spec.md` when the working copy's AC and test-field
-    hashes equal those at HEAD (the DONE-SHARED-FILES set without the state
-    files, which never count). Paths match by exact text, one folder below
-    `specs_dir`.
+    The same set as `_shared_file` (DONE-SHARED-FILES-AC01) without the state
+    files, which never count: another spec's `review.sarif`, `pr.md`,
+    `changes/<name>.md` (one level), and its `spec.md` when the working
+    copy's AC and test-field hashes equal those at HEAD. With `specs_dir`
+    `.`, a folder counts only when HEAD holds its `spec.md` (review F8).
 
     Args:
         project: The project.
@@ -1997,21 +2018,17 @@ def _record_file(project: Project, spec: Spec, name: str) -> bool:
         True for a record file; False for anything else, also for a `spec.md`
         that HEAD does not hold or whose working copy cannot be read or parsed.
     """
-    specs = relative(project.specs_dir, project.root).strip("/")
-    prefix = f"{specs}/" if specs and specs != "." else ""
-    if not name.startswith(prefix):
+    kind = _batch_kind(project, spec, name)
+    if kind is None or kind == "own-spec":
         return False
-    parts = name[len(prefix) :].split("/")
-    if name.startswith(Path(spec.rel_path).parent.as_posix() + "/"):
-        return False  # the own folder is handled by `outside_spec_folder`
-    if len(parts) == 2 and parts[1] in ("review.sarif", "pr.md"):
-        return True
-    if len(parts) == 3 and parts[1] == "changes" and parts[2].endswith(".md"):
-        return True
-    if len(parts) == 2 and parts[1] == "spec.md":
+    folder = name.split("/")[-3 if kind == "change" else -2]
+    at_root = relative(project.specs_dir, project.root).strip("/") in ("", ".")
+    if at_root and secrets.git(project.root, "cat-file", "-e", f"HEAD:./{folder}/spec.md") is None:
+        return False
+    if kind == "spec":
         head = _spec_hashes(project, name, "HEAD")
         return head is not None and head == _working_spec_hashes(project, name)
-    return False
+    return True
 
 
 def _working_spec_hashes(
