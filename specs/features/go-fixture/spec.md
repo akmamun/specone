@@ -115,3 +115,7 @@ specone detects Go apps (GO-STACK) and audits Go modules (GO-AUDIT, AUDIT-GO-STD
 - 2026-12-23: AC02: the required modules are named in `stack-deps.md`, which `stack.md` links (the code's split). AC03: the stored fixture test names no AC; the test gives the copy's test the GREET AC name, so the repository's validate stays clean. Front matter `test:` also runs `evals/mass/tests/test_go_fixture.py`.
 - 2026-12-23: GO-FIXTURE-AC02, GO-FIXTURE-AC03 amended: AC text aligned with the code after the v0.32 integration (merge fixes, 2026-12-23)
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-go-fixture.md.
+- 2026-12-27: Reopened (fix), no AC change: the AC03 red-run test ran
+  `testrun --phase red` on a draft spec, which E2E-FIXES now refuses outside
+  `implementing`; the test now puts its sample spec in `implementing` first.
+  Found by the v0.33.0 merge queue (`make mass`).
