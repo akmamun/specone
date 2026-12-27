@@ -1364,6 +1364,9 @@ def transitive_part(text: str) -> str:
     return fix[match.start() :] if match else ""
 
 
+RULE = "../specone-spec/questions.md"
+
+
 class TransitiveSkillAC03Test(unittest.TestCase):
     """AUDIT-TRANSITIVE-AC03: the security skill offers parent upgrade, then override."""
 
@@ -1525,10 +1528,11 @@ class TransitiveSkillAC03Test(unittest.TestCase):
         both = copies()
         self.assertTrue(transitive_part(both["plugin"]), "no transitive text in step 6")
         same = {
-            # QUESTIONS-ONCE-AC01: the copy links the rule file as ../specone-spec/.
-            label: text.replace("`/specone:security`", "`specone-security`").replace(
-                "${CLAUDE_PLUGIN_ROOT}/skills/spec/", "../specone-spec/"
-            )
+            # QUESTIONS-ONCE-AC01: the plugin names the rule file in code form; the
+            # copy links it as ../specone-spec/questions.md.
+            label: text.replace("`/specone:security`", "`specone-security`")
+            .replace("${CLAUDE_PLUGIN_ROOT}/skills/spec/", "../specone-spec/")
+            .replace(f"`{RULE}`", f"[{RULE}]({RULE})")
             for label, text in both.items()
         }
         self.assertEqual(transitive_part(same["plugin"]), transitive_part(same["portable"]))

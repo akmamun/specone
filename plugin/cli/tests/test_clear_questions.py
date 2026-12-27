@@ -89,11 +89,11 @@ class PickerAC01(RuleTest):
                     continue
                 with self.subTest(file=f"{skill}/{path.name}"):
                     top = norm("\n".join(body(path)[:15]))
-                    # QUESTIONS-ONCE-AC01: outside spec/ the link names the one file.
-                    link = "questions.md" if skill == "spec" else RULE_REF
-                    self.has(
-                        top, r"AskUserQuestion tool when it is present", rf"\]\({re.escape(link)}\)"
-                    )
+                    # QUESTIONS-ONCE-AC01: outside spec/ the rule line names the one
+                    # file, in code form (a `${...}` link target is no repo link,
+                    # SMOKE-DOCS-AC02); the copies turn it into a link.
+                    ref = r"\]\(questions\.md\)" if skill == "spec" else rf"`{re.escape(RULE_REF)}`"
+                    self.has(top, r"AskUserQuestion tool when it is present", ref)
 
     def test_CLEAR_QUESTIONS_AC01_one_rule_in_every_asking_skill(self) -> None:
         # CLEAR-QUESTIONS-AC01, amended by QUESTIONS-ONCE-AC01: one rule file per
