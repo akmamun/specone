@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SELF",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -130,6 +130,40 @@
       "move_index": 9,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "63410004b43862973987c33ac9b0417e53760d45",
+      "dirty": false,
+      "duration_s": 85.509,
+      "started_at": "2026-12-27T15:43:34Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SELF\"\n==== FAILED cli: tests.test_guard_self (exit 1) ====\n................F.........\n======================================================================\nFAIL: test_GUARD_SELF_AC01_new_files_beside_the_launcher_are_refused (tests.test_guard_self.ReviewFixesTest.test_GUARD_SELF_AC01_new_files_beside_the_launcher_are_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 399, in test_GUARD_SELF_AC01_new_files_beside_the_launcher_are_refused\n    self.assertIn(SELF_REASON, reason(bash(padded)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'only `specone init` writes this file' not found in 'specone: `a command too long to check` is a human-only command (approve, findings waive, audit waive, owner, --force, approving a pull request with gh); an agent never runs it. Ask the owner to type `/specone:approve` or `/specone:waive`, then check the result.'\n\n----------------------------------------------------------------------\nRan 26 tests in 2.155s\n\nFAILED (failures=1)\nFAILED: 1 of 3 modules failed (3 modules, 78 tests, 5 workers (load 64.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "11a4b2efddda501087355be18dedf783d6a7bd42",
+      "dirty": false,
+      "duration_s": 8.184,
+      "started_at": "2026-12-27T15:45:43Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SELF\"\nOK: 3 modules, 78 tests, 5 workers (load 51.7 on 10 CPUs)\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -230,6 +264,15 @@
       "by": "specone",
       "note": "review fixes F7",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T15:45:56Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
       "forced": false
     }
   ],
