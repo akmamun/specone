@@ -44,6 +44,12 @@
       "value": "scope: not-guarded tools not in Constraints",
       "step": null,
       "at": "2026-12-27T13:59:06Z"
+    },
+    {
+      "kind": "question",
+      "value": "HOST-FILE-TOOLS spec sync found 6 behaviors no AC text names (all tested, all documented in docs/security.md or docs/cli-json.md, and all refuse more, never less): (1) Gemini replace with allow_multiple or expected_replacements != 1 is checked as replace_all; (2) Gemini grep_search include/include_pattern is checked as the Grep glob; (3) Gemini glob/grep_search use dir_path when path is missing (the docs pages disagree on the name); (4) a .specone/config.toml patch hunk that adds or removes a TOML table line is always refused, and the @@ anchor is not used to find the table; (5) an apply_patch is read both with and without padded headers; (6) init replaces an older specone hook entry in place (action update) so a re-run gets the new matcher and fallback. Change the code (drop them) or change the spec (reopen HOST-FILE-TOOLS, add them to AC01, AC02 and Constraints, and re-approve)? Recommended: change the spec; (1) to (5) close review findings F6, F8, F10, F12 and F13 (bypasses of the [secrets] and secret-file checks), and without (6) existing projects never get the file-tool matchers.",
+      "step": "verify",
+      "at": "2026-12-27T16:14:41Z"
     }
   ],
   "summary": null
