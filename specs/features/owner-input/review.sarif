@@ -304,13 +304,13 @@
       "properties": {
         "spec_id": "OWNER-INPUT",
         "last_review": {
-          "commit": "334770f8ca0ab4705950efc852f22af7b8f6fadd",
-          "spec_sha256": "d463364f62dbf967a88914186d99c6be8daa075bb014f37822c8081d383ecd8b",
+          "commit": "baedeeab946140cbdca697e53ebcd016cce105e9",
+          "spec_sha256": "3c8277d882662fffe17e6c62bafbe25b149902f0f488e5099b6e7f7377aab143",
           "ac_sha256": "078f7f36f3cb9015fe4dea36f07803a7e7ea11cc1a8340b35a1e858cb4c94ce1",
-          "at": "2026-12-27T12:54:45Z",
+          "at": "2026-12-27T13:18:04Z",
           "lenses": {
-            "spec-compliance": "334770f8ca0ab4705950efc852f22af7b8f6fadd",
-            "security": "334770f8ca0ab4705950efc852f22af7b8f6fadd"
+            "spec-compliance": "baedeeab946140cbdca697e53ebcd016cce105e9",
+            "security": "baedeeab946140cbdca697e53ebcd016cce105e9"
           },
           "base_from": "last_review",
           "dirty_lenses": []
