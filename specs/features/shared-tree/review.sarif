@@ -267,7 +267,7 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T13:41:03Z",
-            "seen_commit": "0fe92807bf7f9ad558ce4f986f31eb9a3ed0a8c6",
+            "seen_commit": "dda6eb8d8854a5015d612f717f765e4c68af0ebc",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -453,7 +453,7 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T13:46:37Z",
-            "seen_commit": "0fe92807bf7f9ad558ce4f986f31eb9a3ed0a8c6",
+            "seen_commit": "dda6eb8d8854a5015d612f717f765e4c68af0ebc",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -514,13 +514,13 @@
       "properties": {
         "spec_id": "SHARED-TREE",
         "last_review": {
-          "commit": "0fe92807bf7f9ad558ce4f986f31eb9a3ed0a8c6",
+          "commit": "dda6eb8d8854a5015d612f717f765e4c68af0ebc",
           "spec_sha256": "10b35093f700b25fd3f50ddeb4f28072ef3a9ca03a17735340b5cecdb988b53b",
           "ac_sha256": "9ba07494fc25d7d35054f0abeae2af7e1c3232ae600ce2efb5886059c5574dda",
-          "at": "2026-12-27T15:15:45Z",
+          "at": "2026-12-27T15:43:28Z",
           "lenses": {
-            "spec-compliance": "0fe92807bf7f9ad558ce4f986f31eb9a3ed0a8c6",
-            "security": "0fe92807bf7f9ad558ce4f986f31eb9a3ed0a8c6"
+            "spec-compliance": "dda6eb8d8854a5015d612f717f765e4c68af0ebc",
+            "security": "dda6eb8d8854a5015d612f717f765e4c68af0ebc"
           },
           "base_from": "last_review",
           "dirty_lenses": []
