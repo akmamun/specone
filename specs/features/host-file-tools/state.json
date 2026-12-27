@@ -1,33 +1,11 @@
 {
   "schema_version": 1,
   "id": "HOST-FILE-TOOLS",
-  "state": "blocked",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-27T14:07:36Z",
-    "hash": "a90315e594f22b1f9ab022cbe96a19f3b6997362667fccf1435177ff3db3ca48",
-    "ac_hashes": {
-      "HOST-FILE-TOOLS-AC01": "f55d41c2595abb952625951a55816b8d936541faba630d7627c2f6321e273839",
-      "HOST-FILE-TOOLS-AC02": "f77a4e165496e4c23f9f2f91cf98b51df4a8c1d0ee6b981c62b900aee2315ba9",
-      "HOST-FILE-TOOLS-AC03": "024fe13153e4392e8c91a5e3b715fe8e7bf51b744b295a90fc2798caa1201b13",
-      "HOST-FILE-TOOLS-AC04": "1d9221e4af294b9bbd388e416e4a0c34c7b671c14b4c83d0ff5b4e2450f78db1",
-      "HOST-FILE-TOOLS-AC05": "69144eeea03fbe17c90c0de51d24860c20c0fb072b451f430f3e15a2d35485fa",
-      "HOST-FILE-TOOLS-AC06": "5543333f517e7cc72add0b4caea7b48ae87e1db2e2182e8f25b8b14b78569d4e"
-    },
-    "hash_version": 2,
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
-  "blocked_from": "verifying",
-  "question": "HOST-FILE-TOOLS spec sync found 6 behaviors no AC text names (all tested, all documented in docs/security.md or docs/cli-json.md, and all refuse more, never less): (1) Gemini replace with allow_multiple or expected_replacements != 1 is checked as replace_all; (2) Gemini grep_search include/include_pattern is checked as the Grep glob; (3) Gemini glob/grep_search use dir_path when path is missing (the docs pages disagree on the name); (4) a .specone/config.toml patch hunk that adds or removes a TOML table line is always refused, and the @@ anchor is not used to find the table; (5) an apply_patch is read both with and without padded headers; (6) init replaces an older specone hook entry in place (action update) so a re-run gets the new matcher and fallback. Change the code (drop them) or change the spec (reopen HOST-FILE-TOOLS, add them to AC01, AC02 and Constraints, and re-approve)? Recommended: change the spec; (1) to (5) close review findings F6, F8, F10, F12 and F13 (bypasses of the [secrets] and secret-file checks), and without (6) existing projects never get the file-tool matchers.",
+  "approval": null,
+  "blocked_from": null,
+  "question": null,
   "runs": [
     {
       "phase": "red",
@@ -294,10 +272,29 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "blocked",
+      "to": "spec_review",
+      "at": "2026-12-27T16:21:09Z",
+      "by": "specone",
+      "note": "Owner answer 2026-12-27 to the spec-sync question: change the spec. AC01 and AC02 now name the 6 tested behaviors (TOML table lines always refused in .specone/config.toml patches, each apply_patch read twice incl. spaced headers, Gemini replace allow_multiple/expected_replacements, grep_search include/include_pattern, dir_path fallback); Constraints name init's in-place update of an older specone hook entry (action update).",
+      "rework": true,
+      "forced": false,
+      "amend_source": "HOST-FILE-TOOLS"
     }
   ],
   "last_review": {
     "commit": "4925cbfc42f76c1f172de65eaeeedda1674ab58a",
     "at": "2026-12-27T16:00:06Z"
-  }
+  },
+  "previous_ac_hashes": {
+    "HOST-FILE-TOOLS-AC01": "f55d41c2595abb952625951a55816b8d936541faba630d7627c2f6321e273839",
+    "HOST-FILE-TOOLS-AC02": "f77a4e165496e4c23f9f2f91cf98b51df4a8c1d0ee6b981c62b900aee2315ba9",
+    "HOST-FILE-TOOLS-AC03": "024fe13153e4392e8c91a5e3b715fe8e7bf51b744b295a90fc2798caa1201b13",
+    "HOST-FILE-TOOLS-AC04": "1d9221e4af294b9bbd388e416e4a0c34c7b671c14b4c83d0ff5b4e2450f78db1",
+    "HOST-FILE-TOOLS-AC05": "69144eeea03fbe17c90c0de51d24860c20c0fb072b451f430f3e15a2d35485fa",
+    "HOST-FILE-TOOLS-AC06": "5543333f517e7cc72add0b4caea7b48ae87e1db2e2182e8f25b8b14b78569d4e"
+  },
+  "previous_hash_version": 2
 }
