@@ -62,13 +62,6 @@ and writes outside the project. This spec closes all four.
   - an XML element with such a name: `<password><v></password>`;
   - `Authorization: Bearer <v>` or `Authorization: Basic <v>`, any case;
   - a URL with a password: `postgres://user:<v>@host/db` (any length);
-  - an option `--password`, `--passwd`, `--token`, `--secret` or
-    `--api-key`, with `=` or a space, and `-p<v>` (no space) after the
-    word `mysql`, `mysqldump`, `mysqladmin` or `mariadb` on the same line
-    with no `;`, `&&`, `||` or `|` between them (`mysql -uapp -pS3cretPass1
-    db` becomes `mysql -uapp -p*** db`);
-  - a name whose last part is `pass`, `passwd` or `pwd` (`DB_PASS`,
-    `smtp.passwd`), with `=`, `:` or `:=`, and `PASSWORD := <v>`;
   - a `-----BEGIN ... PRIVATE KEY-----` line with no end line;
   - the exact value of an environment variable of the current process
     whose name looks secret (the words above), except `PWD` and `OLDPWD`
@@ -76,8 +69,8 @@ and writes outside the project. This spec closes all four.
   stay readable; a private key with no end line keeps its `-----BEGIN
   <type> PRIVATE KEY-----` line, and everything after it to the end of the
   text becomes `***`
-- **And** `bypass=abcdefghij`, `compass: northwest1`, `port: 54321234` and
-  `-p8080` after `docker run` stay unchanged
+- **And** `port: 54321234`, `"name": "northwest12"` and values under 8
+  characters (other than URL passwords) stay unchanged, as today
 - **And** the review Action's copy gives the same result for every case,
   and the test that keeps both copies equal passes
 
@@ -98,21 +91,22 @@ and writes outside the project. This spec closes all four.
   review Action's copy
 - **When** the unit tests read the list and call the matcher
 - **Then** after SECURITY-HARDEN-AC03's 45 patterns, in this order, come
-  `*.env`, `.htpasswd`, `.dev.vars`, `local.settings.json`,
-  `application_default_credentials.json`, `service-account*.json`,
-  `secrets.yml`, `secrets.yaml`, `secrets.json`, `kubeconfig`,
-  `.credentials.json`, `.codex/auth.json`, `composer/auth.json` and
-  `.composer/auth.json` (59 patterns)
+  `*.env`, `.dev.vars`, `local.settings.json`,
+  `application_default_credentials.json`, `.credentials.json`,
+  `.codex/auth.json`, `composer/auth.json` and `.composer/auth.json`
+  (53 patterns)
 - **And** the matcher says secret for `prod.env`, `config/app.env`,
-  `service-account-prod.json`, `~/.claude/.credentials.json` and
+  `~/.codex/auth.json`, `~/.claude/.credentials.json` and
   `~/.config/composer/auth.json`, also in other letter case
 - **And** `specone init` writes `Read(...)` and `Edit(...)` deny rules for
-  all 14 new patterns by SECRET-LIST-AC08's rules (116 built-in rules); a
-  re-run on a project with the 88 rules adds only the 28 missing rules at
+  all 8 new patterns by SECRET-LIST-AC08's rules (104 built-in rules); a
+  re-run on a project with the 88 rules adds only the 16 missing rules at
   the end
 - **And** it says not secret for `env.py`, `environment.ts`,
-  `.env.example`, `secrets.py`, `kubeconfig.md`, `locales/en/auth.json`
-  and `auth.json` at the project root
+  `.env.example`, `secrets.py`, `secrets.yml`, `service-account.json`,
+  `kubeconfig`, `.htpasswd`, `locales/en/auth.json` and `auth.json` at the
+  project root (left out: template-like names with many non-secret uses,
+  and the owner decisions in SECRET-LIST's Constraints)
 - **And** every SECRET-LIST mechanism (guard, walker, readers, review
   diffs, init deny rules, the skills block, agent lines and the
   `docs/install.md` list) uses the longer list with no other change, and
@@ -145,13 +139,13 @@ and writes outside the project. This spec closes all four.
     values in the command and the output masked": the mask now runs on the
     whole output before the cut (AC02).
   - SECURITY-HARDEN-AC03 ("45 patterns"; "88 built-in rules") and
-    SECURITY-HARDEN-AC04 ("each names the 45 patterns"): now 59 patterns,
-    and init writes the deny rules for the 14 new ones by
-    SECRET-LIST-AC08's rules (116 built-in rules).
+    SECURITY-HARDEN-AC04 ("each names the 45 patterns"): now 53 patterns,
+    and init writes the deny rules for the 8 new ones by
+    SECRET-LIST-AC08's rules (104 built-in rules).
   - SECRET-LIST-AC01, SECRET-LIST-AC07, SECRET-LIST-AC09,
     SECRET-LIST-MORE-AC01 and CLI-PROJECT-AC03: their pattern counts
     (34, already 45 by SECURITY-HARDEN) become 59; the deny rules become
-    116.
+    104.
 - `*.env` may hide harmless files such as `test.env`; a project allows one
   with a `!<path>` entry in `[secrets] files` (SECRET-LIST-AC04), and
   `docs/install.md` says so. None of the new patterns is a key type, so
@@ -182,3 +176,4 @@ and writes outside the project. This spec closes all four.
 
 - 2026-12-27: Created, from the v0.34 security audit report 3 (SC-01,
   SC-02, SC-03, SC-06); owner choice "address all valid issues in v0.34".
+- 2026-12-27: Independent re-verification: dropped `--password`/`-p`/`*pass` name masking (by design: names without key/secret/token/password) and the names `.htpasswd` (owner decision in SECRET-LIST), `service-account*.json`, `secrets.yml|yaml|json` and `kubeconfig` (frequent non-secret files); 8 new patterns, 53 in total, 104 deny rules.

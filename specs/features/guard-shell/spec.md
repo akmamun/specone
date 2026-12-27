@@ -16,16 +16,15 @@ last_reviewed: 2026-12-27
 
 The specone guard refuses an agent's human-only commands (`specone
 approve`, waivers, `--force`) and its writes to proof files. The v0.34
-security audit (AT-02, AT-08, AT-09, AT-12, SC-12) found forms it does not
+security audit (AT-02, AT-08, AT-09, AT-12) found forms it does not
 read. The most common is a command inside a shell string: `bash -lc
 "specone approve X"`. Codex-style agents wrap many commands this way, so
 the guard can miss even an approval made by mistake. Others are `eval`
 with quoted words, a string piped into `sh`, PowerShell's
 `Invoke-Expression` and `[IO.File]::WriteAllText`, and a pull request
 approval sent with `curl`. The owner's own approve and waive skills also
-end their words with a fixed marker that pasted text could match. And a
-`\|` in a grep pattern is read as a Windows path. This spec closes these
-gaps and fixes that false refusal.
+end their words with a fixed marker that pasted text could match. This
+spec closes these gaps.
 
 ## Users and scenarios
 
@@ -38,7 +37,6 @@ gaps and fixes that false refusal.
   it is refused.
 - The owner pastes a reason that holds the old end marker into
   `/specone:waive`; the words reach the CLI and nothing else runs.
-- An agent runs `grep "secrets\|protected" src/app.py`; it is allowed.
 
 ## Requirements
 
@@ -88,7 +86,7 @@ gaps and fixes that false refusal.
   approve X'` are refused; `echo hello | bash` is allowed
 - **And** text the guard cannot see stays allowed, as today: `eval "$cmd"`,
   a script file, a command substitution, and `printf` text with a `%`
-  directive or escape, or `echo -e` text (named in AC07)
+  directive or escape, or `echo -e` text (named in AC06)
 
 ### GUARD-SHELL-AC03: PowerShell string code and .NET writes are refused
 
@@ -140,17 +138,7 @@ gaps and fixes that false refusal.
   `SPECONE_OWNER_WORDS_END` and checks the CLI gets that line as words
   and no other command runs
 
-### GUARD-SHELL-AC06: A `\|` in a search pattern is not a path
-
-- **Given** the guard on macOS or Linux
-- **When** a `grep`, `egrep`, `rg`, `sed` or `awk` command has a quoted
-  pattern with `\|` (such as `grep "secrets\|is_protected" src/a.py`)
-- **Then** the guard does not read the backslash as a Windows path
-  separator in that pattern, so the call is allowed
-- **And** `grep "x" secrets\.env` and `cat .\secrets\db.txt` stay refused
-  with the secret-file reason
-
-### GUARD-SHELL-AC07: The docs list what is read and what is not
+### GUARD-SHELL-AC06: The docs list what is read and what is not
 
 - **Given** `docs/security.md` "What the hook does not stop" and
   `docs/cli-json.md`
@@ -200,7 +188,7 @@ gaps and fixes that false refusal.
   and other interpreters, `tmux` or `screen` command strings, PowerShell
   `-EncodedCommand`, an HTTP body read from a file, `printf` formats, and
   shells other than the five named (such as `fish`, `tcsh`, `busybox sh`);
-  AC07 lists them.
+  AC06 lists them.
 - Tests that assert the old end word (`test_owner_commands_skills.py`,
   `test_waiver_human.py`, `test_flow_trim.py`) change with AC05.
 - No new dependency.
@@ -222,3 +210,4 @@ gaps and fixes that false refusal.
 
 - 2026-12-27: Created, from the v0.34 security audit (AT-02, AT-08, AT-09,
   AT-12, SC-12); owner choice "address all valid issues in v0.34".
+- 2026-12-27: Independent re-verification: the Windows-path false refusal for a grep pattern (SC-12) did not reproduce on the v0.34 code, so its AC was removed and the docs AC renumbered AC06.
