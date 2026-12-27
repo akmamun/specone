@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-CLAIMS",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -130,6 +130,40 @@
       "move_index": 12,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-CLAIMS",
+      "command_sha256": "60290793a223bbf2ec246222dde36f8a083cee6aed8f5314accc6247a2b437f2",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "79c116ec1f376bf7b0cb1bfc4562affe47c044ac",
+      "dirty": true,
+      "duration_s": 5.556,
+      "started_at": "2026-12-27T15:52:00Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-CLAIMS\"\nOK: 3 modules, 74 tests, 5 workers (load 93.6 on 10 CPUs)\n",
+      "move_index": 13,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-CLAIMS",
+      "command_sha256": "60290793a223bbf2ec246222dde36f8a083cee6aed8f5314accc6247a2b437f2",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "79c116ec1f376bf7b0cb1bfc4562affe47c044ac",
+      "dirty": false,
+      "duration_s": 5.555,
+      "started_at": "2026-12-27T15:52:11Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-CLAIMS\"\nOK: 3 modules, 74 tests, 5 workers (load 101.5 on 10 CPUs)\n",
+      "move_index": 13,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -251,10 +285,29 @@
       "note": "spec sync: SECURITY.md:17",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T15:52:22Z",
+      "by": "specone",
+      "note": "spec sync fix SECURITY.md:17, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T15:52:31Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "0407696cd5c41cad7c1d9370951c9e794108c88a",
-    "at": "2026-12-27T15:37:51Z"
+    "commit": "79c116ec1f376bf7b0cb1bfc4562affe47c044ac",
+    "at": "2026-12-27T15:52:30Z"
   }
 }
