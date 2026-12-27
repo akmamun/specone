@@ -43,6 +43,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECRET-MASK",
+      "command_sha256": "8d2124e8848f5d39412f657d92151bd38303358a1218aa5822f518caa210dcab",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "cbd832f344528c72f5ebb2102cd43c551879c7c8",
+      "dirty": false,
+      "duration_s": 3.867,
+      "started_at": "2026-12-27T15:46:34Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECRET-MASK\"\nOK: 3 modules, 60 tests, 5 workers (load 57.7 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
