@@ -96,7 +96,10 @@ agent may not run it for you either: approval is your act.
 
 Start the line with `!`, as in `! .specone/bin/specone approve`. The local
 Codex CLI and Copilot CLI run a prompt line that starts with `!` as a shell
-command. Copy only the code span the skill shows after `Next:`. In a tool
+command. In Claude Code, the local Codex CLI and Copilot CLI, `!` must be
+the very first character of the prompt line, with no space before it, or the
+line goes to the chat as a message. Copy only the code span the skill shows
+after `Next:`. In a tool
 without that shell mode, or in Windows PowerShell or cmd, run the command in
 a terminal without the `!`. In bash or zsh a leading `!` reverses the exit status.
 

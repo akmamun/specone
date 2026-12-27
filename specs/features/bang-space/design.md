@@ -35,6 +35,6 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for the hint line in every copy and the troubleshooting sentence (covers: BANG-SPACE-AC01, BANG-SPACE-AC02)
-- [ ] 1.2 Add the sentence to both skill files and regenerate the copies (covers: BANG-SPACE-AC01; reuse: OWNER-INPUT-AC01 hint line (plugin/skills/spec/questions.md:35))
-- [ ] 1.3 Name the leading space in troubleshooting (covers: BANG-SPACE-AC02; reuse: section (docs/troubleshooting.md:90))
+- [x] 1.1 Write failing tests for the hint line in every copy and the troubleshooting sentence (covers: BANG-SPACE-AC01, BANG-SPACE-AC02)
+- [x] 1.2 Add the sentence to both skill files and regenerate the copies (covers: BANG-SPACE-AC01; reuse: OWNER-INPUT-AC01 hint line (plugin/skills/spec/questions.md:35))
+- [x] 1.3 Name the leading space in troubleshooting (covers: BANG-SPACE-AC02; reuse: section (docs/troubleshooting.md:90))
