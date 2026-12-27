@@ -1763,6 +1763,65 @@ def plan_init(
     return InitPlan(tuple(files), tuple(warnings), section, launcher, mode, modules)
 
 
+SPECONE_FOLDERS = (".specone", ".specone/bin", ".specone/knowledge", ".specone/state",
+                   ".specone/reports")  # fmt: skip
+"""specone's own folders that must be real folders when they exist (SECRET-MASK-AC04)."""
+
+
+def refuse_linked_specone(root: Path) -> None:
+    """Refuses init when one of specone's folders is a link or no folder (SECRET-MASK-AC04).
+
+    Args:
+        root: The project root.
+
+    Raises:
+        UsageError: Naming the first such folder (exit 2); nothing is written.
+    """
+    for rel in SPECONE_FOLDERS:
+        if codex_agents.unsafe_directory(root / rel):
+            raise UsageError(
+                f"{rel} must be a real folder inside the project, not a link or a file; "
+                "init wrote nothing"
+            )
+
+
+def _outside_root(root: Path, rel: str) -> bool:
+    """Whether a planned path is a link out of the root or its real folder is outside it."""
+    real_root = root.resolve()
+    path = root / rel.rstrip("/")
+    try:
+        target = path.resolve() if path.is_symlink() else path.parent.resolve()
+    except (OSError, RuntimeError):
+        return True
+    return not target.is_relative_to(real_root)
+
+
+def skip_outside(root: Path, plan: InitPlan) -> InitPlan:
+    """Skips each planned file or folder that would land outside the root (SECRET-MASK-AC04).
+
+    Args:
+        root: The project root.
+        plan: The plan.
+
+    Returns:
+        The plan with those items as `skip` and one `init_path_outside` warning
+        naming them, or the plan unchanged.
+    """
+    outside = [f.path for f in plan.files if f.action != "skip" and _outside_root(root, f.path)]
+    if not outside:
+        return plan
+    files = tuple(
+        PlannedFile(f.path, "skip", None, None) if f.path in outside else f for f in plan.files
+    )
+    warning = {
+        "code": "init_path_outside",
+        "app": None,
+        "files": outside,
+        "message": "left alone, because a link leads outside the project: " + ", ".join(outside),
+    }
+    return dataclasses.replace(plan, files=files, warnings=(*plan.warnings, warning))
+
+
 def apply_plan(root: Path, plan: InitPlan) -> list[str]:
     """Writes the planned folders and files that are `create` or `update`.
 
@@ -2165,11 +2224,13 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         The `specone.init/1` result; exit 0, warnings included.
 
     Raises:
-        UsageError: For a bad `--app` or `--tools` value (exit 2); nothing
-            is written then (INSTALL-ANY-TOOL-AC02).
+        UsageError: For a bad `--app` or `--tools` value (exit 2), or a
+            `.specone` folder that is a link or no folder (SECRET-MASK-AC04);
+            nothing is written then (INSTALL-ANY-TOOL-AC02).
         SpeconeError: When a file cannot be written (exit 1).
     """
     root = project.root
+    refuse_linked_specone(root)  # SECRET-MASK-AC04: before anything is read or written
     given = tools.parse_tools(args.tools) if args.tools is not None else ()
     recorded = recorded_tools(project.config) if project.has_config else []
     tools_given = args.tools is not None
@@ -2296,6 +2357,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
                 "message": f"{agent.path} left alone: {agent.conflict}. Use the inline checklist.",
             }
             plan = dataclasses.replace(plan, warnings=(*plan.warnings, warning))
+    plan = skip_outside(root, plan)  # SECRET-MASK-AC04
     driver, driver_warning = merge_driver(root, write=not dry_run)
     if driver_warning is not None:
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, driver_warning))

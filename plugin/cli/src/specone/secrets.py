@@ -77,6 +77,15 @@ DENYLIST: tuple[str, ...] = (
     "github cli/hosts.yml",
     ".gnupg/",
     ".azure/",
+    # SECRET-MASK-AC03: env files by any name, and cloud and tool token files.
+    "*.env",
+    ".dev.vars",
+    "local.settings.json",
+    "application_default_credentials.json",
+    ".credentials.json",
+    ".codex/auth.json",
+    "composer/auth.json",
+    ".composer/auth.json",
 )
 """The built-in secret list (SECRET-LIST-AC01): name patterns (no `/`) match the
 file name, path patterns (an inner `/`) the path's last parts, folder patterns
@@ -158,7 +167,13 @@ MAX_TEXT_BYTES = 1_000_000
 # The known secret-value formats, each with its kind (SECURITY-CHECKS Glossary):
 # masking joins them into one pattern, `specone audit` reports a match by kind.
 SECRET_VALUE_KINDS: tuple[tuple[str, str], ...] = (
-    ("private-key", r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----.*?-----END [A-Z0-9 ]*-----"),
+    # The block's lazy scan stops at the next BEGIN line, so many BEGIN lines
+    # with no end line stay linear (SECRET-MASK Constraints).
+    (
+        "private-key",
+        r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----(?:(?!-----BEGIN ).)*?"
+        r"-----END [A-Z0-9 ]*-----",
+    ),
     ("aws-access-key", r"\b(?:AKIA|ASIA|AGPA|AIDA|AROA|ANPA)[0-9A-Z]{16}\b"),
     ("github-token", r"\bgh[pousr]_[A-Za-z0-9]{30,}\b"),
     ("github-token", r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
@@ -185,6 +200,31 @@ _SECRET_NAME_RE = re.compile(r"(?i)key|secret|token|password")
 SECRET_UNQUOTED_RE = re.compile(r"""(?<![\w.-])([\w.-]{1,128})(\s*[:=][ \t]*)([^\s"'*]\S{7,})""")
 
 
+# SECRET-MASK-AC01: more value forms, each with a bounded name and no nested
+# repeats, so masking stays linear on long text.
+# A BEGIN line the full-block pattern left has no end line: it stays, the rest goes.
+PRIVATE_KEY_OPEN_RE = re.compile(
+    r"(-----BEGIN [A-Z0-9 ]{0,64}PRIVATE KEY(?: BLOCK)?-----)(\r?\n)?[\s\S]+"
+)
+# `Authorization: Bearer <v>` or `Basic <v>`, any case, the name maybe quoted.
+AUTH_HEADER_RE = re.compile(
+    r"""(?i)(\bauthorization["']?[ \t]*[:=][ \t]*["']?(?:bearer|basic)[ \t]+)[^\s"']{8,}"""
+)
+# A password in a URL, any length: `scheme://user:<v>@host`.
+URL_PASSWORD_RE = re.compile(
+    r"(?i)(\b[a-z][a-z0-9+.-]{0,31}://[^\s:/@]{0,256}:)[^\s/@]{1,1024}(?=@)"
+)
+# A quoted name: `"password": "<v>"`, `'api_key': '<v>'`.
+SECRET_QUOTED_KEY_RE = re.compile(
+    r"""(["'])([\w.-]{1,128})\1([ \t]*[:=][ \t]*)(["'])[^"'\r\n]{8,}\4"""
+)
+# An XML element: `<password><v></password>`.
+SECRET_XML_RE = re.compile(r"<([\w.-]{1,128})>[^<\r\n]{8,}</\1>")
+# Environment variables whose values are never masked, whatever their names.
+ENV_NOT_MASKED = frozenset({"PWD", "OLDPWD"})
+MIN_SECRET_CHARS = 8
+
+
 def _mask_assign(match: re.Match[str]) -> str:
     """Masks one assignment's value when its name looks secret (CLI-FINDINGS-AC04)."""
     name, sep, quote = match.group(1), match.group(2), match.group(3)
@@ -201,13 +241,64 @@ def _mask_unquoted(match: re.Match[str]) -> str:
     return f"{name}{sep}***"
 
 
-def mask_secret_values(text: object) -> object:
-    """Replaces secret values with `***` (CLI-FINDINGS-AC01, AC04).
+def _mask_quoted_key(match: re.Match[str]) -> str:
+    """Masks one quoted key's value when its name looks secret (SECRET-MASK-AC01)."""
+    quote, name, sep, value_quote = match.groups()
+    if not _SECRET_NAME_RE.search(name):
+        return match.group(0)
+    return f"{quote}{name}{quote}{sep}{value_quote}***{value_quote}"
 
-    Covers private key blocks, common access key and token formats, and
-    quoted values of 8 or more characters, and unquoted values of 8 or more
-    characters up to the next whitespace, assigned to a name that contains
-    `key`, `secret`, `token` or `password` (any case).
+
+def _mask_xml(match: re.Match[str]) -> str:
+    """Masks one XML element's text when its name looks secret (SECRET-MASK-AC01)."""
+    name = match.group(1)
+    if not _SECRET_NAME_RE.search(name):
+        return match.group(0)
+    return f"<{name}>***</{name}>"
+
+
+def _mask_open_key(match: re.Match[str]) -> str:
+    """Keeps a BEGIN line with no end line and masks the rest (SECRET-MASK-AC01)."""
+    return f"{match.group(1)}{match.group(2) or ''}***"
+
+
+def _secret_env_values() -> list[str]:
+    """The values of secret-named environment variables, longest first (SECRET-MASK-AC01)."""
+    values = {
+        value
+        for name, value in os.environ.items()
+        if name not in ENV_NOT_MASKED
+        and len(value) >= MIN_SECRET_CHARS
+        and _SECRET_NAME_RE.search(name)
+    }
+    return sorted(values, key=len, reverse=True)
+
+
+def _mask_text(text: str) -> str:
+    """Every masking pass, in order (SECRET-MASK-AC01)."""
+    masked = text
+    for value in _secret_env_values():
+        masked = masked.replace(value, "***")
+    masked = SECRET_VALUE_RE.sub("***", masked)
+    masked = PRIVATE_KEY_OPEN_RE.sub(_mask_open_key, masked)
+    masked = AUTH_HEADER_RE.sub(r"\1***", masked)
+    masked = URL_PASSWORD_RE.sub(r"\1***", masked)
+    masked = SECRET_QUOTED_KEY_RE.sub(_mask_quoted_key, masked)
+    masked = SECRET_XML_RE.sub(_mask_xml, masked)
+    masked = SECRET_ASSIGN_RE.sub(_mask_assign, masked)
+    return SECRET_UNQUOTED_RE.sub(_mask_unquoted, masked)
+
+
+def mask_secret_values(text: object) -> object:
+    """Replaces secret values with `***` (CLI-FINDINGS-AC01, AC04, SECRET-MASK-AC01).
+
+    Covers private key blocks (a BEGIN line with no end line masks the rest
+    of the text), common access key and token formats, the exact values of
+    environment variables whose names look secret (not `PWD`, `OLDPWD`),
+    `Authorization: Bearer` or `Basic` values, URL passwords, and values of 8
+    or more characters given to a name that contains `key`, `secret`,
+    `token` or `password` (any case): assigned quoted or unquoted, as a
+    quoted key or as an XML element. The name, the user and the host stay.
 
     Args:
         text: The text; any other value is returned unchanged.
@@ -217,9 +308,7 @@ def mask_secret_values(text: object) -> object:
     """
     if not isinstance(text, str):
         return text
-    masked = SECRET_VALUE_RE.sub("***", text)
-    masked = SECRET_ASSIGN_RE.sub(_mask_assign, masked)
-    return SECRET_UNQUOTED_RE.sub(_mask_unquoted, masked)
+    return _mask_text(text)
 
 
 def _path_forms(path: Path) -> list[str]:

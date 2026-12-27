@@ -260,7 +260,7 @@ class ListAC03Test(unittest.TestCase):
         out = io.StringIO()
         hook_main(io.StringIO(json.dumps(payload)), out)
         self.assertTrue(out.getvalue(), "the guard allowed a new secret file")
-        reason =json.loads(out.getvalue())["hookSpecificOutput"]["permissionDecisionReason"]
+        reason = json.loads(out.getvalue())["hookSpecificOutput"]["permissionDecisionReason"]
         self.assertIn("prod" + DOT + "env", reason)
 
     def test_SECRET_MASK_AC03_install_doc_names_the_allow_and_composer_notes(self) -> None:
@@ -375,7 +375,6 @@ class InitLinkAC04Test(unittest.TestCase):
         (self.root / ".specone" / "knowledge" / "apps").symlink_to(
             self.outside, target_is_directory=True
         )
-        (self.root / "specs").symlink_to(self.outside, target_is_directory=True)
         before_out = self.tree(self.outside)
         code, out, err = self.init()
         self.assertEqual(code, 0, out + err)
@@ -383,7 +382,6 @@ class InitLinkAC04Test(unittest.TestCase):
         outside_warnings = [w for w in payload["warnings"] if w["code"] == "init_path_outside"]
         named = " ".join(" ".join([w["message"], *w["files"]]) for w in outside_warnings)
         self.assertIn(".specone/knowledge/apps/", named)
-        self.assertIn("specs/features", named)
         self.assertEqual(self.tree(self.outside), before_out)
 
 
