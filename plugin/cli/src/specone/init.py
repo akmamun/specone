@@ -1129,7 +1129,11 @@ def guard_hook_command(root: Path, tool: str) -> str:
     if tool == "gemini":
         return f"{GEMINI_TOP}{shlex.quote(LAUNCHER_PATH)} guard --host gemini"
     rel = (git_text(root, "rev-parse", "--show-prefix") or "") + LAUNCHER_PATH
-    return f"{GIT_TOP}{shlex.quote(rel)} guard --host {tool}"
+    command = f"{GIT_TOP}{shlex.quote(rel)} guard --host {tool}"
+    # Copilot CLI blocks the call on any non-zero hook exit; the guard itself
+    # always exits 0, so `|| true` only lets the call through when the
+    # launcher cannot start (a fresh clone), as Claude Code and Codex do.
+    return f"{command} || true" if tool == "copilot" else command
 
 
 def guard_hook_entry(tool: str, command: str) -> dict[str, Any]:

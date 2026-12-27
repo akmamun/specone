@@ -320,6 +320,17 @@ class LauncherHookTest(unittest.TestCase):
                 self.assertEqual(self.run_hook(commands["codex"], codex("ls"), where, root), "")
             self.assertIn(shlex.quote("sub app/.specone/bin/specone"), commands["codex"])
 
+    def test_OWNER_INPUT_AC06_copilot_hook_lets_calls_through_without_launcher(self) -> None:
+        # Copilot CLI blocks a call on any non-zero hook exit: a missing
+        # launcher (a fresh clone) must not block every shell call.
+        with temp_dir("repo") as repo:
+            git(repo, "init", "-q")
+            root = make_project(repo, {})
+            payload, _ = init(root, "--tools", "copilot")
+            command = payload["guard_hooks"][0]["command"]
+            (root / LAUNCHER).unlink()
+            self.assertEqual(self.run_hook(command, copilot("ls"), root, root), "")
+
 
 if __name__ == "__main__":
     unittest.main()
