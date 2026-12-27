@@ -87,7 +87,7 @@
 ## How to show the approve command
 
 - Use: `plugin/cli/src/specone/state.py:202` (`approve_hint`: the command plus the `--by` note)
-- Helper: `reapprove_hint` in `approve.py`; never hand-write `specone approve <ID>` text. Skills show `owner_command` in the plugin; every copied `specone-*` skill shows `! ` plus the exact `cli_command`, with the "drop the `!`" line above `Next:` (`plugin/skills/spec/questions.md:35`)
+- Helper: `reapprove_hint` in `approve.py`; never hand-write `specone approve <ID>` text. Skills show the slash command in the plugin, `! <launcher> ...` with copied Claude Code skills, and the bare command in other tools
 - Paths: `plugin/cli/src/specone/state.py`, `plugin/cli/src/specone/approve.py`
 
 ## How runs are matched to a command
