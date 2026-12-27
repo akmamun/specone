@@ -282,11 +282,25 @@ class DocsAndBoundAC07Test(unittest.TestCase):
             for line in (REPO / "docs/cli-json.md").read_text(encoding="utf-8").splitlines()
             if line.startswith("| `specone.guard/1`")
         )
-        for phrase in ("-c", "eval", "Invoke-Expression", "[IO.File]", "pulls/<n>/reviews"):
+        for phrase in (
+            "-c",
+            "eval",
+            "Invoke-Expression",
+            "[IO.File]",
+            "pulls/<n>/reviews",
+            "submitPullRequestReview",  # review F3: what is still not caught, too
+            "`eval` of a variable",
+            "`python -c`",
+            "`tmux`",
+            "`-EncodedCommand`",
+            "an HTTP body read from a file",
+            "`printf` formats",
+            "`fish`",
+        ):
             self.assertIn(phrase, row)
 
-    def test_GUARD_SHELL_AC07_long_nested_command_is_decided_fast(self) -> None:
-        # GUARD-SHELL Constraints: one bounded pass for a 64,000-character command.
+    def test_GUARD_SHELL_AC01_long_nested_command_is_decided_fast(self) -> None:
+        # GUARD-SHELL Constraints (AC01 to AC04): one bounded pass for 64,000 characters.
         nested = "bash -c " + json.dumps("bash -c " + json.dumps("ls " * 5000))
         command = (nested + "; ")[:32_000] + " ; " + "('a'+" * 5000
         command = command[:64_000]
@@ -294,6 +308,82 @@ class DocsAndBoundAC07Test(unittest.TestCase):
             start = time.perf_counter()
             hook(data)
             self.assertLess(time.perf_counter() - start, 1.0)
+
+
+class ReviewFixesTest(unittest.TestCase):
+    """Review round 1 fixes; each names the AC it keeps."""
+
+    def test_GUARD_SHELL_AC01_strings_past_the_cap_fail_closed(self) -> None:
+        # review F1, F11: a string past MAX_INNER is refused as too complex when it holds specone.
+        many = "bash -c : ; " * (guard_mod.MAX_INNER + 1)
+        self.assertIn("too complex", reason(bash(many + "bash -c 'specone approve X'")))
+        self.assertIn("too complex", reason(ps("iex ':' ; " * 40 + "iex 'specone approve X'")))
+        self.assertEqual(hook(bash(many + "bash -c ls")), "")
+
+    def test_GUARD_SHELL_AC01_joined_value_flag_and_deep_quotes(self) -> None:
+        # review F12: `-eo pipefail` takes a value; F14: quotes past the depth limit count.
+        for command in (
+            "bash -eo pipefail -c 'specone approve X'",
+            "bash -euo x -c 'specone approve X'",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(HUMAN, reason(bash(command)))
+        inner = "spec''one approve DEMO"
+        for _ in range(guard_mod.MAX_NESTING + 1):
+            inner = "bash -c " + json.dumps(inner)
+        self.assertIn("too complex", reason(bash(inner)))
+
+    def test_GUARD_SHELL_AC02_pipe_forms(self) -> None:
+        # review F13: `|&`, `bash -`, `bash -s arg`, /dev/stdin; F5: only a pipe counts.
+        for command in (
+            "echo 'specone approve X' |& bash",
+            "echo 'specone approve X' | bash -",
+            "echo 'specone approve X' | bash -s arg",
+            "echo 'specone approve X' | bash /dev/stdin",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(HUMAN, reason(bash(command)))
+        for command in ("echo 'specone approve X'; bash", "echo 'specone approve X' || bash"):
+            with self.subTest(command=command):
+                self.assertEqual(hook(bash(command)), "")
+
+    def test_GUARD_SHELL_AC02_many_heredocs_are_linear(self) -> None:
+        # review F10: many heredocs on one line are read once per line.
+        command = "cat " + "<<A " * 12_000 + "\nA\n"
+        start = time.perf_counter()
+        hook(bash(command))
+        self.assertLess(time.perf_counter() - start, 1.0)
+
+    def test_GUARD_SHELL_AC03_joined_dotnet_paths(self) -> None:
+        # review F16: whole arguments, `+` pieces joined.
+        proof = "is written only by the specone CLI"
+        for command in (
+            "[IO.File]::WriteAllText('specs/features/x/'+'state.json', 'x')",
+            "[IO.File]::Copy('a'+'.json','specs/features/x/state.json')",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(proof, reason(ps(command)))
+        copy = "[IO.File]::Copy('specs/features/x/state.json', 'b'+'.json')"
+        self.assertEqual(hook(ps(copy)), "")
+
+    def test_GUARD_SHELL_AC04_unchecked_paths_and_exempt_programs(self) -> None:
+        # review F15: a padded or unsplittable approval; F7: egrep is not exempt.
+        url = "https://api.github.com/repos/o/r/pulls/1/reviews"
+        padded = f"curl -X POST {url} -d event=APPROVE; echo " + "y" * 70_000
+        self.assertIn("approving a pull request", reason(bash(padded)))
+        broken = f"curl -X POST {url} -d 'event=APPROVE"
+        self.assertIn("approving a pull request", reason(bash(broken)))
+        egrep = f"egrep x {url} -d event=APPROVE"
+        self.assertIn("approving a pull request", reason(bash(egrep)))
+
+    @unittest.skipIf(os.name == "nt", "macOS and Linux only")
+    def test_GUARD_SHELL_AC06_only_search_patterns_and_linear(self) -> None:
+        # review F4: only a search program's quoted words; F9: linear on an unclosed quote.
+        self.assertIn("secret", reason(bash('grep "a" x; cat ".\\secrets\\|x"')))
+        command = 'grep \\" ' + "\\|" * 20_000
+        start = time.perf_counter()
+        hook(bash(command))
+        self.assertLess(time.perf_counter() - start, 1.0)
 
 
 if __name__ == "__main__":
