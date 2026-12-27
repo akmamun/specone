@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "CODEX-AGENTS",
-  "state": "spec_review",
+  "state": "planned",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-27T10:11:03Z",
+    "hash": "ddc46c9cfb68370bd0f42a6e7a12c4d6db68a33d406429a35ef3747d564caf57",
+    "ac_hashes": {
+      "CODEX-AGENTS-AC01": "d4528f55b3677bcf695c19e390138c67e5340106dabf90dcd48260e60bfecdb1",
+      "CODEX-AGENTS-AC02": "fc84ac53fb5119a3897d92f142f06636459b1a6ff0a17e05b0b546a5de2f9bf1",
+      "CODEX-AGENTS-AC03": "1005e51d3166a8295177f4773008f16c76824d95c26991ff4b26240ade9c24fd",
+      "CODEX-AGENTS-AC04": "6b19d408b81247e2ffa65fdc6f6a8a2d9d2934020dc79944aac9bc13ff1ad6fe"
+    },
+    "hash_version": 2,
+    "test_hash": "fa396fef804e9043cbabb05f64ddea2c834c33f6aed7b2993cde6a9d61b85367",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "8a272c746395cddd48bb7dc65ec411881a050969914787606cceaa26ca241396"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -25,6 +45,25 @@
       "note": "Draft ready for owner review",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-27T10:11:04Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-27T10:12:49Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "branch_base": "370203116cb993c4f83d0155b1eb186c64264807"
 }
