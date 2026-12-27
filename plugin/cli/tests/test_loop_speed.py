@@ -141,7 +141,8 @@ class DoneBudgetAC02Test(unittest.TestCase):
     def test_LOOP_SPEED_AC02_validate_again_merge_and_three_rounds(self) -> None:
         for rel, text in texts("done", "knowledge.md").items():
             with self.subTest(copy=rel):
-                part = section(text, "After writing the knowledge files", "Record the step")
+                start = "After writing the knowledge files (new entries"
+                part = section(text, start, "Record the step")
                 self.assertIn("`replace` and `drop`", part)
                 self.assertIn("`specone validate --json` again", part)
                 self.assertIn("`patterns_over_budget`", part)

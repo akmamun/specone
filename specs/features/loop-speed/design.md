@@ -74,7 +74,7 @@ None.
 
 ### 2. Code
 
-- [ ] 2.1 Over-budget refusal in `knowledge record` and its docs row (covers: LOOP-SPEED-AC01; reuse: _budget_issues (plugin/cli/src/specone/knowledge.py:454))
-- [ ] 2.2 Testrun timeout from `timeout_s`, config check, docs and repo config (covers: LOOP-SPEED-AC07; reuse: load_config test_spec check (plugin/cli/src/specone/project.py:106))
-- [ ] 2.3 Skill text for the done, implement, review, spec and verify parts, portable copies, repo `lint`/`typecheck` (covers: LOOP-SPEED-AC02, LOOP-SPEED-AC04, LOOP-SPEED-AC05, LOOP-SPEED-AC06; reuse: make skills (Makefile:106))
-- [ ] 2.4 Amended-by History lines in the amended specs (covers: LOOP-SPEED-AC01, LOOP-SPEED-AC02, LOOP-SPEED-AC04, LOOP-SPEED-AC05, LOOP-SPEED-AC06; new pattern: History lines are text only, D0034)
+- [x] 2.1 Over-budget refusal in `knowledge record` and its docs row (covers: LOOP-SPEED-AC01; reuse: _budget_issues (plugin/cli/src/specone/knowledge.py:454))
+- [x] 2.2 Testrun timeout from `timeout_s`, config check, docs and repo config (covers: LOOP-SPEED-AC07; reuse: load_config test_spec check (plugin/cli/src/specone/project.py:106))
+- [x] 2.3 Skill text for the done, implement, review, spec and verify parts, portable copies, repo `lint`/`typecheck` (covers: LOOP-SPEED-AC02, LOOP-SPEED-AC04, LOOP-SPEED-AC05, LOOP-SPEED-AC06; reuse: make skills (Makefile:106))
+- [x] 2.4 Amended-by History lines in the amended specs (covers: LOOP-SPEED-AC01, LOOP-SPEED-AC02, LOOP-SPEED-AC04, LOOP-SPEED-AC05, LOOP-SPEED-AC06; new pattern: History lines are text only, D0034)

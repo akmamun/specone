@@ -9,6 +9,10 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Changed
+
+- Faster agent loop (LOOP-SPEED): `specone knowledge record` is refused while the spec's app pattern files are over `patterns_token_budget`, and the done step merges or shortens them; implement runs the app's `lint` and `typecheck` before the green run; a review fix that adds a behavior no AC names is asked once; a no-behavior fix runs only the spec's own tests before verify; `[[apps]].timeout_s` sets the `specone testrun` limit (default 900).
+
 ## [0.33.0] - 2026-12-26
 
 ### Added

@@ -63,6 +63,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=LOOP-SPEED",
+      "command_sha256": "9ee8608e67d590b91edebf1912349b0e916b45cbdd2417f866c120047133419a",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c98e660c3834d7187ca450790d6c7aa7dcadd56d",
+      "dirty": true,
+      "duration_s": 6.765,
+      "started_at": "2026-12-27T18:31:01Z",
+      "output_tail": "python3 scripts/test_spec.py \"LOOP-SPEED\"\nOK: 4 modules, 76 tests, 5 workers (load 12.0 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
