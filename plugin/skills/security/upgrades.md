@@ -83,7 +83,7 @@ else lettered text.
   Node install `yarn install --ignore-scripts` (yarn 2 or later
   `yarn install --mode=skip-build`); uv,
   `constraint-dependencies = ["<package>>=<upgrade_to>"]` under `[tool.uv]`
-  in `pyproject.toml`, then `uv lock`; PDM, `<package> = ">=<upgrade_to>"`
+  in `pyproject.toml`, then `uv lock --no-build` (never a plain `uv lock`); PDM, `<package> = ">=<upgrade_to>"`
   under `[tool.pdm.resolution.overrides]` in `pyproject.toml`, then
   `pdm lock`; Poetry has no override, so
   `poetry add "<package>>=<upgrade_to>"`; Pipfile has no override, so
@@ -127,3 +127,21 @@ else lettered text.
   proposes the same upgrade again. In the upgrade plan, a row that stops
   with "Not fixed: yarn version unknown" or the no-command text is skipped
   like a failed install, and the remaining rows still run.
+
+## Python install
+
+- **Python install:** every pip or uv command of this step installs or locks
+  wheels only, with the flags the pip and uv docs give: pip
+  `pip install --only-binary :all: <pkg>==<v>`; uv `uv add --no-build "<pkg>>=<v>"`,
+  `uv lock --no-build` and `uv sync --no-build`; for a uv-managed venv without
+  a lockfile `uv pip install --only-binary :all: <pkg>==<v>`. Poetry, PDM and
+  Pipenv get no wheels-only flag (their docs, checked 2026-12-27, give none
+  for `poetry add`, `pdm lock` and `pipenv install`): their install question,
+  the upgrade plan included, says once "This install can run build code from
+  a source package of <pkg>." When a wheels-only install fails, the skill
+  shows its error, runs nothing else, and keeps the advisory an open item
+  with "Not fixed: wheels-only install failed (a package has no wheel; see the error
+  above); to allow a source build, run: <command>",
+  where <command> is the same command without `--only-binary :all:` or
+  `--no-build`. Never run that command yourself; in the upgrade plan the
+  remaining rows still run.

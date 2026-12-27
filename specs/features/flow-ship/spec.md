@@ -85,3 +85,4 @@ After approval the user types the build command again, and after done they push 
 - 2026-12-23: FLOW-SHIP-AC01 amended: WAIVE-ONE: the accept skill is removed
 - 2026-12-23: FLOW-SHIP-AC01 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-flow-ship.md.
+- 2026-12-27: Amended by SECURITY-CLAIMS: FLOW-SHIP-AC03: the check workflow installs "as in SCHEDULED-AUDIT-AC02", so it follows the amended install (hash-pinned build backend, then `--no-build-isolation --no-deps`; SECURITY-CLAIMS-AC04). AC text unchanged.

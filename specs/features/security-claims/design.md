@@ -76,9 +76,9 @@ None.
 ## Tasks
 
 - [x] 1.1 Write failing tests for AC01 to AC06 in tests/test_security_claims.py; update the pinned PIP_LINE and `uv lock` tests (new pattern: tests only; covers: SECURITY-CLAIMS-AC01, SECURITY-CLAIMS-AC02, SECURITY-CLAIMS-AC03, SECURITY-CLAIMS-AC04, SECURITY-CLAIMS-AC05, SECURITY-CLAIMS-AC06)
-- [ ] 2.1 README and SECURITY.md lines (covers: SECURITY-CLAIMS-AC01; new pattern: docs text only)
-- [ ] 2.2 AGENTS.md template rules (covers: SECURITY-CLAIMS-AC02; reuse: agents_section (plugin/cli/src/specone/init.py:635))
-- [ ] 2.3 Python install part in security and fix skills, `make skills` (covers: SECURITY-CLAIMS-AC03; reuse: the "Node install" part (plugin/skills/security/upgrades.md:99))
-- [ ] 2.4 Workflow templates install step (covers: SECURITY-CLAIMS-AC04; reuse: review/action.yml install step (review/action.yml:118))
-- [ ] 2.5 docs/security.md sections and the DRAFT rescan request (covers: SECURITY-CLAIMS-AC05, SECURITY-CLAIMS-AC06; new pattern: docs text only)
-- [ ] 2.6 History lines in the amended specs (new pattern: spec History text only; covers: SECURITY-CLAIMS-AC01, SECURITY-CLAIMS-AC03, SECURITY-CLAIMS-AC04, SECURITY-CLAIMS-AC05)
+- [x] 2.1 README and SECURITY.md lines (covers: SECURITY-CLAIMS-AC01; new pattern: docs text only)
+- [x] 2.2 AGENTS.md template rules (covers: SECURITY-CLAIMS-AC02; reuse: agents_section (plugin/cli/src/specone/init.py:635))
+- [x] 2.3 Python install part in security and fix skills, `make skills` (covers: SECURITY-CLAIMS-AC03; reuse: the "Node install" part (plugin/skills/security/upgrades.md:99))
+- [x] 2.4 Workflow templates install step (covers: SECURITY-CLAIMS-AC04; reuse: review/action.yml install step (review/action.yml:118))
+- [x] 2.5 docs/security.md sections and the DRAFT rescan request (covers: SECURITY-CLAIMS-AC05, SECURITY-CLAIMS-AC06; new pattern: docs text only)
+- [x] 2.6 History lines in the amended specs (new pattern: spec History text only; covers: SECURITY-CLAIMS-AC01, SECURITY-CLAIMS-AC03, SECURITY-CLAIMS-AC04, SECURITY-CLAIMS-AC05)

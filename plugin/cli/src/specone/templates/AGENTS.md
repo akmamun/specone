@@ -83,3 +83,20 @@ On Windows, use `.specone/bin/specone.cmd`; it tries `py -3` and then `python`.
    for the same spec and revision before continuing the requested work.
    Only the owner may run `specone approve <id> --pr <n>` to record an
    approving GitHub review. The default name comes from `git config user.name`.
+8. Never read, search or name secret files: `.env`, `.env.*`, `*.pem`,
+   `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials*`,
+   `.npmrc`, `.netrc`, `.pypirc`, `.yarnrc.yml`, `.git-credentials`,
+   `pip.conf`, `pip.ini`, `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`,
+   `.docker/config.json`, `.kube/config`, `*.jks`, `*.keystore`, `.ssh/`,
+   `.aws/`, `secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`,
+   `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`,
+   `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`,
+   `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, `.gnupg/` and
+   `.azure/`. `.env.example`, `.env.sample` and `.env.template` are allowed.
+   This also covers the entries of `[secrets] files` in
+   `.specone/config.toml`. Ask the human to handle a secret file.
+9. Never edit `.specone/bin/`, `.codex/hooks.json`,
+   `.github/hooks/specone.json`, the specone hook in
+   `.gemini/settings.json`, `state.json`, `review.sarif` or
+   `.specone/audit-waivers.toml`: only the specone CLI and the owner change
+   them.
