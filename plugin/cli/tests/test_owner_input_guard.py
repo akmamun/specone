@@ -281,6 +281,27 @@ class InitHookTest(unittest.TestCase):
             for tool in FILES:
                 self.assertIn(f"guard --host {tool}", text)
 
+    @POSIX_ONLY
+    def test_OWNER_INPUT_AC06_symlinked_hook_folder_is_left_alone(self) -> None:
+        # OWNER-INPUT-AC06: a hook folder that is a symlink is never followed out of
+        # the project, for every tool.
+        with temp_dir() as tmp:
+            root = make_project(tmp / "project", {})
+            outside = tmp / "outside"
+            for folder in (".gemini", ".github/hooks", ".codex"):
+                (outside / folder).mkdir(parents=True)
+            (root / ".gemini").symlink_to(outside / ".gemini", target_is_directory=True)
+            (root / ".github").mkdir()
+            (root / ".github" / "hooks").symlink_to(
+                outside / ".github/hooks", target_is_directory=True
+            )
+            (root / ".codex").symlink_to(outside / ".codex", target_is_directory=True)
+            payload, _ = init(root, "--tools", "codex,copilot,gemini")
+            self.assertEqual({h["action"] for h in payload["guard_hooks"]}, {"not_added"})
+            warned = [w for w in payload["warnings"] if w["code"] == "guard_hook_not_added"]
+            self.assertEqual(sorted(f for w in warned for f in w["files"]), sorted(FILES.values()))
+            self.assertEqual([p for p in outside.rglob("*") if p.is_file()], [])
+
 
 @POSIX_ONLY
 class LauncherHookTest(unittest.TestCase):

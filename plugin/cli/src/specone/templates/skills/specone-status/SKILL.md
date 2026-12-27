@@ -103,7 +103,7 @@ and any question above that line. The `Next:` text is exactly what the owner typ
 Ask for at most one command per reply, in that `Next:` line; ask for the next
 one in a later reply. Batched questions (D0023) stay allowed.
 A human-only step (approve, developer review, a waive) is shown this way;
-never offer to run it.
+never offer to run it (../specone-spec/questions.md **Owner steps**).
 When `specone next` has `update`, show its `text` as the line directly
 before the `Next:` line. Only the line about `!`, when shown, comes between
 them. When it has `skills_outdated`, show its `text`

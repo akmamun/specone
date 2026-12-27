@@ -1153,6 +1153,14 @@ def _has_guard_hook(tool: str, entries: list[Any]) -> bool:
     return False
 
 
+def _unsafe_hook_folder(root: Path, rel: str) -> bool:
+    """Whether a hook file's folder below the root is a link or no folder (OWNER-INPUT-AC06)."""
+    parts = Path(rel).parent.parts
+    return any(
+        codex_agents.unsafe_directory(root.joinpath(*parts[: n + 1])) for n in range(len(parts))
+    )
+
+
 def guard_hook_file(
     root: Path, tool: str
 ) -> tuple[PlannedFile, dict[str, Any], dict[str, Any] | None]:
@@ -1176,12 +1184,17 @@ def guard_hook_file(
     entry = guard_hook_entry(tool, command)
     row: dict[str, Any] = {"tool": tool, "file": rel, "event": event, "command": command}
     path = root / rel
-    if tool == "codex" and codex_agents.unsafe_directory(path.parent):
+    if _unsafe_hook_folder(root, rel):
+        where = (
+            "a real .codex directory. Check /hooks in Codex."
+            if tool == "codex"
+            else "real project folders, not links."
+        )
         warning = {
             "code": "guard_hook_not_added",
             "app": None,
             "files": [rel],
-            "message": f"{rel} requires a real .codex directory. Check /hooks in Codex.",
+            "message": f"{rel} requires {where}",
         }
         return PlannedFile(rel, "skip", None, None), {**row, "action": "not_added"}, warning
     if not os.path.lexists(path):
@@ -1777,12 +1790,10 @@ def apply_plan(root: Path, plan: InitPlan) -> list[str]:
             if item.content is None:
                 path.mkdir(parents=True, exist_ok=True)
                 continue
-            if item.path.startswith(".codex/") and (
-                codex_agents.unsafe_directory(root / ".codex")
-                or codex_agents.unsafe_directory(path.parent)
-                or path.is_symlink()
+            if (item.path.startswith(".codex/") or item.path in GUARD_HOOK_FILES.values()) and (
+                _unsafe_hook_folder(root, item.path) or path.is_symlink()
             ):
-                raise SpeconeError(f"unsafe Codex path: {item.path}")
+                raise SpeconeError(f"unsafe path: {item.path}")
             path.parent.mkdir(parents=True, exist_ok=True)
             mode = "x" if item.action == "create" and item.path.startswith(".codex/") else "w"
             with open(path, mode, encoding="utf-8", newline="\n") as handle:

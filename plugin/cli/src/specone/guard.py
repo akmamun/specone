@@ -3047,7 +3047,7 @@ def hook_main(stdin: IO[str], stdout: IO[str], host: str | None = None) -> int:
 # OWNER-INPUT-AC06: each host's shell tool, as the Claude Code tool the checks read.
 HOST_SHELLS = {
     "codex": {"Bash": "Bash"},
-    "copilot": {"bash": "Bash", "powershell": "PowerShell", "Bash": "Bash"},
+    "copilot": {"bash": "Bash", "Bash": "Bash"},
     "gemini": {"run_shell_command": "Bash"},
 }
 
@@ -3056,10 +3056,11 @@ def host_payload(host: str, payload: dict[str, Any]) -> dict[str, Any]:
     """Maps a host's documented hook payload to `tool_name`, `tool_input` and `cwd`.
 
     Codex `PreToolUse` sends `tool_name` `Bash`, `tool_input.command` and
-    `cwd`. Copilot CLI `preToolUse` sends `toolName` (`bash`, `powershell`)
-    and `toolArgs`, a JSON text or object with `command`; its `PreToolUse`
-    form sends `tool_name` `Bash` and `tool_input`. Gemini CLI `BeforeTool`
-    sends `tool_name` `run_shell_command` and `tool_input.command`, run in
+    `cwd`. Copilot CLI `preToolUse` sends `toolName` `bash` (the hook has no
+    `powershell` command, so PowerShell calls never reach it) and `toolArgs`,
+    a JSON text or object with `command`; its `PreToolUse` form sends
+    `tool_name` `Bash` and `tool_input`. Gemini CLI `BeforeTool` sends
+    `tool_name` `run_shell_command` and `tool_input.command`, run in
     `dir_path` below `cwd`. Any other call gives an empty payload: let through.
     """
     tool = payload.get("tool_name", payload.get("toolName"))

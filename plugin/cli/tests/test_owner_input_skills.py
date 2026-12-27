@@ -358,9 +358,9 @@ class TriagePlanAC04(Base):
 
 class NeverRunAC05(Base):
     def test_OWNER_INPUT_AC05_show_again_never_offer_and_reread(self) -> None:
-        # OWNER-INPUT-AC05: fix, spec and security (both copies) never offer to run an
-        # owner-only command, show the Next line again and re-read the target.
-        for skill in ("fix", "spec", "security"):
+        # OWNER-INPUT-AC05: fix, spec, security and status (both copies) never offer to
+        # run an owner-only command, show the Next line again and re-read the target.
+        for skill in ("fix", "spec", "security", "status"):
             for name, folder in folders(skill).items():
                 with self.subTest(copy=name):
                     owner = section(rules(folder).read_text("utf-8"), "Owner steps")
