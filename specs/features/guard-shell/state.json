@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SHELL",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -292,10 +292,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T16:55:06Z",
+      "by": "specone",
+      "note": "review: one minor open (F21)",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "708e0abfe2b69e7e5110835115031d5efbc997e5",
-    "at": "2026-12-27T16:48:56Z"
+    "commit": "47c7d3f12106dbff999b5686be75c5ab8f90fd07",
+    "at": "2026-12-27T16:55:01Z"
   }
 }

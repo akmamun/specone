@@ -21,6 +21,9 @@
               "id": "security/heredoc-segment-quote-split"
             },
             {
+              "id": "security/heredoc-segment-substitution-split"
+            },
+            {
               "id": "security/max-inner-fails-open"
             },
             {
@@ -938,7 +941,8 @@
         },
         {
           "ruleId": "spec-compliance/heredoc-segment-ignores-quotes-redirects",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_shell_heredocs finds segment starts with a raw `[;&|(\\n]` regex that ignores quotes and redirections, so a bare shell with `2>&1`, `>|file` or a quoted `;` before its heredoc (for example `bash 2>&1 <<B`) is not seen as bare, and its heredoc body is not checked."
           },
@@ -967,11 +971,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T16:48:56Z",
             "seen_commit": "708e0abfe2b69e7e5110835115031d5efbc997e5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T16:55:01Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "47c7d3f12106dbff999b5686be75c5ab8f90fd07",
+              "at": "2026-12-27T16:55:01Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "2d2727efb3d65eb66b87f9dac5c9f464abeae2f7a32ab49bbd419320b71c625d"
@@ -980,7 +989,8 @@
         },
         {
           "ruleId": "security/heredoc-segment-quote-split",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The heredoc-to-shell check finds the segment start with a regex that ignores quotes, so a separator inside a quoted or escaped argument of a bare shell (`bash -s 'a;b' <<A`) moves the start into the word; shlex fails or sees a non-shell word and the body is never checked."
           },
@@ -1009,14 +1019,61 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Quote-aware segment scan, or fail closed when shlex raises.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T16:48:56Z",
             "seen_commit": "708e0abfe2b69e7e5110835115031d5efbc997e5",
+            "fixed_at": "2026-12-27T16:55:02Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "47c7d3f12106dbff999b5686be75c5ab8f90fd07",
+              "at": "2026-12-27T16:55:02Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2d2727efb3d65eb66b87f9dac5c9f464abeae2f7a32ab49bbd419320b71c625d"
+            }
+          }
+        },
+        {
+          "ruleId": "security/heredoc-segment-substitution-split",
+          "level": "warning",
+          "message": {
+            "text": "The heredoc check reads only the first simple command of a segment, so a command substitution, a separator inside double-quoted $(...), or a brace group before `<<` hides a bare shell, and its heredoc body is not checked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3726
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F21",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "heredoc-segment-substitution-split",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3726,
+            "ac": "GUARD-SHELL-AC02",
+            "summary": "The heredoc check reads only the first simple command of a segment, so a command substitution, a separator inside double-quoted $(...), or a brace group before `<<` hides a bare shell, and its heredoc body is not checked.",
+            "evidence": "guard.py:3726 words = split[0][0]; _segments starts a new segment at ( ) ` $(; `bash $(true) <<B` gives the segment `true) `; `{ bash; } <<B` starts at `}`.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Read the last simple command before << or treat any bare shell in the segment as bare; count separators inside \"$(...)\"; fail closed after }, done, fi.",
+            "status": "open",
+            "first_seen": "2026-12-27T16:55:02Z",
+            "seen_commit": "47c7d3f12106dbff999b5686be75c5ab8f90fd07",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "2d2727efb3d65eb66b87f9dac5c9f464abeae2f7a32ab49bbd419320b71c625d"
+              "file_sha256": "f23553d0170f9cbdaf82e5d96f903beae6aca907e81d4444e2ca154368bf62f3"
             }
           }
         }
@@ -1024,13 +1081,13 @@
       "properties": {
         "spec_id": "GUARD-SHELL",
         "last_review": {
-          "commit": "708e0abfe2b69e7e5110835115031d5efbc997e5",
+          "commit": "47c7d3f12106dbff999b5686be75c5ab8f90fd07",
           "spec_sha256": "563114f591fe77a9ccb88ec3fbe8d9976c8fd17b3d2d2e2644ce6036a8a031df",
           "ac_sha256": "32162b12568e93b2b206b5c7759af94a952db2cdd64553ba08c804d7e3f91181",
-          "at": "2026-12-27T16:48:56Z",
+          "at": "2026-12-27T16:55:01Z",
           "lenses": {
-            "spec-compliance": "708e0abfe2b69e7e5110835115031d5efbc997e5",
-            "security": "708e0abfe2b69e7e5110835115031d5efbc997e5"
+            "spec-compliance": "47c7d3f12106dbff999b5686be75c5ab8f90fd07",
+            "security": "47c7d3f12106dbff999b5686be75c5ab8f90fd07"
           },
           "base_from": "last_review",
           "dirty_lenses": []
