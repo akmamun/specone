@@ -26,8 +26,6 @@ code:
   - plugin/cli/src/specone/templates/skills/specone-verify/SKILL.md
   - plugin/cli/src/specone/templates/skills/specone-verify/failures.md
   - plugin/cli/src/specone/tools.py
-  - specs/features/clear-questions/spec.md
-  - specs/features/codex-agents/review.sarif
 tests:
   - plugin/cli/tests/test_questions_once.py
 depends_on: [OWNER-INPUT]

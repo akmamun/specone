@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.29.0",
+          "rules": [
+            {
+              "id": "security/guard-runs-code-from-tagged-commit"
+            },
+            {
+              "id": "spec-compliance/design-names-wrong-contributing-section"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/design-names-wrong-contributing-section",
+          "level": "note",
+          "message": {
+            "text": "design.md says the release bullet goes in \"How changes are made\", but it was added (correctly, next to the v* tag bullet) under \"Commits, versions and pull requests\", so the plan text misleads."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/release-guard/design.md"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "design-names-wrong-contributing-section",
+            "file": "specs/features/release-guard/design.md",
+            "line": 12,
+            "ac": "RELEASE-GUARD-AC03",
+            "summary": "design.md says the release bullet goes in \"How changes are made\", but it was added (correctly, next to the v* tag bullet) under \"Commits, versions and pull requests\", so the plan text misleads.",
+            "evidence": "design.md:12 \"CONTRIBUTING.md: one bullet in \\\"How changes are made\\\" next to the v* tag bullet\"; the bullet is at CONTRIBUTING.md:118, inside \"## Commits, versions and pull requests (D0013)\" (CONTRIBUTING.md:87). The spec History already notes AC03 no longer names a section; the test reads from \"## How changes are made\" to \"## Security\", which covers it.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-08T01:56:47Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-20T11:12:36Z"
+            },
+            "baseline": {
+              "file_sha256": "b7f891b41b34ebe65cc92a05645c49a211d7fd217e7cd580dee0cfacbf2c077b"
+            }
+          }
+        },
+        {
+          "ruleId": "security/guard-runs-code-from-tagged-commit",
+          "level": "note",
+          "message": {
+            "text": "The 'Tag is on main' guard and the workflow file itself both come from the tagged commit, so they stop a mistaken tag but not a tagger who edits dist.py or release.yml on an unmerged commit; only a repository tag rule for v* enforces it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/release.yml"
+                },
+                "region": {
+                  "startLine": 39
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "not a defect (FIX-BATCH-THREE triage)"
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "guard-runs-code-from-tagged-commit",
+            "file": ".github/workflows/release.yml",
+            "line": 39,
+            "ac": "RELEASE-GUARD-AC02",
+            "summary": "The 'Tag is on main' guard and the workflow file itself both come from the tagged commit, so they stop a mistaken tag but not a tagger who edits dist.py or release.yml on an unmerged commit; only a repository tag rule for v* enforces it.",
+            "evidence": "release.yml:39 `run: python scripts/dist.py check-main --tag \"$TAG\"` runs scripts/dist.py as checked out at the tag (release.yml:28-31); a push event on a tag uses the workflow file at that tag. CONTRIBUTING.md release bullet already names the optional `v*` tag rule.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "waived",
+            "first_seen": "2026-12-08T01:56:48Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "not a defect (FIX-BATCH-THREE triage)",
+              "at": "2026-12-20T11:12:38Z"
+            },
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "9b60039a0c209da962fc1d048ff8f4a4498af53b93332956268ee6e201d14a62"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "RELEASE-GUARD",
+        "last_review": {
+          "commit": "252a8f377441dd48f2ce62c15e3e951ee8397164",
+          "spec_sha256": "962736d51a12966da9c11a329374ac6d828697f5380fbd8ddbe780f62bda69c5",
+          "ac_sha256": "d79a888992b4d8ddd013fda194d6e8baeaf4b2f7dee1bb4e842c4a70944980bf",
+          "at": "2026-12-08T01:56:48Z",
+          "lenses": {
+            "spec-compliance": "252a8f377441dd48f2ce62c15e3e951ee8397164",
+            "security": "252a8f377441dd48f2ce62c15e3e951ee8397164"
+          },
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.2": "03b9200fe627cff36b824c8c37eff0bd852e0987",
+            "3.2": "03b9200fe627cff36b824c8c37eff0bd852e0987",
+            "1.2": "40610e0166894ca2583c2fa1c74579998ba9aa10"
+          }
+        }
+      }
+    }
+  ]
+}

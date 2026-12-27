@@ -27,9 +27,11 @@ from tests.support import run_cli
 REPO = Path(__file__).resolve().parents[3]
 WORKFLOW = ".github/workflows/specone-audit.yml"
 FIRST_LINE = f"# written by specone {__version__}"
+# Amended by SECURITY-CLAIMS-AC04: the hash-pinned build backend is installed
+# first, so the specone install adds `--no-build-isolation --no-deps`.
 PIP_LINE = (
-    f'pip install "git+https://github.com/visieai/specone.git@v{__version__}'
-    '#subdirectory=plugin/cli"'
+    "pip install --no-build-isolation --no-deps "
+    f'"git+https://github.com/visieai/specone.git@v{__version__}#subdirectory=plugin/cli"'
 )
 SKILLS = (
     REPO / "plugin" / "skills" / "init" / "SKILL.md",

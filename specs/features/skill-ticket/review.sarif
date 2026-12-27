@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.15.0",
+          "rules": [
+            {
+              "id": "security/pr-body-markup-injection"
+            },
+            {
+              "id": "spec-compliance/ticket-non-scalar-mapping-not-covered"
+            },
+            {
+              "id": "task/ticket-non-scalar-mapping-not-covered"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/ticket-non-scalar-mapping-not-covered",
+          "level": "warning",
+          "message": {
+            "text": "The skill omits only multi-line or list values, but the spec's Requirements say any non-scalar value (such as a list) must not be copied. A one-line YAML mapping such as `ticket: {id: X}` falls through to the copy rule."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/done/SKILL.md"
+                },
+                "region": {
+                  "startLine": 102
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by specone"
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "ticket-non-scalar-mapping-not-covered",
+            "file": "plugin/skills/done/SKILL.md",
+            "line": 102,
+            "ac": "SKILL-TICKET-AC02",
+            "summary": "The skill omits only multi-line or list values, but the spec's Requirements say any non-scalar value (such as a list) must not be copied. A one-line YAML mapping such as `ticket: {id: X}` falls through to the copy rule.",
+            "evidence": "SKILL.md:102-103: 'Missing or blank: omit the entry. A multi-line or list value: omit the entry and tell the user why.' spec.md Requirements: 'A multi-line or non-scalar value (such as a list) shall not be copied'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-06T08:26:13Z",
+            "fixed_at": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "specone",
+              "at": "2026-12-06T08:45:09Z"
+            },
+            "task": "1.3",
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ticket-non-scalar-mapping-not-covered",
+          "level": "warning",
+          "message": {
+            "text": "The skill leaves out only multi-line or list values, so a one-line non-scalar value such as a YAML mapping (`ticket: {a: b}`) is still copied, although the spec says any non-scalar value must not be copied."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/done/SKILL.md"
+                },
+                "region": {
+                  "startLine": 102
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by specone"
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ticket-non-scalar-mapping-not-covered",
+            "file": "plugin/skills/done/SKILL.md",
+            "line": 102,
+            "ac": "SKILL-TICKET-AC02",
+            "summary": "The skill leaves out only multi-line or list values, so a one-line non-scalar value such as a YAML mapping (`ticket: {a: b}`) is still copied, although the spec says any non-scalar value must not be copied.",
+            "evidence": "plugin/skills/done/SKILL.md:99-103 vs spec.md Requirements ('A multi-line or non-scalar value (such as a list) shall not be copied').",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-06T08:27:35Z",
+            "fixed_at": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "specone",
+              "at": "2026-12-06T08:45:09Z"
+            },
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "security/pr-body-markup-injection",
+          "level": "warning",
+          "message": {
+            "text": "The ticket value is copied into pr.md and the change note with no escaping. A single line holding raw HTML or Markdown, such as an unclosed HTML comment, can hide the Review and Waivers proof sections from human reviewers, load outside images, or ping or close issues by mention or keyword."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/done/SKILL.md"
+                },
+                "region": {
+                  "startLine": 101
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by specone"
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "pr-body-markup-injection",
+            "file": "plugin/skills/done/SKILL.md",
+            "line": 101,
+            "ac": "SKILL-TICKET-AC01",
+            "summary": "The ticket value is copied into pr.md and the change note with no escaping. A single line holding raw HTML or Markdown, such as an unclosed HTML comment, can hide the Review and Waivers proof sections from human reviewers, load outside images, or ping or close issues by mention or keyword.",
+            "evidence": "Step 2 'Copy it exactly: no escaping, no Markdown link.'; step 6 (line 164) puts `Ticket: <value>` above `## Review` and `## Waivers`; spec.md records the owner's no-escape choice.",
+            "verified": false,
+            "cwe": "CWE-116",
+            "fix": "Treat values containing `<`, `>` or `-->` like multi-line values: omit the entry and tell the user why.",
+            "status": "accepted",
+            "first_seen": "2026-12-06T08:27:35Z",
+            "fixed_at": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "specone",
+              "at": "2026-12-06T09:46:37Z"
+            },
+            "fixed_by": null
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "SKILL-TICKET",
+        "last_review": {
+          "commit": "c03f04397713cdd272c56cfcf8a338ac8840ab74",
+          "spec_sha256": "a94f4d354fd06a99cb17390227fba401a794abd696a020e4ccf16cfabe7e3e71",
+          "ac_sha256": "4ae431a6455cb8c8e8d71319c101c9ef6ad64a37c649796a5c04a710563d6052",
+          "at": "2026-12-08T04:55:56Z",
+          "lenses": {
+            "spec-compliance": "c03f04397713cdd272c56cfcf8a338ac8840ab74",
+            "security": "c03f04397713cdd272c56cfcf8a338ac8840ab74"
+          },
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.15.1",
+          "rules": [
+            {
+              "id": "security/lane-switch-note-spoofable"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "security/lane-switch-note-spoofable",
+          "level": "warning",
+          "message": {
+            "text": "The lane-switch marker is only the history note: `specone state set <ID> planned --note \"lane switch\"` from implementing (an allowed rework move) also matches, so an agent could return to implementing and keep stale red/green runs without a lane switch."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 850
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "lane-switch-note-spoofable",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 850,
+            "ac": "LANE-KEEPS-PROOF-AC01",
+            "summary": "The lane-switch marker is only the history note: `specone state set <ID> planned --note \"lane switch\"` from implementing (an allowed rework move) also matches, so an agent could return to implementing and keep stale red/green runs without a lane switch.",
+            "evidence": "implementing_start matches from==implementing and note==\"lane switch\" without checking the entry's via/lane. apply_move writes the user's --note unchanged and allows implementing->approved. Low impact: _red_green_guard is already a forceable refusal, so `state set ... --force --note` bypasses it as well; the spoof only adds a quieter path. Consider a dedicated history flag (e.g. via=lane or lane_switch: true) that only run_lane writes.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-08T17:28:28Z",
+            "fixed_at": "2026-12-08T17:40:23Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "0e7395d4777ff62adc954816b86ace68a1670300",
+              "at": "2026-12-08T17:40:23Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "35d072207589f6210faf6fa8a34802e9c6c720abd66f4549ebc00a0bebfeb95c"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "LANE-KEEPS-PROOF",
+        "last_review": {
+          "commit": "0e7395d4777ff62adc954816b86ace68a1670300",
+          "spec_sha256": "2d4aa97ff879b3cf53b3b57e74f179ea0fdf2a32c5bb0cc9f84ac494203d2f6d",
+          "ac_sha256": "27422aacbf0faac19d7dab6318ec2f4a618a6b352e41d603cd54dd06837d4a64",
+          "at": "2026-12-08T17:40:23Z",
+          "lenses": {
+            "spec-compliance": "0e7395d4777ff62adc954816b86ace68a1670300",
+            "security": "0e7395d4777ff62adc954816b86ace68a1670300"
+          },
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

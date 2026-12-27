@@ -1,10 +1,10 @@
 ---
 id: SECURITY-CLAIMS
 title: Security claims say exactly what each tool enforces
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [README.md, SECURITY.md, docs/proposals/2026-12-27-skills-directory-rescan.md, docs/security.md, plugin/cli/src/specone/templates/AGENTS.md, plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md, plugin/cli/src/specone/templates/skills/specone-security/SKILL.md, plugin/cli/src/specone/templates/skills/specone-security/upgrades.md, plugin/cli/src/specone/templates/specone-audit.yml.tmpl, plugin/cli/src/specone/templates/specone-check.yml.tmpl, plugin/skills/fix/SKILL.md, plugin/skills/security/SKILL.md, plugin/skills/security/upgrades.md, specs/features/audit-safe-install/spec.md, specs/features/flow-ship/spec.md, specs/features/readme-security/spec.md, specs/features/scheduled-audit/spec.md]
 tests: []
 depends_on: [README-SECURITY, SECURITY-HARDEN, AUDIT-SAFE-INSTALL, SCHEDULED-AUDIT, INIT-AGENTS, CODEX-AGENTS]
 last_reviewed: 2026-12-27
@@ -221,3 +221,4 @@ enforces what, closes the small gaps, and lists what stays open.
 - 2026-12-27: Created, from the v0.34 security audits (AT-05, AT-06, AT-07,
   AT-11, AT-13, SD-01, SD-04, SD-06, SD-07, SC-04, SC-08, SC-09); owner
   choice "address all valid issues in v0.34".
+- 2026-12-27: Done (full lane); change note changes/2026-12-27-security-claims.md.

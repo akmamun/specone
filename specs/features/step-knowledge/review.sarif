@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.29.0",
+          "rules": [
+            {
+              "id": "security/role-filter-modules-part-match"
+            },
+            {
+              "id": "spec-compliance/cli-json-other-fields-equal-wording"
+            },
+            {
+              "id": "spec-compliance/cli-json-test-weak-for-implement"
+            },
+            {
+              "id": "task/modules-part-kept-without-match"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/modules-part-kept-without-match",
+          "level": "warning",
+          "message": {
+            "text": "`_role_keeps` keeps any knowledge file with a `modules` path part for the new roles, not only the app's matching module files."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/context.py"
+                },
+                "region": {
+                  "startLine": 507
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "modules-part-kept-without-match",
+            "file": "plugin/cli/src/specone/context.py",
+            "line": 507,
+            "ac": "STEP-KNOWLEDGE-AC01",
+            "summary": "`_role_keeps` keeps any knowledge file with a `modules` path part for the new roles, not only the app's matching module files.",
+            "evidence": "context.py:507; _md_files walks the common folder recursively; same behavior as the old review filter.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-15T08:36:39Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-20T11:12:36Z"
+            },
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "71bfbec51248673c0ba0cedde10be994171eada7b3d7b443054ca6c497753df0"
+            }
+          }
+        },
+        {
+          "ruleId": "security/role-filter-modules-part-match",
+          "level": "note",
+          "message": {
+            "text": "Any knowledge file with a `modules` path part anywhere is kept for every role; same test the review role used before, now for all roles; affects context size only."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/context.py"
+                },
+                "region": {
+                  "startLine": 507
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "role-filter-modules-part-match",
+            "file": "plugin/cli/src/specone/context.py",
+            "line": 507,
+            "ac": "STEP-KNOWLEDGE-AC01",
+            "summary": "Any knowledge file with a `modules` path part anywhere is kept for every role; same test the review role used before, now for all roles; affects context size only.",
+            "evidence": "context.py:507; common folder read whole (context.py:282-286, 323); app folder skips only a direct modules subfolder (context.py:172, 335).",
+            "verified": false,
+            "cwe": null,
+            "fix": "Keep a module row only under <app knowledge folder>/modules/.",
+            "status": "accepted",
+            "first_seen": "2026-12-15T08:38:35Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-20T11:12:36Z"
+            },
+            "baseline": {
+              "file_sha256": "71bfbec51248673c0ba0cedde10be994171eada7b3d7b443054ca6c497753df0"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/cli-json-test-weak-for-implement",
+          "level": "warning",
+          "message": {
+            "text": "The docs test checks only `lessons.md` for the `implement` role."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_step_knowledge.py"
+                },
+                "region": {
+                  "startLine": 294
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "cli-json-test-weak-for-implement",
+            "file": "plugin/cli/tests/test_step_knowledge.py",
+            "line": 294,
+            "ac": "STEP-KNOWLEDGE-AC03",
+            "summary": "The docs test checks only `lessons.md` for the `implement` role.",
+            "evidence": "test_step_knowledge.py:294.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-15T08:39:10Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-20T11:12:36Z"
+            },
+            "baseline": {
+              "file_sha256": "b62b6e8f0b9a63c002a85ce9c110976c1039cfd5c7b779c3ccaeff0ff60133d5"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/cli-json-other-fields-equal-wording",
+          "level": "note",
+          "message": {
+            "text": "The specone.context/1 row says the other fields equal the output without --role, but estimated_tokens and over_budget also change."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/cli-json.md"
+                },
+                "region": {
+                  "startLine": 59
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "cli-json-other-fields-equal-wording",
+            "file": "docs/cli-json.md",
+            "line": 59,
+            "ac": "STEP-KNOWLEDGE-AC03",
+            "summary": "The specone.context/1 row says the other fields equal the output without --role, but estimated_tokens and over_budget also change.",
+            "evidence": "docs/cli-json.md:59 vs context.py:593-594.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-15T08:39:10Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-20T11:12:36Z"
+            },
+            "baseline": {
+              "file_sha256": "336643d2f13cf8c3cb664920d23a6627f593bdbf0206a8b5d2f85ff863931bf6"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "STEP-KNOWLEDGE",
+        "last_review": {
+          "commit": "63982b54f9e0e54cc6277b47b426a6701ff2487e",
+          "spec_sha256": "64cf7798b6a3758fbc818b57dcfc9619454f152d15864b8702e3c2203397e72c",
+          "ac_sha256": "71aeffe45f8d828721039a9c8ffa75705a2e4f9b4be5cba7fdc426ec6ad637ee",
+          "at": "2026-12-15T08:46:56Z",
+          "lenses": {
+            "security": "63982b54f9e0e54cc6277b47b426a6701ff2487e",
+            "spec-compliance": "63982b54f9e0e54cc6277b47b426a6701ff2487e"
+          },
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "2d8920a98b5bf3c39f69f20ec99d0105bd640467",
+            "2.2": "2d8920a98b5bf3c39f69f20ec99d0105bd640467",
+            "2.3": "2d8920a98b5bf3c39f69f20ec99d0105bd640467"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.15.1",
+          "rules": [
+            {
+              "id": "security/branch-base-can-sit-on-the-branch"
+            },
+            {
+              "id": "spec-compliance/git-line-docstring"
+            },
+            {
+              "id": "spec-compliance/git-line-duplicates-git-text"
+            },
+            {
+              "id": "spec-compliance/review-base-comparison-untested"
+            },
+            {
+              "id": "task/git-line-docstring"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/git-line-docstring",
+          "level": "note",
+          "message": {
+            "text": "_git_line says it returns the first output line but returns the whole stripped output."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/branch.py"
+                },
+                "region": {
+                  "startLine": 52
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "git-line-docstring",
+            "file": "plugin/cli/src/specone/branch.py",
+            "line": 52,
+            "ac": "BRANCH-BASE-AC02",
+            "summary": "_git_line says it returns the first output line but returns the whole stripped output.",
+            "evidence": "_git_line returns text.strip() of all stdout; harmless for rev-parse and merge-base (one line), but the docstring could mislead.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-08T18:53:34Z",
+            "fixed_at": "2026-12-08T19:22:16Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.1",
+              "commit": "c0696c09678eecbe7dfd4983884f9b0f867f3d98",
+              "at": "2026-12-08T19:22:16Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "1c0ba4765a55b9c850a85882537a9095836a4ebd0ec1a3b562f8455f3bd17885"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/git-line-docstring",
+          "level": "note",
+          "message": {
+            "text": "_git_line says it returns the first output line but returns the whole stripped output."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/branch.py"
+                },
+                "region": {
+                  "startLine": 52
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "git-line-docstring",
+            "file": "plugin/cli/src/specone/branch.py",
+            "line": 52,
+            "ac": "BRANCH-BASE-AC02",
+            "summary": "_git_line says it returns the first output line but returns the whole stripped output.",
+            "evidence": "branch.py:52 docstring \"returns its first output line\"; branch.py:53-55 returns os.fsdecode(out).strip() of all stdout. Harmless for rev-parse and merge-base (one line), but the docstring could mislead.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-08T19:01:09Z",
+            "fixed_at": "2026-12-08T19:16:26Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "03e5994381c7b0686656403e818332c3e2360ce2",
+              "at": "2026-12-08T19:16:26Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "1c0ba4765a55b9c850a85882537a9095836a4ebd0ec1a3b562f8455f3bd17885"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/git-line-duplicates-git-text",
+          "level": "error",
+          "message": {
+            "text": "New helper _git_line duplicates findings._git_text (run git, fsdecode, strip, None on failure or empty output)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/branch.py"
+                },
+                "region": {
+                  "startLine": 51
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "git-line-duplicates-git-text",
+            "file": "plugin/cli/src/specone/branch.py",
+            "line": 51,
+            "ac": "BRANCH-BASE-AC02",
+            "summary": "New helper _git_line duplicates findings._git_text (run git, fsdecode, strip, None on failure or empty output).",
+            "evidence": "plugin/cli/src/specone/branch.py:51 `_git_line` vs plugin/cli/src/specone/findings.py:1431 `_git_text`: both return os.fsdecode(git(...)).strip() or None. findings.py imports branch.py, so keep one shared helper in branch.py (or secrets.py) and have findings._git_text reuse it, rather than two copies.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-08T19:01:09Z",
+            "fixed_at": "2026-12-08T19:16:26Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "03e5994381c7b0686656403e818332c3e2360ce2",
+              "at": "2026-12-08T19:16:26Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "1c0ba4765a55b9c850a85882537a9095836a4ebd0ec1a3b562f8455f3bd17885"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/review-base-comparison-untested",
+          "level": "warning",
+          "message": {
+            "text": "No test covers the REVIEW-BASE comparison with a valid branch_base: a last review strictly older than branch_base should make findings scope start at branch_base."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_branch_base.py"
+                },
+                "region": {
+                  "startLine": 142
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "review-base-comparison-untested",
+            "file": "plugin/cli/tests/test_branch_base.py",
+            "line": 142,
+            "ac": "BRANCH-BASE-AC02",
+            "summary": "No test covers the REVIEW-BASE comparison with a valid branch_base: a last review strictly older than branch_base should make findings scope start at branch_base.",
+            "evidence": "Constraint: 'The REVIEW-BASE-AC01 comparison (a last review older than the start) uses the same start.' findings.py:1475-1481 does pass branch_start's result to _strictly_older, but test_BRANCH_BASE_AC02_findings_scope_from_branch_base (test_branch_base.py:142) has no last review recorded, so only the no-review path is proven.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-08T19:01:09Z",
+            "fixed_at": "2026-12-08T19:16:26Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "03e5994381c7b0686656403e818332c3e2360ce2",
+              "at": "2026-12-08T19:16:26Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "82a6d6ded36c18bb3e3dcb45af2316846cdd20fc64ab49b2b8fe4833bed0f3a6"
+            }
+          }
+        },
+        {
+          "ruleId": "security/branch-base-can-sit-on-the-branch",
+          "level": "warning",
+          "message": {
+            "text": "The validity rule only bounds branch_base from below (not older than the merge base) and from above (ancestor of the tip), so any commit on the spec's own branch, up to the tip itself, is accepted and shrinks the quick-lane count, review scope, verify diff and map --fill to the commits after it, hiding the spec's earlier code from review and from the quick-lane limit."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/branch.py"
+                },
+                "region": {
+                  "startLine": 87
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "branch-base-can-sit-on-the-branch",
+            "file": "plugin/cli/src/specone/branch.py",
+            "line": 87,
+            "ac": "BRANCH-BASE-AC02",
+            "summary": "The validity rule only bounds branch_base from below (not older than the merge base) and from above (ancestor of the tip), so any commit on the spec's own branch, up to the tip itself, is accepted and shrinks the quick-lane count, review scope, verify diff and map --fill to the commits after it, hiding the spec's earlier code from review and from the quick-lane limit.",
+            "evidence": "branch_start accepts `recorded` when COMMIT_RE.fullmatch(recorded) and `merge-base --is-ancestor recorded tip` and `merge-base --is-ancestor merge_base[0] recorded` (branch.py:82-88); a branch_base equal to the tip passes all three, giving an empty scope. With no main/master (merge_base None) only the ancestor check applies. state.json is HUMAN-ONLY for direct writes (guard.py PROOF_FILES), but `specone branch` itself records HEAD on create (branch.py:158, 176-179) and guard.py does not block git branch commands, so an agent could rename/delete the spec branch after committing work and rerun `specone branch <ID>` to record its own tip as the start. Inference, not tested. Comparable pre-existing weakness: an agent could already move refs/heads/main (e.g. `git branch -f main HEAD`) to move the old merge-base measure; a human could already pass --base.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-08T19:01:09Z",
+            "fixed_at": "2026-12-08T19:16:26Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "03e5994381c7b0686656403e818332c3e2360ce2",
+              "at": "2026-12-08T19:16:26Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "1c0ba4765a55b9c850a85882537a9095836a4ebd0ec1a3b562f8455f3bd17885"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "BRANCH-BASE",
+        "last_review": {
+          "commit": "03e5994381c7b0686656403e818332c3e2360ce2",
+          "spec_sha256": "d5a147479ae02c27b7f4830350df90ca34c6c0f812995fbacaeafd97c011e8b9",
+          "ac_sha256": "dce08a3549655ac11e46221568b006b15daa5eaa8138aa6638279922236a5897",
+          "at": "2026-12-08T19:16:26Z",
+          "lenses": {
+            "spec-compliance": "03e5994381c7b0686656403e818332c3e2360ce2",
+            "security": "03e5994381c7b0686656403e818332c3e2360ce2"
+          },
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "c0696c09678eecbe7dfd4983884f9b0f867f3d98",
+            "2.2": "d0c2c17ce2b8c30585cb9f586b6d6c0c2702a549",
+            "2.3": "d0c2c17ce2b8c30585cb9f586b6d6c0c2702a549",
+            "2.4": "d0c2c17ce2b8c30585cb9f586b6d6c0c2702a549",
+            "2.5": "d0c2c17ce2b8c30585cb9f586b6d6c0c2702a549"
+          }
+        }
+      }
+    }
+  ]
+}
