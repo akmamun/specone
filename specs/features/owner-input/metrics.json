@@ -8,6 +8,12 @@
       "value": "OWNER-INPUT spec sync: plugin/cli/src/specone/templates/AGENTS.md:77 (rule 7, from commit 1dec5026) tells Codex never to run specone approve, findings waive, audit waive or specone owner even after a chat confirmation, to show the command with a \"! \" prefix and the launcher path, and to check the recorded result. No OWNER-INPUT AC describes the generated AGENTS.md (AC05 covers skills only). Change the code (revert rule 7) or change the spec (extend AC05 to the generated AGENTS.md)? Recommended: change the spec, because rule 7 applies the AC05 owner-step rule to the one Codex instruction file and reverting it would weaken an owner gate. Also, review finding F4 (minor): the Codex/Copilot/Gemini guard hooks run the project launcher, which an agent could rewrite; docs/security.md already says the guard is not a sandbox. Protect the launcher in the guard, or leave it as documented? Recommended: leave it and name the launcher in the docs/security.md list of known gaps.",
       "step": "verify",
       "at": "2026-12-27T12:05:50Z"
+    },
+    {
+      "kind": "question",
+      "value": "Spec sync mismatch: since 432b0e3f, init adds no Copilot or Gemini guard hook (guard_hook_not_added warning, and apply_plan refuses the write) when `.github`, `.github/hooks` or `.gemini` is a symlink or not a real folder (plugin/cli/src/specone/init.py:1156-1199, 1793). OWNER-INPUT-AC06 names only invalid JSON or a wrong `hooks` type as leave-alone cases. Change the spec (extend AC06's second And line: when a folder on the hook file's path is a link or not a real folder, init writes no hook there and warns) or change the code (limit the check to Codex again)? Recommended: change the spec; it is the same safety rule CODEX-AGENTS-AC01 now states for .codex, and reverting reopens a write through a linked folder.",
+      "step": "review",
+      "at": "2026-12-27T12:20:57Z"
     }
   ],
   "summary": null

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "OWNER-INPUT",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -361,6 +361,15 @@
       "note": "re-entry after re-approval",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T12:14:35Z",
+      "by": "specone",
+      "note": "re-entry after AC sync re-approval; green recorded, red ran earlier",
+      "rework": false,
+      "forced": true
     }
   ],
   "previous_ac_hashes": {
@@ -374,7 +383,7 @@
   },
   "previous_hash_version": 2,
   "last_review": {
-    "commit": "432b0e3f7423d21b75168300fd3637f26f3a4b96",
-    "at": "2026-12-27T11:49:33Z"
+    "commit": "e0b57add8606397be5f478170d8c5ae654f15d37",
+    "at": "2026-12-27T12:20:48Z"
   }
 }

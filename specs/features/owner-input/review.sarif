@@ -127,7 +127,7 @@
           "ruleId": "spec-compliance/host-force-refusal-terminal-only",
           "level": "note",
           "message": {
-            "text": "With --host codex/copilot, refusals of --force, gh pr review --approve and gh api approvals name only the terminal form, not the ! form."
+            "text": "With --host, refusals for `--force` and gh PR approval are left out of the host form, so they always say to run the command in a terminal, even in hosts with verified `!` shell mode."
           },
           "locations": [
             {
@@ -149,14 +149,14 @@
             "file": "plugin/cli/src/specone/guard.py",
             "line": 2870,
             "ac": "OWNER-INPUT-AC06",
-            "summary": "With --host codex/copilot, refusals of --force, gh pr review --approve and gh api approvals name only the terminal form, not the ! form.",
-            "evidence": "guard.py:2870 skips the host branch for --force, GH_REVIEW, GH_API.",
+            "summary": "With --host, refusals for `--force` and gh PR approval are left out of the host form, so they always say to run the command in a terminal, even in hosts with verified `!` shell mode.",
+            "evidence": "guard.py:2870 `if host is not None and name not in (\"--force\", GH_REVIEW, GH_API):` then 2874-2878 `Ask the owner to run it themselves in a terminal: `{shown}``. guard.py has no change in this diff.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T11:46:55Z",
-            "seen_commit": "432b0e3f7423d21b75168300fd3637f26f3a4b96",
+            "seen_commit": "e0b57add8606397be5f478170d8c5ae654f15d37",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -169,7 +169,7 @@
           "ruleId": "security/guard-launcher-tamper",
           "level": "warning",
           "message": {
-            "text": "The Codex, Copilot CLI and Gemini CLI guard hooks run the project launcher .specone/bin/specone, which an agent can rewrite with one shell command the guard does not refuse; later refusals then stop. A deliberate script is the documented limit of the guard (docs/security.md:338-343); protecting the launcher is a product decision for the owner."
+            "text": "The Codex, Copilot CLI and Gemini CLI guard hook runs the project launcher `.specone/bin/specone`, a file in the repo that an agent can rewrite to turn the guard off. The owner accepted this as documented only (docs/security.md)."
           },
           "locations": [
             {
@@ -191,14 +191,14 @@
             "file": "plugin/cli/src/specone/init.py",
             "line": 1121,
             "ac": "OWNER-INPUT-AC06",
-            "summary": "The Codex, Copilot CLI and Gemini CLI guard hooks run the project launcher .specone/bin/specone, which an agent can rewrite with one shell command the guard does not refuse; later refusals then stop. A deliberate script is the documented limit of the guard (docs/security.md:338-343); protecting the launcher is a product decision for the owner.",
-            "evidence": "init.py hook command runs \"$top\"/.specone/bin/specone guard --host <tool>; guard.py WRITE_GUARDED covers proof files and the waiver store, not the launcher.",
+            "summary": "The Codex, Copilot CLI and Gemini CLI guard hook runs the project launcher `.specone/bin/specone`, a file in the repo that an agent can rewrite to turn the guard off. The owner accepted this as documented only (docs/security.md).",
+            "evidence": "command = f'{top}; [ -n \"$top\" ] && \"$top\"/{shlex.quote(rel)} guard --host {tool}' where rel ends in LAUNCHER_PATH; docs/security.md now states that rewriting the launcher turns the guard off.",
             "verified": false,
             "cwe": "CWE-693",
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T11:46:55Z",
-            "seen_commit": "432b0e3f7423d21b75168300fd3637f26f3a4b96",
+            "seen_commit": "e0b57add8606397be5f478170d8c5ae654f15d37",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -259,13 +259,13 @@
       "properties": {
         "spec_id": "OWNER-INPUT",
         "last_review": {
-          "commit": "432b0e3f7423d21b75168300fd3637f26f3a4b96",
-          "spec_sha256": "027076fcdfbfce06496b815d974a7f9068da78afd4ed880c6062536fa8a82beb",
-          "ac_sha256": "2ab55c5ee256fa7ea62152dec8e722e8f884a081cfe24641c142d3e1b30d62d4",
-          "at": "2026-12-27T11:49:33Z",
+          "commit": "e0b57add8606397be5f478170d8c5ae654f15d37",
+          "spec_sha256": "53e2b7052a20e7f9693f8dd828aebd199833d02b764ce52d71747e3422ae8c14",
+          "ac_sha256": "185e6350e3e1072d8dae21301df42fa3a6ae9801aae4535448d96ef7d63c84fe",
+          "at": "2026-12-27T12:20:48Z",
           "lenses": {
-            "spec-compliance": "432b0e3f7423d21b75168300fd3637f26f3a4b96",
-            "security": "432b0e3f7423d21b75168300fd3637f26f3a4b96"
+            "spec-compliance": "e0b57add8606397be5f478170d8c5ae654f15d37",
+            "security": "e0b57add8606397be5f478170d8c5ae654f15d37"
           },
           "base_from": "last_review",
           "dirty_lenses": []

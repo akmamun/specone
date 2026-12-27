@@ -8,6 +8,12 @@
       "value": "CODEX-AGENTS spec sync found 2 behaviors no AC describes: (1) plugin/cli/src/specone/init.py:1179 skips the Codex guard hook (warning guard_hook_not_added) when .codex is a symlink, junction or not a folder; (2) plugin/cli/src/specone/init.py:1894 adds the .codex/agents/*.toml files init wrote to its printed git add command. Change the code (remove both) or change the spec (describe them in AC01)? Recommended: change the spec, one And line in AC01, because both protect and report the role install; removing them would follow a symlinked .codex and leave the roles out of the commit.",
       "step": "verify",
       "at": "2026-12-27T11:38:08Z"
+    },
+    {
+      "kind": "question",
+      "value": "F6: OWNER-INPUT-AC06 no longer matches: init now adds no Copilot or Gemini guard hook when `.github`, `.github/hooks` or `.gemini` is a link or not a real folder (init.py:1187). Amend OWNER-INPUT-AC06, or revert the change? Recommended: amend; it is the same safety rule CODEX-AGENTS-AC01 states for .codex.",
+      "step": "review",
+      "at": "2026-12-27T12:22:56Z"
     }
   ],
   "summary": null
