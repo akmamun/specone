@@ -51,6 +51,10 @@ ADDED = (
     ".azure/",
 )
 FULL = TODAY + ADDED
+# Amended by SECRET-MASK-AC03: 8 more patterns after the 45 (53 in all, 104 rules).
+from tests.test_secret_mask import NEW_PATTERNS as MASK_ADDED  # noqa: E402
+
+ALL = FULL + MASK_ADDED
 NEW_KEY_ITEMS = ("id_" + "ecdsa*", "id_" + "dsa*", "*.ppk", "*.p8", ".gnupg/")
 OLD_KEY_ITEMS = (
     "*.pem", "*.key", "*.p12", "*.pfx", "*.jks", "*.keystore", "id_rsa*", "id_ed25519*", ".ssh/",
@@ -83,8 +87,9 @@ class ListAC03Test(unittest.TestCase):
     """SECURITY-HARDEN-AC03: the secret list adds 11 key and token patterns."""
 
     def test_SECURITY_HARDEN_AC03_list_is_45_lower_case_patterns_in_order(self) -> None:
-        self.assertEqual(tuple(secrets.DENYLIST), FULL)
-        self.assertEqual(len(secrets.DENYLIST), 45)
+        self.assertEqual(tuple(secrets.DENYLIST[:45]), FULL)
+        self.assertEqual(tuple(secrets.DENYLIST), ALL)  # SECRET-MASK-AC03
+        self.assertEqual(len(secrets.DENYLIST), 53)  # SECRET-MASK-AC03
         for pattern in secrets.DENYLIST:
             with self.subTest(pattern=pattern):
                 self.assertEqual(pattern, pattern.lower())
@@ -117,7 +122,7 @@ class ListAC03Test(unittest.TestCase):
 
     def test_SECURITY_HARDEN_AC03_review_mirror_holds_the_same_45(self) -> None:
         mirror = tuple(_action_secrets().DENYLIST)
-        self.assertEqual(mirror, FULL)
+        self.assertEqual(mirror, ALL)  # SECRET-MASK-AC03
         self.assertEqual(mirror, tuple(secrets.DENYLIST))
 
     def test_SECURITY_HARDEN_AC03_key_type_files_never_allowed(self) -> None:
@@ -164,9 +169,9 @@ class InitAC03Test(unittest.TestCase):
         root = self.project({})
         self.init(root)
         rules = self.deny(root)
-        expected = _rules(tuple(p for p in FULL if p != GH_WINDOWS))
+        expected = _rules(tuple(p for p in ALL if p != GH_WINDOWS))  # SECRET-MASK-AC03
         self.assertEqual(rules, expected)
-        self.assertEqual(len(rules), 88)
+        self.assertEqual(len(rules), 104)  # SECRET-MASK-AC03
         self.assertFalse([r for r in rules if "github cli" in r.lower()], rules)
 
     def test_SECURITY_HARDEN_AC03_rerun_adds_only_the_20_missing_rules(self) -> None:
@@ -177,8 +182,9 @@ class InitAC03Test(unittest.TestCase):
         self.init(root)
         rules = self.deny(root)
         self.assertEqual(rules[:68], old)
-        self.assertEqual(rules[68:], _rules(tuple(p for p in ADDED if p != GH_WINDOWS)))
-        self.assertEqual(len(rules), 88)
+        added = tuple(p for p in ADDED + MASK_ADDED if p != GH_WINDOWS)  # SECRET-MASK-AC03
+        self.assertEqual(rules[68:], _rules(added))
+        self.assertEqual(len(rules), 104)  # SECRET-MASK-AC03
 
 
 # --------------------------------------------------------------------------- AC04
@@ -190,7 +196,7 @@ class PrintedCopiesAC04Test(unittest.TestCase):
     def test_SECURITY_HARDEN_AC04_shared_block_names_the_45_once_per_skill(self) -> None:
         spec = (REPO / "specs/features/plugin-base/spec.md").read_text(encoding="utf-8")
         block = flat(spec.split("```text shared:secret-files", 1)[1].split("```", 1)[0])
-        self.assertEqual(ticked(block)[:45], list(FULL))
+        self.assertEqual(ticked(block)[:53], list(ALL))  # SECRET-MASK-AC03
         for name in EXAMPLES:
             self.assertIn(f"`{name}`", block)
         self.assertIn(SETTING_PHRASE, block)
@@ -211,7 +217,7 @@ class PrintedCopiesAC04Test(unittest.TestCase):
                 for line in re.findall(r"Never (?:read|open) secret files.*?(?:\. |$)", text):
                     found += 1
                     with self.subTest(file=str(path.relative_to(REPO))):
-                        self.assertTrue(in_order(ticked(line), FULL), line)
+                        self.assertTrue(in_order(ticked(line), ALL), line)  # SECRET-MASK-AC03
                         for name in EXAMPLES:
                             self.assertIn(f"`{name}`", line)
                         self.assertIn(SETTING_PHRASE, line)
@@ -220,7 +226,7 @@ class PrintedCopiesAC04Test(unittest.TestCase):
     def test_SECURITY_HARDEN_AC04_install_doc_names_the_45(self) -> None:
         text = (REPO / "docs/install.md").read_text(encoding="utf-8")
         section = flat(text.split("## Secret files", 1)[1].split("\n## ", 1)[0])
-        self.assertTrue(in_order(ticked(section), FULL), section)
+        self.assertTrue(in_order(ticked(section), ALL), section)  # SECRET-MASK-AC03
         for name in EXAMPLES:
             self.assertIn(f"`{name}`", section)
         self.assertIn("[secrets] files", section)

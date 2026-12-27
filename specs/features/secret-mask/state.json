@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRET-MASK",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -26,7 +26,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECRET-MASK",
+      "command_sha256": "8d2124e8848f5d39412f657d92151bd38303358a1218aa5822f518caa210dcab",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b55dc291d695f0f3c7a69a5f24d44caf6b141a57",
+      "dirty": true,
+      "duration_s": 95.604,
+      "started_at": "2026-12-27T14:14:57Z",
+      "output_tail": "nv.*`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials*`, `.npmrc`, `.netrc`, `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`, `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`, `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and `secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml` (`.env.example`, `.env.sample` and `.env.template` are allowed). \n\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC04_install_doc_names_the_45 (tests.test_security_harden_secrets.PrintedCopiesAC04Test.test_SECURITY_HARDEN_AC04_install_doc_names_the_45)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_secrets.py\", line 229, in test_SECURITY_HARDEN_AC04_install_doc_names_the_45\n    self.assertTrue(in_order(ticked(section), ALL), section)  # SECRET-MASK-AC03\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : specone keeps agents away from secret files. They are `.env` and `.env.*`, and keys (`*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `id_ed25519*`). The list also covers `credentials*`, `.npmrc`, `.netrc`, `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`, `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`, `.kube/config`, `*.jks`, `*.keystore`, and every file under a `.ssh/`, `.aws/` or `secrets/` folder. It also covers `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml` (`github cli/hosts.yml` on Windows), and every file under a `.gnupg/` or `.azure/` folder. `.env.example`, `.env.sample` and `.env.template` are allowed. Add your own files with `[secrets] files` in `.specone/config.toml` (see the [guide](guide.md)): gitignore-style patterns such as `\"certs/\"` or `\"*.secret.txt\"`. A tracked file with no secret in it, such as `pip.conf`, stays refused until the project allows that one file with `!<path>`, such as `\"!pip.conf\"`. `!` never opens a key file. Every skill says never to open secret files, and in Claude Code a hook and deny rules enforce it. How it works, its limits and other AI tools: [security](security.md#secret-files).\n\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC04_shared_block_names_the_45_once_per_skill (tests.test_security_harden_secrets.PrintedCopiesAC04Test.test_SECURITY_HARDEN_AC04_shared_block_names_the_45_once_per_skill)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_secrets.py\", line 199, in test_SECURITY_HARDEN_AC04_shared_block_names_the_45_once_per_skill\n    self.assertEqual(ticked(block)[:53], list(ALL))  # SECRET-MASK-AC03\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['.en[569 chars]/', '[secrets] files', '.specone/config.toml',[43 chars]ate'] != ['.en[569 chars]/', '*.env', '.dev.vars', 'local.settings.json[123 chars]son']\n\nFirst differing element 45:\n'[secrets] files'\n'*.env'\n\nSecond list contains 3 additional elements.\nFirst extra element 50:\n'.codex/auth.json'\n\nDiff is 1013 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 13 tests in 0.405s\n\nFAILED (failures=46)\nFAILED: 2 of 3 modules failed (3 modules, 60 tests, 5 workers (load 7.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -61,6 +79,15 @@
       "at": "2026-12-27T14:11:48Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-27T14:11:51Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }

@@ -64,7 +64,7 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for SECRET-MASK-AC01, SECRET-MASK-AC02, SECRET-MASK-AC03, SECRET-MASK-AC04: each value form in both copies, the unchanged look-alikes, the 1 MB timing, the masked-then-cut tail, the 53-pattern list and matcher samples, 104 init rules and a re-run adding 16, the refused linked `.specone`, the `init_path_outside` skip (covers: SECRET-MASK-AC01, SECRET-MASK-AC02, SECRET-MASK-AC03, SECRET-MASK-AC04; reuse: InitAC03Test helpers (plugin/cli/tests/test_security_harden_secrets.py:145))
+- [x] 1.1 Write failing tests for SECRET-MASK-AC01, SECRET-MASK-AC02, SECRET-MASK-AC03, SECRET-MASK-AC04: each value form in both copies, the unchanged look-alikes, the 1 MB timing, the masked-then-cut tail, the 53-pattern list and matcher samples, 104 init rules and a re-run adding 16, the refused linked `.specone`, the `init_path_outside` skip (covers: SECRET-MASK-AC01, SECRET-MASK-AC02, SECRET-MASK-AC03, SECRET-MASK-AC04; reuse: InitAC03Test helpers (plugin/cli/tests/test_security_harden_secrets.py:145))
 - [ ] 2.1 New mask passes in both secrets.py copies (covers: SECRET-MASK-AC01; reuse: `_SECRET_NAME_RE` (plugin/cli/src/specone/secrets.py:174))
 - [ ] 2.2 Mask the whole output before the tail cut (covers: SECRET-MASK-AC02; reuse: `mask_secret_values` (plugin/cli/src/specone/workflow.py:2872))
 - [ ] 2.3 The 8 patterns, printed copies, docs and amended-spec History lines (covers: SECRET-MASK-AC03; reuse: `deny_forms` (plugin/cli/src/specone/secrets.py:880))
