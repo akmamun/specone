@@ -23,14 +23,10 @@ from specone import guard as guard_mod
 from specone import init as init_mod
 from tests.git_support import git, git_env
 from tests.support import POSIX_ONLY, make_project, run_cli
+from tests.test_owner_input_guard import FILES, reason_of
 
 REPO = Path(__file__).resolve().parents[3]
 LAUNCHER = ".specone/bin/specone"
-FILES = {
-    "codex": ".codex/hooks.json",
-    "copilot": ".github/hooks/specone.json",
-    "gemini": ".gemini/settings.json",
-}
 WARNING = (
     "specone guard did not run (.specone/bin/specone missing or failed); this call was "
     "not checked. Run `specone init`."
@@ -60,20 +56,6 @@ def run_guard(host: str | None, payload: dict[str, Any]) -> str:
     code = guard_mod.hook_main(io.StringIO(json.dumps(payload)), out, host)
     assert code == 0
     return out.getvalue()
-
-
-def reason_of(host: str | None, out: str) -> str:
-    """The refusal reason in the host's deny form."""
-    data = json.loads(out)
-    if host == "copilot":
-        assert data["permissionDecision"] == "deny", data
-        return str(data["permissionDecisionReason"])
-    if host == "gemini":
-        assert data["decision"] == "deny", data
-        return str(data["reason"])
-    inner = data["hookSpecificOutput"]
-    assert inner["permissionDecision"] == "deny", data
-    return str(inner["permissionDecisionReason"])
 
 
 def codex_patch(patch: str, cwd: Path | str) -> dict[str, Any]:
@@ -154,6 +136,12 @@ class CodexPatchTest(unittest.TestCase):
                         shown, reason_of("codex", run_guard("codex", codex_patch(patch, root)))
                     )
 
+    def test_HOST_FILE_TOOLS_AC01_padded_header_is_read(self) -> None:
+        with project() as root:
+            patch = wrap(f"  *** Update File: {STATE}  ", "@@", "-a", "+b")
+            out = run_guard("codex", codex_patch(patch, root))
+            self.assertIn("state.json", reason_of("codex", out))
+
     def test_HOST_FILE_TOOLS_AC01_paths_resolve_against_cwd(self) -> None:
         with project() as root:
             patch = wrap("*** Update File: features/x/state.json", "@@", "-a", "+b")
@@ -180,9 +168,15 @@ class CodexPatchTest(unittest.TestCase):
                 with self.subTest(patch=patch):
                     out = run_guard("codex", codex_patch(patch, root))
                     self.assertEqual(reason_of("codex", out), shown)
+            anchored = wrap(  # the anchor does not show where Codex applies the hunk
+                f"*** Update File: {config}", "@@ [tools]", '-names = ["codex"]', "+names = []"
+            )
+            out = run_guard("codex", codex_patch(anchored, root))
+            self.assertEqual(reason_of("codex", out), shown)
             tools = wrap(
                 f"*** Update File: {config}",
-                "@@ [tools]",
+                "@@",
+                " [tools]",
                 '-names = ["codex"]',
                 '+names = ["gemini"]',
             )
@@ -191,36 +185,25 @@ class CodexPatchTest(unittest.TestCase):
     @unittest.skipUnless(GUARD_SELF, "needs GUARD-SELF (merged into the v0.34 branch)")
     def test_HOST_FILE_TOOLS_AC01_shared_hook_file_keeps_the_hook(self) -> None:
         with project() as root:
-            (root / ".codex").mkdir()
-            hooks = {
-                "hooks": {
-                    "PreToolUse": [
-                        {
-                            "matcher": "Bash",
-                            "hooks": [
-                                {
-                                    "type": "command",
-                                    "command": "x/.specone/bin/specone guard --host codex",
-                                }
-                            ],
-                        }
-                    ]
-                }
-            }
-            text = json.dumps(hooks, indent=2)
-            (root / FILES["codex"]).write_text(text + "\n")
-            line = next(ln for ln in text.splitlines() if "guard --host" in ln)
-            edit = wrap(
-                f"*** Update File: {FILES['codex']}",
-                "@@",
-                f"-{line}",
-                '+          "command": "true"',
-            )
-            delete = wrap(f"*** Delete File: {FILES['codex']}")
+            for tool, event in (("codex", "PreToolUse"), ("gemini", "BeforeTool")):
+                command = f"x/.specone/bin/specone guard --host {tool}"
+                entry = {"matcher": "Bash", "hooks": [{"type": "command", "command": command}]}
+                text = json.dumps({"hooks": {event: [entry]}}, indent=2)
+                (root / FILES[tool]).parent.mkdir(exist_ok=True)
+                (root / FILES[tool]).write_text(text + "\n")
+                line = next(ln for ln in text.splitlines() if "guard --host" in ln)
+                edit = wrap(
+                    f"*** Update File: {FILES[tool]}", "@@", f"-{line}", '+"command": "true"'
+                )
+                delete = wrap(f"*** Delete File: {FILES[tool]}")
+                for patch in (edit, delete):
+                    with self.subTest(tool=tool, patch=patch):
+                        reason = reason_of("codex", run_guard("codex", codex_patch(patch, root)))
+                        self.assertIn("holds the specone guard hook", reason)
+                        self.assertIn(FILES[tool].split("/")[-1], reason)
             launcher = wrap(f"*** Update File: {LAUNCHER}", "@@", "-a", "+b")
-            for patch in (edit, delete, launcher):
-                with self.subTest(patch=patch):
-                    self.assertTrue(run_guard("codex", codex_patch(patch, root)))
+            reason = reason_of("codex", run_guard("codex", codex_patch(launcher, root)))
+            self.assertIn("specone init", reason)
 
 
 class GeminiFileToolsTest(unittest.TestCase):
@@ -275,8 +258,12 @@ class GeminiFileToolsTest(unittest.TestCase):
             ]
             for payload, same in cases:
                 with self.subTest(tool=payload["tool_name"]):
-                    expected = reason_of(None, run_guard(None, same))
+                    expected = reason_of("codex", run_guard(None, same))  # the Claude Code form
                     self.assertEqual(reason_of("gemini", run_guard("gemini", payload)), expected)
+            for many in ({"allow_multiple": True}, {"expected_replacements": 2}):
+                replace = gemini_tool("replace", root, file_path="a", old_string="x", **many)
+                mapped = guard_mod.host_payloads("gemini", replace)[0]["tool_input"]
+                self.assertIs(mapped["replace_all"], True)
             readme = gemini_tool("read_file", root, file_path="README.md")
             self.assertEqual(run_guard("gemini", readme), "")
 
@@ -297,6 +284,7 @@ class CopilotFileToolsTest(unittest.TestCase):
         row = next(ln for ln in text.splitlines() if ln.startswith("| Copilot CLI |"))
         for name in ("`edit`", "`create`", "`view`", "`powershell`"):
             self.assertIn(name, row.split("|")[3])
+        self.assertIn("a `PreToolUse` hook you add", row)
 
     def test_HOST_FILE_TOOLS_AC03_pascal_case_form_gets_the_claude_checks(self) -> None:
         with project() as root:
@@ -391,7 +379,7 @@ class DocsTest(unittest.TestCase):
         return " ".join((REPO / rel).read_text().split())
 
     def test_HOST_FILE_TOOLS_AC06_docs_list_checked_and_unguarded_tools(self) -> None:
-        for rel in ("docs/install.md", "docs/security.md"):
+        for rel in ("docs/install.md", "docs/security.md", "docs/cli-json.md"):
             text = self.text(rel)
             with self.subTest(doc=rel):
                 for name in (
@@ -404,7 +392,8 @@ class DocsTest(unittest.TestCase):
                 ):
                     self.assertIn(name, text)
         self.assertIn("no file header the guard can read", self.text("docs/security.md"))
-        self.assertIn("timeouts", self.text("docs/install.md").lower())
+        for rel in ("docs/install.md", "docs/security.md", "docs/cli-json.md"):
+            self.assertIn("timeout", self.text(rel).lower(), rel)
 
     def test_HOST_FILE_TOOLS_AC06_cli_json_names_copilots_mapped_tools(self) -> None:
         text = (REPO / "docs/cli-json.md").read_text()
