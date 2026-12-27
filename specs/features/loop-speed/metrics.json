@@ -1,0 +1,26 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "LOOP-SPEED",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC06 And \"no green run in the skills passes --skip-proven\" read as wider than the GREEN-ONCE-AC04 amendment (major; fixed: says these two steps were the only ones)",
+      "step": null,
+      "at": "2026-12-27T17:38:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 round and a command that cannot start were not defined (minor; fixed)",
+      "step": null,
+      "at": "2026-12-27T17:38:33Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: Requirement 3 did not name fix mode (minor; fixed)",
+      "step": null,
+      "at": "2026-12-27T17:38:33Z"
+    }
+  ],
+  "summary": null
+}

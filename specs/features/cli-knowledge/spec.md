@@ -86,3 +86,4 @@ Agents must not invent facts, and the same problem must get the same solution (o
 - 2026-12-23: CLI-KNOWLEDGE-AC02 amended: STATE-SIZE: text and title limits, run trimming, size refusal
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-knowledge.md.
 - 2026-12-25: Amended by KNOWLEDGE-FRESH: no AC changed: the non-goal "checking that a cited line says what the knowledge line claims" is narrowed; the CLI now checks that a cited line, plus or minus 3 lines, holds one of the entry's backticked terms. It still does not check that the fact is true.
+- 2026-12-27: Amended by LOOP-SPEED: CLI-KNOWLEDGE-AC02: `knowledge record` is also refused (exit 1) while the spec's app's pattern files are over `patterns_token_budget` (LOOP-SPEED-AC01). AC text unchanged.

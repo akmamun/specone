@@ -115,3 +115,4 @@ stops the spec, is in CLI-FINDINGS.
 - 2026-12-23: SKILL-REVIEW-AC04 amended: WAIVE-ONE: findings accept removed (the text still named it; HUMAN-ONLY had already stopped it)
 - 2026-12-23: SKILL-REVIEW-AC04 updated to today's behavior before baseline approval: a no-behavior fix is committed and leaves `implementing` with `--no-behavior-change`, never `--force` (the AC text still named `--force`).
 - 2026-12-23: SKILL-REVIEW-AC05 updated to today's behavior before baseline approval: the owner runs the waiver (`/specone:waive` with a reason type, WAIVE-ONE); the skill only shows it with the user's own reason and never runs `findings waive`.
+- 2026-12-27: Amended by LOOP-SPEED: SKILL-REVIEW-AC04: a fix that adds a behavior no AC names is asked too ("fix it and name it in <AC>?", LOOP-SPEED-AC05). AC text unchanged.
