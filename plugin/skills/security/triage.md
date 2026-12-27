@@ -4,7 +4,7 @@ Read by `/specone:security` step 5 with 2 or more eligible items: the listed
 findings and advisories, without stored waivers and items outside the scan
 scope. Zero or one eligible item keeps step 5 as written. The plan is text,
 also when the AskUserQuestion tool is present; ask any other question by
-[questions.md](questions.md): the AskUserQuestion tool when it is present,
+[${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md](${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md): the AskUserQuestion tool when it is present,
 else lettered text.
 
 ## The plan
@@ -54,7 +54,7 @@ complete plan. Never act on an item the owner did not see.
   revised complete plan and ask again; act on nothing yet.
 - `no`: run nothing; every item stays open.
 - An unknown, repeated or conflicting answer: act on nothing and re-ask once
-  as questions.md says (CLEAR-QUESTIONS-AC03). Never guess an ID.
+  as ${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md says (CLEAR-QUESTIONS-AC03). Never guess an ID.
 
 ## Waivers from the plan
 

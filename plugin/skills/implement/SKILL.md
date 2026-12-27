@@ -16,7 +16,7 @@ guess. The CLI records runs and guards every move; you run the steps in
 order, judge why a red run failed, drive the agents and ask the user.
 
 Work in one go: pause only to ask a question, put last, by
-[questions.md](questions.md) (AskUserQuestion tool when it is present).
+[${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md](${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md) (AskUserQuestion tool when it is present).
 
 If this skill is named `specone-implement`, write each `/specone:<name>` command as
 the skill `specone-<name>`.

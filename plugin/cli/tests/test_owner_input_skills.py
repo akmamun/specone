@@ -35,10 +35,25 @@ def folders(skill: str) -> dict[str, Path]:
     return {f"plugin/{skill}": SKILLS / skill, f"portable/{skill}": PORTABLE / f"specone-{skill}"}
 
 
+def rules(folder: Path) -> Path:
+    """The one question-rules file a skill folder reads (QUESTIONS-ONCE-AC01).
+
+    The plugin keeps it in `spec/`, the portable copies in `specone-spec/`.
+    """
+    return folder.parent / ("spec" if folder.parent == SKILLS else "specone-spec") / "questions.md"
+
+
 def folder_text(folder: Path) -> str:
-    """Every Markdown file of a skill folder (SKILL.md first, then its parts), normalized."""
+    """Every Markdown file of a skill folder (SKILL.md first, then its parts), normalized.
+
+    QUESTIONS-ONCE-AC01: a folder that names the shared `questions.md` gets its
+    text too, as when each skill held its own copy.
+    """
     files = [folder / "SKILL.md", *sorted(p for p in folder.glob("*.md") if p.name != "SKILL.md")]
-    return norm("\n".join(p.read_text("utf-8") for p in files if p.is_file()))
+    text = "\n".join(p.read_text("utf-8") for p in files if p.is_file())
+    if "questions.md" in text and not (folder / "questions.md").is_file():
+        text += "\n" + rules(folder).read_text("utf-8")
+    return norm(text)
 
 
 def file_text(folder: Path, name: str) -> str:
@@ -108,7 +123,7 @@ class CopiedOwnerCommandAC01(Base):
         for skill in ASKING:
             for name, folder in folders(skill).items():
                 with self.subTest(copy=name):
-                    owner = section((folder / "questions.md").read_text("utf-8"), "Owner steps")
+                    owner = section(rules(folder).read_text("utf-8"), "Owner steps")
                     self.has(owner, r"named `specone-<name>`.{0,80}`! ` followed by")
                     self.has(owner, r"Claude Code plugin.{0,40}`owner_command`")
 
@@ -153,7 +168,7 @@ class LastLineAC02(Base):
         for skill in ASKING:
             for name, folder in folders(skill).items():
                 with self.subTest(copy=name):
-                    rule = section((folder / "questions.md").read_text("utf-8"), "The last line")
+                    rule = section(rules(folder).read_text("utf-8"), "The last line")
                     self.has(
                         rule,
                         r"ends with `` Next: `<text>` ``",
@@ -182,10 +197,11 @@ class LastLineAC02(Base):
     def test_OWNER_INPUT_AC02_every_recommended_question_reaches_the_rule(self) -> None:
         # OWNER-INPUT-AC02: in every skill file and its copy, each block that asks a
         # question ending with `Recommended:` holds a `Next:` example or a pointer to the
-        # shared rule (questions.md, which has "The last line").
+        # shared rule (questions.md, which has "The last line"; one file per tree,
+        # QUESTIONS-ONCE-AC01).
         for skill in ASKING:
             for name, folder in folders(skill).items():
-                self.assertIn("## The last line", (folder / "questions.md").read_text("utf-8"))
+                self.assertIn("## The last line", rules(folder).read_text("utf-8"))
                 for path in sorted(folder.glob("*.md")):
                     if path.name == "questions.md":
                         continue
@@ -347,7 +363,7 @@ class NeverRunAC05(Base):
         for skill in ("fix", "spec", "security"):
             for name, folder in folders(skill).items():
                 with self.subTest(copy=name):
-                    owner = section((folder / "questions.md").read_text("utf-8"), "Owner steps")
+                    owner = section(rules(folder).read_text("utf-8"), "Owner steps")
                     self.has(
                         owner,
                         r"anything other than its result.{0,120}run it for me",
@@ -363,7 +379,7 @@ class NeverRunAC05(Base):
                     self.assertIn(
                         "**Owner steps**",
                         folder_text(folder).replace(
-                            section((folder / "questions.md").read_text("utf-8"), "Owner steps"), ""
+                            section(rules(folder).read_text("utf-8"), "Owner steps"), ""
                         ),
                     )
 

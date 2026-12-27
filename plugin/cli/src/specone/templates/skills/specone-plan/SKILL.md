@@ -15,7 +15,7 @@ the lane, the state, the AC list and whether the plan passes; you route,
 ask, write `design.md` and report.
 
 Work in one go: pause only to ask the user a question. Put the question
-last and wait. Ask by [questions.md](questions.md): the AskUserQuestion
+last and wait. Ask by [../specone-spec/questions.md](../specone-spec/questions.md): the AskUserQuestion
 tool when it is present, else lettered text.
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
@@ -135,7 +135,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    nothing; never run a package manager.
 5. **Version unknown.** When the architect returns blocked with a version
    question, ask the user (Recommended: the constraint from `stack-deps.md`; the last line:
-   questions.md),
+   ../specone-spec/questions.md),
    record the question as in step 4, then start a fresh architect with the
    answer.
 6. **Write `design.md`** next to `spec.md`. For a revision, edit the file

@@ -1,7 +1,7 @@
 # Upgrades and no-fix choices
 
 Read by `/specone:security` step 6 only for a row named here. Ask by
-[questions.md](questions.md): the AskUserQuestion tool when it is present,
+[${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md](${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md): the AskUserQuestion tool when it is present,
 else lettered text.
 
 ## No fixed version choices
@@ -93,7 +93,7 @@ else lettered text.
   graph, or a `Pipfile.lock` package) gets one yes/no question with the
   second choice only. The 14-day release-age exception applies to every
   choice. Recommended: the first choice (yes for the yes/no question); the
-  last line follows questions.md. With
+  last line follows ${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md. With
   `upgrade_major: true`, the major rules of step 6 apply: its own message, no
   recommended answer. After the owner's choice, change only that and run
   only that command.

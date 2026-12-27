@@ -3,7 +3,7 @@
 Read by the done skill in step 3 (and for a blocked or handoff curator).
 Follow it as if it were written there.
 
-Ask every question as [questions.md](questions.md) says: with the
+Ask every question as [../specone-spec/questions.md](../specone-spec/questions.md) says: with the
 AskUserQuestion tool when it is present, else as lettered text.
 
 ## App items

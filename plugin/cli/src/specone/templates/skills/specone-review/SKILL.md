@@ -17,7 +17,7 @@ owner decides only a finding that needs their choice. Only the user's own
 words can waive a blocker.
 
 Work in one go: pause only to ask a question, put last, by
-[questions.md](questions.md) (AskUserQuestion tool when it is present).
+[../specone-spec/questions.md](../specone-spec/questions.md) (AskUserQuestion tool when it is present).
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
 form), `/specone-<name>` or the skill `specone-<name>`; in this tool

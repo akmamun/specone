@@ -15,7 +15,7 @@ checks and the SARIF file come only from the CLI; you scan the code through
 the reviewer, ask, fix and show.
 
 Work in one go. End your reply only to ask a question or at **Finish**. Put
-the question last and wait. Ask by [questions.md](questions.md): the
+the question last and wait. Ask by [../specone-spec/questions.md](../specone-spec/questions.md): the
 AskUserQuestion tool when it is present, else lettered text.
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
@@ -98,7 +98,7 @@ The user asks for a security check, audit or scan of the whole project
 (`specone-security`) or of one folder (`specone-security app/api`). Ask at most 4
 questions per message, each ending with `Recommended:` and your answer,
 or "No recommended answer" (a major upgrade), except a waiver reason,
-which only the user writes. The reply ends as questions.md says (The last
+which only the user writes. The reply ends as ../specone-spec/questions.md says (The last
 line).
 
 ## Evidence and outcomes
@@ -114,7 +114,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    each app in the scope without a test command: settle it in the same
    message as the step 5 question (same rule as `specone-init`). A
    default that needs no new dependency is stated, not asked
-   (questions.md, Safe defaults): `node --test` for Node 22 or newer; for
+   (../specone-spec/questions.md, Safe defaults): `node --test` for Node 22 or newer; for
    Python `<interpreter> -m pytest` when `<interpreter> -m pytest --version`
    exits 0, else `<interpreter> -m unittest`, with `interpreter` from
    `specone stack detect --app <app> --json`; when it is null, propose no
@@ -280,7 +280,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    the triage plan.
 
    Ask what to fix. With one eligible item, ask one question, "Which should
-   I fix?", by questions.md (a yes/no question). The
+   I fix?", by ../specone-spec/questions.md (a yes/no question). The
    recommended set is every critical, high and unknown item plus every
    advisory with an `upgrade_to`. As lettered text, the reply is `yes` or
    `no`, ending with `Recommended: <the recommended answer>`. When it is not
@@ -478,7 +478,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    in other tools `specone audit waive <ID> --reason '<their reason>'`; when this
    skill is named `specone-security`, that line starts with `! ` and the
    launcher (`! .specone/bin/specone audit waive ...`), with the line about
-   `!` (questions.md **Owner steps**) above the list. The
+   `!` (../specone-spec/questions.md **Owner steps**) above the list. The
    reason is the user's typed words, or the confirmed plan's reason label
    and justification, in single quotes, each `'` in it
    written as `'\''`. The `Next:` line follows its own rules.
@@ -507,9 +507,9 @@ using exactly what the user types: show its `command` (the skill
 `specone-<name>`, one `$` prefix in Codex) or, only for a human-only step,
 its `owner_command` in Claude Code (`command` for an open blocker) and
 elsewhere the exact `cli_command` from `specone next`, bare, never your own
-full CLI path (a copied `specone-*` skill puts `! ` before it: questions.md **Owner steps**). Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
+full CLI path (a copied `specone-*` skill puts `! ` before it: ../specone-spec/questions.md **Owner steps**). Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
 and nothing else on the line. Put prerequisites, the offer to run the step
-and any question above that line. A reply that waits for the owner's answer ends with what they type (questions.md **The last line**). Never offer to run a human-only step.
+and any question above that line. A reply that waits for the owner's answer ends with what they type (../specone-spec/questions.md **The last line**). Never offer to run a human-only step.
 Ask for at most one command per reply, in that `Next:` line; ask for the next
 one in a later reply. Batched questions (D0023) stay allowed.
 

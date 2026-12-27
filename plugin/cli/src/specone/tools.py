@@ -55,6 +55,10 @@ CHECKED = "2026-12-01"
 # copy ships each named file in its own `references/` folder (Agent Skills).
 PLUGIN_FILE_RE = re.compile(rb"\$\{CLAUDE_PLUGIN_ROOT\}/((?:agents|templates)/[A-Za-z0-9._-]+)")
 REFERENCES = "references"
+# QUESTIONS-ONCE-AC01: a file of another plugin skill, named as
+# `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/<f>`, is `../specone-<skill>/<f>` in a copy,
+# because init writes every `specone-*` copy side by side.
+SKILL_FILE_RE = re.compile(rb"\$\{CLAUDE_PLUGIN_ROOT\}/skills/([A-Za-z0-9_-]+)/")
 # Tools whose docs say they also read `.claude/skills/` (research note section 5).
 READS_CLAUDE_SKILLS = ("cursor", "copilot", "cline", "opencode")
 
@@ -498,7 +502,9 @@ def render_portable(skill_dir: Path) -> dict[str, bytes]:
     it is. Each plugin file the skill names as
     `${CLAUDE_PLUGIN_ROOT}/agents/<file>` or `.../templates/<file>` is added
     as `references/<file>`, because outside the plugin that variable is not
-    filled in (INSTALL-ANY-TOOL-AC02).
+    filled in (INSTALL-ANY-TOOL-AC02). A file of another skill, named as
+    `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/<file>`, becomes the sibling link
+    `../specone-<skill>/<file>` in `SKILL.md` and its parts (QUESTIONS-ONCE-AC01).
 
     Args:
         skill_dir: A folder `plugin/skills/<skill>/`.
@@ -541,10 +547,12 @@ def render_portable(skill_dir: Path) -> dict[str, bytes]:
                 lines[i] = f"name: {PREFIX}{skill_dir.name}".encode()
                 break
         body = _portable_commands(skill_dir.parent, b"\n".join(lines))
-        files["SKILL.md"] = RENAME_SENTENCE_RE.sub(lambda _m: PORTABLE_RULE, body)
+        body = RENAME_SENTENCE_RE.sub(lambda _m: PORTABLE_RULE, body)
+        files["SKILL.md"] = SKILL_FILE_RE.sub(rb"../specone-\1/", body)
         for name in [n for n in own if n.endswith(".md") and n != "SKILL.md"]:
-            # The skill's own parts read on demand name commands the same way.
-            files[name] = _portable_commands(skill_dir.parent, files[name])
+            # The skill's own parts read on demand name commands and files the same way.
+            part = _portable_commands(skill_dir.parent, files[name])
+            files[name] = SKILL_FILE_RE.sub(rb"../specone-\1/", part)
     return dict(sorted(files.items()))
 
 

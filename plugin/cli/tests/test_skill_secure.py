@@ -750,7 +750,8 @@ class SkillTextAC05Test(unittest.TestCase):
         for needle in (
             "`F1`, `F2`, ...",
             "in the order you will send them to the CLI",
-            '"Which should I fix?", by questions.md',  # CLEAR-QUESTIONS-AC01
+            # CLEAR-QUESTIONS-AC01; QUESTIONS-ONCE-AC01: the one rule file in spec/.
+            '"Which should I fix?", by ${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md',
             "every advisory with an `upgrade_to`",
             # OWNER-INPUT-AC04: several items get one triage plan, not a batch of
             # "Why not fix" questions at most 4 per message.
@@ -1524,7 +1525,10 @@ class TransitiveSkillAC03Test(unittest.TestCase):
         both = copies()
         self.assertTrue(transitive_part(both["plugin"]), "no transitive text in step 6")
         same = {
-            label: text.replace("`/specone:security`", "`specone-security`")
+            # QUESTIONS-ONCE-AC01: the copy links the rule file as ../specone-spec/.
+            label: text.replace("`/specone:security`", "`specone-security`").replace(
+                "${CLAUDE_PLUGIN_ROOT}/skills/spec/", "../specone-spec/"
+            )
             for label, text in both.items()
         }
         self.assertEqual(transitive_part(same["plugin"]), transitive_part(same["portable"]))

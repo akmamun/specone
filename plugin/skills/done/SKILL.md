@@ -14,7 +14,7 @@ records (state, trace, done guard); you write prose. Never push and never
 open the PR.
 
 Work in one go: pause only to ask a question, put last, by
-[questions.md](questions.md) (AskUserQuestion tool when it is present).
+[${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md](${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md) (AskUserQuestion tool when it is present).
 
 If this skill is named `specone-done`, write each `/specone:<name>` command as
 the skill `specone-<name>`.

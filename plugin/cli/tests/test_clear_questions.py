@@ -37,9 +37,19 @@ def norm(text: str) -> str:
     return re.sub(r"\s+", " ", text)
 
 
+# QUESTIONS-ONCE-AC01: the one rule file of each skill tree and how the other
+# asking skills name it (plugin, then portable copies).
+RULE_REF = "${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md"
+PORTABLE_RULE_REF = "../specone-spec/questions.md"
+
+
 def rule(skill: str = "spec") -> str:
-    """The shared question rule of one skill, normalized ("" when missing)."""
-    path = SKILLS / skill / "questions.md"
+    """The question rule a skill reads, normalized ("" when missing).
+
+    QUESTIONS-ONCE-AC01: every asking skill reads the one file in `spec/`.
+    """
+    del skill
+    path = SKILLS / "spec" / "questions.md"
     return norm(path.read_text(encoding="utf-8")) if path.is_file() else ""
 
 
@@ -79,18 +89,28 @@ class PickerAC01(RuleTest):
                     continue
                 with self.subTest(file=f"{skill}/{path.name}"):
                     top = norm("\n".join(body(path)[:15]))
+                    # QUESTIONS-ONCE-AC01: outside spec/ the link names the one file.
+                    link = "questions.md" if skill == "spec" else RULE_REF
                     self.has(
-                        top, r"AskUserQuestion tool when it is present", r"\]\(questions\.md\)"
+                        top, r"AskUserQuestion tool when it is present", rf"\]\({re.escape(link)}\)"
                     )
 
     def test_CLEAR_QUESTIONS_AC01_one_rule_in_every_asking_skill(self) -> None:
-        # CLEAR-QUESTIONS-AC01: the same rule text in each skill folder.
+        # CLEAR-QUESTIONS-AC01, amended by QUESTIONS-ONCE-AC01: one rule file per
+        # skill tree (spec/ and specone-spec/), named by every other asking skill.
         self.assertTrue((SKILLS / "spec" / "questions.md").is_file())
-        first = (SKILLS / "spec" / "questions.md").read_bytes()
+        self.assertTrue((PORTABLE / "specone-spec" / "questions.md").is_file())
         for skill in ASKING:
+            if skill == "spec":
+                continue
             with self.subTest(skill=skill):
-                self.assertTrue((SKILLS / skill / "questions.md").is_file())
-                self.assertEqual((SKILLS / skill / "questions.md").read_bytes(), first)
+                self.assertFalse((SKILLS / skill / "questions.md").exists())
+                self.assertFalse((PORTABLE / f"specone-{skill}" / "questions.md").exists())
+                self.assertIn(RULE_REF, (SKILLS / skill / "SKILL.md").read_text("utf-8"))
+                self.assertIn(
+                    PORTABLE_RULE_REF,
+                    (PORTABLE / f"specone-{skill}" / "SKILL.md").read_text("utf-8"),
+                )
 
     def test_CLEAR_QUESTIONS_AC01_picker_options_and_batches(self) -> None:
         # CLEAR-QUESTIONS-AC01: 2 to 4 options, recommended first and labeled,
@@ -173,7 +193,8 @@ class LetteredAC02(RuleTest):
         for skill in ASKING:
             with self.subTest(skill=skill):
                 rendered = render_portable(SKILLS / skill)
-                self.assertIn("questions.md", rendered)
+                # QUESTIONS-ONCE-AC01: only specone-spec carries the rule file.
+                self.assertEqual("questions.md" in rendered, skill == "spec")
                 for rel, data in rendered.items():
                     self.assertEqual((PORTABLE / f"specone-{skill}" / rel).read_bytes(), data, rel)
 
@@ -424,8 +445,12 @@ class OpenQuestionAC06(RuleTest):
 
 
 def portable_rule(skill: str) -> str:
-    """The question rule in the portable copy of one skill ("" when missing)."""
-    path = PORTABLE / f"specone-{skill}" / "questions.md"
+    """The question rule a portable copy reads ("" when missing).
+
+    QUESTIONS-ONCE-AC01: every copy reads the one file in `specone-spec/`.
+    """
+    del skill
+    path = PORTABLE / "specone-spec" / "questions.md"
     return path.read_text(encoding="utf-8") if path.is_file() else ""
 
 

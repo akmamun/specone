@@ -3,7 +3,7 @@
 Read by the review skill at the point it names. Follow it as if it were
 written there.
 
-Ask every question as [questions.md](questions.md) says: with the
+Ask every question as [${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md](${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md) says: with the
 AskUserQuestion tool when it is present, else as lettered text.
 
 ## Scope
@@ -27,7 +27,7 @@ AC). Then, without asking:
 A finding with `drift_ac` (another spec's AC that the change makes untrue,
 DRIFT-CHECK) is never fixed without asking. Ask "<id>: <drift_ac> no
 longer matches. Amend <drift_ac>, or revert the change? Recommended: <one,
-with a reason>" (the last line: questions.md).
+with a reason>" (the last line: ${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md).
 - "amend": add one line to the History of the other spec A:
   `- <today>: Amended by <ID>: <drift_ac>: <what changed>. AC text unchanged.`
   Leave A's AC text, state and approval as they are; do not run any
@@ -41,10 +41,10 @@ it stays open.
 Ask the owner only about a finding that needs their choice: its fix
 would change an approved AC, or it needs a product decision. Ask "<id>:
 fix it or change the spec? Recommended: <one, with a reason>". Waiving is
-human-only, never an option ([questions.md](questions.md)): the
+human-only, never an option ([${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md](${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md)): the
 owner may still say they want to waive it.
 A waiver needs a reason type and a reason the user typed in this session
-(asked in one question, [questions.md](questions.md)), and the owner
+(asked in one question, [${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md](${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md)), and the owner
 runs it. Only once the owner chooses to waive, show the plugin's waive
 command with `<ID> <id> <type> <their reason>`, the type they chose, as the one `Next:` line (the `owner_command` from `specone
 next <ID> --json` is it only when `<id>` is the first open blocker; the
@@ -53,7 +53,7 @@ instead `! ` followed by `specone findings waive <ID> <id> --type <type> --reaso
 `cli_command` from `specone next` when it is this waive command, else built
 with the launcher `.specone/bin/specone`, to run in a terminal (without the
 `!`) or from the prompt of a tool with shell mode, with the line about `!` above it
-([questions.md](questions.md) **Owner steps**). Fill in the finding, type
+([${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md](${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md) **Owner steps**). Fill in the finding, type
 and reason: the shown line is never with `<` or `>` in it. For an open
 blocker the owner has not chosen to waive, the `Next:` line stays the build
 command. Never run `specone

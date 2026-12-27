@@ -3,7 +3,7 @@
 Read by the done skill in steps 2 and 6. Follow it as if it were written
 there.
 
-Ask every question as [questions.md](questions.md) says: with the
+Ask every question as [${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md](${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md) says: with the
 AskUserQuestion tool when it is present, else as lettered text.
 
 ## Fill the note

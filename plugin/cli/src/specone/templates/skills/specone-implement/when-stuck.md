@@ -3,7 +3,7 @@
 Read by the implement skill at the point it names. Follow it as if it were
 written there.
 
-Ask every question as [questions.md](questions.md) says: with the
+Ask every question as [../specone-spec/questions.md](../specone-spec/questions.md) says: with the
 AskUserQuestion tool when it is present, else as lettered text.
 
 ## Test command

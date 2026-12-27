@@ -3,7 +3,7 @@
 Read by the verify skill at the point it names. Follow it as if it were
 written there.
 
-Ask every question as [questions.md](questions.md) says: with the
+Ask every question as [${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md](${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md) says: with the
 AskUserQuestion tool when it is present, else as lettered text.
 
 ## No test command
@@ -29,7 +29,7 @@ Neither the spec's front matter `test` nor the app's `test` is set (and
 ## Mismatches
 
 - A mismatch is the owner's choice. For each, ask: change the code or change the spec? Each
-  question ends with `Recommended: <answer>` (the last line: questions.md). Ask up to 4 per message
+  question ends with `Recommended: <answer>` (the last line: ${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md). Ask up to 4 per message
   (independent questions in one batch). When the same code was already a
   review finding the owner waived (read
   `review.sarif` in the spec's folder), suggest that earlier
@@ -73,7 +73,7 @@ Neither the spec's front matter `test` nor the app's `test` is set (and
 4. **At 3** (3 failed rounds: `verify_rounds` of step 2), **stop** and ask, recording the question with `specone metrics add
    <ID> --question - --step verify --json` (stdin: <text>) (this resets the count):
    "Verify failed 3 rounds in a row. Keep fixing, change the AC, or cancel?
-   Recommended: <one, with a reason>" (the last line: questions.md).
+   Recommended: <one, with a reason>" (the last line: ${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md).
    - keep fixing: go on with step 5;
    - change the AC: hand over to `/specone:spec <ID>` (back to `spec_review`);
    - cancel: `specone state set <ID> cancelled --by specone --json`.
