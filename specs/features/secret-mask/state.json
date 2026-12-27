@@ -111,6 +111,23 @@
       "move_index": 13,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0d5b90f71527745da41ea9670fd81362f84ff608",
+      "dirty": false,
+      "duration_s": 603.193,
+      "started_at": "2026-12-27T17:08:21Z",
+      "output_tail": "arning untested_ac: GUARD-SELF-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SELF-AC01.\nspecs/features/guard-self/spec.md:71: warning untested_ac: GUARD-SELF-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SELF-AC02.\nspecs/features/guard-self/spec.md:87: warning untested_ac: GUARD-SELF-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SELF-AC03.\nspecs/features/guard-self/spec.md:106: warning untested_ac: GUARD-SELF-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SELF-AC04.\nspecs/features/guard-self/spec.md:125: warning untested_ac: GUARD-SELF-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SELF-AC05.\nspecs/features/guard-self/spec.md:136: warning untested_ac: GUARD-SELF-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SELF-AC06.\nspecs/features/guard-shell/spec.md:58: warning untested_ac: GUARD-SHELL-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC01.\nspecs/features/guard-shell/spec.md:78: warning untested_ac: GUARD-SHELL-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC02.\nspecs/features/guard-shell/spec.md:93: warning untested_ac: GUARD-SHELL-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC03.\nspecs/features/guard-shell/spec.md:111: warning untested_ac: GUARD-SHELL-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC04.\nspecs/features/guard-shell/spec.md:130: warning untested_ac: GUARD-SHELL-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC05.\nspecs/features/guard-shell/spec.md:143: warning untested_ac: GUARD-SHELL-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC06.\nspecs/features/guard-shell/spec.md:153: warning untested_ac: GUARD-SHELL-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC07.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 34 warning(s) in 247 spec(s)\n",
+      "move_index": 13,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -244,5 +261,18 @@
     "SECRET-MASK-AC03": "cbbc76153d7795b2a58a9173bf40d47a1e51751d0994261db9cd536ec6b83fbe",
     "SECRET-MASK-AC04": "c64619cd3deabf84c5b4d7713d6b9746c2bf4f34459ca6948f86bce30e0cce85"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "last_sync": {
+    "commit": "0d5b90f71527745da41ea9670fd81362f84ff608",
+    "ac_sha256": "b6feac34868948b54919a6cab2012b3bc5fcb1c5520c36c210fabf7192f5d8bf",
+    "at": "2026-12-27T17:18:35Z"
+  },
+  "knowledge": {
+    "at": "2026-12-27T17:20:59Z",
+    "by": "specone",
+    "summary": "architecture.md: DENYLIST entry now 53 patterns (SECRET-MASK-AC03)\narchitecture.md: added testrun masks all output before the tail cut, twin masker in the review copy (SECRET-MASK-AC01/AC02)\narchitecture.md, patterns.md: moved citations re-pointed to the checked lines; four entries shortened to fit the 1,500-token budget",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 13
+  }
 }

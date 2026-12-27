@@ -2,7 +2,7 @@
 
 ## How we read git output as text
 
-- Use: `plugin/cli/src/specone/secrets.py:1120` (`git_text`: decoded, stripped; None when there is no root, git is missing, fails, times out or prints nothing)
+- Use: `plugin/cli/src/specone/secrets.py:1210` (`git_text`: decoded, stripped; None when there is no root, git is missing, fails, times out or prints nothing)
 - Helper: add `or ""` where empty text is wanted; `-z` listings stay on raw `secrets.git`
 - Paths: `plugin/cli/src/specone/secrets.py`
 
@@ -75,7 +75,7 @@
 ## How a state guard refuses
 
 - Use: `plugin/cli/src/specone/approval.py:32` (`PrRefusedError` carries a `Refusal`; the command returns it, exit 1, never `specone.error/1`)
-- Helper: `review_ready_guard` (`plugin/cli/src/specone/workflow.py:1144`) refuses on spec text errors, never on `_STATE_ERRORS`
+- Helper: `review_ready_guard` (`plugin/cli/src/specone/workflow.py:1164`) refuses on spec text errors, never on `_STATE_ERRORS`
 - Paths: `plugin/cli/src/specone/approval.py`, `plugin/cli/src/specone/approve.py`, `plugin/cli/src/specone/workflow.py`
 
 ## What the approval covers
@@ -92,13 +92,13 @@
 
 ## How runs are matched to a command
 
-- Use: `plugin/cli/src/specone/workflow.py:2876` (`command_sha256` of the raw command, stored beside the masked text)
+- Use: `plugin/cli/src/specone/workflow.py:2962` (`command_sha256` of the raw command, stored beside the masked text)
 - Helper: `same_command`, `same_run`, `run_key`, `green_runs`, `configured_tests`; a bad hash never matches; `masked_mismatch` only adds a hint. Never compare `run["command"]` strings
 - Paths: `plugin/cli/src/specone/workflow.py`
 
 ## How a test run is recorded and counted
 
-- Use: `plugin/cli/src/specone/workflow.py:2786` (`_run_lock_path`: one OS lock per commit, command and folder via `locked`, held until the run record is written)
+- Use: `plugin/cli/src/specone/workflow.py:2807` (`_run_lock_path`: one OS lock per commit, command and folder via `locked`, held until the run record is written)
 - Helper: a shell "not found" counts only with a non-zero exit and no `RUNNER_SUMMARY_RE` line; `failed_verify_stays` counts verify rounds; `Claims.move` follows `specone branch`; `ignored_loaders` lists git-ignored files a test runner loads
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/src/specone/state.py`, `plugin/cli/src/specone/claims.py`
 
@@ -194,7 +194,7 @@
 ## How we tell that skill copies are older than the CLI
 
 - Use: `plugin/cli/src/specone/tools.py:1023` (`outdated_copies`: init's own `plan_tools` plan without `--replace-skills`; counts `update`/`remove`, and `copy`/`link` only where a `specone-*` entry already is)
-- Helper: `skills_outdated` (`plugin/cli/src/specone/context.py:1924`) wraps it for `specone next` (None on a read error); add no version stamp, the release hash list knows each release
+- Helper: `skills_outdated` (`plugin/cli/src/specone/context.py:1958`) wraps it for `specone next` (None on a read error); add no version stamp, the release hash list knows each release
 - Paths: `plugin/cli/src/specone/tools.py`, `plugin/cli/src/specone/context.py`, `plugin/cli/tests/test_skills_stale.py`
 
 ## How we check a tool's skill folders
@@ -241,7 +241,7 @@
 
 ## How init shows per-tool guidance
 
-- Use: `plugin/cli/src/specone/init.py:2007` (`_prompt_guidance`: one entry per selected tool, in JSON and text, also with `--dry-run`)
+- Use: `plugin/cli/src/specone/init.py:2071` (`_prompt_guidance`: one entry per selected tool, in JSON and text, also with `--dry-run`)
 - Helper: it only informs; no tool setting is written
 - Paths: `plugin/cli/src/specone/init.py`
 
@@ -266,7 +266,7 @@
 ## How we search for secret values fast
 
 - Use: `plugin/cli/src/specone/audit_checks.py:206` (`find_values`: each `secrets.SECRET_VALUE_KINDS` pattern searched on its own, leading `\b` and class checked by hand, leftmost non-overlapping, as the joined `SECRET_VALUE_RE` would)
-- Helper: add a new secret format to `SECRET_VALUE_KINDS` (`plugin/cli/src/specone/secrets.py:160`) only; never run the joined regex over whole files (19 s on this repo). `open_spy` (`plugin/cli/tests/test_audit_safe_install.py:184`) patches `SCAN_CAP` to 0 to prove a file is never opened
+- Helper: add a new secret format to `SECRET_VALUE_KINDS` (`plugin/cli/src/specone/secrets.py:169`) only; never run the joined regex over whole files (19 s on this repo). `open_spy` (`plugin/cli/tests/test_audit_safe_install.py:184`) patches `SCAN_CAP` to 0 to prove a file is never opened
 - Paths: `plugin/cli/src/specone/audit_checks.py`, `plugin/cli/src/specone/secrets.py`, `plugin/cli/tests/test_audit_safe_install.py`, `plugin/cli/tests/test_more_lockfiles.py`
 
 ## How we add a security problem class
@@ -331,7 +331,7 @@
 
 ## How code runs on Windows and macOS
 
-- Use: `plugin/cli/src/specone/workflow.py:1714` (`newline="\n"` on text writes)
+- Use: `plugin/cli/src/specone/workflow.py:1734` (`newline="\n"` on text writes)
 - Helper: read each pipe in a thread, not `selectors`; kill a test's tree with `taskkill /T`; never `os.execv` on Windows
 - Paths: `plugin/cli/src/specone/workflow.py`
 
@@ -427,7 +427,7 @@
 
 <!-- source: plugin/cli/src/specone/codex_agents.py:91, updated: 2026-12-27 -->
 - Use: `plugin/cli/src/specone/codex_agents.py:91` (`plan`: seven `.codex/agents/specone-<role>.toml` from `references/<role>.md`; a differing file, taken name or missing reference is `not_added`)
-- Helper: `unsafe_directory` (`plugin/cli/src/specone/codex_agents.py:74`) is the one real-folder check, also for hooks (`_unsafe_hook_folder`, `plugin/cli/src/specone/init.py:1177`); `apply_plan` checks again (`plugin/cli/src/specone/init.py:1838`)
+- Helper: `unsafe_directory` (`plugin/cli/src/specone/codex_agents.py:74`) is the one real-folder check, also for hooks (`_unsafe_hook_folder`, `plugin/cli/src/specone/init.py:1177`); `apply_plan` checks again (`plugin/cli/src/specone/init.py:1902`)
 - Paths: `plugin/cli/src/specone/codex_agents.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_codex_agents.py`
 
 ## How the guard hooks into Codex, Copilot CLI and Gemini CLI
