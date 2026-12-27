@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.27.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "DESC-TRIM",
+        "last_review": {
+          "commit": "3deb48825761a00382074b825bf7d7a55527ee83",
+          "spec_sha256": "8b5309f4f70c989a86f5708cd30748dd389dcec6cffb949d91b4ab786c194418",
+          "ac_sha256": "34935711b824d59597636cc23530058aa449ada190e0d33e370695d801df669e",
+          "at": "2026-12-19T09:39:06Z",
+          "lenses": {
+            "spec-compliance": "3deb48825761a00382074b825bf7d7a55527ee83",
+            "security": "3deb48825761a00382074b825bf7d7a55527ee83"
+          },
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

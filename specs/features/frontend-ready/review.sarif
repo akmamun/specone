@@ -1,0 +1,440 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.14.0",
+          "rules": [
+            {
+              "id": "spec-compliance/ac01-warning-order-untested"
+            },
+            {
+              "id": "spec-compliance/ac02-test-misses-suggested-and-replace"
+            },
+            {
+              "id": "spec-compliance/ac03-test-misses-constraints"
+            },
+            {
+              "id": "spec-compliance/ac04-note-red-only"
+            },
+            {
+              "id": "spec-compliance/ac04-testrun-not-exercised"
+            },
+            {
+              "id": "spec-compliance/runner-peer-optional-groups"
+            },
+            {
+              "id": "spec-compliance/spec-skill-no-step-after-yes"
+            },
+            {
+              "id": "spec-compliance/syntaxerror-regex-skips-blank-lines"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/ac01-warning-order-untested",
+          "level": "error",
+          "message": {
+            "text": "No test checks the warning comes after no_test_command."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_frontend_ready.py"
+                },
+                "region": {
+                  "startLine": 35
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "ac01-warning-order-untested",
+            "file": "plugin/cli/tests/test_frontend_ready.py",
+            "line": 35,
+            "ac": "FRONTEND-READY-AC01",
+            "summary": "No test checks the warning comes after no_test_command.",
+            "evidence": "detect() keeps only ui_test_runner_missing",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T17:11:38Z",
+            "fixed_at": "2026-12-07T17:16:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "1.2",
+              "commit": "c2148bace93288b89d248942a12930f5559c6ed9",
+              "at": "2026-12-07T17:16:41Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "d32f25beae98518a146598f1149b63bcff1d791bf5f7a1176a3be85972097aa2"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac04-testrun-not-exercised",
+          "level": "error",
+          "message": {
+            "text": "AC04 tests call collection_error() directly, never specone testrun."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_frontend_ready.py"
+                },
+                "region": {
+                  "startLine": 114
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "ac04-testrun-not-exercised",
+            "file": "plugin/cli/tests/test_frontend_ready.py",
+            "line": 114,
+            "ac": "FRONTEND-READY-AC04",
+            "summary": "AC04 tests call collection_error() directly, never specone testrun.",
+            "evidence": "collected() calls collection_error",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T17:11:38Z",
+            "fixed_at": "2026-12-07T17:16:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "1.2",
+              "commit": "c2148bace93288b89d248942a12930f5559c6ed9",
+              "at": "2026-12-07T17:16:41Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "d32f25beae98518a146598f1149b63bcff1d791bf5f7a1176a3be85972097aa2"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac04-note-red-only",
+          "level": "warning",
+          "message": {
+            "text": "The 'tests did not run' note shows only for red runs."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 1669
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac04-note-red-only",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 1669,
+            "ac": "FRONTEND-READY-AC04",
+            "summary": "The 'tests did not run' note shows only for red runs.",
+            "evidence": "elif record.get(\"collection_error\") and phase == \"red\"",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T17:11:38Z",
+            "fixed_at": "2026-12-07T17:16:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "1.2",
+              "commit": "c2148bace93288b89d248942a12930f5559c6ed9",
+              "at": "2026-12-07T17:16:41Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "597906b550329867b74c74b6c6bbd7ea9d8bf3f3b3332a2da8ca316cc860abf6"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/runner-peer-optional-groups",
+          "level": "warning",
+          "message": {
+            "text": "Optional and peer dependency runners suppress the warning; the spec names dependencies and devDependencies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/detect.py"
+                },
+                "region": {
+                  "startLine": 254
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "runner-peer-optional-groups",
+            "file": "plugin/cli/src/specone/stack/detect.py",
+            "line": 254,
+            "ac": "FRONTEND-READY-AC01",
+            "summary": "Optional and peer dependency runners suppress the warning; the spec names dependencies and devDependencies.",
+            "evidence": "optionalDependencies, peerDependencies",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T17:11:38Z",
+            "fixed_at": "2026-12-07T17:16:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "1.2",
+              "commit": "c2148bace93288b89d248942a12930f5559c6ed9",
+              "at": "2026-12-07T17:16:41Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "530f83041a95232d2d1aadce3982c09ee3034b01454f17513d8b7df1bf1ea158"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/syntaxerror-regex-skips-blank-lines",
+          "level": "warning",
+          "message": {
+            "text": "The header regex allows blank lines before the SyntaxError."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 1616
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "syntaxerror-regex-skips-blank-lines",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 1616,
+            "ac": "FRONTEND-READY-AC04",
+            "summary": "The header regex allows blank lines before the SyntaxError.",
+            "evidence": "\\s*\\n\\s*SyntaxError",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T17:11:38Z",
+            "fixed_at": "2026-12-07T17:16:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "1.2",
+              "commit": "c2148bace93288b89d248942a12930f5559c6ed9",
+              "at": "2026-12-07T17:16:41Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "597906b550329867b74c74b6c6bbd7ea9d8bf3f3b3332a2da8ca316cc860abf6"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac03-test-misses-constraints",
+          "level": "warning",
+          "message": {
+            "text": "The AC03 test does not check that visual details go under Constraints."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_frontend_ready.py"
+                },
+                "region": {
+                  "startLine": 119
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac03-test-misses-constraints",
+            "file": "plugin/cli/tests/test_frontend_ready.py",
+            "line": 119,
+            "ac": "FRONTEND-READY-AC03",
+            "summary": "The AC03 test does not check that visual details go under Constraints.",
+            "evidence": "only two assertIn",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T17:17:51Z",
+            "fixed_at": "2026-12-07T17:27:18Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "df0ea600c4814fca093a0a42bdbb02c05ad5f512",
+              "at": "2026-12-07T17:27:18Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "96fa829a8aa97295e9ec6054ba849dedf618261d0a724f422a80b8c9f00d7784"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac02-test-misses-suggested-and-replace",
+          "level": "warning",
+          "message": {
+            "text": "The AC02 test does not check the suggested answer or that it replaces the no_test_command proposal."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_frontend_ready.py"
+                },
+                "region": {
+                  "startLine": 104
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac02-test-misses-suggested-and-replace",
+            "file": "plugin/cli/tests/test_frontend_ready.py",
+            "line": 104,
+            "ac": "FRONTEND-READY-AC02",
+            "summary": "The AC02 test does not check the suggested answer or that it replaces the no_test_command proposal.",
+            "evidence": "four assertIn only",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T17:17:51Z",
+            "fixed_at": "2026-12-07T17:27:18Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "df0ea600c4814fca093a0a42bdbb02c05ad5f512",
+              "at": "2026-12-07T17:27:18Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "96fa829a8aa97295e9ec6054ba849dedf618261d0a724f422a80b8c9f00d7784"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/spec-skill-no-step-after-yes",
+          "level": "warning",
+          "message": {
+            "text": "The spec skill does not say how to set the test command after a yes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/spec/new-spec.md"
+                },
+                "region": {
+                  "startLine": 23
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "spec-skill-no-step-after-yes",
+            "file": "plugin/skills/spec/new-spec.md",
+            "line": 23,
+            "ac": "FRONTEND-READY-AC02",
+            "summary": "The spec skill does not say how to set the test command after a yes.",
+            "evidence": "ends with install nothing unless the owner says yes",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T17:17:51Z",
+            "fixed_at": "2026-12-07T17:27:18Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "df0ea600c4814fca093a0a42bdbb02c05ad5f512",
+              "at": "2026-12-07T17:27:18Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "2a52d183b8c65fd62dc740870218c9e9c142c9898f6b0b45978bec9db2f6da26"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "FRONTEND-READY",
+        "last_review": {
+          "commit": "df0ea600c4814fca093a0a42bdbb02c05ad5f512",
+          "spec_sha256": "491354b78e3fadee199cd73a7d9645efd9a9ef50b9cab7c34bffadeffe6d87f0",
+          "ac_sha256": "15609a4f34c0bfcdb4125f52e65c7639cf2b566114757112233070b8747213bb",
+          "at": "2026-12-07T17:27:18Z",
+          "lenses": {
+            "security": "df0ea600c4814fca093a0a42bdbb02c05ad5f512",
+            "spec-compliance": "df0ea600c4814fca093a0a42bdbb02c05ad5f512"
+          },
+          "dirty_lenses": [],
+          "task_reviews": {
+            "1.2": "c2148bace93288b89d248942a12930f5559c6ed9"
+          }
+        }
+      }
+    }
+  ]
+}

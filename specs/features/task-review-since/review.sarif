@@ -1,0 +1,531 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.13.0",
+          "rules": [
+            {
+              "id": "security/backdated-commit-hides-task-commits"
+            },
+            {
+              "id": "security/since-unvalidated-fails-open"
+            },
+            {
+              "id": "spec-compliance/ac02-old-build-findings-untested"
+            },
+            {
+              "id": "spec-compliance/bad-build-start-fallback-unspecified"
+            },
+            {
+              "id": "spec-compliance/committed-tasks-args-none-every-commit"
+            },
+            {
+              "id": "spec-compliance/committed-tasks-docstring-merge-base"
+            },
+            {
+              "id": "spec-compliance/dead-done-filter"
+            },
+            {
+              "id": "spec-compliance/design-test-file-name"
+            },
+            {
+              "id": "spec-compliance/guard-docstring-not-build-scoped"
+            },
+            {
+              "id": "spec-compliance/since-seconds-duplicates-when"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "security/since-unvalidated-fails-open",
+          "level": "warning",
+          "message": {
+            "text": "The history at value goes to git log --since unchecked; a malformed or future at gives an empty task set and the guard passes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 704
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "since-unvalidated-fails-open",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 704,
+            "ac": "TASK-REVIEW-SINCE-AC02",
+            "summary": "The history at value goes to git log --since unchecked; a malformed or future at gives an empty task set and the guard passes.",
+            "evidence": "built = committed_tasks(move.project, move.spec, since if isinstance(since, str) else None)",
+            "verified": false,
+            "cwe": "CWE-20",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T13:24:16Z",
+            "fixed_at": "2026-12-07T13:32:25Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "8766360b38fec765b0ef3702f3248b82f9937880",
+              "at": "2026-12-07T13:32:25Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "4c146a2cefe888f397bfefbf8e6df61fe2a892089e5a6ac479404b2225964257"
+            }
+          }
+        },
+        {
+          "ruleId": "security/backdated-commit-hides-task-commits",
+          "level": "warning",
+          "message": {
+            "text": "git log --since stops the walk at the first older commit, so one back-dated commit hides all task commits under it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 317
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "backdated-commit-hides-task-commits",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 317,
+            "ac": "TASK-REVIEW-SINCE-AC02",
+            "summary": "git log --since stops the walk at the first older commit, so one back-dated commit hides all task commits under it.",
+            "evidence": "return _task_trailers(project, spec, [\"--since=\" + since, \"HEAD\"])",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T13:24:16Z",
+            "fixed_at": "2026-12-07T13:32:25Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "8766360b38fec765b0ef3702f3248b82f9937880",
+              "at": "2026-12-07T13:32:25Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "24aa2b34afcde4fbdb3f1da1c0198effdca032665899adf73aed358e14398d55"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac02-old-build-findings-untested",
+          "level": "warning",
+          "message": {
+            "text": "No test checks that an open task-review major from an earlier build still refuses the move."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_findings.py"
+                },
+                "region": {
+                  "startLine": 1116
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac02-old-build-findings-untested",
+            "file": "plugin/cli/tests/test_findings.py",
+            "line": 1116,
+            "ac": "TASK-REVIEW-SINCE-AC02",
+            "summary": "No test checks that an open task-review major from an earlier build still refuses the move.",
+            "evidence": "test_TASK_REVIEW_SINCE_AC02_this_build_needs_reviews checks only the missing-review list",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T13:24:53Z",
+            "fixed_at": "2026-12-07T13:32:25Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8766360b38fec765b0ef3702f3248b82f9937880",
+              "at": "2026-12-07T13:32:25Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "2cf166657b390886a758324390fdf9f8a857a15d4209f3e57fae54785ae916f6"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/committed-tasks-docstring-merge-base",
+          "level": "note",
+          "message": {
+            "text": "committed_tasks docstring still says only merge-base commits count."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 300
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "committed-tasks-docstring-merge-base",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 300,
+            "ac": "TASK-REVIEW-SINCE-AC01",
+            "summary": "committed_tasks docstring still says only merge-base commits count.",
+            "evidence": "Only commits since the merge base with `main` or `master` count",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T13:24:53Z",
+            "fixed_at": "2026-12-07T13:32:25Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8766360b38fec765b0ef3702f3248b82f9937880",
+              "at": "2026-12-07T13:32:25Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "24aa2b34afcde4fbdb3f1da1c0198effdca032665899adf73aed358e14398d55"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/guard-docstring-not-build-scoped",
+          "level": "note",
+          "message": {
+            "text": "The guard docstring still says every finished code task counts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 676
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "guard-docstring-not-build-scoped",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 676,
+            "ac": "TASK-REVIEW-SINCE-AC02",
+            "summary": "The guard docstring still says every finished code task counts.",
+            "evidence": "every finished code task but the last needs a task review",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T13:24:53Z",
+            "fixed_at": "2026-12-07T13:32:25Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8766360b38fec765b0ef3702f3248b82f9937880",
+              "at": "2026-12-07T13:32:25Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "4c146a2cefe888f397bfefbf8e6df61fe2a892089e5a6ac479404b2225964257"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/dead-done-filter",
+          "level": "note",
+          "message": {
+            "text": "replace(t, done=True) makes the t.done filter always true."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 707
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "dead-done-filter",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 707,
+            "ac": null,
+            "summary": "replace(t, done=True) makes the t.done filter always true.",
+            "evidence": "code = [replace(t, done=True) ...]",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T13:24:53Z",
+            "fixed_at": "2026-12-07T13:32:25Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8766360b38fec765b0ef3702f3248b82f9937880",
+              "at": "2026-12-07T13:32:25Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "4c146a2cefe888f397bfefbf8e6df61fe2a892089e5a6ac479404b2225964257"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/design-test-file-name",
+          "level": "note",
+          "message": {
+            "text": "design.md names a test file that does not exist."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/task-review-since/design.md"
+                },
+                "region": {
+                  "startLine": 29
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "design-test-file-name",
+            "file": "specs/features/task-review-since/design.md",
+            "line": 29,
+            "ac": null,
+            "summary": "design.md names a test file that does not exist.",
+            "evidence": "plugin/cli/tests/test_task_review_since.py",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T13:24:53Z",
+            "fixed_at": "2026-12-07T13:32:25Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8766360b38fec765b0ef3702f3248b82f9937880",
+              "at": "2026-12-07T13:32:25Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "7a95363b17b518e6938c45312b35f0ac31ff0249c2f2a18eb96320a7321e2eeb"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/committed-tasks-args-none-every-commit",
+          "level": "note",
+          "message": {
+            "text": "The Args line says since=None counts every commit; None means the merge-base range."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 310
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "committed-tasks-args-none-every-commit",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 310,
+            "ac": null,
+            "summary": "The Args line says since=None counts every commit; None means the merge-base range.",
+            "evidence": "or None for every commit",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T13:32:25Z",
+            "fixed_at": "2026-12-07T13:34:39Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "bec1df3ca8f47c644115ca386bd28402292e8156",
+              "at": "2026-12-07T13:34:39Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "e2c520e771798aa8a3a6f27106abdba415752d838583a3e52740e472db2ac704"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/since-seconds-duplicates-when",
+          "level": "error",
+          "message": {
+            "text": "_since_seconds parses the history time with its own strptime next to state._when; reuse it or document the strict choice."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 332
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "since-seconds-duplicates-when",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 332,
+            "ac": "TASK-REVIEW-SINCE-AC02",
+            "summary": "_since_seconds parses the history time with its own strptime next to state._when; reuse it or document the strict choice.",
+            "evidence": "datetime.strptime(since, \"%Y-%m-%dT%H:%M:%SZ\")",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T13:32:25Z",
+            "fixed_at": "2026-12-07T13:34:39Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "bec1df3ca8f47c644115ca386bd28402292e8156",
+              "at": "2026-12-07T13:34:39Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "e2c520e771798aa8a3a6f27106abdba415752d838583a3e52740e472db2ac704"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/bad-build-start-fallback-unspecified",
+          "level": "note",
+          "message": {
+            "text": "The spec does not describe the fallback for an unreadable or future build start."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 304
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "bad-build-start-fallback-unspecified",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 304,
+            "ac": "TASK-REVIEW-SINCE-AC02",
+            "summary": "The spec does not describe the fallback for an unreadable or future build start.",
+            "evidence": "return seconds if seconds <= int(time.time()) else 0",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T13:32:25Z",
+            "fixed_at": "2026-12-07T13:34:39Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "bec1df3ca8f47c644115ca386bd28402292e8156",
+              "at": "2026-12-07T13:34:39Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "e2c520e771798aa8a3a6f27106abdba415752d838583a3e52740e472db2ac704"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "TASK-REVIEW-SINCE",
+        "last_review": {
+          "commit": "bd891ff65a02d73ddbdfa6c4dc4dc7a8a43070b9",
+          "spec_sha256": "22d01c47d484f55b798bd6cf49dc2986da2ffdc71d393ab8e5edd7ab3bc8f036",
+          "at": "2026-12-07T13:37:13Z",
+          "lenses": {
+            "security": "bd891ff65a02d73ddbdfa6c4dc4dc7a8a43070b9",
+            "spec-compliance": "bd891ff65a02d73ddbdfa6c4dc4dc7a8a43070b9"
+          },
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.19.0",
+          "rules": [
+            {
+              "id": "security/windows-drive-path-escape"
+            },
+            {
+              "id": "spec-compliance/windows-drive-path-escape"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/windows-drive-path-escape",
+          "level": "error",
+          "message": {
+            "text": "specs-path accepts Windows drive-qualified paths such as C:/outside, which are absolute on Windows and can escape the repository despite passing the POSIX-only check."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "review/src/specone_review/inputs.py"
+                },
+                "region": {
+                  "startLine": 134
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "windows-drive-path-escape",
+            "file": "review/src/specone_review/inputs.py",
+            "line": 134,
+            "ac": "ACTION-IO-AC03",
+            "summary": "specs-path accepts Windows drive-qualified paths such as C:/outside, which are absolute on Windows and can escape the repository despite passing the POSIX-only check.",
+            "evidence": "_relative_path uses PurePosixPath.is_absolute() and checks backslashes and .., but PurePosixPath(\"C:/outside\").is_absolute() is false. The path is later joined to a checkout Path in run.py and mapping.py; on Windows a drive-qualified path can select a different drive/root, violating the AC03 repo-contained path requirement.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-11T18:35:06Z",
+            "fixed_at": "2026-12-11T18:44:21Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "2c79279636292804f24753601cb4364782765ead",
+              "at": "2026-12-11T18:44:21Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "9f420828c910136f547cf4fa5988b9e0f9a45385be5742cb0d49454dbbc94323"
+            }
+          }
+        },
+        {
+          "ruleId": "security/windows-drive-path-escape",
+          "level": "error",
+          "message": {
+            "text": "specs-path accepts Windows drive-qualified paths such as C:/outside, which are absolute on Windows and can escape the repository despite passing the POSIX-only check."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "review/src/specone_review/inputs.py"
+                },
+                "region": {
+                  "startLine": 134
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "security",
+            "severity": "major",
+            "slug": "windows-drive-path-escape",
+            "file": "review/src/specone_review/inputs.py",
+            "line": 134,
+            "ac": "ACTION-IO-AC03",
+            "summary": "specs-path accepts Windows drive-qualified paths such as C:/outside, which are absolute on Windows and can escape the repository despite passing the POSIX-only check.",
+            "evidence": "_relative_path uses PurePosixPath.is_absolute() and checks backslashes and .., but PurePosixPath(\"C:/outside\").is_absolute() is false. The path is later joined to a checkout Path in run.py and mapping.py; on Windows a drive-qualified path can select a different drive/root, violating the AC03 repo-contained path requirement.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-11T18:35:09Z",
+            "fixed_at": "2026-12-11T18:44:21Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "2c79279636292804f24753601cb4364782765ead",
+              "at": "2026-12-11T18:44:21Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "9f420828c910136f547cf4fa5988b9e0f9a45385be5742cb0d49454dbbc94323"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "ACTION-IO",
+        "last_review": {
+          "commit": "2c79279636292804f24753601cb4364782765ead",
+          "spec_sha256": "5387dd13860467faf2c06b80d0bf86f23b02ca6117092ff9c230fba94a5169ab",
+          "ac_sha256": "57e3a05e513889f4d62e7216ab64dadaa6703e9a4c81e522573f7812495facd9",
+          "at": "2026-12-11T18:49:09Z",
+          "lenses": {
+            "spec-compliance": "2c79279636292804f24753601cb4364782765ead",
+            "security": "2c79279636292804f24753601cb4364782765ead"
+          },
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}
