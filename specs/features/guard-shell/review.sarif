@@ -12,6 +12,9 @@
               "id": "security/depth-limit-substring-bypass"
             },
             {
+              "id": "security/dotnet-appendalllines-dropped"
+            },
+            {
               "id": "security/dotnet-write-joined-path"
             },
             {
@@ -51,6 +54,9 @@
               "id": "spec-compliance/echo-semicolon-shell-refused"
             },
             {
+              "id": "spec-compliance/heredoc-bare-once-per-line"
+            },
+            {
               "id": "spec-compliance/inner-cap-fails-open"
             },
             {
@@ -62,7 +68,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/inner-cap-fails-open",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "inner_commands keeps only the first MAX_INNER (32) inner strings, and _decide_nested drops any past that total, so a later `bash -c 'specone approve X'` is never checked and is allowed, not refused or marked too complex."
           },
@@ -91,11 +98,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T16:32:38Z",
             "seen_commit": "f798f30aeee053101b4c2fa5f64b30b4f8271c6f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T16:44:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "82abfe0e937510087da306cb81e4a032ee212c72",
+              "at": "2026-12-27T16:44:23Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4ed96ec1db4cdcc0f4a28f0fa940bdbf2591da533177e30ed0d3801f99eae4a3"
@@ -104,7 +116,8 @@
         },
         {
           "ruleId": "spec-compliance/dup-approve-event-regex",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "REVIEW_PATH, APPROVE_EVENT and GRAPHQL_REVIEW are a second copy of the existing REVIEW_TARGET and EVENT_APPROVE regexes that _gh_api_approves already uses for the same review-event check."
           },
@@ -133,11 +146,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T16:32:38Z",
             "seen_commit": "f798f30aeee053101b4c2fa5f64b30b4f8271c6f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T16:44:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "82abfe0e937510087da306cb81e4a032ee212c72",
+              "at": "2026-12-27T16:44:23Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4ed96ec1db4cdcc0f4a28f0fa940bdbf2591da533177e30ed0d3801f99eae4a3"
@@ -146,7 +164,8 @@
         },
         {
           "ruleId": "spec-compliance/cli-json-not-caught-list",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The specone.guard/1 row lists what is now refused but not what is still not caught, and its GraphQL part leaves out submitPullRequestReview; the test checks the not-caught list only in security.md."
           },
@@ -175,11 +194,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T16:32:38Z",
             "seen_commit": "f798f30aeee053101b4c2fa5f64b30b4f8271c6f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T16:44:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "82abfe0e937510087da306cb81e4a032ee212c72",
+              "at": "2026-12-27T16:44:23Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "59d33a8fb3acc9f199e19d10390a2adc9d926bca0f4c98d006f0995871bfcda0"
@@ -188,7 +212,8 @@
         },
         {
           "ruleId": "spec-compliance/alternation-rewrite-too-wide",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "When any grep/egrep/rg/sed/awk word appears anywhere in the command, shell_words rewrites `\\|` in every quoted span, not only in the search program's pattern; the regex can also span from one closing quote to the next opening quote."
           },
@@ -217,11 +242,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T16:32:38Z",
             "seen_commit": "f798f30aeee053101b4c2fa5f64b30b4f8271c6f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T16:44:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "82abfe0e937510087da306cb81e4a032ee212c72",
+              "at": "2026-12-27T16:44:23Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4ed96ec1db4cdcc0f4a28f0fa940bdbf2591da533177e30ed0d3801f99eae4a3"
@@ -230,7 +260,8 @@
         },
         {
           "ruleId": "spec-compliance/echo-semicolon-shell-refused",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The pipe check pairs echo/printf text of the previous part with a bare shell in the next part whatever joins them, so `echo 'specone approve X'; bash` is refused too; AC02 covers only a pipe."
           },
@@ -259,11 +290,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T16:32:38Z",
             "seen_commit": "f798f30aeee053101b4c2fa5f64b30b4f8271c6f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T16:44:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "82abfe0e937510087da306cb81e4a032ee212c72",
+              "at": "2026-12-27T16:44:23Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4ed96ec1db4cdcc0f4a28f0fa940bdbf2591da533177e30ed0d3801f99eae4a3"
@@ -272,7 +308,8 @@
         },
         {
           "ruleId": "spec-compliance/dotnet-appendalllines-extra",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "DOTNET_WRITE also matches appendalllines, which is not in AC03's list; no AC requires it."
           },
@@ -301,11 +338,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T16:32:38Z",
             "seen_commit": "f798f30aeee053101b4c2fa5f64b30b4f8271c6f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T16:44:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "82abfe0e937510087da306cb81e4a032ee212c72",
+              "at": "2026-12-27T16:44:23Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4ed96ec1db4cdcc0f4a28f0fa940bdbf2591da533177e30ed0d3801f99eae4a3"
@@ -314,7 +356,8 @@
         },
         {
           "ruleId": "spec-compliance/text-programs-extra-exempt",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "TEXT_PROGRAMS also exempts egrep and fgrep from the raw-HTTP check, but AC04 exempts only grep, rg, echo, printf, heredoc text readers and git commit/tag messages."
           },
@@ -343,11 +386,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T16:32:38Z",
             "seen_commit": "f798f30aeee053101b4c2fa5f64b30b4f8271c6f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T16:44:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "82abfe0e937510087da306cb81e4a032ee212c72",
+              "at": "2026-12-27T16:44:23Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4ed96ec1db4cdcc0f4a28f0fa940bdbf2591da533177e30ed0d3801f99eae4a3"
@@ -356,7 +404,8 @@
         },
         {
           "ruleId": "spec-compliance/bound-test-cites-ac07",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The 64,000-character timing test is named for AC07 but checks a Constraints line, not AC07's Then."
           },
@@ -385,11 +434,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T16:32:38Z",
             "seen_commit": "f798f30aeee053101b4c2fa5f64b30b4f8271c6f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T16:44:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "82abfe0e937510087da306cb81e4a032ee212c72",
+              "at": "2026-12-27T16:44:23Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "ee43b31553c91be5b8899523f435359cea8b92aac0edc0861ff55bc1c9d24275"
@@ -400,7 +454,7 @@
           "ruleId": "security/quoted-alternation-redos",
           "level": "error",
           "message": {
-            "text": "The AC06 regex backtracks quadratically when a quote is never closed, and it runs in named_secret before human_only, so a crafted call can pass the 1 s bound and possibly the 10 s hook timeout."
+            "text": "_search_alternation runs SEARCH_START.match at every separator, and the pattern's \\S* also consumes separators, so on a long command with no spaces each match scans to the end: quadratic work."
           },
           "locations": [
             {
@@ -422,25 +476,26 @@
             "file": "plugin/cli/src/specone/guard.py",
             "line": 286,
             "ac": "GUARD-SHELL-AC06",
-            "summary": "The AC06 regex backtracks quadratically when a quote is never closed, and it runs in named_secret before human_only, so a crafted call can pass the 1 s bound and possibly the 10 s hook timeout.",
-            "evidence": "guard.py:286 QUOTED_ALTERNATION applied at :296-298; an unclosed quote followed by k copies of `\\|` costs about k*n steps.",
+            "summary": "_search_alternation runs SEARCH_START.match at every separator, and the pattern's \\S* also consumes separators, so on a long command with no spaces each match scans to the end: quadratic work.",
+            "evidence": "guard.py:286 SEARCH_START with \\S*; guard.py:316 match per separator.",
             "verified": false,
             "cwe": "CWE-1333",
-            "fix": "Use a linear quote-aware scan instead of the regex; add a timing test.",
+            "fix": "Stop the assignment value at a separator.",
             "status": "open",
             "first_seen": "2026-12-27T16:32:39Z",
-            "seen_commit": "f798f30aeee053101b4c2fa5f64b30b4f8271c6f",
+            "seen_commit": "82abfe0e937510087da306cb81e4a032ee212c72",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "4ed96ec1db4cdcc0f4a28f0fa940bdbf2591da533177e30ed0d3801f99eae4a3"
+              "file_sha256": "78ee3be5f1d7874663a7a8a78f743cbf52a49093a8e44770d7abc20daad8fe39"
             }
           }
         },
         {
           "ruleId": "security/shell-heredocs-quadratic",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_shell_heredocs runs shlex on the whole line before each heredoc, so many `<<A` on one line of a 64,000-character command cost O(heredocs x line) and can time the hook out."
           },
@@ -469,11 +524,16 @@
             "verified": false,
             "cwe": "CWE-407",
             "fix": "Read the command word once per line, or only from the last separator to the first `<<`; cap heredocs and fail closed.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T16:32:39Z",
             "seen_commit": "f798f30aeee053101b4c2fa5f64b30b4f8271c6f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T16:44:24Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "82abfe0e937510087da306cb81e4a032ee212c72",
+              "at": "2026-12-27T16:44:24Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4ed96ec1db4cdcc0f4a28f0fa940bdbf2591da533177e30ed0d3801f99eae4a3"
@@ -484,7 +544,7 @@
           "ruleId": "security/max-inner-fails-open",
           "level": "error",
           "message": {
-            "text": "Inner strings past MAX_INNER (32) are dropped without a check, so 32 harmless `bash -c :` parts followed by `bash -c 'specone approve X'` are allowed; same for PowerShell."
+            "text": "Inner strings past MAX_INNER are refused only when they name specone; a string past the cap that reads a secret file or writes a proof file gets no checks."
           },
           "locations": [
             {
@@ -493,7 +553,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 3674
+                  "startLine": 3886
                 }
               }
             }
@@ -504,27 +564,28 @@
             "severity": "major",
             "slug": "max-inner-fails-open",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 3674,
+            "line": 3886,
             "ac": "GUARD-SHELL-AC01",
-            "summary": "Inner strings past MAX_INNER (32) are dropped without a check, so 32 harmless `bash -c :` parts followed by `bash -c 'specone approve X'` are allowed; same for PowerShell.",
-            "evidence": "guard.py:3674 [:MAX_INNER]; :3663-3664 break; _decide_nested slices to MAX_INNER - seen.",
+            "summary": "Inner strings past MAX_INNER are refused only when they name specone; a string past the cap that reads a secret file or writes a proof file gets no checks.",
+            "evidence": "guard.py:3885-3889 only inner[:room] go on to _decide.",
             "verified": false,
-            "cwe": "CWE-636",
-            "fix": "When the cap cuts the list, refuse with TOO_COMPLEX if the dropped strings or the call contain `specone` or a guarded path.",
+            "cwe": "CWE-693",
+            "fix": "Refuse as too complex whenever inner[room:] is non-empty.",
             "status": "open",
             "first_seen": "2026-12-27T16:32:39Z",
-            "seen_commit": "f798f30aeee053101b4c2fa5f64b30b4f8271c6f",
+            "seen_commit": "82abfe0e937510087da306cb81e4a032ee212c72",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "4ed96ec1db4cdcc0f4a28f0fa940bdbf2591da533177e30ed0d3801f99eae4a3"
+              "file_sha256": "78ee3be5f1d7874663a7a8a78f743cbf52a49093a8e44770d7abc20daad8fe39"
             }
           }
         },
         {
           "ruleId": "security/shell-joined-value-flag",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A joined option group ending in a value flag (`bash -eo pipefail -c '...'`) stops the option scan before `-c`, so the string is never checked."
           },
@@ -553,11 +614,16 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "In a short-option group holding o or O, skip the next word as its value and keep scanning.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T16:32:39Z",
             "seen_commit": "f798f30aeee053101b4c2fa5f64b30b4f8271c6f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T16:44:24Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "82abfe0e937510087da306cb81e4a032ee212c72",
+              "at": "2026-12-27T16:44:24Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4ed96ec1db4cdcc0f4a28f0fa940bdbf2591da533177e30ed0d3801f99eae4a3"
@@ -568,7 +634,7 @@
           "ruleId": "security/pipe-into-shell-gaps",
           "level": "warning",
           "message": {
-            "text": "Literal text piped into a shell is missed for `|& bash`, `| bash -`, `| bash -s arg` and `| bash /dev/stdin`."
+            "text": "Only joins of exactly | or |& count; a pipe followed by a line break into a shell is missed, and /dev/fd/0 and /proc/self/fd/0 are not read as stdin."
           },
           "locations": [
             {
@@ -577,7 +643,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 3599
+                  "startLine": 3648
                 }
               }
             }
@@ -588,21 +654,21 @@
             "severity": "minor",
             "slug": "pipe-into-shell-gaps",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 3599,
+            "line": 3648,
             "ac": "GUARD-SHELL-AC02",
-            "summary": "Literal text piped into a shell is missed for `|& bash`, `| bash -`, `| bash -s arg` and `| bash /dev/stdin`.",
-            "evidence": "_parts splits |& into | plus an empty part that resets piped; a bare shell is only one with no operand.",
+            "summary": "Only joins of exactly | or |& count; a pipe followed by a line break into a shell is missed, and /dev/fd/0 and /proc/self/fd/0 are not read as stdin.",
+            "evidence": "guard.py:3638 joins gets |\\n; guard.py:3600 lists only - and /dev/stdin.",
             "verified": false,
-            "cwe": "CWE-184",
-            "fix": "Skip empty parts when carrying piped; count -s, `-` or /dev/stdin as reading stdin.",
+            "cwe": "CWE-693",
+            "fix": "Ignore line breaks after a single |; treat /dev/fd/0 and /proc/self/fd/0 like /dev/stdin.",
             "status": "open",
             "first_seen": "2026-12-27T16:32:39Z",
-            "seen_commit": "f798f30aeee053101b4c2fa5f64b30b4f8271c6f",
+            "seen_commit": "82abfe0e937510087da306cb81e4a032ee212c72",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "4ed96ec1db4cdcc0f4a28f0fa940bdbf2591da533177e30ed0d3801f99eae4a3"
+              "file_sha256": "78ee3be5f1d7874663a7a8a78f743cbf52a49093a8e44770d7abc20daad8fe39"
             }
           }
         },
@@ -610,7 +676,7 @@
           "ruleId": "security/depth-limit-substring-bypass",
           "level": "warning",
           "message": {
-            "text": "Past MAX_NESTING the too-complex rule tests the raw string for `specone`, so `spec''one approve X` at the fourth level passes."
+            "text": "The past-depth and past-cap check removes only quotes and backslashes, so ANSI-C or locale quoting (spec$'o'ne) leaves spec$one and passes."
           },
           "locations": [
             {
@@ -619,7 +685,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 3770
+                  "startLine": 3737
                 }
               }
             }
@@ -630,27 +696,28 @@
             "severity": "minor",
             "slug": "depth-limit-substring-bypass",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 3770,
+            "line": 3737,
             "ac": "GUARD-SHELL-AC01",
-            "summary": "Past MAX_NESTING the too-complex rule tests the raw string for `specone`, so `spec''one approve X` at the fourth level passes.",
-            "evidence": "guard.py:3770 substring test on the unnormalized -c word.",
+            "summary": "The past-depth and past-cap check removes only quotes and backslashes, so ANSI-C or locale quoting (spec$'o'ne) leaves spec$one and passes.",
+            "evidence": "guard.py:3737 RAW_QUOTES.sub leaves $.",
             "verified": false,
-            "cwe": "CWE-184",
-            "fix": "Remove quotes and backslashes before the substring test.",
+            "cwe": "CWE-693",
+            "fix": "Run _ansi_c and drop the $ before a quote before the test.",
             "status": "open",
             "first_seen": "2026-12-27T16:32:39Z",
-            "seen_commit": "f798f30aeee053101b4c2fa5f64b30b4f8271c6f",
+            "seen_commit": "82abfe0e937510087da306cb81e4a032ee212c72",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "4ed96ec1db4cdcc0f4a28f0fa940bdbf2591da533177e30ed0d3801f99eae4a3"
+              "file_sha256": "78ee3be5f1d7874663a7a8a78f743cbf52a49093a8e44770d7abc20daad8fe39"
             }
           }
         },
         {
           "ruleId": "security/raw-http-approve-unchecked-paths",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A raw-HTTP approval is not refused when the command is padded past MAX_COMMAND or sits in a part shlex cannot split."
           },
@@ -679,11 +746,16 @@
             "verified": false,
             "cwe": "CWE-636",
             "fix": "Run the review path + approve event check on the raw unquoted text in those branches.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T16:32:39Z",
             "seen_commit": "f798f30aeee053101b4c2fa5f64b30b4f8271c6f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T16:44:24Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "82abfe0e937510087da306cb81e4a032ee212c72",
+              "at": "2026-12-27T16:44:24Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4ed96ec1db4cdcc0f4a28f0fa940bdbf2591da533177e30ed0d3801f99eae4a3"
@@ -692,7 +764,8 @@
         },
         {
           "ruleId": "security/dotnet-write-joined-path",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_dotnet_writes takes every quoted string as its own argument, so a `+`-joined path, or a joined Copy/Move source that shifts the index, misses the proof file."
           },
@@ -721,14 +794,103 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Split arguments at top-level commas and _ps_join each whole argument.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T16:32:39Z",
             "seen_commit": "f798f30aeee053101b4c2fa5f64b30b4f8271c6f",
+            "fixed_at": "2026-12-27T16:44:24Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "82abfe0e937510087da306cb81e4a032ee212c72",
+              "at": "2026-12-27T16:44:24Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4ed96ec1db4cdcc0f4a28f0fa940bdbf2591da533177e30ed0d3801f99eae4a3"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/heredoc-bare-once-per-line",
+          "level": "error",
+          "message": {
+            "text": "_shell_heredocs now decides once per line, from the words before that line's first `<<`, whether the heredocs go to a shell, so a heredoc fed to a shell later on the same line (`cat <<A; bash <<B`) is no longer checked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3665
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "heredoc-bare-once-per-line",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3665,
+            "ac": "GUARD-SHELL-AC02",
+            "summary": "_shell_heredocs now decides once per line, from the words before that line's first `<<`, whether the heredocs go to a shell, so a heredoc fed to a shell later on the same line (`cat <<A; bash <<B`) is no longer checked.",
+            "evidence": "first = command.find(\"<<\", line_start, start + 2); cached by line_start; for `cat <<A; bash <<B` the cached value comes from `cat`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T16:44:23Z",
+            "seen_commit": "82abfe0e937510087da306cb81e4a032ee212c72",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "4ed96ec1db4cdcc0f4a28f0fa940bdbf2591da533177e30ed0d3801f99eae4a3"
+              "file_sha256": "78ee3be5f1d7874663a7a8a78f743cbf52a49093a8e44770d7abc20daad8fe39"
+            }
+          }
+        },
+        {
+          "ruleId": "security/dotnet-appendalllines-dropped",
+          "level": "warning",
+          "message": {
+            "text": "appendalllines was removed from DOTNET_WRITE, so [IO.File]::AppendAllLines on a proof file is no longer refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3742
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F18",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "dotnet-appendalllines-dropped",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3742,
+            "ac": "GUARD-SHELL-AC03",
+            "summary": "appendalllines was removed from DOTNET_WRITE, so [IO.File]::AppendAllLines on a proof file is no longer refused.",
+            "evidence": "guard.py:3742 alternation without appendalllines.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Put appendalllines back.",
+            "status": "open",
+            "first_seen": "2026-12-27T16:44:24Z",
+            "seen_commit": "82abfe0e937510087da306cb81e4a032ee212c72",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "78ee3be5f1d7874663a7a8a78f743cbf52a49093a8e44770d7abc20daad8fe39"
             }
           }
         }
@@ -736,15 +898,15 @@
       "properties": {
         "spec_id": "GUARD-SHELL",
         "last_review": {
-          "commit": "f798f30aeee053101b4c2fa5f64b30b4f8271c6f",
+          "commit": "82abfe0e937510087da306cb81e4a032ee212c72",
           "spec_sha256": "939870a7d9a4fc65c731ea88a12fd8b39179f66342b6982dc84673a1af74417b",
           "ac_sha256": "32162b12568e93b2b206b5c7759af94a952db2cdd64553ba08c804d7e3f91181",
-          "at": "2026-12-27T16:32:39Z",
+          "at": "2026-12-27T16:44:23Z",
           "lenses": {
-            "spec-compliance": "f798f30aeee053101b4c2fa5f64b30b4f8271c6f",
-            "security": "f798f30aeee053101b4c2fa5f64b30b4f8271c6f"
+            "spec-compliance": "82abfe0e937510087da306cb81e4a032ee212c72",
+            "security": "82abfe0e937510087da306cb81e4a032ee212c72"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }

@@ -386,5 +386,47 @@ class ReviewFixesTest(unittest.TestCase):
         self.assertLess(time.perf_counter() - start, 1.0)
 
 
+class ReviewFixesTwoTest(unittest.TestCase):
+    """Review round 2 fixes; each names the AC it keeps."""
+
+    def test_GUARD_SHELL_AC02_second_heredoc_on_a_line(self) -> None:
+        # review F17: a heredoc given to a shell later on the same line is read.
+        command = "cat <<A; bash <<B\nA\nspecone approve X\nB\n"
+        self.assertIn(HUMAN, reason(bash(command)))
+
+    def test_GUARD_SHELL_AC02_pipe_over_a_line_break_and_fd_stdin(self) -> None:
+        # review F13: `|` then a line break; /dev/fd/0 and /proc/self/fd/0 are stdin.
+        for command in (
+            "echo 'specone approve X' |\nbash",
+            "echo 'specone approve X' | bash /dev/fd/0",
+            "echo 'specone approve X' | bash /proc/self/fd/0",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(HUMAN, reason(bash(command)))
+
+    def test_GUARD_SHELL_AC01_any_string_past_the_cap_and_ansi_quotes(self) -> None:
+        # review F11: any string past MAX_INNER fails closed; F14: `$'...'` past the depth.
+        many = "bash -c : ; " * (guard_mod.MAX_INNER + 1)
+        written = reason(bash(many + "bash -c 'echo x > specs/features/x/state.json'"))
+        self.assertIn("too complex", written)
+        inner = "spec$'o'ne approve DEMO"
+        for _ in range(guard_mod.MAX_NESTING + 1):
+            inner = "bash -c " + json.dumps(inner)
+        self.assertIn("too complex", reason(bash(inner)))
+
+    def test_GUARD_SHELL_AC03_append_all_lines(self) -> None:
+        # review F18: AppendAllLines is a write too.
+        command = "[IO.File]::AppendAllLines('specs/features/x/state.json', @('x'))"
+        self.assertIn("is written only by the specone CLI", reason(ps(command)))
+
+    @unittest.skipIf(os.name == "nt", "macOS and Linux only")
+    def test_GUARD_SHELL_AC06_separator_runs_are_linear(self) -> None:
+        # review F9: many separators with assignments and no spaces stay linear.
+        command = "grep x " + ";a=b" * 15_000
+        start = time.perf_counter()
+        hook(bash(command))
+        self.assertLess(time.perf_counter() - start, 1.0)
+
+
 if __name__ == "__main__":
     unittest.main()
