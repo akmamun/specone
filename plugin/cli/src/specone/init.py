@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import dataclasses
+import hashlib
 import json
 import os
 import re
@@ -111,6 +112,24 @@ _SCHEDULE_KEY_RE = re.compile(r"^\s*schedule\s*=")
 _CI_TABLE_RE = re.compile(r"^\s*\[\s*ci\s*\]\s*(#.*)?$")
 _PR_CHECK_KEY_RE = re.compile(r"^\s*pr_check\s*=")
 TARGET_RE = re.compile(r'^TARGET = (".*")$', re.MULTILINE)
+VERSION_RE = re.compile(r"@v[^#\n]*#subdirectory")
+# GUARD-SELF-AC07: SHA-256 of every `launcher.tmpl` text specone shipped, v0.1.0 to now
+# (each is a test fixture in tests/fixtures/launchers/).
+SHIPPED_LAUNCHERS = frozenset(
+    {
+        "34529c450dae557c2a4919e26a2861d5a3c150a8526ecf41f5fdc434a4899d8a",
+        "104c8a24dc6729fa91f49230b5ab52872d5bc517927e882595298db87cb6de71",
+        "ccc6dd3be84cb8b1642762cb9ab02e7888f4c47203299fef9873e35d71c93ffa",
+        "dd2862d65780c748098d77079386ad79d461bf66ab00b24e929e821952b510d1",
+        "612798668d0b4e34782a2c71baf47cbeba4d4691024c632b254f8123181f50e2",
+        "49bb1fa4ea2d70487069ada58d7c93ef3a1f7b0f78d7e3a3c0cc09b201e41aec",
+        "482bce5c3e614a96174d3f00151ea5e77f312a06b4c8adf92321ab5d8427f83a",
+        "045a223b13417767458d570dcf9af171b663b6c72aa8f9799ff40a05d40ca3e5",
+        "f70f7c04be9e3a296f1996cfd6ae88cf896dc829d22e8e27c0dfbf389d0d9147",
+        "ddc846fafa5a611170135c14cbf3b61ec545cd4bdb3bfa6fd6eded7f616556a5",
+        "92d62650d385b09dd3a8b6f5a0656073969e3b3d079a5cc687f883431ca2729d",
+    }
+)
 GITMODULES_PATH_RE = re.compile(r'^\s*path\s*=\s*("?)(.+?)\1\s*$', re.MULTILINE)
 SUBMODULE_CLI = ("plugin", "cli", "bin", "specone")
 
@@ -1500,26 +1519,60 @@ def _claude_md_warning(rel: str, why: str) -> dict[str, Any]:
     }
 
 
-def _launcher_file(root: Path, launcher: Launcher) -> PlannedFile:
-    """Plans the launcher (AC05): create, update or skip.
+def _launcher_file(root: Path, launcher: Launcher) -> tuple[PlannedFile, dict[str, Any] | None]:
+    """Plans the launcher (AC05): create, update or skip, with a `launcher_kept` warning.
 
-    It is updated when broken, or when it is a specone-written absolute
-    launcher and specone is now inside the project; else it is skipped.
+    It is updated when broken, when it is a specone-written absolute launcher
+    and specone is now inside the project, or when an older specone wrote it
+    for the same MODE and TARGET (GUARD-SELF-AC07). Any other launcher that
+    differs from the one init writes now is skipped with `launcher_kept`.
     """
     path = root / LAUNCHER_PATH
     content = render_launcher(launcher)
     if not os.path.lexists(path):
-        return PlannedFile(LAUNCHER_PATH, "create", content, 0o755)
+        return PlannedFile(LAUNCHER_PATH, "create", content, 0o755), None
+    skip = PlannedFile(LAUNCHER_PATH, "skip", None, None)
     try:
         text = read_text(path)
     except ReadError:
-        return PlannedFile(LAUNCHER_PATH, "skip", None, None)
+        return skip, _launcher_kept()
     ours_absolute = (
         LAUNCHER_MARKER in text.splitlines() and _json_value(MODE_RE, text) == "absolute"
     )
     if launcher_is_broken(text, path.parent) or (ours_absolute and launcher.mode == "relative"):
-        return PlannedFile(LAUNCHER_PATH, "update", content, 0o755)
-    return PlannedFile(LAUNCHER_PATH, "skip", None, None)
+        return PlannedFile(LAUNCHER_PATH, "update", content, 0o755), None
+    if text == content:
+        return skip, None
+    same = (_json_value(MODE_RE, text), _json_value(TARGET_RE, text)) == (
+        launcher.mode,
+        launcher.target,
+    )
+    if same and _shipped_launcher(text):  # GUARD-SELF-AC07
+        return PlannedFile(LAUNCHER_PATH, "update", content, 0o755), None
+    return skip, _launcher_kept()
+
+
+def _shipped_launcher(text: str) -> bool:
+    """Whether a launcher's text is a shipped `launcher.tmpl` once rendered (GUARD-SELF-AC07).
+
+    The JSON values on its `MODE = ` and `TARGET = ` lines and every version
+    between `@v` and `#subdirectory` are put back as placeholders first.
+    """
+    normal = MODE_RE.sub("MODE = {{MODE}}", text, count=1)
+    normal = TARGET_RE.sub("TARGET = {{TARGET}}", normal, count=1)
+    normal = VERSION_RE.sub("@v{{VERSION}}#subdirectory", normal)
+    digest = hashlib.sha256(normal.encode("utf-8", "surrogatepass")).hexdigest()
+    return digest in SHIPPED_LAUNCHERS
+
+
+def _launcher_kept() -> dict[str, Any]:
+    """The `launcher_kept` warning: a launcher init leaves as it is (GUARD-SELF-AC07)."""
+    message = (
+        f"{LAUNCHER_PATH} differs from the launcher specone init writes and was left as "
+        "it is; owner steps run without it until it matches (the owner may delete it and "
+        "run `specone init` again)"
+    )
+    return {"code": "launcher_kept", "app": None, "files": [LAUNCHER_PATH], "message": message}
 
 
 def _audit_workflow_file(root: Path) -> tuple[PlannedFile, dict[str, Any] | None]:
@@ -1768,9 +1821,11 @@ def plan_init(
     files.append(agents)
     files.append(_gitignore_file(root))
     launcher = choose_launcher(root, cli_bin, env)
-    files.append(_launcher_file(root, launcher))
+    launcher_file, launcher_warning = _launcher_file(root, launcher)
+    files.append(launcher_file)
     files.append(_windows_launcher_file(root))
     warnings = [w.to_dict() for w in detection.warnings]
+    warnings += [launcher_warning] if launcher_warning else []
     warnings += scan.warnings if scan else ()
     warnings += _command_warnings(detection.apps, env)
     if audit_schedule == "on":

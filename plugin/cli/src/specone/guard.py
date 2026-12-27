@@ -2138,6 +2138,92 @@ def _self_file(value: str, cwd: str) -> str | None:
     return full if any(_self_parts(name) for name in names) else None
 
 
+# Folder names that hold an AC01 file, with the file below them (GUARD-SELF-AC01).
+SELF_FOLDERS = (
+    (".specone", "bin/specone"),
+    (".github", "hooks/specone.json"),
+    (".github/hooks", "specone.json"),
+)
+REMOVED = "\3"  # a removed or moved folder: also one at or above the project (GUARD-SELF-AC01)
+NAMED = "\4"  # a copy, link or move target: only a folder inside the project or by name
+
+
+def _folder_targets(words: list[str]) -> list[str]:
+    """The folders a command removes, moves, or copies or links onto (GUARD-SELF-AC01).
+
+    `rm`, `rmdir`, `git rm` and PowerShell removals, and move sources, are
+    marked REMOVED; the last word of `cp`, `ln` and a move is marked NAMED,
+    so `cp notes.txt .` stays allowed (SECRET-LIST-AC05).
+    """
+    words = _unwrap(words)
+    if not words:
+        return []
+    tool = words[0].replace("\\", "/").rsplit("/", 1)[-1].lower()
+    if tool == "git":
+        rest = [w for w in words[1:] if not w.startswith("-")]
+        if not rest or rest[0] not in ("rm", "mv"):
+            return []
+        tool, words = rest[0], rest
+    args = [word for word in words[1:] if not word.startswith("-")]
+    if tool in ("rm", "rmdir") or tool in PS_REMOVES:
+        return [REMOVED + arg for arg in args]
+    moves = tool == "mv" or tool in PS_MOVES or tool in PS_RENAMES
+    if moves and "-t" in words:  # `mv -t <folder> <source>...`: every word may be a source
+        return [REMOVED + arg for arg in args]
+    if moves:
+        return [REMOVED + arg for arg in args[:-1]] + [NAMED + arg for arg in args[-1:]]
+    if tool in ("cp", "ln") or tool in PS_COPIES:
+        return [NAMED + arg for arg in args[-1:]]
+    return []
+
+
+def _self_folder(value: str, cwd: str) -> str | None:
+    """The AC01 file a marked folder (or glob) holds, when the command would reach it.
+
+    GUARD-SELF-AC01: `rm -rf .specone`, `mv .github x` or `rm -rf .` remove or
+    move the launcher with its folder. A REMOVED folder at or above the
+    project's AC01 files counts whether or not they exist; a NAMED one only
+    inside the project; any other folder counts when it holds one.
+    """
+    mark, path = value[:1], value[1:].strip().strip("'\"").replace("\\", "/")
+    if mark not in (REMOVED, NAMED) or not path:
+        return None
+    full = posixpath.normpath(_join(cwd.replace("\\", "/"), path) if cwd else path)
+    parts = full.rstrip("/").lower().split("/")
+    root = _project_root(cwd)
+    for rel in SELF_FILES if root else ():
+        want = f"{root}/{rel}".lower().split("/")
+        reach = mark == REMOVED or len(parts) > len(root.split("/"))  # NAMED: inside only
+        if reach and len(parts) < len(want) and all(map(_dot_part, want, parts)):
+            return f"{root}/{rel}"
+    if any(char in path for char in GLOB_CHARS):
+        return None
+    for folder, below in SELF_FOLDERS:
+        tail = folder.split("/")
+        held = f"{full.rstrip('/')}/{below}"
+        if parts[-len(tail) :] == tail and os.path.lexists(held):
+            return held
+    return None
+
+
+def self_folder_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str | None:
+    """The AC01 file a shell or PowerShell write to a folder would reach (GUARD-SELF-AC01)."""
+    command = tool_input.get("command")
+    if tool not in COMMAND_TOOLS or not isinstance(command, str):
+        return None
+    if tool == "PowerShell":
+        return _bash_writes(
+            powershell_command(command),
+            cwd,
+            _self_folder,
+            (),
+            _folder_targets,
+            targets=_powershell_writes,
+            folder=_ps_folder,
+        )
+    return _bash_writes(command, cwd, _self_folder, (), _folder_targets)
+
+
 def _guarded_files(cwd: str) -> list[str]:
     """The guarded files of the project around `cwd`, as full `/` paths (GUARD-SELF-AC03).
 
@@ -3299,7 +3385,9 @@ def hook_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str
     gained or changed any entry (removing the user's own entries is allowed; the
     edit is applied to the file's text; an edit that cannot be applied, or a
     result that is not JSON, counts as a change); any change to a file that
-    holds the hook but cannot be read or parsed; and any shell or PowerShell
+    holds the hook but cannot be read or parsed; a result over `MAX_HOOK_FILE`
+    UTF-8 bytes, or one that keeps the hook entry without the plain texts
+    `guard --host` and `specone` (review F18); and any shell or PowerShell
     write to the file, whose result the guard cannot see.
     """
     if tool in COMMAND_TOOLS:
@@ -3340,8 +3428,13 @@ def hook_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str
         if isinstance(old, str) and GUARD_COMMAND in old:
             return full
     after = _after_write(tool, tool_input, text)
+    result = after[0] if after else ""
+    # F18: a result too large to read, or one that hides the hook text, would
+    # make the next change look like a change to a file without the hook.
+    if len(result.encode("utf-8", "surrogatepass")) > MAX_HOOK_FILE:
+        return full
     try:
-        data = json.loads(after[0]) if after else None
+        data = json.loads(result) if after else None
     except (ValueError, RecursionError):
         return full
     hooks = data.get("hooks") if isinstance(data, dict) else None
@@ -3349,6 +3442,8 @@ def hook_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str
     if not isinstance(hooks, dict) or not all(
         _kept_hook_event(entries, hooks.get(event), host) for event, entries in before.items()
     ):
+        return full
+    if GUARD_COMMAND not in result or "specone" not in result:  # JSON escapes (F18)
         return full
     return None
 
@@ -3891,6 +3986,7 @@ def _decide(
         lambda: _maybe(proof_file_write(tool, tool_input, where), _proof_file_deny),
         lambda: _maybe(setting_write(tool, tool_input, where, rules), _setting_deny),
         lambda: _maybe(hook_file_write(tool, tool_input, where), _hook_file_deny),
+        lambda: _maybe(self_folder_write(tool, tool_input, where), _proof_file_deny),
     ]
     if tool in COMMAND_TOOLS and isinstance(command, str):
         plain = powershell_command(command) if tool == "PowerShell" else command

@@ -24,7 +24,7 @@ from tests.git_support import commit_all, git, git_env
 from tests.support import PY, run_cli
 from tests.test_approve import ApproveCase, path_to
 from tests.test_done_lean import GitProject, proof_run, sha
-from tests.test_owner_commands_cli import owner, owner_env
+from tests.test_owner_commands_cli import owner, owner_env, read_launcher
 from tests.test_skill_review import ReviewCase
 from tests.test_workflow import AC1, AC2, SPEC
 
@@ -154,13 +154,16 @@ class OwnerExitZeroTest(ApproveCase):
         launcher = root / ".specone" / "bin" / "specone"
         launcher.parent.mkdir(parents=True, exist_ok=True)
         launcher.write_text(
-            '#!/bin/sh\ncat >/dev/null\necho "launcher args: $*" >&2\nexit 3\n',
+            "import sys\nsys.stdin.read()\n"
+            'sys.stderr.write("launcher args: " + " ".join(sys.argv[1:]) + "\\n")\n'
+            "sys.exit(3)\n",
             encoding="utf-8",
         )
         launcher.chmod(0o755)
         # Amended by GUARD-SELF-AC04: only a launcher equal to the one `specone init`
-        # writes runs; this test checks the arguments it gets, so the match is mocked.
-        with mock.patch.object(owner_mod, "_launcher_matches", return_value=True):
+        # writes runs, as Python from the text read; this test checks the arguments
+        # it gets, so the match is mocked and the fake launcher is Python.
+        with mock.patch.object(owner_mod, "_launcher_text", side_effect=read_launcher):
             code, out, err = owner(root, "approve", f"{DEMO}\n", "--exit-zero")
         self.assertEqual(code, 0, (out, err))
         text = out + err

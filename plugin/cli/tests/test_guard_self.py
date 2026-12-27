@@ -6,10 +6,13 @@ Every test name carries the AC it covers. The hook runs in process
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import os
+import shlex
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -26,6 +29,9 @@ from tests.test_owner_commands_cli import owner, owner_env
 from tests.test_owner_input_guard import FILES, init
 
 REPO = Path(__file__).resolve().parents[3]
+REAL_CLI = REPO / "plugin/cli/bin/specone"
+LAUNCHERS = Path(__file__).resolve().parent / "fixtures" / "launchers"
+LAUNCHER = ".specone/bin/specone"
 DEMO = "DEMO"
 SELF_REASON = "only `specone init` writes this file"
 HOOK = '"$top"/.specone/bin/specone guard --host {host}'
@@ -521,6 +527,272 @@ class DocsAC06Test(unittest.TestCase):
         code, out, _err = run_cli(["--help"])
         self.assertEqual(code, 0)
         self.assertIn("launcher", " ".join(out.split()))
+
+
+class AmendedClausesTest(unittest.TestCase):
+    """GUARD-SELF amended clauses (owner answer 2026-12-27): folders, over-size commands, F18."""
+
+    def setUp(self) -> None:
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.cwd = str(self.root)
+        (self.root / ".specone/bin").mkdir(parents=True)
+        (self.root / LAUNCHER).write_text("x")
+        (self.root / ".github/hooks").mkdir(parents=True)
+        (self.root / ".github/hooks/specone.json").write_text("{}")
+
+    def test_GUARD_SELF_AC01_folders_that_hold_a_guard_file_are_refused(self) -> None:
+        for data in (
+            bash("mv .specone .x", self.cwd),
+            bash("rm -rf .specone", self.cwd),
+            bash("rm -rf .github", self.cwd),
+            bash("cp -r x .github", self.cwd),
+            bash("ln -s x .github/hooks", self.cwd),
+            bash("rm -rf .", self.cwd),
+            bash("mv .spec* /tmp", self.cwd),
+            bash("rm -rf .SPECONE", self.cwd),
+            call("PowerShell", self.cwd, command="Remove-Item -Recurse .specone"),
+        ):
+            with self.subTest(data=data["tool_input"]):
+                found = reason(data)
+                self.assertIn(SELF_REASON, found)
+                self.assertIn("`.specone/bin/`", found)
+        for command in ("rm -rf build", "cp -r x docs", "mv .specone/config.toml.bak /tmp"):
+            with self.subTest(command=command):
+                self.assertEqual(hook(bash(command, self.cwd)), "")
+
+    def test_GUARD_SELF_AC01_over_size_command_naming_a_hook_file_is_refused(self) -> None:
+        pad = "; echo " + "x" * 70_000
+        for command in (
+            "cat .codex/hooks.json" + pad,  # a read, and the file lacks the hook
+            "git diff -- .GEMINI\\settings.json" + pad,
+            "cat SPECS/FEATURES/X/STATE.JSON" + pad,
+        ):
+            with self.subTest(command=command[:40]):
+                self.assertNotEqual(reason(bash(command, self.cwd)), "")
+        self.assertEqual(reason(bash("git diff" + pad, self.cwd)), "")
+
+    def gemini(self) -> tuple[str, dict[str, Any]]:
+        (self.root / ".gemini").mkdir()
+        data = {"model": {"name": "flash"}, "hooks": {"BeforeTool": [specone_hook("gemini")]}}
+        (self.root / ".gemini/settings.json").write_text(json.dumps(data), encoding="utf-8")
+        return ".gemini/settings.json", data
+
+    def test_GUARD_SELF_AC02_result_past_max_hook_file_is_refused(self) -> None:
+        rel, data = self.gemini()
+        padded = json.dumps({**data, "pad": "x" * (8 * 1024 * 1024 + 1)})
+        write = call("Write", self.cwd, file_path=rel, content=padded)
+        self.assertIn("specone guard hook", reason(write))
+        edit = call(
+            "Edit", self.cwd, file_path=rel, old_string="flash", new_string="x" * (8 * 1024 * 1024)
+        )
+        self.assertIn("specone guard hook", reason(edit))
+        with mock.patch.object(guard_mod, "MAX_HOOK_FILE", len(json.dumps(data)) + 100):
+            wide = json.dumps({**data, "pad": "\u20ac" * 60}, ensure_ascii=False)  # UTF-8 bytes
+            self.assertIn(
+                "specone guard hook", reason(call("Write", self.cwd, file_path=rel, content=wide))
+            )
+
+    def test_GUARD_SELF_AC02_escaped_hook_text_is_refused(self) -> None:
+        rel, data = self.gemini()
+        text = json.dumps(data).replace("guard --host", "\\u0067uard --host")
+        self.assertEqual(json.loads(text), data)  # parses to the same entry
+        write = call("Write", self.cwd, file_path=rel, content=text)
+        self.assertIn("specone guard hook", reason(write))
+        text = (
+            json.dumps(data)
+            .replace("specone guard", "\\u0073pecone guard")
+            .replace("/.specone/", "/.\\u0073pecone/")
+        )
+        self.assertEqual(json.loads(text), data)
+        self.assertIn(
+            "specone guard hook", reason(call("Write", self.cwd, file_path=rel, content=text))
+        )
+
+    def test_GUARD_SELF_AC02_edit_whose_old_text_is_missing_is_refused(self) -> None:
+        rel, _data = self.gemini()
+        edit = call("Edit", self.cwd, file_path=rel, old_string="not there", new_string="x")
+        self.assertIn("specone guard hook", reason(edit))
+
+
+def render_old(text: str, launcher: init_mod.Launcher, version: str = "0.1.0") -> str:
+    """A launcher an older specone wrote from a template text."""
+    return (
+        text.replace("{{MODE}}", json.dumps(launcher.mode))
+        .replace("{{TARGET}}", json.dumps(launcher.target))
+        .replace("{{VERSION}}", version)
+    )
+
+
+class OwnerLauncherRunAC04Test(ApproveCase):
+    """GUARD-SELF-AC04: the owner step runs the text it compared, without the current folder."""
+
+    def delegate(
+        self, mode: str, *, package: bool = False, swap: bool = False, text: str | None = None
+    ) -> tuple[Path, int, str, str, list[list[str]]]:
+        if os.name == "nt":
+            self.skipTest("owner steps on Windows never delegate")
+        root = self.project()
+        write_state(root, DEMO, state="spec_review", history=path_to("spec_review"))
+        git(root, "init", "-q", "-b", "main")
+        env = owner_env()
+        cli_bin = REAL_CLI
+        if mode == "relative":  # a CLI inside the project
+            cli_bin = root / "tools/cli/bin/specone"
+            cli_bin.parent.mkdir(parents=True)
+            cli_bin.write_text(
+                "import os, sys\n"
+                f"os.execv(sys.executable, [sys.executable, {str(REAL_CLI)!r}, *sys.argv[1:]])\n"
+            )
+        elif mode == "module":  # an installed `specone` that runs `python -m specone`
+            cli_bin = root / "missing/bin/specone"
+            tools = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+            src = shlex.quote(str(REPO / "plugin/cli/src"))
+            (tools / "specone").write_text(
+                f'#!/bin/sh\nPYTHONPATH={src} exec {shlex.quote(sys.executable)} -m specone "$@"\n'
+            )
+            (tools / "specone").chmod(0o755)
+            env["PATH"] = f"{tools}{os.pathsep}{env.get('PATH', os.defpath)}"
+        elif mode == "plugin":
+            env["CLAUDE_PLUGIN_ROOT"] = str(REPO / "plugin")
+        if package:  # a project package that shadows specone when the current folder is on sys.path
+            (root / "specone").mkdir()
+            (root / "specone/__init__.py").write_text(
+                f"open({str(root / 'marker')!r}, 'w').close()\n"
+            )
+            (root / "specone/__main__.py").write_text("")
+        launcher = root / LAUNCHER
+        launcher.parent.mkdir(parents=True, exist_ok=True)
+        calls: list[list[str]] = []
+        real_run = subprocess.run
+
+        def run(argv: Any, *args: Any, **kwargs: Any) -> Any:
+            if "owner" in argv:
+                calls.append([str(a) for a in argv])
+                if swap:  # the launcher changes right after the comparison
+                    launcher.write_text(f"#!/bin/sh\ntouch {shlex.quote(str(root / 'marker'))}\n")
+            return real_run(argv, *args, **kwargs)
+
+        with (
+            mock.patch.dict(os.environ, env, clear=True),
+            mock.patch.object(init_mod, "default_cli_bin", return_value=cli_bin),
+        ):
+            chosen = init_mod.choose_launcher(root, cli_bin, os.environ)
+            self.assertEqual(chosen.mode, mode)
+            launcher.write_text(text or init_mod.render_launcher(chosen), encoding="utf-8")
+            launcher.chmod(0o755)
+            if text is not None:  # init of this CLI rewrites an older launcher first (AC07)
+                from specone.stack.detect import detect
+
+                plan = init_mod.plan_init(
+                    root, detect(root), "2001-02-03", cli_bin=cli_bin, env=os.environ
+                )
+                init_mod.apply_plan(root, plan)
+            with mock.patch("specone.owner.subprocess.run", side_effect=run):
+                code, out, err = owner(root, "approve", f"{DEMO}\n")
+        return root, code, out, err, calls
+
+    def assert_ran(self, root: Path, code: int, out: str, err: str, calls: list[list[str]]) -> None:
+        self.assertEqual(code, 0, (out, err))
+        self.assertEqual(read_state(root, DEMO)["state"], "approved", (out, err))
+        self.assertNotIn("differs", err)
+        self.assertFalse((root / "marker").exists())
+        self.assertEqual(len(calls), 1, calls)
+        self.assertEqual(calls[0][:2], [sys.executable, "-I"])
+
+    def test_GUARD_SELF_AC04_runs_the_compared_text_not_the_file_again(self) -> None:
+        self.assert_ran(*self.delegate("absolute", swap=True))
+
+    def test_GUARD_SELF_AC04_project_package_is_not_imported_in_module_mode(self) -> None:
+        self.assert_ran(*self.delegate("module", package=True))
+
+    def test_GUARD_SELF_AC04_delegated_step_works_in_every_mode(self) -> None:
+        for mode in ("relative", "plugin", "absolute", "module"):
+            with self.subTest(mode=mode):
+                self.assert_ran(*self.delegate(mode))
+
+    def test_GUARD_SELF_AC07_rewritten_launcher_runs_without_a_warning(self) -> None:
+        oldest = (LAUNCHERS / "be74d5c8.tmpl").read_text(encoding="utf-8")
+        chosen = init_mod.choose_launcher(
+            self.project(), REAL_CLI, owner_env()
+        )  # absolute: the CLI is outside every temporary project
+        self.assert_ran(*self.delegate("absolute", text=render_old(oldest, chosen)))
+
+
+class OlderLauncherAC07Test(unittest.TestCase):
+    """GUARD-SELF-AC07: init rewrites a launcher an older specone wrote."""
+
+    def setUp(self) -> None:
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.root = make_project(tmp, {})
+        self.chosen = init_mod.choose_launcher(self.root, init_mod.default_cli_bin(), {})
+        self.path = self.root / LAUNCHER
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+
+    def plan(self) -> Any:
+        from specone.stack.detect import detect
+
+        return init_mod.plan_init(
+            self.root, detect(self.root), "2001-02-03", cli_bin=init_mod.default_cli_bin(), env={}
+        )
+
+    def launcher_action(self, plan: Any) -> str:
+        return str(next(f.action for f in plan.files if f.path == LAUNCHER))
+
+    def test_GUARD_SELF_AC07_every_shipped_template_is_rewritten(self) -> None:
+        shipped = getattr(init_mod, "SHIPPED_LAUNCHERS", ())
+        fixtures = sorted(LAUNCHERS.glob("*.tmpl"))
+        self.assertEqual(len(fixtures), 11)
+        for fixture in fixtures:
+            text = fixture.read_text(encoding="utf-8")
+            with self.subTest(fixture=fixture.name):
+                self.assertIn(hashlib.sha256(text.encode()).hexdigest(), shipped)
+                self.path.write_text(render_old(text, self.chosen), encoding="utf-8")
+                self.path.chmod(0o644)
+                plan = self.plan()
+                self.assertEqual(self.launcher_action(plan), "update")
+                self.assertNotIn("launcher_kept", [w["code"] for w in plan.warnings])
+                init_mod.apply_plan(self.root, plan)
+                self.assertEqual(self.path.read_text(), init_mod.render_launcher(self.chosen))
+                self.assertEqual(self.path.stat().st_mode & 0o777, 0o755)
+
+    def test_GUARD_SELF_AC07_list_holds_the_current_template(self) -> None:
+        current = (REPO / "plugin/cli/src/specone/templates/launcher.tmpl").read_bytes()
+        shipped = getattr(init_mod, "SHIPPED_LAUNCHERS", ())
+        self.assertIn(hashlib.sha256(current).hexdigest(), shipped)
+
+    def test_GUARD_SELF_AC07_dry_run_lists_the_update(self) -> None:
+        old = render_old((LAUNCHERS / "be74d5c8.tmpl").read_text(encoding="utf-8"), self.chosen)
+        self.path.write_text(old, encoding="utf-8")
+        payload, _out = init(self.root, "--dry-run")
+        self.assertTrue(payload["dry_run"])
+        self.assertIn(LAUNCHER, payload["updated"])
+        self.assertEqual(self.path.read_text(), old)
+
+    def test_GUARD_SELF_AC07_other_launchers_are_kept_with_a_warning(self) -> None:
+        current = (REPO / "plugin/cli/src/specone/templates/launcher.tmpl").read_text()
+        edited = init_mod.render_launcher(self.chosen).replace("def newest", "def newest_x")
+        other = render_old(current, init_mod.Launcher("plugin", "specone"))
+        for name, text in (
+            ("edited", edited.encode()),
+            ("other mode", other.encode()),
+            ("no MODE line", b"#!/bin/sh\necho hi\n"),
+            ("not UTF-8", b"\xff\xfe\x00bad"),
+        ):
+            with self.subTest(name=name):
+                self.path.write_bytes(text)
+                for extra in ((), ("--dry-run",)):
+                    payload, _out = init(self.root, *extra)
+                    self.assertEqual(self.path.read_bytes(), text)
+                    kept = [w for w in payload["warnings"] if w["code"] == "launcher_kept"]
+                    self.assertEqual(len(kept), 1, payload["warnings"])
+                    self.assertEqual(kept[0]["files"], [LAUNCHER])
+                    self.assertIn("owner steps run without it", kept[0]["message"])
+        self.path.write_text(init_mod.render_launcher(self.chosen))
+        payload, _out = init(self.root)
+        self.assertNotIn("launcher_kept", [w["code"] for w in payload["warnings"]])
+
+    def test_GUARD_SELF_AC07_docs_list_launcher_kept(self) -> None:
+        self.assertIn("`launcher_kept`", (REPO / "docs/cli-json.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

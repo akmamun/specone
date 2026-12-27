@@ -46,6 +46,11 @@ def owner(root: Path, action: str, words: str, *extra: str) -> tuple[int, str, s
         return run_cli(["owner", action, "--root", str(root), *extra])
 
 
+def read_launcher(_project: object, launcher: Path) -> str:
+    """Stands in for the GUARD-SELF-AC04 match: the launcher's own text."""
+    return launcher.read_text(encoding="utf-8")
+
+
 def flat(text: str) -> str:
     return " ".join(text.split())
 
@@ -274,7 +279,9 @@ class LauncherAC02Test(ApproveCase):
         super().setUp()
         # Amended by GUARD-SELF-AC04: only a launcher equal to the one `specone init`
         # writes runs; these tests check the delegation itself, so the match is mocked.
-        patcher = mock.patch.object(owner_mod, "_launcher_matches", return_value=True, create=True)
+        # The step runs the launcher's text with Python (GUARD-SELF-AC04), so the fake
+        # launchers are Python.
+        patcher = mock.patch.object(owner_mod, "_launcher_text", side_effect=read_launcher)
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -283,7 +290,11 @@ class LauncherAC02Test(ApproveCase):
         write_state(root, DEMO, state="spec_review", history=path_to("spec_review"))
         launcher = root / ".specone" / "bin" / "specone"
         launcher.parent.mkdir(parents=True, exist_ok=True)
-        launcher.write_text('#!/bin/sh\necho "launcher $1 $2: $(cat)"\n', encoding="utf-8")
+        launcher.write_text(
+            "import sys\n"
+            'print("launcher %s %s: %s" % (*sys.argv[1:3], sys.stdin.read().strip()))\n',
+            encoding="utf-8",
+        )
         launcher.chmod(0o755)
         if os.name == "nt":
             self.skipTest("the fake launcher is a POSIX shell script")
@@ -298,8 +309,8 @@ class LauncherAC02Test(ApproveCase):
         launcher = root / ".specone" / "bin" / "specone"
         launcher.parent.mkdir(parents=True, exist_ok=True)
         launcher.write_text(
-            "#!/bin/sh\ncat >/dev/null\n"
-            'echo \'{"schema": "specone.approve/1", "ok": true, "id": "X"}\'\n',
+            "import sys\nsys.stdin.read()\n"
+            'print(\'{"schema": "specone.approve/1", "ok": true, "id": "X"}\')\n',
             encoding="utf-8",
         )
         launcher.chmod(0o755)
@@ -317,7 +328,7 @@ class LauncherAC02Test(ApproveCase):
         root = self.project()
         launcher = root / ".specone" / "bin" / "specone"
         launcher.parent.mkdir(parents=True, exist_ok=True)
-        launcher.write_text("#!/bin/sh\ncat >/dev/null\necho broken\n", encoding="utf-8")
+        launcher.write_text("import sys\nsys.stdin.read()\nprint('broken')\n", encoding="utf-8")
         launcher.chmod(0o755)
         if os.name == "nt":
             self.skipTest("the fake launcher is a POSIX shell script")
@@ -336,9 +347,9 @@ class LauncherAC02Test(ApproveCase):
         launcher = root / ".specone" / "bin" / "specone"
         launcher.parent.mkdir(parents=True, exist_ok=True)
         launcher.write_text(
-            "#!/bin/sh\ncat >/dev/null\n"
-            'echo \'{"schema": "specone.error/1", "ok": false, "error": '
-            '"argument command: invalid choice: \\u0027owner\\u0027"}\'\nexit 2\n',
+            "import sys\nsys.stdin.read()\n"
+            'print(\'{"schema": "specone.error/1", "ok": false, "error": '
+            '"argument command: invalid choice: \\\\u0027owner\\\\u0027"}\')\nsys.exit(2)\n',
             encoding="utf-8",
         )
         launcher.chmod(0o755)

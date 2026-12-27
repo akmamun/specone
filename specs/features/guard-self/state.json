@@ -1,9 +1,32 @@
 {
   "schema_version": 1,
   "id": "GUARD-SELF",
-  "state": "spec_review",
+  "state": "reviewing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-27T17:34:03Z",
+    "hash": "86d64604fc667bb24ba2289f3531195f2f2236f8417f61907b14870a2c99e8c1",
+    "ac_hashes": {
+      "GUARD-SELF-AC01": "07d5dab43dc0c2ad99bae7ee43089e93d36453e8ecb4a6bdff6923aaafee3bee",
+      "GUARD-SELF-AC02": "b191aff129c82805328fdf1cfc053aa55edc550ae8dfa716d49960b6b69b1d7a",
+      "GUARD-SELF-AC03": "7460127b81143d39b1008c625c8a93bcef2310cedd5eda91598e40dae557f1c1",
+      "GUARD-SELF-AC04": "1f6b001e0b24c25f64202b9ff3b07b121f714430e54f1dfc8eed5fa17f0917e5",
+      "GUARD-SELF-AC05": "2763b8e304bb1c4d7094462a4d7f529a4ce48de8f1ac95a71e7829114cbf7ec0",
+      "GUARD-SELF-AC06": "d610022f44943ae5670cefcb368b43b4de980a4b9ae9ac1d156d2ef14679e679",
+      "GUARD-SELF-AC07": "5bf1f2d574773ee4b1eea3dfff70ca71e666247fe2169d70010397c0f61eb656"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -210,6 +233,57 @@
       "move_index": 14,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d317855ae82098230f12753f0917a265d591e028",
+      "dirty": true,
+      "duration_s": 5.432,
+      "started_at": "2026-12-27T17:39:39Z",
+      "output_tail": "-----------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 711, in test_GUARD_SELF_AC04_delegated_step_works_in_every_mode\n    self.assert_ran(*self.delegate(mode))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 700, in assert_ran\n    self.assertEqual(calls[0][:2], [sys.executable, \"-I\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['/private/var/folders/_1/rqznkflj7qn90j3n2d[53 chars]ner'] != ['/opt/homebrew/opt/python@3.15/bin/python3.15', '-I']\n\nFirst differing element 0:\n'/private/var/folders/_1/rqznkflj7qn90j3n2d[43 chars]cone'\n'/opt/homebrew/opt/python@3.15/bin/python3.15'\n\n+ ['/opt/homebrew/opt/python@3.15/bin/python3.15', '-I']\n- ['/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp070exn22/.specone/bin/specone',\n-  'owner']\n\n======================================================================\nFAIL: test_GUARD_SELF_AC04_project_package_is_not_imported_in_module_mode (tests.test_guard_self.OwnerLauncherRunAC04Test.test_GUARD_SELF_AC04_project_package_is_not_imported_in_module_mode)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 706, in test_GUARD_SELF_AC04_project_package_is_not_imported_in_module_mode\n    self.assert_ran(*self.delegate(\"module\", package=True))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 696, in assert_ran\n    self.assertEqual(read_state(root, DEMO)[\"state\"], \"approved\", (out, err))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'spec_review' != 'approved'\n- spec_review\n+ approved\n : ('', '')\n\n======================================================================\nFAIL: test_GUARD_SELF_AC04_runs_the_compared_text_not_the_file_again (tests.test_guard_self.OwnerLauncherRunAC04Test.test_GUARD_SELF_AC04_runs_the_compared_text_not_the_file_again)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 703, in test_GUARD_SELF_AC04_runs_the_compared_text_not_the_file_again\n    self.assert_ran(*self.delegate(\"absolute\", swap=True))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 696, in assert_ran\n    self.assertEqual(read_state(root, DEMO)[\"state\"], \"approved\", (out, err))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'spec_review' != 'approved'\n- spec_review\n+ approved\n : ('', '')\n\n======================================================================\nFAIL: test_GUARD_SELF_AC07_rewritten_launcher_runs_without_a_warning (tests.test_guard_self.OwnerLauncherRunAC04Test.test_GUARD_SELF_AC07_rewritten_launcher_runs_without_a_warning)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 718, in test_GUARD_SELF_AC07_rewritten_launcher_runs_without_a_warning\n    self.assert_ran(*self.delegate(\"absolute\", text=render_old(oldest, chosen)))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 697, in assert_ran\n    self.assertNotIn(\"differs\", err)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nAssertionError: 'differs' unexpectedly found in 'warning: .specone/bin/specone differs from the launcher specone writes; ran this step without it. Run `specone init` to rewrite it.\\n'\n\n----------------------------------------------------------------------\nRan 41 tests in 4.837s\n\nFAILED (failures=36)\nFAILED: 1 of 3 modules failed (3 modules, 93 tests, 7 workers (load 3.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 19,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d317855ae82098230f12753f0917a265d591e028",
+      "dirty": true,
+      "duration_s": 4.476,
+      "started_at": "2026-12-27T18:31:53Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SELF\"\nOK: 3 modules, 93 tests, 5 workers (load 9.7 on 10 CPUs)\n",
+      "move_index": 19,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d317855ae82098230f12753f0917a265d591e028",
+      "dirty": true,
+      "duration_s": 4.506,
+      "started_at": "2026-12-27T18:32:10Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SELF\"\nOK: 3 modules, 93 tests, 5 workers (load 8.5 on 10 CPUs)\n",
+      "move_index": 19,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -355,6 +429,42 @@
       "by": "specone",
       "note": "Owner answer 2026-12-27: fix F18 (writes that push a shared hook file past MAX_HOOK_FILE or hide the hook text are refused, AC02), the upgrade bug (init rewrites a launcher an older specone shipped for the same MODE and TARGET, else warns launcher_kept; new AC07, amends CLI-INIT-AC03 and AC05), and F14 (the owner step runs the launcher text it compared, with -I and PYTHONSAFEPATH, AC04). AC01 and AC02 also name the fail-closed rules the code has (.specone/bin folder rule, over-size commands, over-size or unparseable hook files) and parent-folder writes.",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-27T17:34:03Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-27T17:36:22Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-27T17:36:23Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T18:32:24Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
       "forced": false
     }
   ],

@@ -1053,6 +1053,10 @@ or `files` entry when one file is to blame.
   a permissions list; left as is), `test_command_not_found` (an app's test
   program, after any leading `NAME=value` words, is not on `PATH`),
   `launcher_absolute` (the launcher points outside the project),
+  `launcher_kept` (`.specone/bin/specone` differs from the launcher init
+  writes and is not one an older specone wrote for the same MODE and TARGET,
+  or cannot be read: it is left as is, and owner steps run without it until
+  it matches; GUARD-SELF-AC07),
   `merge_driver_kept` (the local git config sets `merge.specone-state.driver`
   to another command; it is kept), `merge_driver_not_set` (outside git, or
   the git config could not be written: the `.gitattributes` line is still
