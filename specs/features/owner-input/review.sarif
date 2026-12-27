@@ -29,7 +29,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/status-owner-step-never-run-rule",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The status skill shows owner commands but lacks the AC05 rule (show the Next: line again, never offer/agree/ask to run approve or waive, re-read the target): it does not point to questions.md **Owner steps**."
           },
@@ -58,11 +59,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T11:46:55Z",
             "seen_commit": "e2845895c7c132f8ee66659f4611c1c0775c1e58",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T11:49:33Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "432b0e3f7423d21b75168300fd3637f26f3a4b96",
+              "at": "2026-12-27T11:49:33Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "ad3b5d342d7d486abaa8bb689c0c8ee83de6cb4605eb7e46330c856cd5eaca84"
@@ -71,7 +77,8 @@
         },
         {
           "ruleId": "spec-compliance/copilot-powershell-mapping-unused",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "HOST_SHELLS maps Copilot's powershell toolName, but init writes a Copilot hook with only a bash command and the docs say Copilot CLI on Windows PowerShell is not guarded; no AC requires it."
           },
@@ -100,11 +107,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T11:46:55Z",
             "seen_commit": "e2845895c7c132f8ee66659f4611c1c0775c1e58",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T11:49:33Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "432b0e3f7423d21b75168300fd3637f26f3a4b96",
+              "at": "2026-12-27T11:49:33Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "311858e2f5405af91cbcd2dd73d1e951bcedba3d5362a9deecb9d56234430483"
@@ -144,12 +156,12 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T11:46:55Z",
-            "seen_commit": "e2845895c7c132f8ee66659f4611c1c0775c1e58",
+            "seen_commit": "432b0e3f7423d21b75168300fd3637f26f3a4b96",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "311858e2f5405af91cbcd2dd73d1e951bcedba3d5362a9deecb9d56234430483"
+              "file_sha256": "c4c48864be8775aabc4c741a3cf6c604ff917e6b3738b54709a5cf651194960d"
             }
           }
         },
@@ -157,7 +169,7 @@
           "ruleId": "security/guard-launcher-tamper",
           "level": "warning",
           "message": {
-            "text": "The Codex, Copilot CLI and Gemini CLI guard hooks run the project launcher .specone/bin/specone, which an agent can rewrite with one shell command the guard does not refuse; later refusals then stop. Second pass: reproduced, but a deliberate script is the documented limit of the guard (docs/security.md:338-343, 'It is not a sandbox'), so minor, not major; protecting the launcher is a product decision for the owner."
+            "text": "The Codex, Copilot CLI and Gemini CLI guard hooks run the project launcher .specone/bin/specone, which an agent can rewrite with one shell command the guard does not refuse; later refusals then stop. A deliberate script is the documented limit of the guard (docs/security.md:338-343); protecting the launcher is a product decision for the owner."
           },
           "locations": [
             {
@@ -179,25 +191,26 @@
             "file": "plugin/cli/src/specone/init.py",
             "line": 1121,
             "ac": "OWNER-INPUT-AC06",
-            "summary": "The Codex, Copilot CLI and Gemini CLI guard hooks run the project launcher .specone/bin/specone, which an agent can rewrite with one shell command the guard does not refuse; later refusals then stop. Second pass: reproduced, but a deliberate script is the documented limit of the guard (docs/security.md:338-343, 'It is not a sandbox'), so minor, not major; protecting the launcher is a product decision for the owner.",
-            "evidence": "init.py:1121 hook command runs \"$top\"/.specone/bin/specone guard --host <tool>; guard.py WRITE_GUARDED (guard.py:753) covers proof files and the waiver store, not the launcher. Claude Code runs the guard from ${CLAUDE_PLUGIN_ROOT} (plugin/hooks/hooks.json:13).",
+            "summary": "The Codex, Copilot CLI and Gemini CLI guard hooks run the project launcher .specone/bin/specone, which an agent can rewrite with one shell command the guard does not refuse; later refusals then stop. A deliberate script is the documented limit of the guard (docs/security.md:338-343); protecting the launcher is a product decision for the owner.",
+            "evidence": "init.py hook command runs \"$top\"/.specone/bin/specone guard --host <tool>; guard.py WRITE_GUARDED covers proof files and the waiver store, not the launcher.",
             "verified": false,
             "cwe": "CWE-693",
-            "fix": "Refuse shell writes to .specone/bin/specone and the hook files, or name the gap in docs/security.md.",
+            "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T11:46:55Z",
-            "seen_commit": "e2845895c7c132f8ee66659f4611c1c0775c1e58",
+            "seen_commit": "432b0e3f7423d21b75168300fd3637f26f3a4b96",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "aa04189a947bf37148520460d99ff76437ec730d711a44796debaf1611db0df6"
+              "file_sha256": "b87f04eea5dfe0823332734a8a8b72e58825191aed514ce3cc865e79d6936269"
             }
           }
         },
         {
           "ruleId": "security/hook-dir-symlink-followed",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Only the Codex hook folder is checked for symlinks; a symlinked .gemini or .github/hooks makes init create or update a settings file outside the project."
           },
@@ -226,11 +239,16 @@
             "verified": false,
             "cwe": "CWE-59",
             "fix": "Check every folder of the hook file path below the root for all three tools, in plan and in apply_plan.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T11:46:55Z",
             "seen_commit": "e2845895c7c132f8ee66659f4611c1c0775c1e58",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T11:49:34Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "432b0e3f7423d21b75168300fd3637f26f3a4b96",
+              "at": "2026-12-27T11:49:34Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "aa04189a947bf37148520460d99ff76437ec730d711a44796debaf1611db0df6"
@@ -241,15 +259,15 @@
       "properties": {
         "spec_id": "OWNER-INPUT",
         "last_review": {
-          "commit": "e2845895c7c132f8ee66659f4611c1c0775c1e58",
+          "commit": "432b0e3f7423d21b75168300fd3637f26f3a4b96",
           "spec_sha256": "027076fcdfbfce06496b815d974a7f9068da78afd4ed880c6062536fa8a82beb",
           "ac_sha256": "2ab55c5ee256fa7ea62152dec8e722e8f884a081cfe24641c142d3e1b30d62d4",
-          "at": "2026-12-27T11:46:55Z",
+          "at": "2026-12-27T11:49:33Z",
           "lenses": {
-            "spec-compliance": "e2845895c7c132f8ee66659f4611c1c0775c1e58",
-            "security": "e2845895c7c132f8ee66659f4611c1c0775c1e58"
+            "spec-compliance": "432b0e3f7423d21b75168300fd3637f26f3a4b96",
+            "security": "432b0e3f7423d21b75168300fd3637f26f3a4b96"
           },
-          "base_from": null,
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }
