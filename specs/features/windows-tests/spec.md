@@ -1,7 +1,7 @@
 ---
 id: WINDOWS-TESTS
 title: Three v0.33 test modules pass on Windows
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: []
@@ -87,3 +87,4 @@ tests portable so the release can merge.
   lock assertion first, install-check stays POSIX-only, AC comments, Glossary).
 - 2026-12-27: Review sync: the clean-run lock-held check shares that test's
   first assertion, so its assertion count stays at four, as on main.
+- 2026-12-27: Done (full lane); change note changes/2026-12-27-windows-tests.md.

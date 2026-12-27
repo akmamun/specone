@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/history-assertion-count-five",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The History line says the clean-run test's assertion count 'stays at five', but test_CLEAN_RUN_AC02_removal_failure_keeps_result now makes four assertion calls, so the note could mislead readers about AC01's 'same number of assertions' clause."
           },
@@ -46,11 +47,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T23:55:54Z",
             "seen_commit": "90807b0b26bf366766be649e51cc8e35dc479247",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T23:58:06Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f2d350be32cf5668641735909e6eb2ff3cbe3c58",
+              "at": "2026-12-26T23:58:06Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "8bc9f708877ddba353b574bac41f343a7dd25dc0e5259373bc45a04dd524d5ac"
@@ -61,13 +67,13 @@
       "properties": {
         "spec_id": "WINDOWS-TESTS",
         "last_review": {
-          "commit": "90807b0b26bf366766be649e51cc8e35dc479247",
-          "spec_sha256": "8bc9f708877ddba353b574bac41f343a7dd25dc0e5259373bc45a04dd524d5ac",
+          "commit": "f2d350be32cf5668641735909e6eb2ff3cbe3c58",
+          "spec_sha256": "8eacda69de8a343921d4de735fb8c0fc50ea3f2826eed103478792f6d893bd72",
           "ac_sha256": "47d392017aad493c1d86bf37b8dfede84bfa8067023c743b5091a795f33bea41",
-          "at": "2026-12-26T23:55:54Z",
+          "at": "2026-12-26T23:58:06Z",
           "lenses": {
-            "spec-compliance": "90807b0b26bf366766be649e51cc8e35dc479247",
-            "security": "90807b0b26bf366766be649e51cc8e35dc479247"
+            "spec-compliance": "f2d350be32cf5668641735909e6eb2ff3cbe3c58",
+            "security": "f2d350be32cf5668641735909e6eb2ff3cbe3c58"
           },
           "base_from": "last_review",
           "dirty_lenses": []
