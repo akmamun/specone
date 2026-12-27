@@ -203,7 +203,8 @@ class InitHookTest(unittest.TestCase):
             payload, _ = init(root, "--tools", "codex,copilot,gemini")
             codex_data = json.loads((root / FILES["codex"]).read_text())
             entry = codex_data["hooks"]["PreToolUse"][0]
-            self.assertEqual(entry["matcher"], "Bash")
+            # Amended by HOST-FILE-TOOLS (AC01): the Codex matcher also matches apply_patch.
+            self.assertEqual(entry["matcher"], "Bash|apply_patch")
             self.assertEqual(entry["hooks"][0]["type"], "command")
             self.assertIn("guard --host codex", entry["hooks"][0]["command"])
             copilot_data = json.loads((root / FILES["copilot"]).read_text())
@@ -213,7 +214,11 @@ class InitHookTest(unittest.TestCase):
             self.assertIn("guard --host copilot", row["bash"])
             gemini_data = json.loads((root / FILES["gemini"]).read_text())
             entry = gemini_data["hooks"]["BeforeTool"][0]
-            self.assertEqual(entry["matcher"], "run_shell_command")
+            # Amended by HOST-FILE-TOOLS (AC02): the Gemini matcher also matches its file tools.
+            self.assertEqual(
+                entry["matcher"],
+                "^(run_shell_command|write_file|replace|read_file|glob|grep_search)$",
+            )
             self.assertIn("guard --host gemini", entry["hooks"][0]["command"])
             hooks = {h["tool"]: h for h in payload["guard_hooks"]}
             self.assertEqual(set(hooks), {"codex", "copilot", "gemini"})
