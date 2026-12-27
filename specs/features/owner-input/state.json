@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "OWNER-INPUT",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -422,6 +422,24 @@
       "note": "re-entry after AC06 re-approval",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T12:53:15Z",
+      "by": "specone",
+      "note": "re-entry after AC06 sync re-approval; code unchanged, green recorded",
+      "rework": false,
+      "forced": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T12:54:49Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -435,7 +453,12 @@
   },
   "previous_hash_version": 2,
   "last_review": {
-    "commit": "e0b57add8606397be5f478170d8c5ae654f15d37",
-    "at": "2026-12-27T12:20:48Z"
+    "commit": "334770f8ca0ab4705950efc852f22af7b8f6fadd",
+    "at": "2026-12-27T12:54:45Z"
+  },
+  "last_sync": {
+    "commit": "334770f8ca0ab4705950efc852f22af7b8f6fadd",
+    "ac_sha256": "078f7f36f3cb9015fe4dea36f07803a7e7ea11cc1a8340b35a1e858cb4c94ce1",
+    "at": "2026-12-27T12:54:45Z"
   }
 }
