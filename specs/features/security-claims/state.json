@@ -1,0 +1,352 @@
+{
+  "schema_version": 1,
+  "id": "SECURITY-CLAIMS",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-27T14:07:36Z",
+    "hash": "7b21468c1758eac9cff330ce1f2a10f897fd306c46d484d481b48a01a17f2150",
+    "ac_hashes": {
+      "SECURITY-CLAIMS-AC01": "e578c1a9ad2dce7251a63765cf5cb20dd17f1b668e45f83f91582580fc350b36",
+      "SECURITY-CLAIMS-AC02": "6066c18e549546b53e2e3635007d977d63edd8f90dfa4da41a82db10266ca5d6",
+      "SECURITY-CLAIMS-AC03": "c09b9dfff75363cd6dcb1f083f9729ff7cf53ef5c85fc521d7579b0275d55395",
+      "SECURITY-CLAIMS-AC04": "a54edb7e76a3ec2219147e4de3462186bbb0d4a632023dacc6c8cb0c7d78a661",
+      "SECURITY-CLAIMS-AC05": "9ef8199b6607e1274422e87b5f7495c5d73f6a33095c8b60eed39f0f14d18cc9",
+      "SECURITY-CLAIMS-AC06": "d5b5eab9eff3a8e99ff0119803f5656534e4d5fca4cc03e21f41cfeb9de5286c"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-CLAIMS",
+      "command_sha256": "60290793a223bbf2ec246222dde36f8a083cee6aed8f5314accc6247a2b437f2",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ae3449f2d7259d5dee536f8b0c7b1498c4709800",
+      "dirty": true,
+      "duration_s": 2.972,
+      "started_at": "2026-12-27T14:14:15Z",
+      "output_tail": "-------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 407, in test_SECURITY_CLAIMS_AC06_scanner_note\n    self.assertRegex(text, pattern)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: 'Python installs' not found in ''\n\n======================================================================\nFAIL: test_SECURITY_CLAIMS_AC06_scanner_note (tests.test_security_claims.SkillScanners.test_SECURITY_CLAIMS_AC06_scanner_note) (pattern='#known-gaps|wheels')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 407, in test_SECURITY_CLAIMS_AC06_scanner_note\n    self.assertRegex(text, pattern)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: '#known-gaps|wheels' not found in ''\n\n======================================================================\nFAIL: test_SECURITY_CLAIMS_AC04_install_order_and_flags (tests.test_security_claims.WorkflowInstall.test_SECURITY_CLAIMS_AC04_install_order_and_flags) (template='specone-check.yml.tmpl')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 317, in test_SECURITY_CLAIMS_AC04_install_order_and_flags\n    self.assertIn(first, lines)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 'pip install --require-hashes --no-deps -r ' not found in ['pip install \"git+https://github.com/visieai/specone.git@v{{VERSION}}#subdirectory=plugin/cli\"']\n\n======================================================================\nFAIL: test_SECURITY_CLAIMS_AC04_install_order_and_flags (tests.test_security_claims.WorkflowInstall.test_SECURITY_CLAIMS_AC04_install_order_and_flags) (template='specone-audit.yml.tmpl')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 317, in test_SECURITY_CLAIMS_AC04_install_order_and_flags\n    self.assertIn(first, lines)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 'pip install --require-hashes --no-deps -r ' not found in ['pip install \"git+https://github.com/visieai/specone.git@v{{VERSION}}#subdirectory=plugin/cli\"']\n\n======================================================================\nFAIL: test_SECURITY_CLAIMS_AC04_pins_from_build_requirements (tests.test_security_claims.WorkflowInstall.test_SECURITY_CLAIMS_AC04_pins_from_build_requirements) (template='specone-check.yml.tmpl')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 303, in test_SECURITY_CLAIMS_AC04_pins_from_build_requirements\n    self.assertTrue(path, script)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: '' is not true : pip install \"git+https://github.com/visieai/specone.git@v{{VERSION}}#subdirectory=plugin/cli\"\n\n======================================================================\nFAIL: test_SECURITY_CLAIMS_AC04_pins_from_build_requirements (tests.test_security_claims.WorkflowInstall.test_SECURITY_CLAIMS_AC04_pins_from_build_requirements) (template='specone-audit.yml.tmpl')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 303, in test_SECURITY_CLAIMS_AC04_pins_from_build_requirements\n    self.assertTrue(path, script)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: '' is not true : pip install \"git+https://github.com/visieai/specone.git@v{{VERSION}}#subdirectory=plugin/cli\"\n\n----------------------------------------------------------------------\nRan 20 tests in 0.089s\n\nFAILED (failures=77, errors=1)\nFAILED: 3 of 3 modules failed (3 modules, 74 tests, 5 workers (load 7.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-CLAIMS",
+      "command_sha256": "60290793a223bbf2ec246222dde36f8a083cee6aed8f5314accc6247a2b437f2",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ae3449f2d7259d5dee536f8b0c7b1498c4709800",
+      "dirty": true,
+      "duration_s": 2.756,
+      "started_at": "2026-12-27T14:14:29Z",
+      "output_tail": "-----------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 407, in test_SECURITY_CLAIMS_AC06_scanner_note\n    self.assertRegex(text, pattern)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: 'Python installs' not found in ''\n\n======================================================================\nFAIL: test_SECURITY_CLAIMS_AC06_scanner_note (tests.test_security_claims.SkillScanners.test_SECURITY_CLAIMS_AC06_scanner_note) (pattern='#known-gaps|wheels')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 407, in test_SECURITY_CLAIMS_AC06_scanner_note\n    self.assertRegex(text, pattern)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: '#known-gaps|wheels' not found in ''\n\n======================================================================\nFAIL: test_SECURITY_CLAIMS_AC04_install_order_and_flags (tests.test_security_claims.WorkflowInstall.test_SECURITY_CLAIMS_AC04_install_order_and_flags) (template='specone-check.yml.tmpl')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 317, in test_SECURITY_CLAIMS_AC04_install_order_and_flags\n    self.assertIn(first, lines)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 'pip install --require-hashes --no-deps -r ' not found in ['pip install \"git+https://github.com/visieai/specone.git@v{{VERSION}}#subdirectory=plugin/cli\"']\n\n======================================================================\nFAIL: test_SECURITY_CLAIMS_AC04_install_order_and_flags (tests.test_security_claims.WorkflowInstall.test_SECURITY_CLAIMS_AC04_install_order_and_flags) (template='specone-audit.yml.tmpl')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 317, in test_SECURITY_CLAIMS_AC04_install_order_and_flags\n    self.assertIn(first, lines)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 'pip install --require-hashes --no-deps -r ' not found in ['pip install \"git+https://github.com/visieai/specone.git@v{{VERSION}}#subdirectory=plugin/cli\"']\n\n======================================================================\nFAIL: test_SECURITY_CLAIMS_AC04_pins_from_build_requirements (tests.test_security_claims.WorkflowInstall.test_SECURITY_CLAIMS_AC04_pins_from_build_requirements) (template='specone-check.yml.tmpl')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 303, in test_SECURITY_CLAIMS_AC04_pins_from_build_requirements\n    self.assertTrue(path, script)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: '' is not true : pip install \"git+https://github.com/visieai/specone.git@v{{VERSION}}#subdirectory=plugin/cli\"\n\n======================================================================\nFAIL: test_SECURITY_CLAIMS_AC04_pins_from_build_requirements (tests.test_security_claims.WorkflowInstall.test_SECURITY_CLAIMS_AC04_pins_from_build_requirements) (template='specone-audit.yml.tmpl')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_claims.py\", line 303, in test_SECURITY_CLAIMS_AC04_pins_from_build_requirements\n    self.assertTrue(path, script)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: '' is not true : pip install \"git+https://github.com/visieai/specone.git@v{{VERSION}}#subdirectory=plugin/cli\"\n\n----------------------------------------------------------------------\nRan 20 tests in 0.068s\n\nFAILED (failures=78)\nFAILED: 3 of 3 modules failed (3 modules, 74 tests, 5 workers (load 8.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-CLAIMS",
+      "command_sha256": "60290793a223bbf2ec246222dde36f8a083cee6aed8f5314accc6247a2b437f2",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6f52fa266e9aca4829c92eba145aae3564e3a0d7",
+      "dirty": true,
+      "duration_s": 3.385,
+      "started_at": "2026-12-27T14:37:53Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-CLAIMS\"\nOK: 3 modules, 74 tests, 5 workers (load 56.3 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-CLAIMS",
+      "command_sha256": "60290793a223bbf2ec246222dde36f8a083cee6aed8f5314accc6247a2b437f2",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1d234408a3a96a44589452f5138556b594c54908",
+      "dirty": false,
+      "duration_s": 3.728,
+      "started_at": "2026-12-27T14:57:52Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-CLAIMS\"\nOK: 3 modules, 74 tests, 5 workers (load 41.4 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-CLAIMS",
+      "command_sha256": "60290793a223bbf2ec246222dde36f8a083cee6aed8f5314accc6247a2b437f2",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0407696cd5c41cad7c1d9370951c9e794108c88a",
+      "dirty": false,
+      "duration_s": 3.549,
+      "started_at": "2026-12-27T15:37:18Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-CLAIMS\"\nOK: 3 modules, 74 tests, 5 workers (load 16.1 on 10 CPUs)\n",
+      "move_index": 10,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d481f2796148c63c618f8ae830ca6b0c5509651c",
+      "dirty": false,
+      "duration_s": 750.193,
+      "started_at": "2026-12-27T15:37:58Z",
+      "output_tail": "ures/guard-shell/spec.md:153: warning untested_ac: GUARD-SHELL-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC07.\nspecs/features/host-file-tools/spec.md:52: warning untested_ac: HOST-FILE-TOOLS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC01.\nspecs/features/host-file-tools/spec.md:74: warning untested_ac: HOST-FILE-TOOLS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC02.\nspecs/features/host-file-tools/spec.md:90: warning untested_ac: HOST-FILE-TOOLS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC03.\nspecs/features/host-file-tools/spec.md:108: warning untested_ac: HOST-FILE-TOOLS-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC04.\nspecs/features/host-file-tools/spec.md:120: warning untested_ac: HOST-FILE-TOOLS-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC05.\nspecs/features/host-file-tools/spec.md:130: warning untested_ac: HOST-FILE-TOOLS-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC06.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/scheduled-audit/spec.md:88: warning amend_line_no_ac: History line amended by SECURITY-CLAIMS names no AC of SCHEDULED-AUDIT\n  hint: Name the ACs it changes, such as `SCHEDULED-AUDIT-AC01`, or write `no AC changed`.\nspecs/features/secret-mask/spec.md:54: warning untested_ac: SECRET-MASK-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SECRET-MASK-AC01.\nspecs/features/secret-mask/spec.md:77: warning untested_ac: SECRET-MASK-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SECRET-MASK-AC02.\nspecs/features/secret-mask/spec.md:88: warning untested_ac: SECRET-MASK-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SECRET-MASK-AC03.\nspecs/features/secret-mask/spec.md:115: warning untested_ac: SECRET-MASK-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SECRET-MASK-AC04.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 32 warning(s) in 244 spec(s)\n",
+      "move_index": 12,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-CLAIMS",
+      "command_sha256": "60290793a223bbf2ec246222dde36f8a083cee6aed8f5314accc6247a2b437f2",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "79c116ec1f376bf7b0cb1bfc4562affe47c044ac",
+      "dirty": true,
+      "duration_s": 5.556,
+      "started_at": "2026-12-27T15:52:00Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-CLAIMS\"\nOK: 3 modules, 74 tests, 5 workers (load 93.6 on 10 CPUs)\n",
+      "move_index": 13,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-CLAIMS",
+      "command_sha256": "60290793a223bbf2ec246222dde36f8a083cee6aed8f5314accc6247a2b437f2",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "79c116ec1f376bf7b0cb1bfc4562affe47c044ac",
+      "dirty": false,
+      "duration_s": 5.555,
+      "started_at": "2026-12-27T15:52:11Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-CLAIMS\"\nOK: 3 modules, 74 tests, 5 workers (load 101.5 on 10 CPUs)\n",
+      "move_index": 13,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "50c3c824f5186470eb9a57b90f3f3bd3d8ce3878",
+      "dirty": false,
+      "duration_s": 753.098,
+      "started_at": "2026-12-27T15:55:57Z",
+      "output_tail": "ures/guard-shell/spec.md:153: warning untested_ac: GUARD-SHELL-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC07.\nspecs/features/host-file-tools/spec.md:52: warning untested_ac: HOST-FILE-TOOLS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC01.\nspecs/features/host-file-tools/spec.md:74: warning untested_ac: HOST-FILE-TOOLS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC02.\nspecs/features/host-file-tools/spec.md:90: warning untested_ac: HOST-FILE-TOOLS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC03.\nspecs/features/host-file-tools/spec.md:108: warning untested_ac: HOST-FILE-TOOLS-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC04.\nspecs/features/host-file-tools/spec.md:120: warning untested_ac: HOST-FILE-TOOLS-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC05.\nspecs/features/host-file-tools/spec.md:130: warning untested_ac: HOST-FILE-TOOLS-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC06.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/scheduled-audit/spec.md:88: warning amend_line_no_ac: History line amended by SECURITY-CLAIMS names no AC of SCHEDULED-AUDIT\n  hint: Name the ACs it changes, such as `SCHEDULED-AUDIT-AC01`, or write `no AC changed`.\nspecs/features/secret-mask/spec.md:54: warning untested_ac: SECRET-MASK-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SECRET-MASK-AC01.\nspecs/features/secret-mask/spec.md:77: warning untested_ac: SECRET-MASK-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SECRET-MASK-AC02.\nspecs/features/secret-mask/spec.md:88: warning untested_ac: SECRET-MASK-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SECRET-MASK-AC03.\nspecs/features/secret-mask/spec.md:115: warning untested_ac: SECRET-MASK-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SECRET-MASK-AC04.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 32 warning(s) in 244 spec(s)\n",
+      "move_index": 15,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-27T13:49:33Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-27T13:59:13Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-27T14:07:36Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-27T14:12:11Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-27T14:12:20Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T14:38:14Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-27T14:57:01Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3 F4 F5 F6 F7",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T14:57:59Z",
+      "by": "specone",
+      "note": "review fix F1-F7, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T14:59:14Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-27T15:20:22Z",
+      "by": "specone",
+      "note": "verify fix: README upgrade sentence pinned by COMMAND-CONSISTENCY-AC04",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T15:37:26Z",
+      "by": "specone",
+      "note": "verify fix README sentence, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T15:37:52Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-27T15:51:53Z",
+      "by": "specone",
+      "note": "spec sync: SECURITY.md:17",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T15:52:22Z",
+      "by": "specone",
+      "note": "spec sync fix SECURITY.md:17, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T15:52:31Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-27T16:09:59Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "9ade79b92c9da818c1ebd9a86370d50636633e8a",
+    "at": "2026-12-27T16:09:56Z"
+  },
+  "last_sync": {
+    "commit": "50c3c824f5186470eb9a57b90f3f3bd3d8ce3878",
+    "ac_sha256": "0dc756a77d9ee0c7d1021b4f84fb7a0998159ee48dd5f4ff4e457bd6bbd1f81f",
+    "at": "2026-12-27T16:08:54Z"
+  },
+  "knowledge": {
+    "at": "2026-12-27T16:09:16Z",
+    "by": "specone",
+    "summary": "Updated 'How init writes into user files and workflows' in .specone/knowledge/apps/cli/patterns.md: workflow installs pin the build backend by hash with a heredoc copy of review/build-requirements.txt, then install specone with --no-build-isolation --no-deps (SECURITY-CLAIMS-AC04).",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 15
+  }
+}

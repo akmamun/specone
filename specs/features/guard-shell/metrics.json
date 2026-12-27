@@ -1,0 +1,68 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "GUARD-SHELL",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 refused mere mentions",
+      "step": null,
+      "at": "2026-12-27T13:59:03Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC03 Copy/Move target",
+      "step": null,
+      "at": "2026-12-27T13:59:03Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: no time bound",
+      "step": null,
+      "at": "2026-12-27T13:59:03Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC01 deeper nesting",
+      "step": null,
+      "at": "2026-12-27T13:59:04Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC01 flag forms",
+      "step": null,
+      "at": "2026-12-27T13:59:04Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC02 printf formats",
+      "step": null,
+      "at": "2026-12-27T13:59:04Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC06 result unnamed",
+      "step": null,
+      "at": "2026-12-27T13:59:04Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: uncaught forms not in Constraints",
+      "step": null,
+      "at": "2026-12-27T13:59:04Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Glossary",
+      "step": null,
+      "at": "2026-12-27T13:59:05Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC05 marker fixed or per run",
+      "step": null,
+      "at": "2026-12-27T13:59:05Z"
+    }
+  ],
+  "summary": null
+}

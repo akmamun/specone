@@ -1,0 +1,56 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SECRET-MASK",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 missing folder read as not real",
+      "step": null,
+      "at": "2026-12-27T13:59:08Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: count ACs missing from amend list",
+      "step": null,
+      "at": "2026-12-27T13:59:09Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC03 deny rule count",
+      "step": null,
+      "at": "2026-12-27T13:59:09Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 BEGIN line kept or not",
+      "step": null,
+      "at": "2026-12-27T13:59:09Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 mysql -p same command",
+      "step": null,
+      "at": "2026-12-27T13:59:09Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 planned file that is an outside link",
+      "step": null,
+      "at": "2026-12-27T13:59:09Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: AC04 Given repeats",
+      "step": null,
+      "at": "2026-12-27T13:59:10Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Glossary",
+      "step": null,
+      "at": "2026-12-27T13:59:10Z"
+    }
+  ],
+  "summary": null
+}

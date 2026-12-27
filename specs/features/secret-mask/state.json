@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "id": "SECRET-MASK",
+  "state": "approved",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-27T14:07:37Z",
+    "hash": "8577f2444500916b70d5db810e2385b0782c5f7522cd813e07cf2ca5168d278b",
+    "ac_hashes": {
+      "SECRET-MASK-AC01": "f8860c593bf8d0ba48bb7389b64596f8bd0a4340bb8449494bb3edd673e13661",
+      "SECRET-MASK-AC02": "66cbda425f3342b862228a4910893a7128df9407dc928aca6e725d3721cc3311",
+      "SECRET-MASK-AC03": "cbbc76153d7795b2a58a9173bf40d47a1e51751d0994261db9cd536ec6b83fbe",
+      "SECRET-MASK-AC04": "c64619cd3deabf84c5b4d7713d6b9746c2bf4f34459ca6948f86bce30e0cce85"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-27T13:49:34Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-27T13:59:13Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-27T14:07:37Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

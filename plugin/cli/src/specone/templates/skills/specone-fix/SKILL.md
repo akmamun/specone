@@ -117,7 +117,17 @@ not run. To run the scripts of <pkg> after checking it: <command>", with
 later), then "(new packages it pulls in need `<manager> rebuild` with no
 name)". Never run the rebuild command yourself; for yarn 1 the line is "To
 run install scripts after checking: `yarn install --force` (re-runs every
-package's scripts)". Python and Go installs do not change.
+package's scripts)". A Python install refuses source builds: pip
+`pip install --only-binary :all: <pkg>==<v>`; uv `uv add --no-build "<pkg>>=<v>"`,
+`uv lock --no-build` and `uv sync --no-build`, or
+`uv pip install --only-binary :all: <pkg>==<v>`. Poetry, PDM and Pipenv get
+no wheels-only flag: before the install say once "This install can run build
+code from a source package of <pkg>." When a wheels-only install fails, the
+skill shows its error, runs nothing else, and the item stays open with
+"Not fixed: wheels-only install failed (a package has no wheel; see the error
+above); to allow a source build, run: <command>", the same command without
+`--only-binary :all:` or `--no-build`; never run it yourself. Go installs do
+not change.
 
 ## Steps
 

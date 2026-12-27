@@ -465,6 +465,24 @@ the release page and check it with the GitHub CLI:
 gh attestation verify specone-dist-<tag>.tar.gz -R visieai/specone
 ```
 
+The attestation covers only the release tarball. The plugin marketplace and
+the git submodule install from the `dist-v<version>` tag, and uv or pipx from
+the `v<version>` tag; the attestation does not name those. To check that a
+`dist-v<version>` tag holds the same files as the attested tarball, run
+`gh attestation verify` as above, then compare the tarball with
+`git archive`:
+
+```bash
+mkdir attested tagged
+tar -xzf specone-dist-v<version>.tar.gz -C attested
+git archive dist-v<version> | tar -x -C tagged
+diff -r attested tagged
+```
+
+If the tarball has one top folder, compare that folder. A ruleset blocks
+moving or deleting release tags, but repository admins can bypass the tag
+ruleset, so the check above is what proves a tag.
+
 ## Performance
 
 Measured on one maintainer laptop with v0.32; yours will differ.
@@ -477,3 +495,118 @@ Measured on one maintainer laptop with v0.32; yours will differ.
   `%LOCALAPPDATA%\specone\Cache` on Windows. You can delete it; the next
   call fills it again.
 - The review Action reuses an earlier review when nothing it reads changed.
+
+## Known gaps
+
+These gaps remain. Each one has a control that holds when the tool does not.
+
+- Codex reviewer roles are read-only by instruction only; Codex does not
+  enforce it. In Claude Code the reviewer agents are read-only by tool limits.
+- The approver's name is self-asserted (`--by` or git name). Teams use
+  `approve --pr` with branch protection, so the approval is a GitHub review.
+- Hosts with no hook rely on instructions: `AGENTS.md` and each skill tell
+  the agent the rules, and the pull request diff is the control.
+- Package installs wait for the owner's yes by instruction only; specone has
+  no hook that blocks an install. Python installs refuse source builds where
+  pip and uv allow it.
+- The guard is best effort on command text: it reads the command an agent
+  types, not what a script does. Forms it does not read (a script that opens
+  the file itself, a command built at run time) get past it; see what the
+  hook does not stop under [Stored waivers](#stored-waivers).
+- The release attestation covers only the release tarball, and repository
+  admins can bypass the tag ruleset; see [Check a release](#check-a-release).
+- Test commands in the spec and config run as trusted code, like a Makefile
+  target ([what specone trusts](https://github.com/visieai/specone/blob/main/SECURITY.md#what-specone-trusts)).
+- The prompt suggestion for owner commands still needs the owner to accept it;
+  read the suggested command before you press Enter.
+
+### Narrow secret reads with the Claude Code sandbox
+
+The hook reads tool calls, not what a program opens. Claude Code's Bash
+sandbox can block reads at the OS level. This `.claude/settings.json` part
+covers the built-in secret list anywhere in the project (setting name and
+path rules from the Claude Code settings reference, checked 2026-12-27):
+
+```json
+{
+  "sandbox": {
+    "enabled": true,
+    "filesystem": {
+      "denyRead": [
+        "./**/.env",
+        "./**/.env.*",
+        "./**/*.pem",
+        "./**/*.key",
+        "./**/*.p12",
+        "./**/*.pfx",
+        "./**/id_rsa*",
+        "./**/id_ed25519*",
+        "./**/credentials*",
+        "./**/.npmrc",
+        "./**/.netrc",
+        "./**/.pypirc",
+        "./**/.yarnrc.yml",
+        "./**/.git-credentials",
+        "./**/pip.conf",
+        "./**/pip.ini",
+        "./**/*.tfvars",
+        "./**/*.tfstate",
+        "./**/.pgpass",
+        "./**/.dockercfg",
+        "./**/.docker/config.json",
+        "./**/.kube/config",
+        "./**/*.jks",
+        "./**/*.keystore",
+        "./**/.ssh",
+        "./**/.aws",
+        "./**/secrets",
+        "./**/*.tfvars.json",
+        "./**/*.tfstate.*",
+        "./**/.terraformrc",
+        "./**/terraform.rc",
+        "./**/postgresql/pgpass.conf",
+        "./**/.yarnrc",
+        "./**/.s3cfg",
+        "./**/id_ecdsa*",
+        "./**/id_dsa*",
+        "./**/*.ppk",
+        "./**/*.p8",
+        "./**/_netrc",
+        "./**/.envrc",
+        "./**/.vault-token",
+        "./**/gh/hosts.yml",
+        "./**/github cli/hosts.yml",
+        "./**/.gnupg",
+        "./**/.azure"
+      ]
+    }
+  }
+}
+```
+
+`"enabled": true` turns the sandbox on (`/sandbox` does the same); without
+it, `denyRead` blocks nothing. Add your own `[secrets] files` entries the
+same way. These entries cover the project only: secrets in your home
+folder need their own `~/` entries, though Claude Code hides common ones
+there by default. The sandbox has no exceptions, so `.env.example` is
+blocked too. The sandbox covers only the
+commands it runs, and Claude Code's docs say it is not a security boundary;
+for a hard boundary, run the agent in a container or a virtual machine.
+
+## Skill scanners
+
+Some skill directories scan skill files with pattern rules. One listing gave
+specone's skills a "reads SSH private keys" finding. That text is the "Never
+open secret files" list in each skill and agent, which forbids reading them
+and is enforced by the guard in Claude Code (best effort, see
+[Known gaps](#known-gaps)). The list stays as it is: it is a defense, not a
+read.
+
+- That listing graded v0.31.0, not the current release.
+- `accept` was removed in v0.32.0; its listing is out of date.
+- `help` appears twice: once as the plugin skill and once as its portable
+  copy (`specone-help`), made from the same file.
+- Node installs skip install scripts since v0.32.0. Python installs follow
+  the same idea: the skills tell the agent to install wheels only where pip
+  and uv allow it, else to say the install can run build code. This is an
+  instruction, not a check ([Known gaps](#known-gaps)).
