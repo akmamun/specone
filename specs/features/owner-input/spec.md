@@ -218,6 +218,10 @@ those tools from running owner-only commands for the owner.
   valid JSON, or its `hooks` value has the wrong type, init leaves the file
   alone, prints the hook to add by hand, adds a `warnings` entry and still
   exits 0
+- **And** when a folder on the hook file's path (`.codex`, `.github`,
+  `.github/hooks` or `.gemini`) is a symlink or not a real folder, init
+  writes no hook there, adds a `guard_hook_not_added` warning and still
+  exits 0
 - **And** `specone guard --host <tool>` reads that tool's documented payload
   (its field names and shell tool name) and writes a refusal in that tool's
   documented deny form; with no `--host` it behaves exactly as today. A
