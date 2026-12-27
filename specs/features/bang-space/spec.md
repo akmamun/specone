@@ -1,10 +1,10 @@
 ---
 id: BANG-SPACE
 title: The owner-step hint says no space before the !
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [docs/troubleshooting.md, plugin/cli/src/specone/templates/skills/specone-spec/questions.md, plugin/cli/src/specone/templates/skills/specone-status/SKILL.md, plugin/skills/spec/questions.md, plugin/skills/status/SKILL.md]
 tests: []
 depends_on: [OWNER-INPUT]
 last_reviewed: 2026-12-27
@@ -77,3 +77,4 @@ How measured: the skill and docs tests of AC01 and AC02.
 ## History
 
 - 2026-12-27: Created (owner: v0.34 fixes; an approve line typed as ` ! cmd`, with a leading space, went to the chat in Claude Code).
+- 2026-12-27: Done (full lane); change note changes/2026-12-27-bang-space.md.

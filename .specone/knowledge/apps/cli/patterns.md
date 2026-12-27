@@ -20,8 +20,8 @@
 
 ## How we check for uncommitted feature files
 
-- Use: `plugin/cli/src/specone/workflow.py:1942` (`dirty_feature_files`)
-- Helper: wraps `uncommitted_files`; returns `[DIRTY_UNKNOWN]` or `[DIRTY_OTHER_TREE]`, never an empty list, when git state cannot be read; None only outside git
+- Use: `plugin/cli/src/specone/workflow.py:1962` (`dirty_feature_files`)
+- Helper: wraps `uncommitted_files`; returns `[DIRTY_UNKNOWN]` or `[DIRTY_OTHER_TREE]`, never an empty list, when git state cannot be read; None only outside git. Other specs' record files (`_record_file`, the `_batch_kind` set) are left out; rename origins (`rename_origins`) count
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/src/specone/context.py`
 
 ## How we call an external program and fake it in tests

@@ -186,5 +186,13 @@
     "commit": "928d3f5e3c4a93d4527d864e4543a3535cd67dbe",
     "ac_sha256": "51af41b26a641e3869e3e15ae186d4f9cd018d5a27e18d48febea4dafa101aea",
     "at": "2026-12-27T14:07:45Z"
+  },
+  "knowledge": {
+    "at": "2026-12-27T14:09:13Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "No new project pattern: the change extends existing helpers (dirty list, amend proof, skill hint text) that the spec and its change note describe; no knowledge file states the changed facts.",
+    "move_index": 9
   }
 }

@@ -1,10 +1,10 @@
 ---
 id: SYNC-AMEND
 title: An amend from blocked or by the spec itself skips the rebuild
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [plugin/cli/src/specone/amend.py, plugin/cli/src/specone/shared_proof.py, plugin/cli/src/specone/templates/skills/specone-spec/reopen.md, plugin/cli/src/specone/templates/skills/specone-verify/failures.md, plugin/skills/spec/reopen.md, plugin/skills/verify/failures.md]
 tests: []
 depends_on: [SPEC-AMEND, AMEND-PROOF, CLI-STATE]
 last_reviewed: 2026-12-27
@@ -96,3 +96,4 @@ How measured: CLI tests for AC01 to AC03; in the next batch, count `--force` mov
 ## History
 
 - 2026-12-27: Created (owner: v0.34 fixes; the forced red run after a spec-sync amend happened 3 times in the v0.33 batch).
+- 2026-12-27: Done (full lane); change note changes/2026-12-27-sync-amend.md.

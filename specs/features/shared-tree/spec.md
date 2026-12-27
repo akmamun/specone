@@ -1,10 +1,10 @@
 ---
 id: SHARED-TREE
 title: Specs closed in one worktree do not mark each other dirty
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [plugin/cli/src/specone/context.py, plugin/cli/src/specone/map.py, plugin/cli/src/specone/workflow.py]
 tests: []
 depends_on: [CLI-WORKFLOW, CLI-MAP, DONE-SHARED-FILES, VERIFY-ONCE]
 last_reviewed: 2026-12-27
@@ -96,3 +96,4 @@ How measured: CLI tests for AC01 to AC03; in the next batch, count `dirty_lenses
 ## History
 
 - 2026-12-27: Created (owner: v0.34 fixes; closing several v0.33 specs in one worktree marked reviews dirty and blocked verify reuse).
+- 2026-12-27: Done (full lane); change note changes/2026-12-27-shared-tree.md.

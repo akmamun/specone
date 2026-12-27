@@ -283,5 +283,13 @@
     "commit": "cce7f42599fd031e28c8ee358765aa74ae2d06ba",
     "ac_sha256": "9ba07494fc25d7d35054f0abeae2af7e1c3232ae600ce2efb5886059c5574dda",
     "at": "2026-12-27T13:54:38Z"
+  },
+  "knowledge": {
+    "at": "2026-12-27T14:09:38Z",
+    "by": "specone",
+    "summary": "patterns.md: replaced \"How we check for uncommitted feature files\" (new line number; record files left out, rename origins count)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 14
   }
 }
