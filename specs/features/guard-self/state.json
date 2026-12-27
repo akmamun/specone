@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SELF",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -274,10 +274,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T15:47:36Z",
+      "by": "specone",
+      "note": "review: only minors open (F3, F14, F16)",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "ca8cae6e417372bfcd0cb50d0915391c392ad6e8",
-    "at": "2026-12-27T15:43:17Z"
+    "commit": "fe26741a812766c40e249092c1ae5e1e10792579",
+    "at": "2026-12-27T15:47:33Z"
   }
 }

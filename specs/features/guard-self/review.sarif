@@ -163,7 +163,7 @@
           "ruleId": "spec-compliance/shared-hook-refuses-other-entry-removal",
           "level": "warning",
           "message": {
-            "text": "An Edit or Write that removes a user's own entry from the hook event that holds the specone hook is refused, but AC02 names only adding or changing an entry in that event."
+            "text": "hook_file_write refuses a Write that only removes another (user) entry from the specone hook event, because it compares the whole event list. AC02 refuses a Write only when the specone entry changes or another entry is added to that event."
           },
           "locations": [
             {
@@ -172,7 +172,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 3262
+                  "startLine": 3264
                 }
               }
             }
@@ -183,21 +183,21 @@
             "severity": "minor",
             "slug": "shared-hook-refuses-other-entry-removal",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 3262,
+            "line": 3264,
             "ac": "GUARD-SELF-AC02",
-            "summary": "An Edit or Write that removes a user's own entry from the hook event that holds the specone hook is refused, but AC02 names only adding or changing an entry in that event.",
-            "evidence": "guard.py:3262 compares whole event lists.",
+            "summary": "hook_file_write refuses a Write that only removes another (user) entry from the specone hook event, because it compares the whole event list. AC02 refuses a Write only when the specone entry changes or another entry is added to that event.",
+            "evidence": "guard.py:3264 compares whole event lists (hooks.get(e) != entries).",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T15:15:41Z",
-            "seen_commit": "ca8cae6e417372bfcd0cb50d0915391c392ad6e8",
+            "seen_commit": "fe26741a812766c40e249092c1ae5e1e10792579",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "6286e4c46eb6873137fd5fd8e6c4131d48b4bc37b7653ed514272272e7c04bae"
+              "file_sha256": "02cbf16dff4fbeff42735d1ebf86e5038dd663ed2a39f9ddb215ff24983783d1"
             }
           }
         },
@@ -347,7 +347,8 @@
         },
         {
           "ruleId": "security/long-command-skips-self-files",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A command longer than MAX_COMMAND is checked only by a substring search, so a padded command that changes into .specone/bin, or uses a glob or no trailing slash, can still write a launcher-folder file."
           },
@@ -376,11 +377,16 @@
             "verified": false,
             "cwe": "CWE-693",
             "fix": "Fail closed on more names for long commands.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:15:41Z",
             "seen_commit": "ca8cae6e417372bfcd0cb50d0915391c392ad6e8",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T15:47:33Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "fe26741a812766c40e249092c1ae5e1e10792579",
+              "at": "2026-12-27T15:47:33Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "6286e4c46eb6873137fd5fd8e6c4131d48b4bc37b7653ed514272272e7c04bae"
@@ -686,7 +692,7 @@
           "ruleId": "security/launcher-check-run-race",
           "level": "warning",
           "message": {
-            "text": "The launcher's text is checked and then run by path, so the file can be swapped in between."
+            "text": "The launcher text is checked when read, then the file is run later by path, so a rewrite between the two steps gets an unchecked file run."
           },
           "locations": [
             {
@@ -695,7 +701,7 @@
                   "uri": "plugin/cli/src/specone/owner.py"
                 },
                 "region": {
-                  "startLine": 407
+                  "startLine": 388
                 }
               }
             }
@@ -706,16 +712,16 @@
             "severity": "minor",
             "slug": "launcher-check-run-race",
             "file": "plugin/cli/src/specone/owner.py",
-            "line": 407,
+            "line": 388,
             "ac": "GUARD-SELF-AC04",
-            "summary": "The launcher's text is checked and then run by path, so the file can be swapped in between.",
-            "evidence": "owner.py:407 then 411-412.",
+            "summary": "The launcher text is checked when read, then the file is run later by path, so a rewrite between the two steps gets an unchecked file run.",
+            "evidence": "owner.py:388 read_bytes in _launcher_matches; owner.py:411-412 subprocess.run on the path.",
             "verified": false,
             "cwe": "CWE-367",
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T15:15:41Z",
-            "seen_commit": "ca8cae6e417372bfcd0cb50d0915391c392ad6e8",
+            "seen_commit": "fe26741a812766c40e249092c1ae5e1e10792579",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -776,7 +782,7 @@
           "ruleId": "security/planted-gitmodules-relative-launcher",
           "level": "warning",
           "message": {
-            "text": "The expected launcher text comes from init.choose_launcher on the project tree, so planted files can change what counts as matching."
+            "text": "The expected launcher text is built from the project's own files, so a planted .gitmodules entry can make a relative-target launcher count as matching."
           },
           "locations": [
             {
@@ -798,14 +804,14 @@
             "file": "plugin/cli/src/specone/owner.py",
             "line": 391,
             "ac": "GUARD-SELF-AC04",
-            "summary": "The expected launcher text comes from init.choose_launcher on the project tree, so planted files can change what counts as matching.",
-            "evidence": "owner.py:391-392.",
+            "summary": "The expected launcher text is built from the project's own files, so a planted .gitmodules entry can make a relative-target launcher count as matching.",
+            "evidence": "owner.py:391 choose_launcher(project.root, ...); owner.py:392 compares to render_launcher(chosen).",
             "verified": false,
-            "cwe": "CWE-345",
+            "cwe": "CWE-426",
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T15:15:41Z",
-            "seen_commit": "ca8cae6e417372bfcd0cb50d0915391c392ad6e8",
+            "seen_commit": "fe26741a812766c40e249092c1ae5e1e10792579",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -866,13 +872,13 @@
       "properties": {
         "spec_id": "GUARD-SELF",
         "last_review": {
-          "commit": "ca8cae6e417372bfcd0cb50d0915391c392ad6e8",
+          "commit": "fe26741a812766c40e249092c1ae5e1e10792579",
           "spec_sha256": "1f8cad30592ebe40e51c3f778155b442cf6c44a2d4977968653bb465efd53105",
           "ac_sha256": "9df686e2ce2b1a9d42b1c31c6d3ce5bc3b0fd85fa7e8eca30a8c3b0e7f494557",
-          "at": "2026-12-27T15:43:17Z",
+          "at": "2026-12-27T15:47:33Z",
           "lenses": {
-            "spec-compliance": "ca8cae6e417372bfcd0cb50d0915391c392ad6e8",
-            "security": "ca8cae6e417372bfcd0cb50d0915391c392ad6e8"
+            "spec-compliance": "fe26741a812766c40e249092c1ae5e1e10792579",
+            "security": "fe26741a812766c40e249092c1ae5e1e10792579"
           },
           "base_from": "last_review",
           "dirty_lenses": []
