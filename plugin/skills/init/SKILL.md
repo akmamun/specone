@@ -13,7 +13,7 @@ the project's files. When a fact is not there, ask or leave a TODO. Never
 invent one.
 
 Work in one go. End your reply only to ask a question or at **Finish**. Put
-the question last and wait. Ask by [${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md](${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md): the
+the question last and wait. Ask by `${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md`: the
 AskUserQuestion tool when it is present, else lettered text.
 
 If this skill is named `specone-init`, write each `/specone:<name>` command as
@@ -78,9 +78,6 @@ Superpowers plans and skills: other tools own them.
 Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
 
 ## Steps
-
-Codex: when authorized, use `specone-knowledge-curator` for drafts.
-If unavailable or unauthorized, use its checklist inline.
 
 1. **Choose the knowledge mode.** Do not ask about it. If
    `.specone/config.toml` has `[knowledge] mode`, use that value. Else run
@@ -163,7 +160,9 @@ If unavailable or unauthorized, use its checklist inline.
    agents per app, all started in one message so they run in parallel. In `apps` mode also give one agent each module file in
    `.specone/knowledge/apps/<app>/modules/`. The drafting rules (sources,
    reading order, token budget, nothing invented) are in that agent's file
-   only. Each returns its draft and writes nothing. Ask the user its
+   only. Each returns its draft and writes nothing. Codex: when authorized,
+   use `specone-knowledge-curator` for drafts; if unavailable or unauthorized,
+   use its checklist inline. Ask the user its
    `questions` (product goals among them) in one batch of at most 4, each
    ending with `Recommended:` and the answer the draft points to
    (${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md, Open questions).

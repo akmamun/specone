@@ -1,7 +1,7 @@
 # Upgrades and no-fix choices
 
 Read by `/specone:security` step 6 only for a row named here. Ask by
-[${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md](${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md): the AskUserQuestion tool when it is present,
+`${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md`: the AskUserQuestion tool when it is present,
 else lettered text.
 
 ## No fixed version choices

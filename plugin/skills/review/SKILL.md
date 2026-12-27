@@ -17,7 +17,7 @@ owner decides only a finding that needs their choice. Only the user's own
 words can waive a blocker.
 
 Work in one go: pause only to ask a question, put last, by
-[${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md](${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md) (AskUserQuestion tool when it is present).
+`${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md` (AskUserQuestion tool when it is present).
 
 If this skill is named `specone-review`, write each `/specone:<name>` command as
 the skill `specone-<name>`.
@@ -111,13 +111,30 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - In a tool with subagents, full lane: start
      `specone:reviewer-spec-compliance` and `specone:reviewer-security` in one
      message, so they run in parallel, each in a fresh read-only context.
-     Follow **Lens inputs** in [findings.md](findings.md). From
-     `specone findings scope`, pass each its `open_findings` with `id` for
-     `same_as`, compliance its `other_specs` and security its `secret_files`
-     and stack for `app.name`.
+     Give each only:
+     - the spec path and, in the full lane, `design.md`;
+     - `diff_file` and `changed_files`;
+     - the `knowledge[].path` list from
+       `specone context <ID> --role review --json` (only `stack.md`,
+       `conventions.md` and the matching module notes);
+     - for spec-compliance: the `patterns` from the same call (each
+       `title`, `file`, `line`), to flag a duplicated helper;
+     - for spec-compliance: `other_specs` from `specone findings scope`,
+       to check those specs' ACs for drift (DRIFT-CHECK);
+     - the `open_findings` of its lens (`id`, `slug`, `file`, `line`,
+       `summary`, from `specone findings scope` or `specone findings list`),
+       so a finding still present is reported with the same `slug`; tell it
+       to set `same_as` to a finding's `id` when it reports that finding
+       again, even under another slug, and in an end review to return
+       `{"fixed": true, "same_as": "<id>", "evidence": "..."}` for one whose
+       line no longer shows the problem (FIX-FIRST);
+     - for security only: `secret_files` (never opened; a tracked one is
+       reported by path only) and
+       `.specone/knowledge/apps/<app>/stack-deps.md` when it exists (`<app>`
+       is `app.name` from `specone context`).
    - Quick lane: start one fresh read-only `specone:reviewer-spec-compliance`
      agent for both lenses (D0017). Give it the inputs
-     of both lenses from **Lens inputs**, the path
+     of both lenses above, the path
      `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-security.md`, and say "both
      lenses". It returns `findings` with one list per lens:
      `{"spec-compliance": [...], "security": [...]}`. Verify stays a

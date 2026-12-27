@@ -4,7 +4,7 @@ Read by `/specone:security` step 5 with 2 or more eligible items: the listed
 findings and advisories, without stored waivers and items outside the scan
 scope. Zero or one eligible item keeps step 5 as written. The plan is text,
 also when the AskUserQuestion tool is present; ask any other question by
-[${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md](${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md): the AskUserQuestion tool when it is present,
+`${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md`: the AskUserQuestion tool when it is present,
 else lettered text.
 
 ## The plan

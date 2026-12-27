@@ -3,32 +3,8 @@
 Read by the review skill at the point it names. Follow it as if it were
 written there.
 
-Ask every question as [${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md](${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md) says: with the
+Ask every question as `${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md` says: with the
 AskUserQuestion tool when it is present, else as lettered text.
-
-## Lens inputs
-
-Give each only:
-- the spec path and, in the full lane, `design.md`;
-- `diff_file` and `changed_files`;
-- the `knowledge[].path` list from
-  `specone context <ID> --role review --json` (only `stack.md`,
-  `conventions.md` and the matching module notes);
-- for spec-compliance: the `patterns` from the same call (each
-  `title`, `file`, `line`), to flag a duplicated helper;
-- for spec-compliance: `other_specs` from `specone findings scope`,
-  to check those specs' ACs for drift (DRIFT-CHECK);
-- the `open_findings` of its lens (`id`, `slug`, `file`, `line`,
-  `summary`, from `specone findings scope` or `specone findings list`),
-  so a finding still present is reported with the same `slug`; tell it
-  to set `same_as` to a finding's `id` when it reports that finding
-  again, even under another slug, and in an end review to return
-  `{"fixed": true, "same_as": "<id>", "evidence": "..."}` for one whose
-  line no longer shows the problem (FIX-FIRST);
-- for security only: `secret_files` (never opened; a tracked one is
-  reported by path only) and
-  `.specone/knowledge/apps/<app>/stack-deps.md` when it exists (`<app>`
-  is `app.name` from `specone context`).
 
 ## Scope
 
@@ -65,10 +41,10 @@ it stays open.
 Ask the owner only about a finding that needs their choice: its fix
 would change an approved AC, or it needs a product decision. Ask "<id>:
 fix it or change the spec? Recommended: <one, with a reason>". Waiving is
-human-only, never an option ([${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md](${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md)): the
+human-only, never an option (`${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md`): the
 owner may still say they want to waive it.
 A waiver needs a reason type and a reason the user typed in this session
-(asked in one question, [${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md](${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md)), and the owner
+(asked in one question, `${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md`), and the owner
 runs it. Only once the owner chooses to waive, show the plugin's waive
 command with `<ID> <id> <type> <their reason>`, the type they chose, as the one `Next:` line (the `owner_command` from `specone
 next <ID> --json` is it only when `<id>` is the first open blocker; the
@@ -77,7 +53,7 @@ instead `! ` followed by `specone findings waive <ID> <id> --type <type> --reaso
 `cli_command` from `specone next` when it is this waive command, else built
 with the launcher `.specone/bin/specone`, to run in a terminal (without the
 `!`) or from the prompt of a tool with shell mode, with the line about `!` above it
-([${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md](${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md) **Owner steps**). Fill in the finding, type
+(`${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md` **Owner steps**). Fill in the finding, type
 and reason: the shown line is never with `<` or `>` in it. For an open
 blocker the owner has not chosen to waive, the `Next:` line stays the build
 command. Never run `specone

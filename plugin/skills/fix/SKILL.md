@@ -13,7 +13,7 @@ First the right behavior goes into the spec. Then a test proves the bug.
 Only then does the code change. Change nothing unrelated to the bug.
 
 Work in one go. End your reply only to ask a question or at **Finish**. Put
-the question last and wait. Ask by [${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md](${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md): the
+the question last and wait. Ask by `${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md`: the
 AskUserQuestion tool when it is present, else lettered text.
 
 If this skill is named `specone-fix`, write each `/specone:<name>` command as

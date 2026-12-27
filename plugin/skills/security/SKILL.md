@@ -15,7 +15,7 @@ checks and the SARIF file come only from the CLI; you scan the code through
 the reviewer, ask, fix and show.
 
 Work in one go. End your reply only to ask a question or at **Finish**. Put
-the question last and wait. Ask by [${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md](${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md): the
+the question last and wait. Ask by `${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md`: the
 AskUserQuestion tool when it is present, else lettered text.
 
 If this skill is named `specone-security`, write each `/specone:<name>` command as

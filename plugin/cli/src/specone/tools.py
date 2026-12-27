@@ -59,6 +59,9 @@ REFERENCES = "references"
 # `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/<f>`, is `../specone-<skill>/<f>` in a copy,
 # because init writes every `specone-*` copy side by side.
 SKILL_FILE_RE = re.compile(rb"\$\{CLAUDE_PLUGIN_ROOT\}/skills/([A-Za-z0-9_-]+)/")
+# The plugin names that file in code form (a `${...}` target is no repo link);
+# the copy's relative path resolves, so it becomes a Markdown link there.
+SIBLING_CODE_RE = re.compile(rb"`(\.\./specone-[A-Za-z0-9_-]+/[A-Za-z0-9._-]+)`")
 # Tools whose docs say they also read `.claude/skills/` (research note section 5).
 READS_CLAUDE_SKILLS = ("cursor", "copilot", "cline", "opencode")
 
@@ -548,12 +551,17 @@ def render_portable(skill_dir: Path) -> dict[str, bytes]:
                 break
         body = _portable_commands(skill_dir.parent, b"\n".join(lines))
         body = RENAME_SENTENCE_RE.sub(lambda _m: PORTABLE_RULE, body)
-        files["SKILL.md"] = SKILL_FILE_RE.sub(rb"../specone-\1/", body)
+        files["SKILL.md"] = _sibling_links(body)
         for name in [n for n in own if n.endswith(".md") and n != "SKILL.md"]:
             # The skill's own parts read on demand name commands and files the same way.
             part = _portable_commands(skill_dir.parent, files[name])
-            files[name] = SKILL_FILE_RE.sub(rb"../specone-\1/", part)
+            files[name] = _sibling_links(part)
     return dict(sorted(files.items()))
+
+
+def _sibling_links(text: bytes) -> bytes:
+    """Turns `${CLAUDE_PLUGIN_ROOT}/skills/<s>/<f>` into a link to `../specone-<s>/<f>`."""
+    return SIBLING_CODE_RE.sub(rb"[\1](\1)", SKILL_FILE_RE.sub(rb"../specone-\1/", text))
 
 
 RELEASES_FILE = "skill-releases.json"

@@ -15,7 +15,7 @@ the lane, the state, the AC list and whether the plan passes; you route,
 ask, write `design.md` and report.
 
 Work in one go: pause only to ask the user a question. Put the question
-last and wait. Ask by [${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md](${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md): the AskUserQuestion
+last and wait. Ask by `${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md`: the AskUserQuestion
 tool when it is present, else lettered text.
 
 If this skill is named `specone-plan`, write each `/specone:<name>` command as

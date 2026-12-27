@@ -78,7 +78,7 @@ recorded as `--spec-finding`).
      In Claude Code a successful approve command goes on with the build.
      Otherwise run `specone state get <ID> --json` on the owner's next message.
      A pasted command or "done" alone is not an approval. If still waiting
-     for the same ID and revision, explain any `refusals[].message` and
+     for the same ID and revision, show each `refusals[].message`, explain it, and
      show the command again only for `approve`. Never pass `--force`, and never change the
      state another way. Once `approved`, go straight on with **Build**.
    - Developer: write `review-request.md` next to `spec.md` (D0004) with:

@@ -65,6 +65,16 @@ class OneFileAC01(unittest.TestCase):
                     with self.subTest(file=str(path.relative_to(REPO))):
                         self.assertEqual(set(refs(path)), {want})
 
+    def test_QUESTIONS_ONCE_AC01_copies_link_the_rule_file(self) -> None:
+        # QUESTIONS-ONCE-AC01: the plugin names the path in code form (a
+        # `${CLAUDE_PLUGIN_ROOT}` target is no repo link); each copy's rule line
+        # is a Markdown link to `../specone-spec/questions.md`.
+        link = f"[{PORTABLE_REF}]({PORTABLE_REF})"
+        for skill in OTHERS:
+            with self.subTest(skill=skill):
+                self.assertNotIn(f"]({PLUGIN_REF})", (SKILLS / skill / "SKILL.md").read_text())
+                self.assertIn(link, (PORTABLE / f"specone-{skill}" / "SKILL.md").read_text())
+
     def test_QUESTIONS_ONCE_AC01_every_reference_resolves(self) -> None:
         # QUESTIONS-ONCE-AC01: every questions.md reference in both trees points
         # at an existing file.

@@ -82,9 +82,6 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 ## Steps
 
-Codex: when authorized, use `specone-knowledge-curator` for drafts.
-If unavailable or unauthorized, use its checklist inline.
-
 1. **Choose the knowledge mode.** Do not ask about it. If
    `.specone/config.toml` has `[knowledge] mode`, use that value. Else run
    `specone init --dry-run --knowledge apps --json` (it writes nothing) and
@@ -166,7 +163,9 @@ If unavailable or unauthorized, use its checklist inline.
    agents per app, all started in one message so they run in parallel. In `apps` mode also give one agent each module file in
    `.specone/knowledge/apps/<app>/modules/`. The drafting rules (sources,
    reading order, token budget, nothing invented) are in that agent's file
-   only. Each returns its draft and writes nothing. Ask the user its
+   only. Each returns its draft and writes nothing. Codex: when authorized,
+   use `specone-knowledge-curator` for drafts; if unavailable or unauthorized,
+   use its checklist inline. Ask the user its
    `questions` (product goals among them) in one batch of at most 4, each
    ending with `Recommended:` and the answer the draft points to
    (../specone-spec/questions.md, Open questions).
