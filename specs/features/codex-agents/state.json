@@ -366,17 +366,35 @@
       "note": "re-entry after re-approval",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T12:14:35Z",
+      "by": "specone",
+      "note": "re-entry after AC sync re-approval; green recorded, red ran earlier",
+      "rework": false,
+      "forced": true
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-27T12:17:12Z",
+      "by": "specone",
+      "note": "review fixes F4, F5",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "370203116cb993c4f83d0155b1eb186c64264807",
   "last_sync": {
-    "commit": "051064b7b2aee3cda69e871c5b5d71cdb082cf2e",
-    "ac_sha256": "6cd26b2867e5868b1f92b45cb0f6759c28d9a82050b05d420e362dc32361c431",
-    "at": "2026-12-27T11:09:08Z"
+    "commit": "b92f42bb6d5c6f2985f4b0bf0c70b8d9596c989a",
+    "ac_sha256": "9167523d665fcc6aef25ebbe78228f886229d6cd75b214e17c4f48bf08caf79d",
+    "at": "2026-12-27T12:16:49Z"
   },
   "last_review": {
-    "commit": "ace05c8006673fc160393fb897bfe598c33f3ae2",
-    "at": "2026-12-27T11:32:13Z"
+    "commit": "b92f42bb6d5c6f2985f4b0bf0c70b8d9596c989a",
+    "at": "2026-12-27T12:17:02Z"
   },
   "previous_ac_hashes": {
     "CODEX-AGENTS-AC01": "d4528f55b3677bcf695c19e390138c67e5340106dabf90dcd48260e60bfecdb1",

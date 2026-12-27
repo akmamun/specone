@@ -38,14 +38,25 @@ def flat(text: str) -> str:
 
 class CodexAgents(InitTestCase):
     def test_CODEX_AGENTS_AC01_symlinked_codex_folder_gets_nothing(self) -> None:
-        # CODEX-AGENTS-AC01 (amended): no role and no guard hook through a link.
-        with temp_dir() as root, temp_dir() as elsewhere:
-            (root / ".codex").symlink_to(elsewhere, target_is_directory=True)
-            result = self.init_ok(root, *CODEX)
-            self.assertEqual(list(elsewhere.iterdir()), [])
-            self.assertTrue(result["warnings"])
-            hooks = [h for h in result.get("guard_hooks", []) if h["tool"] == "codex"]
-            self.assertTrue(all(h["action"] == "not_added" for h in hooks), hooks)
+        # CODEX-AGENTS-AC01 (amended): no role and no guard hook through a link or a
+        # file, and a warning that names it.
+        for case in ("codex link", "codex file", "agents link"):
+            with self.subTest(case=case), temp_dir() as root, temp_dir() as elsewhere:
+                if case == "codex link":
+                    (root / ".codex").symlink_to(elsewhere, target_is_directory=True)
+                elif case == "codex file":
+                    (root / ".codex").write_text("x", "utf-8")
+                else:
+                    (root / ".codex").mkdir()
+                    (root / AGENTS).symlink_to(elsewhere, target_is_directory=True)
+                result = self.init_ok(root, *CODEX)
+                self.assertEqual(list(elsewhere.iterdir()), [])
+                codes = {w["code"] for w in result["warnings"]}
+                self.assertIn("codex_agent_not_added", codes)
+                if case != "agents link":
+                    self.assertIn("guard_hook_not_added", codes)
+                    hooks = [h for h in result["guard_hooks"] if h["tool"] == "codex"]
+                    self.assertEqual([h["action"] for h in hooks], ["not_added"])
 
     def test_CODEX_AGENTS_AC01_git_add_names_written_roles(self) -> None:
         # CODEX-AGENTS-AC01 (amended): the printed `git add` names each role file.
@@ -55,7 +66,8 @@ class CodexAgents(InitTestCase):
             code, out, err = run_cli(["--root", str(root), "init", "--tools", "codex"])
             self.assertEqual(code, 0, err)
             add = next(ln for ln in out.splitlines() if "git add" in ln)
-            self.assertIn(".codex/agents/specone-architect.toml", add)
+            for role in ROLES:
+                self.assertIn(f"{AGENTS}/specone-{role}.toml", add)
 
     def test_CODEX_AGENTS_AC01_preview_install_repeat(self) -> None:
         with temp_dir() as root:

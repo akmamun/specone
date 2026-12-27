@@ -12,7 +12,19 @@
               "id": "security/codex-skills-git-env-override"
             },
             {
+              "id": "security/hook-write-toctou-follows-link"
+            },
+            {
+              "id": "spec-compliance/codex-link-test-partial"
+            },
+            {
               "id": "spec-compliance/codex-review-inline-fallback-gated"
+            },
+            {
+              "id": "spec-compliance/drift-owner-input-ac06"
+            },
+            {
+              "id": "spec-compliance/git-add-roles-one-checked"
             },
             {
               "id": "spec-compliance/unsafe-directory-duplicates-is-real-dir"
@@ -121,7 +133,7 @@
           "ruleId": "security/codex-skills-git-env-override",
           "level": "note",
           "message": {
-            "text": "The free --codex-skills check runs git init and specone init in a temp folder without refusing GIT_DIR/GIT_WORK_TREE/GIT_INDEX_FILE/GIT_COMMON_DIR, unlike codex_continuation.fixture (scripts/codex_continuation.py:231-235)."
+            "text": "The free --codex-skills check runs git init and specone init in a temp folder without refusing GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE or GIT_COMMON_DIR, so an inherited value can send git operations to another repository."
           },
           "locations": [
             {
@@ -142,15 +154,15 @@
             "slug": "codex-skills-git-env-override",
             "file": "scripts/tool_live.py",
             "line": 694,
-            "ac": null,
-            "summary": "The free --codex-skills check runs git init and specone init in a temp folder without refusing GIT_DIR/GIT_WORK_TREE/GIT_INDEX_FILE/GIT_COMMON_DIR, unlike codex_continuation.fixture (scripts/codex_continuation.py:231-235).",
-            "evidence": "_codex_skills: runner._git(root, 'init', '-q') then tool_check._specone(root, 'init', '--tools', 'codex') with no env check.",
+            "ac": "CODEX-AGENTS-AC01",
+            "summary": "The free --codex-skills check runs git init and specone init in a temp folder without refusing GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE or GIT_COMMON_DIR, so an inherited value can send git operations to another repository.",
+            "evidence": "scripts/tool_live.py:694 `runner._git(root, \"init\", \"-q\")` and 696 `tool_check._specone(root, \"init\", \"--tools\", \"codex\")`, with no check of the GIT_* environment, unlike codex_continuation.fixture.",
             "verified": false,
-            "cwe": "CWE-668",
-            "fix": "Reuse the fixture's Git-override check before running git.",
+            "cwe": "CWE-15",
+            "fix": "Refuse or strip GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and GIT_COMMON_DIR before git init, as scripts/codex_continuation.py does.",
             "status": "open",
             "first_seen": "2026-12-27T11:10:24Z",
-            "seen_commit": "051064b7b2aee3cda69e871c5b5d71cdb082cf2e",
+            "seen_commit": "b92f42bb6d5c6f2985f4b0bf0c70b8d9596c989a",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -158,18 +170,188 @@
               "file_sha256": "c2a1ad8dacd6c6687781d13ca761b61194a062f70818191bd7cf0d8f2843eba2"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/codex-link-test-partial",
+          "level": "warning",
+          "message": {
+            "text": "The symlink test covers only a linked `.codex`, not a linked `.codex/agents` or a `.codex` that is a file, and `assertTrue(result[\"warnings\"])` passes on any warning, so it does not prove the 'and warn' part."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_codex_agents.py"
+                },
+                "region": {
+                  "startLine": 46
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "codex-link-test-partial",
+            "file": "plugin/cli/tests/test_codex_agents.py",
+            "line": 46,
+            "ac": "CODEX-AGENTS-AC01",
+            "summary": "The symlink test covers only a linked `.codex`, not a linked `.codex/agents` or a `.codex` that is a file, and `assertTrue(result[\"warnings\"])` passes on any warning, so it does not prove the 'and warn' part.",
+            "evidence": "Test line 43 makes only a linked .codex; line 46 checks warnings is non-empty, never the codex_agent_not_added or guard_hook_not_added codes; line 48 all(...) may run over an empty list.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T12:17:02Z",
+            "seen_commit": "b92f42bb6d5c6f2985f4b0bf0c70b8d9596c989a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e02a36b4d2718325d05f8bb1fd37c3aef9d9318eeda2d8bb6929faf5689fe436"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/git-add-roles-one-checked",
+          "level": "warning",
+          "message": {
+            "text": "The git add test checks one role path (specone-architect.toml), while the AC says each written role file is named."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_codex_agents.py"
+                },
+                "region": {
+                  "startLine": 58
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "git-add-roles-one-checked",
+            "file": "plugin/cli/tests/test_codex_agents.py",
+            "line": 58,
+            "ac": "CODEX-AGENTS-AC01",
+            "summary": "The git add test checks one role path (specone-architect.toml), while the AC says each written role file is named.",
+            "evidence": "Test line 58 asserts only .codex/agents/specone-architect.toml; code adds all written files (init.py:1905).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T12:17:02Z",
+            "seen_commit": "b92f42bb6d5c6f2985f4b0bf0c70b8d9596c989a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e02a36b4d2718325d05f8bb1fd37c3aef9d9318eeda2d8bb6929faf5689fe436"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/drift-owner-input-ac06",
+          "level": "warning",
+          "message": {
+            "text": "OWNER-INPUT-AC06 says init adds one specone hook for codex, copilot or gemini and lists only invalid JSON or a wrong `hooks` type as leave-alone cases. The code now also adds no hook for Copilot or Gemini when `.github`, `.github/hooks` or `.gemini` is a link or not a folder."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/init.py"
+                },
+                "region": {
+                  "startLine": 1187
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "drift-owner-input-ac06",
+            "file": "plugin/cli/src/specone/init.py",
+            "line": 1187,
+            "ac": null,
+            "summary": "OWNER-INPUT-AC06 says init adds one specone hook for codex, copilot or gemini and lists only invalid JSON or a wrong `hooks` type as leave-alone cases. The code now also adds no hook for Copilot or Gemini when `.github`, `.github/hooks` or `.gemini` is a link or not a folder.",
+            "evidence": "init.py:1156-1161 _unsafe_hook_folder; init.py:1187 applies it to every tool (before, only codex). AC06 And names only invalid JSON and wrong type.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "drift_ac": "OWNER-INPUT-AC06",
+            "drift_ac_sha256": "892a131803e1055b8a8106d0a56ed8e163cb156a1606b691a7f854315eff5a0e",
+            "status": "open",
+            "first_seen": "2026-12-27T12:17:02Z",
+            "seen_commit": "b92f42bb6d5c6f2985f4b0bf0c70b8d9596c989a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b87f04eea5dfe0823332734a8a8b72e58825191aed514ce3cc865e79d6936269"
+            }
+          }
+        },
+        {
+          "ruleId": "security/hook-write-toctou-follows-link",
+          "level": "note",
+          "message": {
+            "text": "apply_plan checks hook folders and the final file with lstat, then writes with plain open(path, 'w'), so a link swapped in after the check, at the hook file or a parent folder, is still followed and the write can land outside the project."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/init.py"
+                },
+                "region": {
+                  "startLine": 1798
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "hook-write-toctou-follows-link",
+            "file": "plugin/cli/src/specone/init.py",
+            "line": 1798,
+            "ac": "CODEX-AGENTS-AC01",
+            "summary": "apply_plan checks hook folders and the final file with lstat, then writes with plain open(path, 'w'), so a link swapped in after the check, at the hook file or a parent folder, is still followed and the write can land outside the project.",
+            "evidence": "init.py:1793-1799: lstat-based refusal, then `with open(path, mode, ...)` with no O_NOFOLLOW, unlike write_claude_md at init.py:1412.",
+            "verified": false,
+            "cwe": "CWE-367",
+            "fix": "Open hook files with os.open(O_WRONLY|O_CREAT|O_NOFOLLOW, plus O_EXCL for creates), or write through a temp file and replace it, as write_claude_md does.",
+            "status": "open",
+            "first_seen": "2026-12-27T12:17:02Z",
+            "seen_commit": "b92f42bb6d5c6f2985f4b0bf0c70b8d9596c989a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b87f04eea5dfe0823332734a8a8b72e58825191aed514ce3cc865e79d6936269"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "CODEX-AGENTS",
         "last_review": {
-          "commit": "ace05c8006673fc160393fb897bfe598c33f3ae2",
-          "spec_sha256": "14f929008e99d1d34d894e4cdee6ab86704b823ce7f19c8c3be7d3c27d66e59b",
-          "ac_sha256": "6cd26b2867e5868b1f92b45cb0f6759c28d9a82050b05d420e362dc32361c431",
-          "at": "2026-12-27T11:32:13Z",
+          "commit": "b92f42bb6d5c6f2985f4b0bf0c70b8d9596c989a",
+          "spec_sha256": "4e9232b465502915d4592534737e4fb1d49835ad61705fc6168e04e184a6f97b",
+          "ac_sha256": "9167523d665fcc6aef25ebbe78228f886229d6cd75b214e17c4f48bf08caf79d",
+          "at": "2026-12-27T12:17:02Z",
           "lenses": {
-            "spec-compliance": "ace05c8006673fc160393fb897bfe598c33f3ae2",
-            "security": "ace05c8006673fc160393fb897bfe598c33f3ae2"
+            "spec-compliance": "b92f42bb6d5c6f2985f4b0bf0c70b8d9596c989a",
+            "security": "b92f42bb6d5c6f2985f4b0bf0c70b8d9596c989a"
           },
           "base_from": "last_review",
           "dirty_lenses": []
