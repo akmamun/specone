@@ -284,7 +284,9 @@ def _full_commands(project: Project, spec: Spec) -> tuple[list[str], str]:
     return [command_sha256(c) for c in commands], relative(cwd, project.root)
 
 
-def amend_proof(project: Project, spec: Spec, source: str) -> tuple[dict[str, Any] | None, str]:
+def amend_proof(
+    project: Project, spec: Spec, source: str, *, amending: bool = False
+) -> tuple[dict[str, Any] | None, str]:
     """Finds the run of SRC that proves X's amended ACs (AMEND-PROOF-AC01, Glossary proof rule).
 
     SRC is another spec of the project, not `cancelled`; every state file
@@ -292,11 +294,17 @@ def amend_proof(project: Project, spec: Spec, source: str) -> tuple[dict[str, An
     last entered `implementing` that passed with a clean tree, has no
     `proven_by` or `scope`, ran X's app `test` or `check` in X's app folder,
     and has no failed run of that command and folder at its commit in any spec.
+    SRC may be X itself (SYNC-AMEND-AC02): at amend time X must be in
+    `verifying`, or `blocked` from it; its runs count only after its last
+    move into `spec_review` before the amend; and a VERIFY-ONCE copy counts
+    while the run it copied still meets the rule.
 
     Args:
         project: The project.
         spec: The amended spec (X).
         source: SRC's ID or folder name.
+        amending: True while `specone amend` checks it, before its move;
+            later checks skip the amend's own move into `spec_review`.
 
     Returns:
         `(run, "")`, or `(None, why)` naming the missing part.
@@ -308,33 +316,28 @@ def amend_proof(project: Project, spec: Spec, source: str) -> tuple[dict[str, An
     except SpeconeError:
         return None, f"{source} is not a spec of this project"
     src = str(found.id)
-    if src == spec.id:
-        return None, f"{src} is the amended spec itself"
     every = all_runs(project)
     if every.unreadable is not None:
         return None, f"state file {every.unreadable} cannot be read"
     state = load_state(project, src)
+    itself = src == spec.id
+    if itself and amending and not _self_amendable(state):
+        where = state["state"] + (
+            f" from {state.get('blocked_from')}" if state["state"] == "blocked" else ""
+        )
+        return None, f"{src} amends itself only from verifying (or blocked from it), not {where}"
     if state["state"] == "cancelled":
         return None, f"{src} is cancelled"
     digests, cwd = _full_commands(project, spec)
     start = implementing_start(state)
+    if itself:
+        start = max(start, _after_last_review(state, amending))
     runs = [r for r in state["runs"] if isinstance(r, dict)]
     for run in reversed(runs):
-        digest = run.get("command_sha256")
-        commit = run.get("commit")
-        if (
-            run.get("phase") in ("green", "verify")
-            and isinstance(run.get("move_index"), int)
-            and run["move_index"] >= start
-            and run.get("matched") is True
-            and run.get("timed_out") is not True
-            and run.get("dirty") is False
-            and "proven_by" not in run
-            and "scope" not in run
-            and digest in digests
-            and run.get("cwd") == cwd
-            and isinstance(commit, str)
-            and failed_by(every, str(run.get("command")), str(digest), cwd, commit) is None
+        if not (isinstance(run.get("move_index"), int) and run["move_index"] >= start):
+            continue
+        if _counts(every, run, digests, cwd) or (
+            itself and _copy_counts(project, every, run, digests, cwd)
         ):
             return run, ""
     return None, (
@@ -342,6 +345,71 @@ def amend_proof(project: Project, spec: Spec, source: str) -> tuple[dict[str, An
         f"the app's test or check in `{cwd}` since it last entered implementing, with no "
         "failed run of it at its commit"
     )
+
+
+def _counts(every: AllRuns, run: dict[str, Any], digests: list[str], cwd: str) -> bool:
+    """Tells whether one run meets AMEND-PROOF's proof rule (its time window aside)."""
+    digest = run.get("command_sha256")
+    commit = run.get("commit")
+    return (
+        run.get("phase") in ("green", "verify")
+        and run.get("matched") is True
+        and run.get("timed_out") is not True
+        and run.get("dirty") is False
+        and "proven_by" not in run
+        and "scope" not in run
+        and digest in digests
+        and run.get("cwd") == cwd
+        and isinstance(commit, str)
+        and failed_by(every, str(run.get("command")), str(digest), cwd, commit) is None
+    )
+
+
+def _copy_counts(
+    project: Project, every: AllRuns, run: dict[str, Any], digests: list[str], cwd: str
+) -> bool:
+    """Tells whether a VERIFY-ONCE copy counts as X's own proof (SYNC-AMEND-AC02).
+
+    The copy itself is clean and of X's app command; the run it copied, in
+    S's state, is the same run (every copied field equal) and still meets the
+    proof rule.
+    """
+    source = run.get("proven_by")
+    if not isinstance(source, str) or run.get("phase") != "verify":
+        return False
+    plain = {key: value for key, value in run.items() if key != "proven_by"}
+    if not _counts(every, plain, digests, cwd):
+        return False
+    return any(
+        spec_id == source
+        and all(other.get(key) == run.get(key) for key in COPIED if key in run)
+        and _counts(every, other, digests, cwd)
+        for spec_id, other in every.runs
+    )
+
+
+def _self_amendable(state: StateData) -> bool:
+    """Tells whether X may name itself as amend source now (SYNC-AMEND-AC02)."""
+    current = state["state"]
+    return current == "verifying" or (
+        current == "blocked" and state.get("blocked_from") == "verifying"
+    )
+
+
+def _after_last_review(state: StateData, amending: bool) -> int:
+    """The first `move_index` after X's last move into `spec_review` before the amend.
+
+    While `specone amend` checks, that is the last such move; later (approval,
+    the amend path, done) the last one is the amend's own, so the one before it.
+    """
+    moves = [
+        i
+        for i, item in enumerate(state.get("history", []))
+        if isinstance(item, dict) and item.get("to") == "spec_review"
+    ]
+    if not amending:
+        moves = moves[:-1]
+    return moves[-1] + 1 if moves else 0
 
 
 def amend_source(state: StateData) -> str | None:

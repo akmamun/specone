@@ -38,9 +38,10 @@ Neither the spec's front matter `test` nor the app's `test` is set (and
 - Change the code: `specone state set <ID> implementing --by specone --note -
   --json` (stdin: spec sync: <AC ID or file:line>) (rework), then the implement
   step's "Fix mode": a behavior change, so a failing test first.
-- Change the spec: hand over to `/specone:spec <ID>`. Its reopen route
-  moves `verifying` to `spec_review` and clears the approval. Never edit
-  `spec.md` yourself.
+- Change the spec: hand over to `/specone:spec <ID>` as a spec-sync change,
+  also for a spec that is `blocked` after "No answer now". Its reopen route
+  amends the spec with itself as the source, so after approval it comes
+  back to `verifying` without a rebuild. Never edit `spec.md` yourself.
 - No answer now: `specone state set <ID> blocked --question -
   --json` (stdin: <text>) and stop. Leaving `blocked` later needs the user's answer:
   `specone state set <ID> <state> --by specone --note -

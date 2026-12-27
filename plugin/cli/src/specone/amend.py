@@ -81,7 +81,7 @@ def add_history(text: str, line: str) -> str:
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone amend` (SPEC-AMEND-AC01, LEGACY-BASELINE-AC06, AMEND-PROOF-AC01).
+    """Runs `specone amend` (SPEC-AMEND-AC01, LEGACY-BASELINE-AC06, AMEND-PROOF-AC01, SYNC-AMEND).
 
     Args:
         args: The parsed arguments.
@@ -102,7 +102,10 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     spec_id = cast(str, spec.id)
     state = load_state(project, spec_id)
     origin = state["state"]
-    if origin not in AMENDABLE and not is_baseline_only(state):  # LEGACY-BASELINE-AC06
+    if origin == "blocked":  # SYNC-AMEND-AC01: blocked from one of the first five states
+        if state.get("blocked_from") not in AMENDABLE[:5]:
+            raise SpeconeError(f"{spec_id} is in {origin}; amend needs an approved spec")
+    elif origin not in AMENDABLE and not is_baseline_only(state):  # LEGACY-BASELINE-AC06
         raise SpeconeError(f"{spec_id} is in {origin}; amend needs an approved spec")
     changed = changed_acs(spec, state)
     if not changed:
@@ -120,7 +123,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     source: str | None = None
     proof: dict[str, Any] | None = None
     if args.source is not None:  # AMEND-PROOF-AC01: checked before any write
-        proof, why = amend_proof(project, spec, args.source)
+        proof, why = amend_proof(project, spec, args.source, amending=True)
         if proof is None:
             raise SpeconeError(f"--source {args.source}: {why}; {REBUILD}")
         source = cast(str, find_spec(project, args.source).id)
