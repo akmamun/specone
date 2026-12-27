@@ -56,3 +56,4 @@ Developers setting up Codex or Copilot want verified native guidance for startin
 - 2026-12-16: Created.
 - 2026-12-18: Done (full lane); change note changes/2026-12-18-cli-prompt-suggestions.md.
 - 2026-12-25: Amended by E2E-FIXES: CLI-PROMPT-SUGGESTIONS-AC01: the text guidance shows only on the run that places the tool's skills; the JSON is unchanged (owner decision 2026-12-25). AC text unchanged.
+- 2026-12-27: Amended by OWNER-INPUT-AC06: CLI-PROMPT-SUGGESTIONS-AC01: `specone init` now writes the specone guard hook into the Codex, Copilot CLI and Gemini CLI hook files; it still changes no other tool setting. AC text unchanged.

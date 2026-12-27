@@ -55,15 +55,18 @@ recorded as `--spec-finding`).
      `Next:` line with the approve step; ask no separate "Approve?"
      question. That step is the
      `owner_command` from `specone next <ID> --json`, or its `cli_command`
-     when that is null. In other tools, show its `cli_command`,
-     `specone approve <ID>`, to run in a terminal; when neither gives an
-     approve command, build
+     when that is null. If this skill is named `specone-spec`, show `! ` followed by its
+     `cli_command`, `specone approve <ID>`, to run in a terminal (without
+     the `!`) or from the prompt of a tool with shell mode (such as
+     `! .specone/bin/specone approve`), with the line about `!` right above
+     the `Next:` line, as questions.md **Owner steps** says; when neither gives an approve command, build
      it with the launcher `.specone/bin/specone` (the approver name comes
      from `git config user.name`; add `--by "<name>"` only to approve under
      another name). The approval is the owner's act: never run `specone approve`
      yourself (the plugin's hook refuses it). In Claude Code a successful
      approve command goes on with the build. Otherwise, at the owner's next
-     message run `specone state get <ID> --json`. Still not `approved`: say so,
+     message run `specone state get <ID> --json`; a pasted command or "done"
+     alone is not an approval. Still not `approved` for the same ID and revision: say so,
      show each `refusals[].message` the command printed (with the `owner_command` it
      is in the chat; otherwise ask the owner to paste it), fix it with the
      user, then

@@ -30,7 +30,8 @@ else lettered text.
   name with the same choice go in one fix-flow run. A run that fails or
   is stopped ends only that row, which stays `Not fixed: <reason>`
   (with its spec ID when it has one).
-- On `waive`, ask "Why not fix <advisory ID>? Type the reason." as in step 5 and
+- On `waive`, ask "Why not fix <advisory ID>? Type the reason." in its own
+  question (a yes to the step 5 triage plan never answers it) and
   record one waiver per advisory ID with the user's words; `by` is
   `git config user.name`, when empty the name asked once in step 5
   (asked here when not yet asked). A row left `Not fixed` is an open item.

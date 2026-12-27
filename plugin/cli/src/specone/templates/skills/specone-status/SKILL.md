@@ -92,15 +92,20 @@ using exactly what the user types: show its `command` (the skill
 `specone-<name>`, one `$` prefix in Codex) or, only for a human-only step,
 its `owner_command` in Claude Code (`command` for an open blocker) and
 elsewhere the exact `cli_command` from `specone next`, bare, never your own
-full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
+full CLI path. In a copied `specone-*` skill show `! ` followed by that
+`cli_command`, with this line right above the `Next:` line (below any
+`update` or `skills_outdated` line): "Copy only the command starting with
+`!` in the local Codex CLI or another tool with shell mode. In a terminal,
+drop the `!`." Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
 and nothing else on the line. Put prerequisites, the offer to run the step
-and any question above that line.
+and any question above that line. The `Next:` text is exactly what the owner types, never a `<placeholder>`.
 Ask for at most one command per reply, in that `Next:` line; ask for the next
 one in a later reply. Batched questions (D0023) stay allowed.
 A human-only step (approve, developer review, a waive) is shown this way;
 never offer to run it.
 When `specone next` has `update`, show its `text` as the line directly
-before the `Next:` line. When it has `skills_outdated`, show its `text`
+before the `Next:` line. Only the line about `!`, when shown, comes between
+them. When it has `skills_outdated`, show its `text`
 directly before the `Next:` line, below the `update` line if any.
 
 ## Without subagents or hooks

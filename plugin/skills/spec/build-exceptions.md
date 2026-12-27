@@ -35,6 +35,10 @@ A step returned `handoff`: run
 a fresh agent starts from `specone context <ID> --json` and the handoff
 note only.
 
+Never paste a subagent's transcript or a step's tool output into this
+session; keep only the four-field results. A new session resumes from
+`specone context` and `.specone/state/<ID>.handoff.md` alone.
+
 ## Without subagents or hooks
 
 Do the spec review yourself, in a separate pass: read the agent file

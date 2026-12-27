@@ -49,9 +49,14 @@ runs it. Only once the owner chooses to waive, show the plugin's waive
 command with `<ID> <id> <type> <their reason>`, the type they chose, as the one `Next:` line (the `owner_command` from `specone
 next <ID> --json` is it only when `<id>` is the first open blocker; the
 name comes from `git config user.name`). If this skill is named `specone-review`, show
-instead `specone findings waive <ID> <id> --type <type> --reason "<their reason>"`, the
+instead `! ` followed by `specone findings waive <ID> <id> --type <type> --reason "<their reason>"`, the
 `cli_command` from `specone next` when it is this waive command, else built
-with the launcher `.specone/bin/specone`, to run in a terminal. Never run `specone
+with the launcher `.specone/bin/specone`, to run in a terminal (without the
+`!`) or from the prompt of a tool with shell mode, with the line about `!` above it
+([questions.md](questions.md) **Owner steps**). Fill in the finding, type
+and reason: the shown line is never with `<` or `>` in it. For an open
+blocker the owner has not chosen to waive, the `Next:` line stays the build
+command. Never run `specone
 findings waive` yourself (the plugin's hook refuses it). Never write, shorten or improve the reason yourself.
 When the owner says it ran, run `specone findings list <ID> --json`;
 the finding still open: say so, show the command again and do not go

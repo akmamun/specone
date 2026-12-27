@@ -89,8 +89,9 @@ Other agents use the same skills, copied into the project.
    | OpenAI Codex | `$specone-spec Add CSV export for the current report` (or choose it from `/skills`) |
    | Every other agent | "use the skill specone-spec: users can reset their password by email" |
 
-   To approve, run the `specone approve <ID>` command the agent shows in a
-   terminal.
+   To approve, paste the `Next:` code span that starts with `!` (such as
+   `! .specone/bin/specone approve`) into the local Codex CLI or Copilot
+   CLI, or run it without the `!` in a terminal.
 
 Per-agent notes: [tools table](docs/install.md#supported-ai-tools).
 In Codex, `$specone-help all` lists every CLI command, and plain words work,

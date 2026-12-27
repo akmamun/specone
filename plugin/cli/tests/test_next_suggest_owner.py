@@ -146,11 +146,11 @@ class OwnerCommandDocsAC04Test(ApproveCase):
                 self.assertRegex(
                     text, r"`owner_command`[^.]*, or its `cli_command` when that is null"
                 )
-                # No special approve rule for a skill named `specone-spec`.
+                # OWNER-INPUT-AC01 amends this: the only rule for a skill named
+                # `specone-spec` is the `! <cli_command>` form of copied skills.
                 for sentence in re.split(r"(?<=[.;])\s", text):
-                    if "named `specone-spec`" in sentence:
-                        self.assertNotIn("cli_command", sentence, sentence)
-                        self.assertNotIn("approve", sentence, sentence)
+                    if "named `specone-spec`" in sentence and "approve" in sentence:
+                        self.assertIn("`! ` followed by its `cli_command`", sentence, sentence)
 
     def owner_section(self) -> str:
         text = normalize((REPO / "docs" / "cli-json.md").read_text("utf-8"))

@@ -137,3 +137,4 @@ last_reviewed: 2026-12-24
 - 2026-12-23: SECURITY-CLARITY-AC02 amended: SEVERITY-ONE: step 5 states the one severity mapping line and step 9 shows it after the report path; item lines keep the standard word alone
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-security-clarity.md.
 - 2026-12-25: Amended by SECURITY-HARDEN-AC07: SECURITY-CLARITY-AC01: `Top fix:` comes last on the summary line, after the not-checked suffix or after the CLI's error. AC text unchanged.
+- 2026-12-27: Amended by OWNER-INPUT-AC04: SECURITY-CLARITY-AC02: the recommended set is shown as the Fix rows of one triage plan, with the same members; every upgrade-specific question stays separate. AC text unchanged.

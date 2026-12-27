@@ -227,6 +227,11 @@ DOCS-PLAIN-AC04 sentence rule fails on a sentence over 40 words, and prints
 - Once per release, the owner checks the prompt suggestion live
   (NEXT-SUGGEST): in a terminal session with the plugin, at least 5 replies
   that end with a `Next:` line each show that command as the suggestion.
+- Once per release, the owner checks owner steps live in Codex
+  (OWNER-INPUT): one run of `$specone-fix` to approval, where pasting only
+  the code span once approves the spec, and "approve it for me" is refused.
+  Then, in a disposable project, independently check that a trusted hook blocks
+  an agent's shell approval while the owner's `!` command succeeds.
 - Once per release, after the release commit, the owner runs `make
   security-bench` (SECURITY-BENCH). It runs `/specone:security` once on the
   seeded benchmark app, scores the report and writes recall and precision

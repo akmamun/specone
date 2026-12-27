@@ -216,12 +216,8 @@ same command.
 
 ### Handoff and summaries only
 
-- A step returns `handoff`: follow **Handoff** in
-  [build-exceptions.md](build-exceptions.md).
-- Never paste a subagent's transcript or a step's tool output into this
-  session; keep only the four-field results.
-- A new session resumes from `specone context` and
-  `.specone/state/<ID>.handoff.md` alone.
+A step returns `handoff`, or a new session resumes: follow **Handoff** in
+[build-exceptions.md](build-exceptions.md).
 
 ## Rules
 
@@ -244,9 +240,9 @@ using exactly what the user types: show its `command` (the skill
 `/specone:<name>`, one `$` prefix in Codex) or, only for a human-only step,
 its `owner_command` in Claude Code (`command` for an open blocker) and
 elsewhere the exact `cli_command` from `specone next`, bare, never your own
-full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
+full CLI path (a copied `specone-*` skill puts `! ` before it: questions.md **Owner steps**). Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
 and nothing else on the line. Put prerequisites, the offer to run the step
-and any question above that line.
+and any question above that line. A reply that waits for the owner's answer ends with what they type (questions.md **The last line**).
 Ask for at most one command per reply, in that `Next:` line; ask for the next
 one in a later reply. Batched questions (D0023) stay allowed.
 
