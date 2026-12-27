@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CODEX-AGENTS",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -193,6 +193,23 @@
       "move_index": 12,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CODEX-AGENTS",
+      "command_sha256": "ae6fd0a0d4af061857a30b49919e0046c2cc63953cb6e6065ff3d4dbaf8ca44f",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "47fbe7dc4918daadcab445cb2141f22953bcd38d",
+      "dirty": false,
+      "duration_s": 29.07,
+      "started_at": "2026-12-27T12:13:30Z",
+      "output_tail": "python3 scripts/test_spec.py \"CODEX-AGENTS\"\nOK: 2 modules, 43 tests, 7 workers (load 3.6 on 10 CPUs)\n",
+      "move_index": 17,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -329,6 +346,24 @@
       "at": "2026-12-27T12:13:02Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-27T12:13:25Z",
+      "by": "specone",
+      "note": "design unchanged after the AC sync",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-27T12:13:25Z",
+      "by": "specone",
+      "note": "re-entry after re-approval",
       "rework": false,
       "forced": false
     }
