@@ -62,6 +62,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d52a8a32a2109a0e1648d1f7b34b1f7a67d07233",
+      "dirty": false,
+      "duration_s": 5.697,
+      "started_at": "2026-12-27T15:34:03Z",
+      "output_tail": "^^^^^\nAssertionError: '' == ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC03_powershell_restores_and_moves_are_refused (tests.test_guard_self.ReviewFixesTest.test_GUARD_SELF_AC03_powershell_restores_and_moves_are_refused) (data={'command': 'mv -t /tmp .specone/bin/specone'})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 416, in test_GUARD_SELF_AC03_powershell_restores_and_moves_are_refused\n    self.assertNotEqual(hook(data), \"\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nAssertionError: '' == ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC03_restore_of_other_spec_files_is_allowed (tests.test_guard_self.ReviewFixesTest.test_GUARD_SELF_AC03_restore_of_other_spec_files_is_allowed) (command='git checkout HEAD~1 -- specs/features/x/spec.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 360, in test_GUARD_SELF_AC03_restore_of_other_spec_files_is_allowed\n    self.assertEqual(hook(bash(command, cwd)), \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '{\"hookSpecificOutput\": {\"hookEventName\": [282 chars]}}\\n' != ''\n- {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"specone: specs/features/x/spec.md holds the approval or the findings and is written only by the specone CLI; an agent never edits it by hand. Use the specone command that records the change, or ask the owner.\"}}\n\n\n======================================================================\nFAIL: test_GUARD_SELF_AC03_restore_of_other_spec_files_is_allowed (tests.test_guard_self.ReviewFixesTest.test_GUARD_SELF_AC03_restore_of_other_spec_files_is_allowed) (command='git checkout HEAD~1 -- src/app.py')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 360, in test_GUARD_SELF_AC03_restore_of_other_spec_files_is_allowed\n    self.assertEqual(hook(bash(command, cwd)), \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '{\"hookSpecificOutput\": {\"hookEventName\": [268 chars]}}\\n' != ''\n- {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"specone: src/app.py holds the approval or the findings and is written only by the specone CLI; an agent never edits it by hand. Use the specone command that records the change, or ask the owner.\"}}\n\n\n======================================================================\nFAIL: test_GUARD_SELF_AC06_guard_help_names_git_restores (tests.test_guard_self.ReviewFixesTest.test_GUARD_SELF_AC06_guard_help_names_git_restores)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 424, in test_GUARD_SELF_AC06_guard_help_names_git_restores\n    self.assertIn(\"git restores\", text)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'git restores' not found in \"usage: specone guard [-h] [--json] [--root PATH] [--host {codex,copilot,gemini}] PreToolUse hook: refuse secret files, human-only commands, proof-file writes and writes to the guard's own launcher and hook files (reads hook JSON on stdin) options: -h, --help show this help message and exit --json print machine-readable JSON --root PATH project root (default: nearest folder with .specone/config.toml) --host {codex,copilot,gemini} the tool that runs the hook\"\n\n----------------------------------------------------------------------\nRan 26 tests in 2.533s\n\nFAILED (failures=13)\nFAILED: 1 of 3 modules failed (3 modules, 78 tests, 5 workers (load 54.0 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

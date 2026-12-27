@@ -337,16 +337,16 @@ who waived what, and why.
 
 The guard also protects its own files. An agent cannot write, move,
 remove or `chmod` the launcher `.specone/bin/specone` (and
-`.specone/bin/specone.cmd`) or the Copilot CLI hook file
+`.specone/bin/specone.cmd`, or any other file in `.specone/bin/`, where
+Python would load a module before the launcher's own) or the Copilot CLI hook file
 `.github/hooks/specone.json`; only `specone init` writes them. In
 `.codex/hooks.json` and `.gemini/settings.json`, which also hold your own
 settings, an agent may edit other keys, but not the specone hook or the
-other entries of its hook event, and not the file from a shell. An agent
-also cannot bring back an old proof file or guard file from git.
-These are refused:
+other entries of its hook event, and not the file from a shell. These git forms that bring back an old proof file or guard file are
+refused:
 `git checkout <rev> --` with a path (also without `--`), `git restore
 --source` with a revision, and a readable patch (`git apply`, `git am`, `patch`) whose
-header names one of these files are refused. `git checkout -- <path>` and
+header names one of these files. `git checkout -- <path>` and
 `git restore <path>` without a revision, which drop local changes, still
 work.
 
@@ -358,12 +358,15 @@ get past it, for example with `eval`, an interpreter such as `python -c`
 variable that holds the CLI is caught when it is set in the same call or
 comes before a human-only command (`"$P" approve`), but not through command
 substitution (`$(command -v specone) approve`), a default value
-(`${P:-specone}`) or a variable that holds `python3 -m specone`. Also not
+(`${P:-specone}`) or a variable that holds `python3 -m specone`. A two-step rollback (`git reset <rev> -- <file>`, then
+`git checkout -- <file>`) is not caught either. Also not
 checked: a patch the guard cannot read (a patch file outside the project, over 1 MB, or made
 by a command). In `relative` mode the launcher runs specone
 code inside the project, such as a `tools/specone` submodule; the guard
 does not protect that code, so an agent that changes it changes the guard
-in Codex, Copilot CLI and Gemini CLI. The real control is the pull request
+in Codex, Copilot CLI and Gemini CLI. In `absolute` mode, an agent that
+adds a specone submodule (`.gitmodules`) and runs `specone init` switches
+the project to `relative` mode, so read `.gitmodules` changes in review. The real control is the pull request
 diff of `state.json`, `review.sarif`, `.specone/audit-waivers.toml` and the
 guard's own files, reviewed by a person. The git identity on an approval
 records who ran it, but it does not prove a human did.
