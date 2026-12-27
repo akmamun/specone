@@ -62,6 +62,12 @@
       "value": "testable: AC05 marker fixed or per run",
       "step": null,
       "at": "2026-12-27T13:59:05Z"
+    },
+    {
+      "kind": "question",
+      "value": "GUARD-SHELL spec sync: 3 fail-closed rules no AC/History line describes: (1) over MAX_COMMAND a raw HTTP approval text is refused whatever the program (AC04 exemptions not applied); (2) same in a part the guard cannot split; (3) a heredoc segment the guard cannot split counts as fed to a shell. Change the spec (one History line recording these fail-closed rules; Recommended) or change the code (drop them)?",
+      "step": "verify",
+      "at": "2026-12-27T17:15:08Z"
     }
   ],
   "summary": null
