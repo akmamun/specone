@@ -401,3 +401,10 @@
 - Use: `plugin/cli/src/specone/checkout.py:116` (`_own_lock`: takes the run's OS lock on `<git common dir>/specone/clean-runs/<name>.lock` without waiting, through `state.locked(wait=False)`; a lock it cannot take, or a file a sweep deleted, falls back at once with "cannot lock the clean checkout: <reason>", no retry)
 - Helper: `_drop_lock` deletes the file while the lock is held, then releases it (Windows: release, then delete); `_remove_killed` sweeps `specone-run-*` checkouts whose lock is free before each clean run; a checkout that could not be removed keeps its lock in `_KEPT_LOCKS` until the process ends. Never use a pid file
 - Paths: `plugin/cli/src/specone/checkout.py`, `plugin/cli/src/specone/state.py`
+
+## How a test stays portable to Windows
+
+<!-- source: plugin/cli/tests/test_agent_loop_lock.py:58, updated: 2026-12-27 -->
+- Use: `plugin/cli/tests/test_agent_loop_lock.py:58` (a multi-line program goes to a file, run as `python <file>`, since `cmd.exe` cannot carry a multi-line `python -c`)
+- Helper: a fake home sets both `HOME` and `USERPROFILE` (`Path.home()` reads `USERPROFILE` on Windows, `plugin/cli/tests/test_install_check.py:164`); a test that leaves a lock open in-process releases it in `addCleanup` before the temp folder goes (`plugin/cli/tests/test_clean_run.py:338`)
+- Paths: `plugin/cli/tests/test_agent_loop_lock.py`, `plugin/cli/tests/test_install_check.py`, `plugin/cli/tests/test_clean_run.py`

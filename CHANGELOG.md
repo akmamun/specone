@@ -205,6 +205,10 @@ The detailed log of how 0.1.0 was built is in
   metrics and the `code` entries `specone map --fill` adds) no longer make
   the passing verify run stale, so done no longer runs the full check a
   second time; any other change still needs a new run (DONE-LEAN-AC03).
+- Three test modules (install check, run lock, clean run) now pass on
+  Windows: a fake home also sets `USERPROFILE`, a multi-line test program
+  runs from a file, and a kept checkout lock is released before cleanup
+  (WINDOWS-TESTS, AC01).
 
 ### Evals
 
