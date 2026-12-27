@@ -16,7 +16,7 @@ from unittest import mock
 
 from tests.flow_support import spec_md, spec_rel, write_state
 from tests.git_support import commit_all, git
-from tests.support import PY, run_cli
+from tests.support import PY, make_project, run_cli
 from tests.test_done_shared_files import OTHER, PROGRESS, ReviewSide, commit_files
 from tests.test_verify_once import SharedProofCase, clean_run
 from tests.test_workflow import SPEC
@@ -194,6 +194,63 @@ class StillDirtyAC02Test(DirtyListCase):
                 target = "specone.context.uncommitted_files"
                 with mock.patch(target, return_value=[sentinel]):
                     self.assertEqual(dirty_list(root), [sentinel])
+
+
+class ReviewFixesAC02Test(DirtyListCase):
+    """SHARED-TREE-AC02 review fixes: worktree renames, `specs_dir` `.`, scope unchanged."""
+
+    def test_SHARED_TREE_AC02_worktree_rename_to_record_path_counts(self) -> None:
+        # SHARED-TREE-AC02 (review F7): a worktree rename (`git add -N` on the new path)
+        # from a code file to a record path keeps the code file in the list.
+        root = self.base()
+        new = spec_rel(OTHER, "changes/x.md")
+        (root / "src/x.py").rename(root / new)
+        git(root, "add", "-N", new)
+        self.assertIn("src/x.py", dirty_list(root) or [])
+
+    def test_SHARED_TREE_AC02_rename_leaves_review_scope_unchanged(self) -> None:
+        # SHARED-TREE-AC02 (review F3): only the dirty list gains a rename's old path;
+        # `changed_files` (review scope, quick-lane count) stays as before.
+        from specone.context import changed_files
+        from specone.project import load_project
+
+        root = self.base()
+        git(root, "mv", "src/x.py", spec_rel(OTHER, "changes/x.md"))
+        self.assertNotIn("src/x.py", changed_files(load_project(str(root)), None) or [])
+
+    def test_SHARED_TREE_AC02_specs_dir_root_docs_stay_dirty(self) -> None:
+        # SHARED-TREE-AC02 (review F8): with `specs_dir = "."`, a folder whose spec.md
+        # HEAD does not hold is no spec folder, so its pr.md still counts.
+        root = make_project(
+            self.tmp(),
+            {
+                ".specone/config.toml": 'specs_dir = "."\n',
+                "demo/spec.md": spec_md(SPEC),
+                "other/spec.md": spec_md(OTHER),
+                "other/pr.md": "# OTHER\n",
+                "docs/pr.md": "# docs\n",
+            },
+        )
+        git(root, "init", "-q", "-b", "main")
+        commit_all(root, "base")
+        write(root, {"other/pr.md": "# OTHER, edited\n", "docs/pr.md": "# docs, edited\n"})
+        self.assertEqual(dirty_list(root), ["docs/pr.md"])
+
+
+class SkipProvenAC02Test(SharedProofCase):
+    """SHARED-TREE-AC02 (review F4): `--skip-proven` still refuses for other files."""
+
+    def test_SHARED_TREE_AC02_skip_proven_refused_for_other_design(self) -> None:
+        # SHARED-TREE-AC02: A's uncommitted design.md refuses the reuse; the command runs.
+        root = self.committed()
+        self.verifying(root)
+        commit_all(root, "states")
+        self.other(root, [clean_run(self.cmd, self.head(root))])
+        write(root, {SARIF: '{"new": true}\n', spec_rel(OTHER, "design.md"): "# more\n"})
+        code, payload = self.skip(root)
+        self.assertEqual(code, 0, payload)
+        self.assertNotIn("proven_by", payload)
+        self.assertTrue(self.marker.exists(), payload)
 
 
 class MapFillAC03Test(DirtyListCase):
