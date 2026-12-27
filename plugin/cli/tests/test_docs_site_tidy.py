@@ -10,13 +10,13 @@ from __future__ import annotations
 
 import re
 import unittest
+from pathlib import Path
 
 from tests.test_docs_site import (
     DOCS,
     MKDOCS,
     NAV,
     REPO,
-    SCHEME,
     anchors,
     block,
     link_problems,
@@ -25,7 +25,7 @@ from tests.test_docs_site import (
     read,
 )
 from tests.test_docs_site_more import fenced_blocks, flat, headings, section
-from tests.test_smoke_docs import broken_links, link_targets
+from tests.test_smoke_docs import SCHEME, broken_links, link_targets
 
 README = REPO / "README.md"
 INSTALL = DOCS / "install.md"
@@ -553,7 +553,7 @@ class FeaturesAC08(unittest.TestCase):
 class AdmonitionsAC09(unittest.TestCase):
     """DOCS-SITE-TIDY-AC09: two existing callouts become admonitions."""
 
-    def body(self, path, kind: str, title: str) -> str:
+    def body(self, path: Path, kind: str, title: str) -> str:
         """The indented body right under `!!! kind "title"` (no blank line between)."""
         lines = read(path).splitlines()
         head = f'!!! {kind} "{title}"'
