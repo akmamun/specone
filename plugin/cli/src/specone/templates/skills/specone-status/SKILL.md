@@ -54,7 +54,8 @@ touch secrets unless the user approved it in this session.
    `.specone/config.toml`), write exactly these lines and stop:
 
    specone is not set up in this project yet; it sets itself up on first use.
-   Next: `specone-spec <idea>`
+   Type your feature idea after the command, then press Enter.
+   Next: `specone-spec `
 
 2. If `specs` is empty, say "No specs yet" and go to step 5.
 3. Show one table row per spec: ID, state, lane, tested/total ACs

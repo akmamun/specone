@@ -51,6 +51,26 @@ def section(text: str, heading: str) -> str:
     return norm(match.group(1)) if match else ""
 
 
+def blocks(text: str) -> list[str]:
+    """Top-level Markdown blocks, normalized.
+
+    A block is a heading, a paragraph, or a list item starting at column 0 with
+    its indented lines (nested items and paragraphs).
+    """
+    out: list[list[str]] = []
+    blank = True
+    for line in text.splitlines():
+        if not line.strip():
+            blank = True
+            continue
+        starts = re.match(r"(#+ |\d+\. |[-*] )", line) is not None
+        if not out or starts or (blank and not line[0].isspace()):
+            out.append([])
+        out[-1].append(line)
+        blank = False
+    return [norm("\n".join(b)) for b in out]
+
+
 def step5(folder: Path) -> str:
     """Step 5 of the security skill, normalized."""
     text = norm((folder / "SKILL.md").read_text("utf-8"))
@@ -160,21 +180,20 @@ class LastLineAC02(Base):
                     self.has(tell, r"waits for the owner's answer.{0,80}\*\*The last line\*\*")
 
     def test_OWNER_INPUT_AC02_every_recommended_question_reaches_the_rule(self) -> None:
-        # OWNER-INPUT-AC02: each file with a lettered `Recommended:` question has a
-        # `Next:` example or reaches the shared rule (questions.md in the same folder,
-        # named by the file or by its SKILL.md).
+        # OWNER-INPUT-AC02: in every skill file and its copy, each block that asks a
+        # question ending with `Recommended:` holds a `Next:` example or a pointer to the
+        # shared rule (questions.md, which has "The last line").
         for skill in ASKING:
             for name, folder in folders(skill).items():
-                skill_md = (folder / "SKILL.md").read_text("utf-8")
-                rule = (folder / "questions.md").read_text("utf-8")
-                self.assertIn("## The last line", rule)
+                self.assertIn("## The last line", (folder / "questions.md").read_text("utf-8"))
                 for path in sorted(folder.glob("*.md")):
-                    text = path.read_text("utf-8")
-                    if "Recommended:" not in text or path.name == "questions.md":
+                    if path.name == "questions.md":
                         continue
-                    with self.subTest(file=f"{name}/{path.name}"):
-                        points = "questions.md" in text or "](questions.md)" in skill_md
-                        self.assertTrue(points or "Next:" in text)
+                    for block in blocks(path.read_text("utf-8")):
+                        if "Recommended:" not in block:
+                            continue
+                        with self.subTest(file=f"{name}/{path.name}", block=block[:70]):
+                            self.assertRegex(block, r"Next:|questions\.md|The last line")
 
     def test_OWNER_INPUT_AC02_security_plan_and_partial_forms(self) -> None:
         # OWNER-INPUT-AC02: the security plan ends with Next: `yes`; partial forms named.
@@ -332,7 +351,8 @@ class NeverRunAC05(Base):
                     self.has(
                         owner,
                         r"anything other than its result.{0,120}run it for me",
-                        r"show the `Next:` line again.{0,80}line about `!`",
+                        r"show the `Next:` line again.{0,80}line about `!` "
+                        r"when the command starts with `!`",
                         r"never offer, agree or ask to run `specone approve`, "
                         r"`specone findings waive` or `specone audit waive`",
                         r"re-read the target",

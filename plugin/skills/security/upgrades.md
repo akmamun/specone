@@ -92,7 +92,8 @@ else lettered text.
   `transitive: true` and `via: []` (a Go `// indirect` module without its
   graph, or a `Pipfile.lock` package) gets one yes/no question with the
   second choice only. The 14-day release-age exception applies to every
-  choice. Recommended: the first choice (yes for the yes/no question). With
+  choice. Recommended: the first choice (yes for the yes/no question); the
+  last line follows questions.md. With
   `upgrade_major: true`, the major rules of step 6 apply: its own message, no
   recommended answer. After the owner's choice, change only that and run
   only that command.

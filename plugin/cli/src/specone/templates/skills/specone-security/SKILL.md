@@ -98,7 +98,8 @@ The user asks for a security check, audit or scan of the whole project
 (`specone-security`) or of one folder (`specone-security app/api`). Ask at most 4
 questions per message, each ending with `Recommended:` and your answer,
 or "No recommended answer" (a major upgrade), except a waiver reason,
-which only the user writes.
+which only the user writes. The reply ends as questions.md says (The last
+line).
 
 ## Evidence and outcomes
 
@@ -295,12 +296,14 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    used here. The picked items are the Fix rows of the confirmed plan.
    One typed reason may cover a group the user names
    (for example "all lows: F7-F30"); each waiver still lists its own ID with
-   the same words. Use only the reason the user typed, word for word; never
-   write, shorten or improve it. The waiver's `by` is
+   the same words. A reason the user types is used word for word; never
+   write, shorten or improve it. A confirmed triage plan's waiver uses its
+   proposed label and short justification as [triage.md](triage.md) says.
+   The waiver's `by` is
    `git config user.name`; when that is empty, ask the name once.
 6. **Fix**, only when something was picked. Run `git status --porcelain`.
    With uncommitted changes, ask: "There are uncommitted changes; please
-   commit or stash them. Done? Recommended: yes"; start no fix while it
+   commit or stash them. Done? Recommended: yes" (`` Next: `yes` ``); start no fix while it
    is not clean. After each reply, run `git status --porcelain` again:
    never take a reply as proof the tree is clean; still dirty, wait and ask
    again. On "no", make no fix and go to step 8 (report) and step 9. When

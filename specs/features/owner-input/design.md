@@ -19,6 +19,12 @@ Three tracks with disjoint files, built in separate worktrees and merged into
   Test dry runs and invalid files. Use a quoted launcher resolved from
   the trusted project root. Test the installed entry from a nested
   directory with spaces and verify the active source in linked worktrees.
+  An empty top (no git, `$GEMINI_PROJECT_DIR` unset) runs nothing, never
+  `/.specone/bin/specone`. The Copilot hook ends in `|| true`: Copilot
+  CLI blocks the call on any non-zero hook exit, so a missing launcher
+  (a fresh clone) must not block every call; the guard itself always
+  exits 0. This matches Claude Code and Codex, where a hook that cannot
+  start does not block.
 - **mod** (AC03). Use one predicate in both callbacks. Reject unsafe raw
   spans before dispatching by prefix to the known command or answer
   rule. Check angle brackets outside quotes across all branches. Keep

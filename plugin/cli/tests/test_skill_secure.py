@@ -754,7 +754,8 @@ class SkillTextAC05Test(unittest.TestCase):
             "every advisory with an `upgrade_to`",
             # OWNER-INPUT-AC04: several items get one triage plan, not a batch of
             # "Why not fix" questions at most 4 per message.
-            "Use only the reason the user typed, word for word",
+            "A reason the user types is used word for word",
+            "proposed label and short justification as [triage.md](triage.md) says",
             "never write, shorten or improve it",
             "`git config user.name`",
         ):

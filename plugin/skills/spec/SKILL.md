@@ -269,7 +269,7 @@ human-only step (developer review too): never offer to run it. Show
 Show `skills_outdated.text`, when set, below it, right above `Next:`.
 
 When the spec reached `done` in this run, ask "Push `<branch>` and open a
-PR? Recommended: yes". Run `specone pr <ID> --json` only on the user's yes and
+PR? Recommended: yes", ending with `` Next: `yes` ``. Run `specone pr <ID> --json` only on the user's yes and
 show its output. On a no, end with the done step's line: "Branch `<branch>` is ready (the spec's branch, such as
 `feat/<id-lower>`): push it and open a PR titled with the first line of
 `specs/features/<id-lower>/pr.md`, the rest as the description." Offer nothing else.

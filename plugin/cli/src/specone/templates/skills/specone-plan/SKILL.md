@@ -134,7 +134,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    or an alternative, start a fresh architect with that answer. Install
    nothing; never run a package manager.
 5. **Version unknown.** When the architect returns blocked with a version
-   question, ask the user (Recommended: the constraint from `stack-deps.md`),
+   question, ask the user (Recommended: the constraint from `stack-deps.md`; the last line:
+   questions.md),
    record the question as in step 4, then start a fresh architect with the
    answer.
 6. **Write `design.md`** next to `spec.md`. For a revision, edit the file

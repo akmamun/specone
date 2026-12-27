@@ -286,20 +286,23 @@ class InitHookTest(unittest.TestCase):
 class LauncherHookTest(unittest.TestCase):
     """The written hook commands run the real launcher (OWNER-INPUT-AC06)."""
 
-    def run_hook(self, command: str, payload: dict[str, Any], cwd: Path, root: Path) -> str:
-        env = git_env({"GEMINI_PROJECT_DIR": str(root)})
-        proc = subprocess.run(
+    def sh(self, command: str, payload: dict[str, Any], cwd: Path, top: str) -> Any:
+        """Runs a hook command with /bin/sh, as the tools do."""
+        return subprocess.run(
             ["/bin/sh", "-c", command],
             input=json.dumps(payload),
             capture_output=True,
             text=True,
             cwd=cwd,
-            env=env,
+            env=git_env({"GEMINI_PROJECT_DIR": top}),
             timeout=60,
             check=False,
         )
+
+    def run_hook(self, command: str, payload: dict[str, Any], cwd: Path, root: Path) -> str:
+        proc = self.sh(command, payload, cwd, str(root))
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        return proc.stdout
+        return str(proc.stdout)
 
     def test_OWNER_INPUT_AC06_hooks_run_from_nested_dir_with_spaces(self) -> None:
         with temp_dir("my repo") as repo:
@@ -330,6 +333,21 @@ class LauncherHookTest(unittest.TestCase):
             command = payload["guard_hooks"][0]["command"]
             (root / LAUNCHER).unlink()
             self.assertEqual(self.run_hook(command, copilot("ls"), root, root), "")
+
+    def test_OWNER_INPUT_AC06_empty_top_never_runs_from_the_filesystem_root(self) -> None:
+        # Outside git (Codex, Copilot CLI) or with GEMINI_PROJECT_DIR empty, the
+        # hook runs nothing: never `/.specone/bin/specone`. Copilot stays fail-open.
+        with temp_dir("my repo") as repo, temp_dir("no git") as outside:
+            git(repo, "init", "-q")
+            root = make_project(repo, {})
+            payload, _ = init(root, "--tools", "codex,copilot,gemini")
+            for hook in payload["guard_hooks"]:
+                with self.subTest(tool=hook["tool"]):
+                    proc = self.sh(hook["command"], codex(APPROVE, str(outside)), outside, "")
+                    self.assertEqual(proc.stdout, "")
+                    self.assertNotIn("/.specone/bin/specone", proc.stderr)
+                    if hook["tool"] == "copilot":
+                        self.assertEqual(proc.returncode, 0, proc.stderr)
 
 
 if __name__ == "__main__":

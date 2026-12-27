@@ -1114,22 +1114,26 @@ GUARD_HOOK_FILES = {
 }
 GUARD_HOOK_EVENTS = {"codex": "PreToolUse", "copilot": "preToolUse", "gemini": "BeforeTool"}
 # Codex may start in a subfolder: its docs build repo paths from the git top
-# level. Gemini CLI gives hooks GEMINI_PROJECT_DIR, the project root.
-GIT_TOP = '"$(git rev-parse --show-toplevel)"/'
-GEMINI_TOP = '"$GEMINI_PROJECT_DIR"/'
+# level. Gemini CLI gives hooks GEMINI_PROJECT_DIR, the project root. An empty
+# top (no git, the variable unset) runs nothing, never `/.specone/bin/specone`.
+GIT_TOP = 'top="$(git rev-parse --show-toplevel)"'
+GEMINI_TOP = 'top="$GEMINI_PROJECT_DIR"'
 
 
 def guard_hook_command(root: Path, tool: str) -> str:
     """The shell command a tool's hook runs: the project launcher's `guard --host`.
 
     The launcher is found from the git top level (Codex, Copilot CLI) or
-    `$GEMINI_PROJECT_DIR` (Gemini CLI), never from the caller's folder, and is
-    quoted so a path with spaces works (OWNER-INPUT-AC06).
+    `$GEMINI_PROJECT_DIR` (Gemini CLI), never from the caller's folder nor
+    from `/` when that top is empty, and is quoted so a path with spaces works
+    (OWNER-INPUT-AC06).
     """
     if tool == "gemini":
-        return f"{GEMINI_TOP}{shlex.quote(LAUNCHER_PATH)} guard --host gemini"
-    rel = (git_text(root, "rev-parse", "--show-prefix") or "") + LAUNCHER_PATH
-    command = f"{GIT_TOP}{shlex.quote(rel)} guard --host {tool}"
+        top, rel = GEMINI_TOP, LAUNCHER_PATH
+    else:
+        top = GIT_TOP
+        rel = (git_text(root, "rev-parse", "--show-prefix") or "") + LAUNCHER_PATH
+    command = f'{top}; [ -n "$top" ] && "$top"/{shlex.quote(rel)} guard --host {tool}'
     # Copilot CLI blocks the call on any non-zero hook exit; the guard itself
     # always exits 0, so `|| true` only lets the call through when the
     # launcher cannot start (a fresh clone), as Claude Code and Codex do.

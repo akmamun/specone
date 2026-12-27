@@ -84,7 +84,9 @@ class CommandsB1Test(unittest.TestCase):
         flat = text("status")
         # v0.31: the command is given once, on the Next line.
         self.assertIn("not set up in this project yet; it sets itself up on first use.", flat)
-        self.assertIn("Next: `/specone:spec <idea>`", flat)
+        # OWNER-INPUT-AC02: a template with the text to type after it, no placeholder.
+        self.assertIn("Type your feature idea after the command", flat)
+        self.assertIn("Next: `/specone:spec `", flat)
         self.assertIn("If `specone status` exits 2 because specone is not set up", flat)
 
     def test_PLUGIN_BASE_AC07_fix_names_the_spec_stop_list(self) -> None:

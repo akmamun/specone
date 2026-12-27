@@ -87,7 +87,7 @@ tools: the user's request)
 
 If the description is empty or too vague to test, ask what happens, what
 should happen and how to trigger it: one batch, at most 4 questions, each
-with `Recommended:`. A spec ID alone is not vague: see **Resume after
+with `Recommended:` (the last line: questions.md). A spec ID alone is not vague: see **Resume after
 approval** below.
 
 ## Evidence and outcomes
@@ -148,7 +148,7 @@ start at step 1.
      None route below and say why, in one line.
    - Several specs: list each ID with its title and the file that matched,
      ask "Which spec owns this? Replies: the listed IDs. Recommended: <the one
-     whose ACs mention the behavior>", and wait. "Stop" ends the run with nothing changed
+     whose ACs mention the behavior>" (the last line: questions.md), and wait. "Stop" ends the run with nothing changed
      (Finish).
    - None (only `unmapped`, or only `cancelled` specs): pick a short ID
      yourself (uppercase words from the bug, such as `CART-QUANTITY`) and
@@ -195,10 +195,10 @@ start at step 1.
    Show the AC, then ask the owner to approve: show the `owner_command` from
    `specone next <ID> --json`, or its `cli_command` when that is null, as one
    `Next:` line; ask no separate approval question. If this skill is named `specone-fix`, show
-   instead `! ` followed by its `cli_command`, `specone approve <ID>`, to run in a terminal
-   (without the `!`) or from the prompt of a tool with shell mode (such as
-   `! .specone/bin/specone approve`), with the line about `!` right above
-   the `Next:` line, as questions.md **Owner steps** says;
+   instead `! ` followed by its `cli_command`, such as `! .specone/bin/specone approve` (with the spec ID
+   only when more than one spec waits), to run from the prompt of a tool with
+   shell mode, or without the `!` to run in a terminal, with the line about `!`
+   right above the `Next:` line, as questions.md **Owner steps** says;
    when it gives no approve command, build it with the launcher `.specone/bin/specone` (the approver
    name comes from `git config user.name`; add `--by "<name>"` only to approve
    under another name). Never run `specone approve`
@@ -244,7 +244,8 @@ start at step 1.
      test task (`- [ ]` to `- [x]`) in `design.md`.
    - specone exits 1 with `run.exit_code` 0 (the tests passed on the current
      code): say "Bug not reproduced", show what the test checks, and ask
-     for exact steps or input (Recommended: the input the test used), and
+     for exact steps or input (Recommended: the input the test used; the last line:
+     questions.md), and
      name the evidence that would reproduce it: the exact request or input,
      the logs from when it happened, the data involved, with secrets and
      personal data removed, and the version or commit that ran. Change
@@ -314,7 +315,8 @@ the step. Before that, or when that result has no `command` (the spec is
 `done`), use `specone next --json`. Copy the command word for word.
 
 When the spec reached `done` in this run, ask "Push `<branch>` and open a
-PR? Recommended: yes" (`<branch>` from `specone branch <ID> --dry-run --json`).
+PR? Recommended: yes", ending with `` Next: `yes` `` (`<branch>` from
+`specone branch <ID> --dry-run --json`).
 Run `specone pr <ID> --json` only on the user's yes in this run, then show
 its PR link, or its error and the commands to run by hand. On a no, end with
 the branch line of the done step. Never push or open a PR any other way.

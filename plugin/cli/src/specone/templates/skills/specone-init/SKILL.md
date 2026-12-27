@@ -111,7 +111,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    the same batch "Add a pull request check that runs specone validate in
    GitHub Actions? Recommended: yes". Yes: run
    `specone init --pr-check --json`; no: run
-   `specone init --no-pr-check --json`.
+   `specone init --no-pr-check --json`. Each reply that asks ends as
+   questions.md says (The last line).
 3. **Confirm the stack.** For each app, show one line
    `<app>: kind <kind>, <detected stack values>` from the init output. Ask in one batch (at most 4
    questions), each with `Recommended:` and an answer:
@@ -167,7 +168,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    ending with `Recommended:` and the answer the draft points to
    (questions.md, Open questions).
 5. **Approve each file.** Show each draft and ask "Approve, edit or reject
-   each knowledge file? Recommended: approve all". The user approves, edits
+   each knowledge file? Recommended: approve all" (`` Next: `approve all` ``). The user approves, edits
    or rejects each file before anything is written. A file is still identical
    to its init template when it is in the `knowledge_templates` list of the
    init output (the CLI compares it; never compare by hand). Such a file is
@@ -193,7 +194,7 @@ these changes, and ask at most one question in all:
   ("I'll use `<default>`; say no to change it."), never confirmed; with no
   safe default, ask for it as in step 3. Show the stack lines and ask one
   question that holds everything to confirm, for example "Stack: proj, kind
-  backend-api, Python 3.12. Right? Recommended: yes". With nothing to
+  backend-api, Python 3.12. Right? Recommended: yes" (`` Next: `yes` ``). With nothing to
   confirm, ask nothing: the stack lines shown count as confirmed, so run
   `specone stack detect --app <app> --write --confirmed --json` for each
   app. On a yes, run the commands of step 3. On a no, write no stack for

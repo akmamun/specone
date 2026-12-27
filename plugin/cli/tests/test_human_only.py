@@ -541,7 +541,9 @@ class SkillsAC05Test(unittest.TestCase):
                 flat = " ".join(text.split())
                 # OWNER-COMMANDS-AC04 amends AC05: the owner command, or the CLI elsewhere.
                 self.assertIn("`owner_command`", text)
-                self.assertIn("`cli_command`, `specone approve <ID>`, to run in a terminal", flat)
+                # OWNER-INPUT-AC01: the copied skill shows the real `! <cli_command>` form.
+                self.assertIn("`cli_command`, such as `! .specone/bin/specone approve`", flat)
+                self.assertIn("only when more than one spec waits", flat)
                 self.assertIn("specone state get", text)
 
     def test_HUMAN_ONLY_AC05_waiver_shown_to_owner(self) -> None:

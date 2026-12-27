@@ -255,6 +255,9 @@ and `.gemini/settings.json` (Gemini CLI, `BeforeTool` on
 active one: init reports the file it wrote, and the tool decides when to
 load it. The guard covers the agent's shell commands only while the hook is
 active. It does not promise to stop every file edit an agent makes.
+The guard does not cover input an agent types into a shell that is already
+running (Codex sends it with `write_stdin`, which does not run the hook
+again), Copilot CLI on Windows PowerShell, or Codex `apply_patch` edits.
 
 For Codex, the hook in `.codex/hooks.json` runs only in a trusted project,
 after you review and trust it in `/hooks`. Codex asks you to trust the hook

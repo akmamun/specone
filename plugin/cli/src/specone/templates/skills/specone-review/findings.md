@@ -27,7 +27,7 @@ AC). Then, without asking:
 A finding with `drift_ac` (another spec's AC that the change makes untrue,
 DRIFT-CHECK) is never fixed without asking. Ask "<id>: <drift_ac> no
 longer matches. Amend <drift_ac>, or revert the change? Recommended: <one,
-with a reason>".
+with a reason>" (the last line: questions.md).
 - "amend": add one line to the History of the other spec A:
   `- <today>: Amended by <ID>: <drift_ac>: <what changed>. AC text unchanged.`
   Leave A's AC text, state and approval as they are; do not run any

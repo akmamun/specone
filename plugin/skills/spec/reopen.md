@@ -11,7 +11,7 @@ An ID resumes the spec where it is, or reopens it for a change.
    unknown ID): say no spec with that ID exists, change no file, and
    offer to start a new spec with that ID in one line, for example "No spec
    with the ID NOPE exists; nothing was changed. Start a new spec with the
-   ID NOPE? Recommended: yes." Wait for the answer. On yes, ask for the idea
+   ID NOPE? Recommended: yes.", ending with `` Next: `yes` ``. Wait for the answer. On yes, ask for the idea
    ("What should NOPE do? For example: <a guess from the ID>") and run **New
    spec** with that ID. On no, go to **Finish**.
 2. **Resume** by the state, when the user asked for no change:

@@ -5,7 +5,8 @@
 Ask every question as [questions.md](questions.md) says: with the
 AskUserQuestion tool when it is present, else as lettered text.
 
-End every question in this section with `Recommended: <answer>`. These are
+End every question in this section with `Recommended: <answer>`, and the
+reply with its `Next:` line (questions.md, The last line). These are
 review decisions: record no `--question` metrics for them (findings are
 recorded as `--spec-finding`).
 
@@ -56,10 +57,10 @@ recorded as `--spec-finding`).
      question. That step is the
      `owner_command` from `specone next <ID> --json`, or its `cli_command`
      when that is null. If this skill is named `specone-spec`, show `! ` followed by its
-     `cli_command`, `specone approve <ID>`, to run in a terminal (without
-     the `!`) or from the prompt of a tool with shell mode (such as
-     `! .specone/bin/specone approve`), with the line about `!` right above
-     the `Next:` line, as questions.md **Owner steps** says; when neither gives an approve command, build
+     `cli_command`, such as `! .specone/bin/specone approve` (with the spec ID
+     only when more than one spec waits), to run from the prompt of a tool with
+     shell mode, or without the `!` to run in a terminal, with the line about `!`
+     right above the `Next:` line, as questions.md **Owner steps** says; when neither gives an approve command, build
      it with the launcher `.specone/bin/specone` (the approver name comes
      from `git config user.name`; add `--by "<name>"` only to approve under
      another name). The approval is the owner's act: never run `specone approve`
