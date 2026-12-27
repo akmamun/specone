@@ -80,7 +80,7 @@ Codex: when authorized, use `specone-reviewer-spec-compliance` for sync.
 If unavailable or unauthorized, use its checklist inline.
 
 1. **Commands.** Run `specone context <ID> --json` and read `app.check`,
-   `app.test`, `app.lint` and `app.typecheck` (each a command or null). The
+   `app.test`, `app.lint` and `app.typecheck`. The
    test command is the spec's front matter `test` when it is set
    (`spec.frontmatter.test`), else `app.test`.
    - When `app.check` is set, run exactly one
@@ -121,7 +121,7 @@ If unavailable or unauthorized, use its checklist inline.
      `diff_file`. Never build it yourself with git. With `sync_reuse` true, start no sync agent, say
      "spec sync reused (no change since the clean sync)" in one line and go
      to step 4. When `diff_file` is null, report "no code change found for
-     the ACs" as a mismatch (below).
+     the ACs" as a mismatch.
    - Start a fresh read-only `specone:reviewer-spec-compliance` agent in sync
      mode. Give it only the
      spec path, the ACs (`spec.acs` from step 1's `specone context <ID> --json`) and the
@@ -130,7 +130,6 @@ If unavailable or unauthorized, use its checklist inline.
        `<file>:<line>: <what it does>`;
      - an AC whose Then clause the code does not do, as
        `<AC ID>: <what is missing>`.
-     Without subagents, do the comparison yourself as its sync mode says.
    - A clean sync (an empty `mismatches` list): run
      `specone findings synced <ID> --json`.
      A mismatch is the owner's choice: follow **Mismatches** in

@@ -203,8 +203,8 @@ start at step 1.
    Show the AC, then ask the owner to approve: show the `owner_command` from
    `specone next <ID> --json`, or its `cli_command` when that is null, as one
    `Next:` line; ask no separate approval question. If this skill is named `specone-fix`, show
-   instead `! ` followed by its `cli_command`, such as `! .specone/bin/specone approve` (with the spec ID
-   only when more than one spec waits), to run from the prompt of a tool with
+   instead `! ` followed by its `cli_command`, such as `! .specone/bin/specone approve` (with the spec ID,
+   as in `! .specone/bin/specone approve <ID>`, only when more than one spec waits), to run from the prompt of a tool with
    shell mode, or without the `!` to run in a terminal, with the line about `!`
    right above the `Next:` line, as ../specone-spec/questions.md **Owner steps** says;
    when it gives no approve command, build it with the launcher `.specone/bin/specone` (the approver

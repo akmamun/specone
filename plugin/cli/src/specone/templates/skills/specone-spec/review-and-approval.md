@@ -5,7 +5,7 @@
 Ask every question as [questions.md](questions.md) says: with the
 AskUserQuestion tool when it is present, else as lettered text.
 
-End every question in this section with `Recommended: <answer>`, and the
+End every question in this section with `Recommended: <answer>`. End the
 reply with its `Next:` line (questions.md, The last line). These are
 review decisions: record no `--question` metrics for them (findings are
 recorded as `--spec-finding`).
