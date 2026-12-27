@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
+          "version": "0.33.0",
           "rules": [
             {
               "id": "spec-compliance/stack-md-modules-in-stack-deps"
@@ -66,15 +66,15 @@
       "properties": {
         "spec_id": "GO-FIXTURE",
         "last_review": {
-          "commit": "1cdf139b2047e1599c586339b82fec42b98ccd23",
-          "spec_sha256": "c1efbb72461ad7fa9312f5e06059c621a35dbf31ae6e33947ecd9a4c3bb33e2a",
+          "commit": "15d068c96bd3f90f8ffbd6af4db2e4ea7b69ba91",
+          "spec_sha256": "e414cde5057abe75ce0ad737cc535db3d349692311d9fe67114579e0a6326849",
           "ac_sha256": "bb9b58c3e0caaa6335bd5851706ed53bb09161061c258bba0c0b6e24d80cae84",
-          "at": "2026-12-24T02:06:57Z",
+          "at": "2026-12-27T05:10:26Z",
           "lenses": {
-            "security": "1cdf139b2047e1599c586339b82fec42b98ccd23",
-            "spec-compliance": "1cdf139b2047e1599c586339b82fec42b98ccd23"
+            "security": "15d068c96bd3f90f8ffbd6af4db2e4ea7b69ba91",
+            "spec-compliance": "15d068c96bd3f90f8ffbd6af4db2e4ea7b69ba91"
           },
-          "base_from": "last_review",
+          "base_from": "merge_base:origin/main",
           "dirty_lenses": [],
           "task_reviews": {
             "2.1": "64f385818e19605a4f5a563fe619c159142d3b0c",
