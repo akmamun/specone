@@ -148,6 +148,23 @@
       "move_index": 9,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SHELL",
+      "command_sha256": "a82dd3d1118fe84f3052f86039077016561821e6f776db69b481fc8159657477",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "05388463d8a450064ff75563f1f5a927dea56ef0",
+      "dirty": false,
+      "duration_s": 7.088,
+      "started_at": "2026-12-27T16:49:32Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SHELL\"\n==== FAILED cli: tests.test_guard_shell (exit 1) ====\n...................FFFFF.........\n======================================================================\nFAIL: test_GUARD_SHELL_AC02_heredoc_segment_reads_quotes_and_redirects (tests.test_guard_shell.ReviewFixesThreeTest.test_GUARD_SHELL_AC02_heredoc_segment_reads_quotes_and_redirects) (command='bash 2>&1 <<B\\nspecone approve X\\nB\\n')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 441, in test_GUARD_SHELL_AC02_heredoc_segment_reads_quotes_and_redirects\n    self.assertIn(HUMAN, reason(bash(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC02_heredoc_segment_reads_quotes_and_redirects (tests.test_guard_shell.ReviewFixesThreeTest.test_GUARD_SHELL_AC02_heredoc_segment_reads_quotes_and_redirects) (command=\"bash -s 'a;b' <<B\\nspecone approve X\\nB\\n\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 441, in test_GUARD_SHELL_AC02_heredoc_segment_reads_quotes_and_redirects\n    self.assertIn(HUMAN, reason(bash(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC02_heredoc_segment_reads_quotes_and_redirects (tests.test_guard_shell.ReviewFixesThreeTest.test_GUARD_SHELL_AC02_heredoc_segment_reads_quotes_and_redirects) (command='bash >|out <<B\\nspecone approve X\\nB\\n')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 441, in test_GUARD_SHELL_AC02_heredoc_segment_reads_quotes_and_redirects\n    self.assertIn(HUMAN, reason(bash(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC02_heredoc_segment_reads_quotes_and_redirects (tests.test_guard_shell.ReviewFixesThreeTest.test_GUARD_SHELL_AC02_heredoc_segment_reads_quotes_and_redirects) (command='bash &>log <<B\\nspecone approve X\\nB\\n')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 441, in test_GUARD_SHELL_AC02_heredoc_segment_reads_quotes_and_redirects\n    self.assertIn(HUMAN, reason(bash(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC02_heredoc_segment_reads_quotes_and_redirects (tests.test_guard_shell.ReviewFixesThreeTest.test_GUARD_SHELL_AC02_heredoc_segment_reads_quotes_and_redirects) (command='sh <&0 <<B\\nspecone approve X\\nB\\n')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 441, in test_GUARD_SHELL_AC02_heredoc_segment_reads_quotes_and_redirects\n    self.assertIn(HUMAN, reason(bash(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n----------------------------------------------------------------------\nRan 29 tests in 1.881s\n\nFAILED (failures=5)\nFAILED: 1 of 5 modules failed (5 modules, 87 tests, 5 workers (load 6.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

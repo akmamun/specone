@@ -3661,7 +3661,47 @@ def _bash_inner(command: str) -> list[str]:
     return found
 
 
-SEGMENT_BREAK = re.compile(r"[;&|(\n]")
+def _redirect_mark(char: str, before: str, after: str) -> bool:
+    """Whether a `&` or `|` is part of a redirect: `2>&1`, `&>`, `<&0`, `>|`."""
+    if char == "&":
+        return before in ("<", ">") or after == ">"
+    return char == "|" and before == ">"
+
+
+def _segment_breaks(command: str, bodies: dict[int, int]) -> list[int]:
+    """Where each simple command starts, in one pass (review F19, F20).
+
+    A `;`, `|`, `&`, `(` or line break outside quotes starts one; the `&` of
+    `2>&1`, `&>` and `<&` and the `|` of `>|` are redirects, and heredoc
+    bodies (start to end in `bodies`) are skipped.
+    """
+    breaks: list[int] = []
+    quote = ""
+    index = 0
+    while index < len(command):
+        if not quote and index in bodies:
+            index = max(bodies[index], index + 1)
+            continue
+        char = command[index]
+        before, after = command[index - 1 : index], command[index + 1 : index + 2]
+        if quote:
+            if char == "\\" and quote == '"':
+                index += 2
+                continue
+            if quote == '"' and command[index : index + 2] == "$(":
+                breaks.append(index + 2)  # `"$(cat <<EOF ...)"`: a command inside the quotes
+                index += 2
+                continue
+            quote = "" if char == quote else quote
+        elif char in "'\"":
+            quote = char
+        elif char == "\\":
+            index += 2
+            continue
+        elif char in ";&|(\n" and not _redirect_mark(char, before, after):
+            breaks.append(index + 1)
+        index += 1
+    return breaks
 
 
 def _shell_heredocs(command: str) -> list[str]:
@@ -3670,18 +3710,21 @@ def _shell_heredocs(command: str) -> list[str]:
         return []
     bodies: list[str] = []
     bare: dict[int, bool] = {}  # by segment start: whether its heredocs go to a shell
-    breaks = [m.end() for m in SEGMENT_BREAK.finditer(command)]
-    for start, _eol, body_start, body_end, _exact in _heredoc_scan(command)[2]:
+    heredocs = _heredoc_scan(command)[2]
+    breaks = _segment_breaks(command, {h[2]: h[3] for h in heredocs})
+    for start, _eol, body_start, body_end, _exact in heredocs:
         # review F10, F17: the simple command a heredoc belongs to, read once
         at = bisect.bisect_right(breaks, start) - 1
         segment = breaks[at] if at >= 0 else 0
         if segment not in bare:
             first = command.find("<<", segment, start + 2)
-            try:
-                words = shlex.split(command[segment:first], posix=True)
-            except ValueError:
-                words = []
-            bare[segment] = bool(words) and _shell_string(words)[1]
+            # review F19: redirects (`2>&1`, `&>`, `>|`) are not words of the command
+            split = _segments(CLOBBER.sub(">", command[segment:first]))
+            if split is None:
+                bare[segment] = True  # review F20: a segment it cannot split fails closed
+            else:
+                words = split[0][0] if split else []
+                bare[segment] = bool(words) and _shell_string(words)[1]
         if bare[segment]:
             bodies.append(command[body_start:body_end])
     return bodies
