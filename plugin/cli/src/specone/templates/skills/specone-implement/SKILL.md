@@ -96,7 +96,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - Exit 1 because this is not a git repository: write nothing, say so,
      and ask the user what to do.
    - Its `spec_paths` (uncommitted files in the spec's own folder, such as
-     the `design.md` the plan step just wrote): commit exactly those on the
+     a new `design.md`): commit exactly those on the
      new branch first, with the message `docs(<ID>): spec and plan`.
    - Its `user_paths` are the user's: they came along uncommitted; name
      them once and never stage, commit or undo them.
@@ -156,7 +156,7 @@ the scope, and a plan task's commit has the trailer line `Task: <n>`:
   `specone-fix`; `refactor(<ID>): <summary>` for a change with no new
   behavior).
 
-Every commit also stages `<spec folder>/state.json`, so a `git reset` or `git stash` never loses them.
+Every commit also stages `<spec folder>/state.json`.
 
 ## Quick lane
 

@@ -144,9 +144,8 @@ If `.specone/state/<ID>.handoff.md` exists, read it and pass it to the step.
 Load each step's internal skill with the Skill tool: `specone:plan`,
 `specone:implement`, `specone:review`, `specone:verify`, `specone:done` (in
 other tools the skills `specone-plan`, `specone-implement`,
-`specone-review`, `specone-verify`, `specone-done`). The step skill itself
-runs in this session, never in a subagent, because only this session can
-ask the user. Each step does its work in fresh agents that start only from
+`specone-review`, `specone-verify`, `specone-done`). The step skill runs
+in this session, never in a subagent: only this session can ask the user. Each step does its work in fresh agents that start only from
 `specone context <ID> --json` (with `--task <n>` for one task): plan,
 tests, each code task, each review lens, the verify spec sync and the
 knowledge update. Each agent returns a summary of at most 300 words.
@@ -240,7 +239,7 @@ using exactly what the user types: show its `command` (the skill
 `/specone:<name>`, one `$` prefix in Codex) or, only for a human-only step,
 its `owner_command` in Claude Code (`command` for an open blocker) and
 elsewhere the exact `cli_command` from `specone next`, bare, never your own
-full CLI path (a copied `specone-*` skill puts `! ` before it: questions.md **Owner steps**). Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
+full CLI path (copied `specone-*` skills add `! ` before it: questions.md **Owner steps**). Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
 and nothing else on the line. Put prerequisites, the offer to run the step
 and any question above that line. A reply that waits for the owner's answer ends with what they type (questions.md **The last line**).
 Ask for at most one command per reply, in that `Next:` line; ask for the next
