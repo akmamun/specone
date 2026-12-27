@@ -96,4 +96,4 @@ specone keeps a verify run valid only while no real file changes after it. Today
 - 2026-12-24: DONE-SHARED-FILES-AC01 amended: v0.32 batch close (2026-12-24): another spec review.sarif is a shared batch file (owner decision)
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-done-shared-files.md.
 - 2026-12-27: Amended by DONE-LEAN-AC03: the spec's own `spec.md` with unchanged AC and test-field hashes and kept `code` entries also keeps the verify run (owner approval of DONE-LEAN, D0034). No AC changed.
-- 2026-12-27: Amended by SHARED-TREE: the two Constraints that keep the dirty list and `done_uncommitted` unchanged: other specs' uncommitted record files are left out of the dirty list (SHARED-TREE-AC01) (pending the owner's approval of SHARED-TREE). No AC changed.
+- 2026-12-27: Amended by SHARED-TREE: the two Constraints that keep the dirty list and `done_uncommitted` unchanged: other specs' uncommitted record files are left out of the dirty list (SHARED-TREE-AC01). No AC changed.

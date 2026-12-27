@@ -109,4 +109,4 @@ same every time (D0011) and no model has to guess it.
 - 2026-12-23: CLI-MAP-AC05 updated to today's behavior before baseline approval: a spec branch without the base tip is not used; with no usable branch it exits 1 and only `metrics.json` changes (MAP-FILL-BRANCH-AC01).
 - 2026-12-25: CLI-MAP-AC06, CLI-MAP-AC07 amended: fix: map --fill adds files that merges brought in, and refuses on a build branch without feat/<id>
 - 2026-12-25: Done (full lane); change note changes/2026-12-25-cli-map.md.
-- 2026-12-27: Amended by SHARED-TREE: CLI-MAP-AC05, CLI-MAP-AC06: `map --fill` leaves out every path under `specs_dir`, from commits and from uncommitted changes (SHARED-TREE-AC03) (pending the owner's approval of SHARED-TREE). AC text unchanged.
+- 2026-12-27: Amended by SHARED-TREE: CLI-MAP-AC05, CLI-MAP-AC06: `map --fill` leaves out every path under `specs_dir`, from commits and from uncommitted changes (SHARED-TREE-AC03). AC text unchanged.
