@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.33.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "BANG-SPACE",
+        "last_review": {
+          "commit": "f64ca0b27a36fef32fff8fe0841ff793711ab0a0",
+          "spec_sha256": "cb839bc794e6fe154a4318d975ab3b6a45f922da906c4c6d8be1bd26b42f4a55",
+          "ac_sha256": "625778fb884539fe08e98aa4168ce8c06de258988617b2040452e66830c9974b",
+          "at": "2026-12-27T13:31:17Z",
+          "lenses": {
+            "spec-compliance": "f64ca0b27a36fef32fff8fe0841ff793711ab0a0",
+            "security": "f64ca0b27a36fef32fff8fe0841ff793711ab0a0"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}
