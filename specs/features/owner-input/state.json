@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "OWNER-INPUT",
+  "state": "spec_review",
+  "lane": "full",
+  "approval": null,
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-27T08:35:57Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-27T08:42:09Z",
+      "by": "specone",
+      "note": "draft reviewed (12 findings fixed); ready for owner approval",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

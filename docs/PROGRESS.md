@@ -27,6 +27,13 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   seen on the release PR) and GO-FIXTURE-AC03 (a test only the merge queue's
   `make mass` runs). Release checks: `make check` and `make mass` both
   before the release push. Next: the owner picks the next batch.
+- **v0.34 batch (started 2026-12-27):** integration branch `v034`, worktree
+  `~/specone-wt/owner-input` (branch `track/owner-input`). Spec OWNER-INPUT
+  (owner steps that work in every tool: `!` owner lines in copied skills,
+  every waiting reply ends with what to type, picked security skip reasons,
+  approve guard hooks for Codex, Copilot CLI and Gemini CLI) is in
+  `spec_review` after one spec review (12 findings fixed). Source:
+  docs/proposals/2026-12-27-codex-owner-steps.md. Next: owner approves the ACs.
 
 ## v0.33.0 batch (released 2026-12-27)
 
