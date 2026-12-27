@@ -43,7 +43,7 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for the dirty list, its four uses and `map --fill` (covers: SHARED-TREE-AC01, SHARED-TREE-AC02, SHARED-TREE-AC03)
+- [x] 1.1 Write failing tests for the dirty list, its four uses and `map --fill` (covers: SHARED-TREE-AC01, SHARED-TREE-AC02, SHARED-TREE-AC03)
 - [ ] 1.2 Drop other specs' record files from the dirty list; keep own entries, renames and unknown states (covers: SHARED-TREE-AC01, SHARED-TREE-AC02; reuse: `_shared_file` (plugin/cli/src/specone/workflow.py:700))
 - [ ] 1.3 Leave out `specs_dir` in `map --fill` (covers: SHARED-TREE-AC03; reuse: `_left_out` (plugin/cli/src/specone/map.py:232))
 - [ ] 1.4 Remove the stray `code` entries of QUESTIONS-ONCE (covers: none, data fix; new pattern: a one-time front matter edit, no code)

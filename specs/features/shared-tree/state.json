@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SHARED-TREE",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -25,7 +25,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SHARED-TREE",
+      "command_sha256": "ef45dac9307e933b5b274533e3cff97d63bda20bc82d2532d3208f4a4e595cca",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4bf939027d570ecce9aa1803d962ca02a4b53c85",
+      "dirty": true,
+      "duration_s": 27.088,
+      "started_at": "2026-12-27T13:35:02Z",
+      "output_tail": "tures/other/changes/2026-12-27-[141 chars].md'] != []\n\nFirst list contains 5 additional elements.\nFirst extra element 0:\n'specs/features/other/changes/2026-12-27-other.md'\n\n+ []\n- ['specs/features/other/changes/2026-12-27-other.md',\n-  'specs/features/other/changes/a.md',\n-  'specs/features/other/pr.md',\n-  'specs/features/other/review.sarif',\n-  'specs/features/other/spec.md']\n\n======================================================================\nFAIL: test_SHARED_TREE_AC01_review_lens_not_dirty (tests.test_shared_tree.RecordFilesAC01Test.test_SHARED_TREE_AC01_review_lens_not_dirty)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_shared_tree.py\", line 122, in test_SHARED_TREE_AC01_review_lens_not_dirty\n    self.assertEqual(self.lenses_dirty(root), [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['security', 'spec-compliance'] != []\n\nFirst list contains 2 additional elements.\nFirst extra element 0:\n'security'\n\n- ['security', 'spec-compliance']\n+ []\n\n======================================================================\nFAIL: test_SHARED_TREE_AC01_testrun_not_dirty (tests.test_shared_tree.RecordFilesAC01Test.test_SHARED_TREE_AC01_testrun_not_dirty)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_shared_tree.py\", line 128, in test_SHARED_TREE_AC01_testrun_not_dirty\n    self.assertFalse(self.run_dirty(root))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not false\n\n======================================================================\nFAIL: test_SHARED_TREE_AC01_skip_proven_reuses (tests.test_shared_tree.SkipProvenAC01Test.test_SHARED_TREE_AC01_skip_proven_reuses)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_shared_tree.py\", line 150, in test_SHARED_TREE_AC01_skip_proven_reuses\n    self.assertEqual(payload.get(\"proven_by\"), OTHER, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'OTHER' : {'schema': 'specone.testrun/1', 'ok': True, 'id': 'DEMO', 'run': {'phase': 'verify', 'command': '/opt/homebrew/opt/python@3.15/bin/python3.15 -c \"import pathlib; pathlib.Path(r\\'/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmptd9q8_dp/ran\\').touch()\"', 'command_sha256': '5cacf44129f6cae35a308b95fec86420aa85a3e532b2529b54dae118e33e8adf', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': 'aa972b1da20f85ccbaad7dcd9f2a86d98eba64ff', 'dirty': True, 'duration_s': 0.031, 'started_at': '2026-12-27T13:35:15Z', 'output_tail': '', 'move_index': 7, 'collection_error': False}, 'reuse_refused': \"no reuse of another spec's run: 1 uncommitted feature files\", 'claim': {'folder': '/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmppxeaudw4', 'branch': 'main', 'tool': 'unknown', 'at': '2026-12-27T13:35:15Z', 'history': [], 'stalled': False}}\n\n======================================================================\nFAIL: test_SHARED_TREE_AC02_rename_across_the_line_and_own_entries (tests.test_shared_tree.StillDirtyAC02Test.test_SHARED_TREE_AC02_rename_across_the_line_and_own_entries)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_shared_tree.py\", line 170, in test_SHARED_TREE_AC02_rename_across_the_line_and_own_entries\n    self.assertIn(\"src/x.py\", dirty_list(root) or [])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'src/x.py' not found in ['specs/features/other/changes/x.md']\n\n----------------------------------------------------------------------\nRan 12 tests in 26.437s\n\nFAILED (failures=13)\nFAILED: 1 of 1 modules failed (1 modules, 12 tests, 5 workers (load 15.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -60,6 +78,15 @@
       "at": "2026-12-27T13:33:38Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-27T13:33:42Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
