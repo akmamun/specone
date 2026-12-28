@@ -657,11 +657,47 @@ class SpecSyncEightTest(unittest.TestCase):
     def test_GUARD_SHELL_AC04_git_options_before_commit_or_tag_allowed(self) -> None:
         for command in (
             'git -C . commit -m "pulls/1/reviews event=APPROVE"',
-            'git -c user.name=x tag -m "pulls/1/reviews event=APPROVE" v1',
             'git --no-pager commit -m "pulls/1/reviews event=APPROVE"',
         ):
             with self.subTest(command=command):
                 self.assertEqual(hook(bash(command)), "")
+
+
+class ReviewFixesEightTest(unittest.TestCase):
+    def test_GUARD_SHELL_AC04_git_config_options_keep_the_check(self) -> None:
+        # review F36 F38: only git's plain options keep the commit/tag message exemption.
+        url = "https://api.github.com/repos/o/r/pulls/1/reviews"
+        for command in (
+            f'git -c core.editor="curl -X POST {url} -d event=APPROVE #" commit',
+            'git --namespace x commit -d "pulls/1/reviews event=APPROVE"',
+            'git --config-env=a=b commit -m "pulls/1/reviews event=APPROVE"',
+        ):
+            with self.subTest(command=command):
+                self.assertIn("approving a pull request", reason(bash(command)))
+
+    def test_GUARD_SHELL_AC03_curly_quoted_pieces_are_joined(self) -> None:
+        # review F37
+        for command in (
+            "iex (\u2018spec\u2019+\u2018one approve X\u2019)",
+            "& (\u201cspec\u201d+\u201cone\u201d) approve X",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(HUMAN, reason(ps(command)))
+
+    def test_GUARD_SHELL_AC03_subexpressions_in_double_here_strings(self) -> None:
+        # review F39: PowerShell runs $(...) inside @"..."@.
+        command = "$x = @\"\nit\"s $(& ('spec'+'one') approve X)\n\"@"
+        self.assertIn(HUMAN, reason(ps(command)))
+
+    def test_GUARD_SHELL_AC03_comments_after_any_token_start(self) -> None:
+        # review F40
+        for command in (
+            "$x = (# it's\n1); & ('spec'+'one') approve X",
+            "$x =# it's\n1; & ('spec'+'one') approve X",
+            "if ($true) {# it's\n}; & ('spec'+'one') approve X",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(HUMAN, reason(ps(command)))
 
 
 if __name__ == "__main__":

@@ -488,7 +488,12 @@ def _text_reader(piece: str) -> bool:
         return False
     if any(_path_flag(word) for word in words):
         return False
-    rest = iter(words[1:])
+    return _subcommand(first, words[1:]) in TEXT_SUBCOMMANDS[first]
+
+
+def _subcommand(first: str, words: list[str]) -> str | None:
+    """The subcommand after plain options only; None when an option may change it (review F20)."""
+    rest = iter(words)
     for word in rest:
         if first == "git" and word == "-C":  # `git -C <dir> commit`
             next(rest, None)
@@ -497,10 +502,10 @@ def _text_reader(piece: str) -> bool:
         elif word.startswith("--") and "=" in word and not word.startswith(CHANGES_PROGRAM):
             continue  # `git --git-dir=<dir> commit`
         elif word.startswith("-"):  # `-c alias.x='!sh'`, `--namespace commit x`, `gh -R`
-            return False
+            return None
         else:
-            return word in TEXT_SUBCOMMANDS[first]
-    return False
+            return word
+    return None
 
 
 def _writes_file(piece: str) -> bool:
@@ -3917,7 +3922,7 @@ def _shell_heredocs(command: str) -> list[str]:
 def _ps_join(text: str) -> str:
     """PowerShell literal string pieces joined, with `+` and parentheses gone (AC03)."""
     out: list[str] = []
-    for piece in PS_PIECE.findall(text):
+    for piece in PS_PIECE.findall(text.translate(PS_CURLY_QUOTES)):  # review F37
         if piece[:1] == "'":
             out.append(piece[1:-1].replace("''", "'"))
         elif piece[:1] == '"':
@@ -3948,16 +3953,18 @@ def _ps_statement_end(command: str, start: int) -> int:
     return index
 
 
+PS_WORD_BREAKS = " \t\r\n;(){},|&="
+
+
 def _ps_skip(command: str, index: int) -> int:
     """The end of a here-string or comment that starts at `index` in code, else `index`."""
-    if command.startswith(("@'\n", '@"\n', "@'\r\n", '@"\r\n'), index):
-        close = "\n" + command[index + 1] + "@"
-        end = command.find(close, index + 2)
-        return len(command) if end < 0 else end + len(close)
+    if command.startswith(("@'\n", "@'\r\n"), index):
+        end = command.find("\n'@", index + 2)
+        return len(command) if end < 0 else end + 3
     if command.startswith("<#", index):
         end = command.find("#>", index + 2)
         return len(command) if end < 0 else end + 2
-    if command[index] == "#" and command[index - 1 : index] in ("", " ", "\t", "\n", ";"):
+    if command[index] == "#" and (index == 0 or command[index - 1] in PS_WORD_BREAKS):  # review F40
         end = command.find("\n", index)
         return len(command) if end < 0 else end
     return index
@@ -3975,12 +3982,14 @@ def _ps_quoted(command: str) -> list[bool]:
     """
     command = command.translate(PS_CURLY_QUOTES)  # review F35: curly quotes are quotes
     inside: list[bool] = []
-    stack = ["c"]  # c: code, s: '...', d: "...", p: `$(...)` (code) inside "..."
+    stack = [
+        "c"
+    ]  # c: code, s: '...', d: "...", h: @"..."@, p: `$(...)` (code) inside "..." or @"..."@
     depth = [0]  # open parentheses in each code level
     index = 0
     while index < len(command):
         char, top = command[index], stack[-1]
-        text = top in "sd"
+        text = top in "sdh"
         if char == "`" and top != "s":
             inside += [text, text][: len(command) - index]
             index += 2
@@ -3988,8 +3997,13 @@ def _ps_quoted(command: str) -> list[bool]:
         if top == "s":
             if char == "'":
                 stack.pop()
-        elif top == "d":
-            if char == '"':
+        elif top in "dh":
+            if top == "h" and command.startswith('\n"@', index):  # review F39
+                inside += [True] * 3
+                stack.pop()
+                index += 3
+                continue
+            if top == "d" and char == '"':
                 stack.pop()
             elif command.startswith("$(", index):
                 inside += [True, False]
@@ -3997,6 +4011,11 @@ def _ps_quoted(command: str) -> list[bool]:
                 depth.append(0)
                 index += 2
                 continue
+        elif command.startswith(('@"\n', '@"\r\n'), index):  # review F39
+            stack.append("h")
+            inside += [True, True]
+            index += 2
+            continue
         elif (end := _ps_skip(command, index)) > index:  # a here-string or a comment is text
             inside += [True] * (end - index)
             index = end
@@ -4128,14 +4147,6 @@ def _http_approves_text(text: str) -> bool:
     return REVIEW_TARGET.search(plain) is not None and EVENT_APPROVE.search(plain) is not None
 
 
-def _git_subcommand(words: list[str]) -> str | None:
-    """The git subcommand after git's global options (`-C <path>`, `-c <name=value>`, `--x`)."""
-    index = 0
-    while index < len(words) and words[index].startswith("-"):
-        index += 2 if words[index] in ("-C", "-c") else 1
-    return words[index] if index < len(words) else None
-
-
 def _raw_http_approves(words: list[str]) -> bool:
     """Whether a program's words approve a pull request through raw HTTP (GUARD-SHELL-AC04)."""
     index = _command_index(words)
@@ -4143,7 +4154,7 @@ def _raw_http_approves(words: list[str]) -> bool:
         return False
     name = words[index].replace("\\", "/").rsplit("/", 1)[-1].lower()
     if name in TEXT_PROGRAMS or (
-        name == "git" and _git_subcommand(words[index + 1 :]) in ("commit", "tag")
+        name == "git" and _subcommand("git", words[index + 1 :]) in ("commit", "tag")
     ):
         return False
     return _http_approves_text(" ".join(words[index:]))

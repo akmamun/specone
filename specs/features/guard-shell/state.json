@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SHELL",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -471,6 +471,23 @@
       "move_index": 32,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SHELL",
+      "command_sha256": "a82dd3d1118fe84f3052f86039077016561821e6f776db69b481fc8159657477",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3f66c27b754913932ca6eddc647054532fdf0abf",
+      "dirty": true,
+      "duration_s": 25.512,
+      "started_at": "2026-12-28T01:15:07Z",
+      "output_tail": ")')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 685, in test_GUARD_SHELL_AC03_curly_quoted_pieces_are_joined\n    self.assertIn(HUMAN, reason(ps(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC03_curly_quoted_pieces_are_joined (tests.test_guard_shell.ReviewFixesEightTest.test_GUARD_SHELL_AC03_curly_quoted_pieces_are_joined) (command='& (\u201cspec\u201d+\u201cone\u201d) approve X')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 685, in test_GUARD_SHELL_AC03_curly_quoted_pieces_are_joined\n    self.assertIn(HUMAN, reason(ps(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC03_subexpressions_in_double_here_strings (tests.test_guard_shell.ReviewFixesEightTest.test_GUARD_SHELL_AC03_subexpressions_in_double_here_strings)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 690, in test_GUARD_SHELL_AC03_subexpressions_in_double_here_strings\n    self.assertIn(HUMAN, reason(ps(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC04_git_config_options_keep_the_check (tests.test_guard_shell.ReviewFixesEightTest.test_GUARD_SHELL_AC04_git_config_options_keep_the_check) (command='git -c core.editor=\"curl -X POST https://api.github.com/repos/o/r/pulls/1/reviews -d event=APPROVE #\" commit')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 676, in test_GUARD_SHELL_AC04_git_config_options_keep_the_check\n    self.assertIn(\"approving a pull request\", reason(bash(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'approving a pull request' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC04_git_config_options_keep_the_check (tests.test_guard_shell.ReviewFixesEightTest.test_GUARD_SHELL_AC04_git_config_options_keep_the_check) (command='git --config-env=a=b commit -m \"pulls/1/reviews event=APPROVE\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 676, in test_GUARD_SHELL_AC04_git_config_options_keep_the_check\n    self.assertIn(\"approving a pull request\", reason(bash(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'approving a pull request' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC06_separator_runs_are_linear (tests.test_guard_shell.ReviewFixesTwoTest.test_GUARD_SHELL_AC06_separator_runs_are_linear)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 430, in test_GUARD_SHELL_AC06_separator_runs_are_linear\n    self.assertLess(time.perf_counter() - start, 1.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1.7480159169062972 not less than 1.0\n\n----------------------------------------------------------------------\nRan 54 tests in 4.809s\n\nFAILED (failures=9)\nFAILED: 1 of 5 modules failed (5 modules, 112 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 34,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -769,6 +786,15 @@
       "by": "specone",
       "note": "green",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-28T01:14:48Z",
+      "by": "akmamun",
+      "note": "Owner allows one more fix round for F36 F37 F38 (and F39 F40), 2026-12-28",
+      "rework": true,
       "forced": false
     }
   ],
