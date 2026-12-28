@@ -2473,11 +2473,12 @@ def _self_targets(words: list[str]) -> list[str]:
     `git mv` SELF_ONLY; `git checkout`/`git restore` paths from a revision are marked
     RESTORED.
     """
-    icase = any(  # GUARD-GAPS-THREE-AC02: case-blind pathspecs from the environment
-        word.startswith("GIT_ICASE_PATHSPECS=")
-        for word in itertools.takewhile(ASSIGNMENT.fullmatch, words)
+    command = _unwrap(words)
+    icase = any(  # GUARD-GAPS-THREE-AC02: case-blind pathspecs set before the command,
+        word.startswith("GIT_ICASE_PATHSPECS=")  # also by `env`/`sudo` (review F1)
+        for word in words[: len(words) - len(command)]
     )
-    words = _unwrap(words)
+    words = command
     if not words:
         return []
     tool = words[0].rsplit("/", 1)[-1].lower()

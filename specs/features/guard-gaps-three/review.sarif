@@ -9,6 +9,9 @@
           "version": "0.34.0",
           "rules": [
             {
+              "id": "task/body-scan-per-program-unbounded"
+            },
+            {
               "id": "task/icase-env-after-wrapper"
             }
           ]
@@ -57,19 +60,69 @@
               "file_sha256": "1c34bbc375b92211b5dd3e29bfc5228fe6ee35b66598159fc76ed66eb9948776"
             }
           }
+        },
+        {
+          "ruleId": "task/body-scan-per-program-unbounded",
+          "level": "error",
+          "message": {
+            "text": "The file is read only once, but _http_body_approves rebuilds the 1 MB body and regex-scans it again for every curl or wget program, so a 64,000-character call with thousands of programs naming one 1 MB non-approving file is not one bounded pass, and the bounded-pass test checks only a single program."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4452
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "major",
+            "slug": "body-scan-per-program-unbounded",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4452,
+            "ac": "GUARD-GAPS-THREE-AC04",
+            "summary": "The file is read only once, but _http_body_approves rebuilds the 1 MB body and regex-scans it again for every curl or wget program, so a 64,000-character call with thousands of programs naming one 1 MB non-approving file is not one bounded pass, and the bounded-pass test checks only a single program.",
+            "evidence": "Inside `for words_text, names in programs:` the code joins the cached file texts into body and runs _http_approves_text(body) and REVIEW_TARGET.search again per program; the texts cache only skips the re-read.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Work out once per distinct file text whether it holds a review target and the APPROVE event (cache by real path); per program check only its words plus those cached flags. Add a test with many separate curl programs naming one 1 MB COMMENT file.",
+            "status": "open",
+            "first_seen": "2026-12-28T14:04:24Z",
+            "seen_commit": "cfd28a168d4f6a9518e1bf85966e719801558ffc",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "805cdf68408fb504221e1c06a5d984cea32499cd22a88379ed81a3d60bdd52b9"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "GUARD-GAPS-THREE",
         "last_review": {
           "task_reviews": {
-            "2.1": "6d1cf18d51f98c0dfde84d331cc0dc30010df760"
+            "2.1": "6d1cf18d51f98c0dfde84d331cc0dc30010df760",
+            "2.2": "cfd28a168d4f6a9518e1bf85966e719801558ffc"
           },
           "task_rounds": {
             "2.1": [
               {
                 "commit": "6d1cf18d51f98c0dfde84d331cc0dc30010df760",
                 "at": "2026-12-28T14:01:57Z"
+              }
+            ],
+            "2.2": [
+              {
+                "commit": "cfd28a168d4f6a9518e1bf85966e719801558ffc",
+                "at": "2026-12-28T14:04:24Z"
               }
             ]
           }
