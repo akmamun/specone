@@ -128,9 +128,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-security.md` (in other tools,
      `references/reviewer-spec-compliance.md` and
      `references/reviewer-security.md` in this skill's folder).
-   - The spec-compliance lens also reports each piece of code no AC needs
-     (its checklist item 3, D0021): the finding names the code and its
-     summary says "no AC requires it".
+   - Code no AC needs: follow **Unneeded code** in [findings.md](findings.md).
    - Each reviewer returns
      `{"status": "ok", "findings": [...], "summary": "<= 300 words"}`. Keep
      only that.
@@ -142,11 +140,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      second reviewer; its minor and nit findings are recorded as found, with
      `"verified": false`.
      Give it the diff file and, per finding, only `file`, `line` and
-     `summary`, plus `same_as` when set. It returns the findings it
-     reproduced, complete, with `"verified": false`. Fixed claims
-     (`"fixed": true`) skip the second pass and are recorded as returned. Inline: do the second pass yourself, reading
-     only the code each finding points at. Tell the user how
-     many blocker and major findings were dropped.
+     `summary`, plus `same_as` when set. Follow **Second pass** in
+     [findings.md](findings.md). Tell the user how many blocker and major
+     findings were dropped.
    - Pipe the reproduced list as JSON on stdin, with a quoted heredoc, to
      `specone findings add <ID> --lens <lens> --json`.
      A lens with no findings is still recorded with `[]` (it closes the

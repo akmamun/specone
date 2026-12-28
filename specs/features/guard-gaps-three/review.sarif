@@ -122,7 +122,8 @@
         "last_review": {
           "task_reviews": {
             "2.1": "aa7da14041dadab2161ae753d7674b008d93d1ce",
-            "2.2": "0b1b943fcd2e8cd4c805d6e6cd6bc6ec3c2ed4ca"
+            "2.2": "0b1b943fcd2e8cd4c805d6e6cd6bc6ec3c2ed4ca",
+            "3.1": "df2ad8899873ef464e8d0ba9ef018ada15357108"
           },
           "task_rounds": {
             "2.1": [
@@ -143,6 +144,12 @@
               {
                 "commit": "0b1b943fcd2e8cd4c805d6e6cd6bc6ec3c2ed4ca",
                 "at": "2026-12-28T14:09:26Z"
+              }
+            ],
+            "3.1": [
+              {
+                "commit": "df2ad8899873ef464e8d0ba9ef018ada15357108",
+                "at": "2026-12-28T14:47:17Z"
               }
             ]
           }
