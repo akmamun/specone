@@ -12,12 +12,13 @@ the two keep matching.
 - AC01: `SECRET_ASSIGN_RE`'s separator group takes an optional closing
   quote before `:` or `=` (`(["']?\s*[:=]\s*)`), so `"api_key": "v"` keeps
   the key and its quotes and masks the value. `_mask_assign` is unchanged.
-- AC02: a masking-only `BEARER_RE` (`(?i)\b(bearer\s+)[A-Za-z0-9._~+/-]{16,}=*`),
+- AC02: a masking-only `BEARER_RE` (`(?i)\b(bearer[ \t]+)[A-Za-z0-9._~+/-]{16,}=*`),
   applied in `mask_secret_values` after the value patterns. It is not in
   `SECRET_VALUE_KINDS`, so `specone audit` kinds and schema stay the same.
 - AC03: a masking-only `CUT_KEY_RE`: the BEGIN line, then key data runs
   split by whitespace or a `\n`/`\r` escape (a key inside a JSON string),
-  applied after the value patterns (a full block is already masked). The
+  applied after the value patterns (a full block is already masked). A
+  lookahead asks for at least 8 key data characters in total. The
   separators share no character with the runs, so matching stays linear.
   The `private-key` audit kind is unchanged: `audit_checks` splits it at
   `.*?` for its fast search.
