@@ -44,6 +44,12 @@
       "value": "GUARD-SELF hit the review round limit (3). Open: F18 major large-hook-file-escaped-text-bypass (fix ready: refuse a Write/Edit/MultiEdit whose result would exceed MAX_HOOK_FILE when the file holds the hook now), F14 and F16 minor (owner.py launcher race; .gitmodules relative launcher, documented). Allow one more fix round (forced move to implementing), or waive?",
       "step": "review",
       "at": "2026-12-27T16:17:23Z"
+    },
+    {
+      "kind": "question",
+      "value": "GUARD-SELF hit the review round limit (3 fix rounds). Spec sync is clean (recorded). Open: F21 major (rm -rf .codex / mv .gemini x removes a shared hook file; no AC names folder removal for shared hook files: amend AC02 or waive), F26 major (cp -S -t x/specone .specone/bin/ \u2014 a value flag written as its own word before -t hides the real target; fix is in-AC, ready, needs one more round), F27 minor (piped patch text not read; AC03 scope), F28 minor (chmod 000 on a shared hook file allowed per AC01/AC02), F16 minor (accepted gap). Recommended: allow one more fix round for F26, and amend AC02 to refuse removal/move of a folder that holds a shared hook file with the hook (F21), or waive F21.",
+      "step": "review",
+      "at": "2026-12-28T00:31:25Z"
     }
   ],
   "summary": null

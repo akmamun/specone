@@ -51,6 +51,9 @@
               "id": "security/restore-specs-ancestor-false-refusal"
             },
             {
+              "id": "security/shared-hook-chmod-unreadable"
+            },
+            {
               "id": "security/shared-hook-folder-removal"
             },
             {
@@ -1065,7 +1068,7 @@
           "ruleId": "security/shared-hook-folder-removal",
           "level": "error",
           "message": {
-            "text": "Removing or moving the folder that holds a shared hook file (`rm -rf .gemini`, `mv .codex x`) is still not refused."
+            "text": "Removing or moving the folder that holds a shared hook file (`rm -rf .codex`, `mv .gemini x`) deletes the specone hook."
           },
           "locations": [
             {
@@ -1087,19 +1090,19 @@
             "file": "plugin/cli/src/specone/guard.py",
             "line": 2143,
             "ac": "GUARD-SELF-AC02",
-            "summary": "Removing or moving the folder that holds a shared hook file (`rm -rf .gemini`, `mv .codex x`) is still not refused.",
-            "evidence": "SELF_FOLDERS has no .gemini or .codex entry.",
+            "summary": "Removing or moving the folder that holds a shared hook file (`rm -rf .codex`, `mv .gemini x`) deletes the specone hook.",
+            "evidence": "SELF_FOLDERS has no .codex/.gemini entry.",
             "verified": false,
-            "cwe": "CWE-284",
+            "cwe": "CWE-693",
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T00:04:04Z",
-            "seen_commit": "779acd3475821b64e63a595328abf0ea87a84352",
+            "seen_commit": "dd59d8afe99386861ee51cad042328748c3b5654",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "09a971a0a03a849a7194d26a2bd0e8b9d19a8c9756cd4f6d736061f46ff1605d"
+              "file_sha256": "d85659ab39bfd748c47459c13e79a2f8db99b98c79c0676bcc7e8c43a98b875d"
             }
           }
         },
@@ -1270,7 +1273,8 @@
         },
         {
           "ruleId": "spec-compliance/move-target-option-missed",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The move branch of _folder_targets checks only the exact word -t, not _target_option, so `mv --target-directory=.github x` and `mv -ft.github x` are not refused."
           },
@@ -1299,11 +1303,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:24:45Z",
             "seen_commit": "779acd3475821b64e63a595328abf0ea87a84352",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T00:31:09Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "dd59d8afe99386861ee51cad042328748c3b5654",
+              "at": "2026-12-28T00:31:09Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "09a971a0a03a849a7194d26a2bd0e8b9d19a8c9756cd4f6d736061f46ff1605d"
@@ -1314,7 +1323,7 @@
           "ruleId": "security/bundled-flag-value-misread",
           "level": "error",
           "message": {
-            "text": "Any short-option word that contains a t is taken as a -t target option even when an earlier letter takes a value, so `install -gstaff evil .specone/bin/specone` or `cp -Sxt evil .specone/bin/specone` takes evil as the target folder and misses the launcher."
+            "text": "A value flag written as its own word (`cp -S -t x/specone .specone/bin/`, `--suffix -t`, `-bS -t`) makes the parser treat the suffix value `-t` as the target option, so the real target folder is never checked."
           },
           "locations": [
             {
@@ -1323,7 +1332,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 2576
+                  "startLine": 2561
                 }
               }
             }
@@ -1334,21 +1343,21 @@
             "severity": "major",
             "slug": "bundled-flag-value-misread",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 2576,
+            "line": 2561,
             "ac": "GUARD-SELF-AC01",
-            "summary": "Any short-option word that contains a t is taken as a -t target option even when an earlier letter takes a value, so `install -gstaff evil .specone/bin/specone` or `cp -Sxt evil .specone/bin/specone` takes evil as the target folder and misses the launcher.",
-            "evidence": "_target_option: word.startswith('-') and 't' in word[1:].",
+            "summary": "A value flag written as its own word (`cp -S -t x/specone .specone/bin/`, `--suffix -t`, `-bS -t`) makes the parser treat the suffix value `-t` as the target option, so the real target folder is never checked.",
+            "evidence": "TARGET_BUNDLE matches a standalone -t right after -S/--suffix; _copy_targets and _target_folder take the next word as the folder.",
             "verified": false,
-            "cwe": "CWE-184",
+            "cwe": "CWE-20",
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T00:24:46Z",
-            "seen_commit": "779acd3475821b64e63a595328abf0ea87a84352",
+            "seen_commit": "dd59d8afe99386861ee51cad042328748c3b5654",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "09a971a0a03a849a7194d26a2bd0e8b9d19a8c9756cd4f6d736061f46ff1605d"
+              "file_sha256": "d85659ab39bfd748c47459c13e79a2f8db99b98c79c0676bcc7e8c43a98b875d"
             }
           }
         },
@@ -1356,7 +1365,7 @@
           "ruleId": "security/piped-patch-text-unchecked",
           "level": "warning",
           "message": {
-            "text": "Patch headers are read only from heredocs and here-strings (as AC03 says); a patch piped in by echo or printf, or by process substitution, is not checked."
+            "text": "Patch text piped into git apply/patch from echo/printf is not read (within AC03's heredoc/here-string scope)."
           },
           "locations": [
             {
@@ -1365,7 +1374,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 2452
+                  "startLine": 2448
                 }
               }
             }
@@ -1376,21 +1385,63 @@
             "severity": "minor",
             "slug": "piped-patch-text-unchecked",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 2452,
+            "line": 2448,
             "ac": "GUARD-SELF-AC03",
-            "summary": "Patch headers are read only from heredocs and here-strings (as AC03 says); a patch piped in by echo or printf, or by process substitution, is not checked.",
-            "evidence": "_patch_write texts from _heredoc_scan and _here_strings only.",
+            "summary": "Patch text piped into git apply/patch from echo/printf is not read (within AC03's heredoc/here-string scope).",
+            "evidence": "_patch_write reads heredoc and here-string text only.",
             "verified": false,
-            "cwe": "CWE-184",
+            "cwe": "CWE-693",
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T00:24:46Z",
-            "seen_commit": "779acd3475821b64e63a595328abf0ea87a84352",
+            "seen_commit": "dd59d8afe99386861ee51cad042328748c3b5654",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "09a971a0a03a849a7194d26a2bd0e8b9d19a8c9756cd4f6d736061f46ff1605d"
+              "file_sha256": "d85659ab39bfd748c47459c13e79a2f8db99b98c79c0676bcc7e8c43a98b875d"
+            }
+          }
+        },
+        {
+          "ruleId": "security/shared-hook-chmod-unreadable",
+          "level": "warning",
+          "message": {
+            "text": "chmod 000 on .codex/hooks.json or .gemini/settings.json is allowed (AC01 limits chmod to AC01 files), so the host can no longer load the hook and the unopenable file then counts as not holding it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3436
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F28",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "shared-hook-chmod-unreadable",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3436,
+            "ac": "GUARD-SELF-AC02",
+            "summary": "chmod 000 on .codex/hooks.json or .gemini/settings.json is allowed (AC01 limits chmod to AC01 files), so the host can no longer load the hook and the unopenable file then counts as not holding it.",
+            "evidence": "hook_file_write skips CHMOD values; _hook_events treats OSError as no hook.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T00:31:10Z",
+            "seen_commit": "dd59d8afe99386861ee51cad042328748c3b5654",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d85659ab39bfd748c47459c13e79a2f8db99b98c79c0676bcc7e8c43a98b875d"
             }
           }
         }
@@ -1398,13 +1449,13 @@
       "properties": {
         "spec_id": "GUARD-SELF",
         "last_review": {
-          "commit": "779acd3475821b64e63a595328abf0ea87a84352",
+          "commit": "dd59d8afe99386861ee51cad042328748c3b5654",
           "spec_sha256": "af23f5da805043b1d8cb8035c39d69407d1f16bb7aa95794faa53acb69cc3b55",
           "ac_sha256": "bcd6dfff053cfed48463f043bfe3037002dece475e72a2e07ad941dc8dcd1754",
-          "at": "2026-12-28T00:24:46Z",
+          "at": "2026-12-28T00:31:10Z",
           "lenses": {
-            "spec-compliance": "779acd3475821b64e63a595328abf0ea87a84352",
-            "security": "779acd3475821b64e63a595328abf0ea87a84352"
+            "spec-compliance": "dd59d8afe99386861ee51cad042328748c3b5654",
+            "security": "dd59d8afe99386861ee51cad042328748c3b5654"
           },
           "base_from": "last_review",
           "dirty_lenses": []

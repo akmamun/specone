@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SELF",
-  "state": "implementing",
+  "state": "blocked",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -27,8 +27,8 @@
       "email": "10064901+akmamun@users.noreply.github.com"
     }
   },
-  "blocked_from": null,
-  "question": null,
+  "blocked_from": "reviewing",
+  "question": "GUARD-SELF hit the review round limit (3 fix rounds). Spec sync is clean (recorded). Open: F21 major (rm -rf .codex / mv .gemini x removes a shared hook file; no AC names folder removal for shared hook files: amend AC02 or waive), F26 major (cp -S -t x/specone .specone/bin/ \u2014 a value flag written as its own word before -t hides the real target; fix is in-AC, ready, needs one more round), F27 minor (piped patch text not read; AC03 scope), F28 minor (chmod 000 on a shared hook file allowed per AC01/AC02), F16 minor (accepted gap). Recommended: allow one more fix round for F26, and amend AC02 to refuse removal/move of a folder that holds a shared hook file with the hook (F21), or waive F21.",
   "runs": [
     {
       "phase": "red",
@@ -613,11 +613,29 @@
       "note": "review fixes F25 F26 and round-3 spec sync (unopenable hook file, specs folder restores, guard help)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T00:28:29Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "blocked",
+      "at": "2026-12-28T00:31:25Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "779acd3475821b64e63a595328abf0ea87a84352",
-    "at": "2026-12-28T00:24:46Z"
+    "commit": "dd59d8afe99386861ee51cad042328748c3b5654",
+    "at": "2026-12-28T00:31:10Z"
   },
   "previous_ac_hashes": {
     "GUARD-SELF-AC01": "ec04ce4fef8aa2b98fd3dd3f254d2f3608309ed33fd412adbe30d1fd9296df7e",
@@ -627,5 +645,10 @@
     "GUARD-SELF-AC05": "2763b8e304bb1c4d7094462a4d7f529a4ce48de8f1ac95a71e7829114cbf7ec0",
     "GUARD-SELF-AC06": "d610022f44943ae5670cefcb368b43b4de980a4b9ae9ac1d156d2ef14679e679"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "last_sync": {
+    "commit": "dd59d8afe99386861ee51cad042328748c3b5654",
+    "ac_sha256": "bcd6dfff053cfed48463f043bfe3037002dece475e72a2e07ad941dc8dcd1754",
+    "at": "2026-12-28T00:31:09Z"
+  }
 }
