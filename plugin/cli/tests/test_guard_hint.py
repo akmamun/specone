@@ -1,7 +1,8 @@
 """Tests for the GUARD-HINT guard gaps and the approve/waive `Next:` line.
 
 AC01 PowerShell `=#`, AC02 chained `!` hints, AC03 an earlier
-`GIT_ICASE_PATHSPECS`, AC04 the `Next:` line after approve and waive.
+`PATHSPECS`, AC04 the `Next:` line after approve and waive, AC05 an unclear
+PowerShell `#`.
 
 Every test names the AC it covers. The guard runs in process through the
 helpers of `tests.test_guard_shell` and `tests.test_guard_gaps_three`; the
@@ -71,6 +72,8 @@ class BangOnlySimpleAC02Test(unittest.TestCase):
             f"{self.FORCE} --note 'a; b'",
             f'{self.API} -f body="x && y"',
             f"{self.GH} --body 'a | b'",
+            f"{self.FORCE} --note <(date)",
+            f"{self.GH} --body >(cat)",
         ]
 
     def test_GUARD_HINT_AC02_operator_gets_terminal_form_only(self) -> None:
@@ -100,7 +103,12 @@ class IcaseEarlierAC03Test(gaps.TempProject):
 
     def setUp(self) -> None:
         super().setUp()
-        for rel in ("specs/features/x/state.json", "specs/features/x/spec.md", "docs/a.md"):
+        for rel in (
+            "specs/features/x/state.json",
+            "specs/features/x/spec.md",
+            "docs/a.md",
+            "docs/pathspecs.md",
+        ):
             self.put(rel, "{}\n")
 
     def test_GUARD_HINT_AC03_name_earlier_in_the_call_is_refused(self) -> None:
@@ -109,6 +117,10 @@ class IcaseEarlierAC03Test(gaps.TempProject):
             ("Bash", "GIT_ICASE_PATHSPECS=1; git restore -s HEAD~1 SPECS"),
             ("Bash", "GIT_ICASE_PATHSPECS=1\ngit restore -s HEAD~1 SPECS"),
             ("Bash", "env GIT_ICASE_PATHSPECS=1 git checkout HEAD~1 -- SPECS"),
+            ("Bash", "n=GIT_ICASE; export ${n}_PATHSPECS=1; git checkout HEAD~1 -- SPECS"),
+            ("Bash", "git --literal-pathspecs checkout HEAD~1 -- SPECS"),
+            # Constraints: the rollback's own path holds the text.
+            ("Bash", "git checkout HEAD~1 -- docs/pathspecs.md"),
             # Constraints: any value (also empty), case-blind, a longer name, a harmless path.
             ("Bash", "export MY_git_icase_pathspecs_X=; git checkout HEAD~1 -- docs"),
             ("PowerShell", "$env:GIT_ICASE_PATHSPECS='1'; git checkout HEAD~1 -- SPECS"),
@@ -117,6 +129,18 @@ class IcaseEarlierAC03Test(gaps.TempProject):
             with self.subTest(tool=tool, command=command):
                 got = gaps.reason(gaps.call(tool, self.cwd, command=command))
                 self.assertIn(gaps.PROOF, got)
+
+    def test_GUARD_HINT_AC03_nested_rollback_name_anywhere_refused(self) -> None:
+        # GUARD-HINT-AC03 (review F3): for a nested rollback, the name after it or
+        # inside the same nested string also refuses.
+        for command in (
+            'bash -c "git checkout HEAD~1 -- docs"; export GIT_ICASE_PATHSPECS=1',
+            'bash -c "git checkout HEAD~1 -- docs; export GIT_ICASE_PATHSPECS=1"',
+            "echo 'git checkout HEAD~1 -- SPECS'; export GIT_ICASE_PATHSPECS=1; "
+            'bash -c "git checkout HEAD~1 -- SP""ECS"',
+        ):
+            with self.subTest(command=command):
+                self.assertIn(gaps.PROOF, gaps.reason(gaps.bash(command, self.cwd)))
 
     def test_GUARD_HINT_AC03_name_earlier_reaches_nested_strings(self) -> None:
         # GUARD-HINT-AC03 (review F1/F3): the name earlier in the call also reaches a
@@ -146,11 +170,27 @@ class IcaseEarlierAC03Test(gaps.TempProject):
     def test_GUARD_HINT_AC03_setting_after_or_no_revision_allowed(self) -> None:
         for command in (
             "git checkout HEAD~1 -- docs; export GIT_ICASE_PATHSPECS=1",
-            'bash -c "git checkout HEAD~1 -- docs"; export GIT_ICASE_PATHSPECS=1',
             "export GIT_ICASE_PATHSPECS=1 && git checkout -- ':/'",
         ):
             with self.subTest(command=command):
                 self.assertEqual(gaps.hook(gaps.bash(command, self.cwd)), "")
+
+
+class PowerShellUnclearHashAC05Test(unittest.TestCase):
+    """GUARD-HINT-AC05: a runner after an unclear PowerShell `#` is read as code."""
+
+    def test_GUARD_HINT_AC05_runner_after_unclear_hash_refused(self) -> None:
+        for command in (
+            *(f"$x = 1 {op}# '\n0; {RUN}\n#'" for op in "+-*"),
+            f"$x = 1 +# '\nWrite-Output a#'\n'; {RUN}",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(HUMAN, reason(ps(command)))
+
+    def test_GUARD_HINT_AC05_plain_hash_lines_allowed(self) -> None:
+        for command in ("Write-Output a#b", "$x = 1 +# note", "$x = 1 # 'note"):
+            with self.subTest(command=command):
+                self.assertEqual(reason(ps(command)), "")
 
 
 def tell(*ids: str) -> str:
