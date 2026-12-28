@@ -34,15 +34,29 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 - **Source:** the 2026-12-28 full code review (four reviewers, top claims
   reproduced). The owner said "fix it" for the proposed first batch.
 - **Branch:** `v034` (from `main` at `a156a05a`), local only.
-- **Specs, in `spec_review`, waiting for the owner's approval:**
-  SECRETS-HARDEN-TWO (JSON, Bearer and cut-off key masking in the CLI and
-  the Action; Windows `::$DATA` and trailing-dot paths; git
-  `core.fsmonitor` off), FIX-BATCH-SIX (invalid YAML in the `spec` and
-  `fix` skill descriptions; `specone new` cleanup; `audit waive` lock;
-  umask), DEV-PORTABLE (`make` refuses a path with a space; Node 26.4 seed
-  test command; release needs a passing `os-tests (macos-latest)`).
-- **Next:** the owner runs `specone approve <ID>` for each, then build
-  tests first.
+- **Specs** (approved 2026-12-28, built test first on `feat/<id>`
+  branches, merged into `v034`):
+  - SECRETS-HARDEN-TWO, `reviewing`: JSON, Bearer and cut-off key masking
+    in the CLI and the Action; Windows `::$DATA` and trailing-dot paths
+    as a second check; git `core.fsmonitor` off. Round 1 review fixes
+    (major windows-name-replaces-raw-name and 5 more) are built; its 6
+    findings close in the round 2 review.
+  - FIX-BATCH-SIX, `reviewing`: quoted `spec`/`fix` skill descriptions;
+    `specone new` cleanup; `audit waive` lock (now in `.specone/state/`);
+    umask read once. Round 1 fixes built; 2 findings close in round 2.
+  - DEV-PORTABLE, `spec_review`: amended AC02 (`node --test`) and AC03
+    (gate in `publish`) after its review (owner's choice); open blockers
+    F1-F3. **Next:** the owner runs `specone approve DEV-PORTABLE`; then
+    fix mode: `node --test` in the seeds, scenario 09, the host-plan seed,
+    `evals/README.md`, D0062 and the two argv tests
+    (`test_skill_verify.py:984`, `test_skill_review.py:1097`); the gate as
+    `publish`'s first step with `checks: read` and `filter=all`; drop the
+    preflight step and its permissions; the `test_dist.py` step lists.
+- **Then:** round 2 review of all three, verify (`make check` from a clone
+  whose path has no space: this checkout's path has one, and `make test`
+  now refuses it), `done`, then the owner's push and PR.
+- **Local machine:** Claude Code 2.1.191 is older than NEXT-SUGGEST needs
+  (2.1.287), so `test_next_suggest_mod` AC06 fails locally only.
 - **Left for later (proposals needed, frozen ACs):** the guard failing
   open when a check crashes (SECRET-GUARD-AC03); the security skill's
   deterministic work moving into `specone audit --json`; dropping the
