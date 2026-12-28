@@ -1,10 +1,10 @@
 ---
 id: SECRET-RULE-ONE
 title: One source for the secret-file rule in agents and skills
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [CONTRIBUTING.md, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/tools.py, scripts/blocks/secret-files.md, scripts/dist.py, scripts/secret_rule.py]
 tests: []
 depends_on: [PLUGIN-BASE, SECRET-LIST, SECURITY-HARDEN, SECRET-MASK, INSTALL-ANY-TOOL]
 last_reviewed: 2026-12-28
@@ -212,3 +212,4 @@ their full copy.
 - 2026-12-28: Created.
 - 2026-12-28: Spec review (inline, no subagent tool): 5 findings applied (owner-only by front matter, idempotence instead of "starting tree", list bounds only, indent rule, exact doc strings).
 - 2026-12-28: Fresh spec-reviewer pass: 5 findings applied (the PLUGIN-BASE block is no longer checked against the source, the reviewer's recommended fix for the contradiction with the rejected option; AC05 and the scenario name every hand-kept copy; the list ends at the first setting phrase; AC04 adds non-UTF-8 targets and one-line lists, and writes are built in memory first; Glossary terms). AC01 no longer fixes the pattern count, since another v0.34 spec grows `DENYLIST`.
+- 2026-12-28: Done (full lane); change note changes/2026-12-28-secret-rule-one.md.

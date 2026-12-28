@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRET-RULE-ONE",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -129,6 +129,40 @@
       "move_index": 10,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8b636d6860766b5370bdb87c33dd9b9de7600e5c",
+      "dirty": false,
+      "duration_s": 1554.799,
+      "started_at": "2026-12-28T14:23:44Z",
+      "output_tail": "_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/owner.py:379`, but none of the entry's terms is near that line; the nearest line that holds one is line 398\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:173: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `scripts/dist.py:508`, but none of the entry's terms is near that line; the nearest line that holds one is line 512\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:184: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/tools.py:1023`, but none of the entry's terms is near that line; the nearest line that holds one is line 1028\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:379: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/tools.py:562`, but none of the entry's terms is near that line; the nearest line that holds one is line 566\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:380: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/tools.py:562`, but none of the entry's terms is near that line; the nearest line that holds one is line 566\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 13 warning(s) in 251 spec(s)\n",
+      "move_index": 12,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "28ff54c2662e004c456de2ca68883c2bcd683f0e",
+      "dirty": false,
+      "duration_s": 699.481,
+      "started_at": "2026-12-28T14:53:25Z",
+      "output_tail": "  99%   109, 512\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     450     12    112      7    96%   189, 201, 490, 563->575, 647, 744->742, 1047-1053, 1130\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/secrets.py                 244     34    106     14    84%   167, 175, 256-258, 260-262, 267, 269-283, 285-287, 318->310, 330, 346, 388-389, 405, 407-408, 464->462, 466->462, 518\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5447    250   1504    128    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\n.specone/knowledge/apps/cli/patterns.md:173: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/owner.py:379`, but none of the entry's terms is near that line; the nearest line that holds one is line 398\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 9 warning(s) in 251 spec(s)\n",
+      "move_index": 12,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -240,15 +274,32 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-28T15:05:20Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "5026b1185be464951cbb50e08d3de6613b600a65",
-    "at": "2026-12-28T14:23:17Z"
+    "commit": "28ff54c2662e004c456de2ca68883c2bcd683f0e",
+    "at": "2026-12-28T14:53:12Z"
   },
   "last_sync": {
     "commit": "5026b1185be464951cbb50e08d3de6613b600a65",
     "ac_sha256": "b15fef28afba92fc1ab216e1fe47d6f8948339ad92a5f765df2438e473e5ebfb",
     "at": "2026-12-28T14:23:26Z"
+  },
+  "knowledge": {
+    "at": "2026-12-28T14:51:55Z",
+    "by": "specone",
+    "summary": "architecture.md: new entry, the secret-file list in agents and skills is generated from scripts/blocks/secret-files.md by make skills\npatterns.md: citation lines moved by this change updated (dist.py owner_only, tools.py outdated_copies and _sibling_links)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 12
   }
 }

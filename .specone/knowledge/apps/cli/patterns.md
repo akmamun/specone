@@ -170,7 +170,7 @@
 ## How owner-only commands run
 
 - Use: `plugin/skills/approve/SKILL.md:19` (a `!` block runs `owner approve --exit-zero` with words in a quoted heredoc; end word `SPECONE_OWNER_WORDS_END_<32 hex>`, the same in approve and waive, GUARD-SHELL-AC05)
-- Helper: `owner_only` (`scripts/dist.py:508`) keeps such skills out of portable copies; `owner` runs `.specone/bin/specone` only if it equals init's text (`plugin/cli/src/specone/owner.py:379`), else runs itself
+- Helper: `owner_only` (`scripts/dist.py:512`) keeps such skills out of portable copies; `owner` runs `.specone/bin/specone` only if it equals init's text (`plugin/cli/src/specone/owner.py:379`), else runs itself
 - Paths: `plugin/skills/approve/SKILL.md`, `scripts/dist.py`, `plugin/cli/src/specone/owner.py`
 
 ## How we replace an installed folder and undo a failed swap
@@ -181,7 +181,7 @@
 
 ## How we tell that skill copies are older than the CLI
 
-- Use: `plugin/cli/src/specone/tools.py:1023` (`outdated_copies`: init's own `plan_tools` plan without `--replace-skills`; counts `update`/`remove`, and `copy`/`link` only where a `specone-*` entry already is)
+- Use: `plugin/cli/src/specone/tools.py:1035` (`outdated_copies`: init's own `plan_tools` plan without `--replace-skills`; counts `update`/`remove`, and `copy`/`link` only where a `specone-*` entry already is)
 - Helper: `skills_outdated` (`plugin/cli/src/specone/context.py:1958`) wraps it for `specone next` (None on a read error); add no version stamp, the release hash list knows each release
 - Paths: `plugin/cli/src/specone/tools.py`, `plugin/cli/src/specone/context.py`, `plugin/cli/tests/test_skills_stale.py`
 
@@ -376,8 +376,8 @@
 
 ## How skills share one file across a skill tree
 
-<!-- source: plugin/cli/src/specone/tools.py:562, updated: 2026-12-27 -->
-- Use: `plugin/cli/src/specone/tools.py:562` (`_sibling_links`: `SKILL_FILE_RE` turns `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/<f>` into `../specone-<skill>/<f>`; `SIBLING_CODE_RE` makes a code-span mention a Markdown link)
+<!-- source: plugin/cli/src/specone/tools.py:574, updated: 2026-12-27 -->
+- Use: `plugin/cli/src/specone/tools.py:574` (`_sibling_links`: `SKILL_FILE_RE` turns `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/<f>` into `../specone-<skill>/<f>`; `SIBLING_CODE_RE` makes a code-span mention a Markdown link)
 - Helper: keep one copy (`plugin/skills/spec/questions.md`) and name it in code form, never as a `]( ... )` link; init writes the `specone-*` copies side by side. `refs`/`resolve` (`plugin/cli/tests/test_questions_once.py:78`) check every reference resolves
 - Paths: `plugin/cli/src/specone/tools.py`, `plugin/skills/spec/questions.md`, `plugin/cli/tests/test_questions_once.py`
 
