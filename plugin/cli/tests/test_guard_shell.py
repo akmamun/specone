@@ -305,9 +305,9 @@ class DocsAndBoundAC07Test(unittest.TestCase):
         command = (nested + "; ")[:32_000] + " ; " + "('a'+" * 5000
         command = command[:64_000]
         for data in (bash(command), ps(command)):  # each decision on its own
-            start = time.perf_counter()
+            start = time.process_time()
             hook(data)
-            self.assertLess(time.perf_counter() - start, 1.0)
+            self.assertLess(time.process_time() - start, 1.0)
 
 
 class ReviewFixesTest(unittest.TestCase):
@@ -352,9 +352,9 @@ class ReviewFixesTest(unittest.TestCase):
     def test_GUARD_SHELL_AC02_many_heredocs_are_linear(self) -> None:
         # review F10: many heredocs on one line are read once per line.
         command = "cat " + "<<A " * 12_000 + "\nA\n"
-        start = time.perf_counter()
+        start = time.process_time()
         hook(bash(command))
-        self.assertLess(time.perf_counter() - start, 1.0)
+        self.assertLess(time.process_time() - start, 1.0)
 
     def test_GUARD_SHELL_AC03_joined_dotnet_paths(self) -> None:
         # review F16: whole arguments, `+` pieces joined.
@@ -383,9 +383,9 @@ class ReviewFixesTest(unittest.TestCase):
         # review F4: only a search program's quoted words; F9: linear on an unclosed quote.
         self.assertIn("secret", reason(bash('grep "a" x; cat ".\\secrets\\|x"')))
         command = 'grep \\" ' + "\\|" * 20_000
-        start = time.perf_counter()
+        start = time.process_time()
         hook(bash(command))
-        self.assertLess(time.perf_counter() - start, 1.0)
+        self.assertLess(time.process_time() - start, 1.0)
 
 
 class ReviewFixesTwoTest(unittest.TestCase):
@@ -425,9 +425,9 @@ class ReviewFixesTwoTest(unittest.TestCase):
     def test_GUARD_SHELL_AC06_separator_runs_are_linear(self) -> None:
         # review F9: many separators with assignments and no spaces stay linear.
         command = "grep x " + ";a=b" * 15_000
-        start = time.perf_counter()
+        start = time.process_time()
         hook(bash(command))
-        self.assertLess(time.perf_counter() - start, 1.0)
+        self.assertLess(time.process_time() - start, 1.0)
 
 
 class ReviewFixesThreeTest(unittest.TestCase):

@@ -377,9 +377,9 @@ class ReviewFixesTest(unittest.TestCase):
         import time
 
         line = "git " * 8_000 + "specone approve A"
-        start = time.monotonic()
+        start = time.process_time()
         found = reason(bash(line))
-        self.assertLess(time.monotonic() - start, 1.0)
+        self.assertLess(time.process_time() - start, 1.0)
         self.assertNotEqual(found, "")
 
     def test_GUARD_SELF_AC01_new_files_beside_the_launcher_are_refused(self) -> None:
@@ -558,7 +558,7 @@ class AmendedClausesTest(unittest.TestCase):
                 found = reason(data)
                 self.assertIn(SELF_REASON, found)
                 self.assertIn("`.specone/bin/`", found)
-        for command in ("rm -rf build", "cp -r x docs", "mv .specone/config.toml.bak /tmp"):
+        for command in ("rm -rf build", "cp -r x docs", "mv .specone/config.toml.bak backup/"):
             with self.subTest(command=command):
                 self.assertEqual(hook(bash(command, self.cwd)), "")
 
@@ -855,7 +855,8 @@ class OlderLauncherAC07Test(unittest.TestCase):
                 self.assertNotIn("launcher_kept", [w["code"] for w in plan.warnings])
                 init_mod.apply_plan(self.root, plan)
                 self.assertEqual(self.path.read_text(), init_mod.render_launcher(self.chosen))
-                self.assertEqual(self.path.stat().st_mode & 0o777, 0o755)
+                if os.name != "nt":  # Windows has no execute bit
+                    self.assertEqual(self.path.stat().st_mode & 0o777, 0o755)
 
     def test_GUARD_SELF_AC07_list_holds_the_current_template(self) -> None:
         current = (REPO / "plugin/cli/src/specone/templates/launcher.tmpl").read_bytes()

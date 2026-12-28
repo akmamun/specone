@@ -42,13 +42,13 @@
             "line": 62,
             "ac": "TEST-SPEC-EVALS-AC02",
             "summary": "The ci.yml comment still says `make check` runs all four jobs in parallel; it now runs five (evals added).",
-            "evidence": "ci.yml:62 `(`make check`: all four in parallel,`; Makefile check recipe now passes evals as a fifth job (AC02). ci.yml is not in the plan's files, so a fix needs a replan.",
+            "evidence": "ci.yml:62 `(`make check`: all four in parallel,`; Makefile check recipe passes evals as a fifth job (AC02). ci.yml is not in the plan's files.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T13:52:44Z",
-            "seen_commit": "04d2edcbf0ed716c40aa51864c63798e5796860b",
+            "seen_commit": "65d6651266f7b4c893193b62620171fdcdb76aef",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -61,15 +61,15 @@
       "properties": {
         "spec_id": "TEST-SPEC-EVALS",
         "last_review": {
-          "commit": "04d2edcbf0ed716c40aa51864c63798e5796860b",
-          "spec_sha256": "8310c7b5b44dd9b0f59b8f880bf2b1771c1545de12eb06b6becfcbfa4a2bde01",
+          "commit": "65d6651266f7b4c893193b62620171fdcdb76aef",
+          "spec_sha256": "18f13f254dc645544fbf774eacc0189c8cc84bec7f0d3c810df1a64f3ac1aebd",
           "ac_sha256": "fb57e574e7ca10a58d6a045a3d314b00a05e987effabd2d97966149f77708317",
-          "at": "2026-12-28T13:52:44Z",
+          "at": "2026-12-28T14:10:46Z",
           "lenses": {
-            "spec-compliance": "04d2edcbf0ed716c40aa51864c63798e5796860b",
-            "security": "04d2edcbf0ed716c40aa51864c63798e5796860b"
+            "spec-compliance": "65d6651266f7b4c893193b62620171fdcdb76aef",
+            "security": "65d6651266f7b4c893193b62620171fdcdb76aef"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }

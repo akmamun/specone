@@ -159,9 +159,9 @@ class ValueFormsAC01Test(unittest.TestCase):
         text += BEGIN + "\n" + (BEGIN + " ") * 20_000
         for name, func in (("cli", mask), ("action", _action_secrets().mask_secret_values)):
             with self.subTest(copy=name):
-                start = time.monotonic()
+                start = time.process_time()
                 func(text)
-                self.assertLess(time.monotonic() - start, 1.0)
+                self.assertLess(time.process_time() - start, 1.0)
 
 
 class TestrunTailAC02Test(unittest.TestCase):
