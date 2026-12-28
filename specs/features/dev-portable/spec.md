@@ -32,8 +32,8 @@ have passed, because the release workflow never checks them.
 
 - When the repository path has a space, the system shall stop `make`
   with a message that says to move it.
-- When a Node seed runs its tests, the system shall name the test files
-  in a form that works on Node 22 to 26.4.
+- When a Node seed runs its tests, the system shall use a command that
+  finds every test file on Node 22 to 26.4.
 - When a release tag is pushed, the system shall stop the release unless
   `os-tests (macos-latest)` passed on the tagged commit.
 
@@ -53,17 +53,20 @@ have passed, because the release workflow never checks them.
 - **Given** the Node seeds and the eval scenarios that name their test
   command
 - **When** the test command runs
-- **Then** it is `node --test src/todos/*_test.js`, which runs the seed's
-  tests on Node 22 to 26.4
+- **Then** it is `node --test`, which runs every `*.test.js` and
+  `*_test.js` file outside `node_modules` on Node 22 to 26.4
+- **And** a failing test in either naming style makes it exit with a
+  nonzero code
 
 ### DEV-PORTABLE-AC03: A release needs a passing macOS run
 
 - **Given** a pushed release tag
-- **When** the release workflow's preflight job runs
-- **Then** it reads the check runs of the tagged commit and stops with an
-  error unless `os-tests (macos-latest)` finished with `success`
-- **And** the job's token has only the `checks: read` and
-  `contents: read` permissions it needs
+- **When** the release workflow's `publish` job runs
+- **Then** its first step reads the check runs of the tagged commit and
+  stops with an error unless an `os-tests (macos-latest)` run from a check
+  suite on `main` finished with `success`
+- **And** the `publish` job's permissions add only `checks: read`; the
+  other jobs still hold no token (RELEASE-GUARD-AC02)
 
 ## Constraints and non-goals
 
@@ -76,3 +79,8 @@ have passed, because the release workflow never checks them.
 ## History
 
 - 2026-12-28: Created from the 2026-12-28 code review.
+- 2026-12-28: Amended AC02 and AC03 after the review (owner's choice):
+  AC02 runs `node --test`, because `src/todos/*_test.js` skips
+  `*.test.js` files and passes with no tests; AC03 puts the gate in
+  `publish`, because RELEASE-GUARD-AC02 keeps every other job tokenless.
+- 2026-12-28: DEV-PORTABLE-AC02, DEV-PORTABLE-AC03 amended: AC02: node --test (the *_test.js glob skips *.test.js and passes with 0 tests); AC03: gate in publish (RELEASE-GUARD-AC02 keeps other jobs tokenless). Owner's choice, 2026-12-28.
