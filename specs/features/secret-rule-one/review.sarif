@@ -23,7 +23,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/source-start-twice",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "source_lines does not refuse a source file that holds the list start more than once; make skills then writes every target with the start twice and only the next run refuses."
           },
@@ -52,11 +53,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T13:53:54Z",
             "seen_commit": "a34e660437c2d0e37eea53bf5ee162c3b9ca084e",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T13:55:10Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "bd69ee8c939f4f26c0cbb3fbfd946a9c7bc03655",
+              "at": "2026-12-28T13:55:10Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "8abcec68a8aba69ee6bb5aa90588dea1bdc9601391221b2b8140da75ff485b3f"
@@ -151,15 +157,15 @@
       "properties": {
         "spec_id": "SECRET-RULE-ONE",
         "last_review": {
-          "commit": "a34e660437c2d0e37eea53bf5ee162c3b9ca084e",
+          "commit": "bd69ee8c939f4f26c0cbb3fbfd946a9c7bc03655",
           "spec_sha256": "5347efec7e590bf9fd77cd0c3374a7f5f12a6d77a8509422a9c0c94cc9370f44",
           "ac_sha256": "b15fef28afba92fc1ab216e1fe47d6f8948339ad92a5f765df2438e473e5ebfb",
-          "at": "2026-12-28T13:53:53Z",
+          "at": "2026-12-28T13:55:10Z",
           "lenses": {
-            "security": "a34e660437c2d0e37eea53bf5ee162c3b9ca084e",
-            "spec-compliance": "a34e660437c2d0e37eea53bf5ee162c3b9ca084e"
+            "security": "bd69ee8c939f4f26c0cbb3fbfd946a9c7bc03655",
+            "spec-compliance": "bd69ee8c939f4f26c0cbb3fbfd946a9c7bc03655"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }
