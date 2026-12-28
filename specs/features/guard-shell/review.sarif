@@ -129,6 +129,9 @@
               "id": "spec-compliance/ps-statement-end-curly-quotes"
             },
             {
+              "id": "spec-compliance/shell-after-option-wrapped-not-reset"
+            },
+            {
               "id": "spec-compliance/text-programs-extra-exempt"
             },
             {
@@ -1707,12 +1710,12 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T00:54:38Z",
-            "seen_commit": "0f138e3f2d0f40417d1fec35a92b63e0bbc881db",
+            "seen_commit": "454a726c7407a047b3d8fd22bb0e547e3c9e18b5",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "eadb1bf3f0b519762e34d13db36872690d12bb078db5298181789ec16b446e1a"
+              "file_sha256": "f92eac0e604c55d4f28fca0e7038bd773d2910cb48ee8aa7bbeb1ef5e1b3a14d"
             }
           }
         },
@@ -2056,7 +2059,7 @@
           "ruleId": "security/ps-comment-after-equals-in-argument-mode",
           "level": "warning",
           "message": {
-            "text": "With = in PS_WORD_BREAKS, a # right after = inside a bare command argument (argument mode, e.g. `Write-Output --opt=#x; & ('spec'+'one') approve X`) is read as a comment start, while PowerShell keeps it in the argument, so a later runner on that line is marked as text."
+            "text": "A `#` after an `=` that starts its own argument-mode word (`Write-Output =#x; & ('spec'+'one') approve X`) is still read as a comment, so a later `&` runner on the line is skipped as text."
           },
           "locations": [
             {
@@ -2065,7 +2068,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 3967
+                  "startLine": 3992
                 }
               }
             }
@@ -2076,27 +2079,28 @@
             "severity": "minor",
             "slug": "ps-comment-after-equals-in-argument-mode",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 3967,
+            "line": 3992,
             "ac": "GUARD-SHELL-AC03",
-            "summary": "With = in PS_WORD_BREAKS, a # right after = inside a bare command argument (argument mode, e.g. `Write-Output --opt=#x; & ('spec'+'one') approve X`) is read as a comment start, while PowerShell keeps it in the argument, so a later runner on that line is marked as text.",
-            "evidence": "guard.py:3956 PS_WORD_BREAKS includes =; guard.py:3967 treats # after it as a comment to the line end; _powershell_inner skips runners marked as text. Inferred from PowerShell argument-mode parsing, not run.",
+            "summary": "A `#` after an `=` that starts its own argument-mode word (`Write-Output =#x; & ('spec'+'one') approve X`) is still read as a comment, so a later `&` runner on the line is skipped as text.",
+            "evidence": "_ps_comment_start returns True for `=` preceded by a space; _ps_skip then skips to the line end and _powershell_inner skips quoted runners. Inferred from PowerShell argument-mode parsing, not run.",
             "verified": false,
             "cwe": "CWE-184",
-            "fix": "Drop = from the comment-start set, or count =# only in expression mode.",
+            "fix": "Treat =# as a comment only after a $var word at a statement start; else fail closed.",
             "status": "open",
             "first_seen": "2026-12-28T01:18:49Z",
-            "seen_commit": "0f138e3f2d0f40417d1fec35a92b63e0bbc881db",
+            "seen_commit": "454a726c7407a047b3d8fd22bb0e547e3c9e18b5",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "eadb1bf3f0b519762e34d13db36872690d12bb078db5298181789ec16b446e1a"
+              "file_sha256": "f92eac0e604c55d4f28fca0e7038bd773d2910cb48ee8aa7bbeb1ef5e1b3a14d"
             }
           }
         },
         {
           "ruleId": "spec-compliance/ps-statement-end-curly-quotes",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_ps_statement_end reads only ASCII quotes while _ps_quoted and _ps_join translate PS_CURLY_QUOTES, so a ; or | inside a curly-quoted string ends the statement early and _powershell_inner joins only the text before it."
           },
@@ -2125,14 +2129,61 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T01:18:51Z",
             "seen_commit": "0f138e3f2d0f40417d1fec35a92b63e0bbc881db",
+            "fixed_at": "2026-12-28T01:27:01Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "454a726c7407a047b3d8fd22bb0e547e3c9e18b5",
+              "at": "2026-12-28T01:27:01Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "eadb1bf3f0b519762e34d13db36872690d12bb078db5298181789ec16b446e1a"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/shell-after-option-wrapped-not-reset",
+          "level": "warning",
+          "message": {
+            "text": "_shell_after_option never clears `wrapped` after the wrapped program's own word, so a shell name after that program's option is read as a shell (`sudo -E grep -e bash -c 'specone approve X' f` is refused); AC01 reads a shell only after a wrapper. Fails closed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3750
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F43",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "shell-after-option-wrapped-not-reset",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3750,
+            "ac": "GUARD-SHELL-AC01",
+            "summary": "_shell_after_option never clears `wrapped` after the wrapped program's own word, so a shell name after that program's option is read as a shell (`sudo -E grep -e bash -c 'specone approve X' f` is refused); AC01 reads a shell only after a wrapper. Fails closed.",
+            "evidence": "guard.py:3748-3757: wrapped is set on a wrapper and never reset.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T01:27:01Z",
+            "seen_commit": "454a726c7407a047b3d8fd22bb0e547e3c9e18b5",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "eadb1bf3f0b519762e34d13db36872690d12bb078db5298181789ec16b446e1a"
+              "file_sha256": "f92eac0e604c55d4f28fca0e7038bd773d2910cb48ee8aa7bbeb1ef5e1b3a14d"
             }
           }
         }
@@ -2140,13 +2191,13 @@
       "properties": {
         "spec_id": "GUARD-SHELL",
         "last_review": {
-          "commit": "0f138e3f2d0f40417d1fec35a92b63e0bbc881db",
+          "commit": "454a726c7407a047b3d8fd22bb0e547e3c9e18b5",
           "spec_sha256": "0dea2565cc1531bc1ac3825c82699ebd0ec6dbf5aeec5994a0d3dab4bd06ebe0",
           "ac_sha256": "4bbaac18baff1b6d9cda449a6faff3cd578459a536afc8d70ba06114d63afc38",
-          "at": "2026-12-28T01:18:50Z",
+          "at": "2026-12-28T01:27:02Z",
           "lenses": {
-            "spec-compliance": "0f138e3f2d0f40417d1fec35a92b63e0bbc881db",
-            "security": "0f138e3f2d0f40417d1fec35a92b63e0bbc881db"
+            "spec-compliance": "454a726c7407a047b3d8fd22bb0e547e3c9e18b5",
+            "security": "454a726c7407a047b3d8fd22bb0e547e3c9e18b5"
           },
           "base_from": "last_review",
           "dirty_lenses": []

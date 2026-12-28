@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SHELL",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -522,6 +522,23 @@
       "move_index": 36,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SHELL",
+      "command_sha256": "a82dd3d1118fe84f3052f86039077016561821e6f776db69b481fc8159657477",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bf978b2dc497b57534eaa1e6f64f9e10820890fc",
+      "dirty": false,
+      "duration_s": 8.815,
+      "started_at": "2026-12-28T01:24:08Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SHELL\"\nOK: 5 modules, 116 tests, 3 workers\n",
+      "move_index": 36,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -848,11 +865,29 @@
       "note": "Owner allows one more fix round for the AC01 wrapper-option gap and F41 F42, 2026-12-28",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T01:24:22Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-28T01:28:15Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "0f138e3f2d0f40417d1fec35a92b63e0bbc881db",
-    "at": "2026-12-28T01:18:50Z"
+    "commit": "454a726c7407a047b3d8fd22bb0e547e3c9e18b5",
+    "at": "2026-12-28T01:27:02Z"
   },
   "previous_ac_hashes": {
     "GUARD-SHELL-AC01": "2f59f8dfdd634ecad5d8fa901cd25bfb27c3663fd90b8188de816f5411b9eba4",
@@ -865,8 +900,8 @@
   },
   "previous_hash_version": 2,
   "last_sync": {
-    "commit": "70ba2b0505d9b0bf528c969fe706652dfeb6231e",
+    "commit": "454a726c7407a047b3d8fd22bb0e547e3c9e18b5",
     "ac_sha256": "4bbaac18baff1b6d9cda449a6faff3cd578459a536afc8d70ba06114d63afc38",
-    "at": "2026-12-28T01:12:11Z"
+    "at": "2026-12-28T01:28:14Z"
   }
 }
