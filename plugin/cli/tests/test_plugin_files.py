@@ -76,6 +76,22 @@ ASKS_ABOUT_SPEC = (
 )
 
 
+SECRET_LIST_RE = re.compile(
+    r"`\.env`, `\.env\.\*`,.*?the `\[secrets\] files` entries in `\.specone/config\.toml`",
+    re.DOTALL,
+)
+
+
+def without_list(text: str) -> str:
+    """Replaces the secret-file list with one word (amended by SECRET-RULE-ONE-AC01).
+
+    The list part of the `secret-files` block is checked against
+    `scripts/blocks/secret-files.md` (SECRET-RULE-ONE-AC03), not against the
+    PLUGIN-BASE spec block; the words around it still match the block.
+    """
+    return SECRET_LIST_RE.sub("<secret-list>", text)
+
+
 def normalize(text: str) -> str:
     """Collapses every run of whitespace into one space.
 
@@ -598,7 +614,7 @@ class SharedBlocksAC06Test(unittest.TestCase):
         for name, text in skills.items():
             for block in EVERY_SKILL:
                 with self.subTest(skill=name, block=block):
-                    self.assertIn(blocks[block], normalize(text))
+                    self.assertIn(without_list(blocks[block]), without_list(normalize(text)))
 
     def test_PLUGIN_BASE_AC06_finish_block_matches_skill_kind(self) -> None:
         # PLUGIN-BASE-AC06: user commands (except help) and internal steps finish alike.
@@ -611,10 +627,13 @@ class SharedBlocksAC06Test(unittest.TestCase):
                     self.assertIn(blocks["finish-command"], normalize(text))
 
     def test_PLUGIN_BASE_AC06_secret_list_equals_cli_denylist(self) -> None:
-        # PLUGIN-BASE-AC06: the secret-files block copies CLI-PROJECT-AC03 exactly.
-        # SECRET-LIST-AC09: the 27 patterns come first, then the allowed example
+        # PLUGIN-BASE-AC06: the secret-files list copies CLI-PROJECT-AC03 exactly.
+        # SECRET-LIST-AC09: the patterns come first, then the allowed example
         # env files and the project's `[secrets] files` setting.
-        patterns = re.findall(r"`([^`]+)`", shared_blocks()["secret-files"])
+        # Amended by SECRET-RULE-ONE-AC01: the list part comes from the source
+        # file `scripts/blocks/secret-files.md`, not from the spec block.
+        source = (REPO / "scripts" / "blocks" / "secret-files.md").read_text(encoding="utf-8")
+        patterns = re.findall(r"`([^`]+)`", source)
         self.assertEqual(patterns[: len(DENYLIST)], list(DENYLIST))
 
 

@@ -83,6 +83,10 @@ The detailed log of how 0.1.0 was built is in
   `runner.py --replay <transcript>` scores a saved transcript against a
   scenario offline, as a free check before a paid `make release-eval`
   (EVAL-REPLAY).
+- The secret-file list in specone's agents and skills now comes from one
+  file, `scripts/blocks/secret-files.md`: `make skills` writes it into every
+  copy, and `make check` and `make dist` fail on a copy that differs. The
+  text the agents read does not change (SECRET-RULE-ONE).
 
 ### Fixed
 

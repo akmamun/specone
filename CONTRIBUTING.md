@@ -371,3 +371,15 @@ or its row reads `skipped`.
 ## Security
 
 Report problems privately: see [SECURITY.md](SECURITY.md).
+
+**Changing the secret-file list.** The built-in patterns live in
+`DENYLIST` in `plugin/cli/src/specone/secrets.py`. The list text that agents
+and skills show lives in one source file, `scripts/blocks/secret-files.md`.
+A list change edits `DENYLIST`, that file, the review Action's mirror
+(`review/src/specone_review/secrets.py`), `docs/install.md`,
+`docs/security.md` and the `AGENTS.md` template
+(`plugin/cli/src/specone/templates/AGENTS.md`), then runs `make skills`,
+which writes the list into every agent and skill and their portable copies.
+The copies in agents and skills are never edited by hand: the unit tests
+(`make check`), `dist.py skills --check` and `make dist` fail on a copy
+that differs (SECRET-RULE-ONE).

@@ -1,0 +1,114 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SECRET-RULE-ONE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "scope: AC02 names the owner-only skills by name (approve, waive); a new owner-only skill would fail AC04 as a target with no list. Define the exclusion by the `disable-model-invocation: true` front matter (OWNER-COMMANDS-AC02).",
+      "step": null,
+      "at": "2026-12-28T13:26:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC02's last And (\"on the tree this spec starts from, make skills changes no byte\") cannot be tested after the build; state it as idempotence: on a tree whose copies equal the source, make skills changes no byte.",
+      "step": null,
+      "at": "2026-12-28T13:26:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 says the source holds \"the list text that the 18 target files share today\"; \"today\" is time-relative. State the start and end words only; equality with targets is AC03.",
+      "step": null,
+      "at": "2026-12-28T13:26:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge: \"its own line indent\" is unclear when a copy's list lines have mixed indent. Name the rule: lines after the first get the indent of the list's second line in that file.",
+      "step": null,
+      "at": "2026-12-28T13:26:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC05 \"each says that ...\" is vague for a test; name the strings each doc must contain (`scripts/blocks/secret-files.md`, `make skills`, `DENYLIST`).",
+      "step": null,
+      "at": "2026-12-28T13:26:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC01 checked the frozen PLUGIN-BASE block against the source, so each list change still edited that spec, the reason the spec rejects it as source",
+      "step": null,
+      "at": "2026-12-28T13:37:12Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: AC05 and the first scenario omitted the hand-kept copies (docs/install.md, docs/security.md, AGENTS.md template)",
+      "step": null,
+      "at": "2026-12-28T13:37:12Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: the list end was not tied to the first setting phrase after the start; later config.toml mentions could be overwritten",
+      "step": null,
+      "at": "2026-12-28T13:37:13Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 missed non-UTF-8 targets, one-line lists and a write error partway through",
+      "step": null,
+      "at": "2026-12-28T13:37:13Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Glossary lacked DENYLIST, portable skill, owner-only skill and setting phrase",
+      "step": null,
+      "at": "2026-12-28T13:37:13Z"
+    }
+  ],
+  "summary": {
+    "recorded_at": "2026-12-28T14:50:21Z",
+    "questions": 0,
+    "spec_findings": 10,
+    "tokens": null,
+    "findings": {
+      "by_severity": {
+        "blocker": 0,
+        "major": 0,
+        "minor": 2,
+        "nit": 1
+      },
+      "by_lens": {
+        "spec-compliance": 3
+      },
+      "by_status": {
+        "open": 2,
+        "fixed": 1,
+        "waived": 0
+      },
+      "waived_by_type": {
+        "false-positive": 0,
+        "accepted-risk": 0,
+        "wont-fix": 0,
+        "untyped": 0
+      }
+    },
+    "rework_loops": 2,
+    "forced_moves": 0,
+    "seconds_per_state": {
+      "draft": 119.0,
+      "spec_review": 1006.0,
+      "approved": 212.0,
+      "planned": 5.0,
+      "implementing": 1087.0,
+      "reviewing": 150.0,
+      "verifying": 985.0
+    },
+    "acs": 5,
+    "tested_acs": 5,
+    "ac_coverage": 1.0,
+    "lane": "full",
+    "tokens_by_step": null,
+    "agent_runs": null,
+    "build_seconds": 2439.0,
+    "verify_rounds_total": 1
+  }
+}
