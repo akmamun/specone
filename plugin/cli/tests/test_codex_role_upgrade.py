@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
 import os
 import shutil
@@ -138,34 +139,40 @@ class RoleUpgrade(InitTestCase):
                     self.assertIn(ARCHITECT, not_added(result))
                     self.assertEqual((root / ARCHITECT).read_text("utf-8"), text)
 
+    def assert_kept(self, root: Path, *extra: str) -> None:
+        """Init keeps ARCHITECT: row `not_added` and the warning names it."""
+        result = self.init_ok(root, *CODEX, *extra)
+        self.assertEqual(rows(result)[ARCHITECT], "not_added")
+        self.assertIn(ARCHITECT, not_added(result))
+
     def test_CODEX_ROLE_UPGRADE_AC02_other_line_endings_are_kept(self) -> None:
         # CODEX-ROLE-UPGRADE-AC02: exact bytes, no normalization; CRLF is an edit.
-        with temp_dir() as root, later_release():
-            data = (FIXTURES / "specone-architect.toml").read_bytes().replace(b"\n", b"\r\n")
-            write_files(root, {ARCHITECT: data})
-            result = self.init_ok(root, *CODEX)
-            self.assertEqual(rows(result)[ARCHITECT], "not_added")
-            self.assertEqual((root / ARCHITECT).read_bytes(), data)
+        data = (FIXTURES / "specone-architect.toml").read_bytes().replace(b"\n", b"\r\n")
+        for extra in ((), ("--dry-run",)):
+            with self.subTest(extra=extra), temp_dir() as root, later_release():
+                write_files(root, {ARCHITECT: data})
+                self.assert_kept(root, *extra)
+                self.assertEqual((root / ARCHITECT).read_bytes(), data)
 
     @unittest.skipIf(sys.platform == "win32" or os.geteuid() == 0, "needs POSIX file modes")
     def test_CODEX_ROLE_UPGRADE_AC02_unreadable_file_is_kept(self) -> None:
         # CODEX-ROLE-UPGRADE-AC02 (b): a file init cannot read is kept.
-        with temp_dir() as root, later_release():
-            install_fixtures(root, ("architect",))
-            path = root / ARCHITECT
-            before = path.read_bytes()
-            path.chmod(0)
-            try:
-                result = self.init_ok(root, *CODEX)
-            finally:
-                path.chmod(0o644)
-            self.assertEqual(rows(result)[ARCHITECT], "not_added")
-            self.assertEqual(path.read_bytes(), before)
+        for extra in ((), ("--dry-run",)):
+            with self.subTest(extra=extra), temp_dir() as root, later_release():
+                install_fixtures(root, ("architect",))
+                path = root / ARCHITECT
+                before = path.read_bytes()
+                path.chmod(0)
+                try:
+                    self.assert_kept(root, *extra)
+                finally:
+                    path.chmod(0o644)
+                self.assertEqual(path.read_bytes(), before)
 
     def test_CODEX_ROLE_UPGRADE_AC02_symlink_or_not_regular_is_kept(self) -> None:
         # CODEX-ROLE-UPGRADE-AC02 (c): a symlink to a shipped text, or a folder, is kept.
-        for case in ("symlink", "folder"):
-            with self.subTest(case=case), temp_dir() as root, temp_dir() as away:
+        for case, extra in itertools.product(("symlink", "folder"), ((), ("--dry-run",))):
+            with self.subTest(case=case, extra=extra), temp_dir() as root, temp_dir() as away:
                 with later_release():
                     (root / AGENTS).mkdir(parents=True)
                     target = away / "specone-architect.toml"
@@ -174,8 +181,7 @@ class RoleUpgrade(InitTestCase):
                         (root / ARCHITECT).symlink_to(target)
                     else:
                         (root / ARCHITECT).mkdir()
-                    result = self.init_ok(root, *CODEX)
-                self.assertEqual(rows(result)[ARCHITECT], "not_added")
+                    self.assert_kept(root, *extra)
                 self.assertEqual(
                     target.read_bytes(), (FIXTURES / "specone-architect.toml").read_bytes()
                 )
@@ -183,8 +189,8 @@ class RoleUpgrade(InitTestCase):
 
     def test_CODEX_ROLE_UPGRADE_AC02_linked_codex_folder_is_kept(self) -> None:
         # CODEX-ROLE-UPGRADE-AC02 (d): `.codex` or `.codex/agents` not a real folder.
-        for case in ("codex link", "agents link"):
-            with self.subTest(case=case), temp_dir() as root, temp_dir() as away:
+        for case, extra in itertools.product(("codex link", "agents link"), ((), ("--dry-run",))):
+            with self.subTest(case=case, extra=extra), temp_dir() as root, temp_dir() as away:
                 with later_release():
                     real = away / "real"
                     install_fixtures(real, ("architect",))
@@ -193,8 +199,7 @@ class RoleUpgrade(InitTestCase):
                     else:
                         (root / ".codex").mkdir()
                         (root / AGENTS).symlink_to(real / AGENTS, target_is_directory=True)
-                    result = self.init_ok(root, *CODEX)
-                self.assertEqual(rows(result)[ARCHITECT], "not_added")
+                    self.assert_kept(root, *extra)
                 self.assertEqual(
                     (real / ARCHITECT).read_bytes(),
                     (FIXTURES / "specone-architect.toml").read_bytes(),
@@ -202,11 +207,29 @@ class RoleUpgrade(InitTestCase):
 
     def test_CODEX_ROLE_UPGRADE_AC02_name_defined_elsewhere_is_kept(self) -> None:
         # CODEX-ROLE-UPGRADE-AC02 (e): the role name is also defined in another file.
+        for extra in ((), ("--dry-run",)):
+            with self.subTest(extra=extra), temp_dir() as root, later_release():
+                install_fixtures(root, ("architect",))
+                write_files(root, {f"{AGENTS}/custom.toml": 'name = "specone-architect"\n'})
+                self.assert_kept(root, *extra)
+                self.assertEqual(
+                    (root / ARCHITECT).read_bytes(),
+                    (FIXTURES / "specone-architect.toml").read_bytes(),
+                )
+
+    @unittest.skipIf(sys.platform == "win32" or os.geteuid() == 0, "needs POSIX file modes")
+    def test_CODEX_ROLE_UPGRADE_AC02_unreadable_sibling_keeps_every_role(self) -> None:
+        # CODEX-ROLE-UPGRADE-AC02: another .toml in .codex/agents that init cannot
+        # read may define any role name, so the unedited shipped files are kept.
         with temp_dir() as root, later_release():
             install_fixtures(root, ("architect",))
-            write_files(root, {f"{AGENTS}/custom.toml": 'name = "specone-architect"\n'})
-            result = self.init_ok(root, *CODEX)
-            self.assertEqual(rows(result)[ARCHITECT], "not_added")
+            sibling = root / AGENTS / "custom.toml"
+            sibling.write_text('name = "other"\n', encoding="utf-8")
+            sibling.chmod(0)
+            try:
+                self.assert_kept(root)
+            finally:
+                sibling.chmod(0o644)
             self.assertEqual(
                 (root / ARCHITECT).read_bytes(),
                 (FIXTURES / "specone-architect.toml").read_bytes(),
@@ -237,6 +260,48 @@ class RoleUpgrade(InitTestCase):
             self.assertEqual(rows(result)[ARCHITECT], "not_added")
             self.assertEqual(
                 (root / ARCHITECT).read_bytes(),
+                (FIXTURES / "specone-architect.toml").read_bytes(),
+            )
+
+    def swapped_for_link(self, away: Path) -> Any:
+        """An apply_plan that first swaps ARCHITECT for a link to a shipped text."""
+        real_apply = init.apply_plan
+        target = away / "specone-architect.toml"
+        shutil.copyfile(FIXTURES / "specone-architect.toml", target)
+
+        def swap_then_apply(root: Path, plan: Any) -> list[str]:
+            (root / ARCHITECT).unlink()
+            (root / ARCHITECT).symlink_to(target)
+            return real_apply(root, plan)
+
+        return swap_then_apply
+
+    def test_CODEX_ROLE_UPGRADE_AC02_link_swapped_in_before_write_is_kept(self) -> None:
+        # CODEX-ROLE-UPGRADE-AC02 (c): a link put in place after the plan is kept
+        # with the warning; its target is never written.
+        with temp_dir() as root, temp_dir() as away, later_release():
+            install_fixtures(root, ("architect",))
+            with mock.patch("specone.init.apply_plan", side_effect=self.swapped_for_link(away)):
+                self.assert_kept(root)
+            self.assertTrue((root / ARCHITECT).is_symlink())
+            self.assertEqual(
+                (away / "specone-architect.toml").read_bytes(),
+                (FIXTURES / "specone-architect.toml").read_bytes(),
+            )
+
+    @unittest.skipIf(sys.platform == "win32", "O_NOFOLLOW is POSIX")
+    def test_CODEX_ROLE_UPGRADE_AC02_write_never_follows_a_link(self) -> None:
+        # CODEX-ROLE-UPGRADE-AC02 (c): the write opens the file without following a
+        # final link, so a link that passes the earlier check is still kept.
+        with temp_dir() as root, temp_dir() as away, later_release():
+            install_fixtures(root, ("architect",))
+            with (
+                mock.patch("specone.init.apply_plan", side_effect=self.swapped_for_link(away)),
+                mock.patch("specone.codex_agents._is_link", return_value=False),
+            ):
+                self.assert_kept(root)
+            self.assertEqual(
+                (away / "specone-architect.toml").read_bytes(),
                 (FIXTURES / "specone-architect.toml").read_bytes(),
             )
 

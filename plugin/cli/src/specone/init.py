@@ -1968,17 +1968,17 @@ def apply_plan(root: Path, plan: InitPlan) -> list[str]:
             if item.content is None:
                 path.mkdir(parents=True, exist_ok=True)
                 continue
-            if (item.path.startswith(".codex/") or item.path in GUARD_HOOK_FILES.values()) and (
-                _unsafe_hook_folder(root, item.path) or path.is_symlink()
-            ):
+            guarded = item.path.startswith(".codex/") or item.path in GUARD_HOOK_FILES.values()
+            if guarded and _unsafe_hook_folder(root, item.path):
                 raise SpeconeError(f"unsafe path: {item.path}")
-            if (
-                item.action == "update"
-                and item.path.startswith(f"{codex_agents.DIRECTORY}/")
-                and not codex_agents.still_shipped(root, item.path)
-            ):  # CODEX-ROLE-UPGRADE-AC02: hashed again right before the write
-                unwritten.append(item.path)
+            if item.action == "update" and item.path.startswith(f"{codex_agents.DIRECTORY}/"):
+                # CODEX-ROLE-UPGRADE-AC02: hashed again and written on one no-follow
+                # handle; a link or an edit since the plan keeps the file.
+                if not codex_agents.rewrite_if_shipped(root, item.path, item.content):
+                    unwritten.append(item.path)
                 continue
+            if guarded and path.is_symlink():
+                raise SpeconeError(f"unsafe path: {item.path}")
             path.parent.mkdir(parents=True, exist_ok=True)
             mode = "x" if item.action == "create" and item.path.startswith(".codex/") else "w"
             with open(path, mode, encoding="utf-8", newline="\n") as handle:

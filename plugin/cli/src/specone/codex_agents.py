@@ -12,7 +12,7 @@ from pathlib import Path
 
 from specone import tools
 from specone.frontmatter import parse_frontmatter
-from specone.secrets import MAX_TEXT_BYTES, read_bounded, read_text_bounded
+from specone.secrets import MAX_TEXT_BYTES, read_text_bounded
 
 DIRECTORY = ".codex/agents"
 _ROLES = {
@@ -85,18 +85,55 @@ def shipped(role: str, data: bytes) -> bool:
         return False
 
 
-def still_shipped(root: Path, rel: str) -> bool:
-    """Hash a planned role update again right before it is written (CODEX-ROLE-UPGRADE-AC02).
+def _is_link(path: Path) -> bool:
+    """The link check right before opening, also where O_NOFOLLOW is missing (Windows)."""
+    return os.path.islink(path)
 
-    False when the file cannot be read (also a link or no regular file) or its
-    bytes are no longer a shipped text for its role.
+
+def rewrite_if_shipped(root: Path, rel: str, content: str) -> bool:
+    """Write a planned role update only over a shipped text (CODEX-ROLE-UPGRADE-AC02).
+
+    One handle, opened without following a final link, is read, hashed again,
+    cut and written, so nothing swapped in between the check and the write is
+    followed. False, with the file left as it is, when it is a link or not a
+    regular file, cannot be read or written, or its bytes are no longer a
+    shipped text for its role.
     """
     role = Path(rel).stem.removeprefix("specone-")
+    path = root / rel
+    if _is_link(path):
+        return False
+    flags = (
+        os.O_RDWR
+        | getattr(os, "O_NOFOLLOW", 0)
+        | getattr(os, "O_NONBLOCK", 0)
+        | getattr(os, "O_BINARY", 0)
+    )
     try:
-        data = read_bounded(root / rel, MAX_TEXT_BYTES)
+        fd = os.open(path, flags)
     except OSError:
         return False
-    return len(data) <= MAX_TEXT_BYTES and shipped(role, data)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            return False
+        chunks: list[bytes] = []
+        size = 0
+        while size <= MAX_TEXT_BYTES and (chunk := os.read(fd, MAX_TEXT_BYTES + 1 - size)):
+            chunks.append(chunk)
+            size += len(chunk)
+        if size > MAX_TEXT_BYTES or not shipped(role, b"".join(chunks)):
+            return False
+        data = content.encode("utf-8")
+        os.lseek(fd, 0, os.SEEK_SET)
+        os.ftruncate(fd, 0)
+        view = memoryview(data)
+        while view:
+            view = view[os.write(fd, view) :]
+        return True
+    except OSError:
+        return False
+    finally:
+        os.close(fd)
 
 
 def _render(role: str, skill: str) -> str | None:
