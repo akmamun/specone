@@ -19,9 +19,9 @@ The detailed log of how 0.1.0 was built is in
 - `specone init --tools codex|copilot|gemini` adds a guard hook, so an
   agent in Codex, Copilot CLI or Gemini CLI that runs an owner-only
   command is refused in that tool's own way (OWNER-INPUT).
-- The guard hook also checks file tools: Codex `apply_patch` and the
-  Gemini CLI file tools are now checked by the hook: writes to proof files
-  and reads of secret files are refused (best effort). `docs/install.md` and `docs/security.md` list, per tool, what is
+- The guard hook also checks Codex `apply_patch` and the Gemini CLI file
+  tools: writes to proof files and reads of secret files are refused (best
+  effort). `docs/install.md` and `docs/security.md` list, per tool, what is
   checked and what is not (HOST-FILE-TOOLS).
 - `specone init --tools codex` writes seven Codex custom agent roles
   (`.codex/agents/specone-<role>.toml`); the Codex skills hand each step to
@@ -30,11 +30,12 @@ The detailed log of how 0.1.0 was built is in
 - `docs/security.md` has a "Known gaps" section, a ready Claude Code
   sandbox snippet for the built-in secret list, a release-check recipe and
   a note on skill scanners (SECURITY-CLAIMS).
-- The guard protects itself: agents
-  cannot rewrite the project launcher or remove the specone hook from the
-  Codex, Copilot CLI or Gemini CLI hook files, or roll a proof file back
-  with `git checkout` or `git apply`; owner steps run only the launcher
-  specone wrote (GUARD-SELF).
+- The guard now also checks its own files (best effort): it refuses an
+  agent's writes to the project launcher and the Copilot CLI hook file,
+  changes to the specone hook in the Codex and Gemini CLI hook files, and a
+  proof-file rollback with `git checkout <rev>`, `git restore --source` or
+  a readable patch; owner steps run the project launcher only when it
+  matches the one specone writes (GUARD-SELF).
 - An `[[apps]]` row in `.specone/config.toml` can set `timeout_s` for its
   test runs; `--timeout` still wins (LOOP-SPEED).
 
@@ -62,8 +63,7 @@ The detailed log of how 0.1.0 was built is in
   blocking every call; `specone init` updates an older specone hook in
   place and warns `guard_hook_local` when the launcher is not in git
   (HOST-FILE-TOOLS).
-- The README is trimmed to at most
-  1,200 words; details move to the docs site. The site opens on what
+- The README is trimmed to at most 1,200 words; details move to the docs site. The site opens on what
   specone is, how to install it and the first command, with a short
   "Get started" menu, previous and next links, callout boxes and a tools
   table that fits a phone (DOCS-SITE-TIDY).
@@ -71,13 +71,17 @@ The detailed log of how 0.1.0 was built is in
   knowledge pattern budget is checked when knowledge is written, a review
   fix that adds behavior asks once, and a fix that changes no behavior runs
   only the spec's own tests (LOOP-SPEED).
+- When `.specone/bin/specone` differs from the launcher specone writes,
+  owner steps warn and run in the plugin CLI instead; `specone init`
+  rewrites a launcher an older specone wrote and otherwise keeps it with
+  the new warning `launcher_kept` (GUARD-SELF).
 
 ### Fixed
 
 - A `git status` rename no longer hides the next changed file from the
   dirty check (SHARED-TREE).
-- A `\|` in a search pattern is no
-  longer read as a Windows path and refused (GUARD-SHELL).
+- A `\|` in a search pattern is no longer read as a Windows path and
+  refused (GUARD-SHELL).
 
 ### Security
 
@@ -96,11 +100,11 @@ The detailed log of how 0.1.0 was built is in
 - The security and fix skills install Python packages from wheels only
   where pip and uv allow it, and the check and audit workflows init writes
   install a hash-pinned build backend first (SECURITY-CLAIMS).
-- The guard reads commands hidden in
-  `bash -c` strings, `eval`, strings piped into `sh`, PowerShell
-  `Invoke-Expression` and .NET file writes, and refuses pull request
-  approvals sent with raw HTTP; the owner's approve and waive words end at
-  a marker pasted text cannot hold (GUARD-SHELL).
+- The guard reads commands hidden in `bash -c` strings, `eval` with
+  literal words, strings piped into `sh`, PowerShell `Invoke-Expression`
+  and .NET file writes, and refuses pull request approvals sent with raw
+  HTTP; the owner's approve and waive words end at a marker pasted text is
+  unlikely to hold (GUARD-SHELL).
 
 ## [0.33.0] - 2026-12-26
 

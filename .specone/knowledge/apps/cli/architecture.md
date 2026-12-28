@@ -22,7 +22,7 @@
 - A portable copy ships an agent or template in `references/` only when `SKILL.md` names its `${CLAUDE_PLUGIN_ROOT}/` path (`PLUGIN_FILE_RE`) (SKILL-WORDING-AC01). <!-- source: plugin/cli/src/specone/tools.py:56, updated: 2026-12-12 -->
 - A full-lane implementer `blocked` on an outside `file` returns `replan`; a repeat goes to the user (D0027). <!-- source: plugin/skills/implement/when-stuck.md:47, updated: 2026-12-12 -->
 - Free-text options take `-` and read a quoted heredoc on stdin; only fixed literals stay on the command line (SKILL-WORDING-AC02). <!-- source: plugin/skills/fix/SKILL.md:59, updated: 2026-12-12 -->
-- Bash checks run for every `COMMAND_TOOLS` tool; rules refuse more, never less. `_decide_nested` rechecks inner strings (`sh -c`, `eval`, piped text, `iex`) up to `MAX_NESTING`/`MAX_INNER`, failing closed. <!-- source: plugin/cli/src/specone/guard.py:4230, updated: 2026-12-28 -->
+- Bash checks run for every `COMMAND_TOOLS` tool; rules refuse more, never less. `_decide_nested` rechecks inner strings (`sh -c`, `eval`, piped text, `iex`) up to `MAX_NESTING`/`MAX_INNER`, failing closed. <!-- source: plugin/cli/src/specone/guard.py:4361, updated: 2026-12-28 -->
 - `powershell_command` reads `\` as `/` and backtick escapes as PowerShell does (GUARD-WINDOWS). <!-- source: plugin/cli/src/specone/guard.py:3056, updated: 2026-12-28 -->
 - The 53-pattern `DENYLIST` must match its review copy, the skill block, agents and `docs/install.md` (SECRET-MASK-AC03). <!-- source: plugin/cli/src/specone/secrets.py:32, updated: 2026-12-27 -->
 - `testrun` masks all output (`mask_secret_values`, twin in the review copy) before it cuts the tail (SECRET-MASK-AC01/AC02). <!-- source: plugin/cli/src/specone/workflow.py:2975, updated: 2026-12-27 -->

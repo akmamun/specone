@@ -11,12 +11,11 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 
 ## Current state (2026-12-28)
 
-- **Batch v0.34 in progress** (details in the next section): 10 specs
-  `done` on `track/integrate` (LOOP-SPEED merged last), 3 still building
-  on their own worktrees: GUARD-SELF and GUARD-SHELL rebuilding after the
-  owner re-approved them (F21/F26, `*.env` and PowerShell `bash -c`
-  fixes), DOCS-SITE-TIDY verifying. Next: finish and merge them into
-  `track/integrate`, then the release steps below.
+- **Batch v0.34 built** (details in the next section): all 13 specs
+  `done` and merged into `track/integrate`. Final `make check` green
+  (2026-12-28): 277 modules, 6,364 tests, coverage 95/96/94. Dist 2,277 of
+  2,400 KB ([dist budget](proposals/2026-12-28-dist-budget.md)). Next: the
+  release steps below (the owner is running `make release-eval`).
 - **Release:** v0.33.0 (2026-12-27, PR #161, tag on `754c66cf`; `dist` and
   `dist-v0.33.0` pushed by the release workflow; `make install-check` 8 of 8).
   Earlier releases: the [CHANGELOG](../CHANGELOG.md). Exceptions to "tags are
@@ -35,15 +34,12 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   before the release push. Next: the owner picks the next batch.
 - **Batch:** v0.34 (see the next section).
 
-## v0.34 batch (in progress, 2026-12-27 to 2026-12-28)
+## v0.34 batch (built, 2026-12-27 to 2026-12-28)
 
 Phase: the stable 0.x line, one release (v0.34.0) for the whole batch.
 Theme: owner steps in every tool, Codex roles, guard and secret hardening
 from the v0.34 security audit, docs tidy and a faster agent loop. The
-CHANGELOG `[Unreleased]` section lists each user-visible change; lines for
-the 3 specs still building carry `<!-- pending: <ID> done -->`. Remove
-each comment once that spec is `done` on `track/integrate` (and fix the
-line if the spec changed).
+CHANGELOG `[Unreleased]` section lists each user-visible change.
 
 ### Specs
 
@@ -56,9 +52,9 @@ line if the spec changed).
 | SECURITY-CLAIMS | done | merged (`track/v034-claims`) |
 | HOST-FILE-TOOLS | done | merged (`track/v034-hosts`) |
 | SECRET-MASK | done | merged (`track/v034-secmask`) |
-| GUARD-SELF | **implementing** (re-approved) | `track/v034-security`, `~/specone-wt/v034-security` |
-| GUARD-SHELL | **implementing** (re-approved) | `track/v034-gshell`, `~/specone-wt/v034-gshell` |
-| DOCS-SITE-TIDY | **verifying** | `track/v034-docs`, `~/specone-wt/v034-docs` |
+| GUARD-SELF | done | merged (`track/v034-security`) |
+| GUARD-SHELL | done | merged (`track/v034-gshell`) |
+| DOCS-SITE-TIDY | done | merged (`track/v034-docs`) |
 | LOOP-SPEED | done | merged (`track/v034-speed`) |
 
 Integration: branch `track/integrate`, worktree `~/specone-wt/integrate`
@@ -66,20 +62,21 @@ Integration: branch `track/integrate`, worktree `~/specone-wt/integrate`
 be removed once nothing runs in them (`git worktree remove`, `git branch
 -d`): `owner-input`, `oi-guard`, `oi-mod`, `oi-skills`, `questions-once`,
 `codex-handoff`, `v034-fixes`, `v034-claims`, `v034-hosts`,
-`v034-secmask`, `v034-speed`.
+`v034-secmask`, `v034-security`, `v034-gshell`, `v034-docs`,
+`v034-speed`, and `v034-polish` once merged.
 
 ### Security audit (2026-12-27)
 
 - No P0 or P1 findings. 6 P2 findings, all fixed in this batch: AT-01
   (GUARD-SELF), AT-02 (GUARD-SHELL), AT-03 (HOST-FILE-TOOLS), SC-01 to
   SC-03 (SECRET-MASK). GUARD-SELF and GUARD-SHELL also close AT-08 to
-  AT-10, AT-12 and SC-12 once done.
+  AT-10, AT-12 and SC-12.
 - Skills-directory scanner grades: Pending Rescan. A draft rescan request
   is in [2026-12-27-skills-directory-rescan.md](proposals/2026-12-27-skills-directory-rescan.md)
   ("DRAFT, not sent"; only the owner sends it, after the tag).
 - Known gaps are documented in `docs/security.md` ("Known gaps"),
-  including the launcher gap until GUARD-SELF lands, and Copilot CLI
-  `edit`, `create` and `view` (no documented path field, not hooked).
+  including the guard's own-file gaps left after GUARD-SELF and Copilot
+  CLI `edit`, `create` and `view` (no documented path field, not hooked).
 
 ### Open minor findings to clean up (left open at done)
 
@@ -98,6 +95,11 @@ be removed once nothing runs in them (`git worktree remove`, `git branch
 - SECRET-MASK F3 (lone BEGIN line masks the rest of the hunk; needs an AC
   change), F6 (nit: init writes through an in-project link), F9 (two masker
   shapes, same output).
+- GUARD-SELF F16. F27 (piped patch text) and F28 (`chmod` on a shared hook
+  file) are waived by the owner as known gaps (Constraints and
+  `docs/security.md`).
+- GUARD-SHELL F33, F41, F43.
+- DOCS-SITE-TIDY F3.
 
 ### Decisions made 2026-12-27
 
@@ -117,15 +119,22 @@ be removed once nothing runs in them (`git worktree remove`, `git branch
 - Rescan request stays a draft until the owner sends it
   ([skills-directory-rescan](proposals/2026-12-27-skills-directory-rescan.md)).
 
+### Decisions made 2026-12-28
+
+- Dist size budget raised from 2,250 to 2,400 KB for the two guard specs
+  ([dist-budget](proposals/2026-12-28-dist-budget.md)).
+- For v0.35, proposed: one source for the secret-rule block in the agents,
+  the `grep 'process.env\.'` false refusal and pathspec magic (`:/`) in
+  rollbacks ([env-regex-and-pathspec](proposals/2026-12-28-env-regex-and-pathspec.md)).
+
 ### Release steps (owner steps marked)
 
-1. Finish and merge GUARD-SELF, GUARD-SHELL and DOCS-SITE-TIDY
-   into `track/integrate`; confirm their CHANGELOG lines and remove the
-   `pending` comments. Clean up the open minors above where cheap.
-2. `make release VERSION=0.34.0`, `make check`, `make mass`,
+1. Done: all 13 specs merged into `track/integrate`; delta batch review
+   doc fixes on `track/v034-polish`.
+2. **Owner (running):** paid `make release-eval` on the release candidate
+   (fills the `### Evals` table).
+3. `make release VERSION=0.34.0`, `make check`, `make mass`,
    `make release-check`; security alert pages (standing rule below).
-3. **Owner:** paid `make release-eval` on the release candidate (fills the
-   `### Evals` table).
 4. **Owner live checks:** Codex `!` approve works; the Codex hook blocks
    an agent's `approve`; `/specone:fix` alone reads the shared
    `questions.md`; Codex lists the 7 specone roles.

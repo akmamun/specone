@@ -5,7 +5,7 @@ Status: accepted (owner, 2026-12-28); built in v0.34.
 ## Problem
 
 The two v0.34 guard specs (GUARD-SELF, GUARD-SHELL) add about 90 KB of
-guard code and tests to the shipped dist. The dist was 2218 KB on the
+guard code to the shipped dist. The dist was 2218 KB on the
 integration branch before them, against the 2250 KB budget of DIST-SIZE-AC01
 (also checked by QUESTIONS-ONCE-AC03). Cutting the same amount of docstrings
 would break the code standards (D0013).

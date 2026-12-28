@@ -363,11 +363,11 @@ Copilot CLI and Gemini CLI the guard hook init writes checks the tools
 listed below; in any other tool there is no hook, so that diff is the only
 check. In review, look at who waived what, and why.
 
-The guard also protects its own files. An agent cannot write, move, remove
-or `chmod` the launcher `.specone/bin/specone` (and
+The guard also checks its own files. It refuses an agent's write, move,
+removal or `chmod` of the launcher `.specone/bin/specone` (and
 `.specone/bin/specone.cmd`, or any other file in `.specone/bin/`, where
 Python would load a module before the launcher's own) or the Copilot CLI
-hook file `.github/hooks/specone.json`; only `specone init` writes them. In
+hook file `.github/hooks/specone.json`. Only `specone init` writes them. In
 `.codex/hooks.json` and `.gemini/settings.json`, which also hold your own
 settings, an agent may edit other keys and remove your own hook entries. It
 may not change the specone hook, add or change an entry in the specone
@@ -395,7 +395,7 @@ which drop local changes, still work.
     that writes a guarded file), or `tmux` or `screen` command strings. Also
     not caught: PowerShell `-EncodedCommand`, an HTTP body read from a file
     (`-d @review.json`), `printf` formats or `echo -e` escapes, other shells
-    such as `fish` and `tcsh`, and a renamed folder. A shell variable that
+    such as `fish` and `tcsh`, and a renamed spec folder. A shell variable that
     holds the CLI is caught when it is set in the same call or comes before
     a human-only command (`"$P" approve`), but not through command
     substitution (`$(command -v specone) approve`), a default value
@@ -417,7 +417,8 @@ which drop local changes, still work.
     it). Each host's hook fails open: a missing launcher, a hook error or a
     host timeout lets the call go on, with one warning line on stderr when
     the launcher is missing or fails. A two-step rollback (`git reset <rev>
-    -- <file>`, then `git checkout -- <file>`) is not caught either. Also
+    -- <file>`, then `git checkout -- <file>`) is not caught either, nor is
+    a rollback path written with git pathspec magic (`:/` or `:(top)`). Also
     not checked: a patch the guard cannot read (a patch file outside the
     project, over 1 MB, or made by a command). In `relative` mode the
     launcher runs specone code inside the project, such as a `tools/specone`
@@ -613,7 +614,7 @@ These gaps remain. Each one has a control that holds when the tool does not.
   loading the specone hook. The pull request diff and `specone init` (which
   adds the hook again) are the control.
 - `chmod` on a folder that holds the launcher or `.github/hooks/specone.json`
-  (such as `.specone` or `.github/hooks`) is allowed; only `chmod` on those
+  (such as `.github/hooks`) is allowed; only `chmod` on those
   files and on `.specone/bin/` is refused. `ls -ld` shows a changed mode.
 
 ### Narrow secret reads with the Claude Code sandbox
