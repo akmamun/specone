@@ -137,6 +137,18 @@ class CodeNameEscapeAC01Test(TempProject):
         self.put(CONFIG, '[secrets]\nfiles = ["process.env"]\n')
         self.assertIn(REFUSED_FILE, reason(bash("grep x 'process.env\\.'", self.cwd)))
 
+    def test_GUARD_GAPS_THREE_AC01_file_named_by_the_word_keeps_the_refusal(self) -> None:
+        # End-review F5: a file named by the word, or by the word without the `\.`.
+        command = "grep x 'a process.env\\.'"
+        names = ["a process.env"] + ([] if os.name == "nt" else ["a process.env\\."])
+        for name in names:
+            with self.subTest(file=name):
+                path = self.put(name, "x\n")
+                try:
+                    self.assertIn(REFUSED_FILE, reason(bash(command, self.cwd)))
+                finally:
+                    path.unlink()
+
 
 # --------------------------------------------------------------------------- AC02
 
@@ -334,6 +346,29 @@ class BodyFileAC04Test(TempProject):
         out = hook(bash(command, self.cwd))
         self.assertLess(time.process_time() - start, 1.0)
         self.assertEqual(out, "")
+
+    def test_GUARD_GAPS_THREE_AC04_padded_call_past_64000_fails_closed(self) -> None:
+        # End-review F6: a body-file approval padded past MAX_COMMAND is still refused.
+        self.put("r.json", APPROVE_BODY)
+        short = f"curl -d @r.json {URL}"
+        self.assertIn(APPROVAL, self.refused(short))
+        for pad in (" # " + "x" * 64_100, " hello" * 11_000):
+            command = short + pad
+            with self.subTest(pad=pad[:8]):
+                self.assertGreater(len(command), 64_000)
+                self.assertNotIn("specone", command)
+                self.assertIn(APPROVAL, self.refused(command))
+
+    def test_GUARD_GAPS_THREE_AC04_one_1_mb_total_across_nested_shells(self) -> None:
+        # End-review F3: the per-call total is shared by every inner shell string.
+        size = 600_000
+        for name, body in (("a.json", COMMENT_BODY), ("b.json", APPROVE_BODY)):
+            text = body[:-1] + ',"pad":"' + "x" * size
+            self.put(name, text[: size - 2] + '"}')
+            self.assertEqual((self.root / name).stat().st_size, size)
+        self.assertIn(APPROVAL, self.refused(f'bash -c "curl -d @b.json {URL}"'))
+        command = f'bash -c "curl -d @a.json {URL}"; bash -c "curl -d @b.json {URL}"'
+        self.assertEqual(hook(bash(command, self.cwd)), "")
 
     def test_GUARD_GAPS_THREE_AC04_security_doc(self) -> None:
         text = flat((REPO / "docs/security.md").read_text(encoding="utf-8"))
