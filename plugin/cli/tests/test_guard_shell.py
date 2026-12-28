@@ -577,5 +577,42 @@ class PowerShellShellStringAC01Test(unittest.TestCase):
         self.assertEqual(hook(ps("bash -lc 'ls'")), "")
 
 
+class ReviewFixesSevenTest(unittest.TestCase):
+    """Review round 7 and spec sync fixes; each names the AC it keeps."""
+
+    def setUp(self) -> None:
+        self.folder = tempfile.mkdtemp()
+
+    def test_GUARD_SHELL_AC06_code_name_only_at_the_end(self) -> None:
+        # review F30: a code name in the middle of a word is not exempt.
+        env = "." + "env"
+        for command in (f"cat 'a=process.env=/../{env}'", f"cat process.env=/../{env}"):
+            with self.subTest(command=command):
+                self.assertIn(REFUSED_FILE, reason(bash(command, self.folder)))
+
+    def test_GUARD_SHELL_AC06_whole_word_file_exists(self) -> None:
+        # review F31: a file named by the whole word keeps the refusal.
+        Path(self.folder, "a process.env").write_text("x\n", encoding="utf-8")
+        self.assertIn(REFUSED_FILE, reason(bash("cat 'a process.env'", self.folder)))
+
+    def test_GUARD_SHELL_AC02_echo_options_only_before_the_text(self) -> None:
+        # spec sync: bash's echo reads options only before the first operand.
+        for command in (
+            "echo 'specone approve X' --verbose | bash",
+            "echo 'specone approve X' -e | bash",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(HUMAN, reason(bash(command)))
+        self.assertEqual(hook(bash("echo -e 'specone approve X' | bash")), "")
+
+    def test_GUARD_SHELL_AC03_runner_words_inside_quotes_are_text(self) -> None:
+        # spec sync: `&` or `iex` inside a quoted string is not a runner.
+        words = "spec" + "one approve X"
+        for command in (f'Write-Output "R & {words}"', f"Write-Output 'use iex {words}'"):
+            with self.subTest(command=command):
+                self.assertEqual(hook(ps(command)), "")
+        self.assertIn(HUMAN, reason(ps("& ('spec'+'one') approve X")))
+
+
 if __name__ == "__main__":
     unittest.main()

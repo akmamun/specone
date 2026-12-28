@@ -352,6 +352,40 @@
       "move_index": 26,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SHELL",
+      "command_sha256": "a82dd3d1118fe84f3052f86039077016561821e6f776db69b481fc8159657477",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3c02d16e85758b68aab1c772c9366b5516695fa9",
+      "dirty": true,
+      "duration_s": 7.423,
+      "started_at": "2026-12-28T00:50:23Z",
+      "output_tail": " recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 605, in test_GUARD_SHELL_AC02_echo_options_only_before_the_text\n    self.assertIn(HUMAN, reason(bash(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC03_runner_words_inside_quotes_are_text (tests.test_guard_shell.ReviewFixesSevenTest.test_GUARD_SHELL_AC03_runner_words_inside_quotes_are_text) (command='Write-Output \"R & specone approve X\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 613, in test_GUARD_SHELL_AC03_runner_words_inside_quotes_are_text\n    self.assertEqual(hook(ps(command)), \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '{\"hookSpecificOutput\": {\"hookEventName\": [329 chars]}}\\n' != ''\n- {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"specone: `approve` is a human-only command (approve, findings waive, audit waive, owner, --force, approving a pull request with gh); an agent never runs it. Ask the owner to type `/specone:approve [<ID>...] [--pr <N>] [--baseline]`, then check the result.\"}}\n\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC03_runner_words_inside_quotes_are_text (tests.test_guard_shell.ReviewFixesSevenTest.test_GUARD_SHELL_AC03_runner_words_inside_quotes_are_text) (command=\"Write-Output 'use iex specone approve X'\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 613, in test_GUARD_SHELL_AC03_runner_words_inside_quotes_are_text\n    self.assertEqual(hook(ps(command)), \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '{\"hookSpecificOutput\": {\"hookEventName\": [329 chars]}}\\n' != ''\n- {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"specone: `approve` is a human-only command (approve, findings waive, audit waive, owner, --force, approving a pull request with gh); an agent never runs it. Ask the owner to type `/specone:approve [<ID>...] [--pr <N>] [--baseline]`, then check the result.\"}}\n\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC06_code_name_only_at_the_end (tests.test_guard_shell.ReviewFixesSevenTest.test_GUARD_SHELL_AC06_code_name_only_at_the_end) (command=\"cat 'a=process.env=/../.env'\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 591, in test_GUARD_SHELL_AC06_code_name_only_at_the_end\n    self.assertIn(REFUSED_FILE, reason(bash(command, self.folder)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'blocks secret files' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC06_whole_word_file_exists (tests.test_guard_shell.ReviewFixesSevenTest.test_GUARD_SHELL_AC06_whole_word_file_exists)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 596, in test_GUARD_SHELL_AC06_whole_word_file_exists\n    self.assertIn(REFUSED_FILE, reason(bash(\"cat 'a process.env'\", self.folder)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'blocks secret files' not found in ''\n\n----------------------------------------------------------------------\nRan 45 tests in 2.292s\n\nFAILED (failures=6)\nFAILED: 1 of 5 modules failed (5 modules, 103 tests, 5 workers (load 5.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 28,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SHELL",
+      "command_sha256": "a82dd3d1118fe84f3052f86039077016561821e6f776db69b481fc8159657477",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3c02d16e85758b68aab1c772c9366b5516695fa9",
+      "dirty": true,
+      "duration_s": 7.327,
+      "started_at": "2026-12-28T00:52:28Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SHELL\"\nOK: 5 modules, 103 tests, 6 workers (load 4.7 on 10 CPUs)\n",
+      "move_index": 28,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -588,11 +622,29 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T00:46:48Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-28T00:50:11Z",
+      "by": "specone",
+      "note": "review fixes F30 F31, spec sync: echo flags after the text, PowerShell runners inside quotes",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "f1f8685a333e80f11b7a3e9f6a0d3ec09ee0bbba",
-    "at": "2026-12-28T00:35:54Z"
+    "commit": "3c02d16e85758b68aab1c772c9366b5516695fa9",
+    "at": "2026-12-28T00:50:11Z"
   },
   "previous_ac_hashes": {
     "GUARD-SHELL-AC01": "2f59f8dfdd634ecad5d8fa901cd25bfb27c3663fd90b8188de816f5411b9eba4",

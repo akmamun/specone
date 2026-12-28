@@ -9,6 +9,12 @@
           "version": "0.33.0",
           "rules": [
             {
+              "id": "security/code-name-existence-checks-bare-name"
+            },
+            {
+              "id": "security/code-name-mid-word-exempts-env"
+            },
+            {
               "id": "security/depth-limit-substring-bypass"
             },
             {
@@ -1349,7 +1355,8 @@
         },
         {
           "ruleId": "spec-compliance/history-misses-appendalllines",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The 'Amended by GUARD-SHELL-AC03' History line lists the .NET write methods but leaves out AppendAllLines, which GUARD-SHELL-AC03 names."
           },
@@ -1378,11 +1385,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:24:32Z",
             "seen_commit": "f1f8685a333e80f11b7a3e9f6a0d3ec09ee0bbba",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T00:50:10Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "3c02d16e85758b68aab1c772c9366b5516695fa9",
+              "at": "2026-12-28T00:50:10Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e402d4fb81c235831136b7072e97340f39fe26b535a8785d795ff28cc3111a5b"
@@ -1391,7 +1403,8 @@
         },
         {
           "ruleId": "security/group-depth-closes-early",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_group_depth counts an escaped `\\)`, a `)` after an escaped quote or in a `#` comment, and skips a `{` word glued to `(`, so a piped subshell looks closed after its first part and a later bare shell inside it is not fed the echo text."
           },
@@ -1420,11 +1433,16 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Skip backslash pairs, stop at a word-start `#`, and treat `(`, `&`, `|` as word starts for braces.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:29:06Z",
             "seen_commit": "c6bf185d9592a71bbf1aed21d220730cba4ca032",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T00:50:11Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "3c02d16e85758b68aab1c772c9366b5516695fa9",
+              "at": "2026-12-28T00:50:11Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b0fa95427d9618331de46562480a21c0c6b1f8427074756f1402466a102eedf1"
@@ -1433,7 +1451,8 @@
         },
         {
           "ruleId": "security/line-join-adds-space",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A backslash line break is replaced with a space, but bash removes it entirely, so a shell name split across lines (`ba\\<newline>sh <<B`) is read as `ba sh` and its heredoc is not checked."
           },
@@ -1462,14 +1481,103 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Join with an empty string.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:29:06Z",
             "seen_commit": "c6bf185d9592a71bbf1aed21d220730cba4ca032",
+            "fixed_at": "2026-12-28T00:50:11Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "3c02d16e85758b68aab1c772c9366b5516695fa9",
+              "at": "2026-12-28T00:50:11Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b0fa95427d9618331de46562480a21c0c6b1f8427074756f1402466a102eedf1"
+            }
+          }
+        },
+        {
+          "ruleId": "security/code-name-mid-word-exempts-env",
+          "level": "error",
+          "message": {
+            "text": "A word with a code name between two `=` signs is dropped from the secret check, so a path that ends in `.env` gets through, e.g. `cat 'a=process.env=/../.env'`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 731
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F30",
+            "lens": "security",
+            "severity": "major",
+            "slug": "code-name-mid-word-exempts-env",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 731,
+            "ac": "GUARD-SHELL-AC06",
+            "summary": "A word with a code name between two `=` signs is dropped from the secret check, so a path that ends in `.env` gets through, e.g. `cat 'a=process.env=/../.env'`.",
+            "evidence": "_code_name_word checks every `=` piece and builds the rest word as if that piece ended the word.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Only the whole word and its last `=` piece count; add a test.",
+            "status": "open",
+            "first_seen": "2026-12-28T00:50:11Z",
+            "seen_commit": "3c02d16e85758b68aab1c772c9366b5516695fa9",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "b0fa95427d9618331de46562480a21c0c6b1f8427074756f1402466a102eedf1"
+              "file_sha256": "1e97d8e25f840e10c1365f91fc2a8d94d022afaaba26ff20b635529e931abd05"
+            }
+          }
+        },
+        {
+          "ruleId": "security/code-name-existence-checks-bare-name",
+          "level": "warning",
+          "message": {
+            "text": "The existence check only looks for a file named after the bare code name, so `cat 'a process.env'` is exempt even when a file `a process.env` exists."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 725
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F31",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "code-name-existence-checks-bare-name",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 725,
+            "ac": "GUARD-SHELL-AC06",
+            "summary": "The existence check only looks for a file named after the bare code name, so `cat 'a process.env'` is exempt even when a file `a process.env` exists.",
+            "evidence": "Only os.path.lexists(_full(name, cwd)) is checked, never the whole word or piece.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Also skip when the whole word or piece exists as a file.",
+            "status": "open",
+            "first_seen": "2026-12-28T00:50:11Z",
+            "seen_commit": "3c02d16e85758b68aab1c772c9366b5516695fa9",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1e97d8e25f840e10c1365f91fc2a8d94d022afaaba26ff20b635529e931abd05"
             }
           }
         }
@@ -1477,13 +1585,13 @@
       "properties": {
         "spec_id": "GUARD-SHELL",
         "last_review": {
-          "commit": "f1f8685a333e80f11b7a3e9f6a0d3ec09ee0bbba",
-          "spec_sha256": "ab557a10788898ad59291471867a8e08418b1c735c292ab2e0ec42531123d614",
-          "ac_sha256": "6246ebe1829f6606810f03ebfb24854f9a0bbf2b1efec319107e82010a5e7e35",
-          "at": "2026-12-28T00:35:54Z",
+          "commit": "3c02d16e85758b68aab1c772c9366b5516695fa9",
+          "spec_sha256": "0dea2565cc1531bc1ac3825c82699ebd0ec6dbf5aeec5994a0d3dab4bd06ebe0",
+          "ac_sha256": "4bbaac18baff1b6d9cda449a6faff3cd578459a536afc8d70ba06114d63afc38",
+          "at": "2026-12-28T00:50:11Z",
           "lenses": {
-            "spec-compliance": "f1f8685a333e80f11b7a3e9f6a0d3ec09ee0bbba",
-            "security": "c6bf185d9592a71bbf1aed21d220730cba4ca032"
+            "spec-compliance": "3c02d16e85758b68aab1c772c9366b5516695fa9",
+            "security": "3c02d16e85758b68aab1c772c9366b5516695fa9"
           },
           "base_from": "last_review",
           "dirty_lenses": []

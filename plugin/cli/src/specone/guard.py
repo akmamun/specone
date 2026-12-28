@@ -719,10 +719,12 @@ def _code_name_word(word: str, cwd: str, rules: SecretRules) -> bool:
     name swapped for a plain one must name no secret file.
     """
     plain = word.strip().strip("'\"")
-    for piece in [plain, *plain.split("=")[1:]]:
+    for piece in dict.fromkeys([plain, plain.rsplit("=", 1)[-1]]):  # review F30: the end only
         parts = piece.split()
         name = parts[-1] if parts else ""
-        if name not in CODE_NAMES or os.path.lexists(_full(name, cwd)):
+        if name not in CODE_NAMES or any(  # review F31: the whole word or piece as a file
+            os.path.lexists(_full(path, cwd)) for path in (name, piece, plain)
+        ):
             continue
         full = _full(name, cwd)
         built_in = secrets.secret_match(full, dataclasses.replace(rules, entries=()))
@@ -3729,6 +3731,9 @@ def _shell_string(words: list[str]) -> tuple[str | None, bool]:
     return None, has_s or stdin
 
 
+ECHO_FLAG = re.compile(r"-[neE]+")
+
+
 def _echo_text(words: list[str]) -> str | None:
     """The literal text an `echo` or `printf` writes, or None when the guard cannot see it."""
     index = _command_index(words)
@@ -3736,10 +3741,11 @@ def _echo_text(words: list[str]) -> str | None:
         return None
     name, rest = words[index], words[index + 1 :]
     if name == "echo":
-        flags = [word for word in rest if word.startswith("-") and len(word) > 1]
-        if any("e" in flag for flag in flags):
+        # bash's echo reads options (`-n`, `-e`, `-E`) only before the first operand
+        count = next((n for n, word in enumerate(rest) if not ECHO_FLAG.fullmatch(word)), len(rest))
+        if any("e" in flag for flag in rest[:count]):
             return None
-        return " ".join(word for word in rest if word not in flags)
+        return " ".join(rest[count:])
     if name == "printf" and rest and "%" not in rest[0] and "\\" not in rest[0]:
         return rest[0]
     return None
@@ -3942,10 +3948,33 @@ def _ps_statement_end(command: str, start: int) -> int:
     return index
 
 
+def _ps_quoted(command: str) -> list[bool]:
+    """For each character, whether it is inside a PowerShell quoted string, in one pass."""
+    inside: list[bool] = []
+    quote = ""
+    escaped = False
+    for char in command:
+        if quote:
+            inside.append(True)
+            if escaped:
+                escaped = False
+            elif char == "`" and quote == '"':
+                escaped = True
+            elif char == quote:
+                quote = ""  # a doubled quote closes and opens again: still text
+        else:
+            inside.append(char in "'\"")
+            quote = char if char in "'\"" else ""
+    return inside
+
+
 def _powershell_inner(command: str) -> list[str]:
     """The joined literal code `iex`, `&` and `powershell -Command` get (GUARD-SHELL-AC03)."""
     found: list[str] = []
+    quoted = _ps_quoted(command)
     for match in PS_RUNNERS.finditer(command):
+        if quoted[match.start()]:
+            continue  # spec sync: `&` or `iex` inside a quoted string is text
         rest = command[match.end() : _ps_statement_end(command, match.end())]
         joined = _ps_join(rest).strip()
         if joined:
