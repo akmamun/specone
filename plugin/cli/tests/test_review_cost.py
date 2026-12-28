@@ -777,6 +777,86 @@ class TaskRereviewTextAC03Test(FixTextCase, unittest.TestCase):
                 )
 
 
+class OpenFindingTaskAC03Test(FixScopeCase):
+    """REVIEW-COST-AC03: scope `open_findings` items carry the finding's plan task."""
+
+    def add_task(self, task: str, data: object) -> None:
+        """Runs `findings add DEMO --lens task --task <task>` with JSON input."""
+        self.inputs += 1
+        path = self.inputs_dir / f"input{self.inputs}.json"
+        path.write_text(json.dumps(data), encoding="utf-8")
+        argv = ["findings", "add", SPEC, "--lens", "task", "--task", task, "--input", str(path)]
+        code, payload = json_out([*argv, "--root", str(self.root)])
+        self.assertEqual(code, 0, payload)
+
+    def test_REVIEW_COST_AC03_open_findings_carry_task(self) -> None:
+        # REVIEW-COST-AC03: a task-lens finding's `task` is the plan task it was
+        # recorded with; a finding of another lens has `task` null.
+        from tests.test_findings import finding
+
+        self.commit("base", {"README.md": "x\n"})
+        self.commit(f"feat({SPEC}): add a\n\nTask: 1.1", {"src/a.py": "a = 1\n"})
+        self.commit(f"feat({SPEC}): add b\n\nTask: 1.2", {"src/b.py": "b = 1\n"})
+        self.add_task("1.1", [finding(lens="task", severity="major", slug="one-bug")])
+        self.add_task(
+            "1.2", [finding(lens="task", severity="major", slug="two-bug", file="src/app.py")]
+        )
+        code, payload = self.add("security", [finding(slug="end-bug", line=7)])
+        self.assertEqual(code, 0, payload)
+        code, payload = self.scope()
+        self.assertEqual(code, 0, payload)
+        by_slug = {f["slug"]: f for f in payload["open_findings"]}
+        self.assertEqual(set(by_slug), {"one-bug", "two-bug", "end-bug"})
+        for slug, task in (("one-bug", "1.1"), ("two-bug", "1.2"), ("end-bug", None)):
+            with self.subTest(slug=slug):
+                self.assertIn("task", by_slug[slug], f"{slug}: open_findings item has no task")
+                self.assertEqual(by_slug[slug]["task"], task)
+        check(payload, load_schema("findings-scope-1"))
+
+    def test_REVIEW_COST_AC03_schema_and_docs_describe_open_finding_task(self) -> None:
+        # REVIEW-COST-AC03: the scope schema has `task` (string or null) on
+        # open_findings items, and cli-json.md names it.
+        schema = json.loads(
+            (REPO / "docs/schemas/findings-scope-1.schema.json").read_text(encoding="utf-8")
+        )
+        items = schema["properties"]["open_findings"]["items"]
+        task = items.get("properties", {}).get("task")
+        self.assertIsNotNone(task, "open_findings items have no task property")
+        assert task is not None
+        types = task.get("type")
+        types = [types] if isinstance(types, str) else (types or [])
+        self.assertEqual(set(types), {"string", "null"}, task)
+        docs = (REPO / "docs/cli-json.md").read_text(encoding="utf-8")
+        rows = [line for line in docs.splitlines() if "`specone.findings-scope/1`" in line]
+        self.assertTrue(rows)
+        section = flat_text(" ".join(rows))
+        start = section.find("open_findings")
+        self.assertNotEqual(start, -1)
+        near = section[start : start + 400]
+        self.assertRegex(near, r"\btask\b", "cli-json.md: open_findings item task not described")
+
+
+class TaskOpenFindingsTextAC03Test(FixTextCase, unittest.TestCase):
+    """REVIEW-COST-AC03: the re-reviewer gets only task N's open findings."""
+
+    def test_REVIEW_COST_AC03_rereview_gets_open_findings_whose_task_is_n(self) -> None:
+        # REVIEW-COST-AC03: task N's open findings are the `open_findings`
+        # items whose `task` is N, not every task-lens finding.
+        for path in FULL_LANE_COPIES:
+            with self.subTest(path=str(path)):
+                text = read_flat(path)
+                start = text.find("--fixes")
+                near = text[max(0, start - 600) : start + 1200]
+                self.assert_has(
+                    near,
+                    r"open_findings[^.]{0,120}whose task is (n|<n>)"
+                    r"|open_findings[^.]{0,120}task (field )?(is|equals|of) (n|<n>)"
+                    r"|task (is|equals|=) (n|<n>)[^.]{0,120}open_findings",
+                    path,
+                    "re-reviewer not limited to open_findings whose task is N",
+                )
+
+
 def fix_mode(path: Path) -> str:
     """The flattened `## Fix mode` section of a when-stuck copy."""
     return heading_section(path, "Fix mode")

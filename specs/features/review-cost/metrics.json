@@ -56,6 +56,12 @@
       "value": "readability: AC04 Then is one long sentence; glossary lacks red run, fail closed and others",
       "step": null,
       "at": "2026-12-28T15:08:15Z"
+    },
+    {
+      "kind": "question",
+      "value": "The end review reached its 3-round fix limit with an open AC03 sync mismatch (open_findings has no task field, so a task re-review cannot pick out task N's findings). Allow a 4th round? Owner answer: allow round 4 to fix AC03 with a task field.",
+      "step": "review",
+      "at": "2026-12-28T16:40:09Z"
     }
   ],
   "summary": null

@@ -148,6 +148,23 @@
       "move_index": 9,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-COST",
+      "command_sha256": "cfb9b296a998e8faadec15ea3e6e01bef61a74c1f5854597affdbc0ef9655796",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f72d31d200ee98b7472cb5394c21fc73fd2a3ce2",
+      "dirty": false,
+      "duration_s": 11.481,
+      "started_at": "2026-12-28T16:31:26Z",
+      "output_tail": "python3 scripts/test_spec.py \"REVIEW-COST\"\nOK: 3 modules, 46 tests, 3 workers\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -249,6 +266,25 @@
       "note": "spec sync: AC03 re-review gets task N's open findings from open_findings, not only task_round.open",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T16:31:38Z",
+      "by": "specone",
+      "note": "review fix AC03 re-review findings text, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-28T16:39:24Z",
+      "by": "akmamun",
+      "note": "Owner: round 4 to add the task field so AC03 re-reviews get only task N findings",
+      "rework": true,
+      "forced": true
     }
   ],
   "branch_base": "0bc6f69945c9ea71851cd9350546288cd13a6214",

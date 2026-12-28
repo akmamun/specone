@@ -326,3 +326,13 @@ falls back to today's behavior when its inputs cannot be checked.
   small fix with user's paths and a `blocked` result (AC05); the closing
   rule is FINDINGS-CLOSE-AC02 (AC03); no fixed tree size in AC07; the
   narrow base, kept run records and more glossary terms (Constraints).
+- 2026-12-28: Owner accepted for AC05: when `fix_ok` is true with no
+  uncommitted fix, a fresh implementer takes over, and the undo keeps
+  `state.json` and `metrics.json` (`git reset --soft <since>`), from
+  review findings F8 and F11; AC text unchanged.
+- 2026-12-28: Owner accepted for AC06: small-fix mode returns
+  `task: "small-fix"`, and its steps replace the usual test-file, run and
+  commit rules for that run (F10); AC text unchanged.
+- 2026-12-28: Owner accepted for AC04: only `[[apps]].test` counts, so a
+  spec with its own front-matter `test` always falls back to today's fix
+  route (fail closed, F12 and F15); AC text unchanged.
