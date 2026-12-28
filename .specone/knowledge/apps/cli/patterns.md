@@ -2,7 +2,7 @@
 
 ## How we read git output as text
 
-- Use: `plugin/cli/src/specone/secrets.py:1120` (`git_text`: decoded, stripped; None when there is no root, git is missing, fails, times out or prints nothing)
+- Use: `plugin/cli/src/specone/secrets.py:1166` (`git_text`: decoded, stripped; None when there is no root, git is missing, fails, times out or prints nothing)
 - Helper: add `or ""` where empty text is wanted; `-z` listings stay on raw `secrets.git`
 - Paths: `plugin/cli/src/specone/secrets.py`
 
@@ -266,7 +266,7 @@
 ## How we search for secret values fast
 
 - Use: `plugin/cli/src/specone/audit_checks.py:206` (`find_values`: each `secrets.SECRET_VALUE_KINDS` pattern searched on its own, leading `\b` and class checked by hand, leftmost non-overlapping, as the joined `SECRET_VALUE_RE` would)
-- Helper: add a new secret format to `SECRET_VALUE_KINDS` (`plugin/cli/src/specone/secrets.py:160`) only; masking and the scan both read it. Never run the joined regex over whole files (19 s on this repo). A test that proves lockfile code never opens a file patches `SCAN_CAP` to 0 inside `open_spy` (`plugin/cli/tests/test_audit_safe_install.py:184`)
+- Helper: add a new secret format to `SECRET_VALUE_KINDS` (`plugin/cli/src/specone/secrets.py:160`) only; masking and the scan both read it. Masking-only forms (`BEARER_RE`, `CUT_KEY_RE`, :192) stay out of it. Never run the joined regex over whole files (19 s on this repo). A test that proves lockfile code never opens a file patches `SCAN_CAP` to 0 inside `open_spy` (`plugin/cli/tests/test_audit_safe_install.py:184`)
 - Paths: `plugin/cli/src/specone/audit_checks.py`, `plugin/cli/src/specone/secrets.py`, `plugin/cli/tests/test_audit_safe_install.py`, `plugin/cli/tests/test_more_lockfiles.py`
 
 ## How we add a security problem class
@@ -420,12 +420,18 @@
 
 <!-- source: plugin/cli/src/specone/audit.py:3081, updated: 2026-12-28 -->
 - Use: `plugin/cli/src/specone/audit.py:3081` (`run_waive` reads and writes under `locked(local_file(...))`)
-- Helper: the lock sits in `.specone/state/`; `runtime_dir` refuses a symlink out of the root, so the command writes nothing
+- Helper: `runtime_dir` refuses a `.specone/state/` symlink out of the root
 - Paths: `plugin/cli/src/specone/audit.py`, `plugin/cli/src/specone/state.py`
 
 ## How a written file gets its normal mode
 
 <!-- source: plugin/cli/src/specone/state.py:772, updated: 2026-12-28 -->
 - Use: `plugin/cli/src/specone/state.py:772` (`_UMASK` read once at import)
-- Helper: never call `os.umask` after import; another thread's new files would get mode 0666
+- Helper: never call `os.umask` after import (threads)
 - Paths: `plugin/cli/src/specone/state.py`
+
+## How we check a path's Windows form for secrets
+
+<!-- source: plugin/cli/src/specone/secrets.py:819, updated: 2026-12-28 -->
+- Use: `plugin/cli/src/specone/secrets.py:819` (`_windows_name`: a second check, never a replacement)
+- Paths: `plugin/cli/src/specone/secrets.py`, `review/src/specone_review/secrets.py`
