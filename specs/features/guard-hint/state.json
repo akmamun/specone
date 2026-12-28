@@ -128,6 +128,23 @@
       "move_index": 10,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-HINT",
+      "command_sha256": "d6f08bac645155271f14eb282c9967a19b473035e87cfee68b6e1622372170e7",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "24f506861cd7710e01976596a28a1471351f23b7",
+      "dirty": false,
+      "duration_s": 4.56,
+      "started_at": "2026-12-28T17:15:29Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-HINT\"\n==== FAILED cli: tests.test_guard_hint (exit 1) ====\n............FF......\n======================================================================\nFAIL: test_GUARD_HINT_AC03_name_earlier_reaches_nested_strings (tests.test_guard_hint.IcaseEarlierAC03Test.test_GUARD_HINT_AC03_name_earlier_reaches_nested_strings) (tool='Bash', command='echo \\'git checkout HEAD~1 -- SPECS\\'; export GIT_ICASE_PATHSPECS=1; bash -c \"git checkout HEAD~1 -- SPECS\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_hint.py\", line 144, in test_GUARD_HINT_AC03_name_earlier_reaches_nested_strings\n    self.assertIn(gaps.PROOF, got)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in ''\n\n======================================================================\nFAIL: test_GUARD_HINT_AC03_name_earlier_reaches_nested_strings (tests.test_guard_hint.IcaseEarlierAC03Test.test_GUARD_HINT_AC03_name_earlier_reaches_nested_strings) (tool='Bash', command='echo \u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df; export GIT_ICASE_PATHSPECS=1; bash -c \"git checkout HEAD~1 -- SPECS\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_hint.py\", line 144, in test_GUARD_HINT_AC03_name_earlier_reaches_nested_strings\n    self.assertIn(gaps.PROOF, got)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in ''\n\n----------------------------------------------------------------------\nRan 19 tests in 1.945s\n\nFAILED (failures=2)\nFAILED: 1 of 2 modules failed (2 modules, 45 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 12,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

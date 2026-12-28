@@ -2167,12 +2167,16 @@ ICASE_KEY = "\0icase"  # a nested string's input key: the name came earlier (GUA
 
 
 def _named_before(outer: str, inner: str) -> bool:
-    """Whether `ICASE_NAME` appears in `outer` before `inner` (GUARD-HINT-AC03, review F1, F3).
+    """Whether `ICASE_NAME` appears in `outer` before `inner` (GUARD-HINT-AC03, review F1, F3, F7).
 
     Fails closed: an inner string not found as is counts when the name appears at all.
+    The name is found case-blind in `outer` itself, since upper-casing can lengthen
+    the text (`ß` to `SS`) and shift its index (review F7). The last copy of `inner`
+    is compared, so a decoy copy before the name hides nothing (review F3).
     """
-    name, where = outer.upper().find(ICASE_NAME), outer.find(inner)
-    return name >= 0 and (where < 0 or name < where)
+    name = re.search(re.escape(ICASE_NAME), outer, re.IGNORECASE)
+    where = outer.rfind(inner)
+    return name is not None and (where < 0 or name.start() < where)
 
 
 def _self_parts(path: str) -> bool:
