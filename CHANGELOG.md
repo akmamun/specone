@@ -9,6 +9,32 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Fixed
+
+- Secret masking now covers values in JSON (`"api_key": "..."`), `Bearer`
+  tokens and private keys cut off before their END line, in the CLI and
+  in the review Action before text goes to the model
+  (SECRETS-HARDEN-TWO).
+- The secret-file check catches the Windows forms that open a secret
+  file: an NTFS stream (`.env::$DATA`) and trailing dots or spaces
+  (`server.pem.`) (SECRETS-HARDEN-TWO).
+- specone's git calls turn off `core.fsmonitor`, so a repository's own
+  git config never runs a command (SECRETS-HARDEN-TWO).
+- The `spec` and `fix` skills have valid YAML front matter, so Claude Code
+  reads their descriptions (FIX-BATCH-SIX).
+- A failed `specone new` no longer leaves an empty spec folder that blocks
+  the ID; two `specone audit waive` runs at once keep both waivers; file
+  writes no longer set the process umask to 0 (FIX-BATCH-SIX).
+
+### Changed
+
+- Maintainers: `make setup`, `make test` and `make check` stop with one
+  message when the repository path has a space; the Node seeds run
+  `node --test 'src/todos/**/*.test.js' 'src/todos/**/*_test.js'`, because
+  Node 26.4 no longer accepts a folder (D0062); the
+  release workflow's `publish` job waits for `os-tests (macos-latest)` to
+  pass on `main` (DEV-PORTABLE).
+
 ## [0.33.0] - 2026-12-26
 
 ### Added
