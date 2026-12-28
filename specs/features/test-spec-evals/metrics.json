@@ -1,0 +1,32 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "TEST-SPEC-EVALS",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "scope: AC02 asks the missing-folder message to name the folder; par_tests.py prints only 'no test files found' and is not in code:",
+      "step": null,
+      "at": "2026-12-28T13:26:41Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: CONTRIBUTING.md is in code: but no AC says what changes in it",
+      "step": null,
+      "at": "2026-12-28T13:26:41Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC01 brings evals/mass and evals/corpus tests under the strict runner without saying it is intended",
+      "step": null,
+      "at": "2026-12-28T13:26:41Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: 'the route' and the route's SKILL.md files are not explained",
+      "step": null,
+      "at": "2026-12-28T13:26:41Z"
+    }
+  ],
+  "summary": null
+}

@@ -50,3 +50,4 @@ suite in parallel.
 
 - 2026-12-11: Created from the v0.19.0 pilot tests and optimization audits (owner: "go").
 - 2026-12-11: Done (quick lane); change note changes/2026-12-11-test-fast.md.
+- 2026-12-28: Amended by TEST-SPEC-EVALS: TEST-FAST-AC01: `make test-spec` also runs the test files under `evals/*/tests` that name the spec's AC IDs. AC text unchanged.
