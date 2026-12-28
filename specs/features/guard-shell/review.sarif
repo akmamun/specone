@@ -51,6 +51,9 @@
               "id": "security/pipe-into-shell-gaps"
             },
             {
+              "id": "security/ps-comment-after-equals-in-argument-mode"
+            },
+            {
               "id": "security/ps-comment-start-incomplete"
             },
             {
@@ -121,6 +124,9 @@
             },
             {
               "id": "spec-compliance/ps-quoted-skips-subexpression"
+            },
+            {
+              "id": "spec-compliance/ps-statement-end-curly-quotes"
             },
             {
               "id": "spec-compliance/text-programs-extra-exempt"
@@ -1681,7 +1687,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 725
+                  "startLine": 731
                 }
               }
             }
@@ -1692,21 +1698,21 @@
             "severity": "minor",
             "slug": "code-name-whole-word-file-unnamed",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 725,
+            "line": 731,
             "ac": "GUARD-SHELL-AC06",
             "summary": "_code_name_word still keeps the refusal when a file named by the whole word or by the `=` piece exists, but AC06 asks only that no file named by the code name exists.",
-            "evidence": "guard.py:725-726 checks lexists for (name, piece, plain).",
+            "evidence": "guard.py:730-731 checks lexists for (name, piece, plain).",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T00:54:38Z",
-            "seen_commit": "70ba2b0505d9b0bf528c969fe706652dfeb6231e",
+            "seen_commit": "0f138e3f2d0f40417d1fec35a92b63e0bbc881db",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "7173a3f0ec7563aa128a0e014f2ef07d5001435ca46035abd52d506b2eadb0d5"
+              "file_sha256": "eadb1bf3f0b519762e34d13db36872690d12bb078db5298181789ec16b446e1a"
             }
           }
         },
@@ -1808,7 +1814,8 @@
         },
         {
           "ruleId": "spec-compliance/git-subcommand-second-way",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_git_subcommand is a second, looser way to find git's subcommand than _text_reader: it skips `-c <value>` and every `-`/`--x` flag, so `git -c core.editor=\"curl ... pulls/1/reviews ... event=APPROVE #\" commit` gets the exemption AC04 gives only to `git commit`/`git tag` messages; reuse the _text_reader rules."
           },
@@ -1837,11 +1844,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T01:12:12Z",
             "seen_commit": "70ba2b0505d9b0bf528c969fe706652dfeb6231e",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T01:18:51Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0f138e3f2d0f40417d1fec35a92b63e0bbc881db",
+              "at": "2026-12-28T01:18:51Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "7173a3f0ec7563aa128a0e014f2ef07d5001435ca46035abd52d506b2eadb0d5"
@@ -1850,7 +1862,8 @@
         },
         {
           "ruleId": "spec-compliance/ps-join-curly-quotes",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Curly quotes count as quotes only in _ps_quoted. PS_PIECE/_ps_join still read only ASCII quotes, so `iex (\u2018spec\u2019+\u2018one approve X\u2019)` joins to `\u2018spec\u2019\u2018one approve X\u2019`, not `specone approve X`, and no other check refuses it."
           },
@@ -1879,11 +1892,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T01:12:12Z",
             "seen_commit": "70ba2b0505d9b0bf528c969fe706652dfeb6231e",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T01:18:51Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0f138e3f2d0f40417d1fec35a92b63e0bbc881db",
+              "at": "2026-12-28T01:18:51Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "7173a3f0ec7563aa128a0e014f2ef07d5001435ca46035abd52d506b2eadb0d5"
@@ -1892,7 +1910,8 @@
         },
         {
           "ruleId": "security/git-global-option-hides-raw-http-approval",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_git_subcommand skips -c <name=value> global options before the commit/tag exemption. A -c value that git runs during commit, such as core.editor running curl to approve a pull request, is exempt from the raw HTTP approve check. AC04 exempts only commit and tag messages."
           },
@@ -1921,11 +1940,16 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Exempt only when nothing but safe global options precede commit/tag, as _text_reader does; or still check the global-option words.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T01:12:12Z",
             "seen_commit": "70ba2b0505d9b0bf528c969fe706652dfeb6231e",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T01:18:49Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "0f138e3f2d0f40417d1fec35a92b63e0bbc881db",
+              "at": "2026-12-28T01:18:49Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "7173a3f0ec7563aa128a0e014f2ef07d5001435ca46035abd52d506b2eadb0d5"
@@ -1934,7 +1958,8 @@
         },
         {
           "ruleId": "security/ps-double-here-string-subexpression-hidden",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A double-quoted here-string is marked as text from end to end, but PowerShell runs $(...) inside it, so an & or iex inside $( ) there is skipped as quoted text."
           },
@@ -1963,11 +1988,16 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Skip only @'...'@ as text; read @\"...\"@ like a \"...\" string.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T01:12:12Z",
             "seen_commit": "70ba2b0505d9b0bf528c969fe706652dfeb6231e",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T01:18:49Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "0f138e3f2d0f40417d1fec35a92b63e0bbc881db",
+              "at": "2026-12-28T01:18:49Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "7173a3f0ec7563aa128a0e014f2ef07d5001435ca46035abd52d506b2eadb0d5"
@@ -1976,7 +2006,8 @@
         },
         {
           "ruleId": "security/ps-comment-start-incomplete",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A # starts a comment only after nothing, space, tab, newline or ;, but PowerShell also starts one after ( { and other token starts, so a quote inside such a comment flips quote tracking and a later & or iex is skipped."
           },
@@ -2005,14 +2036,103 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Treat # as a comment after any token-ending character.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T01:12:12Z",
             "seen_commit": "70ba2b0505d9b0bf528c969fe706652dfeb6231e",
+            "fixed_at": "2026-12-28T01:18:49Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "0f138e3f2d0f40417d1fec35a92b63e0bbc881db",
+              "at": "2026-12-28T01:18:49Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "7173a3f0ec7563aa128a0e014f2ef07d5001435ca46035abd52d506b2eadb0d5"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ps-comment-after-equals-in-argument-mode",
+          "level": "warning",
+          "message": {
+            "text": "With = in PS_WORD_BREAKS, a # right after = inside a bare command argument (argument mode, e.g. `Write-Output --opt=#x; & ('spec'+'one') approve X`) is read as a comment start, while PowerShell keeps it in the argument, so a later runner on that line is marked as text."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3967
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F41",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "ps-comment-after-equals-in-argument-mode",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3967,
+            "ac": "GUARD-SHELL-AC03",
+            "summary": "With = in PS_WORD_BREAKS, a # right after = inside a bare command argument (argument mode, e.g. `Write-Output --opt=#x; & ('spec'+'one') approve X`) is read as a comment start, while PowerShell keeps it in the argument, so a later runner on that line is marked as text.",
+            "evidence": "guard.py:3956 PS_WORD_BREAKS includes =; guard.py:3967 treats # after it as a comment to the line end; _powershell_inner skips runners marked as text. Inferred from PowerShell argument-mode parsing, not run.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Drop = from the comment-start set, or count =# only in expression mode.",
+            "status": "open",
+            "first_seen": "2026-12-28T01:18:49Z",
+            "seen_commit": "0f138e3f2d0f40417d1fec35a92b63e0bbc881db",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "7173a3f0ec7563aa128a0e014f2ef07d5001435ca46035abd52d506b2eadb0d5"
+              "file_sha256": "eadb1bf3f0b519762e34d13db36872690d12bb078db5298181789ec16b446e1a"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ps-statement-end-curly-quotes",
+          "level": "warning",
+          "message": {
+            "text": "_ps_statement_end reads only ASCII quotes while _ps_quoted and _ps_join translate PS_CURLY_QUOTES, so a ; or | inside a curly-quoted string ends the statement early and _powershell_inner joins only the text before it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3948
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F42",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ps-statement-end-curly-quotes",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3948,
+            "ac": "GUARD-SHELL-AC03",
+            "summary": "_ps_statement_end reads only ASCII quotes while _ps_quoted and _ps_join translate PS_CURLY_QUOTES, so a ; or | inside a curly-quoted string ends the statement early and _powershell_inner joins only the text before it.",
+            "evidence": "guard.py:3948 handles only ASCII quotes; guard.py:4047 cuts rest at _ps_statement_end. Example by reading: iex (\u2018echo a;\u2019+\u2018 specone approve X\u2019).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T01:18:51Z",
+            "seen_commit": "0f138e3f2d0f40417d1fec35a92b63e0bbc881db",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "eadb1bf3f0b519762e34d13db36872690d12bb078db5298181789ec16b446e1a"
             }
           }
         }
@@ -2020,13 +2140,13 @@
       "properties": {
         "spec_id": "GUARD-SHELL",
         "last_review": {
-          "commit": "70ba2b0505d9b0bf528c969fe706652dfeb6231e",
+          "commit": "0f138e3f2d0f40417d1fec35a92b63e0bbc881db",
           "spec_sha256": "0dea2565cc1531bc1ac3825c82699ebd0ec6dbf5aeec5994a0d3dab4bd06ebe0",
           "ac_sha256": "4bbaac18baff1b6d9cda449a6faff3cd578459a536afc8d70ba06114d63afc38",
-          "at": "2026-12-28T01:12:12Z",
+          "at": "2026-12-28T01:18:50Z",
           "lenses": {
-            "spec-compliance": "70ba2b0505d9b0bf528c969fe706652dfeb6231e",
-            "security": "70ba2b0505d9b0bf528c969fe706652dfeb6231e"
+            "spec-compliance": "0f138e3f2d0f40417d1fec35a92b63e0bbc881db",
+            "security": "0f138e3f2d0f40417d1fec35a92b63e0bbc881db"
           },
           "base_from": "last_review",
           "dirty_lenses": []
