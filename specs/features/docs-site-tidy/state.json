@@ -121,6 +121,57 @@
       "move_index": 7,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": null,
+      "timed_out": true,
+      "matched": false,
+      "commit": "153afbebdb9b22bd894987a0bd0a4589c74602fa",
+      "dirty": false,
+      "duration_s": 1465.746,
+      "started_at": "2026-12-27T17:44:18Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n",
+      "move_index": 9,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "153afbebdb9b22bd894987a0bd0a4589c74602fa",
+      "dirty": false,
+      "duration_s": 450.8,
+      "started_at": "2026-12-27T18:28:19Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 272 modules, 6204 tests, 3 workers\n",
+      "move_index": 9,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": null,
+      "timed_out": true,
+      "matched": false,
+      "commit": "153afbebdb9b22bd894987a0bd0a4589c74602fa",
+      "dirty": false,
+      "duration_s": 900.078,
+      "started_at": "2026-12-28T00:04:15Z",
+      "output_tail": "",
+      "move_index": 11,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -205,10 +256,38 @@
       "note": "spec sync: the README fact \"Node covers JavaScript and TypeScript\" gets its install.md home (Requirement: a fact that leaves the README stays on its docs page)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T00:02:20Z",
+      "by": "specone",
+      "note": "spec sync fix, no behavior change: install.md holds the Node covers JavaScript and TypeScript fact",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-28T00:04:08Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-28T00:19:56Z",
+      "by": "specone",
+      "note": "spec sync: keep \"(use the issue forms)\" from the old Support section in Learn more",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "722877c7559f38739017376262c01fd7a7abfbae",
-    "at": "2026-12-27T17:43:54Z"
+    "commit": "153afbebdb9b22bd894987a0bd0a4589c74602fa",
+    "at": "2026-12-28T00:03:58Z"
   }
 }

@@ -197,6 +197,6 @@ Nothing stable breaks without a notice one release ahead
 - [Docs site](https://visieai.github.io/specone/), with search · [Guide](docs/guide.md) ·
   [Team workflow](docs/guide.md#in-a-team-someone-else-approves-the-spec-engineers-build) ·
   [Troubleshooting](docs/troubleshooting.md) · [All docs](docs/README.md) · [Changelog](CHANGELOG.md)
-- Questions and bugs: [GitHub issues](https://github.com/visieai/specone/issues). Report security
+- Questions and bugs: [GitHub issues](https://github.com/visieai/specone/issues) (use the issue forms). Report security
   problems privately: [SECURITY.md](SECURITY.md). Contributions welcome: [CONTRIBUTING.md](CONTRIBUTING.md).
   License: [MIT](LICENSE).
