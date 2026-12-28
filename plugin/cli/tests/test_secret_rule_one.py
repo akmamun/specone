@@ -280,6 +280,8 @@ class RefuseAC04Test(RuleCase):
             ("missing", None, "missing"),
             ("empty", b"", "empty"),
             ("not UTF-8", b"\xff\xfe`.env`", "UTF-8"),
+            # Review F1: a source with the list start twice is not read as one list.
+            ("start twice", (START + " " + START + "\n" + END + "\n").encode(), "more than once"),
         ):
             with self.subTest(kind=kind):
                 root = self.mini()

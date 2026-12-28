@@ -108,6 +108,33 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T13:52:28Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-28T13:54:06Z",
+      "by": "specone",
+      "note": "review fixes F1",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "a34e660437c2d0e37eea53bf5ee162c3b9ca084e",
+    "at": "2026-12-28T13:53:53Z"
+  },
+  "last_sync": {
+    "commit": "a34e660437c2d0e37eea53bf5ee162c3b9ca084e",
+    "ac_sha256": "b15fef28afba92fc1ab216e1fe47d6f8948339ad92a5f765df2438e473e5ebfb",
+    "at": "2026-12-28T13:54:05Z"
+  }
 }
