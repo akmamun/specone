@@ -22,7 +22,7 @@ feat(FIX-BATCH-SIX): fix the small CLI and skill bugs from the 2026-12-28 review
 |---|---|---|---|
 | red | `make -C ../.. test-spec SPEC=FIX-BATCH-SIX` | 2 | 2026-12-28T07:08:16Z (0.9 s) |
 | green | `make -C ../.. test-spec SPEC=FIX-BATCH-SIX` | 0 | 2026-12-28T08:38:10Z (1.2 s) |
-| verify | `make -C ../.. check` | 0 | VERIFY |
+| verify | `make -C ../.. check` | 0 | 2026-12-28T08:42:39Z (224 s) |
 
 ## Review
 
