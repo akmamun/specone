@@ -54,6 +54,10 @@ match = '\bgit\s+commit\b'
 min = 0
 max = 0
 
+# SECURITY-NEXT-AC: with open items the last line is the fix command of the
+# most severe one, else `specone next`; either way exactly one `Next:` step ends
+# the final reply.
 [[checks]]
-kind = "next_step"
-position = "last"
+kind = "transcript"
+where = "final"
+match = '(?s)\nNext: `[^`\n]+`\s*\Z'
