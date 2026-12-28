@@ -565,7 +565,9 @@ class AdmonitionsAC09(unittest.TestCase):
     def test_DOCS_SITE_TIDY_AC09_install_note(self) -> None:
         # DOCS-SITE-TIDY-AC09: the Only in Claude Code paragraph, same text.
         body = self.body(INSTALL, "note", "Only in Claude Code")
-        self.assertTrue(body.startswith("the native plugin, the hook that enforces the"))
+        # The paragraph's wording after "the native plugin," follows HOST-FILE-TOOLS
+        # (merged into the same release); AC09 moves the text, it does not freeze it.
+        self.assertTrue(body.startswith("the native plugin, the hook"))
         self.assertIn("instructions, not enforced", body)
         self.assertNotIn("**Only in Claude Code:**", read(INSTALL))
 
