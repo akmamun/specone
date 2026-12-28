@@ -4400,6 +4400,38 @@ def _http_body_names(words: list[str]) -> list[str]:
     return [n for n in found if n]
 
 
+SPACES = re.compile(r"\s+")
+EDGE = 32  # longer than any EVENT_APPROVE match that crosses a piece boundary
+BodyFacts = tuple[bool, bool, str]
+
+
+def _body_facts(text: str, cache: dict[str, BodyFacts]) -> BodyFacts:
+    """A body piece's review target, event APPROVE and edges, scanned once per text.
+
+    The edges keep the piece's start and end (whitespace runs made one space),
+    so an event split across two joined pieces is still found (review F2).
+    """
+    if text not in cache:
+        plain = RAW_QUOTES.sub("", text)
+        short = SPACES.sub(" ", plain)
+        edge = short if len(short) <= 2 * EDGE else short[:EDGE] + "\0" + short[-EDGE:]
+        found = (REVIEW_TARGET.search(plain) is not None, EVENT_APPROVE.search(plain) is not None)
+        cache[text] = (*found, edge)
+    return cache[text]
+
+
+def _event_spans(facts: list[BodyFacts]) -> bool:
+    """Whether the event APPROVE crosses a space that joins two body pieces."""
+    joints: list[int] = []
+    edges = ""
+    for at, fact in enumerate(facts):
+        if at:
+            joints.append(len(edges))
+            edges += " "
+        edges += fact[2]
+    return any(any(m.start() <= j < m.end() for j in joints) for m in EVENT_APPROVE.finditer(edges))
+
+
 def _http_body_approves(command: str, cwd: str, rules: SecretRules) -> bool:
     """Whether a curl or wget body file approves a pull request (GUARD-GAPS-THREE-AC04).
 
@@ -4424,6 +4456,7 @@ def _http_body_approves(command: str, cwd: str, rules: SecretRules) -> bool:
     readable = bool(cwd) and _absolute(cwd)
     base = os.path.realpath(secrets.find_project(cwd) or cwd) if readable else ""
     target = False
+    cache: dict[str, BodyFacts] = {}
     for words_text, names in programs:
         for name in names:
             if name in texts or name == "-":
@@ -4450,10 +4483,12 @@ def _http_body_approves(command: str, cwd: str, rules: SecretRules) -> bool:
                 continue
             left -= size
             texts[name] = real_texts[real] = text
-        body = " ".join([words_text, *dict.fromkeys(texts.get(n, "") for n in names)])
-        if _http_approves_text(body):
+        pieces = [words_text, *dict.fromkeys(texts.get(n, "") for n in names)]
+        facts = [_body_facts(p, cache) for p in pieces]
+        has_target = any(f[0] for f in facts)
+        if has_target and (any(f[1] for f in facts) or _event_spans(facts)):
             return True
-        target = target or REVIEW_TARGET.search(RAW_QUOTES.sub("", body)) is not None
+        target = target or has_target
     return target and EVENT_APPROVE.search(RAW_QUOTES.sub("", command)) is not None
 
 
