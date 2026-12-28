@@ -4,7 +4,7 @@ One file per decision, ADR format (`docs/decisions/TEMPLATE.md`). A
 newer decision overrides older text. Each file's Status line has the
 details; this table is the index. Number 0052 is unused (withdrawn); the
 review Action's own early decisions are in [review/](review/). Decisions
-before D0037 say "fspec", specone's old name. The latest is D0061.
+before D0037 say "fspec", specone's old name. The latest is D0062.
 
 | No. | Title | Status | Changed or superseded by |
 |---|---|---|---|
@@ -51,7 +51,7 @@ before D0037 say "fspec", specone's old name. The latest is D0061.
 | [D0041](0041-windows-ci-not-required-for-v0-1.md) | Windows CI not required for v0.1.0 | accepted | - |
 | [D0042](0042-remove-root-windows-launcher.md) | Remove the repository-root Windows launcher | accepted | - |
 | [D0043](0043-skip-eval-gate-for-v0-1.md) | Skip the paid eval gate (H.2) for v0.1.0 | accepted | - |
-| [D0044](0044-node-26-in-ci.md) | Node 26 in CI through actions/setup-node | accepted | - |
+| [D0044](0044-node-26-in-ci.md) | Node 26 in CI through actions/setup-node | accepted, partly superseded | D0062 |
 | [D0045](0045-per-spec-files-live-in-the-spec-folder.md) | Per-spec files live in the spec folder | accepted | - |
 | [D0046](0046-spec-reviewer-agent.md) | The product-owner agent is renamed spec-reviewer | accepted | - |
 | [D0047](0047-faster-specone.md) | A faster specone: leaner specs, smaller context, a model per agent, one quick-lane reviewer | accepted | - |
@@ -68,3 +68,4 @@ before D0037 say "fspec", specone's old name. The latest is D0061.
 | [D0059](0059-owner-slash-commands.md) | The owner's steps are user commands | accepted | - |
 | [D0060](0060-plugin-ships-only-read-templates.md) | The plugin ships only the templates a skill reads | accepted | - |
 | [D0061](0061-plain-us-english-docs.md) | User docs are plain US English, checked in make check | accepted | - |
+| [D0062](0062-node-seeds-name-test-files.md) | The Node seeds name their test files | accepted | - |

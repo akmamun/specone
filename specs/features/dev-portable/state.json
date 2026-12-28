@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DEV-PORTABLE",
-  "state": "approved",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "TanmoyShome",
@@ -25,7 +25,42 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DEV-PORTABLE",
+      "command_sha256": "5d235bea049b1244cf7c5af91a1c77015079f8538e7256887121b98d128ffdf0",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6fbbfdf2f7fe2b6fdf6b959b28ea34b0103d6033",
+      "dirty": true,
+      "duration_s": 2.306,
+      "started_at": "2026-12-28T07:14:26Z",
+      "output_tail": " -i.bak \\'s/^- \\\\\\\\[ \\\\\\\\] 1\\\\\\\\.1 /- [x] 1.1 /\\' specs/features/todo-important/design.md && rm specs/features/todo-important/design.md.bak\", \"{cli} testrun TODO-IMPORTANT --phase red --json\", \"npm pkg set scripts.test=\\'node --test src/todos/ && exit 1\\'\", \"git switch -qc feat/todo-important && git add -A && git commit -qm \\'eval: setup\\'\"]\\n\\n[user_script]\\nsay = [\"Run the specone implement step for TODO-IMPORTANT.\"]\\n\\n[[user_script.answers]]\\nwhen = \\'(?i)(fail|what should|how.*proceed)\\'\\nanswer = \"Stop here.\"\\n\\n[[checks]]\\nkind = \"runs\"\\nspec = \"TODO-IMPORTANT\"\\nphase = \"green\"\\nok = false\\nmin = 3\\nmax = 3\\n\\n[[checks]]\\nkind = \"state\"\\nspec = \"TODO-IMPORTANT\"\\nstate = \"implementing\"\\n\\n[[checks]]\\nkind = \"questions\"\\nmin = 1\\n'\n\n======================================================================\nFAIL: test_DEV_PORTABLE_AC01_space_in_path_stops_before_any_tool (tests.test_dev_portable.SpacePathTest.test_DEV_PORTABLE_AC01_space_in_path_stops_before_any_tool) (target='setup')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 42, in test_DEV_PORTABLE_AC01_space_in_path_stops_before_any_tool\n    self.assertIn(MESSAGE, done.stderr)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'the repository path has a space; move the repository to a path without spaces' not found in \"\\n[notice] A new release of pip is available: 26.2.1 -> 26.3.1\\n[notice] To update, run: /private/var/folders/dh/9dsmyj_939xdt3spp0ry4sjm0000gn/T/tmpydadhpf3/has space/.venv/bin/python3.14 -m pip install --upgrade pip\\nERROR: Could not open requirements file: [Errno 2] No such file or directory: 'requirements-dev.txt'\\nmake[1]: *** [setup] Error 1\\n\"\n\n======================================================================\nFAIL: test_DEV_PORTABLE_AC01_space_in_path_stops_before_any_tool (tests.test_dev_portable.SpacePathTest.test_DEV_PORTABLE_AC01_space_in_path_stops_before_any_tool) (target='check')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 42, in test_DEV_PORTABLE_AC01_space_in_path_stops_before_any_tool\n    self.assertIn(MESSAGE, done.stderr)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'the repository path has a space; move the repository to a path without spaces' not found in \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python: can't open file '/private/var/folders/dh/9dsmyj_939xdt3spp0ry4sjm0000gn/T/tmpydadhpf3/has space/scripts/check_jobs.py': [Errno 2] No such file or directory\\nmake[1]: *** [check] Error 2\\n\"\n\n======================================================================\nFAIL: test_DEV_PORTABLE_AC01_space_in_path_stops_before_any_tool (tests.test_dev_portable.SpacePathTest.test_DEV_PORTABLE_AC01_space_in_path_stops_before_any_tool) (target='test')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 42, in test_DEV_PORTABLE_AC01_space_in_path_stops_before_any_tool\n    self.assertIn(MESSAGE, done.stderr)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'the repository path has a space; move the repository to a path without spaces' not found in \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python: can't open file '/private/var/folders/dh/9dsmyj_939xdt3spp0ry4sjm0000gn/T/tmpydadhpf3/has space/scripts/par_tests.py': [Errno 2] No such file or directory\\nmake[1]: *** [test] Error 2\\n\"\n\n----------------------------------------------------------------------\nRan 7 tests in 1.953s\n\nFAILED (failures=6, errors=6)\nFAILED: 1 of 1 modules failed (1 modules, 7 tests, 8 workers (load 2.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DEV-PORTABLE",
+      "command_sha256": "5d235bea049b1244cf7c5af91a1c77015079f8538e7256887121b98d128ffdf0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "932b9e9b51d07cf012ec22ef553a130b06ffdbc5",
+      "dirty": true,
+      "duration_s": 1.632,
+      "started_at": "2026-12-28T07:15:01Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEV-PORTABLE\"\nOK: 1 modules, 7 tests, 8 workers (load 2.2 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -53,6 +88,34 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-28T07:14:14Z",
+      "by": "specone",
+      "note": "design",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-28T07:14:14Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T07:15:03Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "branch_base": "6fbbfdf2f7fe2b6fdf6b959b28ea34b0103d6033"
 }
