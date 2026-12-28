@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-COST",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -199,6 +199,23 @@
       "move_index": 13,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "9231865a8c3f1441fe75a5042668f9585dc83969",
+      "dirty": false,
+      "duration_s": 1064.367,
+      "started_at": "2026-12-28T16:52:34Z",
+      "output_tail": "t_holds_current_texts) (role='knowledge-curator')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_codex_role_upgrade.py\", line 338, in test_CODEX_ROLE_UPGRADE_AC03_list_holds_current_texts\n    self.assertIn(digest, codex_agents.SHIPPED_ROLES[role])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '54a80a96cae70d5d6a801667ce51da7048edf6408a67f292e0a516ad1b54b318' not found in frozenset({'4f6f27d1211357e4b2b0e7a6127c8873d4254a7564476f07eba2f42af82e9064'})\n\n======================================================================\nFAIL: test_CODEX_ROLE_UPGRADE_AC03_list_holds_current_texts (tests.test_codex_role_upgrade.RoleUpgrade.test_CODEX_ROLE_UPGRADE_AC03_list_holds_current_texts) (role='reviewer-security')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_codex_role_upgrade.py\", line 338, in test_CODEX_ROLE_UPGRADE_AC03_list_holds_current_texts\n    self.assertIn(digest, codex_agents.SHIPPED_ROLES[role])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'd6c0a493234489b69a0dc6c02978a4decb16ee6c630b97b61103e59a1e742181' not found in frozenset({'132b112661fad6285784a5992f3df63123869d0064ab44d8b364d28a8c092e10'})\n\n======================================================================\nFAIL: test_CODEX_ROLE_UPGRADE_AC03_list_holds_current_texts (tests.test_codex_role_upgrade.RoleUpgrade.test_CODEX_ROLE_UPGRADE_AC03_list_holds_current_texts) (role='reviewer-spec-compliance')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_codex_role_upgrade.py\", line 338, in test_CODEX_ROLE_UPGRADE_AC03_list_holds_current_texts\n    self.assertIn(digest, codex_agents.SHIPPED_ROLES[role])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '961e66a4a6dfeec841de5680264563ed116c23e7f2258aa0a45855872ed66f31' not found in frozenset({'4489de5a16fefa293dacf042624cd0c387753132e8a1287eeb74b2a5923eb6eb'})\n\n======================================================================\nFAIL: test_CODEX_ROLE_UPGRADE_AC03_list_holds_current_texts (tests.test_codex_role_upgrade.RoleUpgrade.test_CODEX_ROLE_UPGRADE_AC03_list_holds_current_texts) (role='spec-reviewer')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_codex_role_upgrade.py\", line 338, in test_CODEX_ROLE_UPGRADE_AC03_list_holds_current_texts\n    self.assertIn(digest, codex_agents.SHIPPED_ROLES[role])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '0d04ff158f4ede886f7607fd71f1bece02e332d5a8958ca3c0306751e9552851' not found in frozenset({'09b1cb34f3e096d00d08a1dbf89a7965eca96afc3b3cadba10955ae752f6ebcf'})\n\n======================================================================\nFAIL: test_CODEX_ROLE_UPGRADE_AC03_list_holds_current_texts (tests.test_codex_role_upgrade.RoleUpgrade.test_CODEX_ROLE_UPGRADE_AC03_list_holds_current_texts) (role='test-writer')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_codex_role_upgrade.py\", line 338, in test_CODEX_ROLE_UPGRADE_AC03_list_holds_current_texts\n    self.assertIn(digest, codex_agents.SHIPPED_ROLES[role])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'c3b56f4d96a2d92257024145217a6a51f6e602ee9af5426bd0c175a981a53203' not found in frozenset({'eac07f488ead4394ee296c49edb8e99787a15bc96de301ac26e29d7f28cacbcf'})\n\n----------------------------------------------------------------------\nRan 19 tests in 3.000s\n\nFAILED (failures=7)\nFAILED: 2 of 284 modules failed (284 modules, 6507 tests, 3 workers)\nmake[1]: *** [coverage] Error 1\nFAILED: coverage\nmake: *** [check] Error 1\n",
+      "move_index": 15,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -336,6 +353,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-28T17:11:35Z",
+      "by": "specone",
+      "note": "verify failed: check",
+      "rework": true,
       "forced": false
     }
   ],

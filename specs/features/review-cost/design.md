@@ -27,6 +27,9 @@ None.
 | plugin/agents/implementer.md | small-fix mode | AC06 |
 | plugin/cli/tests/test_skill_trim.py | fixed-size list count | AC07 |
 | plugin/cli/tests/test_review_cost.py | New tests | AC01-AC06 |
+| plugin/cli/src/specone/codex_agents.py | v0.34.0 role hashes for the edited implementer and reviewer texts | AC03, AC06 |
+| specs/features/codex-role-upgrade/fixtures/v0.34.0/specone-implementer.toml | re-rendered v0.34.0 role text | AC06 |
+| specs/features/codex-role-upgrade/fixtures/v0.34.0/specone-reviewer-spec-compliance.toml | re-rendered v0.34.0 role text | AC03 |
 
 ## Stack check
 
@@ -49,3 +52,9 @@ None.
 - [x] 3.2 Edit full-lane, when-stuck, implementer, reviewer; `make skills` (covers: REVIEW-COST-AC03, REVIEW-COST-AC05, REVIEW-COST-AC06; reuse: SKILL_COPIES (plugin/cli/tests/test_skill_review.py:1252))
 - [x] 4.1 Write failing tests for AC07 (covers: REVIEW-COST-AC07)
 - [x] 4.2 Route size counts the list at 837 bytes, fail closed, prints sizes (covers: REVIEW-COST-AC07; reuse: route_bytes (plugin/cli/tests/test_skill_trim.py:26))
+
+## Auto-replans
+
+- plugin/cli/src/specone/codex_agents.py
+- specs/features/codex-role-upgrade/fixtures/v0.34.0/specone-implementer.toml
+- specs/features/codex-role-upgrade/fixtures/v0.34.0/specone-reviewer-spec-compliance.toml
