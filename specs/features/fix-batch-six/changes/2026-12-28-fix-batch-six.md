@@ -4,7 +4,7 @@
 - Date: 2026-12-28
 - Spec: `specs/features/fix-batch-six/spec.md`
 - Commit range: a156a05a..feat/fix-batch-six (merge base with main; the branch also holds the rest of v0.34)
-- Review: 2 findings; by severity: blocker 0, major 0, minor 2, nit 0; by lens: security 1, spec-compliance 1; open 0, fixed 2, waived 0.
+- Review: 3 findings; by severity: blocker 0, major 0, minor 3, nit 0; by lens: security 1, spec-compliance 2; open 0, fixed 3, waived 0.
 
 ## What changed
 
@@ -25,6 +25,7 @@
 ## Decisions made during the work
 
 - Review round 1 found a threaded test that leaked stdout and a waiver lock that could land outside the project; both were fixed, and round 2 was clean.
+- A review of the amended AC03 found that only the `.specone` symlink case had a test (minor); a test for the `.specone/state` case was added (test only, no behavior change).
 - Spec sync found that the refusal outside the project had no AC. The owner chose to change the spec: AC03 was amended and approved again. The move back to reviewing was marked no behavior change, because the code did not change.
 - Verify ran `make check` from a clone whose path has no space (DEV-PORTABLE makes `make` refuse this checkout's path). Waivers: none. Forced moves: none.
 

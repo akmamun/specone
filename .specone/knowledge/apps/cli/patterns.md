@@ -415,3 +415,17 @@
 - Use: `plugin/cli/src/specone/workflow.py:2675` (`testrun --phase red|green` refuses outside `implementing`, E2E-FIXES-AC07; the payload then has no `run`)
 - Helper: put the sample spec in `implementing` first: `write_state` (`plugin/cli/tests/flow_support.py:157`); a test outside the CLI test package writes the same default state file itself (`evals/mass/tests/test_go_fixture.py:190`)
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/tests/flow_support.py`, `evals/mass/tests/test_go_fixture.py`
+
+## How a read-modify-write of a project file stays atomic
+
+<!-- source: plugin/cli/src/specone/audit.py:3081, updated: 2026-12-28 -->
+- Use: `plugin/cli/src/specone/audit.py:3081` (`run_waive` reads and writes under `locked(local_file(...))`)
+- Helper: the lock sits in `.specone/state/`; `runtime_dir` refuses a symlink out of the root, so the command writes nothing
+- Paths: `plugin/cli/src/specone/audit.py`, `plugin/cli/src/specone/state.py`
+
+## How a written file gets its normal mode
+
+<!-- source: plugin/cli/src/specone/state.py:772, updated: 2026-12-28 -->
+- Use: `plugin/cli/src/specone/state.py:772` (`_UMASK` read once at import)
+- Helper: never call `os.umask` after import; another thread's new files would get mode 0666
+- Paths: `plugin/cli/src/specone/state.py`
