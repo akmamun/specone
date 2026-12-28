@@ -77,6 +77,40 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=FIX-BATCH-SIX",
+      "command_sha256": "e0a52ebd50c370eb998c475709dae6523a255e4db1ac9e99f3f99e97de78d4dd",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "90040f89f51949c3e5b47c550c607567b30f7d59",
+      "dirty": true,
+      "duration_s": 1.136,
+      "started_at": "2026-12-28T07:19:30Z",
+      "output_tail": "python3 scripts/test_spec.py \"FIX-BATCH-SIX\"\n==== FAILED cli: tests.test_fix_batch_six (exit 1) ====\n.....F..\n======================================================================\nFAIL: test_FIX_BATCH_SIX_AC03_lock_never_lands_outside_the_project (tests.test_fix_batch_six.WaiveLockTest.test_FIX_BATCH_SIX_AC03_lock_never_lands_outside_the_project)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_six.py\", line 188, in test_FIX_BATCH_SIX_AC03_lock_never_lands_outside_the_project\n    self.assertEqual(sorted(p.name for p in outside.rglob(\"*\")), [\"config.toml\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['audit-waivers.toml.lock', 'config.toml'] != ['config.toml']\n\nFirst differing element 0:\n'audit-waivers.toml.lock'\n'config.toml'\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n'config.toml'\n\n- ['audit-waivers.toml.lock', 'config.toml']\n+ ['config.toml']\n\n----------------------------------------------------------------------\nRan 8 tests in 0.722s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 8 tests, 5 workers (load 5.6 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=FIX-BATCH-SIX",
+      "command_sha256": "e0a52ebd50c370eb998c475709dae6523a255e4db1ac9e99f3f99e97de78d4dd",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "19461b1333ffe5eff17976da60288fb9d8d8f05d",
+      "dirty": true,
+      "duration_s": 1.082,
+      "started_at": "2026-12-28T07:19:40Z",
+      "output_tail": "python3 scripts/test_spec.py \"FIX-BATCH-SIX\"\nOK: 1 modules, 8 tests, 5 workers (load 5.1 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -133,7 +167,29 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-28T07:18:27Z",
+      "by": "specone",
+      "note": "review fixes threaded-run-cli-leaks-stdout, waiver-lock-outside-root",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T07:19:42Z",
+      "by": "specone",
+      "note": "review fixes green",
+      "rework": false,
+      "forced": false
     }
   ],
-  "branch_base": "e94816576b57e515c8d54932e92d3067a8faa887"
+  "branch_base": "e94816576b57e515c8d54932e92d3067a8faa887",
+  "last_review": {
+    "commit": "9ac2339b2a2c7d9eb31c5d8f002c7f641c37f567",
+    "at": "2026-12-28T07:18:16Z"
+  }
 }
