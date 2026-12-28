@@ -107,9 +107,8 @@ If unavailable or unauthorized, use its checklist inline.
    Then run `specone map --fill <ID> --json`. It adds each file the spec's
    own commits changed on its branch, or on the checked-out build branch, to
    the front matter `code:` or `tests:`;
-   never edit those two lists by hand. Show its `fill.added` list (or "no new files"). An approved spec's `tests:` is never changed (the approval
-   covers it): show each path in `fill.tests_left_out` and say it can be
-   added only with a new approval. If it exits 1, say its message and go on.
+   never edit those two lists by hand. Show its `fill.added` list (or "no new files"), then follow **Map fill** in
+   [change-note-rules.md](change-note-rules.md).
 2. **Change note.** First run `specone metrics record <ID> --json` (step
    5) and keep its `review_text`. Write `changes/<YYYY-MM-DD>-<slug>.md` next to
    `spec.md` (slug = the spec folder name) from the change-note template

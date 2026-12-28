@@ -143,9 +143,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      second reviewer; its minor and nit findings are recorded as found, with
      `"verified": false`.
      Give it the diff file and, per finding, only `file`, `line` and
-     `summary`, plus `same_as` when set. Follow **Second pass** in
-     [findings.md](findings.md). Tell the user how many blocker and major
-     findings were dropped.
+     `summary`, plus `same_as` when set. Fixed claims (`"fixed": true`)
+     skip the second pass and are recorded as returned. Follow **Second
+     pass** in [findings.md](findings.md). Tell the user how many blocker
+     and major findings were dropped.
    - Pipe the reproduced list as JSON on stdin, with a quoted heredoc, to
      `specone findings add <ID> --lens <lens> --json`.
      A lens with no findings is still recorded with `[]` (it closes the

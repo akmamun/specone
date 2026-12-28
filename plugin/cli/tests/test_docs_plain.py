@@ -213,7 +213,10 @@ LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
 WORD = re.compile(r"\w")
 
 # Sentences over 40 words that an approved AC pins verbatim: (AC ID, start of the sentence).
-PINNED: tuple[tuple[str, str], ...] = ()
+PINNED: tuple[tuple[str, str], ...] = (
+    # GUARD-GAPS-THREE-AC04 (last And) pins this docs/security.md sentence word for word.
+    ("GUARD-GAPS-THREE-AC04", "An HTTP body that curl or wget reads from a file"),
+)
 
 
 def paragraphs(text: str) -> list[tuple[int, str]]:

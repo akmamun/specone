@@ -129,6 +129,40 @@
       "move_index": 11,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-GAPS-THREE",
+      "command_sha256": "157e7aa22a5f328abd454366d5205dc217df74d68daa02dc7c04b4ff6080efdb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "036846d7bee1e66acaa4c5b744165c7ee162603d",
+      "dirty": false,
+      "duration_s": 2.004,
+      "started_at": "2026-12-28T15:16:15Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-GAPS-THREE\"\nOK: 3 modules, 63 tests, 3 workers\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "036846d7bee1e66acaa4c5b744165c7ee162603d",
+      "dirty": false,
+      "duration_s": 637.005,
+      "started_at": "2026-12-28T15:17:44Z",
+      "output_tail": "nd the stack for `app.name` from `specone context`. - Quick lane: start one fresh read-only `specone:reviewer-spec-compliance` agent for both lenses (D0017). Give it the inputs of both lenses from **Lens inputs**, the path `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-security.md`, and say \"both lenses\". It returns `findings` with one list per lens: `{\"spec-compliance\": [...], \"security\": [...]}`. Verify stays a separate step. - Outside Codex only: No subagents, or this skill is named `specone-review`: run both lenses yourself, inline, one after the other: spec-compliance first, then security, with the same inputs. Before each, re-read only the spec, the diff file and that lens\\'s agent file: `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-spec-compliance.md` and `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-security.md` (in other tools, `references/reviewer-spec-compliance.md` and `references/reviewer-security.md` in this skill\\'s folder). - Code no AC needs: follow **Unneeded code** in [findings.md](findings.md). - Each reviewer returns `{\"status\": \"ok\", \"findings\": [...], \"summary\": \"<= 300 words\"}`. Keep only that. 3. **Second pass and record** (D0034 item 2). Only blocker and major findings go to the second pass. For each lens: - With findings: start a fresh reviewer of the same lens in verify mode. In both lanes, also inline, only its blocker and major findings go to the second pass. A lens with no blocker or major finding starts no second reviewer; its minor and nit findings are recorded as found, with `\"verified\": false`. Give it the diff file and, per finding, only `file`, `line` and `summary`, plus `same_as` when set. Follow **Second pass** in [findings.md](findings.md). Tell the user how many blocker and major findings were dropped. - Pipe the reproduced list as JSON on stdin, with a quoted heredoc, to `specone findings add <ID> --lens <lens> --json`. A lens with no findings is still recorded with `[]` (it closes the lens\\'s old open findings whose file changed and stores the last review). - Rejected (exit 1 with `errors[]`): follow **Rejected** in [findings.md](findings.md). 4. **Decide.** With open findings, follow **Decide** in [findings.md](findings.md); with none, go to step 5. 5. **Act.** - Fixes chosen: `specone state set <ID> implementing --by specone --note - --json` (stdin: review fixes <ids>) (from `reviewing` in the full lane, from `verifying` in the quick lane). Hand the finding ids to the implement step\\'s \"Fix mode\", which alone holds the test and move rules for fixes. After fix mode moves the spec back, run this step again from step 1: the scope then starts at the last review. - Refused with `review_round_limit`: follow **Round limit** in [findings.md](findings.md). - No fix chosen and no open blocker, also with no findings: full lane `specone state set <ID> verifying --by specone --note \"review clean\" --json`; quick lane, the spec is already in `verifying`, so no move. A refusal with `open_blockers` goes back to step 4. - Never use `--force` in this skill. ## Blocked and handoff A reviewer returns `blocked` or `handoff`: follow **Blocked and handoff** in [findings.md](findings.md). ## Without subagents or hooks Follow **Without subagents or hooks** in [findings.md](findings.md). ## Finish When `/specone:spec` runs this step, return to it only: `{\"step\": \"review\", \"status\": \"ok\" | \"fixes\" | \"blocked\" | \"stopped\", \"summary\": \"<= 300 words\", \"next\": \"verify\" | \"implement\" | \"spec\"}`. Agents still running: see **While agents are still running** in [findings.md](findings.md). When run alone, show the next step from `specone next --json` per the spec skill\\'s **Tell the human the next step**: any offer above the `Next:` line, the last line; never offer a human-only step.'\n\n----------------------------------------------------------------------\nRan 14 tests in 7.807s\n\nFAILED (failures=1)\nFAILED: 2 of 279 modules failed (279 modules, 6400 tests, 3 workers)\nmake[1]: *** [coverage] Error 1\nFAILED: coverage\nmake: *** [check] Error 1\n",
+      "move_index": 13,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -230,10 +264,37 @@
       "note": "review fixes F6 F11",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T15:16:18Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-28T15:17:34Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-28T15:51:57Z",
+      "by": "specone",
+      "note": "verify failed: check",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "9144f239fdb4a655d4a8eb8d254be2e443048b46",
-    "at": "2026-12-28T15:13:37Z"
+    "commit": "036846d7bee1e66acaa4c5b744165c7ee162603d",
+    "at": "2026-12-28T15:17:30Z"
   }
 }

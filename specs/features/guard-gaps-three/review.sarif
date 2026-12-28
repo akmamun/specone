@@ -36,6 +36,9 @@
               "id": "spec-compliance/duplicate-bounded-project-read"
             },
             {
+              "id": "spec-compliance/read-project-file-no-binary-flag-windows"
+            },
+            {
               "id": "task/body-scan-per-program-unbounded"
             },
             {
@@ -289,7 +292,8 @@
         },
         {
           "ruleId": "security/http-body-file-long-command-bypass",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A curl body-file approval longer than MAX_COMMAND is refused only when the review target is in the command text; a GraphQL call whose body file carries the review mutation and APPROVE can still be padded past 64,000 chars and pass unread."
           },
@@ -318,11 +322,16 @@
             "verified": false,
             "cwe": "CWE-863",
             "fix": "In the over-length branch, fail closed on RAW_HTTP_TOOL plus BODY_MARK alone.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T15:08:23Z",
             "seen_commit": "9144f239fdb4a655d4a8eb8d254be2e443048b46",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T15:17:06Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "036846d7bee1e66acaa4c5b744165c7ee162603d",
+              "at": "2026-12-28T15:17:06Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "cc11981f19b98296eb129e07a418c155e8829899f7a3949b6dfa3c5330e26bc8"
@@ -333,7 +342,7 @@
           "ruleId": "security/icase-pathspecs-export-bypass",
           "level": "warning",
           "message": {
-            "text": "GIT_ICASE_PATHSPECS is seen only as an assignment word in front of the git command, so exporting it earlier in the same call is unseen."
+            "text": "Case-blind pathspec matching is only noticed when GIT_ICASE_PATHSPECS is set in the words before the command (or through env or sudo); an earlier export in the same call is not tracked."
           },
           "locations": [
             {
@@ -342,7 +351,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 2478
+                  "startLine": 2479
                 }
               }
             }
@@ -353,21 +362,21 @@
             "severity": "minor",
             "slug": "icase-pathspecs-export-bypass",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 2478,
+            "line": 2479,
             "ac": "GUARD-GAPS-THREE-AC02",
-            "summary": "GIT_ICASE_PATHSPECS is seen only as an assignment word in front of the git command, so exporting it earlier in the same call is unseen.",
-            "evidence": "icase checks only the prefix words of this simple command.",
+            "summary": "Case-blind pathspec matching is only noticed when GIT_ICASE_PATHSPECS is set in the words before the command (or through env or sudo); an earlier export in the same call is not tracked.",
+            "evidence": "icase only looks at the prefix words of this simple command.",
             "verified": false,
             "cwe": "CWE-178",
-            "fix": "Also treat an earlier export of GIT_ICASE_PATHSPECS in the same call as setting icase.",
+            "fix": "Treat an earlier export of GIT_ICASE_PATHSPECS in the call as setting icase.",
             "status": "open",
             "first_seen": "2026-12-28T15:08:23Z",
-            "seen_commit": "9144f239fdb4a655d4a8eb8d254be2e443048b46",
+            "seen_commit": "036846d7bee1e66acaa4c5b744165c7ee162603d",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "cc11981f19b98296eb129e07a418c155e8829899f7a3949b6dfa3c5330e26bc8"
+              "file_sha256": "910dc87da6b11be1b93248bc5269b83d105b92479d164a155c1a1de36643f46a"
             }
           }
         },
@@ -471,7 +480,7 @@
           "ruleId": "spec-compliance/ac04-over-max-command-refusal-unspecified",
           "level": "warning",
           "message": {
-            "text": "_http_body_approves now refuses, without reading anything, a curl/wget call over MAX_COMMAND (64,000 chars) with a body-file mark, even with no APPROVE anywhere; AC04 does not describe this fail-closed rule."
+            "text": "A curl/wget call over MAX_COMMAND (64,000 chars) with any body-file mark is refused unread, now even with no review target. AC04 does not describe this; its 'otherwise the call is decided as today' clause says the opposite."
           },
           "locations": [
             {
@@ -480,7 +489,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 4483
+                  "startLine": 4498
                 }
               }
             }
@@ -491,27 +500,28 @@
             "severity": "minor",
             "slug": "ac04-over-max-command-refusal-unspecified",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 4483,
+            "line": 4498,
             "ac": "GUARD-GAPS-THREE-AC04",
-            "summary": "_http_body_approves now refuses, without reading anything, a curl/wget call over MAX_COMMAND (64,000 chars) with a body-file mark, even with no APPROVE anywhere; AC04 does not describe this fail-closed rule.",
-            "evidence": "guard.py:4483-4485 long branch; AC04 fail-open clause says such a call is decided as today.",
+            "summary": "A curl/wget call over MAX_COMMAND (64,000 chars) with any body-file mark is refused unread, now even with no review target. AC04 does not describe this; its 'otherwise the call is decided as today' clause says the opposite.",
+            "evidence": "guard.py:4496-4498 long branch returns RAW_HTTP_TOOL and BODY_MARK; no AC Then names this fail-closed refusal.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T15:13:37Z",
-            "seen_commit": "9144f239fdb4a655d4a8eb8d254be2e443048b46",
+            "seen_commit": "036846d7bee1e66acaa4c5b744165c7ee162603d",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "cc11981f19b98296eb129e07a418c155e8829899f7a3949b6dfa3c5330e26bc8"
+              "file_sha256": "910dc87da6b11be1b93248bc5269b83d105b92479d164a155c1a1de36643f46a"
             }
           }
         },
         {
           "ruleId": "security/body-file-open-fifo-race",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "os.path.isfile runs before open(), so a racing swap to a FIFO can make open() block; S_ISREG on the fd runs only after open returns."
           },
@@ -540,14 +550,61 @@
             "verified": false,
             "cwe": "CWE-367",
             "fix": "os.open with O_NONBLOCK where available, fstat S_ISREG, then wrap the fd.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T15:13:37Z",
             "seen_commit": "9144f239fdb4a655d4a8eb8d254be2e443048b46",
+            "fixed_at": "2026-12-28T15:17:06Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "036846d7bee1e66acaa4c5b744165c7ee162603d",
+              "at": "2026-12-28T15:17:06Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "cc11981f19b98296eb129e07a418c155e8829899f7a3949b6dfa3c5330e26bc8"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/read-project-file-no-binary-flag-windows",
+          "level": "warning",
+          "message": {
+            "text": "_read_project_file now opens with os.open without os.O_BINARY; on Windows the C-runtime text-mode fd may stop reading at a 0x1A byte, so a patch file (GUARD-SELF-AC03) or body file could be cut short and let through (inference, not run on Windows)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2603
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "read-project-file-no-binary-flag-windows",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2603,
+            "ac": "GUARD-GAPS-THREE-AC04",
+            "summary": "_read_project_file now opens with os.open without os.O_BINARY; on Windows the C-runtime text-mode fd may stop reading at a 0x1A byte, so a patch file (GUARD-SELF-AC03) or body file could be cut short and let through (inference, not run on Windows).",
+            "evidence": "guard.py:2603 os.open(real, os.O_RDONLY | getattr(os, 'O_NONBLOCK', 0)) then os.fdopen; Python's open() adds O_BINARY itself, os.open does not. Fix: OR in getattr(os, 'O_BINARY', 0).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T15:17:30Z",
+            "seen_commit": "036846d7bee1e66acaa4c5b744165c7ee162603d",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "cc11981f19b98296eb129e07a418c155e8829899f7a3949b6dfa3c5330e26bc8"
+              "file_sha256": "910dc87da6b11be1b93248bc5269b83d105b92479d164a155c1a1de36643f46a"
             }
           }
         }
@@ -555,13 +612,13 @@
       "properties": {
         "spec_id": "GUARD-GAPS-THREE",
         "last_review": {
-          "commit": "9144f239fdb4a655d4a8eb8d254be2e443048b46",
+          "commit": "036846d7bee1e66acaa4c5b744165c7ee162603d",
           "spec_sha256": "1f58cf75fe7ba0509a95a97cdb30fd6546540153e64cfaa01946515a609eaeb7",
           "ac_sha256": "b1f0206faa59c3594f6494f0d7375434c98a1247d95ed6daf51d31c6f6335c7e",
-          "at": "2026-12-28T15:13:37Z",
+          "at": "2026-12-28T15:17:30Z",
           "lenses": {
-            "spec-compliance": "9144f239fdb4a655d4a8eb8d254be2e443048b46",
-            "security": "9144f239fdb4a655d4a8eb8d254be2e443048b46"
+            "spec-compliance": "036846d7bee1e66acaa4c5b744165c7ee162603d",
+            "security": "036846d7bee1e66acaa4c5b744165c7ee162603d"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

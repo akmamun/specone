@@ -57,9 +57,8 @@ summary says "no AC requires it".
 ## Second pass
 
 The verify-mode reviewer returns the findings it reproduced, complete, with
-`"verified": false`. Fixed claims (`"fixed": true`) skip the second pass and
-are recorded as returned. Inline: do the second pass yourself, reading only
-the code each finding points at.
+`"verified": false`. Inline: do the second pass yourself, reading only the
+code each finding points at.
 
 ## Decide
 
