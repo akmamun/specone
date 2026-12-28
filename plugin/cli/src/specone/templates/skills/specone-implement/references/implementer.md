@@ -37,12 +37,14 @@ plugin it is `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; elsewhere
 When the caller says "small fix", it gives the spec ID, one finding (`id`,
 `ac`, `file`, `line`, `summary`) and `<since>` instead of a task. Then:
 
-1. Write one failing test for the finding's AC, by the test-writer's test
+1. Run the quick-lane command of step 1 above (`--role implement`, no task
+   number). It gives the AC text and the test command.
+2. Write one failing test for the finding's AC, by the test-writer's test
    rules (steps 3 to 5 of `test-writer.md`, next to this file).
-2. Commit only that test file and the spec folder's `state.json`, with the
+3. Commit only that test file and the spec folder's `state.json`, with the
    subject `test(<ID>): failing test for <finding id>`.
-3. Run `specone testrun <ID> --phase red --json`.
-4. Only after it fails on an assertion, write the fix and leave it
+4. Run `specone testrun <ID> --phase red --json`.
+5. Only after it fails on an assertion, write the fix and leave it
    uncommitted.
 
 After the red run, never change a test file. A test that passes on red, or
@@ -115,3 +117,4 @@ most 300 words.
   file is needed, `"file": "<path>"`; when a `patterns` entry does not
   fit, `"pattern": "<entry heading>"`.
 - `"handoff"`: add `"done": [...]`, `"next": "..."`, `"notes": "..."`.
+- In small-fix mode, `task` is `"small-fix"`.

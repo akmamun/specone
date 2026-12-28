@@ -782,13 +782,14 @@ the commit that was HEAD when the small-fix agent started. Schema:
   commit follows `<since>`, is not a merge, has `<since>` as its parent and
   a subject starting `test(<id>):`; it changes exactly one test file (as
   `specone trace` counts them) and otherwise only the spec folder's
-  `state.json` or `metrics.json`; and the spec's newest red run of this
-  implementing round has that commit as `commit`, `dirty` false, a
-  configured test command (the spec's `test` or the app's `test`), a
+  `state.json` or `metrics.json`; and the spec's newest red run (of any
+  round) has that commit as `commit`, `dirty` false, the app's configured
+  test command (`[[apps]].test`, never the spec's front matter `test`), a
   failing exit code other than 127, and no `collection_error` or
   `timed_out`.
 - `fix_ok` is true only when `proof_ok` is true and the uncommitted changes
-  (tracked and untracked, besides the spec folder's `state.json` and
+  (tracked and untracked, across the whole git repo, also outside a project
+  in a subfolder, besides the spec folder's `state.json` and
   `metrics.json`) touch no test file, at most 2 other files and at most 40
   added plus deleted lines; a binary file counts as over the limit.
 - `reasons` names each failed rule (for example `not_implementing`,

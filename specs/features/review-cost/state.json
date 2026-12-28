@@ -63,6 +63,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-COST",
+      "command_sha256": "cfb9b296a998e8faadec15ea3e6e01bef61a74c1f5854597affdbc0ef9655796",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a543866d1e34f66ea20ced15c70529ac9bfa39ab",
+      "dirty": false,
+      "duration_s": 13.06,
+      "started_at": "2026-12-28T16:16:27Z",
+      "output_tail": "================\nFAIL: test_REVIEW_COST_AC04_fix_outside_project_folder_counts (tests.test_review_cost.FixcheckAC04Test.test_REVIEW_COST_AC04_fix_outside_project_folder_counts) (case='outside_lines')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 603, in test_REVIEW_COST_AC04_fix_outside_project_folder_counts\n    self.assertIs(payload.get(\"fix_ok\"), False, payload)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not False : {'schema': 'specone.findings-fixcheck/1', 'ok': True, 'id': 'DEMO', 'since': '1f10e038b0081ed0c016f708c9c6de59bf59c739', 'commit': '52ce77b00f7e8b9dd6c0693b19d9538f5654ce04', 'proof_ok': True, 'fix_ok': True, 'reasons': []}\n\n======================================================================\nFAIL: test_REVIEW_COST_AC04_fix_outside_project_folder_counts (tests.test_review_cost.FixcheckAC04Test.test_REVIEW_COST_AC04_fix_outside_project_folder_counts) (case='outside_files')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 603, in test_REVIEW_COST_AC04_fix_outside_project_folder_counts\n    self.assertIs(payload.get(\"fix_ok\"), False, payload)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not False : {'schema': 'specone.findings-fixcheck/1', 'ok': True, 'id': 'DEMO', 'since': '1f10e038b0081ed0c016f708c9c6de59bf59c739', 'commit': '52ce77b00f7e8b9dd6c0693b19d9538f5654ce04', 'proof_ok': True, 'fix_ok': True, 'reasons': []}\n\n======================================================================\nFAIL: test_REVIEW_COST_AC04_newest_red_run_overall_is_checked (tests.test_review_cost.FixcheckAC04Test.test_REVIEW_COST_AC04_newest_red_run_overall_is_checked)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 556, in test_REVIEW_COST_AC04_newest_red_run_overall_is_checked\n    self.assertIn(\"run_commit\", self.assert_failed(payload, code))\n                                ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 339, in assert_failed\n    self.assertIs(payload.get(\"proof_ok\"), False, payload)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not False : {'schema': 'specone.findings-fixcheck/1', 'ok': True, 'id': 'DEMO', 'since': '243481ab7965b45bacbd380bc23817cb918f7b99', 'commit': '1bd8199d66a84d1c662d59b5cda8ce27a9acccd8', 'proof_ok': True, 'fix_ok': True, 'reasons': []}\n\n======================================================================\nFAIL: test_REVIEW_COST_AC04_red_run_of_spec_test_command_fails (tests.test_review_cost.FixcheckAC04Test.test_REVIEW_COST_AC04_red_run_of_spec_test_command_fails)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 539, in test_REVIEW_COST_AC04_red_run_of_spec_test_command_fails\n    self.assertIn(\"run_command\", self.assert_failed(payload, code))\n                                 ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 339, in assert_failed\n    self.assertIs(payload.get(\"proof_ok\"), False, payload)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not False : {'schema': 'specone.findings-fixcheck/1', 'ok': True, 'id': 'DEMO', 'since': 'd2246232200be0f8b3437492db65da310dc38dd3', 'commit': '4a0b83b1b44e454ffd64e02d68f608b3e350d120', 'proof_ok': True, 'fix_ok': True, 'reasons': []}\n\n----------------------------------------------------------------------\nRan 31 tests in 12.441s\n\nFAILED (failures=4)\nFAILED: 1 of 3 modules failed (3 modules, 45 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

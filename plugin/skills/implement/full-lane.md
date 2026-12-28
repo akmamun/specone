@@ -84,9 +84,10 @@ that as `blocked`. After each agent, list the changed paths as in Tests:
     then task N is reviewed again in the background, and the loop repeats.
     To review task N again, run `specone findings scope <ID> --task <n>
     --fixes --json` instead; the first review keeps `--task <n>` alone.
-    Give the fresh reviewer its `diff_file` and task N's open findings
-    (`id`, `file`, `line`, `summary`, from `open_findings`), plus the
-    inputs above. Record a re-review that finds nothing as `[]` with
+    Give the fresh reviewer its `diff_file` and task N's open findings,
+    plus the inputs above. Task N's open findings are the ids in
+    `task_round.open` from the last `findings add --task <n>` result. Take
+    their `id`, `file`, `line` and `summary` from `open_findings`. Record a re-review that finds nothing as `[]` with
     `specone findings add <ID> --lens task --task <n> --input <file>
     --json`. That closes each of task N's open findings whose file changed,
     and the others stay open. Start no other pass to confirm it.

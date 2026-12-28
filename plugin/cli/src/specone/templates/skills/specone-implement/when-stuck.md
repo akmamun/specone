@@ -109,12 +109,19 @@ skipped without a message.
   `specone findings fixcheck <ID> --since <since> --json`.
   - With `fix_ok` true, commit the fix (`fix(<ID>): ...`). Lint, typecheck
     and the green run follow as today.
+  - With `fix_ok` true but no uncommitted fix (for example, the agent
+    stopped after a valid red run and wrote no fix), commit nothing. Keep the test
+    commit and its red run. A fresh implementer writes the fix, as with
+    `fix_ok` false.
   - With `proof_ok` true and `fix_ok` false, undo the uncommitted fix
     (never the user's paths). Keep the test commit and its red run. A fresh
     implementer writes the fix, as today.
   - With `proof_ok` false, undo the agent's commit and changes (never the
     user's paths). Run today's fix: a fresh test-writer, the red run, then
     a fresh implementer.
+  - Every undo keeps the spec folder's `state.json` and `metrics.json`, so
+    recorded runs stay. For example, run `git reset --soft <since>`, then
+    restore only the agent's other paths. Never touch the user's paths.
   - When the small-fix implementer returns `blocked`, still run fixcheck
     and act on its result as above. Ask no question for it. A test that
     passed on red then shows up in today's fix as "behavior may already

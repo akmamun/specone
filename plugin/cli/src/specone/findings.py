@@ -34,7 +34,7 @@ from specone.command import (
     global_flags,
 )
 from specone.knowledge import _TEST_TASK_RE
-from specone.project import Project
+from specone.project import Project, app_for
 from specone.secrets import read_text_bounded
 from specone.spec import SARIF_NAME, Spec, load_specs, relative
 from specone.state import (
@@ -59,8 +59,8 @@ from specone.workflow import (
     DIRTY_OTHER_TREE,
     DIRTY_UNKNOWN,
     END_REVIEW_LENSES,
+    command_sha256,
     committed_tasks,
-    configured_tests,
     dirty_feature_files,
     implementing_start,
     load_design,
@@ -3227,7 +3227,7 @@ def _fixcheck(project: Project, spec: Spec, since_ref: str) -> Result:
     commit = _fix_commit_reasons(root, spec_id, since, allowed, globs, reasons)
     if state is not None:
         reasons += _fix_run_reasons(project, spec, state, commit)
-    fix_reasons = _fix_size_reasons(root, allowed, globs)
+    fix_reasons = _fix_size_reasons(root, state_file, globs)
     proof_ok = not reasons and "git_failed" not in fix_reasons
     reasons += [code for code in fix_reasons if code not in reasons]
     fix_ok = proof_ok and not fix_reasons
@@ -3284,16 +3284,8 @@ def _fix_commit_reasons(
 def _fix_run_reasons(
     project: Project, spec: Spec, state: dict[str, Any], commit: str | None
 ) -> list[str]:
-    """Checks the spec's newest red run of this implementing round."""
-    start = implementing_start(state)
-    runs = [
-        r
-        for r in state.get("runs") or []
-        if isinstance(r, dict)
-        and r.get("phase") == "red"
-        and isinstance(r.get("move_index"), int)
-        and r["move_index"] >= start
-    ]
+    """Checks the spec's newest red run, of any round, against the app's `test`."""
+    runs = [r for r in state.get("runs") or [] if isinstance(r, dict) and r.get("phase") == "red"]
     if not runs:
         return ["no_red_run"]
     run = runs[-1]
@@ -3302,8 +3294,14 @@ def _fix_run_reasons(
         out.append("run_commit")
     if run.get("dirty") is not False:
         out.append("run_dirty")
-    if not any(same_command(run, masked, sha) for masked, sha in configured_tests(project, spec)):
+    app = app_for(project, spec)
+    test = app.get("test") if app else None
+    if not isinstance(test, str) or not test.strip():
         out.append("run_command")
+    else:
+        masked = cast(str, secrets.mask_secret_values(test))
+        if not same_command(run, masked, command_sha256(test)):
+            out.append("run_command")
     code = run.get("exit_code")
     if not isinstance(code, int) or isinstance(code, bool) or code in (0, 127):
         out.append("run_exit_code")
@@ -3314,22 +3312,30 @@ def _fix_run_reasons(
     return out
 
 
-def _fix_size_reasons(root: Path, allowed: set[str], globs: trace.GlobSet) -> list[str]:
-    """Checks the uncommitted fix: no test file, few files and lines, no binary."""
+def _fix_size_reasons(root: Path, state_file: Path, globs: trace.GlobSet) -> list[str]:
+    """Checks the uncommitted fix: no test file, few files and lines, no binary.
+
+    Counts changes across the whole git repo, also outside a subfolder
+    project; only the spec folder's state.json and metrics.json are left out.
+    """
+    top_text = secrets.git_text(root, "rev-parse", "--show-toplevel")
+    if not top_text:
+        return ["git_failed"]
+    top = Path(top_text).resolve()
+    here = root.resolve()
+    spec_dir = state_file.resolve().parent
+    allowed = {relative(spec_dir / name, top) for name in ("state.json", "metrics.json")}
     out = secrets.git(
-        root,
+        top,
         "diff",
         "--no-renames",
         "--no-ext-diff",
         "--no-textconv",
         "--numstat",
         "-z",
-        "--relative",
         "HEAD",
-        "--",
-        ".",
     )
-    others = secrets.git(root, "ls-files", "--others", "--exclude-standard", "-z", "--", ".")
+    others = secrets.git(top, "ls-files", "--others", "--exclude-standard", "-z")
     if out is None or others is None:
         return ["git_failed"]
     lines: dict[str, int | None] = {}
@@ -3341,12 +3347,13 @@ def _fix_size_reasons(root: Path, allowed: set[str], globs: trace.GlobSet) -> li
             lines[rel] = int(added) + int(deleted) if both.isdigit() else None
     for rel in {os.fsdecode(raw) for raw in others.split(b"\0") if raw}:
         try:
-            text = secrets.read_bounded(root / rel, secrets.MAX_TEXT_BYTES)
+            text = secrets.read_bounded(top / rel, secrets.MAX_TEXT_BYTES)
             binary = b"\0" in text or len(text) > secrets.MAX_TEXT_BYTES
             lines[rel] = None if binary else len(text.decode("utf-8").splitlines())
         except (OSError, UnicodeDecodeError):
             lines[rel] = None
-    changed = {rel: n for rel, n in lines.items() if rel not in allowed}
+    # Test globs are project-relative; a path outside the project never matches.
+    changed = {relative(top / rel, here): n for rel, n in lines.items() if rel not in allowed}
     reasons: list[str] = []
     if any(trace.is_test_file(rel, globs) for rel in changed):
         reasons.append("fix_test_file")
