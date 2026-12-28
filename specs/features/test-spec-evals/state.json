@@ -1,12 +1,50 @@
 {
   "schema_version": 1,
   "id": "TEST-SPEC-EVALS",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-28T13:42:50Z",
+    "hash": "c254e2d5a8bda0034f45b0a944243725f3b675d9665b6337c3e6242c7f2dea9d",
+    "ac_hashes": {
+      "TEST-SPEC-EVALS-AC01": "426a3f25241ad6f356c9fa7839bfa93b4d8eb91aca50f899b42dc9e9c2123008",
+      "TEST-SPEC-EVALS-AC02": "c62426eed833621976c0f251fdd0a6f69047751263b9219046f3c207f4a075bb",
+      "TEST-SPEC-EVALS-AC03": "54e492f657ed5a7f1455856a192222a972694228d82d2d885291c04196e6882f",
+      "TEST-SPEC-EVALS-AC04": "47c1c12f63cc90c00fa4e41f81ac60498a21a933abde8f6d2aeb814a7a8d8004"
+    },
+    "hash_version": 2,
+    "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=TEST-SPEC-EVALS",
+      "command_sha256": "2d3e0ffb04c08ec2b074c35a455b728b838ca830d35df05d863e4d80b70987f9",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a84627439899bf80d53c10709f1742fa48584a9c",
+      "dirty": true,
+      "duration_s": 3.473,
+      "started_at": "2026-12-28T13:47:20Z",
+      "output_tail": "sts.test_eval_replay')\n('evals/agent', 'tests.test_runner')\n\n- [('plugin/cli', 'tests.test_eval_replay')]\n+ [('evals/agent', 'tests.test_runner')]\n\n======================================================================\nFAIL: test_TEST_SPEC_EVALS_AC02_folder_with_no_test_file_fails_naming_it (tests.test_test_spec_evals.ParTestsFailClosedTest.test_TEST_SPEC_EVALS_AC02_folder_with_no_test_file_fails_naming_it)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_spec_evals.py\", line 225, in test_TEST_SPEC_EVALS_AC02_folder_with_no_test_file_fails_naming_it\n    self.assertIn(f\"par_tests: no test files found in {empty}\", out)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'par_tests: no test files found in /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpto389yjf/ab' not found in 'par_tests: no test files found\\n'\n\n======================================================================\nFAIL: test_TEST_SPEC_EVALS_AC02_missing_folder_fails_naming_it (tests.test_test_spec_evals.ParTestsFailClosedTest.test_TEST_SPEC_EVALS_AC02_missing_folder_fails_naming_it)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_spec_evals.py\", line 217, in test_TEST_SPEC_EVALS_AC02_missing_folder_fails_naming_it\n    self.assertIn(f\"par_tests: no test files found in {missing}\", out)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'par_tests: no test files found in /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmprwa3q749/ab' not found in 'par_tests: no test files found\\n'\n\n======================================================================\nFAIL: test_TEST_SPEC_EVALS_AC01_real_repo_includes_agent_and_ab (tests.test_test_spec_evals.TestSpecFindsEvalsTest.test_TEST_SPEC_EVALS_AC01_real_repo_includes_agent_and_ab)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_spec_evals.py\", line 91, in test_TEST_SPEC_EVALS_AC01_real_repo_includes_agent_and_ab\n    self.assertTrue({\"plugin/cli\", \"review\", \"evals/agent\", \"evals/ab\"} <= found, found)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : {'review', 'plugin/cli'}\n\n----------------------------------------------------------------------\nRan 19 tests in 2.855s\n\nFAILED (failures=24, errors=5)\n==== FAILED cli: tests.test_agent_loop_check_jobs (exit 1) ====\n...F...\n======================================================================\nFAIL: test_AGENT_LOOP_AC01_make_check_calls_check_jobs_with_five_jobs_and_bin (tests.test_agent_loop_check_jobs.MakefileTest.test_AGENT_LOOP_AC01_make_check_calls_check_jobs_with_five_jobs_and_bin) (job='evals')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_check_jobs.py\", line 204, in test_AGENT_LOOP_AC01_make_check_calls_check_jobs_with_five_jobs_and_bin\n    self.assertRegex(\n    ~~~~~~~~~~~~~~~~^\n        recipe, rf\"{re.escape(name)}=[^ ]*\\$\\(MAKE\\)[^\\n]*?\\b{re.escape(name)}\\b\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Regex didn't match: 'evals=[^ ]*\\\\$\\\\(MAKE\\\\)[^\\\\n]*?\\\\bevals\\\\b' not found in '@$(PY) scripts/check_jobs.py --bin \"$(BIN)\"  lint=\"$(MAKE) --no-print-directory lint\"  typecheck=\"$(MAKE) --no-print-directory typecheck\"  coverage=\"$(MAKE) --no-print-directory coverage\"  validate-specs=\"$(MAKE) --no-print-directory validate-specs\"'\n\n----------------------------------------------------------------------\nRan 7 tests in 0.593s\n\nFAILED (failures=1)\nFAILED: 2 of 2 modules failed (2 modules, 26 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -23,6 +61,33 @@
       "at": "2026-12-28T13:26:48Z",
       "by": "specone",
       "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-28T13:42:50Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-28T13:44:57Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-28T13:45:14Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
