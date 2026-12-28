@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-SITE-TIDY",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -206,6 +206,23 @@
       "move_index": 14,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e83e8519ba582fa3db18927bd60cfca5bf0aee2b",
+      "dirty": false,
+      "duration_s": 393.453,
+      "started_at": "2026-12-28T00:51:28Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 272 modules, 6204 tests, 3 workers\n",
+      "move_index": 15,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -345,6 +362,25 @@
       "by": "specone",
       "note": "verify failed: check",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T01:00:38Z",
+      "by": "specone",
+      "note": "verify fix check, no behavior change: the recorded-run pattern cites only real paths",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-28T01:01:00Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
       "forced": false
     }
   ],
