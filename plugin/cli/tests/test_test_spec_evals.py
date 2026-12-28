@@ -232,6 +232,7 @@ class LoaderGoneTest(unittest.TestCase):
         # TEST-SPEC-EVALS-AC03: plugin/cli/tests/test_eval_replay.py no longer exists.
         self.assertFalse(LOADER.exists(), f"{LOADER} still exists")
 
+    @unittest.skipUnless(IS_POSIX, "test_runner.py starts sh scripts (macOS and Linux only)")
     def test_TEST_SPEC_EVALS_AC03_test_spec_eval_replay_runs_the_runner_tests(self) -> None:
         # TEST-SPEC-EVALS-AC03: `make test-spec SPEC=EVAL-REPLAY` runs
         # evals/agent/tests/test_runner.py and exits 0.
