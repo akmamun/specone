@@ -11,10 +11,12 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 
 ## Current state (2026-12-28)
 
-- **Batch v0.34 in progress** (details in the next section): 9 specs
-  `done` on `track/integrate`, 4 still building on their own worktrees.
-  Next: finish GUARD-SELF, GUARD-SHELL, DOCS-SITE-TIDY and LOOP-SPEED,
-  merge them into `track/integrate`, then the release steps below.
+- **Batch v0.34 in progress** (details in the next section): 10 specs
+  `done` on `track/integrate` (LOOP-SPEED merged last), 3 still building
+  on their own worktrees: GUARD-SELF and GUARD-SHELL rebuilding after the
+  owner re-approved them (F21/F26, `*.env` and PowerShell `bash -c`
+  fixes), DOCS-SITE-TIDY verifying. Next: finish and merge them into
+  `track/integrate`, then the release steps below.
 - **Release:** v0.33.0 (2026-12-27, PR #161, tag on `754c66cf`; `dist` and
   `dist-v0.33.0` pushed by the release workflow; `make install-check` 8 of 8).
   Earlier releases: the [CHANGELOG](../CHANGELOG.md). Exceptions to "tags are
@@ -39,7 +41,7 @@ Phase: the stable 0.x line, one release (v0.34.0) for the whole batch.
 Theme: owner steps in every tool, Codex roles, guard and secret hardening
 from the v0.34 security audit, docs tidy and a faster agent loop. The
 CHANGELOG `[Unreleased]` section lists each user-visible change; lines for
-the 4 specs still building carry `<!-- pending: <ID> done -->`. Remove
+the 3 specs still building carry `<!-- pending: <ID> done -->`. Remove
 each comment once that spec is `done` on `track/integrate` (and fix the
 line if the spec changed).
 
@@ -54,24 +56,24 @@ line if the spec changed).
 | SECURITY-CLAIMS | done | merged (`track/v034-claims`) |
 | HOST-FILE-TOOLS | done | merged (`track/v034-hosts`) |
 | SECRET-MASK | done | merged (`track/v034-secmask`) |
-| GUARD-SELF | **implementing** | `track/v034-security`, `~/specone-wt/v034-security` |
-| GUARD-SHELL | **implementing** | `track/v034-gshell`, `~/specone-wt/v034-gshell` |
-| DOCS-SITE-TIDY | **implementing** | `track/v034-docs`, `~/specone-wt/v034-docs` |
-| LOOP-SPEED | **verifying** | `track/v034-speed`, `~/specone-wt/v034-speed` |
+| GUARD-SELF | **implementing** (re-approved) | `track/v034-security`, `~/specone-wt/v034-security` |
+| GUARD-SHELL | **implementing** (re-approved) | `track/v034-gshell`, `~/specone-wt/v034-gshell` |
+| DOCS-SITE-TIDY | **verifying** | `track/v034-docs`, `~/specone-wt/v034-docs` |
+| LOOP-SPEED | done | merged (`track/v034-speed`) |
 
 Integration: branch `track/integrate`, worktree `~/specone-wt/integrate`
 (the coordinator merges finished tracks here). Merged track worktrees can
 be removed once nothing runs in them (`git worktree remove`, `git branch
 -d`): `owner-input`, `oi-guard`, `oi-mod`, `oi-skills`, `questions-once`,
 `codex-handoff`, `v034-fixes`, `v034-claims`, `v034-hosts`,
-`v034-secmask`.
+`v034-secmask`, `v034-speed`.
 
 ### Security audit (2026-12-27)
 
-- No P0 or P1 findings. 6 P2 findings, all fixed in this batch
-  (SECURITY-CLAIMS, HOST-FILE-TOOLS, SECRET-MASK; GUARD-SELF and
-  GUARD-SHELL close the guard gaps AT-01, AT-02, AT-08 to AT-10, AT-12 and
-  SC-12 once done).
+- No P0 or P1 findings. 6 P2 findings, all fixed in this batch: AT-01
+  (GUARD-SELF), AT-02 (GUARD-SHELL), AT-03 (HOST-FILE-TOOLS), SC-01 to
+  SC-03 (SECRET-MASK). GUARD-SELF and GUARD-SHELL also close AT-08 to
+  AT-10, AT-12 and SC-12 once done.
 - Skills-directory scanner grades: Pending Rescan. A draft rescan request
   is in [2026-12-27-skills-directory-rescan.md](proposals/2026-12-27-skills-directory-rescan.md)
   ("DRAFT, not sent"; only the owner sends it, after the tag).
@@ -96,9 +98,6 @@ be removed once nothing runs in them (`git worktree remove`, `git branch
 - SECRET-MASK F3 (lone BEGIN line masks the rest of the hunk; needs an AC
   change), F6 (nit: init writes through an in-project link), F9 (two masker
   shapes, same output).
-- On merge of SECRET-MASK: rule 8 of `templates/AGENTS.md` and the sandbox
-  snippet in `docs/security.md` must list the new secret names (from the
-  SECURITY-CLAIMS follow-up; check it).
 
 ### Decisions made 2026-12-27
 
@@ -120,7 +119,7 @@ be removed once nothing runs in them (`git worktree remove`, `git branch
 
 ### Release steps (owner steps marked)
 
-1. Finish and merge GUARD-SELF, GUARD-SHELL, DOCS-SITE-TIDY and LOOP-SPEED
+1. Finish and merge GUARD-SELF, GUARD-SHELL and DOCS-SITE-TIDY
    into `track/integrate`; confirm their CHANGELOG lines and remove the
    `pending` comments. Clean up the open minors above where cheap.
 2. `make release VERSION=0.34.0`, `make check`, `make mass`,

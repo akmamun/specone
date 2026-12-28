@@ -11,7 +11,7 @@ The local Codex CLI supports owner shell input. Hook installation alone
 does not establish active protection. Confirm each other host before
 claiming support.
 
-Status: proposed (2026-12-27). For the next checkpoint.
+Status: accepted (owner, 2026-12-27); built in v0.34 as OWNER-INPUT.
 
 ## Problem
 

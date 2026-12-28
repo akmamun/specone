@@ -1,6 +1,6 @@
 # Proposal: a clean path when spec sync says "change the spec"
 
-Status: proposed (2026-12-27). For the next checkpoint.
+Status: accepted (owner, 2026-12-27); built in v0.34 as SYNC-AMEND.
 
 ## Problem
 

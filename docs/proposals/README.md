@@ -5,9 +5,14 @@ thinks are needed (D0034). One file per proposal: what, why, evidence,
 impact. The owner accepts or rejects them in one batch at a checkpoint.
 Nothing here changes anything until accepted.
 
-## Open now (2026-12-24)
+## Open now (2026-12-28)
 
-None.
+- [2026-12-27-skills-directory-rescan.md](2026-12-27-skills-directory-rescan.md): DRAFT, not sent; only the owner sends it, after the v0.34.0 tag.
+
+Accepted (owner, 2026-12-27), built in v0.34:
+
+- [2026-12-27-codex-owner-steps.md](2026-12-27-codex-owner-steps.md): OWNER-INPUT.
+- [2026-12-27-sync-amend-path.md](2026-12-27-sync-amend-path.md): SYNC-AMEND.
 
 Accepted (owner, 2026-12-24; widened 2026-12-25): [2026-12-24-v033-plan.md](2026-12-24-v033-plan.md). All in v0.33.0: P1, P2, P3, P4, P6, P13, INSTALL-DIST, DOCS-SITE-MORE.
 

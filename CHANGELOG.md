@@ -20,8 +20,8 @@ The detailed log of how 0.1.0 was built is in
   agent in Codex, Copilot CLI or Gemini CLI that runs an owner-only
   command is refused in that tool's own way (OWNER-INPUT).
 - The guard hook also checks file tools: Codex `apply_patch` and the
-  Gemini CLI file tools can no longer write proof files or read secret
-  files. `docs/install.md` and `docs/security.md` list, per tool, what is
+  Gemini CLI file tools are now checked by the hook: writes to proof files
+  and reads of secret files are refused (best effort). `docs/install.md` and `docs/security.md` list, per tool, what is
   checked and what is not (HOST-FILE-TOOLS).
 - `specone init --tools codex` writes seven Codex custom agent roles
   (`.codex/agents/specone-<role>.toml`); the Codex skills hand each step to
@@ -35,9 +35,8 @@ The detailed log of how 0.1.0 was built is in
   Codex, Copilot CLI or Gemini CLI hook files, or roll a proof file back
   with `git checkout` or `git apply`; owner steps run only the launcher
   specone wrote (GUARD-SELF).
-- An `[[apps]]` row in
-  `.specone/config.toml` can set `timeout_s` for its test runs; `--timeout`
-  still wins (LOOP-SPEED).
+- An `[[apps]]` row in `.specone/config.toml` can set `timeout_s` for its
+  test runs; `--timeout` still wins (LOOP-SPEED).
 
 ### Changed
 
@@ -49,7 +48,9 @@ The detailed log of how 0.1.0 was built is in
 - README and `SECURITY.md` name the tool that enforces each control
   instead of making absolute claims. The `AGENTS.md` that init writes adds
   two rules: never read secret files, never edit the launcher, hook files
-  or proof files (SECURITY-CLAIMS).
+  or proof files (SECURITY-CLAIMS). Its rule 7 now says agents never run
+  `specone approve` or the waive commands, even after a yes in chat
+  (OWNER-INPUT).
 - When spec sync asks and you answer "change the spec", `specone amend
   <ID> --source <ID>` works from `blocked` and from `verifying`, and the
   spec goes back to `verifying` without a rebuild and without `--force`
@@ -66,11 +67,10 @@ The detailed log of how 0.1.0 was built is in
   specone is, how to install it and the first command, with a short
   "Get started" menu, previous and next links, callout boxes and a tools
   table that fits a phone (DOCS-SITE-TIDY).
-- A faster agent loop: lint and
-  typecheck run before the green run, the knowledge pattern budget is
-  checked when knowledge is written, a review fix that adds behavior asks
-  once, and a fix that changes no behavior runs only the spec's own tests
-  (LOOP-SPEED).
+- A faster agent loop: lint and typecheck run before the green run, the
+  knowledge pattern budget is checked when knowledge is written, a review
+  fix that adds behavior asks once, and a fix that changes no behavior runs
+  only the spec's own tests (LOOP-SPEED).
 
 ### Fixed
 

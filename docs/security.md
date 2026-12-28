@@ -331,9 +331,10 @@ in `review.sarif` with the reason and shows in the pull request text.
 In Claude Code, the guard refuses an agent's `specone audit waive` and its
 direct edits of the file. The second check is the committed file's diff.
 The file is not git-ignored (`.specone/.gitignore` does not cover it), so
-every new or changed waiver shows in the pull request diff. Outside Claude
-Code there is no hook, so that diff is the only check. In review, look at
-who waived what, and why.
+every new or changed waiver shows in the pull request diff. In Codex,
+Copilot CLI and Gemini CLI the guard hook init writes checks the tools
+listed below; in any other tool there is no hook, so that diff is the only
+check. In review, look at who waived what, and why.
 
 What the hook does not stop: it stops the forms agents normally type for
 the human-only commands, for writes to the proof files and for secret
@@ -342,7 +343,8 @@ example with `eval`, an interpreter such as `python -c`, or a renamed
 folder. A shell variable that holds the CLI is caught when it is set in the
 same call or comes before a human-only command (`"$P" approve`), but not
 through command substitution (`$(command -v specone) approve`), a default
-value (`${P:-specone}`) or a variable that holds `python3 -m specone`. In Codex, Copilot CLI and Gemini CLI the hook checks only the tools each
+value (`${P:-specone}`) or a variable that holds `python3 -m specone`.
+In Codex, Copilot CLI and Gemini CLI the hook checks only the tools each
 host's docs confirm. Codex: shell commands and `apply_patch`. Copilot CLI:
 `bash`. Gemini CLI: `run_shell_command`, `write_file`, `replace`,
 `read_file`, `glob` and `grep_search`. Copilot CLI's `PreToolUse` form also
@@ -352,8 +354,10 @@ the `bash` entry. Not guarded: Codex `write_stdin`, Copilot `powershell`,
 Gemini `read_many_files`, and MCP or extension tools on any host. The guard
 reads each `*** Add File:`, `*** Update File:`, `*** Delete File:` and
 `*** Move to:` path in an `apply_patch` as a write of that path; a patch
-with no file header the guard can read gives no output. A patch hunk to `.specone/config.toml` is refused when a changed line is in `[secrets]`, when the hunk shows no table line above it, or when it adds or removes a table line (that moves the keys below it). Each host's hook
-fails open: a missing launcher, a hook error or a host timeout lets the
+with no file header the guard can read gives no output. A patch hunk to
+`.specone/config.toml` is refused when a changed line is in `[secrets]`,
+when the hunk shows no table line above it, or when it adds or removes a
+table line (that moves the keys below it). Each host's hook fails open: a missing launcher, a hook error or a host timeout lets the
 call go on, with one warning line on stderr when the launcher is missing
 or fails. In these tools the hook runs the project launcher
 `.specone/bin/specone`, so an agent that rewrites the launcher turns the
@@ -398,8 +402,9 @@ a whole folder, is not caught. Claude Code's sandbox narrows what a command
 can reach, but it is not a hard boundary (Claude Code's docs say so). For a
 hard boundary, run the agent in a container or a virtual machine.
 
-Other AI tools have their own controls. specone sets none of them up.
-There, its only rule is the instruction in each skill.
+In Codex, Copilot CLI and Gemini CLI, `specone init` adds the guard hook
+([install](install.md#owner-steps-and-the-guard-hook)). It sets up none of
+the tools' own controls.
 
 - **OpenAI Codex** has a sandbox mode (`read-only`, `workspace-write` or
   `danger-full-access`) and an approval policy (`on-request` or `never`).

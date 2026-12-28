@@ -1,7 +1,7 @@
 # Questions
 
-The rule for every question this skill asks (each asking skill has this
-same file).
+The rule for every question an asking skill asks. It ships once per skill
+tree; each asking skill points to it.
 
 - **Picker:** when the AskUserQuestion tool is present, ask each fixed-option question (yes/no, a pick of listed items) with it; open questions (what the feature should do, a version the owner types) stay text. Give 2 to 4 options, the recommended option first with "(Recommended)" at the end of its label; a question with no recommended answer (a major upgrade) marks no option "(Recommended)". At most 4 questions per call; the rest go in the next call.
 - **A pick of listed items:** 0 items: do not ask; say "Nothing to fix." and go on. 1 item: a yes/no question. 2 to 4 items: one multi-select question, one option per item, each suggested item marked "(Recommended)"; picking none is typed as `none` under "Other". More than 4 items: offer sets (the step names them), the suggested set first; leave out a set that is empty or the same as an earlier option; when the suggested set is empty, "None" is the recommended option; after "Choose items", ask one text question that lists the IDs.
