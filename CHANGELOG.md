@@ -62,7 +62,7 @@ The detailed log of how 0.1.0 was built is in
   blocking every call; `specone init` updates an older specone hook in
   place and warns `guard_hook_local` when the launcher is not in git
   (HOST-FILE-TOOLS).
-- <!-- pending: DOCS-SITE-TIDY done --> The README is trimmed to at most
+- The README is trimmed to at most
   1,200 words; details move to the docs site. The site opens on what
   specone is, how to install it and the first command, with a short
   "Get started" menu, previous and next links, callout boxes and a tools

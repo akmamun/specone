@@ -265,3 +265,4 @@ docs workflow's deploy job reports the URL `https://visieai.github.io/specone/`;
   (DOCS-PLAIN) and the mkdocs.yml markdown extensions and mermaid script
   (ARCH-DOCS-AC06) belong to other specs (AC text unchanged).
 - 2026-12-26: Done (full lane), amended AC02 (DOCS-SITE-MORE); change note changes/2026-12-26-docs-site.md.
+- 2026-12-27: Amended by DOCS-SITE-TIDY: DOCS-SITE-AC02: the menu is DOCS-SITE-TIDY-AC07's (Home; Get started: Quick start, Install, Concepts, Use cases; Guide; Reference with Changelog; More: Security, Troubleshooting, FAQ, Comparison; short labels), and `docs/index.md` links Quick start, Install, Commands and the README instead of every other menu page; the sidebar lists the rest (DOCS-SITE-TIDY-AC06, AC07). AC text unchanged.

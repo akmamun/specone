@@ -356,3 +356,4 @@ as before. The reviews of AC05 check that by reading.
   checks this spec's reviews only once the spec is `done`, when AC05 says
   both reviews are complete; the rule itself stays tested with fixtures.
 - 2026-12-27: Done (full lane); change note changes/2026-12-27-docs-plain.md.
+- 2026-12-27: Amended by DOCS-SITE-TIDY: DOCS-PLAIN-AC03, DOCS-PLAIN-AC04: the plugin install line gains one named copy, `docs/index.md` (DOCS-SITE-TIDY-AC06); the README headings DOCS-SITE-TIDY-AC01, AC02, AC04 and AC14 remove are gone, their links point to `#security-and-privacy` or `#learn-more` or are dropped, and each removed heading and link target is listed in `MOVES` as (page, item) -> (home page, phrase) (DOCS-SITE-TIDY-AC05). AC text unchanged.

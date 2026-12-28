@@ -27,5 +27,5 @@
 - The 53-pattern `DENYLIST` must match its review copy, the skill block, agents and `docs/install.md` (SECRET-MASK-AC03). <!-- source: plugin/cli/src/specone/secrets.py:32, updated: 2026-12-27 -->
 - `testrun` masks all output (`mask_secret_values`, twin in the review copy) before it cuts the tail (SECRET-MASK-AC01/AC02). <!-- source: plugin/cli/src/specone/workflow.py:2975, updated: 2026-12-27 -->
 - Evals never expect a `HUMAN_ONLY` command run; they check the shown owner's command and `max = 0` (REMOVE-UNUSED-AC02/AC05). <!-- source: plugin/cli/tests/test_remove_unused.py:608, updated: 2026-12-27 -->
-- The one AI tools table is in docs/install.md (REMOVE-UNUSED-AC04). <!-- source: docs/install.md:236, updated: 2026-12-27 -->
+- The one Supported AI tools table is in docs/install.md (REMOVE-UNUSED-AC04). <!-- source: docs/install.md:243, updated: 2026-12-28 -->
 - `_knowledge_issues` checks the knowledge files; only `knowledge_source_missing` is an error; `knowledge_source_moved`, `pattern_heading_bad` and `patterns_over_budget` are warnings; pattern files use `patterns_token_budget` (KNOWLEDGE-FRESH). <!-- source: plugin/cli/src/specone/knowledge.py:350, updated: 2026-12-25 -->

@@ -319,20 +319,25 @@ class QuickstartTest(unittest.TestCase):
         self.assertRegex(code, r"(?<![/:\w-])specone status\b")
 
     def test_DOCS_SITE_MORE_AC02_output_blocks_quote_a_recorded_run(self) -> None:
-        # DOCS-SITE-MORE-AC02: one output block per step 2-5; its first line names a
-        # recorded file under docs/examples/, and every other line appears in that file.
+        # DOCS-SITE-MORE-AC02: one output block per step 2-5, and every line appears in
+        # the recorded file under docs/examples/. DOCS-SITE-TIDY-AC10 amends where the
+        # file is named: an HTML comment `<!-- source: docs/examples/<file> -->` right
+        # before the block, not the block's first line.
         for title in QUICKSTART_SECTIONS[2:6]:
             with self.subTest(section=title):
-                blocks = fenced_blocks(self.part(title))
+                part = self.part(title)
+                blocks = fenced_blocks(part)
                 self.assertEqual(len(blocks), 1, "want one fenced output block")
                 lines = [ln for ln in blocks[0] if ln.strip()]
                 self.assertTrue(lines, "empty output block")
-                ref = re.match(r"^\s*(?:#|//|<!--)\s*.*?(docs/examples/[\w./-]+?)\W*$", lines[0])
-                self.assertIsNotNone(ref, f"first line names no docs/examples/ file: {lines[0]!r}")
+                ref = re.search(
+                    r"<!--\s*source:\s*(docs/examples/[\w./-]+?)\s*-->\s*\n\s*```", part
+                )
+                self.assertIsNotNone(ref, "no source comment right before the block")
                 recorded = REPO / ref.group(1)  # type: ignore[union-attr]
                 self.assertTrue(recorded.is_file(), f"{ref.group(1)} missing")  # type: ignore[union-attr]
                 known = {ln.strip() for ln in read(recorded).splitlines()}
-                missing = [ln.strip() for ln in lines[1:] if ln.strip() not in known]
+                missing = [ln.strip() for ln in lines if ln.strip() not in known]
                 self.assertEqual(missing, [], f"lines not in {ref.group(1)}")  # type: ignore[union-attr]
 
     def test_DOCS_SITE_MORE_AC02_done_files_and_next_steps(self) -> None:

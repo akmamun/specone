@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.33.0",
+          "rules": [
+            {
+              "id": "security/readme-proof-claim-caveat-moved"
+            },
+            {
+              "id": "spec-compliance/dup-non-empty-helper"
+            },
+            {
+              "id": "spec-compliance/install-os-fact-repeated"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/dup-non-empty-helper",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "test_docs_site_tidy.py defines its own non_empty(), the same as non_empty() in test_docs_site_more.py, while the file already imports other helpers from that module; reuse the existing one."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_docs_site_tidy.py"
+                },
+                "region": {
+                  "startLine": 81
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "dup-non-empty-helper",
+            "file": "plugin/cli/tests/test_docs_site_tidy.py",
+            "line": 81,
+            "ac": null,
+            "summary": "test_docs_site_tidy.py defines its own non_empty(), the same as non_empty() in test_docs_site_more.py, while the file already imports other helpers from that module; reuse the existing one.",
+            "evidence": "plugin/cli/tests/test_docs_site_tidy.py:81 duplicates plugin/cli/tests/test_docs_site_more.py:195; line 27 already imports from that module.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T17:24:29Z",
+            "seen_commit": "4c0c837b073019dbb61db1c28548a24ce8227da1",
+            "fixed_at": "2026-12-27T17:43:54Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "722877c7559f38739017376262c01fd7a7abfbae",
+              "at": "2026-12-27T17:43:54Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "6c75ffe5aa5a398def294a31db51c59d7823995909a5e85d725357bce895c923"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/install-os-fact-repeated",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The new install.md intro sentence about macOS, Linux and Windows repeats install.md:229, and no AC names install.md's intro as a home; the spec sync also flags these intro sentences."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/install.md"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "install-os-fact-repeated",
+            "file": "docs/install.md",
+            "line": 7,
+            "ac": null,
+            "summary": "The new install.md intro sentence about macOS, Linux and Windows repeats install.md:229, and no AC names install.md's intro as a home; the spec sync also flags these intro sentences.",
+            "evidence": "docs/install.md:7-9 vs docs/install.md:229.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T17:24:29Z",
+            "seen_commit": "4c0c837b073019dbb61db1c28548a24ce8227da1",
+            "fixed_at": "2026-12-27T17:43:54Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "722877c7559f38739017376262c01fd7a7abfbae",
+              "at": "2026-12-27T17:43:54Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ffcfd0b7f89d0dcee313f7b3ea7c0a8d3d8357cc6e4cba6f4088c8cd1c5ff66a"
+            }
+          }
+        },
+        {
+          "ruleId": "security/readme-proof-claim-caveat-moved",
+          "level": "note",
+          "message": {
+            "text": "The README's Why spec-driven bullet says the proof is checked by the CLI, not the AI, with no limit next to it; the caveat lives in docs/concepts.md per AC13."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 156
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "readme-proof-claim-caveat-moved",
+            "file": "README.md",
+            "line": 156,
+            "ac": null,
+            "summary": "The README's Why spec-driven bullet says the proof is checked by the CLI, not the AI, with no limit next to it; the caveat lives in docs/concepts.md per AC13.",
+            "evidence": "README.md:156.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Optional note or link.",
+            "status": "open",
+            "first_seen": "2026-12-27T17:24:29Z",
+            "seen_commit": "a3e0a0c18fe9c729fe6fc8c26f25fb4b14b1ba16",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2a22bd29bf1db9a869b55fb672526118794bf8e27beed367e826fc2b353c11ba"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "DOCS-SITE-TIDY",
+        "last_review": {
+          "commit": "a3e0a0c18fe9c729fe6fc8c26f25fb4b14b1ba16",
+          "spec_sha256": "22b0ef46f0c3da17be54875e6429ec3a27431e0ad4364b2e4a32454722659f32",
+          "ac_sha256": "efb7c2838d26248c8b545b32de3979cd73d2535929d41dc7693c0c22c08de459",
+          "at": "2026-12-28T00:30:22Z",
+          "lenses": {
+            "spec-compliance": "a3e0a0c18fe9c729fe6fc8c26f25fb4b14b1ba16",
+            "security": "a3e0a0c18fe9c729fe6fc8c26f25fb4b14b1ba16"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}
