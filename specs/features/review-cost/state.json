@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-COST",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -240,11 +240,20 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-28T16:30:10Z",
+      "by": "specone",
+      "note": "spec sync: AC03 re-review gets task N's open findings from open_findings, not only task_round.open",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "0bc6f69945c9ea71851cd9350546288cd13a6214",
   "last_review": {
-    "commit": "36af065895b008628f21084a6be633de95faf171",
-    "at": "2026-12-28T16:25:29Z"
+    "commit": "9eb2688a281b676091caccda24dee350a4201131",
+    "at": "2026-12-28T16:29:53Z"
   }
 }

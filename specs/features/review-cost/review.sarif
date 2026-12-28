@@ -744,7 +744,8 @@
         },
         {
           "ruleId": "spec-compliance/fixcheck-commit-ignores-outside-project",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The test-commit rule reads the commit's files with `git log --relative`, so in a project inside a subfolder of its repo a test commit that also changes files outside the project still passes the one-test-file rule."
           },
@@ -773,11 +774,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T16:25:29Z",
             "seen_commit": "36af065895b008628f21084a6be633de95faf171",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T16:29:53Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9eb2688a281b676091caccda24dee350a4201131",
+              "at": "2026-12-28T16:29:53Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f30c3156a95d0cf3e6bfefd0c2ef19c8aeff34c72008bbaa07d58946c7cbb424"
@@ -788,7 +794,7 @@
           "ruleId": "security/fixcheck-reads-untracked-outside-project",
           "level": "note",
           "message": {
-            "text": "fixcheck opens every untracked file in the whole repo to count lines; outside the project only the built-in secret list and the project's unanchored entries guard it (only a line count is kept)."
+            "text": "fixcheck opens every untracked, non-ignored file in the whole git repo to count lines; outside the project only the built-in secret list guards the read (only line counts are kept)."
           },
           "locations": [
             {
@@ -797,7 +803,7 @@
                   "uri": "plugin/cli/src/specone/findings.py"
                 },
                 "region": {
-                  "startLine": 3350
+                  "startLine": 3360
                 }
               }
             }
@@ -808,21 +814,21 @@
             "severity": "nit",
             "slug": "fixcheck-reads-untracked-outside-project",
             "file": "plugin/cli/src/specone/findings.py",
-            "line": 3350,
-            "ac": "REVIEW-COST-AC04",
-            "summary": "fixcheck opens every untracked file in the whole repo to count lines; outside the project only the built-in secret list and the project's unanchored entries guard it (only a line count is kept).",
-            "evidence": "findings.py:3350 secrets.read_bounded(top / rel); secrets.py:820 and 876-878.",
+            "line": 3360,
+            "ac": null,
+            "summary": "fixcheck opens every untracked, non-ignored file in the whole git repo to count lines; outside the project only the built-in secret list guards the read (only line counts are kept).",
+            "evidence": "findings.py:3348 ls-files --others at repo top; 3360 secrets.read_bounded(top / rel).",
             "verified": false,
             "cwe": "CWE-552",
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T16:25:29Z",
-            "seen_commit": "36af065895b008628f21084a6be633de95faf171",
+            "seen_commit": "9eb2688a281b676091caccda24dee350a4201131",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "f30c3156a95d0cf3e6bfefd0c2ef19c8aeff34c72008bbaa07d58946c7cbb424"
+              "file_sha256": "ee31b60f5909fd72ba92bcd3a5072b30295d3dd6682a53553efe7ebbf47cbf24"
             }
           }
         }
@@ -830,13 +836,13 @@
       "properties": {
         "spec_id": "REVIEW-COST",
         "last_review": {
-          "commit": "36af065895b008628f21084a6be633de95faf171",
+          "commit": "9eb2688a281b676091caccda24dee350a4201131",
           "spec_sha256": "52c8fafcca8ca0c2012162abf72d8bdf544ebd7db87db147de330b8a4c9e1cfe",
           "ac_sha256": "83e088f435dc66ced6038a18aa7a9f3b0bf54f690c99385e165e724c6a9bfef9",
-          "at": "2026-12-28T16:25:29Z",
+          "at": "2026-12-28T16:29:53Z",
           "lenses": {
-            "security": "36af065895b008628f21084a6be633de95faf171",
-            "spec-compliance": "36af065895b008628f21084a6be633de95faf171"
+            "security": "9eb2688a281b676091caccda24dee350a4201131",
+            "spec-compliance": "9eb2688a281b676091caccda24dee350a4201131"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
