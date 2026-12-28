@@ -18,10 +18,6 @@ jobs:
     timeout-minutes: 5
     env:
       TAG: ${{ github.ref_name }}
-    # DEV-PORTABLE-AC03: read the tagged commit's check runs, nothing more.
-    permissions:
-      checks: read
-      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,28 +31,6 @@ jobs:
         env:
           PYTHONPATH: plugin/cli/src
         run: python scripts/dist.py check-main --tag "$TAG"
-      # DEV-PORTABLE-AC03: macOS tests run only on the push to main
-      # (CI-QUEUE-LINUX). The merge queue reports the same check name on the
-      # same commit with its steps skipped, so only a check run whose suite
-      # ran on `main` counts.
-      - name: macOS tests passed on the tagged commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.sha }}
-        run: |
-          api="repos/$GITHUB_REPOSITORY"
-          runs="$(gh api "$api/commits/$SHA/check-runs?check_name=os-tests%20(macos-latest)&per_page=100" --jq '.check_runs[] | "\(.check_suite.id) \(.status) \(.conclusion)"')"
-          ok=""
-          while read -r suite status conclusion; do
-            if [ -n "$suite" ] && [ "$status" = completed ] && [ "$conclusion" = success ] \
-              && [ "$(gh api "$api/check-suites/$suite" --jq .head_branch)" = main ]; then
-              ok=1
-            fi
-          done <<< "$runs"
-          if [ -z "$ok" ]; then
-            echo "::error::os-tests (macos-latest) has not passed on main for $SHA; wait for the push run on main to pass, then re-run this workflow"
-            exit 1
-          fi
       - name: Tag matches the version
         run: |
           version="$(./specone --version)"
@@ -111,9 +85,33 @@ jobs:
       contents: write
       id-token: write       # OIDC token for the attestation (SECURITY-HARDEN-AC09)
       attestations: write
+      checks: read          # the macOS gate below (DEV-PORTABLE-AC03)
     env:
       TAG: ${{ github.ref_name }}
     steps:
+      # DEV-PORTABLE-AC03: macOS tests run only on the push to main
+      # (CI-QUEUE-LINUX); this is publish's first step, so nothing is built
+      # or pushed before it passes. The merge queue reports the same check name on the
+      # same commit with its steps skipped, so only a check run whose suite
+      # ran on `main` counts.
+      - name: macOS tests passed on the tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY"
+          runs="$(gh api "$api/commits/$SHA/check-runs?check_name=os-tests%20(macos-latest)&filter=all&per_page=100" --jq '.check_runs[] | "\(.check_suite.id) \(.status) \(.conclusion)"')"
+          ok=""
+          while read -r suite status conclusion; do
+            if [ -n "$suite" ] && [ "$status" = completed ] && [ "$conclusion" = success ] \
+              && [ "$(gh api "$api/check-suites/$suite" --jq .head_branch)" = main ]; then
+              ok=1
+            fi
+          done <<< "$runs"
+          if [ -z "$ok" ]; then
+            echo "::error::os-tests (macos-latest) has not passed on main for $SHA; wait for the push run on main to pass, then re-run this workflow"
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}

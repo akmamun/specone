@@ -11,15 +11,22 @@ None.
   `make -n` prints its recipe without running it, so dry runs still work.
 - AC02: the two Node seeds, the `09-green-retry-limit` scenario, the
   host-plan seed and `evals/README.md` use
-  `node --test src/todos/*_test.js`. D0062 records the change to D0044
-  item 2; the SKILL-IMPLEMENT and SKILL-VERIFY tests that name the
-  command follow it.
-- AC03: a preflight step in `release.yml` lists the tagged commit's check
-  runs named `os-tests (macos-latest)` and counts only a completed,
-  successful one whose check suite's `head_branch` is `main`. The merge
-  queue reports the same name with its steps skipped (CI-QUEUE-LINUX), on
-  the same commit, but from a `gh-readonly-queue/...` suite. The preflight
-  job gets `checks: read` and `contents: read`.
+  `node --test 'src/todos/**/*.test.js' 'src/todos/**/*_test.js'`: Node
+  expands the quoted globs, so both naming styles run, in subfolders too,
+  and nothing outside `src/todos/` (one `*_test.js` glob skipped
+  `*.test.js` and passed with no tests, review finding
+  glob-skips-dot-test-files; plain `node --test` also ran the seed's
+  failing TypeScript test). D0062 records the
+  change to D0044 item 2; the SKILL-IMPLEMENT, SKILL-VERIFY and
+  SKILL-REVIEW tests that run or name the command follow it.
+- AC03: the first step of `publish` lists the tagged commit's check runs
+  named `os-tests (macos-latest)` (`filter=all`) and counts only a
+  completed, successful one whose check suite's `head_branch` is `main`.
+  The merge queue reports the same name with its steps skipped
+  (CI-QUEUE-LINUX), on the same commit, but from a `gh-readonly-queue/...`
+  suite. `publish` already holds a token; it adds `checks: read`. The
+  other jobs stay tokenless (RELEASE-GUARD-AC02); INSTALL-ANY-TOOL-AC04's
+  step list gets the new step.
 
 ## Files to change
 
@@ -32,8 +39,9 @@ None.
 | evals/seeds/todo-important-host-plan/specs/001-todo-important/plan.md | test command | DEV-PORTABLE-AC02 |
 | evals/README.md | test command | DEV-PORTABLE-AC02 |
 | docs/decisions/0062-node-seeds-name-test-files.md | New: supersedes D0044 item 2 | DEV-PORTABLE-AC02 |
-| plugin/cli/tests/test_skill_implement.py, test_skill_verify.py | the new command | DEV-PORTABLE-AC02 |
-| .github/workflows/release.yml | macOS gate, preflight permissions | DEV-PORTABLE-AC03 |
+| plugin/cli/tests/test_skill_implement.py, test_skill_verify.py, test_skill_review.py | the new command | DEV-PORTABLE-AC02 |
+| .github/workflows/release.yml | macOS gate as `publish`'s first step, `checks: read` | DEV-PORTABLE-AC03 |
+| plugin/cli/tests/test_dist.py | the new step in the step list | DEV-PORTABLE-AC03 |
 | plugin/cli/tests/test_dev_portable.py | New: AC tests | DEV-PORTABLE-AC01, DEV-PORTABLE-AC02, DEV-PORTABLE-AC03 |
 
 ## Stack check
