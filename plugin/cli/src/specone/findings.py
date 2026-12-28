@@ -3227,8 +3227,8 @@ def _fixcheck(project: Project, spec: Spec, since_ref: str) -> Result:
     commit = _fix_commit_reasons(root, spec_id, since, allowed, globs, reasons)
     if state is not None:
         reasons += _fix_run_reasons(project, spec, state, commit)
-    proof_ok = not reasons
     fix_reasons = _fix_size_reasons(root, allowed, globs)
+    proof_ok = not reasons and "git_failed" not in fix_reasons
     reasons += [code for code in fix_reasons if code not in reasons]
     fix_ok = proof_ok and not fix_reasons
     data = {
@@ -3317,9 +3317,20 @@ def _fix_run_reasons(
 def _fix_size_reasons(root: Path, allowed: set[str], globs: trace.GlobSet) -> list[str]:
     """Checks the uncommitted fix: no test file, few files and lines, no binary."""
     out = secrets.git(
-        root, "diff", "--no-renames", "--no-ext-diff", "--no-textconv", "--numstat", "-z", "HEAD"
+        root,
+        "diff",
+        "--no-renames",
+        "--no-ext-diff",
+        "--no-textconv",
+        "--numstat",
+        "-z",
+        "--relative",
+        "HEAD",
+        "--",
+        ".",
     )
-    if out is None:
+    others = secrets.git(root, "ls-files", "--others", "--exclude-standard", "-z", "--", ".")
+    if out is None or others is None:
         return ["git_failed"]
     lines: dict[str, int | None] = {}
     for record in os.fsdecode(out).split("\0"):
@@ -3328,7 +3339,7 @@ def _fix_size_reasons(root: Path, allowed: set[str], globs: trace.GlobSet) -> li
         if rel:
             both = f"{added}{deleted}"
             lines[rel] = int(added) + int(deleted) if both.isdigit() else None
-    for rel in _untracked(root):
+    for rel in {os.fsdecode(raw) for raw in others.split(b"\0") if raw}:
         try:
             text = secrets.read_bounded(root / rel, secrets.MAX_TEXT_BYTES)
             binary = b"\0" in text or len(text) > secrets.MAX_TEXT_BYTES
