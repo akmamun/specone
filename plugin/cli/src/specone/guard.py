@@ -2162,6 +2162,7 @@ SELF_PARTS = tuple(tuple(name.split("/")) for name in SELF_FILES)
 SELF_ONLY = "\1"  # marks a target that counts only for SELF_FILES (a move source)
 CHMOD = "\5"  # a `chmod` argument: only for SELF_FILES, never a shared hook file
 RESTORED = "\2"  # marks a path git restores from a revision (GUARD-SELF-AC03)
+ICASE_NAME = "GIT_ICASE_PATHSPECS"  # named earlier: rollbacks case-blind (GUARD-HINT-AC03)
 
 
 def _self_parts(path: str) -> bool:
@@ -2969,11 +2970,13 @@ def _bash_writes(
         plain = command.replace("\\", "/").lower()  # any case (GUARD-GAPS-TWO-AC02)
         return next((name for name in names if name in plain), None)
     links: dict[str, str] = {}  # links this command makes: link path -> source
+    icase = False  # GUARD-HINT-AC03: `GIT_ICASE_PATHSPECS` named earlier in this call
     for part in _parts(_ansi_c(command)):  # `$'...'` read as bash does (final audit)
         segments = _segments(part)
         if segments is None:  # bash may accept what shlex cannot split: keep its redirects
             segments = [([], RAW_REDIRECT.findall(part))]
         for split, split_writes in segments:
+            earlier, icase = icase, icase or any(ICASE_NAME in w.upper() for w in split)
             # Bash reads `$"x"` as `x`; shlex keeps the `$` (as in `_human_only_words`).
             words = [w[1:] if w.startswith("$") and len(w) > 1 else w for w in split]
             writes = [w[1:] if w.startswith("$") and len(w) > 1 else w for w in split_writes]
@@ -2984,6 +2987,8 @@ def _bash_writes(
                 cwd = _join(cwd, moved) if cwd else moved
                 continue
             extra = more(words) if more else []
+            if earlier:  # GUARD-HINT-AC03: a rollback is case-blind, refused unread (fail closed)
+                extra = [RESTORED + ":(icase)" + t[1:] if t[:1] == RESTORED else t for t in extra]
             for target in [*writes, *targets(words), *extra]:
                 found = match(target, cwd)
                 if found:
@@ -2999,6 +3004,7 @@ def _bash_writes(
             made = _link_made(words, cwd)
             if made:
                 links[made[0]] = made[1]
+        icase = icase or ICASE_NAME in part.upper()  # also in a comment (GUARD-HINT-AC03)
     if depth < MAX_NESTING:  # `"$(echo x > <file>)"`: bash runs it (final audit)
         for inner in quoted_substitutions(command):
             found = _bash_writes(inner, cwd, match, names, more, depth + 1, targets, folder)
