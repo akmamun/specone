@@ -46,6 +46,6 @@ None.
 - [x] 2.1 Write failing tests for AC04 (covers: REVIEW-COST-AC04)
 - [x] 2.2 `findings fixcheck` + new schema + cli-json (covers: REVIEW-COST-AC04; reuse: commit_files (plugin/cli/src/specone/branch.py:63), is_test_file (plugin/cli/src/specone/trace.py:366), configured_tests (plugin/cli/src/specone/workflow.py:481), implementing_start (plugin/cli/src/specone/workflow.py:1192))
 - [x] 3.1 Write failing text tests for AC03, AC05, AC06, by meaning, every copy (covers: REVIEW-COST-AC03, REVIEW-COST-AC05, REVIEW-COST-AC06)
-- [ ] 3.2 Edit full-lane, when-stuck, implementer, reviewer; `make skills` (covers: REVIEW-COST-AC03, REVIEW-COST-AC05, REVIEW-COST-AC06; reuse: SKILL_COPIES (plugin/cli/tests/test_skill_review.py:1252))
+- [x] 3.2 Edit full-lane, when-stuck, implementer, reviewer; `make skills` (covers: REVIEW-COST-AC03, REVIEW-COST-AC05, REVIEW-COST-AC06; reuse: SKILL_COPIES (plugin/cli/tests/test_skill_review.py:1252))
 - [x] 4.1 Write failing tests for AC07 (covers: REVIEW-COST-AC07)
 - [ ] 4.2 Route size counts the list at 837 bytes, fail closed, prints sizes (covers: REVIEW-COST-AC07; reuse: route_bytes (plugin/cli/tests/test_skill_trim.py:26))

@@ -124,7 +124,8 @@
         },
         {
           "ruleId": "task/fixcheck-numstat-not-relative",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The fix-size diff runs `git diff --numstat HEAD` without `--relative`, so in a project inside a subfolder of its repo the spec's uncommitted state.json is counted as a fix file, and changes outside the project count too."
           },
@@ -153,11 +154,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T15:47:23Z",
             "seen_commit": "ba7b4e794543e9679509c8d12e97f9d49916d183",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T15:52:08Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.2",
+              "commit": "f5320a5475a4a2d581988472e6be1e4fea2444d7",
+              "at": "2026-12-28T15:52:08Z"
+            },
             "waiver": null,
             "task": "2.2",
             "baseline": {
@@ -167,7 +173,8 @@
         },
         {
           "ruleId": "task/fixcheck-untracked-git-fail-open",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "`_fix_size_reasons` gets untracked files from `_untracked`, which returns an empty set when `git ls-files` fails, so a failed git call can still give `fix_ok` true."
           },
@@ -196,11 +203,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T15:47:23Z",
             "seen_commit": "ba7b4e794543e9679509c8d12e97f9d49916d183",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T15:52:08Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.2",
+              "commit": "f5320a5475a4a2d581988472e6be1e4fea2444d7",
+              "at": "2026-12-28T15:52:08Z"
+            },
             "waiver": null,
             "task": "2.2",
             "baseline": {
@@ -212,7 +224,7 @@
           "ruleId": "task/fixcheck-test-reason-codes-unchecked",
           "level": "warning",
           "message": {
-            "text": "The broken-proof test checks only that reasons is not empty, never the code of the rule each case breaks; every case also writes a 120-line fix, so reasons is never empty."
+            "text": "The broken-proof subtests check only that reasons is not empty, not each case's own rule code."
           },
           "locations": [
             {
@@ -234,14 +246,14 @@
             "file": "plugin/cli/tests/test_review_cost.py",
             "line": 419,
             "ac": "REVIEW-COST-AC04",
-            "summary": "The broken-proof test checks only that reasons is not empty, never the code of the rule each case breaks; every case also writes a 120-line fix, so reasons is never empty.",
-            "evidence": "test_review_cost.py:417-419 and assert_failed lines 306-314.",
+            "summary": "The broken-proof subtests check only that reasons is not empty, not each case's own rule code.",
+            "evidence": "test_review_cost.py:419 assert_failed only checks assertTrue(reasons).",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T15:47:23Z",
-            "seen_commit": "ba7b4e794543e9679509c8d12e97f9d49916d183",
+            "seen_commit": "f5320a5475a4a2d581988472e6be1e4fea2444d7",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -255,7 +267,7 @@
           "ruleId": "task/fixcheck-spec-test-command-accepted",
           "level": "warning",
           "message": {
-            "text": "The run-command rule accepts the spec's own `test` command as well as the app's, which AC04's wording does not mention."
+            "text": "The run-command rule accepts the spec's own `test` command as well as the app's."
           },
           "locations": [
             {
@@ -277,20 +289,20 @@
             "file": "plugin/cli/src/specone/findings.py",
             "line": 3305,
             "ac": "REVIEW-COST-AC04",
-            "summary": "The run-command rule accepts the spec's own `test` command as well as the app's, which AC04's wording does not mention.",
-            "evidence": "findings.py:3305 configured_tests(project, spec); workflow.py:489-495.",
+            "summary": "The run-command rule accepts the spec's own `test` command as well as the app's.",
+            "evidence": "findings.py:3305 configured_tests(project, spec); workflow.py:494-495.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T15:47:23Z",
-            "seen_commit": "ba7b4e794543e9679509c8d12e97f9d49916d183",
+            "seen_commit": "f5320a5475a4a2d581988472e6be1e4fea2444d7",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "task": "2.2",
             "baseline": {
-              "file_sha256": "43381e499c6de9417a4ddf0444804417d02ab1db6a070dc630b6a4783eab808e"
+              "file_sha256": "f7adcc2c7aac0d61a1f28dc050bfee72dd0ea1bbc59cb65b1cfa19287a9e034c"
             }
           }
         }
@@ -300,7 +312,7 @@
         "last_review": {
           "task_reviews": {
             "1.2": "bbd344dce061fa36c48a71216e735efaca04f6c4",
-            "2.2": "ba7b4e794543e9679509c8d12e97f9d49916d183"
+            "2.2": "f5320a5475a4a2d581988472e6be1e4fea2444d7"
           },
           "task_rounds": {
             "1.2": [
@@ -317,6 +329,10 @@
               {
                 "commit": "ba7b4e794543e9679509c8d12e97f9d49916d183",
                 "at": "2026-12-28T15:47:23Z"
+              },
+              {
+                "commit": "f5320a5475a4a2d581988472e6be1e4fea2444d7",
+                "at": "2026-12-28T15:52:08Z"
               }
             ]
           }

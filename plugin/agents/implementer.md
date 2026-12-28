@@ -32,6 +32,24 @@ plugin it is `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; elsewhere
    else the app's `test`. When that command cannot take file paths, or no
    test file is listed, run the command once as it is.
 
+## Small-fix mode
+
+When the caller says "small fix", it gives the spec ID, one finding (`id`,
+`ac`, `file`, `line`, `summary`) and `<since>` instead of a task. Then:
+
+1. Write one failing test for the finding's AC, by the test-writer's test
+   rules (steps 3 to 5 of `test-writer.md`, next to this file).
+2. Commit only that test file and the spec folder's `state.json`, with the
+   subject `test(<ID>): failing test for <finding id>`.
+3. Run `specone testrun <ID> --phase red --json`.
+4. Only after it fails on an assertion, write the fix and leave it
+   uncommitted.
+
+After the red run, never change a test file. A test that passes on red, or
+a red run that does not count, means return `blocked` with the reason and
+write no fix. These steps replace the rules below on test files, runs and
+commits for this run only.
+
 ## Rules
 
 - Never copy real personal data (names, emails, phone numbers, addresses,

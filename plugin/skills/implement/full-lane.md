@@ -82,6 +82,14 @@ that as `blocked`. After each agent, list the changed paths as in Tests:
   - While `task_round.open` is not empty, a blocker or major from task N's
     review is fixed by a fresh implementer with the finding, and committed;
     then task N is reviewed again in the background, and the loop repeats.
+    To review task N again, run `specone findings scope <ID> --task <n>
+    --fixes --json` instead; the first review keeps `--task <n>` alone.
+    Give the fresh reviewer its `diff_file` and task N's open findings
+    (`id`, `file`, `line`, `summary`, from `open_findings`), plus the
+    inputs above. Record a re-review that finds nothing as `[]` with
+    `specone findings add <ID> --lens task --task <n> --input <file>
+    --json`. That closes each of task N's open findings whose file changed,
+    and the others stay open. Start no other pass to confirm it.
     A fix implementer for task N starts only after the running implementer
     has returned, so one writer at a time changes the spec's files.
   - When `task_round.limit_reached` is true (3 fix rounds, CLI-counted),

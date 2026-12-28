@@ -100,6 +100,29 @@ skipped without a message.
 - After each fix, run **Lint and typecheck** above before the green run.
 - A fix that changes behavior: a test that fails without it, red run, fix,
   green run, as in the skill's steps 6 to 8.
+- **Small-fix route** (a tool with subagents). Use it when the round has
+  exactly one finding to fix: a blocker or major with `file` and `ac` set,
+  whose fix changes behavior, and the branch step reported no user's paths.
+  Record HEAD as `<since>`. Start one fresh implementer in small-fix mode
+  with only the spec ID, the finding (`id`, `ac`, `file`, `line`,
+  `summary`) and `<since>`. Then run
+  `specone findings fixcheck <ID> --since <since> --json`.
+  - With `fix_ok` true, commit the fix (`fix(<ID>): ...`). Lint, typecheck
+    and the green run follow as today.
+  - With `proof_ok` true and `fix_ok` false, undo the uncommitted fix
+    (never the user's paths). Keep the test commit and its red run. A fresh
+    implementer writes the fix, as today.
+  - With `proof_ok` false, undo the agent's commit and changes (never the
+    user's paths). Run today's fix: a fresh test-writer, the red run, then
+    a fresh implementer.
+  - When the small-fix implementer returns `blocked`, still run fixcheck
+    and act on its result as above. Ask no question for it. A test that
+    passed on red then shows up in today's fix as "behavior may already
+    exist".
+- Any other round runs fix mode as today: user's paths present, more than
+  one finding, a minor or nit, no `ac`, a fix with no behavior change, a
+  verify fix or a task review fix. The fresh re-reviewer runs after every
+  fix.
 - A fix that changes no behavior (lint, types, a nit, removing unneeded
   code): commit the fix (a green run with uncommitted files does not
   count), then the green run
