@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any, cast
 
-from specone import __version__, secrets
+from specone import __version__, secrets, trace
 from specone.branch import branch_start, commit_files, scope_re, spec_branches
 from specone.command import (
     Result,
@@ -36,7 +36,7 @@ from specone.command import (
 from specone.knowledge import _TEST_TASK_RE
 from specone.project import Project
 from specone.secrets import read_text_bounded
-from specone.spec import SARIF_NAME, Spec, relative
+from specone.spec import SARIF_NAME, Spec, load_specs, relative
 from specone.state import (
     REVIEW_ROUND_LIMIT,
     Move,
@@ -60,10 +60,12 @@ from specone.workflow import (
     DIRTY_UNKNOWN,
     END_REVIEW_LENSES,
     committed_tasks,
+    configured_tests,
     dirty_feature_files,
     implementing_start,
     load_design,
     outside_spec_folder,
+    same_command,
 )
 
 SEVERITIES = ("blocker", "major", "minor", "nit")
@@ -1183,7 +1185,9 @@ def _blocker_guard(move: Move) -> list[Refusal]:
 
 
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone findings add|waive|list|scope`; `accept` only refuses (WAIVE-ONE-AC03).
+    """Registers `specone findings add|waive|list|scope|fixcheck|synced`.
+
+    `accept` only refuses (WAIVE-ONE-AC03).
 
     Args:
         subparsers: The top-level subparsers object.
@@ -1258,6 +1262,15 @@ def register(subparsers: Subparsers) -> None:
             "against its parent; else the whole task, with the reason"
         ),
     )
+    fixcheck = actions.add_parser(
+        "fixcheck",
+        parents=[global_flags()],
+        help="check a small fix: one failing-test commit after --since, then a small fix",
+    )
+    fixcheck.add_argument("id", metavar="ID", help="spec ID or folder name")
+    fixcheck.add_argument(
+        "--since", required=True, metavar="COMMIT", help="HEAD when the small-fix agent started"
+    )
     synced = actions.add_parser(
         "synced",
         parents=[global_flags()],
@@ -1329,6 +1342,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         )
     if action == "synced":
         return _record_sync(project, find_spec(project, args.id))
+    if action == "fixcheck":  # REVIEW-COST-AC04
+        return _fixcheck(project, find_spec(project, args.id), args.since)
     if args.type not in WAIVER_TYPES:  # WAIVE-ONE-AC01: checked before anything is read
         shown = "missing" if args.type is None else repr(args.type)
         raise UsageError(f"--type is {shown}; use one of {', '.join(WAIVER_TYPES)}")
@@ -3150,3 +3165,164 @@ def _scope(
         lines.append(f"open findings: {', '.join(str(f['id']) for f in open_findings)}")
     lines += [f"warning: {w['code']}: {w['message']}" for w in warnings]
     return Result("specone.findings-scope/1", data, 0, "\n".join(lines))
+
+
+FIX_MAX_FILES = 2  # files a small fix may change besides tests (REVIEW-COST-AC04)
+FIX_MAX_LINES = 40  # added plus deleted lines of a small fix (REVIEW-COST-AC04)
+
+
+def _fixcheck(project: Project, spec: Spec, since_ref: str) -> Result:
+    """Checks a small fix's proof order and size, changing no file (REVIEW-COST-AC04).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        since_ref: The commit that was HEAD when the small-fix agent started.
+
+    Returns:
+        The `specone.findings-fixcheck/1` result: `proof_ok`, `fix_ok` and the
+        failed rules in `reasons`; every failure but a bad `since` exits 0.
+
+    Raises:
+        SpeconeError: When git does not accept `since_ref` as a commit.
+    """
+    root = project.root
+    since = secrets.git_text(root, "rev-parse", "--verify", "-q", f"{since_ref}^{{commit}}")
+    if not since:
+        raise SpeconeError(f"--since {since_ref!r} is not a commit")
+    spec_id = cast(str, spec.id)
+    reasons: list[str] = []
+    state: dict[str, Any] | None
+    try:
+        state = load_state(project, spec_id, spec=spec)
+    except SpeconeError:
+        state = None
+        reasons.append("state_unreadable")
+    if state is not None and state.get("state") != "implementing":
+        reasons.append("not_implementing")
+    state_file = state_path(project, spec_id, spec=spec)
+    allowed = {relative(state_file, root), relative(state_file.with_name("metrics.json"), root)}
+    globs = trace._test_globs(load_specs(project)[0])
+    commit = _fix_commit_reasons(root, spec_id, since, allowed, globs, reasons)
+    if state is not None:
+        reasons += _fix_run_reasons(project, spec, state, commit)
+    proof_ok = not reasons
+    fix_reasons = _fix_size_reasons(root, allowed, globs)
+    reasons += [code for code in fix_reasons if code not in reasons]
+    fix_ok = proof_ok and not fix_reasons
+    data = {
+        "id": spec_id,
+        "since": since,
+        "commit": commit,
+        "proof_ok": proof_ok,
+        "fix_ok": fix_ok,
+        "reasons": reasons,
+    }
+    text = f"{spec_id}: proof {'ok' if proof_ok else 'failed'}, fix {'ok' if fix_ok else 'failed'}"
+    if reasons:
+        text += f" ({', '.join(reasons)})"
+    return Result("specone.findings-fixcheck/1", data, 0, text)
+
+
+def _fix_commit_reasons(
+    root: Path,
+    spec_id: str,
+    since: str,
+    allowed: set[str],
+    globs: trace.GlobSet,
+    reasons: list[str],
+) -> str | None:
+    """Checks the one test commit after `since`; adds failed rules to `reasons`.
+
+    Returns:
+        The commit, or None when there is not exactly one.
+    """
+    commits = commit_files(root, f"{since}..HEAD")
+    head = secrets.git_text(root, "rev-parse", "--verify", "-q", "HEAD")
+    if commits is None or not head:
+        reasons.append("git_failed")
+        return None
+    if len(commits) != 1:
+        reasons.append("commit_count")
+        return None
+    merged, subject, files = commits[0]
+    if merged:
+        reasons.append("merge_commit")
+    if secrets.git_text(root, "rev-parse", "--verify", "-q", "HEAD^") != since:
+        reasons.append("parent_not_since")
+    if not subject.startswith(f"test({spec_id}):"):
+        reasons.append("subject")
+    tests = [rel for rel in files if trace.is_test_file(rel, globs)]
+    if len(tests) != 1:
+        reasons.append("test_files")
+    if any(rel not in allowed and rel not in tests for rel in files):
+        reasons.append("other_files_in_commit")
+    return head
+
+
+def _fix_run_reasons(
+    project: Project, spec: Spec, state: dict[str, Any], commit: str | None
+) -> list[str]:
+    """Checks the spec's newest red run of this implementing round."""
+    start = implementing_start(state)
+    runs = [
+        r
+        for r in state.get("runs") or []
+        if isinstance(r, dict)
+        and r.get("phase") == "red"
+        and isinstance(r.get("move_index"), int)
+        and r["move_index"] >= start
+    ]
+    if not runs:
+        return ["no_red_run"]
+    run = runs[-1]
+    out: list[str] = []
+    if commit is None or run.get("commit") != commit:
+        out.append("run_commit")
+    if run.get("dirty") is not False:
+        out.append("run_dirty")
+    if not any(same_command(run, masked, sha) for masked, sha in configured_tests(project, spec)):
+        out.append("run_command")
+    code = run.get("exit_code")
+    if not isinstance(code, int) or isinstance(code, bool) or code in (0, 127):
+        out.append("run_exit_code")
+    if run.get("collection_error") not in (None, False):
+        out.append("run_collection_error")
+    if run.get("timed_out") not in (None, False):
+        out.append("run_timed_out")
+    return out
+
+
+def _fix_size_reasons(root: Path, allowed: set[str], globs: trace.GlobSet) -> list[str]:
+    """Checks the uncommitted fix: no test file, few files and lines, no binary."""
+    out = secrets.git(
+        root, "diff", "--no-renames", "--no-ext-diff", "--no-textconv", "--numstat", "-z", "HEAD"
+    )
+    if out is None:
+        return ["git_failed"]
+    lines: dict[str, int | None] = {}
+    for record in os.fsdecode(out).split("\0"):
+        added, _, rest = record.partition("\t")
+        deleted, _, rel = rest.partition("\t")
+        if rel:
+            both = f"{added}{deleted}"
+            lines[rel] = int(added) + int(deleted) if both.isdigit() else None
+    for rel in _untracked(root):
+        try:
+            text = secrets.read_bounded(root / rel, secrets.MAX_TEXT_BYTES)
+            binary = b"\0" in text or len(text) > secrets.MAX_TEXT_BYTES
+            lines[rel] = None if binary else len(text.decode("utf-8").splitlines())
+        except (OSError, UnicodeDecodeError):
+            lines[rel] = None
+    changed = {rel: n for rel, n in lines.items() if rel not in allowed}
+    reasons: list[str] = []
+    if any(trace.is_test_file(rel, globs) for rel in changed):
+        reasons.append("fix_test_file")
+    if sum(not trace.is_test_file(rel, globs) for rel in changed) > FIX_MAX_FILES:
+        reasons.append("fix_files")
+    counts = list(changed.values())
+    if None in counts:
+        reasons.append("fix_binary")
+    elif sum(n for n in counts if n is not None) > FIX_MAX_LINES:
+        reasons.append("fix_lines")
+    return reasons

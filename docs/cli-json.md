@@ -765,6 +765,39 @@ way. The Markdown holds, in order:
 | Cut | When the whole text would pass 60,000 characters (counts line, table, cut line, "How to fix" and every fix command; AUDIT-INPUTS-AC06), the table ends with `... and <N> more; run specone audit locally`, `<N>` the rows left out. |
 | `## How to fix` | Only with advisories (SECURITY-NEXT-AC03): run `/specone:security` in Claude Code (the skill `specone-security` in other tools), then one `/specone:fix upgrade <package> to <upgrade_to> (<ID>)` line per shown row with a fixed version. These lines count toward the 60,000 characters. |
 
+## specone.findings-fixcheck/1
+
+`specone findings fixcheck <id> --since <commit> --json` (REVIEW-COST-AC04)
+checks a small fix's proof order and size; it changes no file. `<since>` is
+the commit that was HEAD when the small-fix agent started. Schema:
+[findings-fixcheck-1.schema.json](schemas/findings-fixcheck-1.schema.json).
+
+```json
+{"schema": "specone.findings-fixcheck/1", "ok": true, "id": "DEMO",
+ "since": "<commit>", "commit": "<commit>", "proof_ok": true, "fix_ok": true,
+ "reasons": []}
+```
+
+- `proof_ok` is true only when the spec is in `implementing`; exactly one
+  commit follows `<since>`, is not a merge, has `<since>` as its parent and
+  a subject starting `test(<id>):`; it changes exactly one test file (as
+  `specone trace` counts them) and otherwise only the spec folder's
+  `state.json` or `metrics.json`; and the spec's newest red run of this
+  implementing round has that commit as `commit`, `dirty` false, a
+  configured test command (the spec's `test` or the app's `test`), a
+  failing exit code other than 127, and no `collection_error` or
+  `timed_out`.
+- `fix_ok` is true only when `proof_ok` is true and the uncommitted changes
+  (tracked and untracked, besides the spec folder's `state.json` and
+  `metrics.json`) touch no test file, at most 2 other files and at most 40
+  added plus deleted lines; a binary file counts as over the limit.
+- `reasons` names each failed rule (for example `not_implementing`,
+  `commit_count`, `run_command`, `fix_lines`); the schema lists every code.
+- An unknown spec ID, or a `<since>` that git does not accept as a commit,
+  exits 1 with `specone.error/1`. Every other failure (a failed `git` call,
+  an unreadable state file, a spec not in `implementing`) exits 0 with
+  `proof_ok` and `fix_ok` false.
+
 ## `specone findings add` input
 
 The reviewer output (`--input FILE`, default stdin) is a JSON list of

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.findings-fixcheck/1",
+  "description": "Output of `specone findings fixcheck <id> --since <commit> --json`: whether a small fix's proof order and size hold; read-only (REVIEW-COST-AC04).",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "specone.findings-fixcheck/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "since": {
+      "description": "The full commit ID `--since` names.",
+      "type": "string"
+    },
+    "commit": {
+      "description": "The one commit after `since` (HEAD), or null when there is not exactly one or a git call failed.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "proof_ok": {
+      "description": "True only when every proof rule holds: the spec is in `implementing`; one non-merge `test(<id>):` commit whose parent is `since`, changing one test file and otherwise only the spec folder's `state.json` or `metrics.json`; the newest red run of this round is at that commit, not dirty, with a configured test command, a failing exit code other than 127, and no `collection_error` or `timed_out`.",
+      "type": "boolean"
+    },
+    "fix_ok": {
+      "description": "True only when `proof_ok` is true and the uncommitted changes (tracked and untracked, besides the spec folder's `state.json` and `metrics.json`) touch no test file, at most 2 other files and at most 40 added plus deleted lines, with no binary file.",
+      "type": "boolean"
+    },
+    "reasons": {
+      "description": "One code per failed rule, in check order: `state_unreadable`, `not_implementing`, `git_failed`, `commit_count`, `merge_commit`, `parent_not_since`, `subject`, `test_files`, `other_files_in_commit`, `no_red_run`, `run_commit`, `run_dirty`, `run_command`, `run_exit_code`, `run_collection_error`, `run_timed_out`, then the fix's `fix_test_file`, `fix_files`, `fix_binary`, `fix_lines`; empty when both checks pass.",
+      "type": "array",
+      "items": {
+        "enum": [
+          "state_unreadable",
+          "not_implementing",
+          "git_failed",
+          "commit_count",
+          "merge_commit",
+          "parent_not_since",
+          "subject",
+          "test_files",
+          "other_files_in_commit",
+          "no_red_run",
+          "run_commit",
+          "run_dirty",
+          "run_command",
+          "run_exit_code",
+          "run_collection_error",
+          "run_timed_out",
+          "fix_test_file",
+          "fix_files",
+          "fix_binary",
+          "fix_lines"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "ok",
+    "id",
+    "since",
+    "commit",
+    "proof_ok",
+    "fix_ok",
+    "reasons"
+  ],
+  "additionalProperties": false
+}

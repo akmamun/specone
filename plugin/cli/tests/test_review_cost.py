@@ -330,7 +330,7 @@ class FixcheckAC04Test(FixcheckCase):
         # REVIEW-COST-AC04: every rule holds -> proof_ok and fix_ok true, no
         # reasons, the schema matches, and the command changes no file.
         self.good_proof()
-        self.fix({"src/app.py": "x = 2\n" * 60})
+        self.fix({"src/app.py": "x = 2\n" + "x = 1\n" * 59})  # 1 added + 1 deleted
         before = self.snapshot()
         code, payload = self.fixcheck()
         self.assertEqual(code, 0, payload)

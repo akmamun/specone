@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.34.0",
+          "rules": [
+            {
+              "id": "task/fixes-git-failed-untested"
+            },
+            {
+              "id": "task/fixes-git-failure-no-fallback"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/fixes-git-failure-no-fallback",
+          "level": "error",
+          "message": {
+            "text": "On the narrow `--fixes` path a failed git call does not fall back to the whole task with `git_failed`: a failed per-commit `_range_diff` silently drops that commit's changes from the diff file while `changed_files` still lists its files, and a failed `git log` in `_task_commits` is reported as `no_fix_commits`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 3079
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "major",
+            "slug": "fixes-git-failure-no-fallback",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 3079,
+            "ac": "REVIEW-COST-AC02",
+            "summary": "On the narrow `--fixes` path a failed git call does not fall back to the whole task with `git_failed`: a failed per-commit `_range_diff` silently drops that commit's changes from the diff file while `changed_files` still lists its files, and a failed `git log` in `_task_commits` is reported as `no_fix_commits`.",
+            "evidence": "findings.py:3079-3084 joins `_range_diff` per step; `_range_diff` returns `os.fsdecode(out or b\"\")`; `_task_commits` returns [] when `git log` fails so `_fix_commits` returns no_fix_commits.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T15:40:34Z",
+            "seen_commit": "273a459f9ff6225c16bdc26e2185ea8f192f34e0",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "ea8439a71e6a65289b77072d09ab984ceeebf704cbfa54f0a81d498cc51582e8"
+            }
+          }
+        },
+        {
+          "ruleId": "task/fixes-git-failed-untested",
+          "level": "warning",
+          "message": {
+            "text": "No test checks the 'a git call fails' case or the `git_failed` code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_review_cost.py"
+                },
+                "region": {
+                  "startLine": 140
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "fixes-git-failed-untested",
+            "file": "plugin/cli/tests/test_review_cost.py",
+            "line": 140,
+            "ac": "REVIEW-COST-AC02",
+            "summary": "No test checks the 'a git call fails' case or the `git_failed` code.",
+            "evidence": "test_REVIEW_COST_AC02_each_case_falls_back_with_its_own_code builds keys missing, no_commits, not_commit, not_ancestor and merge only.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T15:40:34Z",
+            "seen_commit": "273a459f9ff6225c16bdc26e2185ea8f192f34e0",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "9b1b93c78bdb4ff4eab982271c0514183c8e3abbd3ea1dca95260648ac294f38"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "REVIEW-COST",
+        "last_review": {
+          "task_reviews": {
+            "1.2": "273a459f9ff6225c16bdc26e2185ea8f192f34e0"
+          },
+          "task_rounds": {
+            "1.2": [
+              {
+                "commit": "273a459f9ff6225c16bdc26e2185ea8f192f34e0",
+                "at": "2026-12-28T15:40:34Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

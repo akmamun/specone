@@ -44,7 +44,7 @@ None.
 - [x] 1.1 Write failing tests for AC01, AC02 (covers: REVIEW-COST-AC01, REVIEW-COST-AC02)
 - [x] 1.2 `--fixes` scope, fallback codes, usage errors, scope schema and docs (covers: REVIEW-COST-AC01, REVIEW-COST-AC02; reuse: task_range (plugin/cli/src/specone/findings.py:2386), _range_diff (plugin/cli/src/specone/findings.py:2300), run scope checks (plugin/cli/src/specone/findings.py:1310))
 - [x] 2.1 Write failing tests for AC04 (covers: REVIEW-COST-AC04)
-- [ ] 2.2 `findings fixcheck` + new schema + cli-json (covers: REVIEW-COST-AC04; reuse: commit_files (plugin/cli/src/specone/branch.py:63), is_test_file (plugin/cli/src/specone/trace.py:366), configured_tests (plugin/cli/src/specone/workflow.py:481), implementing_start (plugin/cli/src/specone/workflow.py:1192))
+- [x] 2.2 `findings fixcheck` + new schema + cli-json (covers: REVIEW-COST-AC04; reuse: commit_files (plugin/cli/src/specone/branch.py:63), is_test_file (plugin/cli/src/specone/trace.py:366), configured_tests (plugin/cli/src/specone/workflow.py:481), implementing_start (plugin/cli/src/specone/workflow.py:1192))
 - [x] 3.1 Write failing text tests for AC03, AC05, AC06, by meaning, every copy (covers: REVIEW-COST-AC03, REVIEW-COST-AC05, REVIEW-COST-AC06)
 - [ ] 3.2 Edit full-lane, when-stuck, implementer, reviewer; `make skills` (covers: REVIEW-COST-AC03, REVIEW-COST-AC05, REVIEW-COST-AC06; reuse: SKILL_COPIES (plugin/cli/tests/test_skill_review.py:1252))
 - [x] 4.1 Write failing tests for AC07 (covers: REVIEW-COST-AC07)
