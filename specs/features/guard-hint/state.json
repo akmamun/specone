@@ -1,29 +1,9 @@
 {
   "schema_version": 1,
   "id": "GUARD-HINT",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "quick",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-28T16:52:54Z",
-    "hash": "17e2af553d8c8d24212f056d3a14dfc7a3ff45aaab9b39a7487ab0ea3b5a9f99",
-    "ac_hashes": {
-      "GUARD-HINT-AC01": "d72bec7ed4964f82384815fb783fe1eafa5a5f336a58fd03feb07f754fa3ba45",
-      "GUARD-HINT-AC02": "3f2e8873742248ac4b12821f35c393c42f05dd6899c4878c4b05df5e37893d95",
-      "GUARD-HINT-AC03": "98d64daa1e678b5cd15d85c1a89d62ed44b33678a9de37fba40332fbaa55a38f",
-      "GUARD-HINT-AC04": "a6e4d0115cd65f93b92acb2195d757af97f1c5b7abce9404cf063db62fe7b177"
-    },
-    "hash_version": 2,
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -281,11 +261,22 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-28T17:24:13Z",
+      "by": "specone",
+      "note": "Owner decision on review findings F3-F6: a nested rollback is refused when PATHSPECS appears anywhere in the call (F3 fix a); AC03 matches the text PATHSPECS, also in a built name (F4); AC02 adds <( and >( (F5); F6 noted in Constraints, no code change.",
+      "rework": true,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
     "GUARD-HINT-AC01": "d72bec7ed4964f82384815fb783fe1eafa5a5f336a58fd03feb07f754fa3ba45",
-    "GUARD-HINT-AC02": "3f2e8873742248ac4b12821f35c393c42f05dd6899c4878c4b05df5e37893d95"
+    "GUARD-HINT-AC02": "3f2e8873742248ac4b12821f35c393c42f05dd6899c4878c4b05df5e37893d95",
+    "GUARD-HINT-AC03": "98d64daa1e678b5cd15d85c1a89d62ed44b33678a9de37fba40332fbaa55a38f",
+    "GUARD-HINT-AC04": "a6e4d0115cd65f93b92acb2195d757af97f1c5b7abce9404cf063db62fe7b177"
   },
   "previous_hash_version": 2,
   "last_review": {

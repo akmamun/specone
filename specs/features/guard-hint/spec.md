@@ -1,6 +1,6 @@
 ---
 id: GUARD-HINT
-title: Fail closed on PowerShell `=#`, chained `!` hints and an earlier `GIT_ICASE_PATHSPECS`; tell the owner to message the agent
+title: Fail closed on PowerShell `=#`, chained `!` hints and an earlier `PATHSPECS`; tell the owner to message the agent
 status: draft
 owner: akmamun
 app: cli
@@ -10,7 +10,7 @@ depends_on: [MINOR-CLEANUP, GUARD-GAPS-THREE, CLI-APPROVE, OWNER-NEXT]
 last_reviewed: 2026-12-28
 ---
 
-# Fail closed on PowerShell `=#`, chained `!` hints and an earlier `GIT_ICASE_PATHSPECS`; tell the owner to message the agent
+# Fail closed on PowerShell `=#`, chained `!` hints and an earlier `PATHSPECS`; tell the owner to message the agent
 
 ## Purpose
 
@@ -35,7 +35,8 @@ rollback with case-blind matching only when `GIT_ICASE_PATHSPECS=` sits
 right before `git`. An agent can set it earlier in the same call, as in
 `export GIT_ICASE_PATHSPECS=1 && git checkout HEAD~1 -- SPECS`, and roll
 back a proof file. The owner added this fix to this spec. After this spec,
-any earlier setting of that variable in the call is enough.
+any earlier mention of `PATHSPECS` in the call is enough, and for a
+rollback inside a nested string, a mention anywhere in the call.
 
 Fourth, when the owner runs `specone approve` or `specone findings waive`
 as a `!` command in Codex or Claude Code, the command runs only in the
@@ -62,9 +63,10 @@ approve or waive ends with a line that tells the owner what to send.
 - When `specone guard --host codex|copilot` refuses `--force` or a `gh`
   approval in a command with a shell operator, the system shall show only
   the terminal form.
-- When a call names `GIT_ICASE_PATHSPECS` before a rollback from a
-  revision in the same call, the system shall refuse the call with the
-  proof-file reason.
+- When a call holds the text `PATHSPECS`, in any case, before a rollback from a
+  revision in the same call, or anywhere in the call for a rollback in a
+  nested string, the system shall refuse the call with the proof-file
+  reason.
 - When `specone approve` or `specone findings waive` succeeds, the system
   shall end its text with a `Next:` line that tells the owner to send the
   agent "continue" and the spec IDs.
@@ -92,7 +94,8 @@ approve or waive ends with a line that tells the owner what to send.
   --approve` or a `gh api` approval)
 - **When** the refused command, as typed and with leading and trailing
   whitespace trimmed, holds a shell operator anywhere, also inside quotes:
-  `;`, `&&`, `||`, `|`, `&`, a line break (`\n` or `\r`), a backtick or `$(`
+  `;`, `&&`, `||`, `|`, `&`, a line break (`\n` or `\r`), a backtick,
+  `$(`, `<(` or `>(`
 - **Then** the reason shows only the terminal form, the same text as with
   no `--host` (fail closed), and has no `! ` line
 - **And** a refused command with none of these, such as
@@ -102,26 +105,39 @@ approve or waive ends with a line that tells the owner what to send.
 - **And** `--host gemini`, no `--host`, and commands longer than 500
   characters behave as today
 
-### GUARD-HINT-AC03: `GIT_ICASE_PATHSPECS` set earlier refuses a rollback
+### GUARD-HINT-AC03: `PATHSPECS` in the call refuses a rollback
 
 - **Given** the guard and a project with proof files (GUARD-GAPS-THREE-AC02)
 - **When** a call runs a rollback from a revision
-- **And** the name `GIT_ICASE_PATHSPECS` appears anywhere earlier in the
-  same call, compared case-blind, in any form and with any value, also
-  empty
+- **And** the text `PATHSPECS`, compared case-blind, appears anywhere in
+  the call before the rollback command or in that command itself (a
+  prefix, `env`, a git flag or a path), as any part of the text; examples:
+  the name `GIT_ICASE_PATHSPECS` with any value (also empty), or a name
+  built from parts, such as `${n}_PATHSPECS`
 - **Then** the guard refuses the call with the proof-file reason, without
   reading what the path selects (fail closed);
   `export GIT_ICASE_PATHSPECS=1 && git checkout HEAD~1 -- SPECS` is refused
 - **And** each of these is refused: `GIT_ICASE_PATHSPECS=1; git restore -s
   HEAD~1 SPECS`, the same with a line break in place of `;`,
-  `env GIT_ICASE_PATHSPECS=1 git checkout HEAD~1 -- SPECS`, and the
-  PowerShell calls `$env:GIT_ICASE_PATHSPECS='1'; git checkout HEAD~1 --
-  SPECS` and `Set-Item env:git_icase_pathspecs 1; git checkout HEAD~1 --
-  SPECS`
-- **And** with no such name before the rollback, a rollback is checked as
-  today (GUARD-GAPS-THREE-AC02): `git checkout HEAD~1 -- docs; export
-  GIT_ICASE_PATHSPECS=1` stays allowed, and `export GIT_ICASE_PATHSPECS=1
-  && git checkout -- ':/'` with no revision stays allowed
+  `env GIT_ICASE_PATHSPECS=1 git checkout HEAD~1 -- SPECS`,
+  `n=GIT_ICASE; export ${n}_PATHSPECS=1; git checkout HEAD~1 -- SPECS`, and
+  `git --literal-pathspecs checkout HEAD~1 -- SPECS`, and the PowerShell
+  calls `$env:GIT_ICASE_PATHSPECS='1'; git checkout HEAD~1 -- SPECS` and
+  `Set-Item env:git_icase_pathspecs 1; git checkout HEAD~1 -- SPECS`
+- **And** a rollback inside a nested string of the call (a `bash -c` or
+  `eval` string, a quoted `$(...)`, a PowerShell `iex` string, or any other
+  string the guard checks as a nested call) is refused when `PATHSPECS`
+  appears anywhere in the whole tool call, before or after it, also inside
+  the nested string itself and at any nesting depth: `bash -c "git
+  checkout HEAD~1 -- docs"; export GIT_ICASE_PATHSPECS=1`, `bash -c "git
+  checkout HEAD~1 -- docs; export GIT_ICASE_PATHSPECS=1"` and `echo 'git
+  checkout HEAD~1 -- SPECS'; export GIT_ICASE_PATHSPECS=1; bash -c "git
+  checkout HEAD~1 -- SP""ECS"` are each refused
+- **And** with no `PATHSPECS` before a rollback that is not in a nested
+  string, the rollback is checked as today (GUARD-GAPS-THREE-AC02):
+  `git checkout HEAD~1 -- docs; export GIT_ICASE_PATHSPECS=1` stays
+  allowed, and `export GIT_ICASE_PATHSPECS=1 && git checkout -- ':/'` with
+  no revision stays allowed
 
 ### GUARD-HINT-AC04: A successful approve or waive tells the owner to message the agent
 
@@ -163,9 +179,9 @@ approve or waive ends with a line that tells the owner what to send.
     shown (AC02).
   - GUARD-GAPS-THREE-AC02: "or the command sets case-blind matching with
     the git flag `--icase-pathspecs` or the assignment
-    `GIT_ICASE_PATHSPECS=<any value>` before `git`": after this spec, a
-    setting of `GIT_ICASE_PATHSPECS` anywhere earlier in the same call
-    also counts (AC03).
+    `GIT_ICASE_PATHSPECS=<any value>` before `git`": after this spec, the
+    text `PATHSPECS` anywhere earlier in the same call also counts, and
+    for a rollback in a nested string, anywhere in the call (AC03).
   - CLI-APPROVE-AC06: "the text prints one line per ID": after this
     spec, a fully successful call adds one `Next:` line at the end (AC04).
   - OWNER-NEXT (Constraints, not an AC): "in other tools the owner runs
@@ -176,13 +192,20 @@ approve or waive ends with a line that tells the owner what to send.
   stays best effort on command text (HUMAN-ONLY).
 - AC02 checks the plain characters of the typed line and does not parse
   quotes: an operator inside a quoted argument also drops the `!` form.
-- AC03 matches the variable name, not a parsed assignment. Examples of
+- AC03 matches the text `PATHSPECS`, not a parsed assignment. Examples of
   forms it covers: `export`, a bare assignment, `env`, `declare -x`,
-  `typeset -x`, PowerShell `$env:` and `Set-Item env:`. A mention in a
-  comment or a string, a longer name that holds it, or a later `unset`,
-  also refuses (fail closed). A
-  harmless rollback of a path that is not a proof file is then refused
-  too; the owner runs it in a terminal.
+  `typeset -x`, PowerShell `$env:` and `Set-Item env:`, a built name such
+  as `${n}_PATHSPECS`, and the git flags `--icase-pathspecs`,
+  `--literal-pathspecs` and `--glob-pathspecs`. A mention in a comment or
+  a string, a longer name that holds it, or a later `unset`, also refuses
+  (fail closed). A harmless rollback of a path that is not a proof file
+  is then refused too; the owner runs it in a terminal.
+- AC03's allowed example, `git checkout HEAD~1 -- docs; export
+  GIT_ICASE_PATHSPECS=1`, holds only for a rollback that is not in a
+  nested string. A rollback whose own path holds the text, such as `git
+  checkout HEAD~1 -- docs/pathspecs.md`, is refused (fail closed). For a nested string the guard
+  cannot always tell where the string sits in the call (its quotes are
+  removed), so `PATHSPECS` anywhere in the call counts (fail closed).
 - AC03 reads only the text of the current call. A `GIT_ICASE_PATHSPECS`
   already in the environment, or set by an earlier tool call, is not seen;
   the guard stays best effort on command text (HUMAN-ONLY).
@@ -204,8 +227,12 @@ approve or waive ends with a line that tells the owner what to send.
   request and usually runs outside an agent session. The HUMAN-ONLY
   scenario "the owner runs it and the build goes on" now means: after a
   `!` command, the owner sends `continue <ID>`.
-- AC02 adds no operator beyond the owner's list; redirections (`>`, `<`)
-  keep the `!` form.
+- AC02 adds no operator beyond the owner's list; plain redirections (`>`,
+  `<`) keep the `!` form.
+- In PowerShell, a `#` right after an operator other than `=` (such as
+  `+#`) never starts a comment; the text after it is read as code, as
+  before this spec. AC01 changes only `=#` (review F6, owner decision: no
+  code change).
 - The terminal form still shows the whole refused line, as today; the owner
   reads it before running it.
 - No new dependency, command, flag or JSON field.
@@ -220,8 +247,8 @@ approve or waive ends with a line that tells the owner what to send.
 - **Terminal form:** the refusal text that asks the owner to run the command
   themselves in a terminal.
 - **Shell operator:** a character or pair that joins or nests commands; here
-  `;`, `&&`, `||`, `|`, `&`, a line break (`\n` or `\r`), a backtick or
-  `$(`.
+  `;`, `&&`, `||`, `|`, `&`, a line break (`\n` or `\r`), a backtick,
+  `$(`, `<(` or `>(`.
 - **Rollback from a revision:** as in GUARD-GAPS-THREE, restoring a path's
   content from an older revision with `git checkout <rev> [--] <path>`, or
   `git restore` with `--source <rev>`, `-s <rev>` or `--source=<rev>`.
@@ -266,4 +293,17 @@ approve or waive ends with a line that tells the owner what to send.
 - 2026-12-28: AC04 added, owner decision: a successful direct approve or
   waive ends with `Next: tell your agent "continue <ID>"`; amends
   CLI-APPROVE-AC06 and the OWNER-NEXT Constraints.
+- 2026-12-28: Owner decision on review findings: F3 fix (a), a nested
+  rollback is refused when `PATHSPECS` appears anywhere in the call; F4,
+  AC03 matches the text `PATHSPECS`, also in a built name; F5, AC02 adds
+  `<(` and `>(`; F6, no change, noted in Constraints. Writer's choice,
+  with F4: the nested-string trigger is also the text `PATHSPECS`, not
+  only the full name.
+- 2026-12-28: fresh spec-reviewer pass on these changes, 9 findings (4
+  minor, 5 nit), applied: AC03 says where "earlier" ends (before or in the
+  rollback command, a path included) and that a nested rollback counts
+  the whole tool call at any depth; title, Requirement, F6 note and the
+  GUARD-GAPS-THREE History line reworded. Not applied: rewriting the
+  CLI-written amend History line (a log entry of its time).
 - 2026-12-28: GUARD-HINT-AC03 amended: Owner decision: add GUARD-HINT-AC03 (GUARD-GAPS-THREE review F7): a rollback from a revision is refused with the proof-file reason when GIT_ICASE_PATHSPECS is named anywhere earlier in the same call; amends GUARD-GAPS-THREE-AC02.
+- 2026-12-28: GUARD-HINT-AC02, GUARD-HINT-AC03 amended: Owner decision on review findings F3-F6: a nested rollback is refused when PATHSPECS appears anywhere in the call (F3 fix a); AC03 matches the text PATHSPECS, also in a built name (F4); AC02 adds <( and >( (F5); F6 noted in Constraints, no code change.
