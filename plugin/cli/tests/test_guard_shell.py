@@ -494,5 +494,28 @@ class AmendF21Test(unittest.TestCase):
         self.assertIn(approval, reason(bash(gql)))
 
 
+class ReviewFixesFiveTest(unittest.TestCase):
+    """Review round 5 fixes; each names the AC it keeps."""
+
+    TEXT = "\nspecone approve X\nB\n"
+
+    def test_GUARD_SHELL_AC02_heredoc_after_line_join_and_fd(self) -> None:
+        # review F22: a backslash line break is joined; F23: `0<<` still feeds stdin.
+        for head in ("bash \\\n<<B", "bash 0<<B"):
+            with self.subTest(head=head):
+                self.assertIn(HUMAN, reason(bash(head + self.TEXT)))
+
+    def test_GUARD_SHELL_AC02_piped_group_later_shell(self) -> None:
+        # review F24: a shell anywhere inside a piped group or subshell counts.
+        for command in (
+            "echo 'specone approve X' | { cd /tmp; bash; }",
+            "echo 'specone approve X' | (cd x; bash)",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(HUMAN, reason(bash(command)))
+        after = "echo 'specone approve X' | { cd /tmp; }; bash"
+        self.assertEqual(hook(bash(after)), "")
+
+
 if __name__ == "__main__":
     unittest.main()

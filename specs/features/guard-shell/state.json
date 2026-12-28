@@ -233,6 +233,57 @@
       "move_index": 17,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SHELL",
+      "command_sha256": "a82dd3d1118fe84f3052f86039077016561821e6f776db69b481fc8159657477",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "772df66505ff41af3a87864b4181069c5c0ee163",
+      "dirty": true,
+      "duration_s": 7.219,
+      "started_at": "2026-12-28T00:24:44Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SHELL\"\n==== FAILED cli: tests.test_guard_shell (exit 1) ====\n.................FFFF.................\n======================================================================\nFAIL: test_GUARD_SHELL_AC02_heredoc_after_line_join_and_fd (tests.test_guard_shell.ReviewFixesFiveTest.test_GUARD_SHELL_AC02_heredoc_after_line_join_and_fd) (head='bash \\\\\\n<<B')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 506, in test_GUARD_SHELL_AC02_heredoc_after_line_join_and_fd\n    self.assertIn(HUMAN, reason(bash(head + self.TEXT)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC02_heredoc_after_line_join_and_fd (tests.test_guard_shell.ReviewFixesFiveTest.test_GUARD_SHELL_AC02_heredoc_after_line_join_and_fd) (head='bash 0<<B')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 506, in test_GUARD_SHELL_AC02_heredoc_after_line_join_and_fd\n    self.assertIn(HUMAN, reason(bash(head + self.TEXT)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC02_piped_group_later_shell (tests.test_guard_shell.ReviewFixesFiveTest.test_GUARD_SHELL_AC02_piped_group_later_shell) (command=\"echo 'specone approve X' | { cd /tmp; bash; }\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 515, in test_GUARD_SHELL_AC02_piped_group_later_shell\n    self.assertIn(HUMAN, reason(bash(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC02_piped_group_later_shell (tests.test_guard_shell.ReviewFixesFiveTest.test_GUARD_SHELL_AC02_piped_group_later_shell) (command=\"echo 'specone approve X' | (cd x; bash)\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 515, in test_GUARD_SHELL_AC02_piped_group_later_shell\n    self.assertIn(HUMAN, reason(bash(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n----------------------------------------------------------------------\nRan 36 tests in 2.256s\n\nFAILED (failures=4)\nFAILED: 1 of 5 modules failed (5 modules, 94 tests, 5 workers (load 8.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 19,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SHELL",
+      "command_sha256": "a82dd3d1118fe84f3052f86039077016561821e6f776db69b481fc8159657477",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "772df66505ff41af3a87864b4181069c5c0ee163",
+      "dirty": true,
+      "duration_s": 6.942,
+      "started_at": "2026-12-28T00:25:32Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SHELL\"\nOK: 5 modules, 94 tests, 5 workers (load 6.6 on 10 CPUs)\n",
+      "move_index": 19,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SHELL",
+      "command_sha256": "a82dd3d1118fe84f3052f86039077016561821e6f776db69b481fc8159657477",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "772df66505ff41af3a87864b4181069c5c0ee163",
+      "dirty": true,
+      "duration_s": 7.153,
+      "started_at": "2026-12-28T00:25:58Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SHELL\"\nOK: 5 modules, 94 tests, 5 workers (load 6.1 on 10 CPUs)\n",
+      "move_index": 19,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -388,11 +439,29 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T00:21:16Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-28T00:24:36Z",
+      "by": "specone",
+      "note": "review fixes F22 F23 F24 F25 F26",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "47c7d3f12106dbff999b5686be75c5ab8f90fd07",
-    "at": "2026-12-27T16:55:01Z"
+    "commit": "772df66505ff41af3a87864b4181069c5c0ee163",
+    "at": "2026-12-28T00:24:32Z"
   },
   "previous_ac_hashes": {
     "GUARD-SHELL-AC01": "f5ed39fbdb975cad9bca848f149d88bc70d5c6e7e863436132cc1ba0b5ef1915",

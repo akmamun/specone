@@ -297,9 +297,12 @@ def _search_alternation(command: str) -> str:
     """
     out: list[str] = []
     quote = ""
-    search = SEARCH_START.match(command) is not None
+    breaks = set(_segment_breaks(command, {}))  # review F25: one scanner for where parts start
+    search = False
     index = 0
     while index < len(command):
+        if index == 0 or index in breaks:
+            search = SEARCH_START.match(command, index) is not None
         char = command[index]
         pair = command[index : index + 2]
         if quote and pair == "\\|" and search:
@@ -314,8 +317,6 @@ def _search_alternation(command: str) -> str:
             quote = "" if char == quote else quote
         elif char in "'\"":
             quote = char
-        elif char in ";|&(\n":
-            search = SEARCH_START.match(command, index + 1) is not None
         out.append(char)
         index += 1
     return "".join(out)
@@ -3648,10 +3649,6 @@ PS_PIECE = re.compile(r"'(?:[^']|'')*'|\"(?:[^\"`]|`.)*\"|[+()]|[^'\"+()]+", re.
 PS_END = re.compile(r"[;|\n]")
 
 
-def _shell_word(word: str) -> bool:
-    return word.replace("\\", "/").rsplit("/", 1)[-1] in SHELLS
-
-
 def _shell_options(words: list[str], index: int) -> tuple[bool, bool, int]:
     """Whether a shell's options hold `-c` and `-s`, and the index of its first operand.
 
@@ -3726,10 +3723,32 @@ def _here_strings(part: str) -> list[str]:
     return [after for word, after in itertools.pairwise(tokens) if word == "<<<"]
 
 
+def _group_depth(part: str) -> int:
+    """How many `{` groups and `(` subshells a part opens, less those it closes."""
+    depth = 0
+    quote = ""
+    for index, char in enumerate(part):
+        if quote:
+            quote = "" if char == quote else quote
+        elif char in "'\"":
+            quote = char
+        elif char in "()":
+            depth += 1 if char == "(" else -1
+        elif char in "{}" and part[index - 1 : index] in ("", " ", "\t", ";"):  # a `{` word
+            depth += (
+                (1 if char == "{" else -1)
+                if part[index + 1 : index + 2] in ("", " ", "\t", ";")
+                else 0
+            )
+    return depth
+
+
 def _bash_inner(command: str) -> list[str]:
     """The literal command text a Bash call hands to a shell (GUARD-SHELL-AC01, AC02)."""
     found: list[str] = []
     piped: str | None = None
+    group: str | None = None  # review F24: echo text piped into a `{ ...; }` or `( ... )`
+    depth = 0
     seps: list[str] = []
     parts = _parts(_ansi_c(command), seps)
     joins = ""  # the separators since the last part with words
@@ -3743,11 +3762,18 @@ def _bash_inner(command: str) -> list[str]:
         text, bare = _shell_string(first) if first else (None, False)
         if text:
             found.append(text)
+        pipe = joins.rstrip("\n")  # bash carries a pipe over a line break (review F13)
+        fed = piped if piped and pipe in ("|", "|&") else None  # review F5: not `;` or `||`
+        if fed and part.lstrip()[:1] in ("{", "("):
+            group, depth = fed, 0
         if bare:
             found.extend(_here_strings(part))
-            pipe = joins.rstrip("\n")  # bash carries a pipe over a line break (review F13)
-            if piped and pipe in ("|", "|&"):  # review F5, F13: a pipe, not `;` or `||`
-                found.append(piped)
+            if fed or group:
+                found.append(fed or group or "")
+                group = None  # read once
+        if group is not None:
+            depth += _group_depth(part)
+            group = group if depth > 0 else None
         for words, _writes in segments[1:]:
             more = _shell_string(words)[0]
             if more:
@@ -3825,7 +3851,9 @@ def _shell_heredocs(command: str) -> list[str]:
                 end = starts[read + 1] - 1 if read + 1 < len(starts) else len(command)
                 cut = command.find("<<", segment, end)
                 # review F19: redirects (`2>&1`, `&>`, `>|`) are not words of the command
-                split = _segments(CLOBBER.sub(">", command[segment : end if cut < 0 else cut]))
+                head = command[segment:end] if cut < 0 else command[segment:cut] + " <<_"
+                # review F22, F23: backslash line breaks joined; `<<` kept so `0<<` drops the fd
+                split = _segments(CLOBBER.sub(">", head.replace("\\\n", " ")))
                 # review F20: a command it cannot split fails closed
                 shell = split is None or any(_shell_string(words)[1] for words, _ in split)
             read += 1
