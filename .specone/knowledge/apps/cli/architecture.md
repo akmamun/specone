@@ -19,7 +19,7 @@
 - `make lint` and `make format` also cover `evals/`; mypy does not. <!-- source: Makefile:28, updated: 2026-12-12 -->
 - One version everywhere: tests fail when a `VERSION_PLACES` file or a `vX.Y.Z` tag in `DOC_FILES` differs from `__version__`. <!-- source: scripts/release.py:25, updated: 2026-12-12 -->
 - Portable `specone-*` skills under `templates/skills/` are generated: edit `plugin/skills/`, `plugin/agents/` or `plugin/templates/`, then run `make skills`. <!-- source: Makefile:85, updated: 2026-12-12 -->
-- So is their secret-file list: edit `scripts/blocks/secret-files.md` and `DENYLIST` (SECRET-RULE-ONE). <!-- source: scripts/secret_rule.py:24, updated: 2026-12-28 -->
+- So is their secret-file list: edit `scripts/blocks/secret-files.md` and `DENYLIST` (SECRET-RULE-ONE). <!-- source: scripts/dist.py:75, updated: 2026-12-28 -->
 - A portable copy ships an agent or template in `references/` only when `SKILL.md` names its `${CLAUDE_PLUGIN_ROOT}/` path (`PLUGIN_FILE_RE`) (SKILL-WORDING-AC01). <!-- source: plugin/cli/src/specone/tools.py:56, updated: 2026-12-12 -->
 - A full-lane implementer `blocked` on an outside `file` returns `replan`; a repeat goes to the user (D0027). <!-- source: plugin/skills/implement/when-stuck.md:47, updated: 2026-12-12 -->
 - Free-text options take `-` and read a quoted heredoc on stdin; only fixed literals stay on the command line (SKILL-WORDING-AC02). <!-- source: plugin/skills/fix/SKILL.md:59, updated: 2026-12-12 -->
