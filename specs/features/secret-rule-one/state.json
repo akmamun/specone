@@ -1,9 +1,30 @@
 {
   "schema_version": 1,
   "id": "SECRET-RULE-ONE",
-  "state": "spec_review",
+  "state": "planned",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-28T13:42:47Z",
+    "hash": "50f49c58d2e143aaf12d316201a41b8b2cfa1c0d0af0e356f284f9f82f380367",
+    "ac_hashes": {
+      "SECRET-RULE-ONE-AC01": "668184d198847a7ed504dc4985ea27d0b41522fd493711176370ef3fb7a7bf44",
+      "SECRET-RULE-ONE-AC02": "e3cd6681b162e5e05c9922a6c7546e122d0623e67e38d48f495d2f4b0af36ff4",
+      "SECRET-RULE-ONE-AC03": "fb477a7c0b8b2035e056237a611e616a46ddc06a6632dddc057d3e2cd13815d1",
+      "SECRET-RULE-ONE-AC04": "50fa61ba5ebb94f3dc651f1058b0bbef1facdba89061e1a61be516a6c09b59cf",
+      "SECRET-RULE-ONE-AC05": "7c83d8c9cd918f8551aa4858c561dfdfd49240ae25e36c04c914831e6c19bff1"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +44,24 @@
       "at": "2026-12-28T13:26:01Z",
       "by": "specone",
       "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-28T13:42:47Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-28T13:46:19Z",
+      "by": "specone",
+      "note": "plan written",
       "rework": false,
       "forced": false
     }
