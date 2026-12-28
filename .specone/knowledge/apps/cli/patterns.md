@@ -307,7 +307,7 @@
 
 ## How doc examples come from a recorded run
 
-- Use: `plugin/cli/tests/test_docs_site_more.py:154` (`fenced_blocks`: a `CLI output` block follows a `<!-- source: docs/examples/<file> -->` comment; each line must be in that file, so docs show no made-up output)
+- Use: `plugin/cli/tests/test_docs_site_more.py:154` (`fenced_blocks`: a `CLI output` block follows a source comment naming a `docs/examples/` file; each line must be in it, so docs show no made-up output)
 - Helper: `link_problems` in `test_docs_site.py` checks links and anchors
 - Paths: `plugin/cli/tests/test_docs_site_more.py`, `plugin/cli/tests/test_docs_site.py`
 

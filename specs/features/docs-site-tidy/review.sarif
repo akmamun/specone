@@ -121,7 +121,7 @@
           "ruleId": "security/readme-proof-claim-caveat-moved",
           "level": "note",
           "message": {
-            "text": "The README states the CLI-checked red/green proof with no limit next to it; the caveat moved to docs/concepts.md per AC13."
+            "text": "The README's Why spec-driven bullet says the proof is checked by the CLI, not the AI, with no limit next to it; the caveat lives in docs/concepts.md per AC13."
           },
           "locations": [
             {
@@ -143,19 +143,19 @@
             "file": "README.md",
             "line": 156,
             "ac": null,
-            "summary": "The README states the CLI-checked red/green proof with no limit next to it; the caveat moved to docs/concepts.md per AC13.",
-            "evidence": "README.md:156; README unchanged this round.",
+            "summary": "The README's Why spec-driven bullet says the proof is checked by the CLI, not the AI, with no limit next to it; the caveat lives in docs/concepts.md per AC13.",
+            "evidence": "README.md:156.",
             "verified": false,
             "cwe": null,
-            "fix": "Optional short limit or link.",
+            "fix": "Optional note or link.",
             "status": "open",
             "first_seen": "2026-12-27T17:24:29Z",
-            "seen_commit": "153afbebdb9b22bd894987a0bd0a4589c74602fa",
+            "seen_commit": "a3e0a0c18fe9c729fe6fc8c26f25fb4b14b1ba16",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "a8749b07cec2bfbb0356fbdab8c5f76f77ccbff5e0644607aa51eb5b29cd2038"
+              "file_sha256": "2a22bd29bf1db9a869b55fb672526118794bf8e27beed367e826fc2b353c11ba"
             }
           }
         }
@@ -163,13 +163,13 @@
       "properties": {
         "spec_id": "DOCS-SITE-TIDY",
         "last_review": {
-          "commit": "153afbebdb9b22bd894987a0bd0a4589c74602fa",
+          "commit": "a3e0a0c18fe9c729fe6fc8c26f25fb4b14b1ba16",
           "spec_sha256": "22b0ef46f0c3da17be54875e6429ec3a27431e0ad4364b2e4a32454722659f32",
           "ac_sha256": "efb7c2838d26248c8b545b32de3979cd73d2535929d41dc7693c0c22c08de459",
-          "at": "2026-12-28T00:03:58Z",
+          "at": "2026-12-28T00:30:22Z",
           "lenses": {
-            "spec-compliance": "153afbebdb9b22bd894987a0bd0a4589c74602fa",
-            "security": "153afbebdb9b22bd894987a0bd0a4589c74602fa"
+            "spec-compliance": "a3e0a0c18fe9c729fe6fc8c26f25fb4b14b1ba16",
+            "security": "a3e0a0c18fe9c729fe6fc8c26f25fb4b14b1ba16"
           },
           "base_from": "last_review",
           "dirty_lenses": []
