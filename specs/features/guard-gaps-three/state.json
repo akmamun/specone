@@ -1,9 +1,30 @@
 {
   "schema_version": 1,
   "id": "GUARD-GAPS-THREE",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-28T13:45:11Z",
+    "hash": "cdd9c9afbf83a0ad9e48a72fb2c369be3bf5a7c9baae33ea16eefac74a6dbd8f",
+    "ac_hashes": {
+      "GUARD-GAPS-THREE-AC01": "8dd4c34451b7d187b21119d1abd1380ac9bd5043a96c1460ac306ea64efa2343",
+      "GUARD-GAPS-THREE-AC02": "04845d3dc69f931274071a12e7d67c2d6a4002beef5fc6517e841c5a4bf4cf04",
+      "GUARD-GAPS-THREE-AC03": "8970750c91b2e0ad7dd6a31b7e5589f610bf4e6dff4773fb0f56af3fca804a30",
+      "GUARD-GAPS-THREE-AC04": "430a7bd322153e152a40bc074fe25cfa53e7fce62463704db2d11c21b75d8c50",
+      "GUARD-GAPS-THREE-AC05": "94a2b42ad81b00216ed0171ad2b06c61d450bbee17d52dcf43d7f66d6eedbbd0"
+    },
+    "hash_version": 2,
+    "test_hash": "181f3a094b0371873d232a1098f73558562e38ac2aefc91231366f657bebc678",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "84339b14ce350ff6ef947c322b878501dc7d48d5e5db94b3b80401c3e86957e0"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +44,33 @@
       "at": "2026-12-28T13:26:29Z",
       "by": "specone",
       "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-28T13:45:11Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-28T13:48:42Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-28T13:48:43Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
