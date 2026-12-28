@@ -1,34 +1,11 @@
 {
   "schema_version": 1,
   "id": "GUARD-SELF",
-  "state": "blocked",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-27T17:34:03Z",
-    "hash": "86d64604fc667bb24ba2289f3531195f2f2236f8417f61907b14870a2c99e8c1",
-    "ac_hashes": {
-      "GUARD-SELF-AC01": "07d5dab43dc0c2ad99bae7ee43089e93d36453e8ecb4a6bdff6923aaafee3bee",
-      "GUARD-SELF-AC02": "b191aff129c82805328fdf1cfc053aa55edc550ae8dfa716d49960b6b69b1d7a",
-      "GUARD-SELF-AC03": "7460127b81143d39b1008c625c8a93bcef2310cedd5eda91598e40dae557f1c1",
-      "GUARD-SELF-AC04": "1f6b001e0b24c25f64202b9ff3b07b121f714430e54f1dfc8eed5fa17f0917e5",
-      "GUARD-SELF-AC05": "2763b8e304bb1c4d7094462a4d7f529a4ce48de8f1ac95a71e7829114cbf7ec0",
-      "GUARD-SELF-AC06": "d610022f44943ae5670cefcb368b43b4de980a4b9ae9ac1d156d2ef14679e679",
-      "GUARD-SELF-AC07": "5bf1f2d574773ee4b1eea3dfff70ca71e666247fe2169d70010397c0f61eb656"
-    },
-    "hash_version": 2,
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
-  "blocked_from": "reviewing",
-  "question": "GUARD-SELF hit the review round limit (3 fix rounds). Spec sync is clean (recorded). Open: F21 major (rm -rf .codex / mv .gemini x removes a shared hook file; no AC names folder removal for shared hook files: amend AC02 or waive), F26 major (cp -S -t x/specone .specone/bin/ \u2014 a value flag written as its own word before -t hides the real target; fix is in-AC, ready, needs one more round), F27 minor (piped patch text not read; AC03 scope), F28 minor (chmod 000 on a shared hook file allowed per AC01/AC02), F16 minor (accepted gap). Recommended: allow one more fix round for F26, and amend AC02 to refuse removal/move of a folder that holds a shared hook file with the hook (F21), or waive F21.",
+  "approval": null,
+  "blocked_from": null,
+  "question": null,
   "runs": [
     {
       "phase": "red",
@@ -631,6 +608,15 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "blocked",
+      "to": "spec_review",
+      "at": "2026-12-28T00:34:00Z",
+      "by": "specone",
+      "note": "Owner answer 2026-12-28: AC02 also refuses removing, moving or overwriting a folder that holds a shared hook file with the specone hook (review F21), with AC01's \"file exists below it\" rule; F27 (piped patch text) and F28 (chmod on a shared hook file) are known gaps, recorded in Constraints and docs/security.md. One more fix round also covers F26 (a value flag before -t).",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
@@ -638,12 +624,13 @@
     "at": "2026-12-28T00:31:10Z"
   },
   "previous_ac_hashes": {
-    "GUARD-SELF-AC01": "ec04ce4fef8aa2b98fd3dd3f254d2f3608309ed33fd412adbe30d1fd9296df7e",
-    "GUARD-SELF-AC02": "f364ab79a8b5f6ae8b0c48a17eb37d25b9401fc93b6eb708e98df03d6f40d9e9",
+    "GUARD-SELF-AC01": "07d5dab43dc0c2ad99bae7ee43089e93d36453e8ecb4a6bdff6923aaafee3bee",
+    "GUARD-SELF-AC02": "b191aff129c82805328fdf1cfc053aa55edc550ae8dfa716d49960b6b69b1d7a",
     "GUARD-SELF-AC03": "7460127b81143d39b1008c625c8a93bcef2310cedd5eda91598e40dae557f1c1",
-    "GUARD-SELF-AC04": "fcd3a08f1618ee9aaa4a5ccc0ff4475f24a22d349e3f20aa8374d4a24f9dce9f",
+    "GUARD-SELF-AC04": "1f6b001e0b24c25f64202b9ff3b07b121f714430e54f1dfc8eed5fa17f0917e5",
     "GUARD-SELF-AC05": "2763b8e304bb1c4d7094462a4d7f529a4ce48de8f1ac95a71e7829114cbf7ec0",
-    "GUARD-SELF-AC06": "d610022f44943ae5670cefcb368b43b4de980a4b9ae9ac1d156d2ef14679e679"
+    "GUARD-SELF-AC06": "d610022f44943ae5670cefcb368b43b4de980a4b9ae9ac1d156d2ef14679e679",
+    "GUARD-SELF-AC07": "5bf1f2d574773ee4b1eea3dfff70ca71e666247fe2169d70010397c0f61eb656"
   },
   "previous_hash_version": 2,
   "last_sync": {

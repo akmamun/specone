@@ -55,6 +55,8 @@ these gaps, and keeps `specone init` able to write the files.
   hide the specone hook text, then the system shall refuse it.
 - When an owner step runs the project launcher, the system shall run the
   same text it checked.
+- When an agent removes, moves or overwrites a folder that holds a shared
+  hook file with the specone hook, the system shall refuse it.
 - When `specone init` finds a launcher an older specone wrote for the same
   CLI, the system shall rewrite it; when it finds any other launcher that
   differs from the one it writes now, the system shall leave it and warn.
@@ -119,6 +121,17 @@ these gaps, and keeps `specone init` able to write the files.
   so a later change cannot pass as a change to a file without the hook
   (review F18); a test pads a file past 8 MiB and one escapes the command,
   and both are refused
+- **And** a shell or PowerShell write form (such as `rm`, `mv`, `cp -r`,
+  `ln`, `git rm`, `git mv`) is refused with the reason above when its
+  target or move source is a folder with a shared hook file below it, or a
+  glob that matches such a folder (`.codex`, `.gemini`, `.`). This applies
+  only when that file exists and holds the specone hook, by the rules
+  above (over `MAX_HOOK_FILE`, or unreadable or unparseable, with the hook
+  text). The folder may be named in any letter case, with `./`, a trailing
+  `/`, or `\` read as `/`. A test shows `rm -rf .gemini`, `mv .codex x`
+  and `rm -rf ./.Gemini/` are refused, and `rm -rf .gemini` is allowed when
+  the file lacks the specone hook (review F21). `chmod` on such a folder
+  is a known gap, as F28 (Constraints)
 - **And** otherwise a file without the specone hook is not checked
 
 ### GUARD-SELF-AC03: Proof files cannot be restored or patched from git
@@ -268,6 +281,13 @@ these gaps, and keeps `specone init` able to write the files.
 - The guard stays best effort on command text (HUMAN-ONLY). A Python or
   other interpreter script that writes a guarded file is not caught; the
   pull request diff of these files is the control.
+- Known gaps (owner decision 2026-12-28, review F27, F28), listed in
+  `docs/security.md` Known gaps: patch text piped to `git apply` or
+  `patch` from `echo` or `printf` is not read (AC03 reads heredocs,
+  here-strings and named patch files), nor patch text on stdin from any
+  other pipe; `chmod` on a shared hook file or its folder is allowed
+  (AC01's `chmod` rule is for the AC01 files only), so `chmod 000` can
+  stop the host from loading the hook.
 - `.claude/settings.json` deny rules are not write-protected here; the
   Claude Code guard runs from the plugin folder, not from the project.
 - An agent's `specone init` writes the launcher init chooses for this
@@ -290,6 +310,7 @@ these gaps, and keeps `specone init` able to write the files.
 ## Spec review
 
 - 2026-12-27: 6 findings applied: the HUMAN-ONLY git-restore constraint added to the amend list; AC04 matches only the launcher init would write for this project now (a shipped text with a changed TARGET falls back); AC02 also refuses edits that add or change entries in the specone hook event; AC03 covers `git checkout <rev> <path>` without `--`, `--source` in any position and `git show <rev>:<path> >`; AC01 names `chmod` as new; agent-run init noted in Constraints.
+- 2026-12-28 (amend): 6 findings applied to the AC02 folder clause: its own existence test (AC01 unchanged), the fail-closed hook rules apply inside a folder, letter case and path forms, `git rm` and `git mv` refused, `chmod` on the folder a known gap, the reason named; Known gaps cover any stdin pipe.
 - 2026-12-27 (amend): 10 findings applied: owner-step child processes run with `PYTHONSAFEPATH=1` (module mode); AC01 also refuses writes to a folder that holds a guarded file (`mv .specone`, `rm -rf .specone`); the over-size rule matches `.specone` and the shared hook names and overrides the read clause; F18 rule also needs plain `specone` and measures UTF-8 bytes; AC07 tests every listed template, covers unreadable launchers and `--dry-run`, and scopes the no-warning claim to the same environment.
 
 ## History
@@ -298,3 +319,4 @@ these gaps, and keeps `specone init` able to write the files.
   choice "address all valid issues in v0.34" and "Fix AT-01".
 - 2026-12-27: Review (security F9): AC01's guarded files also cover every file below `.specone/bin/`, since Python loads modules from the launcher's folder first; the refusal reason names that folder. Reads stay allowed. AC text unchanged.
 - 2026-12-27: GUARD-SELF-AC01, GUARD-SELF-AC02, GUARD-SELF-AC04, GUARD-SELF-AC07 amended: Owner answer 2026-12-27: fix F18 (writes that push a shared hook file past MAX_HOOK_FILE or hide the hook text are refused, AC02), the upgrade bug (init rewrites a launcher an older specone shipped for the same MODE and TARGET, else warns launcher_kept; new AC07, amends CLI-INIT-AC03 and AC05), and F14 (the owner step runs the launcher text it compared, with -I and PYTHONSAFEPATH, AC04). AC01 and AC02 also name the fail-closed rules the code has (.specone/bin folder rule, over-size commands, over-size or unparseable hook files) and parent-folder writes.
+- 2026-12-28: GUARD-SELF-AC02 amended: Owner answer 2026-12-28: AC02 also refuses removing, moving or overwriting a folder that holds a shared hook file with the specone hook (review F21), when the file exists below it; F27 (piped patch text) and F28 (chmod on a shared hook file) are known gaps, recorded in Constraints and docs/security.md. One more fix round also covers F26 (a value flag before -t).

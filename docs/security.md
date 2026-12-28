@@ -569,6 +569,13 @@ These gaps remain. Each one has a control that holds when the tool does not.
   target ([what specone trusts](https://github.com/visieai/specone/blob/main/SECURITY.md#what-specone-trusts)).
 - The prompt suggestion for owner commands still needs the owner to accept it;
   read the suggested command before you press Enter.
+- The guard does not read patch text piped to `git apply` or `patch` (from
+  `echo`, `printf` or any other pipe); it reads heredocs, here-strings and
+  patch files inside the project. The pull request diff of proof files is the control.
+- `chmod` on `.codex/hooks.json` or `.gemini/settings.json`, or on their
+  folders, is allowed, so `chmod 000` can stop Codex or Gemini CLI from
+  loading the specone hook. The pull request diff and `specone init` (which
+  adds the hook again) are the control.
 
 ### Narrow secret reads with the Claude Code sandbox
 
