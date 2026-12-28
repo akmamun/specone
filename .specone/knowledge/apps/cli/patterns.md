@@ -20,7 +20,7 @@
 
 ## How we check for uncommitted feature files
 
-- Use: `plugin/cli/src/specone/workflow.py:1942` (`dirty_feature_files`)
+- Use: `plugin/cli/src/specone/workflow.py:1943` (`dirty_feature_files`)
 - Helper: wraps `uncommitted_files`; returns `[DIRTY_UNKNOWN]` or `[DIRTY_OTHER_TREE]`, never an empty list, when git state cannot be read; None only outside git
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/src/specone/context.py`
 
@@ -92,19 +92,19 @@
 
 ## How runs are matched to a command
 
-- Use: `plugin/cli/src/specone/workflow.py:2876` (`command_sha256` of the raw command, stored beside the masked text)
+- Use: `plugin/cli/src/specone/workflow.py:2877` (`command_sha256` of the raw command, stored beside the masked text)
 - Helper: `same_command`, `same_run`, `run_key`, `green_runs`, `configured_tests`; a bad hash never matches; `masked_mismatch` only adds a hint. Never compare `run["command"]` strings
 - Paths: `plugin/cli/src/specone/workflow.py`
 
 ## How a test run is recorded and counted
 
-- Use: `plugin/cli/src/specone/workflow.py:2786` (`_run_lock_path`: one OS lock per commit, command and folder via `locked`, held until the run record is written)
+- Use: `plugin/cli/src/specone/workflow.py:2787` (`_run_lock_path`: one OS lock per commit, command and folder via `locked`, held until the run record is written)
 - Helper: a shell "not found" counts only with a non-zero exit and no `RUNNER_SUMMARY_RE` line; `failed_verify_stays` counts verify rounds; `Claims.move` follows `specone branch`; `ignored_loaders` lists git-ignored files a test runner loads
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/src/specone/state.py`, `plugin/cli/src/specone/claims.py`
 
 ## How testrun times out and stops a whole run
 
-- Use: `plugin/cli/src/specone/workflow.py:2150` (`_execute` starts a new session marked `SPECONE_TESTRUN_<hex>`; at the timeout `_kill_group` kills the group and what `_run_processes` finds)
+- Use: `plugin/cli/src/specone/workflow.py:2184` (`_execute` starts a new session marked `SPECONE_TESTRUN_<hex>`; at the timeout `_kill_group` kills the group and what `_run_processes` finds)
 - Helper: time runs with `_run_clock` (counts sleep), never `time.monotonic`; keep `KILL_BUDGET_S` plus `OUTPUT_GRACE_S` under 10 s
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/tests/test_testrun_timeout.py`
 
@@ -116,7 +116,7 @@
 
 ## How a spec leaves implementing or is mapped
 
-- Use: `plugin/cli/src/specone/state.py:954` (`no_behavior_change` waives only red/green and needs a green run; never `--force`)
+- Use: `plugin/cli/src/specone/state.py:956` (`no_behavior_change` waives only red/green and needs a green run; never `--force`)
 - Helper: `map --fill` never writes an approved spec's `tests`; new files go to `tests_left_out` (`plugin/cli/src/specone/map.py:472`); `_safe_entry` turns a path with a character in `_UNSAFE_ENTRY` into its nearest safe folder
 - Paths: `plugin/cli/src/specone/state.py`, `plugin/cli/src/specone/map.py`
 
@@ -158,7 +158,7 @@
 
 ## A refusal prints the step `specone next` text prints
 
-- Use: `plugin/cli/src/specone/state.py:1424` (`refusal_step`: `you run: <owner_command>` only when it starts with `/`; else the plain `cli_command`, since `! <cmd>` is not a terminal command)
+- Use: `plugin/cli/src/specone/state.py:1426` (`refusal_step`: `you run: <owner_command>` only when it starts with `/`; else the plain `cli_command`, since `! <cmd>` is not a terminal command)
 - Paths: `plugin/cli/src/specone/state.py`, `plugin/cli/tests/test_e2e_fixes_refusal.py`
 
 ## How the guard reads word forms and drive paths
@@ -411,7 +411,7 @@
 
 ## How a test drives a red or green run
 
-<!-- source: plugin/cli/src/specone/workflow.py:2674, updated: 2026-12-27 -->
-- Use: `plugin/cli/src/specone/workflow.py:2674` (`testrun --phase red|green` refuses outside `implementing`, E2E-FIXES-AC07; the payload then has no `run`)
+<!-- source: plugin/cli/src/specone/workflow.py:2675, updated: 2026-12-28 -->
+- Use: `plugin/cli/src/specone/workflow.py:2675` (`testrun --phase red|green` refuses outside `implementing`, E2E-FIXES-AC07; the payload then has no `run`)
 - Helper: put the sample spec in `implementing` first: `write_state` (`plugin/cli/tests/flow_support.py:157`); a test outside the CLI test package writes the same default state file itself (`evals/mass/tests/test_go_fixture.py:190`)
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/tests/flow_support.py`, `evals/mass/tests/test_go_fixture.py`

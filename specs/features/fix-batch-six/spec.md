@@ -1,7 +1,7 @@
 ---
 id: FIX-BATCH-SIX
 title: Fix the small CLI and skill bugs from the 2026-12-28 review
-status: draft
+status: active
 owner: TanmoyShome
 app: cli
 code: [plugin/skills/spec/SKILL.md, plugin/skills/fix/SKILL.md, plugin/cli/src/specone/templates/skills/specone-spec/SKILL.md, plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/audit.py, plugin/cli/src/specone/state.py]
@@ -85,3 +85,4 @@ thread can create a file anyone can write.
 
 - 2026-12-28: Created from the 2026-12-28 code review.
 - 2026-12-28: FIX-BATCH-SIX-AC03 amended: AC03: the waive refuses and writes nothing when the lock would land outside the project (review finding waiver-lock-outside-root; spec sync). Owner's choice, 2026-12-28.
+- 2026-12-28: Done (full lane); change note changes/2026-12-28-fix-batch-six.md.

@@ -318,5 +318,13 @@
     "commit": "370c2faf50779036e4076a01f0d211a1f37eac64",
     "ac_sha256": "7d7cb61336b723d542c00b539461d924b014a01f60a1c92ae2b3cb12bc0b7cd6",
     "at": "2026-12-28T08:33:17Z"
+  },
+  "knowledge": {
+    "at": "2026-12-28T08:36:11Z",
+    "by": "specone",
+    "summary": "added patterns/fix-batch-six.md: How a read-modify-write of a project file stays atomic\nadded patterns/fix-batch-six.md: How a written file gets its normal mode\nreplaced architecture.md: testrun cite workflow.py:2708\nreplaced architecture.md: not_started cite workflow.py:2860\nreplaced patterns.md: dirty_feature_files cite workflow.py:1943\nreplaced patterns.md: command_sha256 cite workflow.py:2877\nreplaced patterns.md: _run_lock_path cite workflow.py:2787\nreplaced patterns.md: _execute cite workflow.py:2184\nreplaced patterns.md: no_behavior_change cite state.py:956\nreplaced patterns.md: refusal_step cite state.py:1426\nreplaced patterns.md: testrun red/green cite workflow.py:2675",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 15
   }
 }
