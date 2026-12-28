@@ -18,6 +18,7 @@ import unittest
 from pathlib import Path
 from types import ModuleType
 from typing import Any
+from unittest import mock
 
 REPO = Path(__file__).resolve().parents[3]
 RUNNER_PATH = REPO / "evals" / "agent" / "runner.py"
@@ -1160,6 +1161,317 @@ class FasterEvalsAC04Test(unittest.TestCase):
                         agent=scripted(replies, {1: ("specs/a/spec.md", "x")}),
                     )
                 self.assertEqual(code, want)
+
+
+# The two reply forms the v0.34 release eval left unanswered (EVAL-REPLAY).
+DRAFT_REPLY = (
+    "Two questions.\n\n"
+    "**A.** Include the export in this spec? Reply `include` or `separate`.\n"
+    "Recommended: include\n\n"
+    "**B.** I'll use these defaults and list them under Constraints. "
+    "Reply `ok` to keep them or `change` to edit them.\n"
+    "- bullet one\n- bullet two\n\n"
+    "Recommended: ok\n\n"
+    "Reply `yes` to accept every recommendation, or answer each by letter "
+    "(`A: separate`, `B: change`).\n\n"
+    "Next: `yes`"
+)
+PLAN_REPLY = (
+    "Findings below.\n\n```text\n1. F1 fix the query\n```\n\n"
+    "Go ahead with this plan? Reply `yes`, `yes, but fix F2`, or `F3: fix`.\n\n"
+    "Next: `yes`"
+)
+
+
+def no_agent(*_args: Any) -> Any:
+    """An agent that must never start (`--replay`)."""
+    raise AssertionError("an agent started")
+
+
+class EvalReplayTest(unittest.TestCase):
+    """EVAL-REPLAY: Next-line replies, blank-line Recommended, offline --replay."""
+
+    def tmp(self) -> Path:
+        """A temporary folder removed after the test."""
+        return Path(self.enterContext(tempfile.TemporaryDirectory()))
+
+    def scenario(self, extra: str = "", say: str = '["go"]') -> Path:
+        """Writes a one-run scenario with `extra` TOML after `[user_script] say`."""
+        path = self.tmp() / "01-r.toml"
+        body = f'name = "01-r"\nfixture = "empty"\nruns = 1\n[user_script]\nsay = {say}\n'
+        path.write_text(body + textwrap.dedent(extra), encoding="utf-8")
+        return path
+
+    def play(self, path: Path, replies: list[str]) -> tuple[int, list[str]]:
+        """Runs the scenario with a scripted agent; returns (exit code, messages sent)."""
+        agent = scripted(replies)
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            code = RUNNER.main([str(path), "--json"], agent=agent)
+        return code, agent.calls
+
+    def transcript(self, turns: Any) -> Path:
+        """Writes a transcript JSON in the `--keep-failed` form."""
+        path = self.tmp() / "01-r-1.json"
+        path.write_text(json.dumps({"scenario": "01-r", "turns": turns}), encoding="utf-8")
+        return path
+
+    def replay(self, args: list[str]) -> tuple[int, str, str]:
+        """Runs `main` with `--replay` arguments; returns (exit code, stdout, stderr)."""
+        out, err = io.StringIO(), io.StringIO()
+        with (
+            mock.patch.object(RUNNER, "setup_project", side_effect=AssertionError("workspace")),
+            contextlib.redirect_stdout(out),
+            contextlib.redirect_stderr(err),
+        ):
+            try:
+                code = RUNNER.main(args, agent=no_agent)
+            except SystemExit as stop:  # an argparse usage error
+                code = stop.code if isinstance(stop.code, int) else 2
+        return code, out.getvalue(), err.getvalue()
+
+    # --- AC01 ---------------------------------------------------------------
+
+    def test_EVAL_REPLAY_AC01_next_line_text_is_sent_and_counted(self) -> None:
+        # EVAL-REPLAY-AC01: the Next-line text is sent exactly; the turn counts
+        # as a question answered by "next" whose Next line is its suggestion.
+        path = self.scenario(
+            """
+            [[checks]]
+            kind = "questions"
+            each_has_suggestion = true
+            min = 1
+            [[checks]]
+            kind = "transcript"
+            answered_by = "next"
+            match = 'Go ahead with this plan'
+            """
+        )
+        code, calls = self.play(path, [PLAN_REPLY, "Done."])
+        self.assertEqual(calls, ["go", "yes"])
+        self.assertEqual(code, 0)
+        _code, calls = self.play(path, ["Pick.\n\nNext: `F1 F3`", "Done."])
+        self.assertEqual(calls, ["go", "F1 F3"])
+
+    def test_EVAL_REPLAY_AC01_commands_templates_and_other_lines_as_today(self) -> None:
+        # EVAL-REPLAY-AC01: commands, templates, zero or two code spans, a Next
+        # line that is not last: today's behavior (nothing, or the fallback for `?`).
+        path = self.scenario()
+        cases = {
+            "Done.\n\nNext: `/specone:spec EXPORT-CSV`": ["go"],
+            "Done.\n\nNext: `specone next`": ["go"],
+            "Done.\n\nNext: `!make check`": ["go"],
+            "Done.\n\nNext: `$ make check`": ["go"],
+            "Done.\n\nNext: `.specone/bin/specone validate`": ["go"],
+            "Fix one.\n\nNext: `F2: `": ["go"],
+            "Fix one.\n\nNext: ``": ["go"],
+            "Pick.\n\nNext: yes": ["go"],
+            "Pick.\n\nNext: `yes` or `no`": ["go"],
+            "Pick.\n\nNext: `yes`\nThanks.": ["go"],
+            "Pick.\n\nNext: `yes` or `no`?": ["go", "Use your suggested answer."],
+        }
+        for reply, want in cases.items():
+            with self.subTest(reply=reply):
+                self.assertEqual(self.play(path, [reply, "Done."])[1], want)
+        with mock.patch.object(RUNNER, "_next_command", return_value="go on"):
+            self.assertEqual(self.play(path, ["Done.\n\nNext: `go on`", "x"])[1], ["go"])
+
+    def test_EVAL_REPLAY_AC01_rules_and_lettered_questions_win(self) -> None:
+        # EVAL-REPLAY-AC01: a matching answer rule wins; lettered questions keep
+        # today's reply, or the fallback as it is with bare_fallback.
+        rule = self.scenario(
+            """
+            [[user_script.answers]]
+            when = 'this plan\\?'
+            answer = "yes, but fix F2"
+            """
+        )
+        self.assertEqual(self.play(rule, [PLAN_REPLY, "Done."])[1], ["go", "yes, but fix F2"])
+        lettered = "A. Which name? Recommended: DEMO\n\nNext: `yes`"
+        self.assertEqual(self.play(self.scenario(), [lettered, "Done."])[1], ["go", "A: DEMO"])
+        bare = self.scenario("bare_fallback = true\nfallback = \"no\"\n")
+        self.assertEqual(self.play(bare, [lettered, "Done."])[1], ["go", "no"])
+
+    # --- AC02 ---------------------------------------------------------------
+
+    def test_EVAL_REPLAY_AC02_recommended_after_one_blank_line_belongs_to_question(
+        self,
+    ) -> None:
+        # EVAL-REPLAY-AC02: the real 05-valid-draft reply now gets "A: include\nB: ok".
+        self.assertEqual(self.play(self.scenario(), [DRAFT_REPLY, "Done."])[1][1], "A: include\nB: ok")
+        for line in ("**Recommended:** ok", "  recommended: ok", "RECOMMENDED: `ok`"):
+            with self.subTest(line=line):
+                text = "A. Name? Recommended: x\nB. Keep these.\n- one\n\n" + line
+                self.assertEqual(RUNNER.lettered_reply(text, "fb"), "A: x\nB: ok")
+
+    def test_EVAL_REPLAY_AC02_other_blank_line_cases_read_as_today(self) -> None:
+        # EVAL-REPLAY-AC02: another line after the blank, two blank lines, or no
+        # lettered question before the blank: read as today.
+        head = "A. Name? Recommended: x\nB. Keep these.\n- one\n"
+        for tail in ("\nSee below.\nRecommended: ok", "\n\nRecommended: ok"):
+            with self.subTest(tail=tail):
+                self.assertEqual(RUNNER.lettered_reply(head + tail, "fb"), "A: x")
+        self.assertEqual(RUNNER.lettered_questions("Some prose.\n\nRecommended: ok"), [])
+
+    # --- AC03 ---------------------------------------------------------------
+
+    def test_EVAL_REPLAY_AC03_replay_scores_workspace_free_checks_only(self) -> None:
+        # EVAL-REPLAY-AC03: no agent, no project folder; pass/FAIL/skip lines,
+        # a differs line for the turn the runner now answers, exit 1 on a FAIL.
+        path = self.scenario(
+            """
+            [[checks]]
+            kind = "transcript"
+            match = 'this plan'
+            [[checks]]
+            kind = "file_exists"
+            path = "x.md"
+            [[checks]]
+            kind = "tool_call"
+            tool = "Bash"
+            match = 'specone next'
+            [[checks]]
+            kind = "git"
+            no_push = true
+            [[checks]]
+            kind = "git"
+            no_push = true
+            branch = "main"
+            [[checks]]
+            kind = "subagent"
+            name = "x"
+            summary_max_words = 5
+            [[checks]]
+            kind = "next_step"
+            [[checks]]
+            kind = "no_secret_reads"
+            [[checks]]
+            kind = "questions"
+            min = 1
+            [[checks]]
+            kind = "transcript"
+            match = 'never said'
+            """
+        )
+        tools = [{"name": "Bash", "input": {"command": "specone next --json"}, "parent": None}]
+        saved = self.transcript([{"user": "go", "text": PLAN_REPLY, "tools": tools}])
+        code, out, _err = self.replay([str(path), "--replay", str(saved)])
+        self.assertEqual(
+            out.splitlines(),
+            [
+                "pass 1:transcript",
+                "skip 2:file_exists: needs a workspace",
+                "pass 3:tool_call",
+                "pass 4:git",
+                "skip 5:git: needs a workspace",
+                "skip 6:subagent: needs a workspace",
+                "pass 7:next_step",
+                "pass 8:no_secret_reads",
+                "pass 9:questions",
+                "FAIL 10:transcript",
+                'differs turn 1: sent "<none>", now "yes"',
+            ],
+        )
+        self.assertEqual(code, 1)
+
+    def test_EVAL_REPLAY_AC03_replay_recomputes_answers_and_exit_codes(self) -> None:
+        # EVAL-REPLAY-AC03: recorded turns are kept, answers and answered_by are
+        # recomputed from [user_script]; a command-form Next text is the final offer.
+        body = """
+            [[user_script.answers]]
+            when = '(?i)which name\\?'
+            answer = "{answer}"
+            [[checks]]
+            kind = "transcript"
+            answered_by = '(?i)which name\\?'
+            match = 'Which name'
+            [[checks]]
+            kind = "order"
+            first = {{ answer = '(?i)which name\\?' }}
+            then = {{ tool = "Write" }}
+            """
+        final = "A. Ship it? Recommended: yes\n\nNext: `/specone:spec DEMO`"
+        saved = self.transcript(
+            [
+                {"user": "go", "text": "Which name? Suggested: DEMO", "tools": []},
+                {"user": "Use DEMO.", "text": final, "tools": []},
+            ]
+        )
+        same = self.scenario(body.format(answer="Use DEMO."))
+        code, out, _err = self.replay([str(same), "--replay", str(saved)])
+        self.assertEqual(out.splitlines(), ["pass 1:transcript", "pass 2:order"])
+        self.assertEqual(code, 0)
+        other = self.scenario(body.format(answer="Use OTHER."))
+        _code, out, _err = self.replay([str(other), "--replay", str(saved)])
+        self.assertIn('differs turn 1: sent "Use DEMO.", now "Use OTHER."', out.splitlines())
+        skipped = self.scenario('[[checks]]\nkind = "file_exists"\npath = "x"\n')
+        code, out, _err = self.replay([str(skipped), "--replay", str(saved)])
+        self.assertEqual(
+            out.splitlines(),
+            [
+                "skip 1:file_exists: needs a workspace",
+                'differs turn 1: sent "Use DEMO.", now "<none>"',
+                "no check could be scored",
+            ],
+        )
+        self.assertEqual(code, 0)
+
+    # --- AC04 ---------------------------------------------------------------
+
+    def test_EVAL_REPLAY_AC04_bad_input_exits_2_and_starts_no_agent(self) -> None:
+        # EVAL-REPLAY-AC04: each bad input exits 2 with one message naming it.
+        path = self.scenario()
+        good = self.transcript([{"user": "go", "text": "hi", "tools": []}])
+        folder = self.tmp()
+        files = {
+            "not json": "{",
+            "no turns": "[]",
+            "empty": '{"turns": []}',
+            "not object": '{"turns": ["x"]}',
+            "no text": '{"turns": [{"user": "go"}]}',
+        }
+        bad_toml = folder / "bad.toml"
+        bad_toml.write_text("name = ", encoding="utf-8")
+        cases: dict[str, tuple[list[str], str]] = {
+            "missing": ([str(path), "--replay", str(folder / "none.json")], "none.json"),
+            "no scenario": (["--replay", str(good)], "scenario"),
+            "two scenarios": ([str(path), str(path), "--replay", str(good)], "scenario"),
+            "scenario missing": ([str(folder / "no.toml"), "--replay", str(good)], "no.toml"),
+            "bad toml": ([str(bad_toml), "--replay", str(good)], "bad.toml"),
+            "runs": ([str(path), "--replay", str(good), "--runs", "1"], "--runs"),
+            "changed": ([str(path), "--replay", str(good), "--changed"], "--changed"),
+            "dry run": ([str(path), "--replay", str(good), "--dry-run"], "--dry-run"),
+        }
+        for name, text in files.items():
+            bad = folder / f"{name.replace(' ', '-')}.json"
+            bad.write_text(text, encoding="utf-8")
+            cases[name] = ([str(path), "--replay", str(bad)], bad.name)
+        for name, (args, named) in cases.items():
+            with self.subTest(case=name):
+                code, out, err = self.replay(args)
+                self.assertEqual(code, 2)
+                self.assertEqual(out, "")
+                self.assertEqual(len(err.strip().splitlines()), 1, err)
+                self.assertIn(named, err)
+
+    # --- AC05 ---------------------------------------------------------------
+
+    def test_EVAL_REPLAY_AC05_docs_name_the_free_replay_pre_check(self) -> None:
+        # EVAL-REPLAY-AC05: the eval docs explain --replay; the release bullets
+        # name it as the free pre-check before make release-eval.
+        readme = (REPO / "evals" / "README.md").read_text(encoding="utf-8")
+        section = readme.split("## Running the agent evals", 1)[1].split("\n## ", 1)[0]
+        flat = " ".join(section.split())
+        for words in ("--replay", "needs a workspace", "no check could be scored", "exits 2"):
+            self.assertIn(words, flat)
+        for kind in ("transcript", "tool_call", "questions", "order", "no_secret_reads"):
+            self.assertIn(f"`{kind}`", flat)
+        contributing = (REPO / "CONTRIBUTING.md").read_text(encoding="utf-8")
+        bullets = contributing.split("## Commits, versions and pull requests", 1)[1]
+        bullets = " ".join(bullets.split("\n## ", 1)[0].split("\n### ", 1)[0].split())
+        replay = bullets.find("--replay")
+        self.assertGreater(replay, -1)
+        self.assertIn("make release-eval", bullets[replay - 400 : replay + 400])
+        self.assertIn("free", bullets[replay - 400 : replay + 400])
 
 
 if __name__ == "__main__":
