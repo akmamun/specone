@@ -267,3 +267,4 @@ that runs today still runs, and verify's one full check stays the gate.
   faster without dropping checks; evidence from the 2026-12-27 verify
   runs).
 - 2026-12-28: Done (full lane); change note changes/2026-12-28-loop-speed.md.
+- 2026-12-28: Amended by MINOR-CLEANUP: front matter `tests` adds `plugin/cli/tests/test_loop_speed.py`, `test_knowledge_fresh_repo.py`, `test_green_once.py` and `test_skill_verify.py`, as the change note's Follow-ups name (MINOR-CLEANUP-AC11). AC text unchanged.

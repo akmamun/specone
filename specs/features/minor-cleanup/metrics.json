@@ -1,0 +1,62 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "MINOR-CLEANUP",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 \"the guard code for both readings does not change\" is not testable; moved to Constraints.",
+      "step": null,
+      "at": "2026-12-28T13:31:46Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC02 did not say what counts as a $name (e.g. $env:X) or how ${x} =# is read; added, other forms read as code.",
+      "step": null,
+      "at": "2026-12-28T13:31:46Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC03 \"keeps its point\" is vague; now pins the phrases that must stay.",
+      "step": null,
+      "at": "2026-12-28T13:31:47Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 did not cover a run with no model request (no API key); now adds no note.",
+      "step": null,
+      "at": "2026-12-28T13:31:47Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC06 skips a symlinked launcher, but CLI-INIT-AC05 and GUARD-SELF-AC07 rewrite old launchers; launcher named in AC06, both added to the amend list; dangling links and --dry-run covered.",
+      "step": null,
+      "at": "2026-12-28T13:31:47Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC08 \"both copies match\", but the template copy differs in its heading; now \"differs only where it does today\".",
+      "step": null,
+      "at": "2026-12-28T13:31:47Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC09 did not cover a multi-line command; it gets only the terminal form.",
+      "step": null,
+      "at": "2026-12-28T13:31:47Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC11 \"no other part of their spec.md changes\" conflicts with the History lines written with this draft; clarified.",
+      "step": null,
+      "at": "2026-12-28T13:31:47Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Purpose had one sentence over 60 words and \"wrapper\" was not in the Glossary; split into a list and added the term.",
+      "step": null,
+      "at": "2026-12-28T13:31:48Z"
+    }
+  ],
+  "summary": null
+}
