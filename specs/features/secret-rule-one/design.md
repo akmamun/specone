@@ -86,10 +86,10 @@ None.
 
 ### 1. Tests
 
-- [ ] 1.1 Write failing tests for SECRET-RULE-ONE-AC01 to SECRET-RULE-ONE-AC05 and the PLUGIN-BASE-AC06 amendment (covers: SECRET-RULE-ONE-AC01, SECRET-RULE-ONE-AC02, SECRET-RULE-ONE-AC03, SECRET-RULE-ONE-AC04, SECRET-RULE-ONE-AC05; reuse: dist_module (plugin/cli/tests/test_dist.py:39))
+- [x] 1.1 Write failing tests for SECRET-RULE-ONE-AC01 to SECRET-RULE-ONE-AC05 and the PLUGIN-BASE-AC06 amendment (covers: SECRET-RULE-ONE-AC01, SECRET-RULE-ONE-AC02, SECRET-RULE-ONE-AC03, SECRET-RULE-ONE-AC04, SECRET-RULE-ONE-AC05; reuse: dist_module (plugin/cli/tests/test_dist.py:39))
 
 ### 2. Code
 
-- [ ] 2.1 Source file and `scripts/secret_rule.py` (covers: SECRET-RULE-ONE-AC01, SECRET-RULE-ONE-AC02, SECRET-RULE-ONE-AC04; new pattern: pure list sync over a path-to-bytes map)
-- [ ] 2.2 Wire `dist.py` skills, skills --check and dist (covers: SECRET-RULE-ONE-AC02, SECRET-RULE-ONE-AC03, SECRET-RULE-ONE-AC04; reuse: stale_skills (scripts/dist.py:519))
-- [ ] 2.3 Docs in CONTRIBUTING.md and ARCHITECTURE.md (covers: SECRET-RULE-ONE-AC05; new pattern: prose only, no code)
+- [x] 2.1 Source file and `scripts/secret_rule.py` (covers: SECRET-RULE-ONE-AC01, SECRET-RULE-ONE-AC02, SECRET-RULE-ONE-AC04; new pattern: pure list sync over a path-to-bytes map)
+- [x] 2.2 Wire `dist.py` skills, skills --check and dist (covers: SECRET-RULE-ONE-AC02, SECRET-RULE-ONE-AC03, SECRET-RULE-ONE-AC04; reuse: stale_skills (scripts/dist.py:519))
+- [x] 2.3 Docs in CONTRIBUTING.md and ARCHITECTURE.md (covers: SECRET-RULE-ONE-AC05; new pattern: prose only, no code)

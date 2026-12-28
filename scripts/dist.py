@@ -17,7 +17,10 @@ in `build/dist/` is written and the run is refused with the command to run.
 `plugin/cli/src/specone/templates/skills/specone-<skill>/` from `plugin/skills/`
 (INSTALL-ANY-TOOL-AC02); `make dist` refuses a commit whose portable skills
 are stale. The render comes from `specone.tools`, so run it with the CLI's
-`src` folder on `PYTHONPATH` (the Makefile does).
+`src` folder on `PYTHONPATH` (the Makefile does). Before the render, it writes
+the secret-file list of `scripts/blocks/secret-files.md` into every agent and
+skill (`secret_rule`, SECRET-RULE-ONE); `--check` and `make dist` refuse a
+copy that differs, and an unclear list refuses with no file written.
 
 `make skill-releases` (`dist.py releases [--check]`) writes
 `plugin/cli/src/specone/templates/skill-releases.json`: for each portable skill,
@@ -69,6 +72,7 @@ from specone.tools import PREFIX, owner_only, render_portable
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import release_check  # reuse: _tag_rule, the one loader of fetch_release_tag.py
+import secret_rule  # SECRET-RULE-ONE: the one source of the secret-file list
 
 DIST_BRANCH = "dist"
 DIST_REF = f"refs/heads/{DIST_BRANCH}"
@@ -591,24 +595,91 @@ def blob_files(repo: Path, entries: Sequence[Entry], prefixes: Sequence[str]) ->
     return files
 
 
+def worktree_source(repo: Path) -> bytes | None:
+    """Reads `scripts/blocks/secret-files.md` from the working tree.
+
+    Args:
+        repo: The repository root.
+
+    Returns:
+        Its bytes, or None when it is missing.
+
+    Raises:
+        DistError: When it is a symlink (never followed).
+    """
+    path = repo / secret_rule.SOURCE
+    if path.is_symlink():
+        raise DistError(f"refusing symlink(s): {secret_rule.SOURCE}; replace them with files")
+    return path.read_bytes() if path.is_file() else None
+
+
+def commit_source(repo: Path, commit: str) -> bytes | None:
+    """Reads `scripts/blocks/secret-files.md` from a commit, or None when it is not there."""
+    found = [
+        Entry(mode, path, sha)
+        for mode, kind, sha, path in _ls_tree(repo, commit, "--", secret_rule.SOURCE)
+        if kind == "blob" and mode != SYMLINK_MODE and path == secret_rule.SOURCE
+    ]
+    return blob_files(repo, found, ["scripts"]).get(secret_rule.SOURCE)
+
+
+def with_source(files: Mapping[str, bytes], source: bytes | None) -> dict[str, bytes]:
+    """Adds the source file's bytes to a file map when it exists."""
+    return {**files, secret_rule.SOURCE: source} if source is not None else dict(files)
+
+
+def secret_list_problems(files: Mapping[str, bytes]) -> list[str]:
+    """Names each target whose secret-file list is unclear or differs from the source.
+
+    Args:
+        files: Repo-relative paths mapped to bytes, with the source file.
+
+    Returns:
+        One `path: reason` line per problem; empty when every copy is equal.
+    """
+    result = secret_rule.sync(files)
+    drift = f"its secret-file list differs from {secret_rule.SOURCE}"
+    return [*result.errors, *(f"{path}: {drift}" for path in result.drifted)]
+
+
 def write_skills(repo: Path) -> int:
-    """Rewrites the portable skills folder from `plugin/skills/` (`make skills`).
+    """Writes the secret-file lists, then the portable skills folder (`make skills`).
+
+    Every new file is built in memory before the first write (SECRET-RULE-ONE).
 
     Args:
         repo: The repository root.
 
     Returns:
         The number of skill folders written.
+
+    Raises:
+        DistError: When a secret-file list cannot be written; no file is written.
     """
-    want = portable_render(worktree_files(repo, RENDER_DIRS))
+    files = worktree_files(repo, RENDER_DIRS)
+    result = secret_rule.sync(with_source(files, worktree_source(repo)))
+    if result.errors:
+        raise DistError("; ".join(result.errors) + "; no file was written")
+    files.update(result.new)
+    want = portable_render(files)
+    for path, data in result.new.items():
+        _write(repo / path, path, data)
     target = repo / PORTABLE_DIR
     if target.exists():
         shutil.rmtree(target)
     for path, data in want.items():
         dest = repo / path
         dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(data)
+        _write(dest, path, data)
     return len({p.split("/")[len(PORTABLE_DIR.split("/"))] for p in want})
+
+
+def _write(dest: Path, name: str, data: bytes) -> None:
+    """Writes one file; a write error becomes a `DistError` naming it."""
+    try:
+        dest.write_bytes(data)
+    except OSError as exc:
+        raise DistError(f"could not write {name}: {exc.strerror or exc}") from exc
 
 
 def dist_markdown(path: str, data: bytes, shipped: frozenset[str] | set[str]) -> bytes:
@@ -778,6 +849,10 @@ def _checked_entries(repo: Path, commit: str | None) -> tuple[list[Entry], dict[
         if commit is not None
         else worktree_files(repo, prefixes)
     )
+    source = worktree_source(repo) if commit is None else commit_source(repo, commit)
+    problems = secret_list_problems(with_source(files, source))
+    if problems:  # SECRET-RULE-ONE-AC03
+        raise DistError(f"{'; '.join(problems)}. Run make skills, commit, then run make dist again")
     stale = stale_skills(files)
     if stale:
         raise DistError(_stale_message(stale))
@@ -995,7 +1070,13 @@ def skills_main(path: Path, *, check: bool) -> int:
     repo = path.resolve()
     try:
         if check:
-            stale = stale_skills(worktree_files(repo, [*RENDER_DIRS, PORTABLE_DIR]))
+            files = worktree_files(repo, [*RENDER_DIRS, PORTABLE_DIR])
+            problems = secret_list_problems(with_source(files, worktree_source(repo)))
+            for problem in problems:  # SECRET-RULE-ONE-AC03, AC04
+                print(f"make skills: {problem}; run make skills", file=sys.stderr)
+            if problems:
+                return 1
+            stale = stale_skills(files)
             if stale:
                 print(f"make skills: {_stale_message(stale)}", file=sys.stderr)
                 return 1

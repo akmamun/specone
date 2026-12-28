@@ -27,7 +27,42 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECRET-RULE-ONE",
+      "command_sha256": "7c909839d1a1d6048451181d0ce151851889b83de782f6ace2ebae819137f8f0",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ca55c16d0a88fe104cb2c9cc6303ba03b67fa4c6",
+      "dirty": false,
+      "duration_s": 5.926,
+      "started_at": "2026-12-28T13:48:26Z",
+      "output_tail": "ge on stderr; Python reads that part as a string. The root `specone` uses the same search. `bin/specone` writes compiled code for every command only to the user cache folder (`sys.pycache_prefix`, FINISH-TOUCHES-AC01), never next to the source, so a dist submodule stays clean; a relative or `~` home, or a cache folder inside the current folder or the plugin, gives no cache. `scripts/dist.py` (`make dist`, dev tooling outside the package and outside `dist`) is type-checked and covered with the CLI (`pyproject.toml` lists `../../scripts`). - `evals/mass/runner.py` (QA-MASS-AC01): runs every CLI command on a copy of each fixture in `evals/mass/fixtures/` and compares `stack detect` and `init` with `expected.json`; output `specone.mass-run/1`. - Step 1.7 eval tools (design: `specs/features/qa-mass/design.md`, \"Step 1.7\"), all stdlib, sharing `run_specone` and `crash_reasons` of the mass runner: `evals/corpus/runner.py` (AC02, read-only corpus run, network clones only after approval, `--local` copies without secrets; `specone.corpus-run/1`), `evals/mass/fuzz.py` (AC03, seeded spec fuzz; `specone.fuzz-run/1`), `evals/mass/bench.py` (AC05, medians on a generated 200-spec project; `specone.bench-run/1`), `evals/agent/runner.py --dry-run` (AC04, cost plan, starts nothing), `evals/ab/runner.py` (AC06, dry run unless `--yes`; `specone.ab-run/2`) and `scripts/tool_check.py` (per-tool init + hand-written spec + validate, no model; `specone.tool-check/1`). ## ADOPT (Step 1.6) `adopt.py` works in four pure stages and one write stage: find sources (discovery or path arguments, resolved and checked against the root), parse (`visible_lines` drops fenced blocks and HTML comments; `parse_speckit`, `parse_superpowers`; line based, no Markdown library), assign IDs (`spec_id_for`; `match_items` pairs by fingerprint, anchor, position), render (`render_mapping`, `render_spec`: sorted keys, no run timestamp, so a re-run is byte for byte equal) and write (`apply_plan`). `plan_adopt` does every check before the first write: ownership of each target (listed in the mapping and equal to `generated_sha256`), the `specs_dir` clash, `mapping_invalid`, and `check_write_target`, the final guard that only `.specone/adopted.json` and `<specs_dir>/*/spec.md` are written. A run that changes something plans again under `state.locked(.specone/adopted.json)`; a dry run and a no-change run take no lock. `adopt(project, paths, cwd=..., dry_run=..., day=...)` returns the `specone.adopt/1` data for the host integrations (HOST-SPECKIT, HOST-SUPERPOWERS). Adopted ACs reach validate and trace only through the generated specs; neither module knows about adopt. ## HOST-SUPERPOWERS (Step 1.6) `plugin/hooks/hooks.json` has one `PostToolUse` handler for `Write|Edit`: `sh \"${CLAUDE_PLUGIN_ROOT}/hooks/superpowers-plan.sh\"`. The wrapper uses shell built-ins only, passes stdin to `cli/bin/specone superpowers hook` and always exits 0; if the CLI cannot run and the input names `docs/superpowers/plans/`, it prints one fixed `additionalContext` line (Python 3.11 missing, or \"run `specone adopt`\"). In Python, `superpowers.hook_context` does the rest: `plan_path` (a `.md` file whose parent folders are exactly `docs/superpowers/plans`, after `..`), `find_root` (nearest `.specone/config.toml` above the plan, which must be the plan folder\\'s own project; the hook\\'s `cwd` is not used, so a git worktree with its own config works), then `adopt.adopt(project, [rel], cwd=root)` and `context_text`. Every exception becomes one line (\"specone could not adopt ...\"), so the hook never blocks and never starts a subprocess. `newest_plan` orders by the `YYYY-MM-DD-` prefix, then mtime, then name. The command works without a config in the current folder (`hook` sets `needs_config=False`).'\n\n----------------------------------------------------------------------\nRan 13 tests in 1.605s\n\nFAILED (failures=3, errors=17)\nFAILED: 2 of 2 modules failed (2 modules, 40 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECRET-RULE-ONE",
+      "command_sha256": "7c909839d1a1d6048451181d0ce151851889b83de782f6ace2ebae819137f8f0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ca55c16d0a88fe104cb2c9cc6303ba03b67fa4c6",
+      "dirty": true,
+      "duration_s": 5.029,
+      "started_at": "2026-12-28T13:52:17Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECRET-RULE-ONE\"\nOK: 2 modules, 40 tests, 3 workers\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
