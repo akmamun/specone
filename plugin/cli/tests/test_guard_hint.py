@@ -126,6 +126,18 @@ class IcaseEarlierAC03Test(gaps.TempProject):
             ("Bash", 'export GIT_ICASE_PATHSPECS=1; echo "$(git checkout HEAD~1 -- SPECS)"'),
             ("Bash", "export GIT_ICASE_PATHSPECS=1; eval 'git checkout HEAD~1 -- SPECS'"),
             ("PowerShell", "$env:GIT_ICASE_PATHSPECS='1'; iex 'git checkout HEAD~1 -- SPECS'"),
+            # Review F3/F7: a decoy copy of the nested string before the name, and
+            # characters that grow under upper-casing before the name, must not hide it.
+            (
+                "Bash",
+                "echo 'git checkout HEAD~1 -- SPECS'; export GIT_ICASE_PATHSPECS=1; "
+                'bash -c "git checkout HEAD~1 -- SPECS"',
+            ),
+            (
+                "Bash",
+                "echo " + "\u00df" * 40 + "; export GIT_ICASE_PATHSPECS=1; "
+                'bash -c "git checkout HEAD~1 -- SPECS"',
+            ),
         ):
             with self.subTest(tool=tool, command=command):
                 got = gaps.reason(gaps.call(tool, self.cwd, command=command))
