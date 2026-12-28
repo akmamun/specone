@@ -12,12 +12,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 MESSAGE = "the repository path has a space; move the repository to a path without spaces"
-NODE_TEST = "node --test"
+NODE_TEST = "node --test 'src/todos/**/*.test.js' 'src/todos/**/*_test.js'"
 RELEASE = REPO / ".github" / "workflows" / "release.yml"
 GATE_STEP = "- name: macOS tests passed on the tagged commit"
 
@@ -61,7 +62,8 @@ class NodeSeedTest(unittest.TestCase):
             with self.subTest(seed=seed):
                 self.assertEqual(package["scripts"]["test"], NODE_TEST)
         scenario = REPO / "evals" / "implement" / "09-green-retry-limit.toml"
-        self.assertIn(f"scripts.test='{NODE_TEST} && exit 1'", scenario.read_text("utf-8"))
+        commands = tomllib.loads(scenario.read_text("utf-8"))["setup"]["commands"]
+        self.assertIn(f'npm pkg set scripts.test="{NODE_TEST} && exit 1"', " ".join(commands))
 
     @unittest.skipIf(shutil.which("node") is None, "node not installed")
     def run_seed(self, name: str, body: str) -> int:
@@ -79,6 +81,21 @@ class NodeSeedTest(unittest.TestCase):
         for name in ("important_test.js", "important.test.js"):
             with self.subTest(name=name):
                 self.assertEqual(self.run_seed(name, ""), 0)
+
+    @unittest.skipIf(shutil.which("node") is None, "node not installed")
+    def test_DEV_PORTABLE_AC02_other_tests_do_not_run(self) -> None:
+        # A failing test outside src/todos/ (the seed's TypeScript test) is not run.
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (root / "src" / "lib").mkdir(parents=True)
+        (root / "src" / "lib" / "price.test.js").write_text("throw new Error('x');\n", "utf-8")
+        (root / "src" / "todos").mkdir()
+        ok = "require('node:test')('t', () => {});\n"
+        (root / "src" / "todos" / "a").mkdir()
+        (root / "src" / "todos" / "a" / "deep_test.js").write_text(ok, encoding="utf-8")
+        done = subprocess.run(
+            ["sh", "-c", NODE_TEST], cwd=root, capture_output=True, text=True, check=False
+        )
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
     @unittest.skipIf(shutil.which("node") is None, "node not installed")
     def test_DEV_PORTABLE_AC02_failing_test_in_either_style_fails(self) -> None:
@@ -156,8 +173,8 @@ class ReleaseGateTest(unittest.TestCase):
     def test_DEV_PORTABLE_AC03_gate_is_publish_first_step_with_checks_read(self) -> None:
         text = RELEASE.read_text(encoding="utf-8")
         publish = text[text.index("\n  publish:") :]
-        steps = publish[publish.index("    steps:") :]
-        first = steps.splitlines()[1].strip()
+        steps = publish[publish.index("    steps:") :].splitlines()[1:]
+        first = next(line.strip() for line in steps if not line.strip().startswith("#"))
         self.assertEqual(first, GATE_STEP)
         block = publish[publish.index("    permissions:") : publish.index("    steps:")]
         perms = {line.split("#")[0].strip() for line in block.splitlines()[1:] if line.strip()}
