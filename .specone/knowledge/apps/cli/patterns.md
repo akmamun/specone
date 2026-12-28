@@ -9,7 +9,7 @@
 ## How we pick a spec's base and diff
 
 - Use: `plugin/cli/src/specone/branch.py:104` (`branch_start`: a valid recorded `branch_base`, else the merge base with `main`/`master`, or `origin/<name>` when the local one is a strict ancestor; refs are only read, never fetched)
-- Helper: lane count, review scope, task commits and `map --fill` call `branch_start`; `findings scope` (`plugin/cli/src/specone/findings.py:2188`) adds `--base`, last review, `--full`; agents never diff by hand
+- Helper: lane count, review scope, task commits and `map --fill` call `branch_start`; `findings scope` (`plugin/cli/src/specone/findings.py:2215`) adds `--base`, last review, `--full`; agents never diff by hand
 - Paths: `plugin/cli/src/specone/branch.py`, `plugin/cli/src/specone/findings.py`
 
 ## How we find a spec's own commits and their files
@@ -104,7 +104,7 @@
 
 ## How findings close and review rounds count
 
-- Use: `plugin/cli/src/specone/findings.py:1714` (a finding closes only when its baseline changed; `baseline unknown` keeps it open; closure records `fixed_by`)
+- Use: `plugin/cli/src/specone/findings.py:1741` (a finding closes only when its baseline changed; `baseline unknown` keeps it open; closure records `fixed_by`)
 - Helper: the end review stores `ac_sha256`, so done's spec edits keep it current; the task-review guard counts task commits by committer date `%ct` (`plugin/cli/src/specone/workflow.py:381`), failing closed
 - Paths: `plugin/cli/src/specone/findings.py`, `plugin/cli/src/specone/workflow.py`
 
@@ -116,7 +116,7 @@
 
 ## How JSON output carries fields and error codes
 
-- Use: `plugin/cli/src/specone/findings.py:1750` (`_add` pops `same_as` before checks; `INPUT_FIELDS` leaves it out)
+- Use: `plugin/cli/src/specone/findings.py:1777` (`_add` pops `same_as` before checks; `INPUT_FIELDS` leaves it out)
 - Helper: a code goes first in the error text (`bad_same_as: ...`); a two-shape output uses `oneOf` (`schema_check.py`)
 - Paths: `plugin/cli/src/specone/findings.py`, `plugin/cli/tests/schema_check.py`, `docs/schemas/testrun-1.schema.json`
 
