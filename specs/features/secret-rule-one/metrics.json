@@ -32,6 +32,36 @@
       "value": "testable: AC05 \"each says that ...\" is vague for a test; name the strings each doc must contain (`scripts/blocks/secret-files.md`, `make skills`, `DENYLIST`).",
       "step": null,
       "at": "2026-12-28T13:26:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC01 checked the frozen PLUGIN-BASE block against the source, so each list change still edited that spec, the reason the spec rejects it as source",
+      "step": null,
+      "at": "2026-12-28T13:37:12Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: AC05 and the first scenario omitted the hand-kept copies (docs/install.md, docs/security.md, AGENTS.md template)",
+      "step": null,
+      "at": "2026-12-28T13:37:12Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: the list end was not tied to the first setting phrase after the start; later config.toml mentions could be overwritten",
+      "step": null,
+      "at": "2026-12-28T13:37:13Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 missed non-UTF-8 targets, one-line lists and a write error partway through",
+      "step": null,
+      "at": "2026-12-28T13:37:13Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Glossary lacked DENYLIST, portable skill, owner-only skill and setting phrase",
+      "step": null,
+      "at": "2026-12-28T13:37:13Z"
     }
   ],
   "summary": null

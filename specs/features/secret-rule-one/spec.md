@@ -15,7 +15,7 @@ last_reviewed: 2026-12-28
 ## Purpose
 
 Every specone agent and skill tells the model never to open secret files,
-and lists them: about 1 KB of text with the 53 built-in patterns. Today a
+and lists them: about 1 KB of text with every built-in pattern. Today a
 person copies that list by hand into 18 files (7 agents in
 `plugin/agents/` and 11 skills in `plugin/skills/`); `make skills` then
 copies it into the portable skill folders. Each change to the list means
@@ -31,8 +31,8 @@ their full copy.
 ## Users and scenarios
 
 - A maintainer adds a pattern to `DENYLIST`. They add it to the source
-  file once and run `make skills`; all 18 files and the portable copies
-  get it.
+  file and to the other copies `CONTRIBUTING.md` lists (AC05), and run
+  `make skills`; all 18 target files and the portable copies get it.
 - A maintainer edits the list in one agent by hand. `make check` fails and
   names that file; `make skills` puts the source text back.
 - A user who copies one portable `specone-*` skill folder alone still has
@@ -57,11 +57,8 @@ their full copy.
   through "the `[secrets] files` entries in `.specone/config.toml`", with
   the line breaks the copies use
 - **And** its backtick-quoted patterns, before the setting phrase, are
-  exactly `DENYLIST` in `plugin/cli/src/specone/secrets.py`, in order (53
-  patterns); one missing, extra or moved pattern fails the test
-- **And** the list inside the PLUGIN-BASE `shared:secret-files` block
-  equals the source file word for word (line breaks aside); a difference
-  fails the test
+  exactly `DENYLIST` in `plugin/cli/src/specone/secrets.py`, in order,
+  however many it holds; one missing, extra or moved pattern fails the test
 
 ### SECRET-RULE-ONE-AC02: make skills writes the list into every target file
 
@@ -75,6 +72,9 @@ their full copy.
   each file keeps its own words before the list (such as "Never read
   secret files:") and its own text after it; every list line after the
   first gets the indent of that file's second list line
+- **And** the list ends at the first "the `[secrets] files` entries in
+  `.specone/config.toml`" after the list start; later mentions of
+  `.specone/config.toml` in the file are never touched
 - **And** the portable copies under
   `plugin/cli/src/specone/templates/skills/` (including their
   `references/` agent copies) then hold the new list, rendered as before
@@ -98,9 +98,10 @@ their full copy.
 ### SECRET-RULE-ONE-AC04: A missing or unclear list refuses and writes nothing (fail closed)
 
 - **Given** one of these cases: the source file is missing, empty or not
-  valid UTF-8; a target file has no list; a target file has the list start
-  (`` `.env`, `.env.*`, ``) more than once; or a list start has no end
-  ("`.specone/config.toml`") after it
+  valid UTF-8; a target file is not valid UTF-8; a target file has no list;
+  a target file has the list start (`` `.env`, `.env.*`, ``) more than
+  once; a list start has no end (AC02) after it; or a target's list is on
+  one line (so it has no second line to take the indent from)
 - **When** `make skills` or `dist.py skills --check` runs
 - **Then** it exits 1 and names the file and the reason; `make skills`
   writes no file at all, not even the files that had no problem
@@ -113,8 +114,9 @@ their full copy.
 - **When** the unit tests read them
 - **Then** each names `scripts/blocks/secret-files.md`, `make skills`
   and `DENYLIST`, and says that a list change edits `DENYLIST`, that
-  file and the review Action's mirror, and that the copies in agents and
-  skills are never edited by hand
+  file, the review Action's mirror, `docs/install.md`, `docs/security.md`
+  and the `AGENTS.md` template, then runs `make skills`, and that the
+  copies in agents and skills are never edited by hand
 
 ## Constraints and non-goals
 
@@ -125,8 +127,10 @@ their full copy.
   (CLI-PROJECT-AC03)". Its Constraints say the shared blocks "are defined
   only here" and "each skill keeps an exact copy". Change: the list part
   of `secret-files` now comes from `scripts/blocks/secret-files.md`, and
-  `make skills` writes the skill copies. The spec block stays and is
-  checked equal to the source (AC01). The other shared blocks do not
+  `make skills` writes the skill copies. The spec block stays to show
+  the wording, but its list part is no longer checked: the skill copies'
+  list part is checked against the source file (AC01, AC03), so a list
+  change never edits this frozen spec. The other shared blocks do not
   change.
 - Amends SECURITY-HARDEN-AC04 (frozen). Its text: "the `shared:secret-files`
   block in every skill, the secret-file line of every agent in
@@ -165,6 +169,8 @@ their full copy.
 - No markers (HTML comments) are added to agent or skill files: the text
   the model reads stays the same. The list is found by its first and last
   words; AC04 makes every unclear case a refusal.
+- `make skills` builds every new file text in memory before its first
+  write; a write error exits 1 and names the file.
 - The source file lives under `scripts/`, so it does not ship on the
   `dist` branch or in the plugin; only the generated copies ship.
 - No runtime behavior changes: no CLI command, hook, guard rule, deny
@@ -189,6 +195,15 @@ their full copy.
   `make skills` writes from the source file.
 - **Source file:** `scripts/blocks/secret-files.md`, the one place a
   person edits the list text.
+- **DENYLIST:** the built-in tuple of secret-file patterns in
+  `plugin/cli/src/specone/secrets.py` (CLI-PROJECT-AC03).
+- **Portable skill:** a stand-alone `specone-*` skill folder under
+  `plugin/cli/src/specone/templates/skills/`, rendered from the plugin by
+  `make skills` (INSTALL-ANY-TOOL-AC06).
+- **Owner-only skill:** a skill with `disable-model-invocation: true`
+  (today `approve` and `waive`); it holds no secret list.
+- **Setting phrase:** the closing words "the `[secrets] files` entries in
+  `.specone/config.toml`", where the list ends.
 
 ## Open questions
 
@@ -196,3 +211,4 @@ their full copy.
 
 - 2026-12-28: Created.
 - 2026-12-28: Spec review (inline, no subagent tool): 5 findings applied (owner-only by front matter, idempotence instead of "starting tree", list bounds only, indent rule, exact doc strings).
+- 2026-12-28: Fresh spec-reviewer pass: 5 findings applied (the PLUGIN-BASE block is no longer checked against the source, the reviewer's recommended fix for the contradiction with the rejected option; AC05 and the scenario name every hand-kept copy; the list ends at the first setting phrase; AC04 adds non-UTF-8 targets and one-line lists, and writes are built in memory first; Glossary terms). AC01 no longer fixes the pattern count, since another v0.34 spec grows `DENYLIST`.
