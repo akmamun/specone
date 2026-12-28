@@ -106,8 +106,8 @@ class InitLinkAC02(unittest.TestCase):
 
 class DistSizeAC03(unittest.TestCase):
     def test_QUESTIONS_ONCE_AC03_dist_within_unchanged_budget(self) -> None:
-        # QUESTIONS-ONCE-AC03: the dist tree of HEAD is at or under the 2400 KB (owner decision 2026-12-28, was 2250)
-        # budget, and the budget is unchanged.
+        # QUESTIONS-ONCE-AC03: the dist tree of HEAD is at or under the 2400 KB
+        # (owner decision 2026-12-28, was 2250) budget, and the budget is unchanged.
         dist = dist_module()
         self.assertEqual(dist.DIST_MAX_KB, 2400)
         try:
