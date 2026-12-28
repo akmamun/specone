@@ -48,7 +48,7 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T13:52:44Z",
-            "seen_commit": "65d6651266f7b4c893193b62620171fdcdb76aef",
+            "seen_commit": "363f267530b954faba5808206fa92403c2e4176a",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -61,13 +61,13 @@
       "properties": {
         "spec_id": "TEST-SPEC-EVALS",
         "last_review": {
-          "commit": "65d6651266f7b4c893193b62620171fdcdb76aef",
+          "commit": "363f267530b954faba5808206fa92403c2e4176a",
           "spec_sha256": "18f13f254dc645544fbf774eacc0189c8cc84bec7f0d3c810df1a64f3ac1aebd",
           "ac_sha256": "fb57e574e7ca10a58d6a045a3d314b00a05e987effabd2d97966149f77708317",
-          "at": "2026-12-28T14:10:46Z",
+          "at": "2026-12-28T14:30:54Z",
           "lenses": {
-            "spec-compliance": "65d6651266f7b4c893193b62620171fdcdb76aef",
-            "security": "65d6651266f7b4c893193b62620171fdcdb76aef"
+            "spec-compliance": "363f267530b954faba5808206fa92403c2e4176a",
+            "security": "363f267530b954faba5808206fa92403c2e4176a"
           },
           "base_from": "last_review",
           "dirty_lenses": []

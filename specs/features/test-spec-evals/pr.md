@@ -24,6 +24,8 @@ feat(TEST-SPEC-EVALS): make test-spec finds eval tool tests, and drafts name fai
 | red | `make -C ../.. test-spec SPEC=TEST-SPEC-EVALS` | 2 | 3.5 s |
 | green | `make -C ../.. test-spec SPEC=TEST-SPEC-EVALS` | 0 | 16.9 s |
 | verify | `make -C ../.. check` | 0 | 950.4 s |
+| verify | `make -C ../.. check` | 2 (GUARD-SHELL-AC06 wall-clock timing under load) | 1096.0 s |
+| green | `make -C ../.. test-spec SPEC=TEST-SPEC-EVALS` (after applying ca8f2140, no behavior change) | 0 | see state.json |
 
 ## Review
 

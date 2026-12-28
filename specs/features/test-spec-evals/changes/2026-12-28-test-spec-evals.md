@@ -29,6 +29,7 @@
 - Amends TEST-FAST-AC01 and AGENT-LOOP-AC01, as the approved Constraints say; the AGENT-LOOP-AC01 tests now expect five jobs, `evals` last.
 - Built on the track branch `track/v035-test-spec-evals` (maintainer batch workflow), not on `feat/test-spec-evals`.
 - No subagents were available in this run: the plan, the tests, the code, both review lenses and the spec sync ran inline, each by its agent file.
+- The first verify at the done commit failed on GUARD-SHELL-AC06, a wall-clock timing test, under heavy machine load. The batch fix ca8f2140 (timing tests measure CPU time) was applied to this track as a no-behavior-change fix; green, review and verify then ran again.
 - No forced moves, no waivers.
 
 ## Follow-ups
