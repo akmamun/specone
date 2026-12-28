@@ -106,10 +106,10 @@ _SECRET_NAME_RE = re.compile(r"(?i)key|secret|token|password")
 # An unquoted value of 8+ characters up to the next whitespace.
 SECRET_UNQUOTED_RE = re.compile(r"""(?<![\w.-])([\w.-]{1,128})(\s*[:=][ \t]*)([^\s"'*]\S{7,})""")
 # A `Bearer` token, and a private key block with no END line (the CLI's rules).
-BEARER_RE = re.compile(r"(?i)\b(bearer\s+)[A-Za-z0-9._~+/-]{16,}=*")
+BEARER_RE = re.compile(r"(?i)\b(bearer[ \t]+)[A-Za-z0-9._~+/-]{16,}=*")
 CUT_KEY_RE = re.compile(
     r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----"
-    r"\s*[A-Za-z0-9+/=]{8,}(?:\s+[A-Za-z0-9+/=]{8,})*"
+    r"(?:\s|\\[nr])*[A-Za-z0-9+/=]+(?:(?:\s|\\[nr])+[A-Za-z0-9+/=]+)*"
 )
 
 
@@ -438,10 +438,12 @@ def is_secret(path: str) -> bool:
     Returns:
         True when the file must never go into a request.
     """
-    parts = path.replace("\\", "/").split("/")
-    low = [_windows_name(part.lower()) for part in parts if part not in ("", ".")]
+    low = [part.lower() for part in path.replace("\\", "/").split("/") if part not in ("", ".")]
     if not low:
         return False
-    if _built_in(low):
+    windows = [_windows_name(part) for part in low]  # a second check, never a replacement
+    forms = [low] if windows == low else [low, windows]
+    if any(_built_in(form) for form in forms):
         return True
-    return not _specone_file(low) and any(_entry_hit(entry, low) for entry in _ENTRIES)
+    own = _specone_file(low)  # specone's own files: by the name as written
+    return not own and any(_entry_hit(entry, form) for entry in _ENTRIES for form in forms)

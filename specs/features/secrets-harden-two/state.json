@@ -95,6 +95,23 @@
       "move_index": 7,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECRETS-HARDEN-TWO",
+      "command_sha256": "d43b750c67f9fe143772cbf7aa834200a6cf1881afd0b2f5f68839a293929cb5",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2a22cac445500cf193d691df855a7ba1ad70b3f3",
+      "dirty": true,
+      "duration_s": 1.742,
+      "started_at": "2026-12-28T07:21:11Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECRETS-HARDEN-TWO\"\nOK: 2 modules, 39 tests, 7 workers (load 3.1 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

@@ -189,12 +189,13 @@ _SECRET_NAME_RE = re.compile(r"(?i)key|secret|token|password")
 SECRET_UNQUOTED_RE = re.compile(r"""(?<![\w.-])([\w.-]{1,128})(\s*[:=][ \t]*)([^\s"'*]\S{7,})""")
 # A `Bearer` token of 16+ token characters (SECRETS-HARDEN-TWO-AC02). Masking
 # only, not an audit kind.
-BEARER_RE = re.compile(r"(?i)\b(bearer\s+)[A-Za-z0-9._~+/-]{16,}=*")
+BEARER_RE = re.compile(r"(?i)\b(bearer[ \t]+)[A-Za-z0-9._~+/-]{16,}=*")
 # A private key block with no END line, as in a cut-off log (SECRETS-HARDEN-TWO-AC03):
-# key data runs split by whitespace, so matching stays linear. Masking only.
+# key data runs split by whitespace or a `\n`/`\r` escape (a JSON string). The
+# separators share no character with the runs, so matching stays linear. Masking only.
 CUT_KEY_RE = re.compile(
     r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----"
-    r"\s*[A-Za-z0-9+/=]{8,}(?:\s+[A-Za-z0-9+/=]{8,})*"
+    r"(?:\s|\\[nr])*[A-Za-z0-9+/=]+(?:(?:\s|\\[nr])+[A-Za-z0-9+/=]+)*"
 )
 
 
@@ -831,10 +832,13 @@ def _plain_name(text: str) -> bool:
     anywhere in the text; anything else takes the full match.
     """
     low = text.lower()
-    name = _windows_name(low.replace("\\", "/").rsplit("/", 1)[-1])
-    if name in ("", ".", "..") or name in _PATH_ENDS or _FOLDER_RE.search(low):
+    if _FOLDER_RE.search(low):
         return False
-    return not _name_hit(name)
+    name = low.replace("\\", "/").rsplit("/", 1)[-1]
+    for form in {name, _windows_name(name)}:  # both: the Windows form only adds (AC04)
+        if form in ("", ".", "..") or form in _PATH_ENDS or _name_hit(form):
+            return False
+    return True
 
 
 def secret_match(
@@ -877,12 +881,28 @@ def _secret_match(path: str | os.PathLike[str], rules: SecretRules, allow: bool)
     parts, inside = _split(path, rules)
     if not parts:
         return None
-    parts = [_windows_name(part) for part in parts]
+    # specone's own files are known by their name as written; the Windows form
+    # (SECRETS-HARDEN-TWO-AC04) is a second check, never a replacement.
+    own = (
+        bool(rules.entries)
+        and inside
+        and _specone_file([p.lower() for p in parts], rules.specs_dir)
+    )
+    hit = _parts_match(parts, inside, own, rules, allow)
+    windows = [_windows_name(part) for part in parts]
+    if hit is None and windows != parts:
+        hit = _parts_match(windows, inside, own, rules, allow)
+    return hit
+
+
+def _parts_match(
+    parts: list[str], inside: bool, own: bool, rules: SecretRules, allow: bool
+) -> str | None:
+    """The secret file or path one form of a path's parts names, or None."""
     low = [part.lower() for part in parts]
     hit = _built_in(low, parts)
     if not rules.entries:
         return hit
-    own = inside and _specone_file(low, rules.specs_dir)
     joined = "/".join(low)
     for entry in rules.entries:
         if entry.allow:
