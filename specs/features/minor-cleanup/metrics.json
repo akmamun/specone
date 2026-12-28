@@ -56,6 +56,54 @@
       "value": "readability: Purpose had one sentence over 60 words and \"wrapper\" was not in the Glossary; split into a list and added the term.",
       "step": null,
       "at": "2026-12-28T13:31:48Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC06 gave links outside the project init_path_link while SECRET-MASK-AC04 gives them init_path_outside",
+      "step": null,
+      "at": "2026-12-28T13:37:49Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: Glossary 'Record files' clashed with SHARED-TREE's term of the same name",
+      "step": null,
+      "at": "2026-12-28T13:37:50Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC10 covered only _git, not _git_out or tool_live.py's git status",
+      "step": null,
+      "at": "2026-12-28T13:37:50Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 did not say whether a failed model request keeps the note",
+      "step": null,
+      "at": "2026-12-28T13:37:50Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC06's no-follow race rule had no Windows behavior",
+      "step": null,
+      "at": "2026-12-28T13:37:50Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: AC07 did not say other specs' review.sarif, pr.md and change notes stay added at a root specs folder",
+      "step": null,
+      "at": "2026-12-28T13:37:50Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Glossary lacked the ! form, code name, hunk and launcher",
+      "step": null,
+      "at": "2026-12-28T13:37:50Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: AC01's Then and wrapper And were 50-word sentences",
+      "step": null,
+      "at": "2026-12-28T13:37:51Z"
     }
   ],
   "summary": null

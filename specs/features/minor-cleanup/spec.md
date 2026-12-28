@@ -25,7 +25,8 @@ spec closes the ones that are still real:
 - a `map --fill` slip when specs live at the project root;
 - owner refusals in Codex and Copilot CLI that skip the `!` form;
 - small doc and skill fixes, a live-check git step that trusts the caller's
-  git settings, and missing `tests:` entries in three done specs.
+  git settings, missing `tests:` entries in four done specs, and two
+  knowledge file slips (a file over its token budget, a stale citation).
 
 Findings that are fixed, closed by a later AC, or accepted by the owner
 stay out (Constraints).
@@ -66,15 +67,15 @@ stay out (Constraints).
 - **When** a Bash or PowerShell call has a word that ends in a code name
   (GUARD-SHELL Glossary), or a wrapper option is followed by more words
 - **Then** the code-name exemption of GUARD-SHELL-AC06 does not apply when
-  a file exists, from the call's working folder, whose name is the whole
-  word or its part after `=` (fail closed): with a file named
+  a file named by the whole word, or by its part after `=`, exists from the
+  call's working folder (fail closed). For example, with a file named
   `uses process.env`, `cat 'uses process.env'` is refused with the
-  secret-file reason, and without that file it is allowed
-- **And** after a wrapper (GUARD-SHELL-AC01: `env`, `sudo`, `nohup` and the
-  like), any shell word (`sh`, `bash`, `zsh`, `dash`, `ksh`) right after an
-  option word is read as a shell, also after the wrapped program's own
-  words (fail closed): `echo 'specone approve X' | sudo -E foo -x bash` is
-  refused with the human-only reason
+  secret-file reason. Without that file it is allowed.
+- **And** after a wrapper (GUARD-SHELL-AC01), any shell word (`sh`, `bash`,
+  `zsh`, `dash`, `ksh`) right after an option word is read as a shell, also
+  after the wrapped program's own words (fail closed). For example,
+  `echo 'specone approve X' | sudo -E foo -x bash` is refused with the
+  human-only reason.
 - **And** `docs/security.md` "What the hook does not stop" names both
   readings in one sentence each, and says they can refuse a harmless call
   on purpose
@@ -118,6 +119,9 @@ stay out (Constraints).
 - **And** the review summary has one note per such file:
   ``Partly reviewed: `<path>`: text after a private key line with no end
   line was masked.``
+- **And** when the model request is sent but fails or times out, the
+  summary still has the note for each such file, next to the failure
+  message
 - **And** a diff with a full key block (BEGIN and END lines), or with no
   key line, adds no such note, and a run that sends no model request (no
   API key) adds none either
@@ -142,9 +146,12 @@ stay out (Constraints).
   file inside or outside the project, or to nothing
 - **When** `specone init` runs, with or without `--dry-run`
 - **Then** init writes nothing through the link (fail closed): the file is
-  skipped with one `init_path_link` warning that names it, the link and its
-  target are unchanged, and init still exits 0; with `--dry-run` the same
-  warning is shown and nothing is written
+  skipped with exactly one warning that names it, the link and its target
+  are unchanged, and init still exits 0; with `--dry-run` the same warning
+  is shown and nothing is written
+- **And** the warning is `init_path_outside` (SECRET-MASK-AC04, as today)
+  when the link's target is outside the project, and `init_path_link` when
+  the target is inside the project or the link leads to nothing inside it
 - **And** a planned file that becomes a link after the plan, before the
   write, is opened without following it, so init stops with exit 1 and
   `cannot write <path>` and the target is unchanged
@@ -193,19 +200,23 @@ stay out (Constraints).
 
 ### MINOR-CLEANUP-AC10: The live check's git runs only in its temp project
 
-- **Given** the eval runner's git helper (`evals/agent/runner.py`), which
-  `scripts/tool_live.py` uses for its temp projects
+- **Given** every git call the live check makes on its temp projects:
+  `_git` and `_git_out` in `evals/agent/runner.py` and the
+  `git status --porcelain` in `scripts/tool_live.py` (`_clean`)
 - **When** the caller's environment has `GIT_*` variables, such as
   `GIT_DIR`, `GIT_WORK_TREE` or `GIT_INDEX_FILE` (as inside a git hook)
-- **Then** the helper runs git without any of them, other than the four
-  identity variables it sets itself (fail closed)
-- **And** a test with `GIT_DIR` pointing at another repository runs the
-  helper's `init` in a temp folder and checks that the other repository is
-  unchanged and the temp folder has its own `.git`
+- **Then** each runs git without any of them, other than the four identity
+  variables `_git` sets itself (fail closed)
+- **And** a test with `GIT_DIR` pointing at another repository runs
+  `_git(temp, "init")` in a temp folder and checks that the other
+  repository is unchanged and the temp folder has its own `.git`; after a
+  commit there, `_git_out(temp, "rev-parse", "HEAD")` returns the temp
+  repository's commit, not the other repository's
 
-### MINOR-CLEANUP-AC11: Three done specs list their test files
+### MINOR-CLEANUP-AC11: Four done specs list their test files
 
-- **Given** the done specs LOOP-SPEED, GUARD-SELF and EVAL-REPLAY
+- **Given** the done specs LOOP-SPEED, GUARD-SELF, EVAL-REPLAY and
+  GUARD-SHELL
 - **When** a test reads their front matter
 - **Then** LOOP-SPEED's `tests` lists `test_loop_speed.py`,
   `test_knowledge_fresh_repo.py`, `test_green_once.py` and
@@ -213,9 +224,28 @@ stay out (Constraints).
 - **And** GUARD-SELF's `tests` lists `plugin/cli/tests/test_guard_self.py`
 - **And** EVAL-REPLAY's `tests` keeps `evals/agent/tests/` and adds
   `plugin/cli/tests/test_eval_replay.py`
+- **And** GUARD-SHELL's `tests` lists `test_guard_shell.py`,
+  `test_guard_gaps.py`, `test_owner_commands_skills.py`, `test_flow_trim.py`
+  and `test_waiver_human.py` (all under `plugin/cli/tests/`), the files its
+  change note `changes/2026-12-28-guard-shell.md` names
 - **And** `specone validate` reports no `approval_stale` for any of the
-  three, and no other part of their `spec.md` changes (besides the History
-  line written with this draft)
+  four, and no other part of their `spec.md` changes (besides the History
+  lines written with this draft)
+
+### MINOR-CLEANUP-AC12: The CLI knowledge files pass their own checks
+
+- **Given** `.specone/knowledge/apps/cli/architecture.md` (1,502 tokens
+  on 2026-12-28) and `.specone/knowledge/apps/cli/patterns.md`, whose
+  "How owner-only commands run" entry cites
+  `plugin/cli/src/specone/owner.py:379`
+- **When** `specone context MINOR-CLEANUP --json` and `specone validate`
+  run
+- **Then** the context result has no `file_over_budget` warning for
+  `architecture.md`: the file is at most `[knowledge] file_token_budget`
+  (1,500) tokens, and it keeps every section heading it has today
+- **And** `specone validate` reports no `knowledge_source_moved` warning
+  for `patterns.md`: the entry cites the `owner.py` line that holds the
+  launcher text check, and its text is otherwise unchanged
 
 ## Constraints and non-goals
 
@@ -244,9 +274,9 @@ stay out (Constraints).
     the launcher ... when its MODE and TARGET equal the ones init chooses
     now": a launcher that is itself a symlink is not rewritten; it is
     skipped with `init_path_link` (AC06).
-  - The front matter `tests:` of LOOP-SPEED, GUARD-SELF and EVAL-REPLAY,
-    which their approvals covered (FILL-KEEPS-APPROVAL-AC01): AC11 adds the
-    listed files; this approval covers them.
+  - The front matter `tests:` of LOOP-SPEED, GUARD-SELF, EVAL-REPLAY and
+    GUARD-SHELL, which their approvals covered (FILL-KEEPS-APPROVAL-AC01):
+    AC11 adds the listed files; this approval covers them.
 - Record fixes written with this draft (no AC, no code): a HOST-FILE-TOOLS
   History line names E2E-FIXES-AC03 as also amended (review F16), and an
   OWNER-INPUT History line names the in-place update of an older specone
@@ -278,12 +308,18 @@ stay out (Constraints).
   SECRET-MASK-AC01 says.
 - AC05 is a source change with no behavior change; the CLI copy moves to a
   table like the Action's.
+- AC06 on Windows, where Python has no no-follow open: init checks that
+  the file is not a link right before it opens it; the plan-time check is
+  the main control there, and the race test runs on macOS and Linux only.
 - AC06's new warning code is added to `docs/cli-json.md` and
   `docs/schemas/init-1.schema.json`.
 - AC07 changes only which files `map --fill` leaves out; SHARED-TREE-AC03
-  stays out of scope for `specs_dir = "."` (its Constraints).
-- AC11 does not add GUARD-SHELL's empty `tests:` list; that spec's tests
-  can be added the same way in a later spec.
+  stays out of scope for `specs_dir = "."` (its Constraints). With
+  `specs_dir = "."`, other specs' `review.sarif`, `pr.md` and change notes
+  are still added as today; only `state.json` and `metrics.json` are left
+  out.
+- AC12 shortens wording only; no knowledge fact is dropped, and the
+  budget and the citation check stay as they are.
 - No new dependency, command or flag.
 - Tests: 1-2 per Then/And clause; no repeated cases.
 
@@ -293,7 +329,13 @@ stay out (Constraints).
   side: it refuses or reads more, or it writes nothing.
 - **Open key line:** a `-----BEGIN ... PRIVATE KEY-----` line with no
   matching end line after it.
-- **Record files (here):** a spec's `state.json` and `metrics.json`.
+- **`!` form:** a line starting with `! ` that Codex CLI and Copilot CLI
+  run as a shell command the owner typed.
+- **Code name:** `process.env`, `import.meta.env`, `Deno.env` or `Bun.env`
+  (GUARD-SHELL Glossary).
+- **Hunk:** one changed block in a diff.
+- **Launcher:** the `.specone/bin/specone` script init writes to run the
+  CLI.
 - **Wrapper:** a command that runs another command, such as `env`, `sudo`,
   `nohup` or `exec`.
 
@@ -303,6 +345,14 @@ stay out (Constraints).
 
 - 2026-12-28: 9 findings applied (inline review, no subagent available): AC01's untestable "code does not change" moved to Constraints; AC02 defines `$name` and reads other forms as code; AC03 pins the kept phrases; AC04 adds no note without a model request; AC06 names the launcher, dangling links and `--dry-run`, and CLI-INIT-AC05 and GUARD-SELF-AC07 join the amend list; AC08 allows today's heading difference; AC09 covers multi-line commands; AC11 allows the History lines; Purpose split and "wrapper" added to the Glossary.
 
+- 2026-12-28: fresh spec-reviewer pass, 8 findings applied: AC06 keeps
+  `init_path_outside` for links that lead outside (one warning per file);
+  the "Record files" Glossary entry, which clashed with SHARED-TREE's, is
+  dropped; AC10 covers `_git_out` and `tool_live.py`'s `git status`; AC04
+  keeps the note when the model request fails; AC06's Windows race check
+  is in Constraints; AC07's kept files are stated; Glossary terms added;
+  AC01's long sentences split.
+
 ## History
 
 - 2026-12-28: Created, from the open minor and nit findings of v0.34 and
@@ -310,3 +360,6 @@ stay out (Constraints).
   SECRET-MASK, SHARED-TREE, SYNC-AMEND, OWNER-INPUT, CODEX-AGENTS) and the
   missing `tests:` entries named in the LOOP-SPEED, GUARD-SELF and
   EVAL-REPLAY change notes.
+- 2026-12-28: Owner approved adding GUARD-SHELL to AC11 and AC12 (the CLI
+  `architecture.md` over its token budget and a stale `owner.py` citation in
+  `patterns.md`).
