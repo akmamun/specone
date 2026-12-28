@@ -556,10 +556,8 @@ class FixcheckAC04Test(FixcheckCase):
         code, payload = self.fixcheck()
         self.assertIn("run_commit", self.assert_failed(payload, code))
 
-    def test_REVIEW_COST_AC04_fix_outside_project_folder_counts(self) -> None:
-        # REVIEW-COST-AC04: with the project in a subfolder of its git repo, a
-        # change outside the project folder counts toward files and lines; the
-        # spec folder's state.json and metrics.json still do not count.
+    def project_in_subfolder(self) -> Path:
+        """Moves the project to `proj/` of a new git repo with `outside/lib.py`; returns the repo."""
         repo = self.root
         shutil.rmtree(repo / ".git")
         proj = repo / "proj"
@@ -574,6 +572,13 @@ class FixcheckAC04Test(FixcheckCase):
         git(repo, "commit", "-q", "-m", "base")
         self.root = proj
         self.since = git(repo, "rev-parse", "HEAD").strip()
+        return repo
+
+    def test_REVIEW_COST_AC04_fix_outside_project_folder_counts(self) -> None:
+        # REVIEW-COST-AC04: with the project in a subfolder of its git repo, a
+        # change outside the project folder counts toward files and lines; the
+        # spec folder's state.json and metrics.json still do not count.
+        repo = self.project_in_subfolder()
         small = {"src/app.py": "x = 2\n" + "x = 1\n" * 59}  # 1 added + 1 deleted
         cases: dict[str, tuple[dict[str, str], str | None]] = {
             "counted_but_small": (
@@ -603,6 +608,20 @@ class FixcheckAC04Test(FixcheckCase):
                 else:
                     self.assertIs(payload.get("fix_ok"), False, payload)
                     self.assertIn(expected, payload.get("reasons") or [], payload)
+
+    def test_REVIEW_COST_AC04_test_commit_outside_project_folder_fails_proof(self) -> None:
+        # REVIEW-COST-AC04 (F15): with the project in a subfolder of its git
+        # repo, a test commit that also changes a file outside the project
+        # folder breaks "exactly one test file, otherwise only state.json or
+        # metrics.json": proof_ok false with `other_files_in_commit`.
+        self.project_in_subfolder()
+        commit = self.make_test_commit(
+            {"tests/test_fix.py": f"# {AC1}\n", "../outside/x.py": "x = 2\n"}
+        )
+        self.put_run(fix_red_run(commit))
+        self.fix({"src/new_fix.py": "x = 2\n"})  # small: fix size is not the cause
+        code, payload = self.fixcheck()
+        self.assertIn("other_files_in_commit", self.assert_failed(payload, code))
 
     def test_REVIEW_COST_AC04_unknown_spec_or_bad_since_exits_1(self) -> None:
         # REVIEW-COST-AC04: an unknown spec ID or a since git does not accept
