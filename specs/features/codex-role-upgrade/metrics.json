@@ -1,0 +1,32 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "CODEX-ROLE-UPGRADE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC02 fail-closed list omits a role whose current text cannot be rendered (bundled instructions missing)",
+      "step": null,
+      "at": "2026-12-28T13:23:26Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC03 v0.34.0 fixture source is ambiguous while v0.34.0 is not tagged and the batch may change role texts",
+      "step": null,
+      "at": "2026-12-28T13:23:26Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: no rule for a rewrite that fails to write or a file that becomes a symlink after planning",
+      "step": null,
+      "at": "2026-12-28T13:23:27Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: SHA-256 is used without a Glossary entry",
+      "step": null,
+      "at": "2026-12-28T13:23:27Z"
+    }
+  ],
+  "summary": null
+}

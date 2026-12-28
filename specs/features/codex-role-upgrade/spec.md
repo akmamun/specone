@@ -1,0 +1,124 @@
+---
+id: CODEX-ROLE-UPGRADE
+title: init upgrades Codex role files an older specone wrote
+status: draft
+owner: akmamun
+app: cli
+code: []
+tests: []
+depends_on: [CODEX-AGENTS]
+last_reviewed: 2026-12-28
+---
+
+# init upgrades Codex role files an older specone wrote
+
+## Purpose
+
+`specone init --tools codex` writes seven Codex role files under
+`.codex/agents/` (CODEX-AGENTS). Today init never changes such a file once it
+exists. When a new specone release changes a role's text, a file the older
+release wrote, and nobody edited, counts as "existing file differs". It stays
+stale and init warns about it on every run. This spec lets init rewrite a
+role file that is exactly what an older specone release wrote, the same way
+init already upgrades an older launcher (GUARD-SELF-AC07). Any other role
+file is kept as today.
+
+## Users and scenarios
+
+- An owner upgrades specone and runs `specone init` again. The unedited role
+  files from the older release are rewritten to the new text, with no warning.
+- An owner who edited a role file runs `specone init` again. The file is kept,
+  and init warns as it does today.
+
+## Requirements
+
+- When init finds a role file whose text equals a role text an older specone
+  release wrote for that role, the system shall rewrite it with the current
+  text.
+- When a role file differs from the current text in any other way, the system
+  shall keep it unchanged and warn, as today.
+
+## Acceptance criteria
+
+### CODEX-ROLE-UPGRADE-AC01: init rewrites an unedited older role file
+
+- **Given** a project with Codex selected and a regular file
+  `.codex/agents/specone-<role>.toml` whose text differs from the text init
+  renders now for that role
+- **When** `specone init` runs
+- **Then** init rewrites the file with the current text when the SHA-256 of
+  the file's exact bytes is in the CLI's list of shipped texts for that same
+  role; its `codex_agents` row has action `update`, the text report lists it
+  as updated, and the `git add` command init prints names it
+- **And** with `--dry-run` the row has action `update`, the text report says
+  "would update" for the file, and nothing is written
+- **And** `docs/cli-json.md` and `docs/schemas/init-1.schema.json` list the
+  `update` action
+
+### CODEX-ROLE-UPGRADE-AC02: every other differing role file is kept (fail closed)
+
+- **Given** a project with Codex selected and a role file that differs from
+  the text init renders now
+- **When** `specone init` runs, with or without `--dry-run`
+- **Then** init leaves the file unchanged, with action `not_added` and the
+  `codex_agent_not_added` warning as today, whenever any of these holds:
+  its SHA-256 is not in the list for that role (an edited file, or the
+  shipped text of a different role); init cannot read it; it is a symlink or
+  not a regular file; `.codex` or `.codex/agents` is not a real folder; its
+  role name is already defined in another file; or init cannot render the
+  current text for that role (its bundled role instructions are missing)
+- **And** a rewrite happens only on a positive match; any error while reading
+  or hashing the file keeps it unchanged
+
+### CODEX-ROLE-UPGRADE-AC03: the shipped list covers every released role text
+
+- **Given** the list of shipped role texts in the CLI, one SHA-256 per role
+  for each released version that changed that role, starting at v0.34.0
+- **When** the test suite runs
+- **Then** one test checks that the list holds the SHA-256 of each role text
+  the current CLI renders, so a release that changes a role cannot ship
+  without its new hash
+- **And** the seven role files that release v0.34.0 writes (rendered from
+  the v0.34.0 release commit, not from later batch changes) are kept as test
+  fixtures, and a test
+  shows each one hashes to a listed value for its role and is rewritten by
+  init; a test with one line edited in a fixture shows the file unchanged and
+  the warning
+
+## Constraints and non-goals
+
+- Amends this approved AC, by an `Amended by CODEX-ROLE-UPGRADE` History line
+  in CODEX-AGENTS, with no AC text change (D0034):
+  - CODEX-AGENTS-AC01: "Preserve user edits and unrelated files, warn on
+    conflicts, never duplicate roles, never write during preview and leave
+    non-Codex installs unchanged." This stays true. A role file that equals
+    an older shipped role text is no longer kept with a conflict warning:
+    init rewrites it (AC01). The report's actions grow from `create`,
+    `unchanged` and `not_added` to also include `update`.
+- The match is on the file's exact bytes, with no normalization. A file with
+  other line endings or a trailing edit is treated as edited and kept. This
+  is the safe default.
+- The list lives in the CLI next to the role code, like `SHIPPED_LAUNCHERS`
+  in `init.py`. It is updated by hand in the release that changes a role.
+- A rewrite that cannot be written stops init with exit 1 and
+  `cannot write <path>`, as for any other planned file; a role file that
+  became a symlink after planning is refused the same way (today's rule).
+- Init never deletes a role file, and it does not remove roles a later
+  release stops shipping. This spec changes nothing for other tools or for
+  the guard hooks in `.codex/hooks.json`.
+- No new dependency, no new command and no new flag. `--replace-skills` does
+  not apply to role files.
+
+## Glossary
+
+- Role file: one `.codex/agents/specone-<role>.toml` file init writes for a
+  Codex helper role.
+- Shipped role text: the exact text a released specone wrote for one role.
+- SHA-256: a fixed-length fingerprint of a file's bytes; two files with the
+  same fingerprint have the same text.
+
+## Open questions
+
+## History
+
+- 2026-12-28: Created.
