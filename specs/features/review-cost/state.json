@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-COST",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -131,6 +131,23 @@
       "move_index": 9,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-COST",
+      "command_sha256": "cfb9b296a998e8faadec15ea3e6e01bef61a74c1f5854597affdbc0ef9655796",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "fe2349927bfe04a21108fa311611089be97b53c5",
+      "dirty": false,
+      "duration_s": 11.827,
+      "started_at": "2026-12-28T16:28:01Z",
+      "output_tail": "python3 scripts/test_spec.py \"REVIEW-COST\"\nOK: 3 modules, 46 tests, 3 workers\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -213,6 +230,15 @@
       "by": "specone",
       "note": "review fixes F15; spec sync: fixcheck schema says newest red run of this round",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T16:28:14Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
       "forced": false
     }
   ],

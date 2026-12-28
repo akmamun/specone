@@ -557,7 +557,7 @@ class FixcheckAC04Test(FixcheckCase):
         self.assertIn("run_commit", self.assert_failed(payload, code))
 
     def project_in_subfolder(self) -> Path:
-        """Moves the project to `proj/` of a new git repo with `outside/lib.py`; returns the repo."""
+        """Moves the project to `proj/` of a new repo with `outside/lib.py`; returns the repo."""
         repo = self.root
         shutil.rmtree(repo / ".git")
         proj = repo / "proj"
