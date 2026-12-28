@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRETS-HARDEN-TWO",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "TanmoyShome",
@@ -353,12 +353,21 @@
       "note": "review clean; only spec text changed",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-28T08:48:45Z",
+      "by": "specone",
+      "note": "review fixes action-test-lacks-json-escape-case, progress-next-step-stale (tests and docs only)",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "280b4a1cd3b87fc290a9776f09c91d9e6b2b5317",
   "last_review": {
-    "commit": "9b8b407f674b3794747315e4aebe5a3da0ea04c1",
-    "at": "2026-12-28T07:41:54Z"
+    "commit": "05ecff3cb0878ee0ff22421247b934baedeaa4d3",
+    "at": "2026-12-28T08:48:52Z"
   },
   "previous_ac_hashes": {
     "SECRETS-HARDEN-TWO-AC01": "1c567c519cfcbc1ebc1ef25ee9f0256ee7a1ec0c30dbb733d809144218b23e05",

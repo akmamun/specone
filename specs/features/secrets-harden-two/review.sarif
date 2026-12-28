@@ -18,6 +18,9 @@
               "id": "security/windows-name-replaces-raw-name"
             },
             {
+              "id": "spec-compliance/action-test-lacks-json-escape-case"
+            },
+            {
               "id": "spec-compliance/action-test-single-quote-json"
             },
             {
@@ -28,6 +31,9 @@
             },
             {
               "id": "spec-compliance/design-bearer-regex-stale"
+            },
+            {
+              "id": "spec-compliance/progress-next-step-stale"
             },
             {
               "id": "spec-compliance/spec-false-positives-only-claim"
@@ -426,18 +432,102 @@
               "file_sha256": "ee473a10590b3c3627b4d2cf8ebb4c90924e950625d8ca9e96715b679d087d6a"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/action-test-lacks-json-escape-case",
+          "level": "warning",
+          "message": {
+            "text": "The Action test has no JSON-escaped cut-off key case, and no test checks 7 key characters (kept), so the 8-character minimum is pinned only loosely."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "review/tests/test_review_secrets.py"
+                },
+                "region": {
+                  "startLine": 641
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "action-test-lacks-json-escape-case",
+            "file": "review/tests/test_review_secrets.py",
+            "line": 641,
+            "ac": "SECRETS-HARDEN-TWO-AC03",
+            "summary": "The Action test has no JSON-escaped cut-off key case, and no test checks 7 key characters (kept), so the 8-character minimum is pinned only loosely.",
+            "evidence": "masks() AC03 rows at review/tests/test_review_secrets.py:641-643 hold no literal backslash-n; CLI tests check 2 and 8 characters only. CUT_KEY_RE in both copies masks a JSON-escaped key and keeps 7 characters (checked by hand).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T08:48:52Z",
+            "seen_commit": "05ecff3cb0878ee0ff22421247b934baedeaa4d3",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "da93f2915b5f1dd80528353f835f7f574afc18e73a625e0c75f8cbe447ce4ba6"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/progress-next-step-stale",
+          "level": "note",
+          "message": {
+            "text": "PROGRESS.md still says the three specs are spec_review and wait for approval."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/PROGRESS.md"
+                },
+                "region": {
+                  "startLine": 61
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "progress-next-step-stale",
+            "file": "docs/PROGRESS.md",
+            "line": 61,
+            "ac": null,
+            "summary": "PROGRESS.md still says the three specs are spec_review and wait for approval.",
+            "evidence": "PROGRESS.md:58-62 vs the state history (re-approved 08:27:51Z, verifying, verify run passed).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T08:48:52Z",
+            "seen_commit": "05ecff3cb0878ee0ff22421247b934baedeaa4d3",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "06c27f667d7745c039fef3b15ac45fcc840aec6bc52f56a73eaa4f16e8f4e2da"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "SECRETS-HARDEN-TWO",
         "last_review": {
-          "commit": "9b8b407f674b3794747315e4aebe5a3da0ea04c1",
-          "spec_sha256": "de948791f430e15eb703d1ff61ce2fa540bcc7aaed2b28d8d677edb67db7af73",
-          "ac_sha256": "05d07c5bd8415e456b1b29099d2c1a69ceef1afe8d47babe5c43579a84abb5b1",
-          "at": "2026-12-28T07:41:54Z",
+          "commit": "05ecff3cb0878ee0ff22421247b934baedeaa4d3",
+          "spec_sha256": "85afb31bff576a4163de91f41e41be6beba79d882e95ab2c95f27af9e45517d7",
+          "ac_sha256": "53b7438f9ab2d625b8519bf303da848c83f02664f9af083c122d6e0b58d14f80",
+          "at": "2026-12-28T08:48:52Z",
           "lenses": {
-            "spec-compliance": "9b8b407f674b3794747315e4aebe5a3da0ea04c1",
-            "security": "9b8b407f674b3794747315e4aebe5a3da0ea04c1"
+            "spec-compliance": "05ecff3cb0878ee0ff22421247b934baedeaa4d3",
+            "security": "05ecff3cb0878ee0ff22421247b934baedeaa4d3"
           },
           "base_from": "last_review",
           "dirty_lenses": []

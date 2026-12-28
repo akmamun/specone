@@ -76,6 +76,8 @@ class CutOffKeyTest(unittest.TestCase):
         short = f"{KEY_HEAD}\nab\n"
         self.assertEqual(secrets.mask_secret_values(short), short)
         self.assertEqual(secrets.mask_secret_values(f"{KEY_HEAD}\nMIIE\nabcd\n"), "***\n")
+        seven = f"{KEY_HEAD}\nMIIEvQI\n"
+        self.assertEqual(secrets.mask_secret_values(seven), seven)
 
     def test_SECRETS_HARDEN_TWO_AC03_begin_line_alone_and_full_block(self) -> None:
         head = f'HEAD = "{KEY_HEAD}"'

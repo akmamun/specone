@@ -641,6 +641,9 @@ class SecretsHardenTwoTest(unittest.TestCase):
             (f"{self.KEY_HEAD}\nMIIabcdefgh\n", "***\n"),  # AC03
             (f"{self.KEY_HEAD}\nMIIE\nabcdefghijklmnop\n", "***\n"),
             (f"{self.KEY_HEAD}\nab\n", f"{self.KEY_HEAD}\nab\n"),
+            # review finding action-test-lacks-json-escape-case
+            (f'{{"k": "{self.KEY_HEAD}\\nMIIEvQIB\\nab"}}', '{"k": "***"}'),
+            (f"{self.KEY_HEAD}\nMIIEvQI\n", f"{self.KEY_HEAD}\nMIIEvQI\n"),
             ("the bearer\nauthenticationmechanisms", "the bearer\nauthenticationmechanisms"),
             (f'HEAD = "{self.KEY_HEAD}"', f'HEAD = "{self.KEY_HEAD}"'),
         ]
