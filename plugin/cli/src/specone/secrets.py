@@ -86,6 +86,9 @@ DENYLIST: tuple[str, ...] = (
     ".codex/auth.json",
     "composer/auth.json",
     ".composer/auth.json",
+    # GUARD-GAPS-THREE-AC05: cloud service account key files.
+    "service-account*.json",
+    "*-service-account*.json",
 )
 """The built-in secret list (SECRET-LIST-AC01): name patterns (no `/`) match the
 file name, path patterns (an inner `/`) the path's last parts, folder patterns

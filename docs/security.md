@@ -689,7 +689,9 @@ path rules from the Claude Code settings reference, checked 2026-12-27):
         "./**/.credentials.json",
         "./**/.codex/auth.json",
         "./**/composer/auth.json",
-        "./**/.composer/auth.json"
+        "./**/.composer/auth.json",
+        "./**/service-account*.json",
+        "./**/*-service-account*.json"
       ]
     }
   }

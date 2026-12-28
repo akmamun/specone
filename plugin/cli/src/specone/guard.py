@@ -68,7 +68,7 @@ SECRET_SAMPLES = tuple(pattern.replace("*", "x") for pattern in DENYLIST if "/" 
 # or `*.conf` stays allowed (SECRET-LIST-AC06).
 ORDINARY_SAMPLES = (
     "readme.md", "main.py", "notes.txt", "src", ".gitignore",
-    "package.json", "ci.yml", "setup.ini", "app.conf",
+    "package.json", "ci.yml", "setup.ini", "app.conf", "app-config.json",
 )  # fmt: skip
 SHELL_SPLIT = re.compile(r"[;&|<>()]+")
 UNQUOTE = str.maketrans("", "", "'\"")
