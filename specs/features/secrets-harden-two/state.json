@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRETS-HARDEN-TWO",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "TanmoyShome",
@@ -112,6 +112,23 @@
       "move_index": 7,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECRETS-HARDEN-TWO",
+      "command_sha256": "d43b750c67f9fe143772cbf7aa834200a6cf1881afd0b2f5f68839a293929cb5",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
+      "dirty": true,
+      "duration_s": 2.634,
+      "started_at": "2026-12-28T07:34:55Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECRETS-HARDEN-TWO\"\n==== FAILED cli: tests.test_secrets_harden_two (exit 1) ====\n.....F.......\n======================================================================\nFAIL: test_SECRETS_HARDEN_TWO_AC03_needs_eight_key_characters (tests.test_secrets_harden_two.CutOffKeyTest.test_SECRETS_HARDEN_TWO_AC03_needs_eight_key_characters)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_secrets_harden_two.py\", line 77, in test_SECRETS_HARDEN_TWO_AC03_needs_eight_key_characters\n    self.assertEqual(secrets.mask_secret_values(short), short)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '***\\n' != '***\\n'\n- ***\n+ ***\n\n\n----------------------------------------------------------------------\nRan 13 tests in 0.068s\n\nFAILED (failures=1)\n==== FAILED review: tests.test_review_secrets (exit 1) ====\n.........................F.\n======================================================================\nFAIL: test_SECRETS_HARDEN_TWO_AC01_action_masks_like_the_cli (tests.test_review_secrets.SecretsHardenTwoTest.test_SECRETS_HARDEN_TWO_AC01_action_masks_like_the_cli) (text='***\\n')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_review_secrets.py\", line 655, in test_SECRETS_HARDEN_TWO_AC01_action_masks_like_the_cli\n    self.assertEqual(secrets.mask_secret_values(text), want)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '***\\n' != '***\\n'\n- ***\n+ ***\n\n\n----------------------------------------------------------------------\nRan 27 tests in 2.077s\n\nFAILED (failures=1)\nFAILED: 2 of 2 modules failed (2 modules, 40 tests, 5 workers (load 6.7 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -186,11 +203,20 @@
       "note": "review fixes green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-28T07:34:44Z",
+      "by": "specone",
+      "note": "review fixes cut-key-no-min-length, design-bearer-regex-stale",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "280b4a1cd3b87fc290a9776f09c91d9e6b2b5317",
   "last_review": {
-    "commit": "af6f0d70947a908cb36060650c4809f712168575",
-    "at": "2026-12-28T07:20:02Z"
+    "commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
+    "at": "2026-12-28T07:34:43Z"
   }
 }
