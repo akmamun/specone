@@ -341,7 +341,7 @@ remove or `chmod` the launcher `.specone/bin/specone` (and
 Python would load a module before the launcher's own) or the Copilot CLI hook file
 `.github/hooks/specone.json`; only `specone init` writes them. In
 `.codex/hooks.json` and `.gemini/settings.json`, which also hold your own
-settings, an agent may edit other keys and remove its own hook entries. It
+settings, an agent may edit other keys and remove your own hook entries. It
 may not change the specone hook, add or change an entry in the specone
 hook's event, or write the file from a shell. It may not remove, move
 or copy over a folder that holds one of these files (such as
