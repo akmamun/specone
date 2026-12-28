@@ -1,9 +1,32 @@
 {
   "schema_version": 1,
   "id": "REVIEW-COST",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-28T15:19:28Z",
+    "hash": "edb9d6d216649a1301ae990c740d66968eec96420d22a73911e359feb3856994",
+    "ac_hashes": {
+      "REVIEW-COST-AC01": "6b5d8510d3fbeae3924e3eada3707482ae4d8eee26a32354ab0f69671ce436ec",
+      "REVIEW-COST-AC02": "6d42471a54e9dd71ce72cdf4814b7e46a5c13dab61e7f4b8f71136b48f0d721f",
+      "REVIEW-COST-AC03": "7916fab92cc012e3a2ee61eb295f595b7a9fdb901f5117a557e007f4462a4258",
+      "REVIEW-COST-AC04": "255469ece43d7918be873a8c3f915320c8f674924407228edcf55dc166811658",
+      "REVIEW-COST-AC05": "565c818befdc3d1c7099f337396858d0ac3d77720ca15aa3f375d1564d57fd5b",
+      "REVIEW-COST-AC06": "b5e4760da01cb5121865e53f52a9e7270b55433aac1cadc8452cc773036ed650",
+      "REVIEW-COST-AC07": "8dc32370d77f168e0f3feecef06fdc8ceb02c9b175c03ba644d2d5bd268ba91c"
+    },
+    "hash_version": 2,
+    "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -25,6 +48,34 @@
       "note": "draft written",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-28T15:19:29Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-28T15:23:34Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-28T15:23:49Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "branch_base": "0bc6f69945c9ea71851cd9350546288cd13a6214"
 }
