@@ -77,7 +77,7 @@ None.
 - [x] 2.3 CLI `_MASK_PASSES` table (covers: MINOR-CLEANUP-AC05; reuse: `_MASK_PASSES` (review/src/specone_review/secrets.py:197))
 - [x] 2.4 init link skip and no-follow write; JSON docs (covers: MINOR-CLEANUP-AC06; reuse: `skip_outside` (plugin/cli/src/specone/init.py:1902), `write_claude_md` no-follow open (plugin/cli/src/specone/init.py:1479))
 - [x] 2.5 `map --fill` root records (covers: MINOR-CLEANUP-AC07; reuse: `_left_out` (plugin/cli/src/specone/map.py:240))
-- [ ] 2.6 Docs, reopen order, knowledge (covers: MINOR-CLEANUP-AC03, MINOR-CLEANUP-AC08, MINOR-CLEANUP-AC12; new pattern: text edits only)
+- [x] 2.6 Docs, reopen order, knowledge (covers: MINOR-CLEANUP-AC03, MINOR-CLEANUP-AC08, MINOR-CLEANUP-AC12; new pattern: text edits only)
 - [x] 2.7 Live check `git_env()` (covers: MINOR-CLEANUP-AC10; new pattern: no helper strips `GIT_*` today)
 
 ## Auto-replans

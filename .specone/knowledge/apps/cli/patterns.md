@@ -111,7 +111,7 @@
 ## How a spec leaves implementing or is mapped
 
 - Use: `plugin/cli/src/specone/state.py:954` (`no_behavior_change` waives only red/green and needs a green run; never `--force`)
-- Helper: `map --fill` never writes an approved spec's `tests`; new files go to `tests_left_out` (`plugin/cli/src/specone/map.py:487`); `_safe_entry` turns a path with a character in `_UNSAFE_ENTRY` into its nearest safe folder
+- Helper: `map --fill` never writes an approved spec's `tests`; new files go to `tests_left_out` (`plugin/cli/src/specone/map.py:498`); `_safe_entry` turns a path with a character in `_UNSAFE_ENTRY` into its nearest safe folder
 - Paths: `plugin/cli/src/specone/state.py`, `plugin/cli/src/specone/map.py`
 
 ## How JSON output carries fields and error codes

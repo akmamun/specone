@@ -28,7 +28,7 @@ from specone.project import Project
 from specone.secrets import git, git_text, is_secret, read_text_bounded
 from specone.spec import Spec, load_specs, relative
 from specone.state import find_spec, load_state, write_text_atomic
-from specone.tools import not_feature_file
+from specone.tools import is_spec_record, not_feature_file
 
 SCHEMA = "specone.map/1"
 
@@ -255,9 +255,6 @@ def _left_out(rel: str, spec: Spec, specs_dir: str) -> bool:
     )
 
 
-SPEC_RECORDS = ("state.json", "metrics.json")
-
-
 def _other_record(rel: str, specs_dir: str, root: Path) -> bool:
     """Whether `rel` is another spec's `state.json` or `metrics.json` at a root specs folder.
 
@@ -266,8 +263,8 @@ def _other_record(rel: str, specs_dir: str, root: Path) -> bool:
     """
     if specs_dir not in ("", "."):
         return False
-    folder, sep, name = rel.partition("/")
-    return bool(sep) and name in SPEC_RECORDS and (root / folder / "spec.md").is_file()
+    folder = rel.partition("/")[0]
+    return is_spec_record(rel, "") and (root / folder / "spec.md").is_file()
 
 
 def _safe_entry(rel: str) -> str | None:

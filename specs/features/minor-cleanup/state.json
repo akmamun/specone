@@ -1,9 +1,36 @@
 {
   "schema_version": 1,
   "id": "MINOR-CLEANUP",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-28T15:19:27Z",
+    "hash": "c21128ac106dbe6093c2efd273a3e4b5eb650ce574d2830a88b49a7dae5ac058",
+    "ac_hashes": {
+      "MINOR-CLEANUP-AC01": "3fb76fcd8430a5e569d0d8c2cded907cd359919f5e69bc694447d69cca5346df",
+      "MINOR-CLEANUP-AC02": "932ef54502cede1e4151b87736943981d86a270e99f048a66da30063afa8ddc6",
+      "MINOR-CLEANUP-AC03": "15053d426d5549e27c5b0f1e776b0322eef07a4bc9d6b2238e9f53de6e2af31b",
+      "MINOR-CLEANUP-AC04": "39227bf1d20739de95bd1a3308b39eba0848f63fcadaf96eb877a222b1560e21",
+      "MINOR-CLEANUP-AC05": "109a25727bf010d81ab8a197ddee1b34a9d50b5cd3edd9df04077ece7e82169a",
+      "MINOR-CLEANUP-AC06": "509872b5d3c31ea7720dfd946334d3265c20a19c9814950458ea744a618aa90a",
+      "MINOR-CLEANUP-AC07": "71ece3d2ec85d51bcc2bda8485fd605a28e4f01faaa419ecbf3aa2aca977dccf",
+      "MINOR-CLEANUP-AC08": "c715e8906f51b64912f8a58a1e894ebc866a43f17ec89834f3f2715c4e39470f",
+      "MINOR-CLEANUP-AC09": "cf1accf251ba41d879aa07fe20880b95781372ec8e24ec79f109b7c4f11de18c",
+      "MINOR-CLEANUP-AC10": "1735ed835fef5cf30e255d8242bdcd816243d0e9e521df77214d185528c37613",
+      "MINOR-CLEANUP-AC12": "95a34def7f23fbad3430123d8de1092089f68f32489941cbcb5621b24c6b95b4"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -21,6 +48,57 @@
       "started_at": "2026-12-28T13:53:46Z",
       "output_tail": "ts]`, when the hunk shows no table line above it, or when it adds or removes a table line (that moves the keys below it). Each host's hook fails open: a missing launcher, a hook error or a host timeout lets the call go on, with one warning line on stderr when the launcher is missing or fails. A two-step rollback (`git reset <rev> -- <file>`, then `git checkout -- <file>`) is not caught either, nor is a rollback path written with git pathspec magic (`:/` or `:(top)`). Also not checked: a patch the guard cannot read (a patch file outside the project, over 1 MB, or made by a command). In `relative` mode the launcher runs specone code inside the project, such as a `tools/specone` submodule; the guard does not protect that code, so an agent that changes it changes the guard in Codex, Copilot CLI and Gemini CLI. In `absolute` mode, an agent that adds a specone submodule (`.gitmodules`) and runs `specone init` switches the project to `relative` mode, so read `.gitmodules` changes in review. The real control is the pull request diff of `state.json`, `review.sarif`, `.specone/audit-waivers.toml` and the guard's own files, reviewed by a person. The git identity on an approval records who ran it, but it does not prove a human did.\n\n----------------------------------------------------------------------\nRan 28 tests in 5.571s\n\nFAILED (failures=25, errors=1)\n==== FAILED review: tests.test_minor_cleanup (exit 1) ====\n.FF\n======================================================================\nFAIL: test_MINOR_CLEANUP_AC04_note_kept_when_the_request_fails (tests.test_minor_cleanup.OpenKeyNoteAC04Test.test_MINOR_CLEANUP_AC04_note_kept_when_the_request_fails)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_minor_cleanup.py\", line 110, in test_MINOR_CLEANUP_AC04_note_kept_when_the_request_fails\n    self.assertIn(NOTE.format(path=APP.code_path), text)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'Partly reviewed: `src/app.py`: text after a private key line with no end line was masked.' not found in '## specone-review\\n\\n> **Partial review:** an LLM call still failed after 3 retries, so no further LLM calls were made. ACs not reviewed: `APP-AC01`.\\n\\nACs touched: 1; untested: 0; open findings: 0; settled: 0.\\nOpen findings by severity: blocker 0, major 0, minor 0, nit 0.\\n0 earlier findings still open, 0 fixed, 0 settled.\\nLLM cost: 0 USD; tokens: input 0, cached input 0, cache-write input 0, output 0; calls: 0.\\nReview: https://github.test/pull/7#pullrequestreview-1001\\n\\n| AC | touched | tested | verdict |\\n|---|---|---|---|\\n| APP-AC01 | code, tests | yes | - |\\n'\n\n======================================================================\nFAIL: test_MINOR_CLEANUP_AC04_open_key_masked_and_noted_once_per_file (tests.test_minor_cleanup.OpenKeyNoteAC04Test.test_MINOR_CLEANUP_AC04_open_key_masked_and_noted_once_per_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_minor_cleanup.py\", line 104, in test_MINOR_CLEANUP_AC04_open_key_masked_and_noted_once_per_file\n    self.assertEqual(text.count(NOTE.format(path=path)), 1, text)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : ## specone-review\n\nACs touched: 1; untested: 0; open findings: 0; settled: 0.\nOpen findings by severity: blocker 0, major 0, minor 0, nit 0.\n0 earlier findings still open, 0 fixed, 0 settled.\nLLM cost: 0.0000 USD; tokens: input 10, cached input 0, cache-write input 0, output 1; calls: 1.\nNo review posted: no new findings to post.\n\n| AC | touched | tested | verdict |\n|---|---|---|---|\n| APP-AC01 | code, tests | yes | unclear |\n\n\n----------------------------------------------------------------------\nRan 3 tests in 0.089s\n\nFAILED (failures=2)\nFAILED: 2 of 2 modules failed (2 modules, 31 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
       "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=MINOR-CLEANUP",
+      "command_sha256": "303c394ec49e70452a2f145ff3346de423b354e994b59f2ff911a716e80e7f82",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "aa2d62cfab28f85329015d2c219622bccb742fff",
+      "dirty": false,
+      "duration_s": 16.377,
+      "started_at": "2026-12-28T15:20:59Z",
+      "output_tail": "python3 scripts/test_spec.py \"MINOR-CLEANUP\"\nOK: 4 modules, 116 tests, 3 workers\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=MINOR-CLEANUP",
+      "command_sha256": "303c394ec49e70452a2f145ff3346de423b354e994b59f2ff911a716e80e7f82",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "aa2d62cfab28f85329015d2c219622bccb742fff",
+      "dirty": true,
+      "duration_s": 16.077,
+      "started_at": "2026-12-28T15:22:04Z",
+      "output_tail": "s]`, when the hunk shows no table line above it, or when it adds or removes a table line (that moves the keys below it). Each host's hook fails open: a missing launcher, a hook error or a host timeout lets the call go on, with one warning line on stderr when the launcher is missing or fails. A two-step rollback (`git reset <rev> -- <file>`, then `git checkout -- <file>`) is not caught either, nor is a rollback path written with git pathspec magic (`:/` or `:(top)`). Also not checked: a patch the guard cannot read (a patch file outside the project, over 1 MB, or made by a command). In `relative` mode the launcher runs specone code inside the project, such as a `tools/specone` submodule; the guard does not protect that code, so an agent that changes it changes the guard in Codex, Copilot CLI and Gemini CLI. In `absolute` mode, an agent that adds a specone submodule (`.gitmodules`) and runs `specone init` switches the project to `relative` mode, so read `.gitmodules` changes in review. The real control is the pull request diff of `state.json`, `review.sarif`, `.specone/audit-waivers.toml` and the guard's own files, reviewed by a person. The git identity on an approval records who ran it, but it does not prove a human did.\n\n----------------------------------------------------------------------\nRan 26 tests in 5.123s\n\nFAILED (failures=21, errors=1)\n==== FAILED review: tests.test_minor_cleanup (exit 1) ====\n.FF\n======================================================================\nFAIL: test_MINOR_CLEANUP_AC04_note_kept_when_the_request_fails (tests.test_minor_cleanup.OpenKeyNoteAC04Test.test_MINOR_CLEANUP_AC04_note_kept_when_the_request_fails)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_minor_cleanup.py\", line 110, in test_MINOR_CLEANUP_AC04_note_kept_when_the_request_fails\n    self.assertIn(NOTE.format(path=APP.code_path), text)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'Partly reviewed: `src/app.py`: text after a private key line with no end line was masked.' not found in '## specone-review\\n\\n> **Partial review:** an LLM call still failed after 3 retries, so no further LLM calls were made. ACs not reviewed: `APP-AC01`.\\n\\nACs touched: 1; untested: 0; open findings: 0; settled: 0.\\nOpen findings by severity: blocker 0, major 0, minor 0, nit 0.\\n0 earlier findings still open, 0 fixed, 0 settled.\\nLLM cost: 0 USD; tokens: input 0, cached input 0, cache-write input 0, output 0; calls: 0.\\nReview: https://github.test/pull/7#pullrequestreview-1001\\n\\n| AC | touched | tested | verdict |\\n|---|---|---|---|\\n| APP-AC01 | code, tests | yes | - |\\n'\n\n======================================================================\nFAIL: test_MINOR_CLEANUP_AC04_open_key_masked_and_noted_once_per_file (tests.test_minor_cleanup.OpenKeyNoteAC04Test.test_MINOR_CLEANUP_AC04_open_key_masked_and_noted_once_per_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_minor_cleanup.py\", line 104, in test_MINOR_CLEANUP_AC04_open_key_masked_and_noted_once_per_file\n    self.assertEqual(text.count(NOTE.format(path=path)), 1, text)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : ## specone-review\n\nACs touched: 1; untested: 0; open findings: 0; settled: 0.\nOpen findings by severity: blocker 0, major 0, minor 0, nit 0.\n0 earlier findings still open, 0 fixed, 0 settled.\nLLM cost: 0.0000 USD; tokens: input 10, cached input 0, cache-write input 0, output 1; calls: 1.\nNo review posted: no new findings to post.\n\n| AC | touched | tested | verdict |\n|---|---|---|---|\n| APP-AC01 | code, tests | yes | unclear |\n\n\n----------------------------------------------------------------------\nRan 3 tests in 0.080s\n\nFAILED (failures=2)\nFAILED: 2 of 4 modules failed (4 modules, 116 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=MINOR-CLEANUP",
+      "command_sha256": "303c394ec49e70452a2f145ff3346de423b354e994b59f2ff911a716e80e7f82",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "aa2d62cfab28f85329015d2c219622bccb742fff",
+      "dirty": false,
+      "duration_s": 13.35,
+      "started_at": "2026-12-28T15:22:26Z",
+      "output_tail": "python3 scripts/test_spec.py \"MINOR-CLEANUP\"\nOK: 4 modules, 116 tests, 3 workers\n",
+      "move_index": 9,
       "collection_error": false,
       "scope": "spec"
     }
@@ -79,6 +157,51 @@
       "note": "Owner decision: AC11 dropped; a done spec's tests: front matter is part of its approval, and trace finds those tests by AC ID.",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-28T15:19:27Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-28T15:20:26Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-28T15:20:30Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T15:22:41Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-28T15:28:09Z",
+      "by": "specone",
+      "note": "review fixes F3",
+      "rework": true,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -95,5 +218,10 @@
     "MINOR-CLEANUP-AC11": "94167d55fe0a7989bd5b43a9068eb5b93f10ecab14d913f47b7ec7bb5349f7ac",
     "MINOR-CLEANUP-AC12": "95a34def7f23fbad3430123d8de1092089f68f32489941cbcb5621b24c6b95b4"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "branch_base": "aa2d62cfab28f85329015d2c219622bccb742fff",
+  "last_review": {
+    "commit": "aa2d62cfab28f85329015d2c219622bccb742fff",
+    "at": "2026-12-28T15:28:01Z"
+  }
 }
