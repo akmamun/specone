@@ -33,33 +33,25 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 - **Source:** the 2026-12-28 full code review (four reviewers, top claims
   reproduced). The owner said "fix it" for the proposed first batch.
 - **Branch:** `v034` (from `main` at `a156a05a`), local only.
-- **Specs** (approved 2026-12-28, built test first on `feat/<id>`
-  branches, merged into `v034`):
-  - SECRETS-HARDEN-TWO, `verifying`: JSON, Bearer and cut-off key masking
-    (8 key characters or more) in the CLI and the Action; Windows
-    `::$DATA` and trailing-dot paths as a second check; git
-    `core.fsmonitor` off. Round 3 review clean, no open findings.
-  - FIX-BATCH-SIX, `verifying`: quoted `spec`/`fix` skill descriptions;
-    `specone new` cleanup; `audit waive` lock (now in `.specone/state/`);
-    umask read once. Round 2 clean.
-  - DEV-PORTABLE, `reviewing`: AC02 amended twice by the owner, now two
-    quoted globs `node --test 'src/todos/**/*.test.js'
-    'src/todos/**/*_test.js'` (D0062); AC03 gate is `publish`'s first step
-    with `checks: read`, and counts only a GitHub Actions run whose suite
-    is on `main`. Round 3 review: all fixed except two nits. **Owner:** F4 (`test-spec` has no space check,
-    left out on purpose) and F8 (single-quoted globs do not work under
-    Windows `cmd.exe`; evals run on Linux; changing it needs a proposal)
-    need `specone findings waive DEV-PORTABLE F4|F8 --type ... --reason ...`.
-- **Checks:** `make check` from a clean clone of `v034` (path without a
-  space): 6080 tests, only `test_next_suggest_mod` AC06 fails (local
-  Claude Code version, below).
-- **Verify and done (2026-12-28):** `make check` passes in a clean clone
-  (path without a space, the VS Code extension's Claude Code 2.1.358 first
-  on PATH). Spec sync found one behavior per spec that no AC described; the
-  owner chose "change the spec", amended each AC03 and approved again. The
-  done step's review of the amended specs added a few tests (no behavior
-  change). FIX-BATCH-SIX is `done`; SECRETS-HARDEN-TWO and DEV-PORTABLE
-  follow the same steps. **Then:** the owner's push and PR.
+- **Specs** (approved 2026-12-28, each AC03 amended after spec sync and
+  approved again; built test first on `feat/<id>` branches, merged into
+  `v034`):
+  - FIX-BATCH-SIX, `done`: quoted `spec`/`fix` skill descriptions;
+    `specone new` cleanup; `audit waive` lock in `.specone/state/` (refuses
+    a symlink out of the project); umask read once.
+  - SECRETS-HARDEN-TWO, `done`: JSON, Bearer and cut-off key masking (8 key
+    characters or more, also JSON-escaped) in the CLI and the Action;
+    Windows `::$DATA` and trailing-dot paths as a second check; git
+    `core.fsmonitor` off.
+  - DEV-PORTABLE, `verifying`, in the done step: `make` refuses a path with
+    a space; the Node seeds run two quoted globs (D0062); the `publish`
+    gate needs a GitHub Actions `os-tests (macos-latest)` run on `main`.
+    F4 and F8 waived by the owner (accepted risk).
+- **Checks:** `make check` passes in a clean clone (path without a space,
+  the VS Code extension's Claude Code 2.1.358 first on PATH). Spec sync
+  found one behavior per spec that no AC described; the owner chose
+  "change the spec". The done step's reviews added a few tests (no
+  behavior change). **Then:** the owner's push and PR.
 - **Local machine:** the `claude` on PATH (`~/.local/bin/claude`, 2.1.191;
   the VS Code extension is 2.1.358) is older than NEXT-SUGGEST needs
   (2.1.287), so `test_next_suggest_mod` AC06 fails locally only.

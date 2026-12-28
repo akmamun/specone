@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DEV-PORTABLE",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "TanmoyShome",
@@ -414,12 +414,21 @@
       "note": "review clean; only spec text changed",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-28T08:55:06Z",
+      "by": "specone",
+      "note": "review fix progress-dev-portable-status-stale (docs only)",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "6fbbfdf2f7fe2b6fdf6b959b28ea34b0103d6033",
   "last_review": {
-    "commit": "a99eedce114c9f60e814c3cdfe2e16b30c0becf2",
-    "at": "2026-12-28T07:42:06Z"
+    "commit": "972775bb5ac30059de9b3d5d2e40d79c8ba230fb",
+    "at": "2026-12-28T08:55:06Z"
   },
   "previous_ac_hashes": {
     "DEV-PORTABLE-AC01": "a5c66835355ed4d446027a0f2e580ce592dcf5b9998b40e886aaba77673dbb8a",
