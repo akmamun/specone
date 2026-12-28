@@ -40,7 +40,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, `*.env`, `.dev.vars`, `local.settings.json`, `application_default_credentials.json`, `.credentials.json`, `.codex/auth.json`, `composer/auth.json`, `.composer/auth.json`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -138,7 +138,8 @@ If unavailable or unauthorized, use its checklist inline.
    - `{"status": "blocked" ...}` or `handoff` from any agent (also in the quick lane):
      read **Agent results** in [when-stuck.md](when-stuck.md).
    - Never run a green testrun per task: the one green run is step 8.
-8. **Green run.** After the last code task, run
+8. **Green run.** After the last code task, follow **Lint and typecheck**
+   in [when-stuck.md](when-stuck.md), then run
    `specone testrun <ID> --phase green --json`, again the spec's own tests.
    Never add `--cmd` to it, except exactly the red run's `--cmd` when it had one.
    - Fail: read **Green run failures** in [when-stuck.md](when-stuck.md).

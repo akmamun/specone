@@ -2,7 +2,7 @@
 
 ## How we read git output as text
 
-- Use: `plugin/cli/src/specone/secrets.py:1120` (`git_text`: decoded, stripped; None when there is no root, git is missing, fails, times out or prints nothing)
+- Use: `plugin/cli/src/specone/secrets.py:1210` (`git_text`: decoded, stripped; None when there is no root, git is missing, fails, times out or prints nothing)
 - Helper: add `or ""` where empty text is wanted; `-z` listings stay on raw `secrets.git`
 - Paths: `plugin/cli/src/specone/secrets.py`
 
@@ -20,7 +20,7 @@
 
 ## How we check for uncommitted feature files
 
-- Use: `plugin/cli/src/specone/workflow.py:1962` (`dirty_feature_files`)
+- Use: `plugin/cli/src/specone/workflow.py:1979` (`dirty_feature_files`)
 - Helper: wraps `uncommitted_files`; returns `[DIRTY_UNKNOWN]` or `[DIRTY_OTHER_TREE]`, never an empty list, when git state cannot be read; None only outside git. Other specs' record files are left out (`_record_file`)
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/src/specone/context.py`
 
@@ -48,12 +48,6 @@
 - Helper: `ReadCache` holds `project_files` (`plugin/cli/src/specone/validate.py:140`), walked once; `file_tokens(..., text=)` counts text already read; `ReadCounter` in `test_fast_status.py` proves it. No `lru_cache` or module maps
 - Paths: `plugin/cli/src/specone/trace.py`, `plugin/cli/src/specone/validate.py`, `plugin/cli/tests/test_fast_status.py`
 
-## How we check that a path is inside a folder
-
-- Use: `plugin/cli/src/specone/trace.py:641` (`any(parts[:n] in prefixes for n in lengths)`)
-- Helper: build the `_not_tests_prefixes` set and lengths once, outside the file loop
-- Paths: `plugin/cli/src/specone/trace.py`
-
 ## How checks and guards load, and only their modules
 
 - Use: `plugin/cli/src/specone/command.py:179` (`modules_calling` finds providers by source search; `import_command_modules` imports all in name order)
@@ -75,7 +69,7 @@
 ## How a state guard refuses
 
 - Use: `plugin/cli/src/specone/approval.py:32` (`PrRefusedError` carries a `Refusal`; the command returns it, exit 1, never `specone.error/1`)
-- Helper: `review_ready_guard` (`plugin/cli/src/specone/workflow.py:1144`) refuses on spec text errors, never on `_STATE_ERRORS`
+- Helper: `review_ready_guard` (`plugin/cli/src/specone/workflow.py:1164`) refuses on spec text errors, never on `_STATE_ERRORS`
 - Paths: `plugin/cli/src/specone/approval.py`, `plugin/cli/src/specone/approve.py`, `plugin/cli/src/specone/workflow.py`
 
 ## What the approval covers
@@ -92,19 +86,19 @@
 
 ## How runs are matched to a command
 
-- Use: `plugin/cli/src/specone/workflow.py:2876` (`command_sha256` of the raw command, stored beside the masked text)
+- Use: `plugin/cli/src/specone/workflow.py:2979` (`command_sha256` of the raw command, stored beside the masked text)
 - Helper: `same_command`, `same_run`, `run_key`, `green_runs`, `configured_tests`; a bad hash never matches; `masked_mismatch` only adds a hint. Never compare `run["command"]` strings
 - Paths: `plugin/cli/src/specone/workflow.py`
 
 ## How a test run is recorded and counted
 
-- Use: `plugin/cli/src/specone/workflow.py:2786` (`_run_lock_path`: one OS lock per commit, command and folder via `locked`, held until the run record is written)
+- Use: `plugin/cli/src/specone/workflow.py:2824` (`_run_lock_path`: one OS lock per commit, command and folder via `locked`, held until the run record is written)
 - Helper: a shell "not found" counts only with a non-zero exit and no `RUNNER_SUMMARY_RE` line; `failed_verify_stays` counts verify rounds; `Claims.move` follows `specone branch`; `ignored_loaders` lists git-ignored files a test runner loads
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/src/specone/state.py`, `plugin/cli/src/specone/claims.py`
 
 ## How testrun times out and stops a whole run
 
-- Use: `plugin/cli/src/specone/workflow.py:2150` (`_execute` starts a session marked `SPECONE_TESTRUN_<hex>`; at the timeout `_kill_group` kills it and what `_run_processes` finds)
+- Use: `plugin/cli/src/specone/workflow.py:2167` (`_execute` starts a session marked `SPECONE_TESTRUN_<hex>`; at the timeout `_kill_group` kills it and what `_run_processes` finds)
 - Helper: time runs with `_run_clock` (counts sleep), never `time.monotonic`; keep `KILL_BUDGET_S` plus `OUTPUT_GRACE_S` under 10 s
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/tests/test_testrun_timeout.py`
 
@@ -179,12 +173,6 @@
 - Helper: `owner_only` (`scripts/dist.py:508`) keeps such skills out of portable copies; `owner` hands off to `.specone/bin/specone`, setting `SPECONE_OWNER_DELEGATED`, and runs itself on Windows or with no launcher
 - Paths: `plugin/skills/approve/SKILL.md`, `scripts/dist.py`, `plugin/cli/src/specone/owner.py`
 
-## How we hash a skill folder
-
-- Use: `plugin/cli/src/specone/tools.py:604` (`_release_hashes`: SHA-256 per file, POSIX paths, never follows links)
-- Helper: `load_releases` returns `{}` on bad input
-- Paths: `plugin/cli/src/specone/tools.py`
-
 ## How we replace an installed folder and undo a failed swap
 
 - Use: `plugin/cli/src/specone/tools.py:1174` (`_update`: stage in `tempfile.mkdtemp`, re-check hashes, `os.replace`, put the old copy back on failure)
@@ -194,14 +182,8 @@
 ## How we tell that skill copies are older than the CLI
 
 - Use: `plugin/cli/src/specone/tools.py:1023` (`outdated_copies`: init's own `plan_tools` plan without `--replace-skills`; counts `update`/`remove`, and `copy`/`link` only where a `specone-*` entry already is)
-- Helper: `skills_outdated` (`plugin/cli/src/specone/context.py:1924`) wraps it for `specone next` (None on a read error); add no version stamp, the release hash list knows each release
+- Helper: `skills_outdated` (`plugin/cli/src/specone/context.py:1958`) wraps it for `specone next` (None on a read error); add no version stamp, the release hash list knows each release
 - Paths: `plugin/cli/src/specone/tools.py`, `plugin/cli/src/specone/context.py`, `plugin/cli/tests/test_skills_stale.py`
-
-## How we check a tool's skill folders
-
-- Use: `scripts/tool_check.py:47` (`DOCUMENTED`: per tool, its documented skill folders and docs URL)
-- Helper: a tool added to `TOOL_NAMES` needs a `DOCUMENTED` entry; CI runs `make tool-check`
-- Paths: `scripts/tool_check.py`, `plugin/cli/src/specone/tools.py`
 
 ## How a release and its skill list are built
 
@@ -233,18 +215,6 @@
 - Helper: `write_claude_md` uses `O_EXCL` or `os.replace`; `PROMPT_SUGGESTION_KEY` is added only when absent; tests read workflows with `blocks`. A workflow that installs specone first installs the hash-pinned build backend, written by a quoted heredoc copied from `review/build-requirements.txt`, then specone with `--no-build-isolation --no-deps`; a test keeps the copy equal (SECURITY-CLAIMS-AC04)
 - Paths: `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_scheduled_audit.py`, `plugin/cli/tests/test_security_claims.py`
 
-## How init warns about unread settings
-
-- Use: `plugin/cli/src/specone/init.py:547` (`_UNREAD_SETTINGS` table; add a row to flag a key)
-- Helper: `_unread_settings` skips init's own `DEFAULT_CODE_REVIEWER`; configs are warned, never rewritten
-- Paths: `plugin/cli/src/specone/init.py`
-
-## How init shows per-tool guidance
-
-- Use: `plugin/cli/src/specone/init.py:2007` (`_prompt_guidance`: one entry per selected tool, in JSON and text, also with `--dry-run`)
-- Helper: it only informs; no tool setting is written
-- Paths: `plugin/cli/src/specone/init.py`
-
 ## How we walk a lockfile's tree
 
 - Use: `plugin/cli/src/specone/stack/locks.py:631` (`_walk`: one bounded walk, stops at `LOCK_TREE_MAX_EDGES`)
@@ -266,7 +236,7 @@
 ## How we search for secret values fast
 
 - Use: `plugin/cli/src/specone/audit_checks.py:206` (`find_values`: each `secrets.SECRET_VALUE_KINDS` pattern searched on its own, leading `\b` and class checked by hand, leftmost non-overlapping, as the joined `SECRET_VALUE_RE` would)
-- Helper: add a new secret format to `SECRET_VALUE_KINDS` (`plugin/cli/src/specone/secrets.py:160`) only; never run the joined regex over whole files (19 s on this repo). `open_spy` (`plugin/cli/tests/test_audit_safe_install.py:184`) patches `SCAN_CAP` to 0 to prove a file is never opened
+- Helper: add a new secret format to `SECRET_VALUE_KINDS` (`plugin/cli/src/specone/secrets.py:169`) only; never run the joined regex over whole files (19 s on this repo). `open_spy` (`plugin/cli/tests/test_audit_safe_install.py:184`) patches `SCAN_CAP` to 0 to prove a file is never opened
 - Paths: `plugin/cli/src/specone/audit_checks.py`, `plugin/cli/src/specone/secrets.py`, `plugin/cli/tests/test_audit_safe_install.py`, `plugin/cli/tests/test_more_lockfiles.py`
 
 ## How we add a security problem class
@@ -317,12 +287,6 @@
 - Helper: `refusal_codes`, `commands`, `callers` and `StateMachineTest.moves` read the code, never a hand list; a new module, command, refusal or move updates `ARCHITECTURE.md` and `docs/cli-json.md` in the same change
 - Paths: `plugin/cli/tests/test_arch_docs.py`, `plugin/cli/ARCHITECTURE.md`, `review/ARCHITECTURE.md`
 
-## How we update the vendored mermaid script
-
-- Use: `docs/assets/mermaid-SOURCE.txt:13` (download the tarball, check its dist.integrity, copy, rename)
-- Helper: update version and SHA-256 in `mermaid-SOURCE.txt`, `mkdocs.yml` and `test_arch_docs.py`
-- Paths: `docs/assets/mermaid-SOURCE.txt`, `mkdocs.yml`, `plugin/cli/tests/test_arch_docs.py`
-
 ## How we test a plugin mod's JavaScript without a JS dependency
 
 - Use: `plugin/cli/tests/test_next_suggest_mod.py:36` (`LINE` reads the mod's `NEXT_LINE` regex source; the test compiles it with Python `re`)
@@ -331,15 +295,9 @@
 
 ## How code runs on Windows and macOS
 
-- Use: `plugin/cli/src/specone/workflow.py:1714` (`newline="\n"` on text writes)
+- Use: `plugin/cli/src/specone/workflow.py:1751` (`newline="\n"` on text writes)
 - Helper: read each pipe in a thread, not `selectors`; kill a test's tree with `taskkill /T`; never `os.execv` on Windows
 - Paths: `plugin/cli/src/specone/workflow.py`
-
-## How a frontend app without a test runner is handled
-
-- Use: `plugin/cli/src/specone/stack/detect.py:350` (`ui_test_runner_missing` for a `frontend-web` app)
-- Helper: init and spec ask once and install nothing without a yes
-- Paths: `plugin/cli/src/specone/stack/detect.py`
 
 ## How a CI job skips on a pull request and fails closed
 
@@ -427,7 +385,7 @@
 
 <!-- source: plugin/cli/src/specone/codex_agents.py:91, updated: 2026-12-27 -->
 - Use: `plugin/cli/src/specone/codex_agents.py:91` (`plan`: seven `.codex/agents/specone-<role>.toml` from `references/<role>.md`; a differing file, taken name or missing reference is `not_added`)
-- Helper: `unsafe_directory` (`plugin/cli/src/specone/codex_agents.py:74`) is the one real-folder check, also for hooks (`_unsafe_hook_folder`, `plugin/cli/src/specone/init.py:1177`); `apply_plan` checks again (`plugin/cli/src/specone/init.py:1838`)
+- Helper: `unsafe_directory` (`plugin/cli/src/specone/codex_agents.py:74`) is the one real-folder check, also for hooks (`_unsafe_hook_folder`, `plugin/cli/src/specone/init.py:1177`); `apply_plan` checks again (`plugin/cli/src/specone/init.py:1902`)
 - Paths: `plugin/cli/src/specone/codex_agents.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_codex_agents.py`
 
 ## How the guard hooks into Codex, Copilot CLI and Gemini CLI

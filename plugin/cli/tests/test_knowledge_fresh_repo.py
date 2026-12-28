@@ -1,9 +1,10 @@
 """Repo tests for KNOWLEDGE-FRESH-AC03: the per-spec pattern files are merged once.
 
-On this repository no `.specone/knowledge/apps/<app>/patterns/*.md` is left,
-each app's `patterns.md` starts with `# Patterns (<app>)`, `specone validate`
-lists no pattern size or heading warning, and specone has no merge command or
-merge JSON schema.
+On this repository each app's `patterns.md` starts with `# Patterns (<app>)`,
+`specone validate` lists no pattern size or heading warning, and specone has
+no merge command or merge JSON schema. LOOP-SPEED-AC03: a per-spec file a
+done step wrote after the v0.33 merge is allowed (KNOWLEDGE-FRESH-AC03's And
+keeps new entries in `patterns/<spec-id-lower>.md`), so no check refuses it.
 """
 
 from __future__ import annotations
@@ -26,11 +27,6 @@ def app_dirs() -> list[Path]:
 
 class KnowledgeFreshRepoTest(unittest.TestCase):
     """KNOWLEDGE-FRESH-AC03: this repo's pattern files are merged and checked clean."""
-
-    def test_ac03_no_per_spec_pattern_files_left(self) -> None:
-        """KNOWLEDGE-FRESH-AC03: every per-spec pattern file is merged and removed."""
-        left = sorted(path.relative_to(REPO).as_posix() for path in APPS.glob("*/patterns/*.md"))
-        self.assertEqual(left, [], f"{len(left)} per-spec pattern files are not merged")
 
     def test_ac03_each_patterns_md_starts_with_app_heading(self) -> None:
         """KNOWLEDGE-FRESH-AC03: each app's patterns.md starts `# Patterns (<app>)`."""

@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "id": "SECRET-MASK",
-  "state": "approved",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-27T14:07:37Z",
-    "hash": "8577f2444500916b70d5db810e2385b0782c5f7522cd813e07cf2ca5168d278b",
+    "at": "2026-12-27T16:54:46Z",
+    "hash": "c70bcb843c96a645c56ab32b47fa11b89f7f003d029928252bb12843cfb8d236",
     "ac_hashes": {
-      "SECRET-MASK-AC01": "f8860c593bf8d0ba48bb7389b64596f8bd0a4340bb8449494bb3edd673e13661",
+      "SECRET-MASK-AC01": "43caf23a89828d32fbd8a418417be5a4e9d7b71d966d7d36626dfc2e6a51d84f",
       "SECRET-MASK-AC02": "66cbda425f3342b862228a4910893a7128df9407dc928aca6e725d3721cc3311",
       "SECRET-MASK-AC03": "cbbc76153d7795b2a58a9173bf40d47a1e51751d0994261db9cd536ec6b83fbe",
       "SECRET-MASK-AC04": "c64619cd3deabf84c5b4d7713d6b9746c2bf4f34459ca6948f86bce30e0cce85"
@@ -26,7 +26,110 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECRET-MASK",
+      "command_sha256": "8d2124e8848f5d39412f657d92151bd38303358a1218aa5822f518caa210dcab",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b55dc291d695f0f3c7a69a5f24d44caf6b141a57",
+      "dirty": true,
+      "duration_s": 95.604,
+      "started_at": "2026-12-27T14:14:57Z",
+      "output_tail": "nv.*`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials*`, `.npmrc`, `.netrc`, `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`, `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`, `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and `secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml` (`.env.example`, `.env.sample` and `.env.template` are allowed). \n\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC04_install_doc_names_the_45 (tests.test_security_harden_secrets.PrintedCopiesAC04Test.test_SECURITY_HARDEN_AC04_install_doc_names_the_45)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_secrets.py\", line 229, in test_SECURITY_HARDEN_AC04_install_doc_names_the_45\n    self.assertTrue(in_order(ticked(section), ALL), section)  # SECRET-MASK-AC03\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : specone keeps agents away from secret files. They are `.env` and `.env.*`, and keys (`*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `id_ed25519*`). The list also covers `credentials*`, `.npmrc`, `.netrc`, `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`, `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`, `.kube/config`, `*.jks`, `*.keystore`, and every file under a `.ssh/`, `.aws/` or `secrets/` folder. It also covers `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml` (`github cli/hosts.yml` on Windows), and every file under a `.gnupg/` or `.azure/` folder. `.env.example`, `.env.sample` and `.env.template` are allowed. Add your own files with `[secrets] files` in `.specone/config.toml` (see the [guide](guide.md)): gitignore-style patterns such as `\"certs/\"` or `\"*.secret.txt\"`. A tracked file with no secret in it, such as `pip.conf`, stays refused until the project allows that one file with `!<path>`, such as `\"!pip.conf\"`. `!` never opens a key file. Every skill says never to open secret files, and in Claude Code a hook and deny rules enforce it. How it works, its limits and other AI tools: [security](security.md#secret-files).\n\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC04_shared_block_names_the_45_once_per_skill (tests.test_security_harden_secrets.PrintedCopiesAC04Test.test_SECURITY_HARDEN_AC04_shared_block_names_the_45_once_per_skill)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_secrets.py\", line 199, in test_SECURITY_HARDEN_AC04_shared_block_names_the_45_once_per_skill\n    self.assertEqual(ticked(block)[:53], list(ALL))  # SECRET-MASK-AC03\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['.en[569 chars]/', '[secrets] files', '.specone/config.toml',[43 chars]ate'] != ['.en[569 chars]/', '*.env', '.dev.vars', 'local.settings.json[123 chars]son']\n\nFirst differing element 45:\n'[secrets] files'\n'*.env'\n\nSecond list contains 3 additional elements.\nFirst extra element 50:\n'.codex/auth.json'\n\nDiff is 1013 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 13 tests in 0.405s\n\nFAILED (failures=46)\nFAILED: 2 of 3 modules failed (3 modules, 60 tests, 5 workers (load 7.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECRET-MASK",
+      "command_sha256": "8d2124e8848f5d39412f657d92151bd38303358a1218aa5822f518caa210dcab",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "cbd832f344528c72f5ebb2102cd43c551879c7c8",
+      "dirty": false,
+      "duration_s": 3.867,
+      "started_at": "2026-12-27T15:46:34Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECRET-MASK\"\nOK: 3 modules, 60 tests, 5 workers (load 57.7 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7edcb6eb14b1454a103163713c521f8303a4d932",
+      "dirty": false,
+      "duration_s": 728.109,
+      "started_at": "2026-12-27T16:17:11Z",
+      "output_tail": "ols/spec.md:52: warning untested_ac: HOST-FILE-TOOLS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC01.\nspecs/features/host-file-tools/spec.md:74: warning untested_ac: HOST-FILE-TOOLS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC02.\nspecs/features/host-file-tools/spec.md:90: warning untested_ac: HOST-FILE-TOOLS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC03.\nspecs/features/host-file-tools/spec.md:108: warning untested_ac: HOST-FILE-TOOLS-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC04.\nspecs/features/host-file-tools/spec.md:120: warning untested_ac: HOST-FILE-TOOLS-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC05.\nspecs/features/host-file-tools/spec.md:130: warning untested_ac: HOST-FILE-TOOLS-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC06.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/security-claims/spec.md:61: warning untested_ac: SECURITY-CLAIMS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-CLAIMS-AC01.\nspecs/features/security-claims/spec.md:84: warning untested_ac: SECURITY-CLAIMS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-CLAIMS-AC02.\nspecs/features/security-claims/spec.md:103: warning untested_ac: SECURITY-CLAIMS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-CLAIMS-AC03.\nspecs/features/security-claims/spec.md:123: warning untested_ac: SECURITY-CLAIMS-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-CLAIMS-AC04.\nspecs/features/security-claims/spec.md:139: warning untested_ac: SECURITY-CLAIMS-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-CLAIMS-AC05.\nspecs/features/security-claims/spec.md:160: warning untested_ac: SECURITY-CLAIMS-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-CLAIMS-AC06.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 37 warning(s) in 244 spec(s)\n",
+      "move_index": 9,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "7edcb6eb14b1454a103163713c521f8303a4d932",
+      "duration_s": 728.109,
+      "started_at": "2026-12-27T16:17:11Z",
+      "output_tail": "ols/spec.md:52: warning untested_ac: HOST-FILE-TOOLS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC01.\nspecs/features/host-file-tools/spec.md:74: warning untested_ac: HOST-FILE-TOOLS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC02.\nspecs/features/host-file-tools/spec.md:90: warning untested_ac: HOST-FILE-TOOLS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC03.\nspecs/features/host-file-tools/spec.md:108: warning untested_ac: HOST-FILE-TOOLS-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC04.\nspecs/features/host-file-tools/spec.md:120: warning untested_ac: HOST-FILE-TOOLS-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC05.\nspecs/features/host-file-tools/spec.md:130: warning untested_ac: HOST-FILE-TOOLS-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC06.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/security-claims/spec.md:61: warning untested_ac: SECURITY-CLAIMS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-CLAIMS-AC01.\nspecs/features/security-claims/spec.md:84: warning untested_ac: SECURITY-CLAIMS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-CLAIMS-AC02.\nspecs/features/security-claims/spec.md:103: warning untested_ac: SECURITY-CLAIMS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-CLAIMS-AC03.\nspecs/features/security-claims/spec.md:123: warning untested_ac: SECURITY-CLAIMS-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-CLAIMS-AC04.\nspecs/features/security-claims/spec.md:139: warning untested_ac: SECURITY-CLAIMS-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-CLAIMS-AC05.\nspecs/features/security-claims/spec.md:160: warning untested_ac: SECURITY-CLAIMS-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-CLAIMS-AC06.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 37 warning(s) in 244 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 13,
+      "proven_by": "SECRET-MASK"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "2f70233d3f1e4ca68e093f26755716f9d381f8ee",
+      "dirty": false,
+      "duration_s": 741.931,
+      "started_at": "2026-12-27T16:55:02Z",
+      "output_tail": " test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC04.\nspecs/features/host-file-tools/spec.md:120: warning untested_ac: HOST-FILE-TOOLS-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC05.\nspecs/features/host-file-tools/spec.md:130: warning untested_ac: HOST-FILE-TOOLS-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC06.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 41 warning(s) in 247 spec(s)\n== coverage ==\n==== FAILED cli: tests.test_knowledge_fresh_repo (exit 1) ====\n...F\n======================================================================\nFAIL: test_ac03_validate_lists_no_pattern_warnings (tests.test_knowledge_fresh_repo.KnowledgeFreshRepoTest.test_ac03_validate_lists_no_pattern_warnings)\nKNOWLEDGE-FRESH-AC03: repo validate has no pattern budget or heading issue.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_knowledge_fresh_repo.py\", line 53, in test_ac03_validate_lists_no_pattern_warnings\n    self.assertEqual(found, [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^\nAssertionError: Lists differ: [{'severity': 'warning', 'code': 'patterns[251 chars]t.'}] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n{'severity': 'warning', 'code': 'patterns_over_budget', 'spec_id': None, 'file': '.specone/knowledge/apps/cli', 'line': None, 'message': '.specone/knowledge/apps/cli pattern files hold 8065 tokens, over [knowledge] patterns_token_budget = 8000', 'hint': 'Shorten or drop entries until they fit.'}\n\n+ []\n- [{'code': 'patterns_over_budget',\n-   'file': '.specone/knowledge/apps/cli',\n-   'hint': 'Shorten or drop entries until they fit.',\n-   'line': None,\n-   'message': '.specone/knowledge/apps/cli pattern files hold 8065 tokens, over '\n-              '[knowledge] patterns_token_budget = 8000',\n-   'severity': 'warning',\n-   'spec_id': None}]\n\n----------------------------------------------------------------------\nRan 4 tests in 1.679s\n\nFAILED (failures=1)\nFAILED: 1 of 272 modules failed (272 modules, 6186 tests, 3 workers)\nmake[1]: *** [coverage] Error 1\nFAILED: coverage\nmake: *** [check] Error 1\n",
+      "move_index": 13,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0d5b90f71527745da41ea9670fd81362f84ff608",
+      "dirty": false,
+      "duration_s": 603.193,
+      "started_at": "2026-12-27T17:08:21Z",
+      "output_tail": "arning untested_ac: GUARD-SELF-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SELF-AC01.\nspecs/features/guard-self/spec.md:71: warning untested_ac: GUARD-SELF-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SELF-AC02.\nspecs/features/guard-self/spec.md:87: warning untested_ac: GUARD-SELF-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SELF-AC03.\nspecs/features/guard-self/spec.md:106: warning untested_ac: GUARD-SELF-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SELF-AC04.\nspecs/features/guard-self/spec.md:125: warning untested_ac: GUARD-SELF-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SELF-AC05.\nspecs/features/guard-self/spec.md:136: warning untested_ac: GUARD-SELF-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SELF-AC06.\nspecs/features/guard-shell/spec.md:58: warning untested_ac: GUARD-SHELL-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC01.\nspecs/features/guard-shell/spec.md:78: warning untested_ac: GUARD-SHELL-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC02.\nspecs/features/guard-shell/spec.md:93: warning untested_ac: GUARD-SHELL-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC03.\nspecs/features/guard-shell/spec.md:111: warning untested_ac: GUARD-SHELL-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC04.\nspecs/features/guard-shell/spec.md:130: warning untested_ac: GUARD-SHELL-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC05.\nspecs/features/guard-shell/spec.md:143: warning untested_ac: GUARD-SHELL-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC06.\nspecs/features/guard-shell/spec.md:153: warning untested_ac: GUARD-SHELL-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC07.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 34 warning(s) in 247 spec(s)\n",
+      "move_index": 13,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -54,6 +157,131 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-27T14:11:48Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-27T14:11:51Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "blocked",
+      "at": "2026-12-27T14:56:16Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "blocked",
+      "to": "implementing",
+      "at": "2026-12-27T15:35:35Z",
+      "by": "specone",
+      "note": "Owner answer (2026-12-27): move about 900 bytes of full-lane or failure-only text from the route SKILL.md files into their existing part files with a pointer, as SECURITY-HARDEN did; no limit change; leave extra headroom.",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T15:48:43Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T16:17:05Z",
+      "by": "specone",
+      "note": "reviewed",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "blocked",
+      "at": "2026-12-27T16:29:54Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "blocked",
+      "to": "spec_review",
+      "at": "2026-12-27T16:44:24Z",
+      "by": "specone",
+      "note": "Spec sync, owner answer 2026-12-27 \"change the spec\", code unchanged: AC01 drops the dangling \"or the name rule below\" and names the quoted (\"Authorization\": \"Bearer <v>\") and authorization=Bearer <v> header forms; Constraints count 59 -> 53 and add GUARD-WINDOWS-AC01 to the amend list; Spec review line 116 -> 104 deny rules; Purpose drops the removed --password/DB_PASS/.htpasswd examples.",
+      "rework": true,
+      "forced": false,
+      "amend_source": "SECRET-MASK"
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-27T16:54:46Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "verifying",
+      "at": "2026-12-27T16:54:47Z",
+      "by": "akmamun",
+      "note": "amend proof from SECRET-MASK",
+      "rework": false,
+      "forced": false,
+      "amend_source": "SECRET-MASK"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-27T17:23:23Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "414f337a67adfba5f4d3f52aa91feacafd62387d",
+    "at": "2026-12-27T17:23:04Z"
+  },
+  "previous_ac_hashes": {
+    "SECRET-MASK-AC01": "f8860c593bf8d0ba48bb7389b64596f8bd0a4340bb8449494bb3edd673e13661",
+    "SECRET-MASK-AC02": "66cbda425f3342b862228a4910893a7128df9407dc928aca6e725d3721cc3311",
+    "SECRET-MASK-AC03": "cbbc76153d7795b2a58a9173bf40d47a1e51751d0994261db9cd536ec6b83fbe",
+    "SECRET-MASK-AC04": "c64619cd3deabf84c5b4d7713d6b9746c2bf4f34459ca6948f86bce30e0cce85"
+  },
+  "previous_hash_version": 2,
+  "last_sync": {
+    "commit": "0d5b90f71527745da41ea9670fd81362f84ff608",
+    "ac_sha256": "b6feac34868948b54919a6cab2012b3bc5fcb1c5520c36c210fabf7192f5d8bf",
+    "at": "2026-12-27T17:18:35Z"
+  },
+  "knowledge": {
+    "at": "2026-12-27T17:20:59Z",
+    "by": "specone",
+    "summary": "architecture.md: DENYLIST entry now 53 patterns (SECRET-MASK-AC03)\narchitecture.md: added testrun masks all output before the tail cut, twin masker in the review copy (SECRET-MASK-AC01/AC02)\narchitecture.md, patterns.md: moved citations re-pointed to the checked lines; four entries shortened to fit the 1,500-token budget",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 13
+  }
 }

@@ -39,7 +39,9 @@ DESIGN = (
     f"- [x] 1.2 Add it (covers: {AC1}, {AC2}; new pattern: one task)\n"
 )
 FIX_STEPS = (("implement", "when-stuck.md"), ("verify", "failures.md"))
-GREEN_CALL = "`specone testrun <ID> --phase green --skip-proven --json`"
+# LOOP-SPEED-AC06 amends GREEN-ONCE-AC04: the fix steps run the spec-scoped
+# green run without --skip-proven.
+GREEN_CALL = "`specone testrun <ID> --phase green --json`"
 
 
 class GreenCase(SharedProofCase):
@@ -309,24 +311,25 @@ class SkillsAC04Test(GreenCase):
     """GREEN-ONCE-AC04: the no-behavior fix steps reuse the green run."""
 
     def test_GREEN_ONCE_AC04_fix_steps_pass_skip_proven(self) -> None:
-        # GREEN-ONCE-AC04: both fix steps (and portable copies) run the green
-        # call with --skip-proven and treat skipped proven as a pass.
+        # GREEN-ONCE-AC04, as amended by LOOP-SPEED-AC06: both fix steps (and
+        # portable copies) run the spec-scoped green call, no --skip-proven.
         from specone.tools import render_portable
 
         for skill, part in FIX_STEPS:
             with self.subTest(skill=skill):
                 text = normalize((SKILLS / skill / part).read_text(encoding="utf-8"))
                 self.assertIn(GREEN_CALL, text)
-                self.assertIn('`"skipped": "proven"`', text)
+                self.assertNotIn('`"skipped": "proven"`', text)
                 portable = TEMPLATES / f"specone-{skill}" / part
                 rendered = render_portable(SKILLS / skill)[part].decode("utf-8")
                 self.assertEqual(portable.read_text(encoding="utf-8"), rendered)
 
     def test_GREEN_ONCE_AC04_no_other_green_run_skips(self) -> None:
-        # GREEN-ONCE-AC04: no other skill file runs a green run with --skip-proven.
+        # GREEN-ONCE-AC04, as amended by LOOP-SPEED-AC06: no skill file runs a
+        # green run with --skip-proven.
         found = []
         pattern = re.compile(r"--phase green[^`]*--skip-proven")
         for path in sorted(SKILLS.rglob("*.md")):
             if pattern.search(normalize(path.read_text(encoding="utf-8"))):
                 found.append(path.relative_to(SKILLS).as_posix())
-        self.assertEqual(found, sorted(f"{s}/{p}" for s, p in FIX_STEPS))
+        self.assertEqual(found, [])

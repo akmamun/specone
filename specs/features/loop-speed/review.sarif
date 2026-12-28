@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.33.0",
+          "rules": [
+            {
+              "id": "spec-compliance/ac07-timeout-test-posix-sleep"
+            },
+            {
+              "id": "spec-compliance/done-skill-never-add-contradicts-merge"
+            },
+            {
+              "id": "spec-compliance/duplicate-pattern-char-count"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/duplicate-pattern-char-count",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "`_over_budget` sums per-app pattern characters with its own loop, duplicating the `sizes` count `_knowledge_issues` builds for `_budget_issues`; the record refusal and the validate warning can drift apart."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/knowledge.py"
+                },
+                "region": {
+                  "startLine": 481
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "duplicate-pattern-char-count",
+            "file": "plugin/cli/src/specone/knowledge.py",
+            "line": 481,
+            "ac": "LOOP-SPEED-AC01",
+            "summary": "`_over_budget` sums per-app pattern characters with its own loop, duplicating the `sizes` count `_knowledge_issues` builds for `_budget_issues`; the record refusal and the validate warning can drift apart.",
+            "evidence": "knowledge.py:481-486 repeats knowledge.py:375-380 and the token formula of `_budget_issues`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T18:34:46Z",
+            "seen_commit": "a9fd6c61ed0140d52afd3c4a5e88c4b5271b71aa",
+            "fixed_at": "2026-12-27T18:36:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a43859f82405430890fce4f7de4db143d1f5bbdc",
+              "at": "2026-12-27T18:36:31Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "41130a3060e7e02e9872c0ad94cc2de946dcc3ac2b46760a0bf0c11d46692e27"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac07-timeout-test-posix-sleep",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The timed-out-run test uses `--cmd \"sleep 5\"`, which cmd.exe on the Windows CI shards does not have; use the portable Python sleeper."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_loop_speed.py"
+                },
+                "region": {
+                  "startLine": 331
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "ac07-timeout-test-posix-sleep",
+            "file": "plugin/cli/tests/test_loop_speed.py",
+            "line": 331,
+            "ac": "LOOP-SPEED-AC07",
+            "summary": "The timed-out-run test uses `--cmd \"sleep 5\"`, which cmd.exe on the Windows CI shards does not have; use the portable Python sleeper.",
+            "evidence": "test_loop_speed.py:331; portable form at tests/test_clean_run.py:248.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T18:34:46Z",
+            "seen_commit": "a9fd6c61ed0140d52afd3c4a5e88c4b5271b71aa",
+            "fixed_at": "2026-12-27T18:36:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a43859f82405430890fce4f7de4db143d1f5bbdc",
+              "at": "2026-12-27T18:36:31Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0c82465067f5762fe63408aa708dc13ea6e3c235a06cca5f6a80b5c4848efe2e"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/done-skill-never-add-contradicts-merge",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The App items bullet still says 'never add to the app's patterns.md' with no exception for the new over-budget merge."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/done/knowledge.md"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "done-skill-never-add-contradicts-merge",
+            "file": "plugin/skills/done/knowledge.md",
+            "line": 15,
+            "ac": "LOOP-SPEED-AC02",
+            "summary": "The App items bullet still says 'never add to the app's patterns.md' with no exception for the new over-budget merge.",
+            "evidence": "knowledge.md:15-16 versus knowledge.md:44-45.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T18:34:46Z",
+            "seen_commit": "a9fd6c61ed0140d52afd3c4a5e88c4b5271b71aa",
+            "fixed_at": "2026-12-27T18:36:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a43859f82405430890fce4f7de4db143d1f5bbdc",
+              "at": "2026-12-27T18:36:31Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "789ebb31c6c26977e790bf279bbf21edd5c96082242539b5b089ba0de45b1103"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "LOOP-SPEED",
+        "last_review": {
+          "commit": "a43859f82405430890fce4f7de4db143d1f5bbdc",
+          "spec_sha256": "6de78d213fab9ec124de63b05aa544c44a0e34e8060d7f872f38ccef930c0a8b",
+          "ac_sha256": "fdd42a814d3cd0b7e7ca2aec22ba0081883d9d43516a0e35067458be8e1b03e6",
+          "at": "2026-12-27T18:36:31Z",
+          "lenses": {
+            "security": "a43859f82405430890fce4f7de4db143d1f5bbdc",
+            "spec-compliance": "a43859f82405430890fce4f7de4db143d1f5bbdc"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

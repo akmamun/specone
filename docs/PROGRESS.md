@@ -9,28 +9,12 @@ paid evals are in [CONTRIBUTING.md](../CONTRIBUTING.md#maintainer-workflow-batch
 Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 [history up to 2026-12-11](archive/PROGRESS-history-2026-12.md).
 
-## Current state (2026-12-27)
+## Current state (2026-12-28)
 
-- **Codex handoff** on `fix/codex-handoff`: 1dec5026 fixes the generated
-  owner-only guidance and nested guard commands. The 183 focused tests,
-  Ruff, mypy and disposable root/nested launcher checks passed. This branch
-  is separate from ongoing integration on `track/owner-input`.
-- **Codex continuation** on the same branch: both approval paths consult
-  the current action for the same ID before asking again. Verified with
-  224 focused tests and 51 checks against a temporary copy of a607570a.
-  Codex still needs a turn to resume. See docs/troubleshooting.md for
-  the CLI copy shortcut. No native input prefill or live model run.
-- **CODEX-AGENTS** awaits owner approval. The full lane covers native roles,
-  authorized delegation with inline fallback, linked checkout setup and
-  an opt-in continuation check. Live model execution remains unverified.
-
-
-- **OWNER-INPUT** on `track/owner-input` awaits owner reapproval after
-  the Codex review. The revised plan limits consent to visible security
-  items and adds hook dispatch and runtime checks. Keep `oi-guard`,
-  `oi-mod` and `oi-skills` paused until approval and planning, then
-  refresh them from the revised integration branch.
-
+- **Batch v0.34 in progress** (details in the next section): 9 specs
+  `done` on `track/integrate`, 4 still building on their own worktrees.
+  Next: finish GUARD-SELF, GUARD-SHELL, DOCS-SITE-TIDY and LOOP-SPEED,
+  merge them into `track/integrate`, then the release steps below.
 - **Release:** v0.33.0 (2026-12-27, PR #161, tag on `754c66cf`; `dist` and
   `dist-v0.33.0` pushed by the release workflow; `make install-check` 8 of 8).
   Earlier releases: the [CHANGELOG](../CHANGELOG.md). Exceptions to "tags are
@@ -47,13 +31,109 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   seen on the release PR) and GO-FIXTURE-AC03 (a test only the merge queue's
   `make mass` runs). Release checks: `make check` and `make mass` both
   before the release push. Next: the owner picks the next batch.
-- **v0.34 batch (started 2026-12-27):** integration branch `v034`, worktree
-  `~/specone-wt/owner-input` (branch `track/owner-input`). Spec OWNER-INPUT
-  (owner steps that work in every tool: `!` owner lines in copied skills,
-  every waiting reply ends with what to type, picked security skip reasons,
-  approve guard hooks for Codex, Copilot CLI and Gemini CLI) is in
-  `spec_review` after one spec review (12 findings fixed). Source:
-  docs/proposals/2026-12-27-codex-owner-steps.md. Next: owner approves the ACs.
+- **Batch:** v0.34 (see the next section).
+
+## v0.34 batch (in progress, 2026-12-27 to 2026-12-28)
+
+Phase: the stable 0.x line, one release (v0.34.0) for the whole batch.
+Theme: owner steps in every tool, Codex roles, guard and secret hardening
+from the v0.34 security audit, docs tidy and a faster agent loop. The
+CHANGELOG `[Unreleased]` section lists each user-visible change; lines for
+the 4 specs still building carry `<!-- pending: <ID> done -->`. Remove
+each comment once that spec is `done` on `track/integrate` (and fix the
+line if the spec changed).
+
+### Specs
+
+| Spec | State | Branch / worktree |
+|---|---|---|
+| OWNER-INPUT | done | merged (`track/owner-input`) |
+| QUESTIONS-ONCE | done | merged (`track/questions-once`) |
+| CODEX-AGENTS | done | merged (`feat/codex-agents`) |
+| BANG-SPACE, SHARED-TREE, SYNC-AMEND | done | merged (`track/v034-fixes`) |
+| SECURITY-CLAIMS | done | merged (`track/v034-claims`) |
+| HOST-FILE-TOOLS | done | merged (`track/v034-hosts`) |
+| SECRET-MASK | done | merged (`track/v034-secmask`) |
+| GUARD-SELF | **implementing** | `track/v034-security`, `~/specone-wt/v034-security` |
+| GUARD-SHELL | **implementing** | `track/v034-gshell`, `~/specone-wt/v034-gshell` |
+| DOCS-SITE-TIDY | **implementing** | `track/v034-docs`, `~/specone-wt/v034-docs` |
+| LOOP-SPEED | **verifying** | `track/v034-speed`, `~/specone-wt/v034-speed` |
+
+Integration: branch `track/integrate`, worktree `~/specone-wt/integrate`
+(the coordinator merges finished tracks here). Merged track worktrees can
+be removed once nothing runs in them (`git worktree remove`, `git branch
+-d`): `owner-input`, `oi-guard`, `oi-mod`, `oi-skills`, `questions-once`,
+`codex-handoff`, `v034-fixes`, `v034-claims`, `v034-hosts`,
+`v034-secmask`.
+
+### Security audit (2026-12-27)
+
+- No P0 or P1 findings. 6 P2 findings, all fixed in this batch
+  (SECURITY-CLAIMS, HOST-FILE-TOOLS, SECRET-MASK; GUARD-SELF and
+  GUARD-SHELL close the guard gaps AT-01, AT-02, AT-08 to AT-10, AT-12 and
+  SC-12 once done).
+- Skills-directory scanner grades: Pending Rescan. A draft rescan request
+  is in [2026-12-27-skills-directory-rescan.md](proposals/2026-12-27-skills-directory-rescan.md)
+  ("DRAFT, not sent"; only the owner sends it, after the tag).
+- Known gaps are documented in `docs/security.md` ("Known gaps"),
+  including the launcher gap until GUARD-SELF lands, and Copilot CLI
+  `edit`, `create` and `view` (no documented path field, not hooked).
+
+### Open minor findings to clean up (left open at done)
+
+- OWNER-INPUT F3 (nit: `--force` and `gh` refusals with `--host` always
+  say to use a terminal), F4 (launcher gap, owner: docs only; closed by
+  GUARD-SELF), F6 (no test for the "not a real folder" half of AC06).
+- QUESTIONS-ONCE F1 (nit: link rewrite lives in `tools.py`, not `dist.py`).
+- CODEX-AGENTS F3 (nit: `GIT_*` env in `--codex-skills`), F7 (nit: hook
+  write check-then-open), F6 (OWNER-INPUT-AC06 drift; since amended,
+  confirm closed).
+- SHARED-TREE F5 (nit), F9 (owner: keep the `specs_dir = "."` HEAD rule or
+  describe it in the spec).
+- SYNC-AMEND F6 (nit: bullet order in reopen step 3).
+- HOST-FILE-TOOLS F15 (nit: `_has_guard_hook` unused), F16 (Constraints miss
+  the E2E-FIXES-AC03 amendment), F17 (nit: History line).
+- SECRET-MASK F3 (lone BEGIN line masks the rest of the hunk; needs an AC
+  change), F6 (nit: init writes through an in-project link), F9 (two masker
+  shapes, same output).
+- On merge of SECRET-MASK: rule 8 of `templates/AGENTS.md` and the sandbox
+  snippet in `docs/security.md` must list the new secret names (from the
+  SECURITY-CLAIMS follow-up; check it).
+
+### Decisions made 2026-12-27
+
+- Owner steps in Codex: `!` owner lines, one triage plan with one scoped
+  yes, guard hooks for Codex, Copilot CLI and Gemini CLI
+  ([codex-owner-steps](proposals/2026-12-27-codex-owner-steps.md)).
+- Spec sync "change the spec" path without `--force` (SYNC-AMEND,
+  [sync-amend-path](proposals/2026-12-27-sync-amend-path.md)).
+- Launcher guard gap: documented only in OWNER-INPUT/CODEX-AGENTS, then
+  fixed by GUARD-SELF; no per-agent Codex sandbox.
+- HOST-FILE-TOOLS-AC05: an `absolute`-mode launcher stays out of git, init
+  warns instead. Spec-sync answers "change the spec" for HOST-FILE-TOOLS
+  and SECRET-MASK (re-approved, no forced move).
+- SECRET-MASK: route skills move step-status, retry-limit and lens text to
+  part files; too-broad names (`.htpasswd`, `kubeconfig` and others)
+  dropped after re-verification.
+- Rescan request stays a draft until the owner sends it
+  ([skills-directory-rescan](proposals/2026-12-27-skills-directory-rescan.md)).
+
+### Release steps (owner steps marked)
+
+1. Finish and merge GUARD-SELF, GUARD-SHELL, DOCS-SITE-TIDY and LOOP-SPEED
+   into `track/integrate`; confirm their CHANGELOG lines and remove the
+   `pending` comments. Clean up the open minors above where cheap.
+2. `make release VERSION=0.34.0`, `make check`, `make mass`,
+   `make release-check`; security alert pages (standing rule below).
+3. **Owner:** paid `make release-eval` on the release candidate (fills the
+   `### Evals` table).
+4. **Owner live checks:** Codex `!` approve works; the Codex hook blocks
+   an agent's `approve`; `/specone:fix` alone reads the shared
+   `questions.md`; Codex lists the 7 specone roles.
+5. **Owner:** approve push, PR into `main` through the merge queue, tag
+   `v0.34.0` on the merge commit.
+6. **Owner, optional:** send the skills-directory rescan request.
+7. Update the backend and website pilots (worktree + HTTPS push PRs).
 
 ## v0.33.0 batch (released 2026-12-27)
 
@@ -198,13 +278,13 @@ turn the variable on again after v0.33.0 ships.
 
 ## How to resume
 
-0. `git worktree list` and `git branch --list 'build/v033-*'`, then
-   `git rev-list --count v033..<branch>` for each branch to see unmerged
-   work. Remove a worktree and its branch once it is merged and not needed.
+0. `git worktree list`, then `git rev-list --count
+   track/integrate..<branch>` for each `track/v034-*` branch to see
+   unmerged work. Remove a worktree and its branch once it is merged and not needed.
 1. `git status`, `git log --oneline -5`, and `gh pr list` for open PRs.
 2. `specone status` for the spec table and `specone validate
-   --require-tests` for problems (on `v033`).
-3. Continue with the first open item of "Release steps" above.
+   --require-tests` for problems (on `track/integrate`).
+3. Continue with the first open item of the v0.34 "Release steps" above.
 4. Update this file after every step: phase, done, next, open questions.
 
 ## Links

@@ -627,7 +627,15 @@ path rules from the Claude Code settings reference, checked 2026-12-27):
         "./**/gh/hosts.yml",
         "./**/github cli/hosts.yml",
         "./**/.gnupg",
-        "./**/.azure"
+        "./**/.azure",
+        "./**/*.env",
+        "./**/.dev.vars",
+        "./**/local.settings.json",
+        "./**/application_default_credentials.json",
+        "./**/.credentials.json",
+        "./**/.codex/auth.json",
+        "./**/composer/auth.json",
+        "./**/.composer/auth.json"
       ]
     }
   }

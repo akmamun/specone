@@ -6,6 +6,17 @@ written there.
 Ask every question as [../specone-spec/questions.md](../specone-spec/questions.md) says: with the
 AskUserQuestion tool when it is present, else as lettered text.
 
+## Full-lane lenses
+
+In a tool with subagents, full lane: start
+`specone:reviewer-spec-compliance` and `specone:reviewer-security` in one
+message, so they run in parallel, each in a fresh read-only context.
+Follow **Lens inputs** below, with the `knowledge[].path` list and
+`patterns` from the review context call named in step 2. From
+`specone findings scope`, pass each its `open_findings` with `id` for
+`same_as`, compliance its `other_specs` and security its `secret_files`
+and the stack for `app.name` named in step 2.
+
 ## Lens inputs
 
 Give each only:
@@ -60,6 +71,16 @@ with a reason>" (the last line: ../specone-spec/questions.md).
 A later spec-compliance run that does not report it closes it when its
 file or that AC's text changed, or A has that `Amended by` line; otherwise
 it stays open.
+
+A fix that would add a behavior a user or caller can see and no AC names
+(a new refusal, limit, error or rule) is never fixed silently. Ask once,
+in the same question batch as the other Decide questions: "<id>: the fix
+adds <behavior>, which no AC names. Fix it and name it in <AC-ID>?
+Recommended: yes" (a new AC ID when no AC fits; the last line:
+../specone-spec/questions.md). On yes, return
+`stopped` with `next: "spec"` with the finding ID and the behavior; any
+other answer goes the "fix it or change the spec" way below. A fix whose
+behavior an AC already names is fixed without a question.
 
 Ask the owner only about a finding that needs their choice: its fix
 would change an approved AC, or it needs a product decision. Ask "<id>:

@@ -132,3 +132,4 @@ the user instead of guessing.
 - 2026-12-23: Changed by REVIEW-LOOP-AC03: SKILL-IMPLEMENT-AC07's And: a task's blocker or major is fixed after the running implementer returns, in a loop of at most 3 fix rounds counted by the CLI, then the owner is asked.
 - 2026-12-23: SKILL-IMPLEMENT-AC04 updated to today's behavior before baseline approval: a file the replan guard catches is asked, not replanned (REPLAN-GUARD).
 - 2026-12-23: SKILL-IMPLEMENT-AC06 updated to today's behavior before baseline approval: in the quick lane a fresh test-writer then a fresh implementer run where the tool has subagents; the session does both only without them.
+- 2026-12-27: Amended by LOOP-SPEED: SKILL-IMPLEMENT-AC05: the app's `lint` and `typecheck` run before the green run (LOOP-SPEED-AC04). AC text unchanged.

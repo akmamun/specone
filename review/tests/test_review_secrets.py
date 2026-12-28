@@ -93,6 +93,13 @@ SAMPLES = (
     "TOKEN=***",
     "plain text without any secret",
     "",
+    # SECRET-MASK-AC01: quoted keys, XML, Authorization, URL passwords, a key with no end line.
+    '{"password": "FAKEPASS' + 'VALUE1"}',
+    "<password>hunter2" + "hunter2</password>",
+    "Authorization: Bearer abcdefgh" + "ijklmnop1234",
+    "postgres://app:p4ss" + "@db/app",
+    "-----BEGIN RSA PRIVATE KEY-----\nabcdefgh\nijklmnop\n",
+    "port: 54321234",
 )
 
 

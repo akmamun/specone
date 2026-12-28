@@ -91,8 +91,11 @@ On Windows, use `.specone/bin/specone.cmd`; it tries `py -3` and then `python`.
    `.aws/`, `secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`,
    `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`,
    `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`,
-   `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, `.gnupg/` and
-   `.azure/`. `.env.example`, `.env.sample` and `.env.template` are allowed.
+   `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, `.gnupg/`,
+   `.azure/`, `*.env`, `.dev.vars`, `local.settings.json`,
+   `application_default_credentials.json`, `.credentials.json`,
+   `.codex/auth.json`, `composer/auth.json` and `.composer/auth.json`.
+   `.env.example`, `.env.sample` and `.env.template` are allowed.
    This also covers the entries of `[secrets] files` in
    `.specone/config.toml`. Ask the human to handle a secret file.
 9. Never edit `.specone/bin/`, `.codex/hooks.json`,

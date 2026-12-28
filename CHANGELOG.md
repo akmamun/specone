@@ -9,6 +9,99 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Added
+
+- Owner steps work in Codex and other tools with a shell mode: copied
+  `specone-*` skills show each owner command as `! <command>`, with a hint
+  to copy only the line that starts with `!` (no space before it) or drop
+  the `!` in a terminal. Every reply that waits for you ends with one
+  `Next:` line holding exactly what to type (OWNER-INPUT, BANG-SPACE).
+- `specone init --tools codex|copilot|gemini` adds a guard hook, so an
+  agent in Codex, Copilot CLI or Gemini CLI that runs an owner-only
+  command is refused in that tool's own way (OWNER-INPUT).
+- The guard hook also checks file tools: Codex `apply_patch` and the
+  Gemini CLI file tools can no longer write proof files or read secret
+  files. `docs/install.md` and `docs/security.md` list, per tool, what is
+  checked and what is not (HOST-FILE-TOOLS).
+- `specone init --tools codex` writes seven Codex custom agent roles
+  (`.codex/agents/specone-<role>.toml`); the Codex skills hand each step to
+  its role when delegation is allowed, else run it inline. A repeat run
+  keeps your edits and also works in a linked worktree (CODEX-AGENTS).
+- `docs/security.md` has a "Known gaps" section, a ready Claude Code
+  sandbox snippet for the built-in secret list, a release-check recipe and
+  a note on skill scanners (SECURITY-CLAIMS).
+- <!-- pending: GUARD-SELF done --> The guard protects itself: agents
+  cannot rewrite the project launcher or remove the specone hook from the
+  Codex, Copilot CLI or Gemini CLI hook files, or roll a proof file back
+  with `git checkout` or `git apply`; owner steps run only the launcher
+  specone wrote (GUARD-SELF).
+- An `[[apps]]` row in
+  `.specone/config.toml` can set `timeout_s` for its test runs; `--timeout`
+  still wins (LOOP-SPEED).
+
+### Changed
+
+- The question rules ship once per skill tree instead of in every skill,
+  which keeps the plugin under its size budget (QUESTIONS-ONCE).
+- Security step 5 shows one recommended plan for all eligible items and
+  asks one yes-or-change question; a partial answer changes only the items
+  it names (OWNER-INPUT).
+- README and `SECURITY.md` name the tool that enforces each control
+  instead of making absolute claims. The `AGENTS.md` that init writes adds
+  two rules: never read secret files, never edit the launcher, hook files
+  or proof files (SECURITY-CLAIMS).
+- When spec sync asks and you answer "change the spec", `specone amend
+  <ID> --source <ID>` works from `blocked` and from `verifying`, and the
+  spec goes back to `verifying` without a rebuild and without `--force`
+  (SYNC-AMEND).
+- A spec's uncommitted record files (`review.sarif`, `pr.md`, change
+  notes) no longer mark other specs in the same worktree as dirty, and
+  `specone map --fill` never adds files from the specs folder (SHARED-TREE).
+- A guard hook that cannot run now warns and lets the call go on instead of
+  blocking every call; `specone init` updates an older specone hook in
+  place and warns `guard_hook_local` when the launcher is not in git
+  (HOST-FILE-TOOLS).
+- <!-- pending: DOCS-SITE-TIDY done --> The README is trimmed to at most
+  1,200 words; details move to the docs site. The site opens on what
+  specone is, how to install it and the first command, with a short
+  "Get started" menu, previous and next links, callout boxes and a tools
+  table that fits a phone (DOCS-SITE-TIDY).
+- A faster agent loop: lint and
+  typecheck run before the green run, the knowledge pattern budget is
+  checked when knowledge is written, a review fix that adds behavior asks
+  once, and a fix that changes no behavior runs only the spec's own tests
+  (LOOP-SPEED).
+
+### Fixed
+
+- A `git status` rename no longer hides the next changed file from the
+  dirty check (SHARED-TREE).
+- <!-- pending: GUARD-SHELL done --> A `\|` in a search pattern is no
+  longer read as a Windows path and refused (GUARD-SHELL).
+
+### Security
+
+- More secret values are masked with `***` in `state.json`,
+  `review.sarif` and the text the review Action sends: quoted JSON and YAML
+  keys, XML elements, `Authorization` headers, passwords in URLs, private
+  keys with no end line and secret-named environment variables. A test run
+  masks its whole output before it keeps the tail (SECRET-MASK).
+- The built-in secret list grows from 45 to 53 patterns, including
+  `*.env`, `.dev.vars`, `local.settings.json`, Google application default
+  credentials and `.codex/auth.json`; allow a harmless file with `!<path>`
+  in `[secrets] files` (SECRET-MASK).
+- `specone init` refuses a `.specone` folder that is a link, and skips any
+  planned file that leads out of the project; Codex roles and hooks are not
+  written through a linked `.codex` folder (SECRET-MASK, CODEX-AGENTS).
+- The security and fix skills install Python packages from wheels only
+  where pip and uv allow it, and the check and audit workflows init writes
+  install a hash-pinned build backend first (SECURITY-CLAIMS).
+- <!-- pending: GUARD-SHELL done --> The guard reads commands hidden in
+  `bash -c` strings, `eval`, strings piped into `sh`, PowerShell
+  `Invoke-Expression` and .NET file writes, and refuses pull request
+  approvals sent with raw HTTP; the owner's approve and waive words end at
+  a marker pasted text cannot hold (GUARD-SHELL).
+
 ## [0.33.0] - 2026-12-26
 
 ### Added

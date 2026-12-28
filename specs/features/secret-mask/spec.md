@@ -1,10 +1,10 @@
 ---
 id: SECRET-MASK
 title: More secret values are masked and more secret files are known
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [docs/cli-json.md, docs/install.md, docs/schemas/init-1.schema.json, plugin/agents/architect.md, plugin/agents/implementer.md, plugin/agents/knowledge-curator.md, plugin/agents/reviewer-security.md, plugin/agents/reviewer-spec-compliance.md, plugin/agents/spec-reviewer.md, plugin/agents/test-writer.md, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/init.py, plugin/cli/src/specone/secrets.py, plugin/cli/src/specone/templates/skills/specone-done/SKILL.md, plugin/cli/src/specone/templates/skills/specone-done/references/knowledge-curator.md, plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md, plugin/cli/src/specone/templates/skills/specone-fix/references/test-writer.md, plugin/cli/src/specone/templates/skills/specone-help/SKILL.md, plugin/cli/src/specone/templates/skills/specone-implement/SKILL.md, plugin/cli/src/specone/templates/skills/specone-implement/references/implementer.md, plugin/cli/src/specone/templates/skills/specone-implement/references/test-writer.md, plugin/cli/src/specone/templates/skills/specone-init/SKILL.md, plugin/cli/src/specone/templates/skills/specone-init/references/knowledge-curator.md, plugin/cli/src/specone/templates/skills/specone-plan/SKILL.md, plugin/cli/src/specone/templates/skills/specone-plan/references/architect.md, plugin/cli/src/specone/templates/skills/specone-review/SKILL.md, plugin/cli/src/specone/templates/skills/specone-review/findings.md, plugin/cli/src/specone/templates/skills/specone-review/references/reviewer-security.md, plugin/cli/src/specone/templates/skills/specone-review/references/reviewer-spec-compliance.md, plugin/cli/src/specone/templates/skills/specone-security/SKILL.md, plugin/cli/src/specone/templates/skills/specone-security/references/reviewer-security.md, plugin/cli/src/specone/templates/skills/specone-spec/SKILL.md, plugin/cli/src/specone/templates/skills/specone-spec/build-exceptions.md, plugin/cli/src/specone/templates/skills/specone-spec/references/spec-reviewer.md, plugin/cli/src/specone/templates/skills/specone-status/SKILL.md, plugin/cli/src/specone/templates/skills/specone-verify/SKILL.md, plugin/cli/src/specone/templates/skills/specone-verify/references/reviewer-spec-compliance.md, plugin/cli/src/specone/workflow.py, plugin/skills/done/SKILL.md, plugin/skills/fix/SKILL.md, plugin/skills/help/SKILL.md, plugin/skills/implement/SKILL.md, plugin/skills/init/SKILL.md, plugin/skills/plan/SKILL.md, plugin/skills/review/SKILL.md, plugin/skills/review/findings.md, plugin/skills/security/SKILL.md, plugin/skills/spec/SKILL.md, plugin/skills/spec/build-exceptions.md, plugin/skills/status/SKILL.md, plugin/skills/verify/SKILL.md, review/src/specone_review/secrets.py]
 tests: []
 depends_on: [CLI-FINDINGS, CLI-WORKFLOW, SECRET-LIST, SECRET-LIST-MORE, SECURITY-HARDEN, REVIEW-HARDEN, OWNER-INPUT]
 last_reviewed: 2026-12-27
@@ -19,12 +19,12 @@ are committed (`state.json`, `review.sarif`), and the review Action sends
 diffs to an AI model. Before that, it replaces secret values with `***`.
 The v0.34 security audit (SC-01, SC-02, SC-03, SC-06) found four gaps. The
 masker misses common forms: a JSON `"password": "..."` key, an
-`Authorization: Bearer` header, a password in a database URL, `--password
-X`, `DB_PASS=...`, and a private key block whose end line is missing. A
+`Authorization: Bearer` header, a password in a database URL and a
+private key block whose end line is missing. A
 test run's output is cut to its last 4,000 characters before masking, so a
 key whose first line falls before the cut is stored unmasked. The built-in
-secret file list misses common names such as `prod.env`, a cloud service
-account file and `.htpasswd`. And `specone init` follows a `.specone` link
+secret file list misses common names such as `prod.env`, a cloud
+login file and a tool's `auth.json`. And `specone init` follows a `.specone` link
 and writes outside the project. This spec closes all four.
 
 ## Users and scenarios
@@ -57,10 +57,12 @@ and writes outside the project. This spec closes all four.
   its copy in `review/src/specone_review/secrets.py`
 - **When** text holds one of these, with a value of 8 or more characters
   unless stated:
-  - a quoted key whose name looks secret (CLI-FINDINGS-AC04's words, or
-    the name rule below): `{"password": "<v>"}`, `{'api_key': '<v>'}`;
+  - a quoted key whose name looks secret (CLI-FINDINGS-AC04's words):
+    `{"password": "<v>"}`, `{'api_key': '<v>'}`;
   - an XML element with such a name: `<password><v></password>`;
-  - `Authorization: Bearer <v>` or `Authorization: Basic <v>`, any case;
+  - `Authorization: Bearer <v>` or `Authorization: Basic <v>`, any case,
+    also with the name quoted (`"Authorization": "Bearer <v>"`) or written
+    `authorization=Bearer <v>`;
   - a URL with a password: `postgres://user:<v>@host/db` (any length);
   - a `-----BEGIN ... PRIVATE KEY-----` line with no end line;
   - the exact value of an environment variable of the current process
@@ -133,8 +135,8 @@ and writes outside the project. This spec closes all four.
 - Amends these approved ACs, each by an `Amended by SECRET-MASK` History
   line written by the build, with no AC text change (D0034):
   - CLI-FINDINGS-AC04: "a shorter value, or a name without those words, is
-    left unchanged": names ending in `pass`, `passwd` or `pwd`, quoted keys,
-    XML elements and AC01's other forms are now masked too.
+    left unchanged": quoted keys, XML elements and AC01's other forms are
+    now masked too.
   - CLI-WORKFLOW-AC04: "the last 4,000 characters of output ... with secret
     values in the command and the output masked": the mask now runs on the
     whole output before the cut (AC02).
@@ -144,8 +146,11 @@ and writes outside the project. This spec closes all four.
     SECRET-LIST-AC08's rules (104 built-in rules).
   - SECRET-LIST-AC01, SECRET-LIST-AC07, SECRET-LIST-AC09,
     SECRET-LIST-MORE-AC01 and CLI-PROJECT-AC03: their pattern counts
-    (34, already 45 by SECURITY-HARDEN) become 59; the deny rules become
+    (34, already 45 by SECURITY-HARDEN) become 53; the deny rules become
     104.
+  - GUARD-WINDOWS-AC01: with `*.env` on the built-in list, `C:.env` is
+    reported as the whole name and a single-quoted ``x`.env`` is secret, so
+    its pinned backtick case is checked on `.npmrc`.
 - `*.env` may hide harmless files such as `test.env`; a project allows one
   with a `!<path>` entry in `[secrets] files` (SECRET-LIST-AC04), and
   `docs/install.md` says so. None of the new patterns is a key type, so
@@ -170,11 +175,13 @@ and writes outside the project. This spec closes all four.
 
 ## Spec review
 
-- 2026-12-27: Findings applied: AC04 refuses only an existing link or non-folder, creates missing folders, and skips a planned file that is itself an outside link; SECRET-LIST-AC01/AC07/AC09, SECRET-LIST-MORE-AC01 and CLI-PROJECT-AC03 added to the amend list; AC03 states 116 deny rules; AC01 keeps the BEGIN line and defines the mysql `-p` rule. Open for the owner at approval (no change made): treat `example.env`, `sample.env`, `template.env` as not secret? Recommended: no, allow with `!<path>`. Minor left: Glossary terms.
+- 2026-12-27: Findings applied: AC04 refuses only an existing link or non-folder, creates missing folders, and skips a planned file that is itself an outside link; SECRET-LIST-AC01/AC07/AC09, SECRET-LIST-MORE-AC01 and CLI-PROJECT-AC03 added to the amend list; AC03 states 104 deny rules; AC01 keeps the BEGIN line. Open for the owner at approval (no change made): treat `example.env`, `sample.env`, `template.env` as not secret? Recommended: no, allow with `!<path>`. Minor left: Glossary terms.
 
 ## History
 
 - 2026-12-27: Created, from the v0.34 security audit report 3 (SC-01,
   SC-02, SC-03, SC-06); owner choice "address all valid issues in v0.34".
 - 2026-12-27: Independent re-verification: dropped `--password`/`-p`/`*pass` name masking (by design: names without key/secret/token/password) and the names `.htpasswd` (owner decision in SECRET-LIST), `service-account*.json`, `secrets.yml|yaml|json` and `kubeconfig` (frequent non-secret files); 8 new patterns, 53 in total, 104 deny rules.
-- 2026-12-28: Amended by GUARD-SHELL: SECRET-MASK-AC03: in the Bash word check, a word matched only by `*.env` is not a secret file when it is the code name `process.env`, `import.meta.env`, `Deno.env` or `Bun.env` (optionally `.NAME`) and no file of that name exists (GUARD-SHELL-AC06). AC text unchanged.
+- 2026-12-27: Amended by SECRET-MASK: SECRET-MASK-AC01 amended: Spec sync, owner answer 2026-12-27 "change the spec", code unchanged: AC01 drops the dangling "or the name rule below" and names the quoted ("Authorization": "Bearer <v>") and authorization=Bearer <v> header forms; Constraints count 59 -> 53 and add GUARD-WINDOWS-AC01 to the amend list; Spec review line 116 -> 104 deny rules; Purpose drops the removed --password/DB_PASS/.htpasswd examples.
+- 2026-12-27: Done (full lane); change note changes/2026-12-27-secret-mask.md.
+- 2026-12-28: Amended by GUARD-SHELL: SECRET-MASK-AC03: in the word check of a Bash or PowerShell call, a word matched only by `*.env` is not a secret file when its last space-separated part (also after `=`) is the code name `process.env`, `import.meta.env`, `Deno.env` or `Bun.env` and no file of that name exists, unless the command changes folder (GUARD-SHELL-AC06). AC text unchanged.
