@@ -345,3 +345,6 @@ stay out (Constraints).
   matter is part of its approval; trace finds those tests by AC ID.
 - 2026-12-28: MINOR-CLEANUP-AC11 amended: Owner decision: AC11 dropped; a done spec's tests: front matter is part of its approval, and trace finds those tests by AC ID.
 - 2026-12-28: Done (full lane); change note changes/2026-12-28-minor-cleanup.md.
+- 2026-12-28: Amended by GUARD-HINT: MINOR-CLEANUP-AC02: `=#` never starts a comment, also after a `$name` (fail closed). AC text unchanged.
+- 2026-12-28: Amended by GUARD-HINT: MINOR-CLEANUP-AC09: the `! <command>` form is offered only when the refused command has no shell operator (`;`, `&&`, `||`, `|`, `&`, line break, backtick or `$(`); otherwise only the terminal form is shown (fail closed). AC text unchanged.
+- 2026-12-28: Owner accepted review F4: the reopen.md reorder changed two phrases so the references point at the right bullet; AC08 text unchanged.

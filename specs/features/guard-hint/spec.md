@@ -1,0 +1,132 @@
+---
+id: GUARD-HINT
+title: Fail closed on PowerShell `=#` and on chained commands in `!` hints
+status: draft
+owner: akmamun
+app: cli
+code: []
+tests: []
+depends_on: [MINOR-CLEANUP]
+last_reviewed: 2026-12-28
+---
+
+# Fail closed on PowerShell `=#` and on chained commands in `!` hints
+
+## Purpose
+
+The specone guard reads each shell command an agent wants to run and refuses
+human-only commands, such as `specone approve`. The MINOR-CLEANUP review
+found two small gaps, and the owner approved fixing both.
+
+First, in PowerShell the guard still treats `=#` after a `$name` as the start
+of a comment. An agent can put that pair in the middle of a line, as in
+`Write-Output $x =#; iex (...)`, so the guard skips a chained command that
+PowerShell really runs. After this spec, `=#` never starts a comment.
+
+Second, in Codex and Copilot CLI a refused `--force` or `gh` approval asks
+the owner to type `! <command>`, the agent's whole line. When an agent chains
+other commands onto it, the owner would run those too. After this spec, the
+`!` form is offered only for one simple command; any other line gets only
+the terminal form, which the owner reads before running.
+
+## Users and scenarios
+
+- An agent runs a PowerShell command; a crafted `=#` must not hide a chained
+  command from the guard.
+- An owner in Codex or Copilot CLI reads a refusal of `--force` or a `gh`
+  approval and must not be asked to run commands the agent chained onto it
+  with one `!` line.
+
+## Requirements
+
+- When a PowerShell call has `#` right after `=`, the system shall read the
+  text after it as code.
+- When `specone guard --host codex|copilot` refuses `--force` or a `gh`
+  approval in a command with a shell operator, the system shall show only
+  the terminal form.
+
+## Acceptance criteria
+
+### GUARD-HINT-AC01: `=#` in PowerShell never starts a comment
+
+- **Given** a PowerShell tool call (GUARD-SHELL-AC03)
+- **When** a `#` comes right after an `=`, with no space between them, in
+  any position, even when the `=` follows a `$name` variable (such as
+  `$x =#` or `$x=#`)
+- **Then** the `#` does not start a comment and the text after it is read
+  as code (fail closed)
+- **And** `Write-Output $x =#; iex ('spec'+'one approve X')` and
+  `$x =# specone approve X` are each refused with the human-only reason
+- **And** `Write-Output =# x; iex ('spec'+'one approve X')` stays refused
+  (MINOR-CLEANUP-AC02), `--opt=#x` stays one word, and a `#` after a space,
+  as in `$x = # note`, still starts a comment, as today
+
+### GUARD-HINT-AC02: The `!` form is offered only for one simple command
+
+- **Given** `specone guard --host codex` or `--host copilot`, and a refused
+  command with `--force` or a `gh` pull request approval (`gh pr review
+  --approve` or a `gh api` approval)
+- **When** the refused command, as typed and with leading and trailing
+  whitespace trimmed, holds a shell operator anywhere, also inside quotes:
+  `;`, `&&`, `||`, `|`, `&`, a line break (`\n` or `\r`), a backtick or `$(`
+- **Then** the reason shows only the terminal form, the same text as with
+  no `--host` (fail closed), and has no `! ` line
+- **And** a refused command with none of these, such as
+  `specone state set X done --force`, still gets the `! <command>` form with
+  the terminal form in brackets (MINOR-CLEANUP-AC09); a trailing line break
+  alone does not drop the `!` form
+- **And** `--host gemini`, no `--host`, and commands longer than 500
+  characters behave as today
+
+## Constraints and non-goals
+
+- Amends these approved ACs, each by an `Amended by GUARD-HINT` History line
+  written now, with no AC text change (D0034):
+  - MINOR-CLEANUP-AC02: "the `#` starts a comment only when the word before
+    that `=` is a `$name` variable (an assignment, such as `$x =# note`)"
+    and "`$x =# note` and `$x=# note` stay comments": after this spec,
+    `=#` never starts a comment, also after a `$name` (AC01).
+  - MINOR-CLEANUP-AC09: "the reason asks the owner to type `! <command>` in
+    the prompt, with the terminal form in brackets ... where `<command>` is
+    the refused command as typed": the `!` form is offered only when the
+    command has no shell operator; otherwise only the terminal form is
+    shown (AC02).
+- AC01 may refuse a harmless PowerShell line whose comment, after `=#`,
+  names a human-only command; that is on purpose (fail closed). The guard
+  stays best effort on command text (HUMAN-ONLY).
+- AC02 checks the plain characters of the typed line and does not parse
+  quotes: an operator inside a quoted argument also drops the `!` form.
+- AC02 adds no operator beyond the owner's list; redirections (`>`, `<`)
+  keep the `!` form.
+- The terminal form still shows the whole refused line, as today; the owner
+  reads it before running it.
+- No new dependency, command, flag or JSON field.
+- Tests: 1-2 per Then/And clause; no repeated cases.
+
+## Glossary
+
+- **Fail closed:** when the guard cannot be sure, it takes the safe side: it
+  reads more as code, or it offers less.
+- **`!` form:** a line starting with `! ` that Codex CLI and Copilot CLI run
+  as a shell command the owner typed.
+- **Terminal form:** the refusal text that asks the owner to run the command
+  themselves in a terminal.
+- **Shell operator:** a character or pair that joins or nests commands; here
+  `;`, `&&`, `||`, `|`, `&`, a line break (`\n` or `\r`), a backtick or
+  `$(`.
+- **`$name`:** `$` followed by letters, digits, `_` or `:`, such as `$x` or
+  `$env:X`.
+
+## Open questions
+
+## Spec review
+
+- 2026-12-28: fresh spec-reviewer pass, 4 findings (2 minor, 2 nit), all
+  applied: AC02 trims leading and trailing whitespace first and names `\n`
+  and `\r`; AC01 drops the unclear "same call without `=#`" comparison and
+  its When reads "even when the `=` follows a `$name`".
+
+## History
+
+- 2026-12-28: Created, from the owner-approved fixes of MINOR-CLEANUP
+  review F1 and F2.
