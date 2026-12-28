@@ -23,7 +23,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/duplicate-pattern-char-count",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "`_over_budget` sums per-app pattern characters with its own loop, duplicating the `sizes` count `_knowledge_issues` builds for `_budget_issues`; the record refusal and the validate warning can drift apart."
           },
@@ -52,11 +53,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T18:34:46Z",
             "seen_commit": "a9fd6c61ed0140d52afd3c4a5e88c4b5271b71aa",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T18:36:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a43859f82405430890fce4f7de4db143d1f5bbdc",
+              "at": "2026-12-27T18:36:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "41130a3060e7e02e9872c0ad94cc2de946dcc3ac2b46760a0bf0c11d46692e27"
@@ -65,7 +71,8 @@
         },
         {
           "ruleId": "spec-compliance/ac07-timeout-test-posix-sleep",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The timed-out-run test uses `--cmd \"sleep 5\"`, which cmd.exe on the Windows CI shards does not have; use the portable Python sleeper."
           },
@@ -94,11 +101,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T18:34:46Z",
             "seen_commit": "a9fd6c61ed0140d52afd3c4a5e88c4b5271b71aa",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T18:36:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a43859f82405430890fce4f7de4db143d1f5bbdc",
+              "at": "2026-12-27T18:36:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0c82465067f5762fe63408aa708dc13ea6e3c235a06cca5f6a80b5c4848efe2e"
@@ -107,7 +119,8 @@
         },
         {
           "ruleId": "spec-compliance/done-skill-never-add-contradicts-merge",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The App items bullet still says 'never add to the app's patterns.md' with no exception for the new over-budget merge."
           },
@@ -136,11 +149,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T18:34:46Z",
             "seen_commit": "a9fd6c61ed0140d52afd3c4a5e88c4b5271b71aa",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T18:36:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a43859f82405430890fce4f7de4db143d1f5bbdc",
+              "at": "2026-12-27T18:36:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "789ebb31c6c26977e790bf279bbf21edd5c96082242539b5b089ba0de45b1103"
@@ -151,15 +169,15 @@
       "properties": {
         "spec_id": "LOOP-SPEED",
         "last_review": {
-          "commit": "a9fd6c61ed0140d52afd3c4a5e88c4b5271b71aa",
+          "commit": "a43859f82405430890fce4f7de4db143d1f5bbdc",
           "spec_sha256": "6de78d213fab9ec124de63b05aa544c44a0e34e8060d7f872f38ccef930c0a8b",
           "ac_sha256": "fdd42a814d3cd0b7e7ca2aec22ba0081883d9d43516a0e35067458be8e1b03e6",
-          "at": "2026-12-27T18:34:46Z",
+          "at": "2026-12-27T18:36:31Z",
           "lenses": {
-            "security": "a9fd6c61ed0140d52afd3c4a5e88c4b5271b71aa",
-            "spec-compliance": "a9fd6c61ed0140d52afd3c4a5e88c4b5271b71aa"
+            "security": "a43859f82405430890fce4f7de4db143d1f5bbdc",
+            "spec-compliance": "a43859f82405430890fce4f7de4db143d1f5bbdc"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }
