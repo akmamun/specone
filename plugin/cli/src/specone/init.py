@@ -1565,6 +1565,16 @@ def _shipped_launcher(text: str) -> bool:
     return digest in SHIPPED_LAUNCHERS
 
 
+def _codex_agent_warning(path: str, why: str) -> dict[str, Any]:
+    """The `codex_agent_not_added` warning: a Codex role file init leaves alone."""
+    return {
+        "code": "codex_agent_not_added",
+        "app": None,
+        "files": [path],
+        "message": f"{path} left alone: {why}. Use the inline checklist.",
+    }
+
+
 def _launcher_kept() -> dict[str, Any]:
     """The `launcher_kept` warning: a launcher init leaves as it is (GUARD-SELF-AC07)."""
     message = (
@@ -1961,6 +1971,13 @@ def apply_plan(root: Path, plan: InitPlan) -> list[str]:
                 _unsafe_hook_folder(root, item.path) or path.is_symlink()
             ):
                 raise SpeconeError(f"unsafe path: {item.path}")
+            if (
+                item.action == "update"
+                and item.path.startswith(f"{codex_agents.DIRECTORY}/")
+                and not codex_agents.still_shipped(root, item.path)
+            ):  # CODEX-ROLE-UPGRADE-AC02: hashed again right before the write
+                unwritten.append(item.path)
+                continue
             path.parent.mkdir(parents=True, exist_ok=True)
             mode = "x" if item.action == "create" and item.path.startswith(".codex/") else "w"
             with open(path, mode, encoding="utf-8", newline="\n") as handle:
@@ -2456,17 +2473,14 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, local))
     agents = codex_agents.plan(root) if "codex" in names else []
     for agent in agents:
-        action: Action = "create" if agent.content else "skip"
+        action: Action = "skip"
+        if agent.content:
+            action = "update" if agent.update else "create"  # CODEX-ROLE-UPGRADE-AC01
         if agent.content or os.path.lexists(root / agent.path):  # no file: nothing kept
             file = PlannedFile(agent.path, action, agent.content, None)
             plan = dataclasses.replace(plan, files=(*plan.files, file))
         if agent.conflict:
-            warning = {
-                "code": "codex_agent_not_added",
-                "app": None,
-                "files": [agent.path],
-                "message": f"{agent.path} left alone: {agent.conflict}. Use the inline checklist.",
-            }
+            warning = _codex_agent_warning(agent.path, agent.conflict)
             plan = dataclasses.replace(plan, warnings=(*plan.warnings, warning))
     plan = skip_outside(root, plan)  # SECRET-MASK-AC04
     driver, driver_warning = merge_driver(root, write=not dry_run)
@@ -2483,6 +2497,25 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             plan = dataclasses.replace(plan, files=kept)
         elif agents_update:
             plan = dataclasses.replace(plan, agents_section=None)
+        # CODEX-ROLE-UPGRADE-AC02: a role file edited after the plan is kept.
+        changed = {p for p in unwritten if p.startswith(f"{codex_agents.DIRECTORY}/")}
+        if changed:
+            moved = "it changed since init read it"
+            plan = dataclasses.replace(
+                plan,
+                files=tuple(
+                    PlannedFile(f.path, "skip", None, None) if f.path in changed else f
+                    for f in plan.files
+                ),
+                warnings=(
+                    *plan.warnings,
+                    *(_codex_agent_warning(p, moved) for p in sorted(changed)),
+                ),
+            )
+            agents = [
+                dataclasses.replace(a, content=None, conflict=moved) if a.path in changed else a
+                for a in agents
+            ]
         # INIT-NUDGE-AC04: CLAUDE.md is checked again when it is written.
         if claude_md is not None and claude_md.action != "skip":
             why = write_claude_md(root, claude_md)

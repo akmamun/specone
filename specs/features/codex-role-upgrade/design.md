@@ -37,6 +37,7 @@ test fails until it does.
 |---|---|---|
 | plugin/cli/src/specone/codex_agents.py | `SHIPPED_ROLES`, `shipped()`, `still_shipped()`, `Agent.update` and the `update` row action; plan marks shipped texts for update | CODEX-ROLE-UPGRADE-AC01, CODEX-ROLE-UPGRADE-AC02, CODEX-ROLE-UPGRADE-AC03 |
 | plugin/cli/src/specone/init.py | `update` planned file for a role; re-hash before write in `apply_plan`; a role changed since the plan is kept with the warning | CODEX-ROLE-UPGRADE-AC01, CODEX-ROLE-UPGRADE-AC02 |
+| plugin/cli/ARCHITECTURE.md | `codex_agents.py` row names the upgrade | CODEX-ROLE-UPGRADE-AC01 |
 | docs/cli-json.md | `codex_agents` actions include `update`; `codex_agent_not_added` wording | CODEX-ROLE-UPGRADE-AC01 |
 | docs/schemas/init-1.schema.json | `update` in the `codex_agents` action enum and description | CODEX-ROLE-UPGRADE-AC01 |
 | plugin/cli/tests/test_codex_role_upgrade.py | New: tests for the three ACs | CODEX-ROLE-UPGRADE-AC01, CODEX-ROLE-UPGRADE-AC02, CODEX-ROLE-UPGRADE-AC03 |
@@ -56,7 +57,7 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for AC01, AC02 and AC03, with the v0.34.0 fixtures (covers: CODEX-ROLE-UPGRADE-AC01, CODEX-ROLE-UPGRADE-AC02, CODEX-ROLE-UPGRADE-AC03)
-- [ ] 1.2 `SHIPPED_ROLES` and the update decision in `codex_agents.plan` (covers: CODEX-ROLE-UPGRADE-AC01, CODEX-ROLE-UPGRADE-AC02, CODEX-ROLE-UPGRADE-AC03; reuse: `_shipped_launcher` / `SHIPPED_LAUNCHERS` (plugin/cli/src/specone/init.py:118))
-- [ ] 1.3 `update` planned file, re-hash before write and the kept fallback in `init.py` (covers: CODEX-ROLE-UPGRADE-AC01, CODEX-ROLE-UPGRADE-AC02; reuse: `apply_plan` unwritten list (plugin/cli/src/specone/init.py:1933))
-- [ ] 1.4 Docs: `docs/cli-json.md` and the init schema list `update` (covers: CODEX-ROLE-UPGRADE-AC01; reuse: the `guard_hooks` `update` wording (docs/cli-json.md:77))
+- [x] 1.1 Write failing tests for AC01, AC02 and AC03, with the v0.34.0 fixtures (covers: CODEX-ROLE-UPGRADE-AC01, CODEX-ROLE-UPGRADE-AC02, CODEX-ROLE-UPGRADE-AC03)
+- [x] 1.2 `SHIPPED_ROLES` and the update decision in `codex_agents.plan` (covers: CODEX-ROLE-UPGRADE-AC01, CODEX-ROLE-UPGRADE-AC02, CODEX-ROLE-UPGRADE-AC03; reuse: `_shipped_launcher` / `SHIPPED_LAUNCHERS` (plugin/cli/src/specone/init.py:118))
+- [x] 1.3 `update` planned file, re-hash before write and the kept fallback in `init.py` (covers: CODEX-ROLE-UPGRADE-AC01, CODEX-ROLE-UPGRADE-AC02; reuse: `apply_plan` unwritten list (plugin/cli/src/specone/init.py:1933))
+- [x] 1.4 Docs: `docs/cli-json.md` and the init schema list `update` (covers: CODEX-ROLE-UPGRADE-AC01; reuse: the `guard_hooks` `update` wording (docs/cli-json.md:77))

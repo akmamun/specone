@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import stat
@@ -11,7 +12,7 @@ from pathlib import Path
 
 from specone import tools
 from specone.frontmatter import parse_frontmatter
-from specone.secrets import read_text_bounded
+from specone.secrets import MAX_TEXT_BYTES, read_bounded, read_text_bounded
 
 DIRECTORY = ".codex/agents"
 _ROLES = {
@@ -23,21 +24,78 @@ _ROLES = {
     "spec-reviewer": "spec",
     "test-writer": "implement",
 }
+# CODEX-ROLE-UPGRADE-AC03: SHA-256 of every role text a released specone wrote, per
+# role, from v0.34.0 on (each v0.34.0 text is a fixture in tests/fixtures/codex_roles/).
+# A release that changes a role adds its new hash here.
+SHIPPED_ROLES: dict[str, frozenset[str]] = {
+    "architect": frozenset(
+        {"2a890898095ae82b060724884c144a829d45a4e93e6aa187689621a0180a146b"}  # v0.34.0
+    ),
+    "implementer": frozenset(
+        {"81b496fc565aa5f180fabe09b636d4d91655d66831446629981fdc4e938a0f47"}  # v0.34.0
+    ),
+    "knowledge-curator": frozenset(
+        {"4f6f27d1211357e4b2b0e7a6127c8873d4254a7564476f07eba2f42af82e9064"}  # v0.34.0
+    ),
+    "reviewer-security": frozenset(
+        {"132b112661fad6285784a5992f3df63123869d0064ab44d8b364d28a8c092e10"}  # v0.34.0
+    ),
+    "reviewer-spec-compliance": frozenset(
+        {"4489de5a16fefa293dacf042624cd0c387753132e8a1287eeb74b2a5923eb6eb"}  # v0.34.0
+    ),
+    "spec-reviewer": frozenset(
+        {"09b1cb34f3e096d00d08a1dbf89a7965eca96afc3b3cadba10955ae752f6ebcf"}  # v0.34.0
+    ),
+    "test-writer": frozenset(
+        {"eac07f488ead4394ee296c49edb8e99787a15bc96de301ac26e29d7f28cacbcf"}  # v0.34.0
+    ),
+}
 
 
 @dataclass(frozen=True)
 class Agent:
-    """One proposed role. Only new files carry content to write."""
+    """One proposed role. Only new or upgraded files carry content to write."""
 
     name: str
     path: str
     content: str | None
     conflict: str | None
+    update: bool = False  # CODEX-ROLE-UPGRADE-AC01: rewrites an older shipped text
 
     def row(self) -> dict[str, str]:
         """Return the public report without the instructions."""
-        action = "not_added" if self.conflict else "create" if self.content else "unchanged"
+        if self.conflict:
+            action = "not_added"
+        elif self.content:
+            action = "update" if self.update else "create"
+        else:
+            action = "unchanged"
         return {"name": self.name, "path": self.path, "action": action}
+
+
+def shipped(role: str, data: bytes) -> bool:
+    """Whether these exact bytes are a role text a released specone wrote (CODEX-ROLE-UPGRADE).
+
+    Fails closed: any error while hashing is no match.
+    """
+    try:
+        return hashlib.sha256(data).hexdigest() in SHIPPED_ROLES.get(role, frozenset())
+    except Exception:  # CODEX-ROLE-UPGRADE-AC02: only a positive match rewrites
+        return False
+
+
+def still_shipped(root: Path, rel: str) -> bool:
+    """Hash a planned role update again right before it is written (CODEX-ROLE-UPGRADE-AC02).
+
+    False when the file cannot be read (also a link or no regular file) or its
+    bytes are no longer a shipped text for its role.
+    """
+    role = Path(rel).stem.removeprefix("specone-")
+    try:
+        data = read_bounded(root / rel, MAX_TEXT_BYTES)
+    except OSError:
+        return False
+    return len(data) <= MAX_TEXT_BYTES and shipped(role, data)
 
 
 def _render(role: str, skill: str) -> str | None:
@@ -129,9 +187,15 @@ def plan(root: Path) -> list[Agent]:
             elif other:
                 conflict = f"{name} already defined in {min(other)}"
             elif os.path.lexists(root / rel):
-                if contents.get(rel) != rendered:
+                found = contents.get(rel)
+                if found == rendered:
+                    pass
+                elif found is not None and shipped(role, found.encode("utf-8")):
+                    content = rendered  # CODEX-ROLE-UPGRADE-AC01: an older shipped text
+                else:
                     conflict = "existing file differs"
             else:
                 content = rendered
-        agents.append(Agent(name, rel, content, conflict))
+        upgrade = content is not None and os.path.lexists(root / rel)
+        agents.append(Agent(name, rel, content, conflict, upgrade))
     return agents

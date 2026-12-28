@@ -25,7 +25,42 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=CODEX-ROLE-UPGRADE",
+      "command_sha256": "93edaa986a0fcc993bb1c353776e80e90d72f2d9eb81087ab1c48702f989951e",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "113458d2aa87afacb212231ff23df35fde137857",
+      "dirty": false,
+      "duration_s": 2.417,
+      "started_at": "2026-12-28T13:47:22Z",
+      "output_tail": " (codex)', '  copied .agents/skills/specone-security (codex)', '  copied .agents/skills/specone-spec (codex)', '  copied .agents/skills/specone-status (codex)', '  copied .agents/skills/specone-verify (codex)', 'added the specone guard PreToolUse hook `top=\"$(git rev-parse --show-toplevel)\"; [ -n \"$top\" ] && \"$top\"/.specone/bin/specone guard --host codex || { printf \\'%s\\\\n\\' \\'specone guard did not run (.specone/bin/specone missing or failed); this call was not checked. Run `specone init`.\\' >&2; }` to .codex/hooks.json (review and trust it in Codex with /hooks)', 'codex: Use starter prompts if shown on the Codex CLI welcome screen, or type your own request. https://developers.openai.com/codex/cli/', 'Shell completion: replace <shell> with your shell name.', '  codex: codex completion <shell>', 'Each command prints a script. Save or source it as your shell requires.', '', 'apps: none found', 'knowledge mode: common', 'warning: no_apps: no Python, Node or Go app found', 'warning: launcher_absolute: the launcher runs specone from <project>/plugin/cli/bin/specone, outside this project; it works only on this machine (not in clones or CI); add specone as a git submodule or install the plugin, or keep .specone/bin/specone out of git', 'warning: guard_hook_local: the specone guard hook in .codex/hooks.json works only where `specone init` ran; on other clones it is off, and each call warns \"specone guard did not run (.specone/bin/specone missing or failed); this call was not checked. Run `specone init`.\", until `specone init` runs there', 'warning: codex_agent_not_added: .codex/agents/specone-architect.toml left alone: existing file differs. Use the inline checklist.', 'warning: codex_agent_not_added: .codex/agents/specone-implementer.toml left alone: existing file differs. Use the inline checklist.', 'warning: codex_agent_not_added: .codex/agents/specone-knowledge-curator.toml left alone: existing file differs. Use the inline checklist.', 'warning: codex_agent_not_added: .codex/agents/specone-reviewer-security.toml left alone: existing file differs. Use the inline checklist.', 'warning: codex_agent_not_added: .codex/agents/specone-reviewer-spec-compliance.toml left alone: existing file differs. Use the inline checklist.', 'warning: codex_agent_not_added: .codex/agents/specone-spec-reviewer.toml left alone: existing file differs. Use the inline checklist.', 'warning: codex_agent_not_added: .codex/agents/specone-test-writer.toml left alone: existing file differs. Use the inline checklist.', '', 'next:', '  1. write the first spec: $specone-spec in Codex (or .specone/bin/specone new <ID> --title \"<title>\"); .specone/bin/specone next shows the next step', '  2. check the detected stack: add [[apps]] to .specone/config.toml; confirm it with .specone/bin/specone stack detect --write --confirmed', '  3. fill the TODO notes in .specone/knowledge/ ($specone-init in Codex)', \"  4. commit: git add .specone ':(exclude).specone/bin/specone' ':(exclude).specone/bin/specone.cmd' AGENTS.md .agents/skills/specone-* .gitattributes .codex/hooks.json\"]\n\n======================================================================\nFAIL: test_CODEX_ROLE_UPGRADE_AC02_edited_after_plan_is_kept (tests.test_codex_role_upgrade.RoleUpgrade.test_CODEX_ROLE_UPGRADE_AC02_edited_after_plan_is_kept)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_codex_role_upgrade.py\", line 262, in test_CODEX_ROLE_UPGRADE_AC02_edited_after_plan_is_kept\n    self.assertEqual(rows(result)[f\"{AGENTS}/specone-implementer.toml\"], \"update\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'not_added' != 'update'\n- not_added\n+ update\n\n\n----------------------------------------------------------------------\nRan 16 tests in 1.745s\n\nFAILED (failures=5, errors=9)\nFAILED: 1 of 1 modules failed (1 modules, 16 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CODEX-ROLE-UPGRADE",
+      "command_sha256": "93edaa986a0fcc993bb1c353776e80e90d72f2d9eb81087ab1c48702f989951e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "113458d2aa87afacb212231ff23df35fde137857",
+      "dirty": true,
+      "duration_s": 2.933,
+      "started_at": "2026-12-28T13:49:40Z",
+      "output_tail": "python3 scripts/test_spec.py \"CODEX-ROLE-UPGRADE\"\nOK: 1 modules, 16 tests, 3 workers\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
