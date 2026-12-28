@@ -43,6 +43,11 @@ class BearerTest(unittest.TestCase):
             "authorization: bearer ***",
         )
 
+    def test_SECRETS_HARDEN_TWO_AC02_bearer_stays_on_its_line(self) -> None:
+        # Review finding bearer-crosses-newline.
+        text = "the bearer\nauthenticationmechanisms are"
+        self.assertEqual(secrets.mask_secret_values(text), text)
+
     def test_SECRETS_HARDEN_TWO_AC02_code_and_audit_kinds_unchanged(self) -> None:
         code = 'headers = {"Authorization": f"Bearer {token}"}'
         self.assertEqual(secrets.mask_secret_values(code), code)
@@ -57,6 +62,13 @@ class CutOffKeyTest(unittest.TestCase):
     def test_SECRETS_HARDEN_TWO_AC03_key_without_end_line_is_masked(self) -> None:
         text = f"log: {KEY_HEAD}\nMIIabcdefgh\nQUJDREVGR0hJSktM\n"
         self.assertEqual(secrets.mask_secret_values(text), "log: ***\n")
+
+    def test_SECRETS_HARDEN_TWO_AC03_short_first_line_and_json_escapes(self) -> None:
+        # Review findings cut-key-short-first-run and cut-key-json-escaped-unmasked.
+        short = f"{KEY_HEAD}\nMIIE\nabcdefghijklmnop\n"
+        self.assertEqual(secrets.mask_secret_values(short), "***\n")
+        escaped = f'{{"private_key": "{KEY_HEAD}\\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASC'
+        self.assertEqual(secrets.mask_secret_values(escaped), '{"private_key": "***')
 
     def test_SECRETS_HARDEN_TWO_AC03_begin_line_alone_and_full_block(self) -> None:
         head = f'HEAD = "{KEY_HEAD}"'
@@ -74,6 +86,16 @@ class WindowsPathTest(unittest.TestCase):
 
     def test_SECRETS_HARDEN_TWO_AC04_plain_files_stay_open(self) -> None:
         for path in ("notes.txt::$DATA", "README.md.", "src/app.py"):
+            with self.subTest(path=path):
+                self.assertFalse(secrets.is_secret(path))
+
+    def test_SECRETS_HARDEN_TWO_AC04_raw_names_still_match(self) -> None:
+        # Review finding windows-name-replaces-raw-name: the Windows form is a
+        # second check, never a replacement for the name as written.
+        for path in ("backup:server.pem", "keys/a:b.key", "id_rsa"):
+            with self.subTest(path=path):
+                self.assertTrue(secrets.is_secret(path))
+        for path in ("plain:notes.txt",):
             with self.subTest(path=path):
                 self.assertFalse(secrets.is_secret(path))
 

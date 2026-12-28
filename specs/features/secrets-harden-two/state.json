@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRETS-HARDEN-TWO",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "TanmoyShome",
@@ -78,6 +78,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECRETS-HARDEN-TWO",
+      "command_sha256": "d43b750c67f9fe143772cbf7aa834200a6cf1881afd0b2f5f68839a293929cb5",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "af6f0d70947a908cb36060650c4809f712168575",
+      "dirty": true,
+      "duration_s": 1.949,
+      "started_at": "2026-12-28T07:20:34Z",
+      "output_tail": "^^^^^^^\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_SECRETS_HARDEN_TWO_AC04_raw_names_still_match (tests.test_secrets_harden_two.WindowsPathTest.test_SECRETS_HARDEN_TWO_AC04_raw_names_still_match) (path='keys/a:b.key')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_secrets_harden_two.py\", line 97, in test_SECRETS_HARDEN_TWO_AC04_raw_names_still_match\n    self.assertTrue(secrets.is_secret(path))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 12 tests in 0.049s\n\nFAILED (failures=4)\n==== FAILED review: tests.test_review_secrets (exit 1) ====\n.........................FFFF\n======================================================================\nFAIL: test_SECRETS_HARDEN_TWO_AC01_action_masks_like_the_cli (tests.test_review_secrets.SecretsHardenTwoTest.test_SECRETS_HARDEN_TWO_AC01_action_masks_like_the_cli) (text='-----BEGIN RSA PRIVATE KEY-----\\nMIIE\\nabcdefghijklmnop\\n')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_review_secrets.py\", line 654, in test_SECRETS_HARDEN_TWO_AC01_action_masks_like_the_cli\n    self.assertEqual(secrets.mask_secret_values(text), want)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '-----BEGIN RSA PRIVATE KEY-----\\nMIIE\\nabcdefghijklmnop\\n' != '***\\n'\n+ ***\n- -----BEGIN RSA PRIVATE KEY-----\n- MIIE\n- abcdefghijklmnop\n\n\n======================================================================\nFAIL: test_SECRETS_HARDEN_TWO_AC01_action_masks_like_the_cli (tests.test_review_secrets.SecretsHardenTwoTest.test_SECRETS_HARDEN_TWO_AC01_action_masks_like_the_cli) (text='the bearer\\nauthenticationmechanisms')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_review_secrets.py\", line 654, in test_SECRETS_HARDEN_TWO_AC01_action_masks_like_the_cli\n    self.assertEqual(secrets.mask_secret_values(text), want)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'the bearer\\n***' != 'the bearer\\nauthenticationmechanisms'\n  the bearer\n- ***\n+ authenticationmechanisms\n\n\n======================================================================\nFAIL: test_SECRETS_HARDEN_TWO_AC04_action_matches_windows_forms_like_the_cli (tests.test_review_secrets.SecretsHardenTwoTest.test_SECRETS_HARDEN_TWO_AC04_action_matches_windows_forms_like_the_cli) (path='backup:server.pem')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_review_secrets.py\", line 667, in test_SECRETS_HARDEN_TWO_AC04_action_matches_windows_forms_like_the_cli\n    self.assertEqual(secrets.is_secret(path), want)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False != True\n\n======================================================================\nFAIL: test_SECRETS_HARDEN_TWO_AC04_action_matches_windows_forms_like_the_cli (tests.test_review_secrets.SecretsHardenTwoTest.test_SECRETS_HARDEN_TWO_AC04_action_matches_windows_forms_like_the_cli) (path='keys/a:b.key')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_review_secrets.py\", line 667, in test_SECRETS_HARDEN_TWO_AC04_action_matches_windows_forms_like_the_cli\n    self.assertEqual(secrets.is_secret(path), want)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False != True\n\n----------------------------------------------------------------------\nRan 27 tests in 1.454s\n\nFAILED (failures=4)\nFAILED: 2 of 2 modules failed (2 modules, 39 tests, 7 workers (load 3.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -134,7 +151,20 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-28T07:20:02Z",
+      "by": "specone",
+      "note": "review fixes windows-name-replaces-raw-name and 5 more",
+      "rework": true,
+      "forced": false
     }
   ],
-  "branch_base": "280b4a1cd3b87fc290a9776f09c91d9e6b2b5317"
+  "branch_base": "280b4a1cd3b87fc290a9776f09c91d9e6b2b5317",
+  "last_review": {
+    "commit": "af6f0d70947a908cb36060650c4809f712168575",
+    "at": "2026-12-28T07:20:02Z"
+  }
 }
