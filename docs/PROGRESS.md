@@ -35,12 +35,10 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 - **Branch:** `v034` (from `main` at `a156a05a`), local only.
 - **Specs** (approved 2026-12-28, built test first on `feat/<id>`
   branches, merged into `v034`):
-  - SECRETS-HARDEN-TWO, `reviewing`: JSON, Bearer and cut-off key masking
-    in the CLI and the Action; Windows `::$DATA` and trailing-dot paths
-    as a second check; git `core.fsmonitor` off. Round 2 confirmed the
-    round 1 fixes and found F7 (a cut-off key needs 8 key characters) and
-    F8 (stale Bearer regex in design.md); both are fixed and wait for the
-    round 3 review. F1 still shows open: round 3 closes it.
+  - SECRETS-HARDEN-TWO, `verifying`: JSON, Bearer and cut-off key masking
+    (8 key characters or more) in the CLI and the Action; Windows
+    `::$DATA` and trailing-dot paths as a second check; git
+    `core.fsmonitor` off. Round 3 review clean, no open findings.
   - FIX-BATCH-SIX, `verifying`: quoted `spec`/`fix` skill descriptions;
     `specone new` cleanup; `audit waive` lock (now in `.specone/state/`);
     umask read once. Round 2 clean.
@@ -48,18 +46,18 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
     quoted globs `node --test 'src/todos/**/*.test.js'
     'src/todos/**/*_test.js'` (D0062); AC03 gate is `publish`'s first step
     with `checks: read`, and counts only a GitHub Actions run whose suite
-    is on `main`. Round 2: F1-F3 and F5 fixed; F6, F7 and F9 (nits) fixed
-    and wait for round 3. **Owner:** F4 (`test-spec` has no space check,
+    is on `main`. Round 3 review: all fixed except two nits. **Owner:** F4 (`test-spec` has no space check,
     left out on purpose) and F8 (single-quoted globs do not work under
     Windows `cmd.exe`; evals run on Linux; changing it needs a proposal)
     need `specone findings waive DEV-PORTABLE F4|F8 --type ... --reason ...`.
 - **Checks:** `make check` from a clean clone of `v034` (path without a
   space): 6080 tests, only `test_next_suggest_mod` AC06 fails (local
   Claude Code version, below).
-- **Then:** round 3 review, verify, `done`, then the owner's push and PR.
+- **Then:** verify (blocked, see Local machine), `done`, then the owner's
+  push and PR.
   This checkout's path has a space, so `make test` refuses it; run checks
   from a clone (`git clone --local --branch v034 . <path without space>`).
-- **Local machine:** Claude Code 2.1.191 is older than NEXT-SUGGEST needs
+- **Local machine:** the `claude` on PATH (2.1.191) is older than NEXT-SUGGEST needs
   (2.1.287), so `test_next_suggest_mod` AC06 fails locally only.
 - **Left for later (proposals needed, frozen ACs):** the guard failing
   open when a check crashes (SECRET-GUARD-AC03); the security skill's
