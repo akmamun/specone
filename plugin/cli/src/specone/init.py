@@ -1949,7 +1949,8 @@ def apply_plan(root: Path, plan: InitPlan) -> list[str]:
 
     Returns:
         The paths left unwritten: an AGENTS.md update that cannot be written
-        (INIT-AGENTS-AC03; the output then shows the section to add).
+        (INIT-AGENTS-AC03; the output then shows the section to add), and a
+        Codex role update whose file changed since the plan (CODEX-ROLE-UPGRADE-AC02).
 
     Raises:
         SpeconeError: When any other file or folder cannot be written (exit 1).

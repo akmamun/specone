@@ -20,7 +20,9 @@ from tests.support import run_cli
 from tests.test_init import InitTestCase, temp_dir, write_files
 
 REPO = Path(__file__).resolve().parents[3]
-FIXTURES = Path(__file__).resolve().parent / "fixtures" / "codex_roles" / "v0.34.0"
+# In the spec's own folder, which never counts as tests: the role texts quote
+# example AC IDs (TEST-HYGIENE-AC03, CLI-TRACE-AC01).
+FIXTURES = REPO / "specs/features/codex-role-upgrade/fixtures/v0.34.0"
 AGENTS = ".codex/agents"
 CODEX = ("--tools", "codex")
 ROLES = tuple(codex_agents._ROLES)

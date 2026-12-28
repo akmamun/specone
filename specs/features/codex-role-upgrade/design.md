@@ -41,7 +41,7 @@ test fails until it does.
 | docs/cli-json.md | `codex_agents` actions include `update`; `codex_agent_not_added` wording | CODEX-ROLE-UPGRADE-AC01 |
 | docs/schemas/init-1.schema.json | `update` in the `codex_agents` action enum and description | CODEX-ROLE-UPGRADE-AC01 |
 | plugin/cli/tests/test_codex_role_upgrade.py | New: tests for the three ACs | CODEX-ROLE-UPGRADE-AC01, CODEX-ROLE-UPGRADE-AC02, CODEX-ROLE-UPGRADE-AC03 |
-| plugin/cli/tests/fixtures/codex_roles/v0.34.0/ | New: the seven role files v0.34.0 writes (rendered from release commit 4cdfdae7) | CODEX-ROLE-UPGRADE-AC03 |
+| specs/features/codex-role-upgrade/fixtures/v0.34.0/ | New: the seven role files v0.34.0 writes (rendered from release commit 4cdfdae7); in the spec's folder because their text quotes example AC IDs that a test file may not name (TEST-HYGIENE-AC03), and spec folders never count as tests (CLI-TRACE-AC01) | CODEX-ROLE-UPGRADE-AC03 |
 | CHANGELOG.md | One line in the 0.34.0 section | CODEX-ROLE-UPGRADE-AC01 |
 
 ## Stack check

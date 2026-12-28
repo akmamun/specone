@@ -25,7 +25,8 @@ _ROLES = {
     "test-writer": "implement",
 }
 # CODEX-ROLE-UPGRADE-AC03: SHA-256 of every role text a released specone wrote, per
-# role, from v0.34.0 on (each v0.34.0 text is a fixture in tests/fixtures/codex_roles/).
+# role, from v0.34.0 on (each v0.34.0 text is a test fixture in
+# specs/features/codex-role-upgrade/fixtures/).
 # A release that changes a role adds its new hash here.
 SHIPPED_ROLES: dict[str, frozenset[str]] = {
     "architect": frozenset(
