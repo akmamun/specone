@@ -46,11 +46,11 @@ None.
 
 ### 1. Failing tests
 
-- [ ] 1.1 Write failing tests for AC01 to AC04 (covers: FIX-BATCH-SIX-AC01, FIX-BATCH-SIX-AC02, FIX-BATCH-SIX-AC03, FIX-BATCH-SIX-AC04; reuse: run_cli (plugin/cli/tests/support.py:128))
+- [x] 1.1 Write failing tests for AC01 to AC04 (covers: FIX-BATCH-SIX-AC01, FIX-BATCH-SIX-AC02, FIX-BATCH-SIX-AC03, FIX-BATCH-SIX-AC04; reuse: run_cli (plugin/cli/tests/support.py:128))
 
 ### 2. Code
 
-- [ ] 2.1 Quote the two descriptions and regenerate the skills (covers: FIX-BATCH-SIX-AC01; reuse: make skills (Makefile:106))
-- [ ] 2.2 `run_new` cleanup (covers: FIX-BATCH-SIX-AC02; reuse: run_new (plugin/cli/src/specone/workflow.py:1651))
-- [ ] 2.3 Waive under the lock (covers: FIX-BATCH-SIX-AC03; reuse: locked (plugin/cli/src/specone/state.py:705))
-- [ ] 2.4 Umask read once (covers: FIX-BATCH-SIX-AC04; reuse: write_text_atomic (plugin/cli/src/specone/state.py:773))
+- [x] 2.1 Quote the two descriptions and regenerate the skills (covers: FIX-BATCH-SIX-AC01; reuse: make skills (Makefile:106))
+- [x] 2.2 `run_new` cleanup (covers: FIX-BATCH-SIX-AC02; reuse: run_new (plugin/cli/src/specone/workflow.py:1651))
+- [x] 2.3 Waive under the lock (covers: FIX-BATCH-SIX-AC03; reuse: locked (plugin/cli/src/specone/state.py:705))
+- [x] 2.4 Umask read once (covers: FIX-BATCH-SIX-AC04; reuse: write_text_atomic (plugin/cli/src/specone/state.py:773))

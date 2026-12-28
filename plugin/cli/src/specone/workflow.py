@@ -1714,8 +1714,9 @@ def run_new(args: argparse.Namespace, project: Project) -> Result:
         path.write_text(text, encoding="utf-8", newline="\n")
         create_state(project, spec_id, by=owner)
     except BaseException:
+        with contextlib.suppress(OSError):  # each on its own: a spec file never
+            path.unlink(missing_ok=True)  # written must not skip the folder (FIX-BATCH-SIX-AC02)
         with contextlib.suppress(OSError):
-            path.unlink()
             folder.rmdir()
         raise
     data = {

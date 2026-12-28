@@ -60,6 +60,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=FIX-BATCH-SIX",
+      "command_sha256": "e0a52ebd50c370eb998c475709dae6523a255e4db1ac9e99f3f99e97de78d4dd",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "970fcb157a15d6704c1973611726dca304960411",
+      "dirty": true,
+      "duration_s": 1.237,
+      "started_at": "2026-12-28T07:11:54Z",
+      "output_tail": "python3 scripts/test_spec.py \"FIX-BATCH-SIX\"\nOK: 1 modules, 7 tests, 6 workers (load 4.1 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

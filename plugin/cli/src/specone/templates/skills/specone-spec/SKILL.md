@@ -1,6 +1,6 @@
 ---
 name: specone-spec
-description: Turn your feature idea into tested, working code: write the spec, get your OK, then build and review it. Or give a spec ID to pick up where you left off.
+description: "Turn your feature idea into tested, working code: write the spec, get your OK, then build and review it. Or give a spec ID to pick up where you left off."
 argument-hint: "<idea> | <SPEC-ID> | brainstorm: <idea>"
 license: MIT
 metadata:
