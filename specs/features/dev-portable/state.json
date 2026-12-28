@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DEV-PORTABLE",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "TanmoyShome",
@@ -108,6 +108,23 @@
       "started_at": "2026-12-28T07:32:05Z",
       "output_tail": "python3 scripts/test_spec.py \"DEV-PORTABLE\"\nOK: 2 modules, 52 tests, 6 workers (load 4.9 on 10 CPUs)\n",
       "move_index": 14,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DEV-PORTABLE",
+      "command_sha256": "5d235bea049b1244cf7c5af91a1c77015079f8538e7256887121b98d128ffdf0",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bb3686c5690e21ee2255a768dd83764438e7f2e6",
+      "dirty": true,
+      "duration_s": 15.083,
+      "started_at": "2026-12-28T07:37:25Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEV-PORTABLE\"\n==== FAILED cli: tests.test_dev_portable (exit 1) ====\n.....F...\n======================================================================\nFAIL: test_DEV_PORTABLE_AC03_passing_push_run_on_main_lets_the_release_go (tests.test_dev_portable.ReleaseGateTest.test_DEV_PORTABLE_AC03_passing_push_run_on_main_lets_the_release_go)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 159, in test_DEV_PORTABLE_AC03_passing_push_run_on_main_lets_the_release_go\n    self.assertEqual(done.returncode, 0, done.stdout + done.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : ::error::os-tests (macos-latest) has not passed on main for aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; wait for the push run on main to pass, then re-run this workflow\n\n\n----------------------------------------------------------------------\nRan 9 tests in 2.609s\n\nFAILED (failures=1)\nFAILED: 1 of 2 modules failed (2 modules, 52 tests, 6 workers (load 4.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 16,
       "collection_error": false,
       "scope": "spec"
     }
@@ -247,12 +264,21 @@
       "note": "review fixes green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-28T07:37:25Z",
+      "by": "specone",
+      "note": "round-2 review nits",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "6fbbfdf2f7fe2b6fdf6b959b28ea34b0103d6033",
   "last_review": {
-    "commit": "263335996642b5ca4f5b837117573e611ad036c8",
-    "at": "2026-12-28T07:21:38Z"
+    "commit": "bb3686c5690e21ee2255a768dd83764438e7f2e6",
+    "at": "2026-12-28T07:37:04Z"
   },
   "previous_ac_hashes": {
     "DEV-PORTABLE-AC01": "a5c66835355ed4d446027a0f2e580ce592dcf5b9998b40e886aaba77673dbb8a",

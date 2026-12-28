@@ -154,14 +154,17 @@ class ReleaseGateTest(unittest.TestCase):
         )
 
     def test_DEV_PORTABLE_AC03_passing_push_run_on_main_lets_the_release_go(self) -> None:
-        done = self.gate("7 completed skipped\n9 completed success", {"7": "x", "9": "main"})
+        runs = "7 github-actions completed skipped\n9 github-actions completed success"
+        done = self.gate(runs, {"7": "x", "9": "main"})
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
     def test_DEV_PORTABLE_AC03_queue_only_failed_or_missing_run_stops_it(self) -> None:
         cases = {
-            "queue": ("5 completed success", {"5": "gh-readonly-queue/main/pr-1"}),
-            "failed": ("9 completed failure", {"9": "main"}),
-            "running": ("9 in_progress null", {"9": "main"}),
+            "queue": ("5 github-actions completed success", {"5": "gh-readonly-queue/main/pr-1"}),
+            "failed": ("9 github-actions completed failure", {"9": "main"}),
+            "running": ("9 github-actions in_progress null", {"9": "main"}),
+            # review finding gate-trusts-any-app-check-run: only GitHub Actions counts
+            "other app": ("9 some-app completed success", {"9": "main"}),
             "missing": ("", {}),
         }
         for name, (runs, branches) in cases.items():
