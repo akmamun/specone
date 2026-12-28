@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SELF",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -420,6 +420,23 @@
       "move_index": 31,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "7d4f6af8d8ebf53f4bc4f443e1459248eb362682",
+      "dirty": false,
+      "duration_s": 655.721,
+      "started_at": "2026-12-28T01:00:15Z",
+      "output_tail": "ge an entry i...\n\n----------------------------------------------------------------------\nRan 26 tests in 0.772s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_dist_size (exit 1) ====\n..F.F..F.F..\n======================================================================\nFAIL: test_DIST_SIZE_AC01_missing_dist_tag_prints_fetch_line_without_fetching (tests.test_dist_size.DistSizeTest.test_DIST_SIZE_AC01_missing_dist_tag_prints_fetch_line_without_fetching)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist_size.py\", line 208, in test_DIST_SIZE_AC01_missing_dist_tag_prints_fetch_line_without_fetching\n    self.assertEqual(code, 0, out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : dist: 157 files, 2254 KB (budget 185 files, 2250 KB); no local dist-v0.2.0 tag; run git fetch origin tag dist-v0.2.0\nmake dist: dist is over its size budget\n\n\n======================================================================\nFAIL: test_DIST_SIZE_AC01_no_previous_release (tests.test_dist_size.DistSizeTest.test_DIST_SIZE_AC01_no_previous_release)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist_size.py\", line 226, in test_DIST_SIZE_AC01_no_previous_release\n    self.assertEqual(code, 0, out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : dist: 157 files, 2254 KB (budget 185 files, 2250 KB); no previous release\nmake dist: dist is over its size budget\n\n\n======================================================================\nFAIL: test_DIST_SIZE_AC01_size_line_has_files_kb_budget_and_signed_change (tests.test_dist_size.DistSizeTest.test_DIST_SIZE_AC01_size_line_has_files_kb_budget_and_signed_change)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist_size.py\", line 143, in test_DIST_SIZE_AC01_size_line_has_files_kb_budget_and_signed_change\n    self.assertEqual(code, 0, out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : dist: 159 files, 2259 KB (budget 185 files, 2250 KB); since dist-v0.2.0: +2 files, +5 KB\nmake dist: dist is over its size budget\n\n\n======================================================================\nFAIL: test_DIST_SIZE_AC01_unchanged_tree_shows_plus_zero (tests.test_dist_size.DistSizeTest.test_DIST_SIZE_AC01_unchanged_tree_shows_plus_zero)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist_size.py\", line 157, in test_DIST_SIZE_AC01_unchanged_tree_shows_plus_zero\n    self.assertEqual(code, 0, out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : dist: 157 files, 2254 KB (budget 185 files, 2250 KB); since dist-v0.2.0: +0 files, +0 KB\nmake dist: dist is over its size budget\n\n\n----------------------------------------------------------------------\nRan 12 tests in 18.035s\n\nFAILED (failures=4)\n==== FAILED cli: tests.test_questions_once (exit 1) ====\nF.....\n======================================================================\nFAIL: test_QUESTIONS_ONCE_AC03_dist_within_unchanged_budget (tests.test_questions_once.DistSizeAC03.test_QUESTIONS_ONCE_AC03_dist_within_unchanged_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_questions_once.py\", line 118, in test_QUESTIONS_ONCE_AC03_dist_within_unchanged_budget\n    self.assertLessEqual(kb, dist.DIST_MAX_KB)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2254 not less than or equal to 2250\n\n----------------------------------------------------------------------\nRan 6 tests in 0.560s\n\nFAILED (failures=1)\nFAILED: 3 of 274 modules failed (274 modules, 6255 tests, 3 workers)\nmake[1]: *** [coverage] Error 1\nFAILED: coverage\nmake: *** [check] Error 1\n",
+      "move_index": 33,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -708,6 +725,15 @@
       "at": "2026-12-28T00:42:42Z",
       "by": "specone",
       "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-28T01:00:06Z",
+      "by": "specone",
+      "note": "review clean, sync clean",
       "rework": false,
       "forced": false
     }

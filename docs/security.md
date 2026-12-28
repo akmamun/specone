@@ -343,8 +343,8 @@ Python would load a module before the launcher's own) or the Copilot CLI hook fi
 `.codex/hooks.json` and `.gemini/settings.json`, which also hold your own
 settings, an agent may edit other keys and remove its own hook entries. It
 may not change the specone hook, add or change an entry in the specone
-hook's event, or write the file from a shell, and it may not remove,
-move or copy over a folder that holds one of these files (such as
+hook's event, or write the file from a shell. It may not remove, move
+or copy over a folder that holds one of these files (such as
 `.specone`, `.github`, `.codex` or `.gemini`). These git forms that bring back an old proof file or guard file are
 refused:
 `git checkout <rev> --` with a path (also without `--`), `git restore
