@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SELF",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -284,6 +284,40 @@
       "move_index": 19,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d40a707cfa3dcbf459d5e27ff03ef875dcc00c69",
+      "dirty": true,
+      "duration_s": 5.939,
+      "started_at": "2026-12-28T00:04:20Z",
+      "output_tail": "C01_copy_into_a_folder_that_holds_the_launcher (tests.test_guard_self.AmendedClausesTest.test_GUARD_SELF_AC01_copy_into_a_folder_that_holds_the_launcher) (command='cp -r payload/.specone .')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 571, in test_GUARD_SELF_AC01_copy_into_a_folder_that_holds_the_launcher\n    self.assertIn(SELF_REASON, reason(bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'only `specone init` writes this file' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC01_copy_into_a_folder_that_holds_the_launcher (tests.test_guard_self.AmendedClausesTest.test_GUARD_SELF_AC01_copy_into_a_folder_that_holds_the_launcher) (command='cp -r -t .github x/hooks')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 571, in test_GUARD_SELF_AC01_copy_into_a_folder_that_holds_the_launcher\n    self.assertIn(SELF_REASON, reason(bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'only `specone init` writes this file' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC02_chmod_of_a_shared_hook_file_is_not_checked (tests.test_guard_self.AmendedClausesTest.test_GUARD_SELF_AC02_chmod_of_a_shared_hook_file_is_not_checked)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 638, in test_GUARD_SELF_AC02_chmod_of_a_shared_hook_file_is_not_checked\n    self.assertEqual(hook(bash(f\"chmod 644 {rel}\", self.cwd)), \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '{\"hookSpecificOutput\": {\"hookEventName\": [434 chars]}}\\n' != ''\n- {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"specone: /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp_yqmwkpl/.gemini/settings.json holds the specone guard hook; an agent never removes or changes it, nor the other entries of its hook event, and never writes this file from a shell. Other settings in it may be edited with Edit or Write. The owner may run `specone init` to add the hook again.\"}}\n\n\n======================================================================\nFAIL: test_GUARD_SELF_AC02_unreadable_file_counts_only_with_the_hook_text (tests.test_guard_self.AmendedClausesTest.test_GUARD_SELF_AC02_unreadable_file_counts_only_with_the_hook_text)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 630, in test_GUARD_SELF_AC02_unreadable_file_counts_only_with_the_hook_text\n    self.assertEqual(hook(call(\"Write\", self.cwd, file_path=rel, content=\"{}\")), \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '{\"hookSpecificOutput\": {\"hookEventName\": [434 chars]}}\\n' != ''\n- {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"specone: /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpw5pnjud2/.gemini/settings.json holds the specone guard hook; an agent never removes or changes it, nor the other entries of its hook event, and never writes this file from a shell. Other settings in it may be edited with Edit or Write. The owner may run `specone init` to add the hook again.\"}}\n\n\n----------------------------------------------------------------------\nRan 44 tests in 5.120s\n\nFAILED (failures=5)\nFAILED: 1 of 3 modules failed (3 modules, 96 tests, 5 workers (load 7.0 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 21,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d40a707cfa3dcbf459d5e27ff03ef875dcc00c69",
+      "dirty": true,
+      "duration_s": 5.859,
+      "started_at": "2026-12-28T00:15:27Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SELF\"\nOK: 3 modules, 96 tests, 5 workers (load 12.7 on 10 CPUs)\n",
+      "move_index": 21,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -466,11 +500,20 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-28T00:04:15Z",
+      "by": "specone",
+      "note": "review fixes F19 F20 and spec sync (unreadable hook file without hook text; chmod on shared hook files)",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "95c8b612bcabf055acd925d573b213ce04ec7016",
-    "at": "2026-12-27T16:17:03Z"
+    "commit": "d40a707cfa3dcbf459d5e27ff03ef875dcc00c69",
+    "at": "2026-12-28T00:04:04Z"
   },
   "previous_ac_hashes": {
     "GUARD-SELF-AC01": "ec04ce4fef8aa2b98fd3dd3f254d2f3608309ed33fd412adbe30d1fd9296df7e",

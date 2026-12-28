@@ -2060,7 +2060,7 @@ def _proof_file(value: str, cwd: str) -> str | None:
     on it is named `specs` or a `spec.md` sits next to it. A link is followed,
     so a link of another name to a proof file counts too (final audit).
     """
-    if value.startswith(SELF_ONLY):  # a `chmod` argument or a move source (GUARD-SELF-AC01)
+    if value[:1] in (SELF_ONLY, CHMOD):  # a `chmod` argument or a move source (GUARD-SELF-AC01)
         return _self_file(value[1:], cwd)
     if value.startswith(RESTORED):  # a path git restores from a revision (GUARD-SELF-AC03)
         return _restored_guarded(value[1:], cwd)
@@ -2087,7 +2087,8 @@ def _proof_file(value: str, cwd: str) -> str | None:
 # GUARD-SELF-AC01: the guard's own files, written only by `specone init`.
 SELF_FILES = (".specone/bin/specone", ".specone/bin/specone.cmd", ".github/hooks/specone.json")
 SELF_PARTS = tuple(tuple(name.split("/")) for name in SELF_FILES)
-SELF_ONLY = "\1"  # marks a target that counts only for SELF_FILES (`chmod`, a move source)
+SELF_ONLY = "\1"  # marks a target that counts only for SELF_FILES (a move source)
+CHMOD = "\5"  # a `chmod` argument: only for SELF_FILES, never a shared hook file
 RESTORED = "\2"  # marks a path git restores from a revision (GUARD-SELF-AC03)
 
 
@@ -2173,7 +2174,19 @@ def _folder_targets(words: list[str]) -> list[str]:
     if moves:
         return [REMOVED + arg for arg in args[:-1]] + [NAMED + arg for arg in args[-1:]]
     if tool in ("cp", "ln") or tool in PS_COPIES:
-        return [NAMED + arg for arg in args[-1:]]
+        return [NAMED + folder for folder in _target_folder(words[1:]) or args[-1:]]
+    return []
+
+
+def _target_folder(args: list[str]) -> list[str]:
+    """The folder of `-t <folder>`, `-t<folder>` or `--target-directory[=]<folder>`, if any."""
+    for index, word in enumerate(args):
+        if word in ("-t", "--target-directory"):
+            return args[index + 1 : index + 2]
+        if word.startswith("--target-directory="):
+            return [word.split("=", 1)[1]]
+        if word.startswith("-t") and len(word) > 2 and not word.startswith("--"):
+            return [word[2:]]
     return []
 
 
@@ -2182,8 +2195,9 @@ def _self_folder(value: str, cwd: str) -> str | None:
 
     GUARD-SELF-AC01: `rm -rf .specone`, `mv .github x` or `rm -rf .` remove or
     move the launcher with its folder. A REMOVED folder at or above the
-    project's AC01 files counts whether or not they exist; a NAMED one only
-    inside the project; any other folder counts when it holds one.
+    project's AC01 files counts whether or not they exist; a NAMED one inside
+    the project too, and `.` or a folder above it when the file exists; any
+    other folder counts when it holds one.
     """
     mark, path = value[:1], value[1:].strip().strip("'\"").replace("\\", "/")
     if mark not in (REMOVED, NAMED) or not path:
@@ -2193,9 +2207,11 @@ def _self_folder(value: str, cwd: str) -> str | None:
     root = _project_root(cwd)
     for rel in SELF_FILES if root else ():
         want = f"{root}/{rel}".lower().split("/")
-        reach = mark == REMOVED or len(parts) > len(root.split("/"))  # NAMED: inside only
+        guarded = f"{root}/{rel}"
+        # NAMED `.` or a folder above it: only when it holds the file (`cp notes.txt .`)
+        reach = mark == REMOVED or len(parts) > len(root.split("/")) or os.path.lexists(guarded)
         if reach and len(parts) < len(want) and all(map(_dot_part, want, parts)):
-            return f"{root}/{rel}"
+            return guarded
     if any(char in path for char in GLOB_CHARS):
         return None
     for folder, below in SELF_FOLDERS:
@@ -2360,7 +2376,7 @@ def _self_targets(words: list[str]) -> list[str]:
         return []
     tool = words[0].rsplit("/", 1)[-1].lower()
     if tool == "chmod":  # every word: a mode such as `-x` or `755` never names a file
-        return [SELF_ONLY + word for word in words[1:]]
+        return [CHMOD + word for word in words[1:]]
     if tool == "mv" or tool in PS_MOVES or tool in PS_RENAMES:  # every word: `mv -t` (F12)
         return [SELF_ONLY + word for word in words[1:]]
     if tool == "git":
@@ -3331,10 +3347,14 @@ def _hook_events(path: str) -> tuple[str | None, dict[str, Any] | None]:
             return None, {}
         if os.path.getsize(path) > MAX_HOOK_FILE:
             return None, None if _has_hook_text(path) else {}
-        with open(path, encoding="utf-8") as handle:
-            text = handle.read()
-    except (OSError, UnicodeError):
+        with open(path, "rb") as handle:
+            raw = handle.read()
+        text = raw.decode("utf-8")
+    except OSError:
         return None, None
+    except UnicodeError:  # counts only when its text holds the hook (GUARD-SELF-AC02)
+        held = GUARD_COMMAND.encode() in raw and b"specone" in raw
+        return None, None if held else {}
     try:
         return text, _specone_events(json.loads(text), path)
     except (ValueError, RecursionError):
@@ -3396,6 +3416,8 @@ def hook_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str
             return None
 
         def shared(value: str, where: str) -> str | None:
+            if value.startswith(CHMOD):  # AC01's `chmod` rule is for the AC01 files only
+                return None
             plain = value.lstrip(SELF_ONLY + RESTORED)
             found = _shared_hook_file(plain, where)
             return found if found and _holds_hook(found) else None

@@ -560,6 +560,20 @@ class AmendedClausesTest(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertEqual(hook(bash(command, self.cwd)), "")
 
+    def test_GUARD_SELF_AC01_copy_into_a_folder_that_holds_the_launcher(self) -> None:
+        # review round 1: `.` holds the launcher here; `-t` names the target folder.
+        for command in (
+            "cp -r payload/. .",
+            "cp -r payload/.specone .",
+            "cp -r -t .github x/hooks",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(SELF_REASON, reason(bash(command, self.cwd)))
+        other = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        for command in ("cp notes.txt .", "mv notes.txt ."):  # no launcher in that folder
+            with self.subTest(command=command):
+                self.assertEqual(hook(bash(command, str(other))), "")
+
     def test_GUARD_SELF_AC01_over_size_command_naming_a_hook_file_is_refused(self) -> None:
         pad = "; echo " + "x" * 70_000
         for command in (
@@ -607,6 +621,22 @@ class AmendedClausesTest(unittest.TestCase):
         self.assertIn(
             "specone guard hook", reason(call("Write", self.cwd, file_path=rel, content=text))
         )
+
+    def test_GUARD_SELF_AC02_unreadable_file_counts_only_with_the_hook_text(self) -> None:
+        # spec sync: a file that is not UTF-8 is checked only when it holds the hook text.
+        (self.root / ".gemini").mkdir()
+        rel = ".gemini/settings.json"
+        (self.root / rel).write_bytes(b"\xff{}")
+        self.assertEqual(hook(call("Write", self.cwd, file_path=rel, content="{}")), "")
+        (self.root / rel).write_bytes(b"\xff" + HOOK.format(host="gemini").encode())
+        write = call("Write", self.cwd, file_path=rel, content="{}")
+        self.assertIn("specone guard hook", reason(write))
+
+    def test_GUARD_SELF_AC02_chmod_of_a_shared_hook_file_is_not_checked(self) -> None:
+        # spec sync: AC01's `chmod` rule is for the AC01 files only.
+        rel, _data = self.gemini()
+        self.assertEqual(hook(bash(f"chmod 644 {rel}", self.cwd)), "")
+        self.assertIn("specone guard hook", reason(bash(f"mv {rel} x", self.cwd)))
 
     def test_GUARD_SELF_AC02_edit_whose_old_text_is_missing_is_refused(self) -> None:
         rel, _data = self.gemini()
