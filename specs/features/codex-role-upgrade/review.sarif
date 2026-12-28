@@ -67,19 +67,16 @@
       "properties": {
         "spec_id": "CODEX-ROLE-UPGRADE",
         "last_review": {
-          "commit": "3d60ba0a980f7f011c40e57e54a68ae70c029337",
-          "spec_sha256": "8bdd961647760225f748c88b0b65adfc35f96c6fb86c2447f372c65a670e21f2",
+          "commit": "cfaade6033e0c989e715ea3408c45ed3024c7e33",
+          "spec_sha256": "0f67b0e14656b1524cef37cd9afbe4ffb0c32621d821209a3f7114f25b0fbc41",
           "ac_sha256": "62b26913decac3705204f83e704efc40383824dc029778e8b9dee110db60f9f2",
-          "at": "2026-12-28T14:10:46Z",
+          "at": "2026-12-28T14:36:39Z",
           "lenses": {
-            "spec-compliance": "3d60ba0a980f7f011c40e57e54a68ae70c029337",
-            "security": "3d60ba0a980f7f011c40e57e54a68ae70c029337"
+            "spec-compliance": "cfaade6033e0c989e715ea3408c45ed3024c7e33",
+            "security": "cfaade6033e0c989e715ea3408c45ed3024c7e33"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

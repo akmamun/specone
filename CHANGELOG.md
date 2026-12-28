@@ -83,6 +83,10 @@ The detailed log of how 0.1.0 was built is in
   `runner.py --replay <transcript>` scores a saved transcript against a
   scenario offline, as a free check before a paid `make release-eval`
   (EVAL-REPLAY).
+- `specone init` now rewrites a Codex role file that is exactly what an
+  older specone release wrote, so an upgrade keeps the roles current
+  without a warning; an edited role file is still kept, with the warning
+  (CODEX-ROLE-UPGRADE).
 
 ### Fixed
 

@@ -1,10 +1,10 @@
 ---
 id: CODEX-ROLE-UPGRADE
 title: init upgrades Codex role files an older specone wrote
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [CHANGELOG.md, docs/cli-json.md, docs/schemas/init-1.schema.json, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/codex_agents.py, plugin/cli/src/specone/init.py]
 tests: []
 depends_on: [CODEX-AGENTS]
 last_reviewed: 2026-12-28
@@ -143,3 +143,4 @@ file is kept as today.
 ## History
 
 - 2026-12-28: Created.
+- 2026-12-28: Done (full lane); change note changes/2026-12-28-codex-role-upgrade.md.
