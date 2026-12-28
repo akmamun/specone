@@ -123,7 +123,8 @@ class DistSizeTest(DistTestCase):
         return tree_measure(repo, "dist")
 
     def test_DIST_SIZE_AC01_size_line_has_files_kb_budget_and_signed_change(self) -> None:
-        # DIST-SIZE-AC01: one line `dist: F files, K KB (budget 185 files, 2250 KB);
+        # DIST-SIZE-AC01 (budget 2400 KB since the owner decision of 2026-12-28,
+        # docs/proposals/2026-12-28-dist-budget.md): one line `dist: F files, K KB (budget 185 files, 2400 KB);
         # since dist-v<prev>: +n files, +m KB`, K = ceil(B / 1024), prev by `pick`.
         repo, _ = self.released_repo(dist_tag=True)
         old_files, old_kb = tree_measure(repo, f"dist-{PREV}")
@@ -136,7 +137,7 @@ class DistSizeTest(DistTestCase):
         files, kb = self.expected_now(repo)
         self.assertEqual(files - old_files, 2)
         line = (
-            f"dist: {files} files, {kb} KB (budget 185 files, 2250 KB); "
+            f"dist: {files} files, {kb} KB (budget 185 files, 2400 KB); "
             f"since dist-{PREV}: {signed(files - old_files)} files, {signed(kb - old_kb)} KB"
         )
         self.assertIn(line, out.splitlines())
@@ -150,7 +151,7 @@ class DistSizeTest(DistTestCase):
         code, out = run_size(repo)
         files, kb = self.expected_now(repo)
         line = (
-            f"dist: {files} files, {kb} KB (budget 185 files, 2250 KB); "
+            f"dist: {files} files, {kb} KB (budget 185 files, 2400 KB); "
             f"since dist-{PREV}: +0 files, +0 KB"
         )
         self.assertIn(line, out.splitlines())
@@ -160,7 +161,7 @@ class DistSizeTest(DistTestCase):
         # DIST-SIZE-AC01: F > DIST_MAX_FILES or K > DIST_MAX_KB exits 1 with
         # `dist is over its size budget`; exactly at the budget exits 0.
         dist, max_files, max_kb = self.budget()
-        self.assertEqual((max_files, max_kb), (185, 2250))
+        self.assertEqual((max_files, max_kb), (185, 2400))
         repo, _ = self.released_repo(dist_tag=True)
         files, kb = tree_measure(repo, "dist")
         cases = [
@@ -201,7 +202,7 @@ class DistSizeTest(DistTestCase):
         code, out = run_size(repo)
         files, kb = self.expected_now(repo)
         line = (
-            f"dist: {files} files, {kb} KB (budget 185 files, 2250 KB); "
+            f"dist: {files} files, {kb} KB (budget 185 files, 2400 KB); "
             f"no local dist-{PREV} tag; run git fetch origin tag dist-{PREV}"
         )
         self.assertIn(line, out.splitlines())
@@ -221,7 +222,7 @@ class DistSizeTest(DistTestCase):
         build_dist(repo)
         files, kb = tree_measure(repo, "dist")
         code, out = run_size(repo)
-        line = f"dist: {files} files, {kb} KB (budget 185 files, 2250 KB); no previous release"
+        line = f"dist: {files} files, {kb} KB (budget 185 files, 2400 KB); no previous release"
         self.assertIn(line, out.splitlines())
         self.assertEqual(code, 0, out)
         dist, _, _ = self.budget()
