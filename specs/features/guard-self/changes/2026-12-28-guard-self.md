@@ -16,8 +16,8 @@ no longer write, delete, move or `chmod` the project launcher
 one of these files or a proof file is refused whatever it does.
 
 In `.codex/hooks.json` and `.gemini/settings.json`, which also hold the
-user's settings, an agent may change other keys and remove its own hook
-entries, but an edit that removes or changes the specone hook, adds an entry
+user's settings, an agent may change other keys and remove the user's own
+hook entries, but an edit that removes or changes the specone hook, adds an entry
 to its event, hides the hook text or pushes the file past 8 MiB is refused.
 Shell writes to these files, and removing or moving their folders, are
 refused while they hold the hook.
