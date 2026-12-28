@@ -437,7 +437,8 @@ It also covers `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`,
 (`github cli/hosts.yml` on Windows), and every file under a `.gnupg/` or
 `.azure/` folder. It also covers env files by any name (`*.env`), `.dev.vars`, `local.settings.json`,
 `application_default_credentials.json`, `.credentials.json`, `.codex/auth.json`,
-`composer/auth.json` and `.composer/auth.json`. A harmless env file such as
+`composer/auth.json`, `.composer/auth.json`, `service-account*.json` and
+`*-service-account*.json`. A harmless env file such as
 `test.env` stays refused until the project allows that one file with
 `!<path>`. A root `auth.json` is left out, because many apps keep
 translations in it; a Composer project adds it with

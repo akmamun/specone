@@ -329,3 +329,4 @@ these gaps, and keeps `specone init` able to write the files.
 - 2026-12-28: Verify spec sync, owner decision: Constraints list two more known gaps already in docs/security.md (chmod on a folder that holds an AC01 file; the two-step git reset then git checkout rollback). No AC changed.
 - 2026-12-28: Done (full lane); change note changes/2026-12-28-guard-self.md.
 - 2026-12-28: Amended by MINOR-CLEANUP: GUARD-SELF-AC07: a launcher that is itself a symlink is not rewritten; init skips it with an `init_path_link` warning (MINOR-CLEANUP-AC06). AC text unchanged.
+- 2026-12-28: Amended by GUARD-GAPS-THREE: GUARD-SELF-AC03: a restore path from a revision that starts with `:` (git pathspec magic, such as `:/` or `:(top)specs`), or any restore path with `--icase-pathspecs` or `GIT_ICASE_PATHSPECS` set, is refused with the proof-file reason, whatever it selects (fail closed). AC text unchanged.
