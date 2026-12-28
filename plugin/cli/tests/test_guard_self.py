@@ -445,7 +445,7 @@ class ReviewFixesTest(unittest.TestCase):
     def test_GUARD_SELF_AC03_powershell_restores_and_moves_are_refused(self) -> None:
         # review F11, F12: the PowerShell branch reads the same forms; `mv -t` sources count.
         (self.root / "specs/features/x").mkdir(parents=True)
-        (self.root / "specs/features/x/spec.md").write_text("x")
+        (self.root / "specs/features/x/state.json").write_text("{}")  # a folder that holds one
         for data in (
             call("PowerShell", self.cwd, command="git checkout HEAD~1 -- specs/features/x"),
             call("PowerShell", self.cwd, command="git restore -s HEAD~1 .specone/bin/specone"),
@@ -462,6 +462,8 @@ class ReviewFixesTest(unittest.TestCase):
         text = " ".join(out.split())
         self.assertIn("launcher", text)
         self.assertIn("git restores", text)
+        for phrase in ("git checkout <rev> --", "git restore --source", "proof-file"):
+            self.assertIn(phrase, text)  # spec sync round 3 (AC06)
 
 
 class InitAllowedAC05Test(unittest.TestCase):
@@ -560,6 +562,47 @@ class AmendedClausesTest(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertEqual(hook(bash(command, self.cwd)), "")
 
+    def test_GUARD_SELF_AC01_copy_into_a_folder_that_holds_the_launcher(self) -> None:
+        # review round 1: `.` holds the launcher here; `-t` names the target folder.
+        for command in (
+            "cp -r payload/. .",
+            "cp -r payload/.specone .",
+            "cp -r -t .github x/hooks",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(SELF_REASON, reason(bash(command, self.cwd)))
+        for command in ("cp -rt .github x/hooks", "ln -st .specone/bin x", "cp --targ=.github x"):
+            with self.subTest(command=command):  # review round 2: bundled and shortened `-t`
+                self.assertIn(SELF_REASON, reason(bash(command, self.cwd)))
+        for command in (  # review round 3: moves with `-t`, values bundled before `t`
+            "mv --target-directory=.github x",
+            "mv -ft.github x",
+            "install -gstaff evil .specone/bin/specone",
+            "cp -Sxt evil .specone/bin/specone",
+            "cp -S -t x/specone .specone/bin/",  # review F26: `-t` is the suffix value
+            "cp --suffix -t x/specone .specone/bin/",
+            "cp --suf -t x/specone .specone/bin/",
+            "install --mode -t x/specone .specone/bin/",
+            "install --strip-prog -t x/specone .specone/bin/",
+            "cp -Sm -t .specone/bin/ evil/specone",  # `-Sm` holds its value
+            "cp --stri -t .specone/bin/ evil/specone",  # --strip-trailing-slashes
+            "cp -- -t x/specone .specone/bin/",  # after `--`, `-t` is a file (F32)
+            "install -- -t x/specone .specone/bin/",
+            "POSIXLY_CORRECT=1 cp evil/specone -t x .specone/bin/",
+            "cp evil/specone .specone/bin/specone --sparse always",  # F33
+            "cp evil/specone .specone/bin/specone --no-pres mode",
+            "install evil/specone .specone/bin/specone --m 755",  # F34
+            "cp -bS -t x/specone .specone/bin/",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(SELF_REASON, reason(bash(command, self.cwd)))
+        other = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        for command in ("cp notes.txt .", "mv notes.txt .", "rm -rf .specone", "cp x .github"):
+            with self.subTest(command=command):  # no guard file in that folder (spec sync)
+                self.assertEqual(hook(bash(command, str(other))), "")
+        text = "git apply x.patch && echo '+++ b/specs/features/x/state.json'"
+        self.assertEqual(hook(bash(text, str(other))), "")  # AC03: only heredoc text is read
+
     def test_GUARD_SELF_AC01_over_size_command_naming_a_hook_file_is_refused(self) -> None:
         pad = "; echo " + "x" * 70_000
         for command in (
@@ -607,6 +650,65 @@ class AmendedClausesTest(unittest.TestCase):
         self.assertIn(
             "specone guard hook", reason(call("Write", self.cwd, file_path=rel, content=text))
         )
+
+    def test_GUARD_SELF_AC02_unreadable_file_counts_only_with_the_hook_text(self) -> None:
+        # spec sync: a file that is not UTF-8 is checked only when it holds the hook text.
+        (self.root / ".gemini").mkdir()
+        rel = ".gemini/settings.json"
+        (self.root / rel).write_bytes(b"\xff{}")
+        self.assertEqual(hook(call("Write", self.cwd, file_path=rel, content="{}")), "")
+        (self.root / rel).write_bytes(b"\xff" + HOOK.format(host="gemini").encode())
+        write = call("Write", self.cwd, file_path=rel, content="{}")
+        self.assertIn("specone guard hook", reason(write))
+
+    @unittest.skipIf(os.name == "nt" or os.geteuid() == 0, "POSIX modes, not root")
+    def test_GUARD_SELF_AC02_file_that_cannot_be_opened_is_not_checked(self) -> None:
+        # spec sync round 3: only a file whose text holds the hook counts.
+        (self.root / ".gemini").mkdir()
+        path = self.root / ".gemini/settings.json"
+        path.write_text("{}")
+        path.chmod(0)
+        self.addCleanup(path.chmod, 0o644)
+        write = call("Write", self.cwd, file_path=".gemini/settings.json", content="{}")
+        self.assertEqual(hook(write), "")
+
+    def test_GUARD_SELF_AC03_restore_of_a_specs_folder_without_proof_files(self) -> None:
+        # spec sync round 3: a folder counts only when it holds a guarded file.
+        (self.root / "specs/notes").mkdir(parents=True)
+        (self.root / "specs/notes/a.md").write_text("x")
+        self.assertEqual(hook(bash("git checkout HEAD~1 -- specs/notes/", self.cwd)), "")
+        (self.root / "specs/features/x").mkdir(parents=True)
+        (self.root / "specs/features/x/state.json").write_text("{}")
+        self.assertNotEqual(reason(bash("git checkout HEAD~1 -- specs/", self.cwd)), "")
+
+    def test_GUARD_SELF_AC02_chmod_of_a_shared_hook_file_is_not_checked(self) -> None:
+        # spec sync: AC01's `chmod` rule is for the AC01 files only.
+        rel, _data = self.gemini()
+        self.assertEqual(hook(bash(f"chmod 644 {rel}", self.cwd)), "")
+        self.assertIn("specone guard hook", reason(bash(f"mv {rel} x", self.cwd)))
+
+    def test_GUARD_SELF_AC02_folders_that_hold_a_shared_hook_file(self) -> None:
+        # review F21 (AC02 amended 2026-12-28)
+        self.gemini()
+        (self.root / ".codex").mkdir()
+        codex = {"hooks": {"PreToolUse": [specone_hook("codex")]}}
+        (self.root / ".codex/hooks.json").write_text(json.dumps(codex), encoding="utf-8")
+        for data in (
+            bash("rm -rf .gemini", self.cwd),
+            bash("mv .codex x", self.cwd),
+            bash("rm -rf ./.Gemini/", self.cwd),
+            bash("git rm -r .codex", self.cwd),
+            bash("cp -r x .gemini", self.cwd),
+            call("PowerShell", self.cwd, command="Remove-Item -Recurse .gemini"),
+        ):
+            with self.subTest(data=data["tool_input"]):
+                self.assertIn("specone guard hook", reason(data))
+        padded = {"pad": "x" * 200, "hooks": {"BeforeTool": [specone_hook("gemini")]}}
+        (self.root / ".gemini/settings.json").write_text(json.dumps(padded), encoding="utf-8")
+        with mock.patch.object(guard_mod, "MAX_HOOK_FILE", 64):  # fail closed inside a folder
+            self.assertIn("specone guard hook", reason(bash("rm -rf .gemini", self.cwd)))
+        (self.root / ".gemini/settings.json").write_text('{"model": {}}', encoding="utf-8")
+        self.assertEqual(hook(bash("rm -rf .gemini", self.cwd)), "")  # no hook in it
 
     def test_GUARD_SELF_AC02_edit_whose_old_text_is_missing_is_refused(self) -> None:
         rel, _data = self.gemini()

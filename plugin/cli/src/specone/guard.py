@@ -2099,7 +2099,7 @@ def _proof_file(value: str, cwd: str) -> str | None:
     on it is named `specs` or a `spec.md` sits next to it. A link is followed,
     so a link of another name to a proof file counts too (final audit).
     """
-    if value.startswith(SELF_ONLY):  # a `chmod` argument or a move source (GUARD-SELF-AC01)
+    if value[:1] in (SELF_ONLY, CHMOD):  # a `chmod` argument or a move source (GUARD-SELF-AC01)
         return _self_file(value[1:], cwd)
     if value.startswith(RESTORED):  # a path git restores from a revision (GUARD-SELF-AC03)
         return _restored_guarded(value[1:], cwd)
@@ -2126,7 +2126,8 @@ def _proof_file(value: str, cwd: str) -> str | None:
 # GUARD-SELF-AC01: the guard's own files, written only by `specone init`.
 SELF_FILES = (".specone/bin/specone", ".specone/bin/specone.cmd", ".github/hooks/specone.json")
 SELF_PARTS = tuple(tuple(name.split("/")) for name in SELF_FILES)
-SELF_ONLY = "\1"  # marks a target that counts only for SELF_FILES (`chmod`, a move source)
+SELF_ONLY = "\1"  # marks a target that counts only for SELF_FILES (a move source)
+CHMOD = "\5"  # a `chmod` argument: only for SELF_FILES, never a shared hook file
 RESTORED = "\2"  # marks a path git restores from a revision (GUARD-SELF-AC03)
 
 
@@ -2183,16 +2184,16 @@ SELF_FOLDERS = (
     (".github", "hooks/specone.json"),
     (".github/hooks", "specone.json"),
 )
-REMOVED = "\3"  # a removed or moved folder: also one at or above the project (GUARD-SELF-AC01)
-NAMED = "\4"  # a copy, link or move target: only a folder inside the project or by name
+REMOVED = "\3"  # a removed folder or move source (GUARD-SELF-AC01)
+NAMED = "\4"  # a copy, link or move target folder (GUARD-SELF-AC01)
 
 
 def _folder_targets(words: list[str]) -> list[str]:
     """The folders a command removes, moves, or copies or links onto (GUARD-SELF-AC01).
 
     `rm`, `rmdir`, `git rm` and PowerShell removals, and move sources, are
-    marked REMOVED; the last word of `cp`, `ln` and a move is marked NAMED,
-    so `cp notes.txt .` stays allowed (SECRET-LIST-AC05).
+    marked REMOVED; the `-t` folder, or else the last word, of `cp`, `ln`
+    and a move is marked NAMED.
     """
     words = _unwrap(words)
     if not words:
@@ -2207,22 +2208,67 @@ def _folder_targets(words: list[str]) -> list[str]:
     if tool in ("rm", "rmdir") or tool in PS_REMOVES:
         return [REMOVED + arg for arg in args]
     moves = tool == "mv" or tool in PS_MOVES or tool in PS_RENAMES
-    if moves and "-t" in words:  # `mv -t <folder> <source>...`: every word may be a source
-        return [REMOVED + arg for arg in args]
+    folder = _target_folder(words[1:])
+    if moves and folder:  # `mv -t <folder> <source>...`: every word may be a source
+        return [REMOVED + arg for arg in args] + [NAMED + folder[0]]
     if moves:
         return [REMOVED + arg for arg in args[:-1]] + [NAMED + arg for arg in args[-1:]]
     if tool in ("cp", "ln") or tool in PS_COPIES:
-        return [NAMED + arg for arg in args[-1:]]
+        unsure = "--" in words or any(map(_value_flag, words[1:]))  # F26, F32
+        last = args[-1:] if not folder or unsure else []
+        return [NAMED + target for target in [*folder, *last]]
     return []
+
+
+def _target_folder(args: list[str]) -> list[str]:
+    """The folders a `-t` target option names (`_target_option`), if any.
+
+    After a word that may take a value (`-S`, `--suf`), both readings count:
+    the next word as that value and as a `-t` option (F26, fail closed).
+    """
+    found: list[str] = []
+    for values in (True, False) if any(map(_value_flag, args)) else (False,):
+        skip = False
+        for index, word in enumerate(args):
+            if word == "--" and not skip:  # later words are files (F32)
+                break
+            if skip or (values and _value_flag(word)):
+                skip = not skip
+                continue
+            folder, _next = _target_option(word, args[index + 1 : index + 2])
+            if folder:
+                found.append(folder)
+                break
+    return found
 
 
 def _self_folder(value: str, cwd: str) -> str | None:
     """The AC01 file a marked folder (or glob) holds, when the command would reach it.
 
     GUARD-SELF-AC01: `rm -rf .specone`, `mv .github x` or `rm -rf .` remove or
-    move the launcher with its folder. A REMOVED folder at or above the
-    project's AC01 files counts whether or not they exist; a NAMED one only
-    inside the project; any other folder counts when it holds one.
+    move the launcher with its folder. A folder (or glob) at or above one of
+    the project's AC01 files, or any other folder, counts when it holds one.
+    """
+    return _held_file(value, cwd, SELF_FILES, SELF_FOLDERS, os.path.lexists)
+
+
+def _shared_folder(value: str, cwd: str) -> str | None:
+    """The shared hook file with the specone hook a marked folder holds (GUARD-SELF-AC02, F21)."""
+    folders = tuple((name.split("/")[0], name.split("/")[1]) for name in SHARED_HOOK_NAMES)
+    return _held_file(value, cwd, SHARED_HOOK_NAMES, folders, _holds_hook)
+
+
+def _held_file(
+    value: str,
+    cwd: str,
+    files: tuple[str, ...],
+    folders: tuple[tuple[str, str], ...],
+    held: Callable[[str], bool],
+) -> str | None:
+    """The file a REMOVED or NAMED folder (or glob) holds, when `held` says it counts.
+
+    A folder at or above one of the project's `files`, in any letter case, or
+    another folder named as in `folders`, with the file below it.
     """
     mark, path = value[:1], value[1:].strip().strip("'\"").replace("\\", "/")
     if mark not in (REMOVED, NAMED) or not path:
@@ -2230,18 +2276,18 @@ def _self_folder(value: str, cwd: str) -> str | None:
     full = posixpath.normpath(_join(cwd.replace("\\", "/"), path) if cwd else path)
     parts = full.rstrip("/").lower().split("/")
     root = _project_root(cwd)
-    for rel in SELF_FILES if root else ():
+    for rel in files if root else ():
         want = f"{root}/{rel}".lower().split("/")
-        reach = mark == REMOVED or len(parts) > len(root.split("/"))  # NAMED: inside only
-        if reach and len(parts) < len(want) and all(map(_dot_part, want, parts)):
-            return f"{root}/{rel}"
+        guarded = f"{root}/{rel}"  # only a folder that holds the file (spec sync)
+        if len(parts) < len(want) and all(map(_dot_part, want, parts)) and held(guarded):
+            return guarded
     if any(char in path for char in GLOB_CHARS):
         return None
-    for folder, below in SELF_FOLDERS:
+    for folder, below in folders:
         tail = folder.split("/")
-        held = f"{full.rstrip('/')}/{below}"
-        if parts[-len(tail) :] == tail and os.path.lexists(held):
-            return held
+        found = f"{full.rstrip('/')}/{below}"
+        if parts[-len(tail) :] == tail and held(found):
+            return found
     return None
 
 
@@ -2309,11 +2355,6 @@ def _restored_guarded(value: str, cwd: str) -> str | None:
         return path
     full = posixpath.normpath(_join(cwd.replace("\\", "/"), path) if cwd else path)
     glob = any(char in path for char in GLOB_CHARS)
-    root = _project_root(cwd)
-    inside = posixpath.relpath(full, root).lower().split("/") if root else []
-    folder = glob or path.endswith("/") or os.path.isdir(full)
-    if inside[:1] == ["specs"] and folder:  # the specs folder, or a folder or glob in it (F1)
-        return path
     for guarded in _guarded_files(cwd):
         if guarded == full or guarded.startswith(full.rstrip("/") + "/"):
             return path
@@ -2390,8 +2431,8 @@ def _restore_paths(rest: list[str]) -> list[str]:
 def _self_targets(words: list[str]) -> list[str]:
     """Targets that count only for the AC01 files, and git restores (GUARD-SELF-AC01, AC03).
 
-    `chmod`'s file arguments and the sources of `mv` and `git mv` are marked
-    SELF_ONLY; `git checkout`/`git restore` paths from a revision are marked
+    `chmod`'s file arguments are marked CHMOD and the sources of `mv` and
+    `git mv` SELF_ONLY; `git checkout`/`git restore` paths from a revision are marked
     RESTORED.
     """
     words = _unwrap(words)
@@ -2399,7 +2440,7 @@ def _self_targets(words: list[str]) -> list[str]:
         return []
     tool = words[0].rsplit("/", 1)[-1].lower()
     if tool == "chmod":  # every word: a mode such as `-x` or `755` never names a file
-        return [SELF_ONLY + word for word in words[1:]]
+        return [CHMOD + word for word in words[1:]]
     if tool == "mv" or tool in PS_MOVES or tool in PS_RENAMES:  # every word: `mv -t` (F12)
         return [SELF_ONLY + word for word in words[1:]]
     if tool == "git":
@@ -2479,7 +2520,9 @@ def _patch_write(command: str, cwd: str) -> str | None:
     if not tools:
         return None
     root = cwd.replace("\\", "/")
-    found = _patch_header_hit(command, root)
+    texts = [command[h[2] : h[3]] for h in _heredoc_scan(command)[2]]
+    texts += [text for part, _files in tools for text in _here_strings(part)]
+    found = next(filter(None, (_patch_header_hit(text, root) for text in texts)), None)
     if found or not cwd or not _absolute(cwd):
         return found
     base = os.path.realpath(secrets.find_project(cwd) or cwd)
@@ -2588,6 +2631,53 @@ def _proof_name(path: str, cwd: str) -> bool:
         return False
 
 
+# A short-flag bundle with `t` before any letter that takes a value (`-S`, and
+# `install`'s `-g`, `-m`, `-o`), which would end the bundle (GUARD-SELF review).
+TARGET_BUNDLE = re.compile(r"-[^-Sgmot][^Sgmot]*t|-t")
+VALUE_BUNDLE = re.compile(r"-[^-t]*[Sgmo]")  # a bundle that ends in a letter taking a value
+
+
+# The long options of GNU cp, mv, ln and install that require a value (`-t` aside).
+VALUE_LONGS = (
+    "--suffix",
+    "--mode",
+    "--strip-program",
+    "--group",
+    "--owner",
+    "--sparse",
+    "--no-preserve",
+)
+
+
+def _value_flag(word: str) -> bool:
+    """Whether a word takes the next word as its value (`-S`, `--suffix`, `-bS`, `-m`) (F26)."""
+    # Any getopt prefix (`--m`, `--suf`); a wrong guess only adds a reading.
+    long = len(word) > 2 and any(option.startswith(word) for option in VALUE_LONGS)
+    return long or VALUE_BUNDLE.fullmatch(word) is not None
+
+
+def _target_option(word: str, after: list[str] | None = None) -> tuple[str | None, bool]:
+    """The folder a `-t` target option names, and whether it is the next word.
+
+    Bundled short flags (`-rt <folder>`, `-ft<folder>`) and GNU's shortened
+    long option (`--target=<folder>`, `--targ <folder>`) count too (GUARD-SELF
+    review). Not an option: `(None, False)`.
+    """
+    if word.startswith("--"):
+        name, eq, value = word.partition("=")
+        if len(name) < 3 or not "--target-directory".startswith(name):
+            return None, False
+        if eq:
+            return value, False
+    elif TARGET_BUNDLE.match(word):
+        rest = word[word.index("t", 1) + 1 :]
+        if rest:
+            return rest, False
+    else:
+        return None, False
+    return (after[0] if after else None), True
+
+
 def _copy_targets(
     args: list[str],
     value_flags: tuple[str, ...] = (),
@@ -2601,17 +2691,45 @@ def _copy_targets(
     (GUARD-GAPS-TWO-AC03). Without `target_flag` (`rsync`, where `-t` keeps
     times), `-t` is a plain flag, not a target folder.
     """
+    if not target_flag:
+        return _copy_reading(args, value_flags, one_here, values=False, target_flag=False)
+    # Fail closed: `-S -t` read both ways (F26), and options that end at the
+    # first file (`--`, POSIXLY_CORRECT) so a later `-t` is a file (F32).
+    found = _copy_reading(args, value_flags, one_here, values=False)
+    if any(map(_value_flag, args)):
+        found += _copy_reading(args, value_flags, one_here, values=True)
+    found += _copy_reading(args, value_flags, one_here, values=False, posix=True)
+    return list(dict.fromkeys(found))
+
+
+def _copy_reading(
+    args: list[str],
+    value_flags: tuple[str, ...],
+    one_here: bool,
+    values: bool,
+    target_flag: bool = True,
+    posix: bool = False,
+) -> list[str]:
+    """One reading of `_copy_targets`: with `values`, `_value_flag` words take a value.
+
+    Words after `--` are files; with `posix`, so are all words after the first file.
+    """
     folder: str | None = None
     files: list[str] = []
-    skip = False
+    skip = ended = False
     for index, word in enumerate(args):
-        if skip:
+        if ended or (posix and files and not skip):
+            files.append(word)
+        elif word == "--":
+            ended = True
+        elif skip:
             skip = False
-        elif target_flag and word in ("-t", "--target-directory"):
-            folder = args[index + 1] if index + 1 < len(args) else None
+        elif values and _value_flag(word):  # `-S <suffix>`: its value is no `-t` (F26)
             skip = True
-        elif target_flag and word.startswith("--target-directory="):
-            folder = word.split("=", 1)[1]
+        elif target_flag and _target_option(word)[1]:
+            folder, skip = _target_option(word, args[index + 1 : index + 2])
+        elif target_flag and _target_option(word)[0] is not None:
+            folder = _target_option(word)[0]
         elif word in value_flags:
             skip = True
         elif not word.startswith("-"):
@@ -3370,10 +3488,14 @@ def _hook_events(path: str) -> tuple[str | None, dict[str, Any] | None]:
             return None, {}
         if os.path.getsize(path) > MAX_HOOK_FILE:
             return None, None if _has_hook_text(path) else {}
-        with open(path, encoding="utf-8") as handle:
-            text = handle.read()
-    except (OSError, UnicodeError):
-        return None, None
+        with open(path, "rb") as handle:
+            raw = handle.read()
+        text = raw.decode("utf-8")
+    except OSError:  # its text is unknown: only a file whose text holds the hook counts
+        return None, {}
+    except UnicodeError:  # counts only when its text holds the hook (GUARD-SELF-AC02)
+        held = GUARD_COMMAND.encode() in raw and b"specone" in raw
+        return None, None if held else {}
     try:
         return text, _specone_events(json.loads(text), path)
     except (ValueError, RecursionError):
@@ -3382,7 +3504,7 @@ def _hook_events(path: str) -> tuple[str | None, dict[str, Any] | None]:
 
 
 def _has_hook_text(path: str) -> bool:
-    """Whether a file holds the guard command text, read in parts (unreadable: True)."""
+    """Whether a file holds the guard command text, read in parts (unreadable: False)."""
     word = GUARD_COMMAND.encode()
     tail = b""
     try:
@@ -3391,8 +3513,8 @@ def _has_hook_text(path: str) -> bool:
                 if word in tail + part:
                     return True
                 tail = part[-len(word) :]
-    except OSError:
-        return True
+    except OSError:  # its text is unknown
+        return False
     return False
 
 
@@ -3435,6 +3557,10 @@ def hook_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str
             return None
 
         def shared(value: str, where: str) -> str | None:
+            if value.startswith(CHMOD):  # AC01's `chmod` rule is for the AC01 files only
+                return None
+            if value[:1] in (REMOVED, NAMED):  # a folder that holds the file (F21)
+                return _shared_folder(value, where)
             plain = value.lstrip(SELF_ONLY + RESTORED)
             found = _shared_hook_file(plain, where)
             return found if found and _holds_hook(found) else None
@@ -3445,11 +3571,16 @@ def hook_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str
                 cwd,
                 shared,
                 SHARED_HOOK_NAMES,
-                lambda words: [*_powershell_targets(words), *_self_targets(words)],
+                lambda words: [
+                    *_powershell_targets(words),
+                    *_self_targets(words),
+                    *_folder_targets(words),
+                ],
                 targets=_powershell_writes,
                 folder=_ps_folder,
             )
-        return _bash_writes(command, cwd, shared, SHARED_HOOK_NAMES, _self_targets)
+        more = lambda words: [*_self_targets(words), *_folder_targets(words)]  # noqa: E731
+        return _bash_writes(command, cwd, shared, SHARED_HOOK_NAMES, more)
     if tool not in ("Edit", "Write", "MultiEdit"):
         return None
     value = tool_input.get("file_path")
@@ -4543,7 +4674,8 @@ def register(subparsers: Subparsers) -> None:
         (
             "PreToolUse hook: refuse secret files, human-only commands, proof-file "
             "writes and writes to the guard's own launcher and hook files, also git "
-            "restores of them from a revision and readable patches (reads hook JSON on stdin)"
+            "restores of proof-file and guard files from a revision (`git checkout <rev> --`, "
+            "`git restore --source`) and readable patches (reads hook JSON on stdin)"
         ),
         needs_config=False,
     )

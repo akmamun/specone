@@ -30,7 +30,7 @@ The detailed log of how 0.1.0 was built is in
 - `docs/security.md` has a "Known gaps" section, a ready Claude Code
   sandbox snippet for the built-in secret list, a release-check recipe and
   a note on skill scanners (SECURITY-CLAIMS).
-- <!-- pending: GUARD-SELF done --> The guard protects itself: agents
+- The guard protects itself: agents
   cannot rewrite the project launcher or remove the specone hook from the
   Codex, Copilot CLI or Gemini CLI hook files, or roll a proof file back
   with `git checkout` or `git apply`; owner steps run only the launcher

@@ -369,14 +369,16 @@ or `chmod` the launcher `.specone/bin/specone` (and
 Python would load a module before the launcher's own) or the Copilot CLI
 hook file `.github/hooks/specone.json`; only `specone init` writes them. In
 `.codex/hooks.json` and `.gemini/settings.json`, which also hold your own
-settings, an agent may edit other keys and remove its own hook entries. It
+settings, an agent may edit other keys and remove your own hook entries. It
 may not change the specone hook, add or change an entry in the specone
-hook's event, or write the file from a shell. These git forms that bring
-back an old proof file or guard file are refused: `git checkout <rev> --`
-with a path (also without `--`), `git restore --source` with a revision, and
-a readable patch (`git apply`, `git am`, `patch`) whose header names one of
-these files. `git checkout -- <path>` and `git restore <path>` without a
-revision, which drop local changes, still work.
+hook's event, or write the file from a shell. It may not remove, move or
+copy over a folder that holds one of these files (such as `.specone`,
+`.github`, `.codex` or `.gemini`). These git forms that bring back an old
+proof file or guard file are refused: `git checkout <rev> --` with a path
+(also without `--`), `git restore --source` with a revision, and a readable
+patch (`git apply`, `git am`, `patch`) whose header names one of these
+files. `git checkout -- <path>` and `git restore <path>` without a revision,
+which drop local changes, still work.
 
 !!! warning "What the hook does not stop"
     it stops the forms agents normally type for the human-only commands, for
@@ -603,6 +605,16 @@ These gaps remain. Each one has a control that holds when the tool does not.
   target ([what specone trusts](https://github.com/visieai/specone/blob/main/SECURITY.md#what-specone-trusts)).
 - The prompt suggestion for owner commands still needs the owner to accept it;
   read the suggested command before you press Enter.
+- The guard does not read patch text piped to `git apply` or `patch` (from
+  `echo`, `printf` or any other pipe); it reads heredocs, here-strings and
+  patch files inside the project. The pull request diff of proof files is the control.
+- `chmod` on `.codex/hooks.json` or `.gemini/settings.json`, or on their
+  folders, is allowed, so `chmod 000` can stop Codex or Gemini CLI from
+  loading the specone hook. The pull request diff and `specone init` (which
+  adds the hook again) are the control.
+- `chmod` on a folder that holds the launcher or `.github/hooks/specone.json`
+  (such as `.specone` or `.github/hooks`) is allowed; only `chmod` on those
+  files and on `.specone/bin/` is refused. `ls -ld` shows a changed mode.
 
 ### Narrow secret reads with the Claude Code sandbox
 

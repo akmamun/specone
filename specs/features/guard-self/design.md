@@ -16,6 +16,8 @@ All guard changes stay in `guard.py`'s single linear pass; the owner-step change
 - AC06: docs.
 - AC02 (F18): `hook_file_write` also refuses a result over `MAX_HOOK_FILE` UTF-8 bytes, and a result that keeps the specone entry but lacks the plain texts `guard --host` and `specone`.
 - AC04 (F14): `_delegate` reads the launcher once and runs that text with `sys.executable -I -c`, `__file__` set to the launcher path, and `PYTHONSAFEPATH=1` in the child environment.
+- AC02 (F21): `hook_file_write` also reads `_folder_targets`; a marked folder counts when a shared hook file below it (`.codex/hooks.json`, `.gemini/settings.json`) exists and holds the hook (`_holds_hook`).
+- AC01 (F26): `_copy_targets` and `_target_folder` skip the value of `-S`/`--suffix` (and of a bundle ending in a value letter) before reading `-t`.
 - AC07: `_launcher_file` normalizes an existing launcher (MODE, TARGET, version put back as placeholders) and rewrites it when its SHA-256 is in `SHIPPED_LAUNCHERS` and MODE and TARGET equal init's choice; any other differing launcher is kept with a `launcher_kept` warning. Each shipped template is a test fixture.
 
 Rejected: protecting `.claude/settings.json` (non-goal); reading interpreter scripts (best effort).
@@ -68,6 +70,8 @@ None.
 - [x] 2.5 Docs and History lines (covers: GUARD-SELF-AC06; reuse: docs/security.md "What the hook does not stop")
 - [x] 2.6 Hook file result size and plain hook text (covers: GUARD-SELF-AC02; reuse: hook_file_write (plugin/cli/src/specone/guard.py:3293))
 - [x] 2.7 Owner step runs the compared launcher text (covers: GUARD-SELF-AC04; reuse: _delegate (plugin/cli/src/specone/owner.py:395))
+- [x] 1.4 Write failing tests for folder removal of shared hook files and a value flag before `-t` (covers: GUARD-SELF-AC01, GUARD-SELF-AC02; reuse: AmendedClausesTest (plugin/cli/tests/test_guard_self.py:535))
+- [x] 2.9 Folders that hold a shared hook file; value flags before `-t` (covers: GUARD-SELF-AC01, GUARD-SELF-AC02; reuse: _self_folder (plugin/cli/src/specone/guard.py:2190))
 - [x] 2.8 init rewrites older shipped launchers, warns `launcher_kept`; docs and History lines (covers: GUARD-SELF-AC07; reuse: _launcher_file (plugin/cli/src/specone/init.py:1503))
 
 ## Auto-replans
