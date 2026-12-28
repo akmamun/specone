@@ -586,6 +586,9 @@ class AmendedClausesTest(unittest.TestCase):
             "install --strip-prog -t x/specone .specone/bin/",
             "cp -Sm -t .specone/bin/ evil/specone",  # `-Sm` holds its value
             "cp --stri -t .specone/bin/ evil/specone",  # --strip-trailing-slashes
+            "cp -- -t x/specone .specone/bin/",  # after `--`, `-t` is a file (F32)
+            "install -- -t x/specone .specone/bin/",
+            "POSIXLY_CORRECT=1 cp evil/specone -t x .specone/bin/",
             "cp -bS -t x/specone .specone/bin/",
         ):
             with self.subTest(command=command):

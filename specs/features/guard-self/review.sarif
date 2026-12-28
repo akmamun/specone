@@ -15,6 +15,9 @@
               "id": "security/bundled-target-flag-bypass"
             },
             {
+              "id": "security/double-dash-target-misread"
+            },
+            {
               "id": "security/git-reset-restore-two-step"
             },
             {
@@ -836,7 +839,7 @@
           "ruleId": "security/planted-gitmodules-relative-launcher",
           "level": "warning",
           "message": {
-            "text": "Accepted gap, still present."
+            "text": "Accepted gap, unchanged."
           },
           "locations": [
             {
@@ -858,14 +861,14 @@
             "file": "plugin/cli/src/specone/owner.py",
             "line": 393,
             "ac": "GUARD-SELF-AC04",
-            "summary": "Accepted gap, still present.",
+            "summary": "Accepted gap, unchanged.",
             "evidence": "owner.py:393 unchanged.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T15:15:41Z",
-            "seen_commit": "2f8e11dd6baec0ffa33618d900320081045edf4d",
+            "seen_commit": "7933b31473d78b12baabd002e1a77ffaab0c2fc8",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -1336,7 +1339,8 @@
         },
         {
           "ruleId": "security/bundled-flag-value-misread",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "VALUE_BUNDLE also matches bundles where `-S` already took its value (`-Sm`), so a real `-t <folder>` after them is skipped."
           },
@@ -1365,11 +1369,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:24:46Z",
             "seen_commit": "626e958054b05561ad1dec049a4c6575099746b6",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T00:52:59Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "7933b31473d78b12baabd002e1a77ffaab0c2fc8",
+              "at": "2026-12-28T00:52:59Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "cf374ad50c9ed72bf0daf794f36ffc551d6bd76cc778db53babbe658226e7816"
@@ -1588,7 +1597,8 @@
         },
         {
           "ruleId": "security/strip-prefix-value-misread",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Prefixes `--str`, `--stri`, `--strip-` are read as `--strip-program`; for cp and mv they mean the no-value `--strip-trailing-slashes`, so a real `-t .specone/bin/` after them is skipped."
           },
@@ -1617,14 +1627,61 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:49:00Z",
             "seen_commit": "626e958054b05561ad1dec049a4c6575099746b6",
+            "fixed_at": "2026-12-28T00:52:59Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "7933b31473d78b12baabd002e1a77ffaab0c2fc8",
+              "at": "2026-12-28T00:52:59Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "cf374ad50c9ed72bf0daf794f36ffc551d6bd76cc778db53babbe658226e7816"
+            }
+          }
+        },
+        {
+          "ruleId": "security/double-dash-target-misread",
+          "level": "error",
+          "message": {
+            "text": "After `--` (or with POSIXLY_CORRECT), cp and install treat `-t` as a file, but the guard reads it as the target option, so `cp -- -t <decoy> .specone/bin/` writes into .specone/bin/."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2665
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F32",
+            "lens": "security",
+            "severity": "major",
+            "slug": "double-dash-target-misread",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2665,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "After `--` (or with POSIXLY_CORRECT), cp and install treat `-t` as a file, but the guard reads it as the target option, so `cp -- -t <decoy> .specone/bin/` writes into .specone/bin/.",
+            "evidence": "_copy_reading has no `--` case; _target_folder reads `-t` after `--`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T00:52:59Z",
+            "seen_commit": "7933b31473d78b12baabd002e1a77ffaab0c2fc8",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "cf374ad50c9ed72bf0daf794f36ffc551d6bd76cc778db53babbe658226e7816"
+              "file_sha256": "73fbae0fe5b38c219eecf1748ee01d20e25e298be0d48a6eadb69cbe9be22964"
             }
           }
         }
@@ -1632,13 +1689,13 @@
       "properties": {
         "spec_id": "GUARD-SELF",
         "last_review": {
-          "commit": "626e958054b05561ad1dec049a4c6575099746b6",
+          "commit": "7933b31473d78b12baabd002e1a77ffaab0c2fc8",
           "spec_sha256": "cc1a22580dbcdc9d98737b48d41fa56b87229d31fe92058bf056c2af822ef669",
           "ac_sha256": "7b5ac8ddd30a5798991cd0635ff196f96460bf6d371e20799bc6dda101f61bf1",
-          "at": "2026-12-28T00:48:59Z",
+          "at": "2026-12-28T00:52:59Z",
           "lenses": {
             "spec-compliance": "2f8e11dd6baec0ffa33618d900320081045edf4d",
-            "security": "626e958054b05561ad1dec049a4c6575099746b6"
+            "security": "7933b31473d78b12baabd002e1a77ffaab0c2fc8"
           },
           "base_from": "last_review",
           "dirty_lenses": [

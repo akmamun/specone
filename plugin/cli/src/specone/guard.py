@@ -2175,7 +2175,8 @@ def _folder_targets(words: list[str]) -> list[str]:
     if moves:
         return [REMOVED + arg for arg in args[:-1]] + [NAMED + arg for arg in args[-1:]]
     if tool in ("cp", "ln") or tool in PS_COPIES:
-        last = args[-1:] if not folder or any(map(_value_flag, words[1:])) else []
+        unsure = "--" in words or any(map(_value_flag, words[1:]))  # F26, F32
+        last = args[-1:] if not folder or unsure else []
         return [NAMED + target for target in [*folder, *last]]
     return []
 
@@ -2190,6 +2191,8 @@ def _target_folder(args: list[str]) -> list[str]:
     for values in (True, False) if any(map(_value_flag, args)) else (False,):
         skip = False
         for index, word in enumerate(args):
+            if word == "--" and not skip:  # later words are files (F32)
+                break
             if skip or (values and _value_flag(word)):
                 skip = not skip
                 continue
@@ -2640,10 +2643,15 @@ def _copy_targets(
     (GUARD-GAPS-TWO-AC03). Without `target_flag` (`rsync`, where `-t` keeps
     times), `-t` is a plain flag, not a target folder.
     """
-    if target_flag and any(map(_value_flag, args)):  # `-S -t`: read both ways (F26)
-        both = _copy_reading(args, value_flags, one_here, values=True)
-        return [*both, *_copy_reading(args, value_flags, one_here, values=False)]
-    return _copy_reading(args, value_flags, one_here, values=False, target_flag=target_flag)
+    if not target_flag:
+        return _copy_reading(args, value_flags, one_here, values=False, target_flag=False)
+    # Fail closed: `-S -t` read both ways (F26), and options that end at the
+    # first file (`--`, POSIXLY_CORRECT) so a later `-t` is a file (F32).
+    found = _copy_reading(args, value_flags, one_here, values=False)
+    if any(map(_value_flag, args)):
+        found += _copy_reading(args, value_flags, one_here, values=True)
+    found += _copy_reading(args, value_flags, one_here, values=False, posix=True)
+    return list(dict.fromkeys(found))
 
 
 def _copy_reading(
@@ -2652,13 +2660,21 @@ def _copy_reading(
     one_here: bool,
     values: bool,
     target_flag: bool = True,
+    posix: bool = False,
 ) -> list[str]:
-    """One reading of `_copy_targets`: with `values`, `_value_flag` words take a value."""
+    """One reading of `_copy_targets`: with `values`, `_value_flag` words take a value.
+
+    Words after `--` are files; with `posix`, so are all words after the first file.
+    """
     folder: str | None = None
     files: list[str] = []
-    skip = False
+    skip = ended = False
     for index, word in enumerate(args):
-        if skip:
+        if ended or (posix and files and not skip):
+            files.append(word)
+        elif word == "--":
+            ended = True
+        elif skip:
             skip = False
         elif values and _value_flag(word):  # `-S <suffix>`: its value is no `-t` (F26)
             skip = True
