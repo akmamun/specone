@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "CODEX-ROLE-UPGRADE",
-  "state": "spec_review",
+  "state": "planned",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-28T13:42:49Z",
+    "hash": "70d844eca967dd45fb43c6b381a1b398a07389c482f7422f1b66db620db46d17",
+    "ac_hashes": {
+      "CODEX-ROLE-UPGRADE-AC01": "ce5015963ed86f0fdca1bcaa3f978c4366d7473abf8563b718304351564781e8",
+      "CODEX-ROLE-UPGRADE-AC02": "ad4f9adacfa47960220a25a8bc8e9c624dd326f5f3b0ce1677ebb5c761ea2430",
+      "CODEX-ROLE-UPGRADE-AC03": "5fb53d0baaa2eb77cd297168ff146cacb9d22834d33b6c62deca453f92fa80dc"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -25,6 +44,25 @@
       "note": "draft written",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-28T13:42:49Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-28T13:44:57Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "branch_base": "7a39f78debd86c5d7e82f910ef1cf4bea1d59200"
 }
