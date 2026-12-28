@@ -112,6 +112,23 @@
       "move_index": 9,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-GAPS-THREE",
+      "command_sha256": "157e7aa22a5f328abd454366d5205dc217df74d68daa02dc7c04b4ff6080efdb",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c53894f2b040ae954725ef3e02ccce9cb7c42808",
+      "dirty": false,
+      "duration_s": 1.905,
+      "started_at": "2026-12-28T15:14:15Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-GAPS-THREE\"\n==== FAILED cli: tests.test_guard_gaps_three (exit 1) ====\n.......F...................\n======================================================================\nFAIL: test_GUARD_GAPS_THREE_AC04_padded_call_past_64000_fails_closed (tests.test_guard_gaps_three.BodyFileAC04Test.test_GUARD_GAPS_THREE_AC04_padded_call_past_64000_fails_closed) (pad='graphql')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_three.py\", line 369, in test_GUARD_GAPS_THREE_AC04_padded_call_past_64000_fails_closed\n    self.assertIn(APPROVAL, self.refused(command))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'approving a pull request' not found in ''\n\n----------------------------------------------------------------------\nRan 27 tests in 1.139s\n\nFAILED (failures=1)\nFAILED: 1 of 3 modules failed (3 modules, 63 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

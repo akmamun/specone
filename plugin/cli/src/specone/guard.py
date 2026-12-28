@@ -24,6 +24,7 @@ would block the user's session.
 from __future__ import annotations
 
 import bisect
+import contextlib
 import dataclasses
 import fnmatch
 import functools
@@ -2596,12 +2597,24 @@ def _read_project_file(real: str, base: str, limit: int) -> tuple[str, int] | No
     not a regular file, too big or unreadable.
     """
     try:
-        if os.path.commonpath([real, base]) != base or not os.path.isfile(real):
+        if os.path.commonpath([real, base]) != base:
             return None
-        with open(real, encoding="utf-8", errors="replace") as handle:
-            info = os.fstat(handle.fileno())  # review F9: the opened file itself
-            if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
-                return None
+        # end-review F11: open without blocking (a FIFO swapped in), then check the fd
+        fd = os.open(real, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+    except (OSError, ValueError):
+        return None
+    try:
+        info = os.fstat(fd)  # review F9: the opened file itself
+        if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
+            os.close(fd)
+            return None
+        handle = os.fdopen(fd, encoding="utf-8", errors="replace")
+    except (OSError, ValueError):
+        with contextlib.suppress(OSError):  # a failed fdopen may close it already
+            os.close(fd)
+        return None
+    try:
+        with handle:
             return handle.read(limit), info.st_size
     except (OSError, ValueError):
         return None
@@ -4475,14 +4488,14 @@ def _http_body_approves(
     1 MB, is read once, 1 MB in total per hook call; a secret file is never
     read and an unreadable one is let through. With a body file or `@-` and a
     review target, the event APPROVE anywhere in the raw call refuses it too.
-    A call over MAX_COMMAND with a body file mark and a review target is
-    refused unread (end-review F6).
+    A call over MAX_COMMAND with a body file mark is refused unread, as the
+    review target may be only in the body file (end-review F6).
     """
     if not RAW_HTTP_TOOL.search(command):
         return False
     if len(command) > MAX_COMMAND:  # one linear scan each, fail closed
         plain = RAW_QUOTES.sub("", command)
-        return all(rx.search(plain) for rx in (RAW_HTTP_TOOL, BODY_MARK, REVIEW_TARGET))
+        return all(rx.search(plain) for rx in (RAW_HTTP_TOOL, BODY_MARK))
     programs: list[tuple[str, list[str]]] = []
     for part in _parts(command):
         for words, _ in _segments(part) or []:

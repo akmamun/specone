@@ -359,9 +359,7 @@ class BodyFileAC04Test(TempProject):
                 self.assertNotIn("specone", command)
                 self.assertIn(APPROVAL, self.refused(command))
         # GUARD-GAPS-THREE-AC04: the review target is only in the file (GraphQL mutation).
-        self.put(
-            "q.json", '{"query":"mutation { addPullRequestReview(input:{event: APPROVE}) }"}'
-        )
+        self.put("q.json", '{"query":"mutation { addPullRequestReview(input:{event: APPROVE}) }"}')
         command = f"curl -d @q.json {GRAPHQL}" + " # " + "x" * 64_100
         with self.subTest(pad="graphql"):
             self.assertGreater(len(command), 64_000)
