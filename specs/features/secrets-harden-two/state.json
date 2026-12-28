@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRETS-HARDEN-TWO",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "TanmoyShome",
@@ -123,6 +123,15 @@
       "at": "2026-12-28T07:03:00Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T07:06:45Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
