@@ -34,6 +34,7 @@ PREFIX_REFUSED = [
     "uv --directory x run specone state set A done --force",
     "eval specone state set A done --force=1",
     "eval specone --json state set A done --force",
+    "sh -c 'specone state set A done --force'",  # Amended by GUARD-SHELL-AC01
 ]
 PREFIX_ALLOWED = [
     "specone --help --force",
@@ -44,7 +45,7 @@ PREFIX_ALLOWED = [
     "echo specone --force",
 ]
 QUOTED_ALLOWED = [  # GUARD-GAPS constraints: text inside one quoted word (best effort)
-    "sh -c 'specone state set A done --force'",
+    # Amended by GUARD-SHELL-AC01: `sh -c 'specone state set A done --force'` is refused now.
     'echo "specone state set A done --force"',
 ]
 AC07_JOINED_REFUSED = [

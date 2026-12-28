@@ -24,6 +24,7 @@ would block the user's session.
 from __future__ import annotations
 
 import bisect
+import dataclasses
 import fnmatch
 import functools
 import io
@@ -282,6 +283,46 @@ def secret_name(
     return None
 
 
+SEARCH_PROGRAM = re.compile(r"(?:^|[\s;&|(])(?:grep|egrep|rg|sed|awk)\s")
+SEARCH_START = re.compile(
+    r"[ \t]*(?:[A-Za-z_][A-Za-z0-9_]*=[^\s;&|()]*[ \t]+)*(?:grep|egrep|rg|sed|awk)\s"
+)
+
+
+def _search_alternation(command: str) -> str:
+    """The command with a backslash before `|` dropped inside quotes in a search program's part.
+
+    GUARD-SHELL-AC06: one pass; a part starts after `;`, `|`, `&`, `(` or a
+    line break outside quotes, and counts when its program is `grep`,
+    `egrep`, `rg`, `sed` or `awk` (review F4, F9).
+    """
+    out: list[str] = []
+    quote = ""
+    breaks = set(_segment_breaks(command, {}))  # review F25: one scanner for where parts start
+    search = False
+    index = 0
+    while index < len(command):
+        if index == 0 or index in breaks:
+            search = SEARCH_START.match(command, index) is not None
+        char = command[index]
+        pair = command[index : index + 2]
+        if quote and pair == "\\|" and search:
+            out.append("|")
+            index += 2
+            continue
+        if char == "\\" and quote != "'" and index + 1 < len(command):
+            out.append(pair)
+            index += 2
+            continue
+        if quote:
+            quote = "" if char == quote else quote
+        elif char in "'\"":
+            quote = char
+        out.append(char)
+        index += 1
+    return "".join(out)
+
+
 def shell_words(command: str) -> list[str]:
     """Splits a shell command into words, redirect targets included.
 
@@ -289,6 +330,9 @@ def shell_words(command: str) -> list[str]:
     `shlex` builds each word one character at a time, which on a very long
     word would pass the hook's time limit (SECRET-GUARD-AC03).
     """
+    if not WINDOWS and len(command) <= MAX_COMMAND and SEARCH_PROGRAM.search(command):
+        # GUARD-SHELL-AC06: a `\|` inside a quoted search pattern is alternation, not a path.
+        command = _search_alternation(command)
     spaced = SHELL_SPLIT.sub(lambda m: f" {m.group(0)} ", command)
     if len(spaced) > MAX_COMMAND:
         # Every quote goes (over-matching, never under-matching),
@@ -444,7 +488,12 @@ def _text_reader(piece: str) -> bool:
         return False
     if any(_path_flag(word) for word in words):
         return False
-    rest = iter(words[1:])
+    return _subcommand(first, words[1:]) in TEXT_SUBCOMMANDS[first]
+
+
+def _subcommand(first: str, words: list[str]) -> str | None:
+    """The subcommand after plain options only; None when an option may change it (review F20)."""
+    rest = iter(words)
     for word in rest:
         if first == "git" and word == "-C":  # `git -C <dir> commit`
             next(rest, None)
@@ -453,10 +502,10 @@ def _text_reader(piece: str) -> bool:
         elif word.startswith("--") and "=" in word and not word.startswith(CHANGES_PROGRAM):
             continue  # `git --git-dir=<dir> commit`
         elif word.startswith("-"):  # `-c alias.x='!sh'`, `--namespace commit x`, `gh -R`
-            return False
+            return None
         else:
-            return word in TEXT_SUBCOMMANDS[first]
-    return False
+            return word
+    return None
 
 
 def _writes_file(piece: str) -> bool:
@@ -662,6 +711,36 @@ def _resolved(words: list[str], cwd: str) -> list[str]:
     return found
 
 
+# GUARD-SHELL-AC06 (2026-12-28): names of environment variables in code, not files.
+CODE_NAMES = frozenset({"process.env", "import.meta.env", "Deno.env", "Bun.env"})
+
+
+def _code_name_word(word: str, cwd: str, rules: SecretRules) -> bool:
+    """Whether a command word is secret only through a code name (GUARD-SHELL-AC06).
+
+    The word, or its part after `=`, must end in a code name (exact case) as
+    its last space-separated part; no file of that name may exist from `cwd`;
+    the project's `[secrets] files` must not name it; and the word with that
+    name swapped for a plain one must name no secret file.
+    """
+    plain = word.strip().strip("'\"")
+    for piece in dict.fromkeys([plain, plain.split("=", 1)[-1]]):  # review F30: the end only
+        parts = piece.split()
+        name = parts[-1] if parts else ""
+        if name not in CODE_NAMES or any(  # review F31: the whole word or piece as a file
+            os.path.lexists(_full(path, cwd)) for path in (name, piece, plain)
+        ):
+            continue
+        full = _full(name, cwd)
+        built_in = secrets.secret_match(full, dataclasses.replace(rules, entries=()))
+        if secrets.secret_match(full, rules) != built_in:
+            continue  # a `[secrets] files` entry names it
+        rest = plain[: len(plain) - len(piece)] + piece[: len(piece) - len(name)] + "x"
+        if secret_name(rest, cwd, rules) is None:
+            return True
+    return False
+
+
 def named_secret(
     tool: str, tool_input: dict[str, Any], cwd: str = "", rules: SecretRules | None = None
 ) -> str | None:
@@ -686,6 +765,8 @@ def named_secret(
         # PowerShell also changes folder by Set-Location and its aliases, any case.
         changes = PS_CHANGES_FOLDER if tool == "PowerShell" else CHANGES_FOLDER
         allow = not (isinstance(command, str) and changes.search(command))
+        if allow:  # GUARD-SHELL-AC06: never after a folder change
+            words = [word for word in words if not _code_name_word(word, cwd, rules)]
         values = [(word, allow, False) for word in [*words, *_resolved(words, cwd)]]
     else:
         keys = PATH_KEYS.get(tool, ())
@@ -1285,14 +1366,17 @@ def _heredoc_word(command: str, index: int, pending: list[tuple[str, bool, bool]
     return end
 
 
-def _parts(command: str) -> list[str]:
+def _parts(command: str, seps: list[str] | None = None) -> list[str]:
     """Splits a command at `;`, `&&`, `||`, `|`, `&` and newlines outside quotes.
+
+    With `seps`, each separator character is added to it, one per split
+    (GUARD-SHELL: a pipe into a shell).
 
     Heredoc bodies are dropped first, backslash line breaks joined, and
     `>|`, `>&file` and `&>` read as `>`. Text inside quotes stays in its part,
     so a multi-line message is not read as commands.
     """
-    text = CLOBBER.sub(">", _heredocs(command)[0].replace("\\\n", " "))
+    text = CLOBBER.sub(">", _heredocs(command)[0].replace("\\\n", ""))
     parts: list[str] = []
     current: list[str] = []
     quote = ""
@@ -1319,6 +1403,8 @@ def _parts(command: str) -> list[str]:
         elif char in ";|&\n":
             parts.append("".join(current))
             current = []
+            if seps is not None:
+                seps.append(char)
         else:
             current.append(char)
         index += 1
@@ -1907,6 +1993,8 @@ def _human_only(command: str, depth: int = 0, outer: _CliNames | None = None) ->
     if len(command) > MAX_COMMAND:
         if "specone" in command.lower() or _raw_gh_review(command):
             return "a command too long to check"
+        if _http_approves_text(command):  # GUARD-SHELL review F15: fail closed
+            return GH_API
         return _raw_variable_human_only(command)  # GUARD-GAPS-TWO-AC05 by text
     budget = [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS]  # shared by the command
     cli_names = _CliNames(outer)  # GUARD-GAPS-TWO-AC05: variables assigned the CLI
@@ -1954,6 +2042,7 @@ def _part_human_only(
             _raw_human_only(part)
             or _raw_variable_human_only(part)
             or (GH_REVIEW if _raw_gh_review(part) else None)
+            or (GH_API if _http_approves_text(part) else None)  # GUARD-SHELL review F15
         )
     gh_in_part = RAW_GH.search(part) is not None
     for split, _writes in segments:
@@ -1965,6 +2054,8 @@ def _part_human_only(
         found = _human_only_words(words) or (GH_REVIEW if approves else None)
         if found:
             return found
+        if _raw_http_approves(words):  # GUARD-SHELL-AC04
+            return GH_API
         # bash expands `"$P"` before a prefix `P=specone` of the same command applies
         same = _cli_assignments(words)
         if cli_names or same:
@@ -2008,7 +2099,14 @@ def _proof_file(value: str, cwd: str) -> str | None:
     on it is named `specs` or a `spec.md` sits next to it. A link is followed,
     so a link of another name to a proof file counts too (final audit).
     """
+    if value.startswith(SELF_ONLY):  # a `chmod` argument or a move source (GUARD-SELF-AC01)
+        return _self_file(value[1:], cwd)
+    if value.startswith(RESTORED):  # a path git restores from a revision (GUARD-SELF-AC03)
+        return _restored_guarded(value[1:], cwd)
     path = value.strip().strip("'\"").replace("\\", "/")
+    found = _self_file(path, cwd)
+    if found:
+        return found
     if _proof_name(path, cwd):
         return path
     raw = os.path.expanduser(_full(path, cwd))
@@ -2022,6 +2120,384 @@ def _proof_file(value: str, cwd: str) -> str | None:
     for one in reals:
         if one and one != full and _proof_name(one.replace("\\", "/"), ""):
             return path
+    return None
+
+
+# GUARD-SELF-AC01: the guard's own files, written only by `specone init`.
+SELF_FILES = (".specone/bin/specone", ".specone/bin/specone.cmd", ".github/hooks/specone.json")
+SELF_PARTS = tuple(tuple(name.split("/")) for name in SELF_FILES)
+SELF_ONLY = "\1"  # marks a target that counts only for SELF_FILES (`chmod`, a move source)
+RESTORED = "\2"  # marks a path git restores from a revision (GUARD-SELF-AC03)
+
+
+def _self_parts(path: str) -> bool:
+    """Whether a `/` path is one of SELF_FILES or any file in `.specone/bin/`, in any case.
+
+    Python puts the launcher's folder first on `sys.path`, so a new module
+    there runs inside the launcher (review F9). Globs count too.
+    """
+    every = path.lower().split("/")
+    # `.specone/bin/` and any file at any depth below it: a package there shadows a module.
+    if any(
+        _dot_part(".specone", top) and _dot_part("bin", sub)
+        for top, sub in itertools.pairwise(every)
+    ):
+        return True
+    parts = every[-3:]
+    if len(parts) != 3:
+        return False
+    return any(
+        all(_dot_part(want, part) for want, part in zip(name, parts, strict=True))
+        for name in SELF_PARTS
+    )
+
+
+def _dot_part(name: str, glob: str) -> bool:
+    """Whether a path part (glob) reaches a name; as in bash, `*` never matches a leading `.`."""
+    return _glob_match(name, glob) and (glob.startswith(".") or not name.startswith("."))
+
+
+def _self_file(value: str, cwd: str) -> str | None:
+    """The full path when a value names the launcher or the specone hook file (GUARD-SELF-AC01).
+
+    Brace lists are expanded and a link is followed, as for proof files.
+    """
+    path = value.strip().strip("'\"").replace("\\", "/")
+    if not path:
+        return None
+    full = posixpath.normpath(_join(cwd.replace("\\", "/"), path) if cwd else path)
+    names = [full]
+    if "{" in full:
+        budget = [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS]
+        names = _expand_words([full], budget) or [full.translate(BRACE_MARKS)]
+    if not any(char in path for char in "*?[{"):
+        real = _realpath(os.path.expanduser(full))
+        if real and real != full:
+            names.append(real.replace("\\", "/"))
+    return full if any(_self_parts(name) for name in names) else None
+
+
+# Folder names that hold an AC01 file, with the file below them (GUARD-SELF-AC01).
+SELF_FOLDERS = (
+    (".specone", "bin/specone"),
+    (".github", "hooks/specone.json"),
+    (".github/hooks", "specone.json"),
+)
+REMOVED = "\3"  # a removed or moved folder: also one at or above the project (GUARD-SELF-AC01)
+NAMED = "\4"  # a copy, link or move target: only a folder inside the project or by name
+
+
+def _folder_targets(words: list[str]) -> list[str]:
+    """The folders a command removes, moves, or copies or links onto (GUARD-SELF-AC01).
+
+    `rm`, `rmdir`, `git rm` and PowerShell removals, and move sources, are
+    marked REMOVED; the last word of `cp`, `ln` and a move is marked NAMED,
+    so `cp notes.txt .` stays allowed (SECRET-LIST-AC05).
+    """
+    words = _unwrap(words)
+    if not words:
+        return []
+    tool = words[0].replace("\\", "/").rsplit("/", 1)[-1].lower()
+    if tool == "git":
+        rest = [w for w in words[1:] if not w.startswith("-")]
+        if not rest or rest[0] not in ("rm", "mv"):
+            return []
+        tool, words = rest[0], rest
+    args = [word for word in words[1:] if not word.startswith("-")]
+    if tool in ("rm", "rmdir") or tool in PS_REMOVES:
+        return [REMOVED + arg for arg in args]
+    moves = tool == "mv" or tool in PS_MOVES or tool in PS_RENAMES
+    if moves and "-t" in words:  # `mv -t <folder> <source>...`: every word may be a source
+        return [REMOVED + arg for arg in args]
+    if moves:
+        return [REMOVED + arg for arg in args[:-1]] + [NAMED + arg for arg in args[-1:]]
+    if tool in ("cp", "ln") or tool in PS_COPIES:
+        return [NAMED + arg for arg in args[-1:]]
+    return []
+
+
+def _self_folder(value: str, cwd: str) -> str | None:
+    """The AC01 file a marked folder (or glob) holds, when the command would reach it.
+
+    GUARD-SELF-AC01: `rm -rf .specone`, `mv .github x` or `rm -rf .` remove or
+    move the launcher with its folder. A REMOVED folder at or above the
+    project's AC01 files counts whether or not they exist; a NAMED one only
+    inside the project; any other folder counts when it holds one.
+    """
+    mark, path = value[:1], value[1:].strip().strip("'\"").replace("\\", "/")
+    if mark not in (REMOVED, NAMED) or not path:
+        return None
+    full = posixpath.normpath(_join(cwd.replace("\\", "/"), path) if cwd else path)
+    parts = full.rstrip("/").lower().split("/")
+    root = _project_root(cwd)
+    for rel in SELF_FILES if root else ():
+        want = f"{root}/{rel}".lower().split("/")
+        reach = mark == REMOVED or len(parts) > len(root.split("/"))  # NAMED: inside only
+        if reach and len(parts) < len(want) and all(map(_dot_part, want, parts)):
+            return f"{root}/{rel}"
+    if any(char in path for char in GLOB_CHARS):
+        return None
+    for folder, below in SELF_FOLDERS:
+        tail = folder.split("/")
+        held = f"{full.rstrip('/')}/{below}"
+        if parts[-len(tail) :] == tail and os.path.lexists(held):
+            return held
+    return None
+
+
+def self_folder_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str | None:
+    """The AC01 file a shell or PowerShell write to a folder would reach (GUARD-SELF-AC01)."""
+    command = tool_input.get("command")
+    if tool not in COMMAND_TOOLS or not isinstance(command, str):
+        return None
+    if tool == "PowerShell":
+        return _bash_writes(
+            powershell_command(command),
+            cwd,
+            _self_folder,
+            (),
+            _folder_targets,
+            targets=_powershell_writes,
+            folder=_ps_folder,
+        )
+    return _bash_writes(command, cwd, _self_folder, (), _folder_targets)
+
+
+def _guarded_files(cwd: str) -> list[str]:
+    """The guarded files of the project around `cwd`, as full `/` paths (GUARD-SELF-AC03).
+
+    The launcher, the hook file and the waiver store count whether or not they
+    exist (a restore can create them); proof files are found under `specs/`.
+    """
+    root = _project_root(cwd)
+    if not root:
+        return []
+    files = [f"{root}/{name}" for name in (*SELF_FILES, f".specone/{WAIVER_STORE}")]
+    specs = Path(root) / "specs"
+    try:
+        for name in PROOF_FILES:
+            files += [p.as_posix() for p in itertools.islice(specs.rglob(name), MAX_GUARDED)]
+    except (OSError, ValueError):
+        pass
+    return files
+
+
+MAX_GUARDED = 2000  # proof files of one name read for a restore check
+
+
+def _project_root(cwd: str) -> str:
+    """The project folder around an absolute `cwd` (`cwd` itself without a config), or ""."""
+    if not cwd or not _absolute(cwd):
+        return ""
+    try:
+        found = secrets.find_project(cwd)
+    except (OSError, ValueError):
+        found = None
+    return (str(found) if found else cwd).replace("\\", "/").rstrip("/")
+
+
+def _restored_guarded(value: str, cwd: str) -> str | None:
+    """The path when a restored path is a guarded file, a glob or a folder that holds one.
+
+    GUARD-SELF-AC03: `git checkout <rev> -- specs/` or `.` restores every proof
+    file below it.
+    """
+    path = value.strip().strip("'\"").replace("\\", "/")
+    if not path:
+        return None
+    if _self_file(path, cwd) or _proof_name(path, cwd):
+        return path
+    full = posixpath.normpath(_join(cwd.replace("\\", "/"), path) if cwd else path)
+    glob = any(char in path for char in GLOB_CHARS)
+    root = _project_root(cwd)
+    inside = posixpath.relpath(full, root).lower().split("/") if root else []
+    folder = glob or path.endswith("/") or os.path.isdir(full)
+    if inside[:1] == ["specs"] and folder:  # the specs folder, or a folder or glob in it (F1)
+        return path
+    for guarded in _guarded_files(cwd):
+        if guarded == full or guarded.startswith(full.rstrip("/") + "/"):
+            return path
+        if glob and fnmatch.fnmatchcase(guarded, full):  # git's pathspec `*` spans folders
+            return path
+    return None
+
+
+GIT_CHECKOUT_VALUES = ("-b", "-B", "--orphan", "--conflict", "--pathspec-from-file")
+
+
+def _git_restore_targets(args: list[str]) -> list[str]:
+    """Paths `git checkout <rev> [--] <path>` or `git restore --source <rev>` restores.
+
+    GUARD-SELF-AC03: without a revision (dropping local changes) there are none.
+    Each path is marked RESTORED and joined to a `-C` folder.
+    """
+    where = ""
+    index = 0
+    while index < len(args) and args[index].startswith("-"):
+        if args[index] in GIT_VALUE_FLAGS and index + 1 < len(args):
+            if args[index] == "-C":
+                where = posixpath.join(where, args[index + 1])
+            index += 1
+        index += 1
+    sub, rest = (args[index], args[index + 1 :]) if index < len(args) else ("", [])
+    if sub == "checkout":
+        paths = _checkout_paths(rest)
+    elif sub == "restore":
+        paths = _restore_paths(rest)
+    else:
+        return []
+    return [RESTORED + posixpath.join(where, path) for path in paths]
+
+
+def _checkout_paths(rest: list[str]) -> list[str]:
+    """The paths of `git checkout <rev> [--] <path>...`, or [] with no revision."""
+    before, after, dashes = [], [], False
+    skip = False
+    for word in rest:
+        if skip:
+            skip = False
+        elif dashes:
+            after.append(word)
+        elif word == "--":
+            dashes = True
+        elif word in GIT_CHECKOUT_VALUES:
+            skip = True
+        elif not word.startswith("-"):
+            before.append(word)
+    if dashes:
+        return after if before else []
+    return before[1:]
+
+
+def _restore_paths(rest: list[str]) -> list[str]:
+    """The paths of `git restore` with `--source`/`-s` in any position, or [] without it."""
+    paths: list[str] = []
+    source = skip = dashes = False
+    for word in rest:
+        if skip:
+            skip = False
+        elif dashes or not word.startswith("-"):
+            paths.append(word)
+        elif word == "--":
+            dashes = True
+        elif word in ("--source", "-s"):
+            source = skip = True
+        elif word.startswith("--source=") or (word.startswith("-s") and len(word) > 2):
+            source = True
+    return paths if source else []
+
+
+def _self_targets(words: list[str]) -> list[str]:
+    """Targets that count only for the AC01 files, and git restores (GUARD-SELF-AC01, AC03).
+
+    `chmod`'s file arguments and the sources of `mv` and `git mv` are marked
+    SELF_ONLY; `git checkout`/`git restore` paths from a revision are marked
+    RESTORED.
+    """
+    words = _unwrap(words)
+    if not words:
+        return []
+    tool = words[0].rsplit("/", 1)[-1].lower()
+    if tool == "chmod":  # every word: a mode such as `-x` or `755` never names a file
+        return [SELF_ONLY + word for word in words[1:]]
+    if tool == "mv" or tool in PS_MOVES or tool in PS_RENAMES:  # every word: `mv -t` (F12)
+        return [SELF_ONLY + word for word in words[1:]]
+    if tool == "git":
+        found = _git_restore_targets(words[1:])
+        rest = list(itertools.dropwhile(lambda w: w != "mv", words[1:]))
+        if rest:
+            found += [SELF_ONLY + w for w in [w for w in rest[1:] if not w.startswith("-")][:-1]]
+        return found
+    return []
+
+
+PATCH_HEADER = re.compile(
+    r"(?:^|['\"\s])(?:diff --git a/(\S+) b/(\S+)|(?:---|\+\+\+) (\S+))", re.MULTILINE
+)
+PATCH_WORD = re.compile(r"\b(?:patch|apply|am)\b")
+PATCH_INPUT = re.compile(r"(?<![<\d])<\s*['\"]?([^\s'\";&|<>()]+)")
+MAX_PATCH = 1024 * 1024  # bytes of a named patch file the guard reads (GUARD-SELF-AC03)
+
+
+def _patch_header_hit(text: str, root: str) -> str | None:
+    """The first guarded file a patch header names (`diff --git`, `---`, `+++`)."""
+    for match in PATCH_HEADER.finditer(text):
+        for name in match.groups():
+            if not name or name == "/dev/null":
+                continue
+            for path in (name, name.split("/", 1)[-1]):  # with and without `a/`, `b/`
+                if _self_parts(posixpath.normpath(path)) or _proof_name(path, root):
+                    return path
+    return None
+
+
+def _patch_tool(words: list[str]) -> bool:
+    """Whether a simple command is `patch`, `git apply` or `git am`."""
+    words = _unwrap(words)
+    tool = words[0].rsplit("/", 1)[-1].lower() if words else ""
+    return tool == "patch" or (tool == "git" and any(w in ("apply", "am") for w in words[1:]))
+
+
+def _patch_files(words: list[str]) -> list[str]:
+    """The patch files `patch`, `git apply` or `git am` names by its arguments."""
+    words = _unwrap(words)
+    if not words:
+        return []
+    tool = words[0].rsplit("/", 1)[-1].lower()
+    if tool == "patch":
+        files: list[str] = []
+        for index, word in enumerate(words[1:], 1):
+            if word in ("-i", "--input") and index + 1 < len(words):
+                files.append(words[index + 1])
+            elif word.startswith("--input="):
+                files.append(word.split("=", 1)[1])
+            elif word.startswith("-i") and len(word) > 2:
+                files.append(word[2:])
+            elif not word.startswith("-"):
+                files.append(word)
+        return files
+    if tool == "git":
+        rest = list(itertools.dropwhile(lambda w: w not in ("apply", "am"), words[1:]))
+        return [w for w in rest[1:] if not w.startswith("-")]
+    return []
+
+
+def _patch_write(command: str, cwd: str) -> str | None:
+    """The guarded file a readable patch in a `patch`/`git apply`/`git am` call names.
+
+    GUARD-SELF-AC03: the command's own text (a heredoc or here-string) and
+    each named patch file inside the project of at most 1 MB are read; a
+    patch the guard cannot read is let through.
+    """
+    if len(command) > MAX_COMMAND or not PATCH_WORD.search(command):  # review F8: linear
+        return None
+    tools: list[tuple[str, list[str]]] = []
+    for part in _parts(command):
+        for words, _ in _segments(part) or []:
+            if _patch_tool(words):
+                tools.append((part, _patch_files(words)))
+    if not tools:
+        return None
+    root = cwd.replace("\\", "/")
+    found = _patch_header_hit(command, root)
+    if found or not cwd or not _absolute(cwd):
+        return found
+    base = os.path.realpath(secrets.find_project(cwd) or cwd)
+    for part, files in tools:
+        for name in [*files, *PATCH_INPUT.findall(part)]:
+            real = os.path.realpath(os.path.join(cwd, os.path.expanduser(name)))
+            if os.path.commonpath([real, base]) != base or not os.path.isfile(real):
+                continue
+            try:
+                if os.path.getsize(real) > MAX_PATCH:
+                    continue
+                with open(real, encoding="utf-8", errors="replace") as handle:
+                    text = handle.read(MAX_PATCH)
+            except OSError:
+                continue
+            found = _patch_header_hit(text, root)
+            if found:
+                return found
     return None
 
 
@@ -2807,15 +3283,26 @@ def proof_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> st
         command = tool_input.get("command")
         if not isinstance(command, str):
             return None
-        if tool == "PowerShell":
-            return _bash_writes(
-                powershell_command(command),
+        # A long command is read by name only (F7): the launcher folder and hook file
+        # names count however a `cd` reached them.
+        names = (*WRITE_GUARDED, *SELF_FILES, ".specone/bin", "specone.json")
+        if tool == "PowerShell":  # review F11: the same restore, patch and move forms
+            plain = powershell_command(command)
+            found = _bash_writes(
+                plain,
                 cwd,
-                more=_powershell_targets,
+                names=names,
+                more=lambda words: [*_powershell_targets(words), *_self_targets(words)],
                 targets=_powershell_writes,
                 folder=_ps_folder,
             )
-        return _bash_writes(command, cwd)
+            found = found or _patch_write(plain, cwd)
+            if found is None and len(command) <= MAX_COMMAND:
+                found = _dotnet_writes(command.replace("\\", "/"), cwd)  # GUARD-SHELL-AC03
+            return found
+        # GUARD-SELF-AC01, AC03: `chmod`, move sources, git restores and readable patches.
+        found = _bash_writes(command, cwd, names=names, more=_self_targets)
+        return found or _patch_write(command, cwd)
     if tool not in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
         return None
     for key in PATH_KEYS[tool]:
@@ -2824,6 +3311,179 @@ def proof_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> st
             found = _proof_file(value, cwd)
             if found:
                 return found
+    return None
+
+
+# GUARD-SELF-AC02: hook files that also hold the user's own settings.
+SHARED_HOOK_FILES = (("codex", "hooks.json"), ("gemini", "settings.json"))
+GUARD_COMMAND = "guard --host"
+SHARED_HOOK_NAMES = (".codex/hooks.json", ".gemini/settings.json")
+
+
+def _shared_hook_file(value: str, cwd: str) -> str | None:
+    """The full path when a value names `.codex/hooks.json` or `.gemini/settings.json`."""
+    path = value.strip().strip("'\"").replace("\\", "/")
+    if not path:
+        return None
+    full = posixpath.normpath(_join(cwd.replace("\\", "/"), path) if cwd else path)
+    names = [full]
+    real = _realpath(os.path.expanduser(full))
+    if real and real != full:
+        names.append(real.replace("\\", "/"))
+    for name in names:
+        folder, base = name.lower().split("/")[-2:] if "/" in name else ("", name.lower())
+        if (folder.lstrip("."), base) in SHARED_HOOK_FILES and folder.startswith("."):
+            return full
+    return None
+
+
+MAX_HOOK_FILE = 8 * 1024 * 1024  # a larger file with the hook text counts as holding it (F10)
+
+
+def _specone_events(data: object, path: str) -> dict[str, Any]:
+    """The hook events whose list holds the specone guard hook, with that list.
+
+    Uses init's own test for the specone hook entry (review F2).
+    """
+    from specone.init import _has_guard_hook
+
+    tool = "codex" if path.lower().endswith("hooks.json") else "gemini"
+    hooks = data.get("hooks") if isinstance(data, dict) else None
+    if not isinstance(hooks, dict):
+        return {}
+    return {
+        event: entries
+        for event, entries in hooks.items()
+        if isinstance(entries, list) and _has_guard_hook(tool, entries)
+    }
+
+
+def _hook_events(path: str) -> tuple[str | None, dict[str, Any] | None]:
+    """A shared hook file's text and its specone hook events.
+
+    No file, or a file without the hook, gives no events (`{}`). Events are
+    None when the file holds the hook text but cannot be read or parsed, or is
+    over `MAX_HOOK_FILE`: the guard then fails closed (review F10).
+    """
+    try:
+        if not os.path.isfile(path):
+            return None, {}
+        if os.path.getsize(path) > MAX_HOOK_FILE:
+            return None, None if _has_hook_text(path) else {}
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read()
+    except (OSError, UnicodeError):
+        return None, None
+    try:
+        return text, _specone_events(json.loads(text), path)
+    except (ValueError, RecursionError):
+        held = GUARD_COMMAND in text and "specone" in text
+        return text, None if held else {}
+
+
+def _has_hook_text(path: str) -> bool:
+    """Whether a file holds the guard command text, read in parts (unreadable: True)."""
+    word = GUARD_COMMAND.encode()
+    tail = b""
+    try:
+        with open(path, "rb") as handle:
+            while part := handle.read(1024 * 1024):
+                if word in tail + part:
+                    return True
+                tail = part[-len(word) :]
+    except OSError:
+        return True
+    return False
+
+
+def _kept_hook_event(before: list[Any], after: object, tool: str) -> bool:
+    """Whether a specone hook event list keeps its specone entries and gains or changes none.
+
+    Removing the user's own entries is allowed (GUARD-SELF-AC02).
+    """
+    from specone.init import _has_guard_hook
+
+    if not isinstance(after, list):
+        return False
+    ours = [entry for entry in before if _has_guard_hook(tool, [entry])]
+    return all(entry in after for entry in ours) and all(entry in before for entry in after)
+
+
+def _holds_hook(path: str) -> bool:
+    """Whether a shared hook file holds the specone guard hook (or may: F10)."""
+    events = _hook_events(path)[1]
+    return events is None or bool(events)
+
+
+def hook_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str | None:
+    """Returns the shared hook file a call would change the specone hook in (GUARD-SELF-AC02).
+
+    Only a file that holds the specone hook is checked. Refused: an Edit or
+    MultiEdit whose old text holds `guard --host`; an Edit, MultiEdit or Write
+    after which a hook event that holds the specone hook lost a specone entry or
+    gained or changed any entry (removing the user's own entries is allowed; the
+    edit is applied to the file's text; an edit that cannot be applied, or a
+    result that is not JSON, counts as a change); any change to a file that
+    holds the hook but cannot be read or parsed; a result over `MAX_HOOK_FILE`
+    UTF-8 bytes, or one that keeps the hook entry without the plain texts
+    `guard --host` and `specone` (review F18); and any shell or PowerShell
+    write to the file, whose result the guard cannot see.
+    """
+    if tool in COMMAND_TOOLS:
+        command = tool_input.get("command")
+        if not isinstance(command, str):
+            return None
+
+        def shared(value: str, where: str) -> str | None:
+            plain = value.lstrip(SELF_ONLY + RESTORED)
+            found = _shared_hook_file(plain, where)
+            return found if found and _holds_hook(found) else None
+
+        if tool == "PowerShell":
+            return _bash_writes(
+                powershell_command(command),
+                cwd,
+                shared,
+                SHARED_HOOK_NAMES,
+                lambda words: [*_powershell_targets(words), *_self_targets(words)],
+                targets=_powershell_writes,
+                folder=_ps_folder,
+            )
+        return _bash_writes(command, cwd, shared, SHARED_HOOK_NAMES, _self_targets)
+    if tool not in ("Edit", "Write", "MultiEdit"):
+        return None
+    value = tool_input.get("file_path")
+    full = _shared_hook_file(value, cwd) if isinstance(value, str) else None
+    if full is None:
+        return None
+    text, before = _hook_events(full)
+    if before is None or text is None:
+        return full if before is None else None
+    if not before:
+        return None
+    edits = tool_input.get("edits") if tool == "MultiEdit" else [tool_input]
+    for edit in edits if isinstance(edits, list) else []:
+        old = edit.get("old_string") if isinstance(edit, dict) else None
+        if isinstance(old, str) and GUARD_COMMAND in old:
+            return full
+    after = _after_write(tool, tool_input, text)
+    result = after[0] if after else ""
+    # F18: a result too large to read, or one that hides the hook text, would
+    # make the next change look like a change to a file without the hook.
+    if len(result.encode("utf-8", "surrogatepass")) > MAX_HOOK_FILE:
+        return full
+    try:
+        data = json.loads(result) if after else None
+    except (ValueError, RecursionError):
+        return full
+    hooks = data.get("hooks") if isinstance(data, dict) else None
+    host = "codex" if full.lower().endswith("hooks.json") else "gemini"
+    if not isinstance(hooks, dict) or not all(
+        _kept_hook_event(entries, hooks.get(event), host) for event, entries in before.items()
+    ):
+        return full
+    if GUARD_COMMAND not in result or "specone" not in result:  # JSON escapes (F18)
+        return full
     return None
 
 
@@ -2962,6 +3622,14 @@ def _host_ask(host: str, commands: list[str]) -> str:
 
 def proof_file_reason(path: str) -> str:
     """The refusal reason for a write to a proof file (HUMAN-ONLY-AC06)."""
+    plain = posixpath.normpath(path.replace("\\", "/"))
+    if _self_parts(plain) or plain.lower() in (".specone/bin", "specone.json"):  # GUARD-SELF-AC01
+        return (
+            f"specone: {path} is part of the specone guard (its launcher, a file in "
+            "`.specone/bin/` the launcher could load, or its hook file); only `specone init` "
+            "writes this file, so an agent never writes, moves or removes it. If it must "
+            "change, the owner may run `specone init` to rewrite it."
+        )
     if posixpath.basename(path.replace("\\", "/")).lower() == WAIVER_STORE:  # WAIVER-STORE-AC05
         return (
             f"specone: {path} holds the stored audit waivers; only the specone CLI writes "
@@ -2972,6 +3640,16 @@ def proof_file_reason(path: str) -> str:
         f"specone: {path} holds the approval or the findings and is written only by the "
         "specone CLI; an agent never edits it by hand. Use the specone command that "
         "records the change, or ask the owner."
+    )
+
+
+def hook_file_reason(path: str) -> str:
+    """The refusal reason for a change to a shared hook file's specone hook (GUARD-SELF-AC02)."""
+    return (
+        f"specone: {path} holds the specone guard hook; an agent never removes or changes "
+        "it, nor the other entries of its hook event, and never writes this file from a "
+        "shell. Other settings in it may be edited with Edit or Write. The owner may run "
+        "`specone init` to add the hook again."
     )
 
 
@@ -2992,6 +3670,605 @@ def decision(name: str) -> dict[str, Any]:
         "handle it themselves, or do it yourself without the agent."
     )
     return deny(reason)
+
+
+# GUARD-SHELL: commands run through a shell string, `eval`, a pipe or a
+# here-string into a shell, and PowerShell string code.
+SHELLS = frozenset({"sh", "bash", "zsh", "dash", "ksh"})
+SHELL_VALUE_FLAGS = ("-o", "+o", "-O", "+O", "--rcfile", "--init-file")
+MAX_INNER = 32  # inner command strings one call may hand on, in all
+STDIN_NAMES = ("-", "/dev/stdin", "/dev/fd/0", "/proc/self/fd/0")
+PS_RUNNERS = re.compile(
+    r"(?i)(?<![\w-])(?:iex|invoke-expression)(?![\w-])"
+    r"|(?<![\w&])&(?![&>])"
+    r"|(?<![\w-])(?:powershell|pwsh)(?:\.exe)?\s+(?:-\S+\s+)*?-(?:command|c)(?![\w-])"
+)
+PS_PIECE = re.compile(r"'(?:[^']|'')*'|\"(?:[^\"`]|`.)*\"|[+()]|[^'\"+()]+", re.DOTALL)
+PS_END = re.compile(r"[;|\n]")
+
+
+def _shell_options(words: list[str], index: int) -> tuple[bool, bool, int]:
+    """Whether a shell's options hold `-c` and `-s`, and the index of its first operand.
+
+    A short group holding `o` or `O` takes the next word as its value
+    (`-eo pipefail`, review F12).
+    """
+    has_c = has_s = False
+    while index < len(words):
+        word = words[index]
+        if word == "--":
+            return has_c, has_s, index + 1
+        if word in SHELL_VALUE_FLAGS:
+            index += 2
+            continue
+        if word.startswith("--"):
+            index += 1
+            continue
+        if word[:1] in "-+" and len(word) > 1:
+            has_c = has_c or (word[0] == "-" and "c" in word[1:])
+            has_s = has_s or (word[0] == "-" and "s" in word[1:])
+            index += 2 if ("o" in word[1:] or "O" in word[1:]) else 1
+            continue
+        break
+    return has_c, has_s, index
+
+
+def _shell_string(words: list[str]) -> tuple[str | None, bool]:
+    """A simple command's shell `-c` string or `eval` words, and whether it is a bare shell.
+
+    A bare shell (`bash`, `sh -s`) reads its commands from stdin.
+    """
+    index = _command_index(words)
+    name = None if index is None else words[index].replace("\\", "/").rsplit("/", 1)[-1]
+    if name == "eval" and index is not None:
+        return (" ".join(words[index + 1 :]) or None), False
+    if index is None or name not in SHELLS:
+        index = _shell_after_option(words)  # spec sync: `env -i bash -c ...`
+        if index is None:
+            return None, False
+    has_c, has_s, operand = _shell_options(words, index + 1)
+    if has_c:
+        return (words[operand] if operand < len(words) else None), False
+    # review F13: `-s`, `-` and /dev/stdin read stdin too; AC02: a first operand
+    # with `$` or a backtick may be empty, so it counts too (strict on purpose)
+    stdin = operand >= len(words) or words[operand] in STDIN_NAMES
+    stdin = stdin or any(mark in words[operand] for mark in "$`")
+    return None, has_s or stdin
+
+
+def _shell_after_option(words: list[str]) -> int | None:
+    """The index of a shell word right after a wrapper's option (`sudo -E bash`), else None.
+
+    `_command_index` reads that word as the option's value; as a shell it is
+    read too, failing closed (GUARD-SHELL-AC01, spec sync).
+    """
+    wrapped = after_option = False
+    for index, word in enumerate(words):
+        name = word.replace("\\", "/").rsplit("/", 1)[-1]
+        if name in VARIABLE_WRAPPERS:
+            wrapped, after_option = True, False
+        elif word.startswith("-") and wrapped:
+            after_option = True
+        elif after_option and name in SHELLS:
+            return index
+        elif not (after_option or ASSIGNMENT.fullmatch(word)):
+            return None
+        else:
+            after_option = False
+    return None
+
+
+ECHO_FLAG = re.compile(r"-[neE]+")
+
+
+def _echo_text(words: list[str]) -> str | None:
+    """The literal text an `echo` or `printf` writes, or None when the guard cannot see it."""
+    index = _command_index(words)
+    if index is None:
+        return None
+    name, rest = words[index].rsplit("/", 1)[-1], words[index + 1 :]  # spec sync: /bin/echo
+    if name == "echo":
+        # bash's echo reads options (`-n`, `-e`, `-E`) only before the first operand
+        count = next((n for n, word in enumerate(rest) if not ECHO_FLAG.fullmatch(word)), len(rest))
+        if any("e" in flag for flag in rest[:count]):
+            return None
+        return " ".join(rest[count:])
+    if name == "printf" and rest and "%" not in rest[0] and "\\" not in rest[0]:
+        return rest[0]
+    return None
+
+
+def _here_strings(part: str) -> list[str]:
+    """The words given to `<<<` in one part."""
+    try:
+        tokens = shlex.split(OPERATOR.sub(lambda m: f" {m.group(0)} ", part), posix=True)
+    except ValueError:
+        return []
+    return [after for word, after in itertools.pairwise(tokens) if word == "<<<"]
+
+
+GROUP_WORD_START = ("", " ", "\t", ";", "(", "&", "|")
+
+
+def _group_depth(part: str) -> int:
+    """How many `{` groups and `(` subshells a part opens, less those it closes.
+
+    Quotes, backslash pairs and a `#` comment are skipped (review F28).
+    """
+    depth = 0
+    quote = ""
+    index = 0
+    while index < len(part):
+        char = part[index]
+        if char == "\\" and quote != "'":
+            index += 2
+            continue
+        if quote:
+            quote = "" if char == quote else quote
+        elif char in "'\"":
+            quote = char
+        elif char == "#" and part[index - 1 : index] in GROUP_WORD_START:
+            break
+        elif char in "()":
+            depth += 1 if char == "(" else -1
+        elif char in "{}" and part[index - 1 : index] in GROUP_WORD_START:  # a `{` word
+            ends = part[index + 1 : index + 2] in ("", " ", "\t", ";", ")")
+            depth += (1 if char == "{" else -1) if ends else 0
+        index += 1
+    return depth
+
+
+def _bash_inner(command: str) -> list[str]:
+    """The literal command text a Bash call hands to a shell (GUARD-SHELL-AC01, AC02)."""
+    found: list[str] = []
+    piped: str | None = None
+    group: str | None = None  # review F24: echo text piped into a `{ ...; }` or `( ... )`
+    depth = 0
+    seps: list[str] = []
+    parts = _parts(_ansi_c(command), seps)
+    joins = ""  # the separators since the last part with words
+    for number, part in enumerate(parts):
+        if number:
+            joins += seps[number - 1]
+        if not part.strip():
+            continue
+        segments = _segments(part) or []
+        first = segments[0][0] if segments else []
+        text, bare = _shell_string(first) if first else (None, False)
+        if text:
+            found.append(text)
+        pipe = joins.rstrip("\n")  # bash carries a pipe over a line break (review F13)
+        fed = piped if piped and pipe in ("|", "|&") else None  # review F5: not `;` or `||`
+        if fed and part.lstrip()[:1] in ("{", "("):
+            group, depth = fed, 0
+        if bare:
+            found.extend(_here_strings(part))
+            if fed or group:
+                found.append(fed or group or "")
+                group = None  # read once
+        if group is not None:
+            depth += _group_depth(part)
+            group = group if depth > 0 else None
+        for words, _writes in segments[1:]:
+            more = _shell_string(words)[0]
+            if more:
+                found.append(more)
+        piped = _echo_text(first) if first else None
+        joins = ""
+    found.extend(_shell_heredocs(command))
+    return found
+
+
+def _redirect_mark(char: str, before: str, after: str) -> bool:
+    """Whether a `&` or `|` is part of a redirect: `2>&1`, `&>`, `<&0`, `>|`."""
+    if char == "&":
+        return before in ("<", ">") or after == ">"
+    return char == "|" and before == ">"
+
+
+def _segment_breaks(command: str, bodies: dict[int, int]) -> list[int]:
+    """Where each simple command starts, in one pass (review F19, F20).
+
+    A `;`, `|`, `&`, `(` or line break outside quotes starts one; the `&` of
+    `2>&1`, `&>` and `<&` and the `|` of `>|` are redirects, and heredoc
+    bodies (start to end in `bodies`) are skipped.
+    """
+    breaks: list[int] = []
+    quote = ""
+    index = 0
+    while index < len(command):
+        if not quote and index in bodies:
+            index = max(bodies[index], index + 1)
+            continue
+        char = command[index]
+        before, after = command[index - 1 : index], command[index + 1 : index + 2]
+        if quote:
+            if char == "\\" and quote == '"':
+                index += 2
+                continue
+            if quote == '"' and command[index : index + 2] == "$(":
+                breaks.append(index + 2)  # `"$(cat <<EOF ...)"`: a command inside the quotes
+                index += 2
+                continue
+            quote = "" if char == quote else quote
+        elif char in "'\"":
+            quote = char
+        elif char == "\\":
+            index += 2
+            continue
+        elif char in ";&|(\n" and not _redirect_mark(char, before, after):
+            breaks.append(index + 1)
+        index += 1
+    return breaks
+
+
+def _shell_heredocs(command: str) -> list[str]:
+    """The heredoc bodies given to a shell that reads stdin (GUARD-SHELL-AC02, review F21).
+
+    A heredoc counts when any simple command on its command line, before its
+    `<<`, is such a shell, also one inside `$(...)`, `{ ...; }` or `( ... )`,
+    or cannot be split. Each simple command is read once (review F10).
+    """
+    if "<<" not in command:
+        return []
+    bodies: list[str] = []
+    heredocs = _heredoc_scan(command)[2]
+    starts = [0, *_segment_breaks(command, {h[2]: h[3] for h in heredocs})]
+    read = 0  # the next simple command to read
+    shell = False  # whether the command line so far holds such a shell
+    for start, _eol, body_start, body_end, _exact in heredocs:
+        while read < len(starts) and starts[read] <= start:
+            segment = starts[read]
+            if segment == 0 or command[segment - 1] == "\n":
+                shell = False  # a new command line
+            if not shell:
+                # a break comes after its `;`, `|`, `&`, `(` or line break: leave it out
+                end = starts[read + 1] - 1 if read + 1 < len(starts) else len(command)
+                cut = command.find("<<", segment, end)
+                # review F19: redirects (`2>&1`, `&>`, `>|`) are not words of the command
+                head = command[segment:end] if cut < 0 else command[segment:cut] + " <<_"
+                # review F22, F23: backslash line breaks joined; `<<` kept so `0<<` drops the fd
+                head = CLOBBER.sub(">", head.replace("\\\n", ""))
+                split = _segments(head)
+                if split is None and command.startswith("$(", end - 1):
+                    # `git commit -m "$(cat <<EOF`: the quote the `$(` opened in is closed
+                    split = _segments(head + '"')
+                # review F20: a command it cannot split fails closed
+                shell = split is None or any(_shell_string(words)[1] for words, _ in split)
+            read += 1
+        if shell:
+            bodies.append(command[body_start:body_end])
+    return bodies
+
+
+def _ps_join(text: str) -> str:
+    """PowerShell literal string pieces joined, with `+` and parentheses gone (AC03)."""
+    out: list[str] = []
+    for piece in PS_PIECE.findall(text.translate(PS_CURLY_QUOTES)):  # review F37
+        if piece[:1] == "'":
+            out.append(piece[1:-1].replace("''", "'"))
+        elif piece[:1] == '"':
+            out.append(ps_unescape(piece[1:-1]))
+        elif piece in "()":
+            out.append(" ")
+        elif piece != "+":
+            out.append(piece)
+    return "".join(out)
+
+
+def _ps_statement_end(command: str, start: int) -> int:
+    """Where the statement that starts at `start` ends: `;`, `|` or a line break outside quotes."""
+    quote = ""
+    index = start
+    while index < len(command):
+        char = command[index].translate(PS_CURLY_QUOTES)  # review F42
+        if quote:
+            if char == "`" and quote == '"':
+                index += 1
+            elif char == quote:
+                quote = ""
+        elif char in "'\"":
+            quote = char
+        elif PS_END.match(char):
+            return index
+        index += 1
+    return index
+
+
+PS_WORD_BREAKS = " \t\r\n;(){},|&"
+
+
+def _ps_comment_start(command: str, index: int) -> bool:
+    """Whether a `#` at `index` starts a comment: at a word break, or after a separate `=`.
+
+    In `--opt=#x` the `#` is part of the word; in `$x =#` and `$x=#` it starts a comment.
+    """
+    before = command[index - 1 : index]
+    if before != "=":
+        return before in ("", *PS_WORD_BREAKS)
+    start = index - 1
+    while start > 0 and (command[start - 1].isalnum() or command[start - 1] in "_:"):
+        start -= 1
+    return (start == index - 1 and command[start - 1 : start] in ("", *PS_WORD_BREAKS)) or (
+        start < index - 1 and command[start - 1 : start] == "$"
+    )
+
+
+def _ps_skip(command: str, index: int) -> int:
+    """The end of a here-string or comment that starts at `index` in code, else `index`."""
+    if command.startswith(("@'\n", "@'\r\n"), index):
+        end = command.find("\n'@", index + 2)
+        return len(command) if end < 0 else end + 3
+    if command.startswith("<#", index):
+        end = command.find("#>", index + 2)
+        return len(command) if end < 0 else end + 2
+    if command[index] == "#" and _ps_comment_start(command, index):  # review F40, F41
+        end = command.find("\n", index)
+        return len(command) if end < 0 else end
+    return index
+
+
+PS_CURLY_QUOTES = str.maketrans("\u2018\u2019\u201a\u201b\u201c\u201d\u201e", "''''\"\"\"")
+
+
+def _ps_quoted(command: str) -> list[bool]:
+    """For each character, whether it is text inside a PowerShell quoted string, in one pass.
+
+    A backtick escapes the next character outside single quotes (review F34),
+    and a `$(...)` inside double quotes is code again (review F32). Here-strings,
+    comments and curly quotes are known (review F35).
+    """
+    command = command.translate(PS_CURLY_QUOTES)  # review F35: curly quotes are quotes
+    inside: list[bool] = []
+    stack = [
+        "c"
+    ]  # c: code, s: '...', d: "...", h: @"..."@, p: `$(...)` (code) inside "..." or @"..."@
+    depth = [0]  # open parentheses in each code level
+    index = 0
+    while index < len(command):
+        char, top = command[index], stack[-1]
+        text = top in "sdh"
+        if char == "`" and top != "s":
+            inside += [text, text][: len(command) - index]
+            index += 2
+            continue
+        if top == "s":
+            if char == "'":
+                stack.pop()
+        elif top in "dh":
+            if top == "h" and command.startswith('\n"@', index):  # review F39
+                inside += [True] * 3
+                stack.pop()
+                index += 3
+                continue
+            if top == "d" and char == '"':
+                stack.pop()
+            elif command.startswith("$(", index):
+                inside += [True, False]
+                stack.append("p")
+                depth.append(0)
+                index += 2
+                continue
+        elif command.startswith(('@"\n', '@"\r\n'), index):  # review F39
+            stack.append("h")
+            inside += [True, True]
+            index += 2
+            continue
+        elif (end := _ps_skip(command, index)) > index:  # a here-string or a comment is text
+            inside += [True] * (end - index)
+            index = end
+            continue
+        elif char in "'\"":
+            stack.append("s" if char == "'" else "d")
+            text = True
+        elif char == "(":
+            depth[-1] += 1
+        elif char == ")":
+            if depth[-1]:
+                depth[-1] -= 1
+            elif top == "p":
+                stack.pop()
+                depth.pop()
+                text = True
+        inside.append(text)
+        index += 1
+    return inside
+
+
+def _powershell_inner(command: str) -> list[str]:
+    """The joined literal code `iex`, `&` and `powershell -Command` get (GUARD-SHELL-AC03)."""
+    found: list[str] = []
+    quoted = _ps_quoted(command)
+    for match in PS_RUNNERS.finditer(command):
+        if quoted[match.start()]:
+            continue  # spec sync: `&` or `iex` inside a quoted string is text
+        rest = command[match.end() : _ps_statement_end(command, match.end())]
+        joined = _ps_join(rest).strip()
+        if joined:
+            found.append(joined)
+    return found
+
+
+def inner_commands(tool: str, command: str) -> list[tuple[str, str]]:
+    """The literal command strings a call hands on, each with the tool it is checked as.
+
+    A PowerShell call's string code is checked as PowerShell (AC03); a shell
+    string, `eval` words or text piped into a shell is checked as Bash, also
+    in a PowerShell call (AC01, spec sync).
+    """
+    if len(command) > MAX_COMMAND:
+        return []
+    if tool == "PowerShell":
+        found = [("PowerShell", text) for text in _powershell_inner(command)]
+        return found + [("Bash", text) for text in _bash_inner(powershell_command(command))]
+    return [("Bash", text) for text in _bash_inner(command)]
+
+
+DOLLAR_QUOTE = re.compile(r"\$(?=['\"])")
+
+
+def _names_specone(text: str) -> bool:
+    """Whether text names specone once quotes and backslashes are gone (review F14)."""
+    plain = DOLLAR_QUOTE.sub("", _ansi_c(text))  # review F14: `spec$'o'ne`
+    return "specone" in RAW_QUOTES.sub("", plain).lower()
+
+
+DOTNET_WRITE = re.compile(
+    r"(?i)\[\s*(?:system\.)?io\.file\s*\]\s*::\s*"
+    r"(writealltext|writealllines|writeallbytes|appendalltext|appendalllines|delete|copy|move)"
+    r"\s*\("
+)
+
+
+def _dotnet_writes(command: str, cwd: str) -> str | None:
+    """The proof file a `[IO.File]::` write names (GUARD-SHELL-AC03).
+
+    `Copy` and `Move` count only their second argument, the target.
+    """
+    for match in DOTNET_WRITE.finditer(command):
+        end = _ps_statement_end(command, match.end())
+        args = _ps_arguments(command[match.end() : end])
+        index = 1 if match.group(1).lower() in ("copy", "move") else 0
+        if index < len(args):
+            found = _proof_file(_ps_join(args[index]).strip(), cwd)
+            if found:
+                return found
+    return None
+
+
+def _ps_arguments(text: str) -> list[str]:
+    """A method call's arguments, split at commas outside quotes and inner parentheses.
+
+    `text` starts after the opening parenthesis; the matching `)` ends it (review F16).
+    """
+    args: list[str] = []
+    current: list[str] = []
+    quote = ""
+    depth = 0
+    index = 0
+    while index < len(text):
+        char = text[index]
+        if quote:
+            if char == "`" and quote == '"' and index + 1 < len(text):
+                current.append(text[index : index + 2])
+                index += 2
+                continue
+            quote = "" if char == quote else quote
+        elif char in "'\"":
+            quote = char
+        elif char == "(":
+            depth += 1
+        elif char == ")":
+            if depth == 0:
+                break
+            depth -= 1
+        elif char == "," and depth == 0:
+            args.append("".join(current))
+            current = []
+            index += 1
+            continue
+        current.append(char)
+        index += 1
+    args.append("".join(current))
+    return args
+
+
+TEXT_PROGRAMS = frozenset({"grep", "rg", "echo", "printf"})
+
+
+def _http_approves_text(text: str) -> bool:
+    """Whether text holds a pull request review target with the event APPROVE.
+
+    Uses APPROVE-PR-AC06's own patterns on the text without quotes (review F2).
+    """
+    plain = RAW_QUOTES.sub("", text)
+    return REVIEW_TARGET.search(plain) is not None and EVENT_APPROVE.search(plain) is not None
+
+
+def _raw_http_approves(words: list[str]) -> bool:
+    """Whether a program's words approve a pull request through raw HTTP (GUARD-SHELL-AC04)."""
+    index = _command_index(words)
+    if index is None:
+        return False
+    name = words[index].replace("\\", "/").rsplit("/", 1)[-1].lower()
+    if name in TEXT_PROGRAMS or (
+        name == "git" and _subcommand("git", words[index + 1 :]) in ("commit", "tag")
+    ):
+        return False
+    return _http_approves_text(" ".join(words[index:]))
+
+
+def _decide(
+    tool: str,
+    tool_input: dict[str, Any],
+    where: str,
+    rules: SecretRules,
+    host: str | None,
+) -> dict[str, Any] | None:
+    """Every check on one call: the first refusal, or None."""
+    command = tool_input.get("command")
+    checks: list[Callable[[], dict[str, Any] | None]] = [
+        lambda: _maybe(named_secret(tool, tool_input, where, rules), decision),
+        lambda: _maybe(proof_file_write(tool, tool_input, where), _proof_file_deny),
+        lambda: _maybe(setting_write(tool, tool_input, where, rules), _setting_deny),
+        lambda: _maybe(hook_file_write(tool, tool_input, where), _hook_file_deny),
+        lambda: _maybe(self_folder_write(tool, tool_input, where), _proof_file_deny),
+    ]
+    if tool in COMMAND_TOOLS and isinstance(command, str):
+        plain = powershell_command(command) if tool == "PowerShell" else command
+        checks.append(lambda: _maybe(human_only(plain), _human_only_deny(command, host, where)))
+    for check in checks:
+        try:  # an error in one check never skips the others (final audit)
+            found = check()
+        except Exception:  # the hook must never break the session (AC03)
+            found = None
+        if found:
+            return found
+    return None
+
+
+def _decide_nested(
+    tool: str,
+    tool_input: dict[str, Any],
+    where: str,
+    rules: SecretRules,
+    host: str | None,
+) -> dict[str, Any] | None:
+    """`_decide` on the call, then on each inner command string, breadth first (GUARD-SHELL).
+
+    A string found below `MAX_NESTING` levels is refused as too complex when
+    it holds `specone`; at most `MAX_INNER` strings are read in all.
+    """
+    level: list[tuple[str, dict[str, Any]]] = [(tool, tool_input)]
+    seen = 0
+    for depth in range(MAX_NESTING + 2):
+        deeper: list[tuple[str, dict[str, Any]]] = []
+        for kind, data in level:
+            if depth > MAX_NESTING:
+                text = str(data.get("command", ""))
+                if _names_specone(text):
+                    return _human_only_deny(text, host, where)(TOO_COMPLEX)
+                continue
+            found = _decide(kind, data, where, rules, host)
+            if found:
+                return found
+            command = data.get("command")
+            if kind not in COMMAND_TOOLS or not isinstance(command, str):
+                continue
+            try:
+                inner = inner_commands(kind, command)
+            except Exception:  # the hook must never break the session (AC03)
+                inner = []
+            room = max(0, MAX_INNER - seen)
+            if any(text.strip() for _, text in inner[room:]):  # review F1, F11: fail closed
+                return _human_only_deny(command, host, where)(TOO_COMPLEX)
+            for inner_tool, text in inner[:room]:
+                deeper.append((inner_tool, {"command": text}))
+            seen += len(inner)
+        level = deeper
+        if not level:
+            break
+    return None
 
 
 def hook_main(stdin: IO[str], stdout: IO[str], host: str | None = None) -> int:
@@ -3032,24 +4309,8 @@ def _decision(payload: dict[str, Any], host: str | None) -> dict[str, Any] | Non
     where = cwd if isinstance(cwd, str) else ""
     # SECRET-LIST-AC06: the project's rules, from the one config found from `cwd`.
     rules = secrets.load_rules(where) if where else secrets.BUILT_IN
-    command = tool_input.get("command")
-    checks: list[Callable[[], dict[str, Any] | None]] = [
-        lambda: _maybe(named_secret(tool, tool_input, where, rules), decision),
-        lambda: _maybe(proof_file_write(tool, tool_input, where), _proof_file_deny),
-        lambda: _maybe(setting_write(tool, tool_input, where, rules), _setting_deny),
-    ]
-    if tool in COMMAND_TOOLS and isinstance(command, str):
-        plain = powershell_command(command) if tool == "PowerShell" else command
-        checks.append(lambda: _maybe(human_only(plain), _human_only_deny(command, host, where)))
     with secrets.active(rules):
-        for check in checks:
-            try:  # an error in one check never skips the others (final audit)
-                found = check()
-            except Exception:  # the hook must never break the session (AC03)
-                found = None
-            if found:
-                return found
-    return None
+        return _decide_nested(tool, tool_input, where, rules, host)  # GUARD-SHELL
 
 
 # OWNER-INPUT-AC06: each host's shell tool, as the Claude Code tool the checks read.
@@ -3250,6 +4511,10 @@ def _setting_deny(path: str) -> dict[str, Any]:
     return deny(setting_reason(path))
 
 
+def _hook_file_deny(path: str) -> dict[str, Any]:
+    return deny(hook_file_reason(path))
+
+
 def _human_only_deny(
     command: str, host: str | None = None, cwd: str = ""
 ) -> Callable[[str], dict[str, Any]]:
@@ -3276,8 +4541,9 @@ def register(subparsers: Subparsers) -> None:
         subparsers,
         "guard",
         (
-            "PreToolUse hook: refuse secret files, human-only commands and proof-file "
-            "writes (reads hook JSON on stdin)"
+            "PreToolUse hook: refuse secret files, human-only commands, proof-file "
+            "writes and writes to the guard's own launcher and hook files, also git "
+            "restores of them from a revision and readable patches (reads hook JSON on stdin)"
         ),
         needs_config=False,
     )

@@ -1,13 +1,13 @@
 ---
 id: GUARD-SHELL
 title: The guard reads commands run through a shell string
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [docs/cli-json.md, docs/security.md, plugin/cli/src/specone/guard.py, plugin/skills/approve/SKILL.md, plugin/skills/waive/SKILL.md]
 tests: []
 depends_on: [HUMAN-ONLY, GUARD-GAPS, GUARD-GAPS-TWO, SECURITY-HARDEN, APPROVE-PR, OWNER-COMMANDS, E2E-FIXES]
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 ---
 
 # The guard reads commands run through a shell string
@@ -52,6 +52,16 @@ gaps and fixes that false refusal.
   the system shall refuse it.
 - When the owner's words hold the old end marker, the system shall still
   pass them to the CLI as text only.
+- When a command word is matched only by the `*.env` secret pattern and
+  is a code name (AC06) that names no existing file, the
+  system shall not treat it as a secret file.
+- When a shell that reads stdin appears before a heredoc's `<<` on the
+  same command line, the system shall check the heredoc text as a command.
+- If the guard cannot split the command before a heredoc's `<<`, then the
+  system shall treat the heredoc as fed to a shell.
+- If the guard cannot split a part of a command, or the command is over
+  `MAX_COMMAND`, then the system shall refuse a pull request approval in
+  its raw text whatever the program.
 
 ## Acceptance criteria
 
@@ -72,8 +82,15 @@ gaps and fixes that false refusal.
   `-c` is the string); `bash -lc 'ls'` and `echo "specone approve"` are
   allowed
 - **And** a shell string nested deeper than `MAX_NESTING` (3) is refused
-  with the too-complex reason when it holds `specone`, and allowed
-  otherwise
+  with the too-complex reason when it holds `specone` after quote and
+  backslash removal (`$'...'` and `$"..."` included, so `spec$'o'ne`
+  counts), and allowed otherwise
+- **And** past `MAX_INNER` (32) inner command strings in one call, the
+  call is refused with the too-complex reason when any further string is
+  not blank, instead of reading on
+- **And** a command over `MAX_COMMAND` (64,000) characters is not read for
+  inner strings; it is refused, as before, when it holds `specone` in any
+  letter case
 
 ### GUARD-SHELL-AC02: `eval` words, shell pipes and here-strings are checked
 
@@ -86,6 +103,24 @@ gaps and fixes that false refusal.
 - **And** for example `eval 'spec''one approve DEMO'`, `echo 'specone approve
   X' | bash`, `printf 'specone approve X' | sh -s` and `bash <<< 'specone
   approve X'` are refused; `echo hello | bash` is allowed
+- **And** a shell reads stdin when it has no operand, `-s`, the operand
+  `-`, `/dev/stdin`, `/dev/fd/0` or `/proc/self/fd/0`, or a first operand
+  that holds `$` or a backtick (a variable or command substitution, which
+  may be empty; strict on purpose); a pipe is `|` or `|&`, also across a
+  line break; `;`, `&&` and `||` are not pipes; a shell inside a
+  `{ ...; }` group or `( ... )` subshell that a pipe feeds counts too:
+  `echo 'specone approve X' | { bash; }` and
+  `echo 'specone approve X' | bash $EMPTY` are refused
+- **And** a heredoc's text counts as given to a known shell when any
+  simple command on its command line, before its `<<`, is a shell that
+  reads stdin, also one inside `$(...)`, a `{ ...; }` group or a
+  `( ... )` subshell (review F21): `bash $(true) <<B`, `bash "$(true)" <<B`,
+  ``bash `true` <<B``, `bash $EMPTY <<B`, `{ bash; } <<B` and
+  `( bash ) <<B` with `specone approve X` in the text are refused; the
+  rule is strict, so `echo x | bash; cat <<B` with that text is refused
+  too; `cat <<B` with the same text alone stays allowed
+- **And** a heredoc whose command, up to its `<<`, the guard cannot split
+  into words counts as given to a shell
 - **And** text the guard cannot see stays allowed, as today: `eval "$cmd"`,
   a script file, a command substitution, and `printf` text with a `%`
   directive or escape, or `echo -e` text (named in AC07)
@@ -100,7 +135,8 @@ gaps and fixes that false refusal.
   PowerShell command; `Invoke-Expression ('spec'+'one approve X')`,
   ``iex "spec`one approve X"`` and `& ('spec'+'one') approve X` are refused
 - **And** `[IO.File]::WriteAllText`, `WriteAllLines`, `WriteAllBytes`,
-  `AppendAllText`, `Copy`, `Move` and `Delete` (also with `System.`) on a
+  `AppendAllText`, `AppendAllLines`, `Copy`, `Move` and `Delete` (also
+  with `System.`) on a
   proof file are refused with the proof-file reason, as
   SECURITY-HARDEN-AC02's write words are; for `Copy` and `Move` only the
   second argument (the target) counts, so
@@ -124,6 +160,10 @@ gaps and fixes that false refusal.
 - **And** a review with `COMMENT` or `REQUEST_CHANGES`, a `GET` of the
   reviews, `git commit -m "pulls/1/reviews event=APPROVE"` and
   `grep -r event=APPROVE tests/` stay allowed
+- **And** a command over `MAX_COMMAND` (64,000) characters, and a part of a
+  command the guard cannot split into words, is refused when its raw text
+  holds such a review path with the event `APPROVE`, or such a GraphQL
+  call with the event `APPROVE` (`event: APPROVE`), whatever the program: the exemptions above do not apply there
 - **And** a body read from a file (`-d @review.json`) is not read, and the
   docs say so
 
@@ -149,6 +189,19 @@ gaps and fixes that false refusal.
   separator in that pattern, so the call is allowed
 - **And** `grep "x" secrets\.env` and `cat .\secrets\db.txt` stay refused
   with the secret-file reason
+- **And** on any OS, in the word check of a Bash or PowerShell call, a
+  word matched only by the `*.env` pattern (SECRET-MASK-AC03) is not a
+  secret file when the word, or its part after `=`, has as its last
+  space-separated part a code name (Glossary) in exactly that letter case,
+  and no file of that name exists from the call's working folder:
+  `git grep -n process.env`, `git log --grep=process.env`,
+  `echo 'uses process.env' >> NOTES.md` and
+  `npx vitest run -t 'reads import.meta.env'` are allowed; `cat prod.env`,
+  `cat PROCESS.ENV`, and `cat process.env` when a file `process.env`
+  exists stay refused with the secret-file reason; the exemption does not
+  apply when the command changes folder (as SECURITY-HARDEN's folder rule
+  reads `cd`, `pushd` and `Set-Location`), so `cd sub && cat process.env`
+  stays refused
 
 ### GUARD-SHELL-AC07: The docs list what is read and what is not
 
@@ -211,15 +264,25 @@ gaps and fixes that false refusal.
   `zsh`, `dash` or `ksh`.
 - **Literal text:** text written in the command itself, with no variable,
   command substitution or file read.
+- **Command line:** the text from the last unquoted line break before a
+  heredoc's `<<` up to it, with backslash line breaks joined.
+- **Code name:** a name for environment variables in program code, not a
+  file: `process.env`, `import.meta.env`, `Deno.env` or `Bun.env`.
 
 ## Open questions
 
 ## Spec review
 
 - 2026-12-27: Findings applied: AC04 limited to programs that send a request (commit messages and grep allowed); AC03 counts only the `Copy`/`Move` target; a 1-second bound for the 64,000-character test; AC01 deeper-than-MAX_NESTING rule and `--login`/`-o`/`--` flag forms; `printf` formats named as not caught; AC05 marker fixed once; AC06 result named; a Not in scope line. Owner accepted 2026-12-27 that a script printing such a command inside `bash -c` is refused. Minor left: Glossary terms.
+- 2026-12-27 (amend): 5 findings applied: a shell whose first operand holds `$` or a backtick reads stdin (`bash $EMPTY`, ``bash `true` ``), also for pipes; a piped `{ bash; }` counts; the F21 rule is strict on the whole command line (`echo x | bash; cat <<B` refused) and Requirements match the ACs; Command line defined; AC04 names the `event` key; AC01 names the existing over-size `specone` refusal.
+- 2026-12-28 (amend, AC06 code names): 5 findings applied: where the code name sits in a word (last space-separated part, also after `=`); a folder change keeps the refusal; any OS and both Bash and PowerShell calls, since they share the word check; exact letter case, `.NAME` dropped (a `process.env.X` word never matches `*.env`); Code name in the Glossary and the Requirement points to AC06.
 
 ## History
 
 - 2026-12-27: Created, from the v0.34 security audit (AT-02, AT-08, AT-09,
   AT-12, SC-12); owner choice "address all valid issues in v0.34".
 - 2026-12-27: Independent re-verification said the grep-pattern false refusal (SC-12) did not reproduce; a direct test of the v0.34 guard refused it (grep pattern and heredoc forms), so AC06 stays.
+- 2026-12-27: Review (security): AC03's .NET writes also cover `[IO.File]::AppendAllLines`, the same kind of write as `AppendAllText`. AC01: past 32 inner command strings in one call the guard refuses the call as too complex instead of reading on, and past `MAX_NESTING` it reads `specone` after quote removal (`$'...'` included). AC text unchanged.
+- 2026-12-27: GUARD-SHELL-AC01, GUARD-SHELL-AC02, GUARD-SHELL-AC03, GUARD-SHELL-AC04 amended: Owner answer 2026-12-27: name the fail-closed rules spec sync found (over MAX_COMMAND or an unsplittable part, a raw HTTP approval is refused whatever the program; an unsplittable heredoc segment counts as fed to a shell) and fix F21: a shell that reads stdin anywhere on a heredoc's command line (inside $(...), a { ...; } group, a subshell, or with a $ or backtick first operand) gets the heredoc checked. Also names MAX_INNER, quote removal, AppendAllLines and the stdin and pipe rules.
+- 2026-12-28: GUARD-SHELL-AC06 amended: Owner decision 2026-12-28: GUARD-SHELL carries the fix for a false refusal since SECRET-MASK added `*.env`: in the Bash word check, a word matched only by `*.env` is not a secret file when it is the code name process.env, import.meta.env, Deno.env or Bun.env (optionally .NAME) and no file of that name exists from the working folder; real `.env`/`x.env` files stay refused.
+- 2026-12-28: Done (full lane); change note changes/2026-12-28-guard-shell.md.

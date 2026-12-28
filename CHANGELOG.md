@@ -76,7 +76,7 @@ The detailed log of how 0.1.0 was built is in
 
 - A `git status` rename no longer hides the next changed file from the
   dirty check (SHARED-TREE).
-- <!-- pending: GUARD-SHELL done --> A `\|` in a search pattern is no
+- A `\|` in a search pattern is no
   longer read as a Windows path and refused (GUARD-SHELL).
 
 ### Security
@@ -96,7 +96,7 @@ The detailed log of how 0.1.0 was built is in
 - The security and fix skills install Python packages from wheels only
   where pip and uv allow it, and the check and audit workflows init writes
   install a hash-pinned build backend first (SECURITY-CLAIMS).
-- <!-- pending: GUARD-SHELL done --> The guard reads commands hidden in
+- The guard reads commands hidden in
   `bash -c` strings, `eval`, strings piped into `sh`, PowerShell
   `Invoke-Expression` and .NET file writes, and refuses pull request
   approvals sent with raw HTTP; the owner's approve and waive words end at

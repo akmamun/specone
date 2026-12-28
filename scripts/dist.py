@@ -105,7 +105,7 @@ LINK_RE = re.compile(r"\[([^\]\n]+)\]\(([^)\s]+)\)")
 SYMLINK_MODE = "120000"
 # The size budget of the dist tree (DIST-SIZE-AC01): files and ceil(bytes / 1024).
 DIST_MAX_FILES = 185
-DIST_MAX_KB = 2250
+DIST_MAX_KB = 2400
 OVER_BUDGET = "dist is over its size budget"
 
 

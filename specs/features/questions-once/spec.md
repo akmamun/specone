@@ -132,3 +132,4 @@ change is made in one place.
 - 2026-12-27: Created from the OWNER-INPUT merge: dist 2264 KB over the
   2250 KB budget; owner chose dedupe.
 - 2026-12-27: Done (full lane); change note changes/2026-12-27-questions-once.md.
+- 2026-12-28: Amended by owner decision 2026-12-28 (docs/proposals/2026-12-28-dist-budget.md): `DIST_MAX_KB` is 2400 KB (was 2250), for the v0.34 guard code; AC text unchanged otherwise.

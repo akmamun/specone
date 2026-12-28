@@ -146,3 +146,4 @@ Files that already exist are left alone.
 - 2026-12-24: CLI-INIT-AC03 amended by INIT-AGENTS-AC03 (owner decision 2026-12-24): an existing `AGENTS.md` without the specone section gets it appended between markers.
 - 2026-12-24: CLI-INIT-AC03 amended: INIT-AGENTS-AC03: an existing AGENTS.md without the specone section gets it appended (owner decision 2026-12-24)
 - 2026-12-24: Done again after the INIT-AGENTS-AC03 amend; change note changes/2026-12-24-cli-init.md.
+- 2026-12-27: Amended by GUARD-SELF-AC07: CLI-INIT-AC03 and CLI-INIT-AC05: init also rewrites a launcher an older specone wrote for the same MODE and TARGET (its text, with MODE, TARGET and version put back as placeholders, has the SHA-256 of a shipped `launcher.tmpl`), reported as updated; any other existing launcher that differs from the one init writes now is kept with the warning `launcher_kept`. AC text unchanged.

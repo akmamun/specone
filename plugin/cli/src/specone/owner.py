@@ -18,6 +18,7 @@ import re
 import subprocess
 import sys
 from collections.abc import Callable
+from pathlib import Path
 from typing import cast
 
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
@@ -369,20 +370,53 @@ def _is_spec(project: Project, word: str) -> bool:
     return bool(found or broken)
 
 
+LAUNCHER_WARNING = (
+    "warning: .specone/bin/specone differs from the launcher specone writes; ran this "
+    "step without it. Run `specone init` to rewrite it."
+)
+
+
+def _launcher_text(project: Project, launcher: Path) -> str | None:
+    """The launcher's text when it is the one `specone init` of this CLI would write now.
+
+    GUARD-SELF-AC04: the same `MODE` and `TARGET` init would choose for this
+    project, rendered from `launcher.tmpl`. The file is read once; the caller
+    runs this text, never the file again (review F14). An unreadable file does
+    not match.
+    """
+    from specone import init
+
+    try:
+        text = launcher.read_bytes().decode("utf-8")
+    except (OSError, UnicodeError):
+        return None
+    chosen = init.choose_launcher(project.root, init.default_cli_bin(), os.environ)
+    return text if text == init.render_launcher(chosen) else None
+
+
 def _delegate(project: Project, action: str, words: str, want_json: bool) -> Result | None:
     """Runs the owner step with the project's launcher when it exists (owner decision 2026-12-22).
 
     The launcher runs the specone version the project chose. A launcher whose
     specone has no `owner` command, or this process when it is the launcher's
-    own run, falls back to this CLI.
+    own run, falls back to this CLI. A launcher that differs from the one
+    `specone init` would write is never run (GUARD-SELF-AC04); a matching one
+    runs from the text that was compared.
     """
     launcher = project.root / ".specone" / "bin" / "specone"
     # Windows cannot start the launcher's shell script directly; this CLI runs it.
     if os.name == "nt" or os.environ.get(_DELEGATED) or not launcher.is_file():
         return None
-    env = dict(os.environ, **{_DELEGATED: "1"})
+    text = _launcher_text(project, launcher)
+    if text is None:  # GUARD-SELF-AC04
+        sys.stderr.write(LAUNCHER_WARNING + "\n")
+        return None
+    # F14: this Python runs the compared text with `-I` (no current folder or
+    # user site on the module path); the processes it starts get PYTHONSAFEPATH.
+    env = dict(os.environ, **{_DELEGATED: "1", "PYTHONSAFEPATH": "1"})
+    code = f"__file__ = {str(launcher)!r}\n{text}"
     done = subprocess.run(  # noqa: S603 (fixed argv; the words go on stdin)
-        [str(launcher), "owner", action, *(["--json"] if want_json else [])],
+        [sys.executable, "-I", "-c", code, "owner", action, *(["--json"] if want_json else [])],
         input=words,
         capture_output=True,
         text=True,

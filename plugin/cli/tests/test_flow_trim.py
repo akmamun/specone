@@ -18,12 +18,13 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+from specone import owner as owner_mod
 from tests.flow_support import json_out, read_state, spec_md, write_state
 from tests.git_support import commit_all, git, git_env
 from tests.support import PY, run_cli
 from tests.test_approve import ApproveCase, path_to
 from tests.test_done_lean import GitProject, proof_run, sha
-from tests.test_owner_commands_cli import owner, owner_env
+from tests.test_owner_commands_cli import owner, owner_env, read_launcher
 from tests.test_skill_review import ReviewCase
 from tests.test_workflow import AC1, AC2, SPEC
 
@@ -153,11 +154,17 @@ class OwnerExitZeroTest(ApproveCase):
         launcher = root / ".specone" / "bin" / "specone"
         launcher.parent.mkdir(parents=True, exist_ok=True)
         launcher.write_text(
-            '#!/bin/sh\ncat >/dev/null\necho "launcher args: $*" >&2\nexit 3\n',
+            "import sys\nsys.stdin.read()\n"
+            'sys.stderr.write("launcher args: " + " ".join(sys.argv[1:]) + "\\n")\n'
+            "sys.exit(3)\n",
             encoding="utf-8",
         )
         launcher.chmod(0o755)
-        code, out, err = owner(root, "approve", f"{DEMO}\n", "--exit-zero")
+        # Amended by GUARD-SELF-AC04: only a launcher equal to the one `specone init`
+        # writes runs, as Python from the text read; this test checks the arguments
+        # it gets, so the match is mocked and the fake launcher is Python.
+        with mock.patch.object(owner_mod, "_launcher_text", side_effect=read_launcher):
+            code, out, err = owner(root, "approve", f"{DEMO}\n", "--exit-zero")
         self.assertEqual(code, 0, (out, err))
         text = out + err
         self.assertIn("launcher args: owner approve", text)
@@ -173,7 +180,9 @@ class OwnerSkillsExitZeroTest(unittest.TestCase):
             with self.subTest(action=action):
                 text = (SKILLS / action / "SKILL.md").read_text(encoding="utf-8")
                 lines = [ln for ln in text.splitlines() if f"owner {action}" in ln]
-                command = [ln for ln in lines if "<<'SPECONE_OWNER_WORDS_END'" in ln]
+                # Amended by GUARD-SHELL-AC05: the random end word.
+                end = "SPECONE_OWNER_WORDS_END_936e0ccb0e2ec1642ac6c17bdcfd197b"
+                command = [ln for ln in lines if f"<<'{end}'" in ln]
                 self.assertEqual(len(command), 1, lines)
                 self.assertIn("--exit-zero", command[0])
                 body = flat(text)

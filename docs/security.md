@@ -363,16 +363,42 @@ Copilot CLI and Gemini CLI the guard hook init writes checks the tools
 listed below; in any other tool there is no hook, so that diff is the only
 check. In review, look at who waived what, and why.
 
+The guard also protects its own files. An agent cannot write, move, remove
+or `chmod` the launcher `.specone/bin/specone` (and
+`.specone/bin/specone.cmd`, or any other file in `.specone/bin/`, where
+Python would load a module before the launcher's own) or the Copilot CLI
+hook file `.github/hooks/specone.json`; only `specone init` writes them. In
+`.codex/hooks.json` and `.gemini/settings.json`, which also hold your own
+settings, an agent may edit other keys and remove its own hook entries. It
+may not change the specone hook, add or change an entry in the specone
+hook's event, or write the file from a shell. These git forms that bring
+back an old proof file or guard file are refused: `git checkout <rev> --`
+with a path (also without `--`), `git restore --source` with a revision, and
+a readable patch (`git apply`, `git am`, `patch`) whose header names one of
+these files. `git checkout -- <path>` and `git restore <path>` without a
+revision, which drop local changes, still work.
+
 !!! warning "What the hook does not stop"
     it stops the forms agents normally type for the human-only commands, for
-    writes to the proof files and for secret files. It is not a sandbox. A
-    deliberate script can get past it, for example with `eval`, an
-    interpreter such as `python -c`, or a renamed folder. A shell variable
-    that holds the CLI is caught when it is set in the same call or comes
-    before a human-only command (`"$P" approve`), but not through command
+    writes to the proof files and the guard's own files, and for secret
+    files. These are refused like the plain command: shell `-c` strings,
+    `eval` with literal words, and text piped into a shell (from `echo` or
+    `printf`, a here-string or a heredoc). So are PowerShell string code
+    (`Invoke-Expression`, `iex`, `&` and `powershell -Command` with literal
+    pieces), .NET file writes (`[IO.File]::WriteAllText` and its kin) and
+    raw HTTP approvals (a pull request review with the event `APPROVE`, sent
+    by `curl`, `wget` or any other program). It is not a sandbox. A
+    deliberate script can get past it, for example with `eval` of a
+    variable, a script file, `python -c` and other interpreters (also one
+    that writes a guarded file), or `tmux` or `screen` command strings. Also
+    not caught: PowerShell `-EncodedCommand`, an HTTP body read from a file
+    (`-d @review.json`), `printf` formats or `echo -e` escapes, other shells
+    such as `fish` and `tcsh`, and a renamed folder. A shell variable that
+    holds the CLI is caught when it is set in the same call or comes before
+    a human-only command (`"$P" approve`), but not through command
     substitution (`$(command -v specone) approve`), a default value
-    (`${P:-specone}`) or a variable that holds `python3 -m specone`.
-    In Codex, Copilot CLI and Gemini CLI the hook checks only the tools each
+    (`${P:-specone}`) or a variable that holds `python3 -m specone`. In
+    Codex, Copilot CLI and Gemini CLI the hook checks only the tools each
     host's docs confirm. Codex: shell commands and `apply_patch`. Copilot
     CLI: `bash`. Gemini CLI: `run_shell_command`, `write_file`, `replace`,
     `read_file`, `glob` and `grep_search`. Copilot CLI's `PreToolUse` form
@@ -388,17 +414,28 @@ check. In review, look at who waived what, and why.
     it, or when it adds or removes a table line (that moves the keys below
     it). Each host's hook fails open: a missing launcher, a hook error or a
     host timeout lets the call go on, with one warning line on stderr when
-    the launcher is missing or fails. In these tools the hook runs the
-    project launcher `.specone/bin/specone`, so an agent that rewrites the
-    launcher turns the guard off there. The real control is the pull request
-    diff of `state.json`, `review.sarif` and `.specone/audit-waivers.toml`,
-    reviewed by a person. The git identity on an approval records who ran
-    it, but it does not prove a human did.
+    the launcher is missing or fails. A two-step rollback (`git reset <rev>
+    -- <file>`, then `git checkout -- <file>`) is not caught either. Also
+    not checked: a patch the guard cannot read (a patch file outside the
+    project, over 1 MB, or made by a command). In `relative` mode the
+    launcher runs specone code inside the project, such as a `tools/specone`
+    submodule; the guard does not protect that code, so an agent that
+    changes it changes the guard in Codex, Copilot CLI and Gemini CLI. In
+    `absolute` mode, an agent that adds a specone submodule (`.gitmodules`)
+    and runs `specone init` switches the project to `relative` mode, so read
+    `.gitmodules` changes in review. The real control is the pull request
+    diff of `state.json`, `review.sarif`, `.specone/audit-waivers.toml` and
+    the guard's own files, reviewed by a person. The git identity on an
+    approval records who ran it, but it does not prove a human did.
 
 In a cloned repository, the owner steps (`/specone:approve`,
-`/specone:waive`) run the project's `.specone/bin/specone` launcher when it
-exists. So in a repository you do not trust, read that launcher before you
-approve, or run the installed `specone` yourself.
+`/specone:waive`) run the project's `.specone/bin/specone` launcher only
+when it matches the one specone writes for this project. Otherwise they
+run in the plugin's own CLI and warn that the launcher differs; run
+`specone init` to rewrite it. In `relative` mode the matching launcher
+still runs the specone code inside the project. So in a repository you do
+not trust, read that launcher and the code it runs before you approve, or
+run the installed `specone` yourself.
 
 ## Secret files
 
