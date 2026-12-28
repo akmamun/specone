@@ -114,6 +114,23 @@
       "move_index": 7,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-COST",
+      "command_sha256": "cfb9b296a998e8faadec15ea3e6e01bef61a74c1f5854597affdbc0ef9655796",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "34266a7d23fd2cd79e08868ad31ec287646bcd76",
+      "dirty": false,
+      "duration_s": 12.224,
+      "started_at": "2026-12-28T16:26:28Z",
+      "output_tail": "python3 scripts/test_spec.py \"REVIEW-COST\"\n==== FAILED cli: tests.test_review_cost (exit 1) ====\n...............F................\n======================================================================\nFAIL: test_REVIEW_COST_AC04_test_commit_outside_project_folder_fails_proof (tests.test_review_cost.FixcheckAC04Test.test_REVIEW_COST_AC04_test_commit_outside_project_folder_fails_proof)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 624, in test_REVIEW_COST_AC04_test_commit_outside_project_folder_fails_proof\n    self.assertIn(\"other_files_in_commit\", self.assert_failed(payload, code))\n                                           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 340, in assert_failed\n    self.assertIs(payload.get(\"proof_ok\"), False, payload)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not False : {'schema': 'specone.findings-fixcheck/1', 'ok': True, 'id': 'DEMO', 'since': '3c0f42a4fc826f6eebb913b08d9ae28d30e05431', 'commit': '788b13b3860845f618af529111fce8398b77bcc0', 'proof_ok': True, 'fix_ok': True, 'reasons': []}\n\n----------------------------------------------------------------------\nRan 32 tests in 11.627s\n\nFAILED (failures=1)\nFAILED: 1 of 3 modules failed (3 modules, 46 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

@@ -25,7 +25,7 @@
       ]
     },
     "proof_ok": {
-      "description": "True only when every proof rule holds: the spec is in `implementing`; one non-merge `test(<id>):` commit whose parent is `since`, changing one test file and otherwise only the spec folder's `state.json` or `metrics.json`; the newest red run of this round is at that commit, not dirty, with a configured test command, a failing exit code other than 127, and no `collection_error` or `timed_out`.",
+      "description": "True only when every proof rule holds: the spec is in `implementing`; one non-merge `test(<id>):` commit whose parent is `since`, changing one test file and otherwise only the spec folder's `state.json` or `metrics.json`; the spec's newest red run (of any round) is at that commit, not dirty, with a configured test command, a failing exit code other than 127, and no `collection_error` or `timed_out`.",
       "type": "boolean"
     },
     "fix_ok": {

@@ -3222,9 +3222,8 @@ def _fixcheck(project: Project, spec: Spec, since_ref: str) -> Result:
     if state is not None and state.get("state") != "implementing":
         reasons.append("not_implementing")
     state_file = state_path(project, spec_id, spec=spec)
-    allowed = {relative(state_file, root), relative(state_file.with_name("metrics.json"), root)}
     globs = trace._test_globs(load_specs(project)[0])
-    commit = _fix_commit_reasons(root, spec_id, since, allowed, globs, reasons)
+    commit = _fix_commit_reasons(root, spec_id, since, state_file, globs, reasons)
     if state is not None:
         reasons += _fix_run_reasons(project, spec, state, commit)
     fix_reasons = _fix_size_reasons(root, state_file, globs)
@@ -3249,20 +3248,29 @@ def _fix_commit_reasons(
     root: Path,
     spec_id: str,
     since: str,
-    allowed: set[str],
+    state_file: Path,
     globs: trace.GlobSet,
     reasons: list[str],
 ) -> str | None:
     """Checks the one test commit after `since`; adds failed rules to `reasons`.
 
+    Lists the commit's files from the git repo's top, so a path outside a
+    subfolder project counts too; the spec folder's state.json and
+    metrics.json are compared by repo-relative path, test globs by
+    project-relative path.
+
     Returns:
         The commit, or None when there is not exactly one.
     """
-    commits = commit_files(root, f"{since}..HEAD")
+    top_text = secrets.git_text(root, "rev-parse", "--show-toplevel")
+    top = Path(top_text).resolve() if top_text else None
+    commits = commit_files(top, f"{since}..HEAD") if top else None
     head = secrets.git_text(root, "rev-parse", "--verify", "-q", "HEAD")
-    if commits is None or not head:
+    if top is None or commits is None or not head:
         reasons.append("git_failed")
         return None
+    spec_dir = state_file.resolve().parent
+    allowed = {relative(spec_dir / name, top) for name in ("state.json", "metrics.json")}
     if len(commits) != 1:
         reasons.append("commit_count")
         return None
@@ -3273,7 +3281,9 @@ def _fix_commit_reasons(
         reasons.append("parent_not_since")
     if not subject.startswith(f"test({spec_id}):"):
         reasons.append("subject")
-    tests = [rel for rel in files if trace.is_test_file(rel, globs)]
+    here = root.resolve()
+    # Test globs are project-relative; a path outside the project never matches.
+    tests = [rel for rel in files if trace.is_test_file(relative(top / rel, here), globs)]
     if len(tests) != 1:
         reasons.append("test_files")
     if any(rel not in allowed and rel not in tests for rel in files):
