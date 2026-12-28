@@ -2324,8 +2324,12 @@ def _new_file_diff(root: Path, rel: str) -> str:
     return f"new file {rel}\n{text}"
 
 
-def _range_diff(root: Path, base: str, end: str, files: Sequence[str]) -> str:
-    """Builds the diff of some files between two commits (CLI-FINDINGS-AC05)."""
+def _range_diff(root: Path, base: str, end: str, files: Sequence[str]) -> str | None:
+    """Builds the diff of some files between two commits (CLI-FINDINGS-AC05).
+
+    Returns:
+        The diff text, or None when `git diff` fails.
+    """
     out = secrets.git(
         root,
         "--literal-pathspecs",
@@ -2338,7 +2342,7 @@ def _range_diff(root: Path, base: str, end: str, files: Sequence[str]) -> str:
         "--",
         *files,
     )
-    return os.fsdecode(out or b"")
+    return None if out is None else os.fsdecode(out)
 
 
 def _mask_config_diff(text: str) -> str:
@@ -2428,7 +2432,7 @@ def task_range(project: Project, spec: Spec, task: str) -> tuple[str, str]:
     Raises:
         SpeconeError: When no commit of the task is found.
     """
-    found = _task_commits(project, spec, task)
+    found = _task_commits(project, spec, task) or []
     if not found:
         raise SpeconeError(
             f"no commit for task {task} of {spec.id}: expected a subject like "
@@ -2438,7 +2442,7 @@ def task_range(project: Project, spec: Spec, task: str) -> tuple[str, str]:
     return oldest_parents[0] if oldest_parents else EMPTY_TREE, found[0][0]
 
 
-def _task_commits(project: Project, spec: Spec, task: str) -> list[tuple[str, list[str]]]:
+def _task_commits(project: Project, spec: Spec, task: str) -> list[tuple[str, list[str]]] | None:
     """Lists the commits of one plan task, newest first, with their parents.
 
     Args:
@@ -2447,14 +2451,16 @@ def _task_commits(project: Project, spec: Spec, task: str) -> list[tuple[str, li
         task: The task number.
 
     Returns:
-        (commit, parents) pairs from the newest 2,000 commits of HEAD; empty
-        when there are none or `git log` fails.
+        (commit, parents) pairs from the newest 2,000 commits of HEAD (empty
+        when there are none), or None when `git log` fails.
     """
     out = secrets.git(project.root, "log", "-n", "2000", "--format=%H%x00%P%x00%B%x1e", "HEAD")
+    if out is None:
+        return None
     subject_re = scope_re(str(spec.id))
     trailer = f"Task: {task}"
     found: list[tuple[str, list[str]]] = []
-    for record in os.fsdecode(out or b"").split("\x1e"):
+    for record in os.fsdecode(out).split("\x1e"):
         parts = record.strip("\n").split("\0")
         if len(parts) < 3:
             continue
@@ -2495,17 +2501,25 @@ def _fix_commits(
     reviewed = reviews.get(task) if isinstance(reviews, dict) else None
     if not isinstance(reviewed, str):
         return "no_task_review"
-    if not secrets.COMMIT_RE.fullmatch(reviewed) or (
-        secrets.git(root, "rev-parse", "--verify", "-q", f"{reviewed}^{{commit}}") is None
-    ):
+    if not secrets.COMMIT_RE.fullmatch(reviewed):
         return "not_a_commit"
-    if secrets.git(root, "merge-base", "--is-ancestor", reviewed, "HEAD") is None:
+    # Each git call below exits 0 for a yes or a no, so None is a failure.
+    found = secrets.git(root, "rev-list", "--no-walk", "--ignore-missing", f"{reviewed}^{{commit}}")
+    if found is None:
+        return "git_failed"
+    if not found.strip():
+        return "not_a_commit"
+    ahead = secrets.git(root, "rev-list", "-n", "1", f"HEAD..{reviewed}")
+    if ahead is None:
+        return "git_failed"
+    if ahead.strip():
         return "not_an_ancestor"
     since = secrets.git(root, "rev-list", f"{reviewed}..HEAD")
-    if since is None:
+    task_commits = _task_commits(project, spec, task)
+    if since is None or task_commits is None:
         return "git_failed"
     after = set(os.fsdecode(since).split())
-    commits = [(c, p) for c, p in _task_commits(project, spec, task) if c in after]
+    commits = [(c, p) for c, p in task_commits if c in after]
     if not commits:
         return "no_fix_commits"
     if any(len(parents) != 1 for _c, parents in commits):
@@ -2979,6 +2993,7 @@ def _scope(
     *,
     full: bool = False,
     fixes: bool = False,
+    git_failed: bool = False,
 ) -> Result:
     """Decides what a review covers and writes the diff file (SKILL-REVIEW-AC01).
 
@@ -2991,6 +3006,8 @@ def _scope(
             (FULL-DIFF-AC01, AC02).
         fixes: With `task`, only the task's commits since its last task
             review, else the whole task and a fallback code (REVIEW-COST-AC01, AC02).
+        git_failed: With `task`, the whole task and the `git_failed` code,
+            after a git call of the narrow scope failed (REVIEW-COST-AC02).
 
     Returns:
         The `specone.findings-scope/1` result.
@@ -3009,9 +3026,10 @@ def _scope(
     sarif_rel = _sarif_rel(spec)
     spec_changed = last is None or not same_review_spec(last, spec)
     end = head
-    fixed = _fix_commits(project, spec, task, last) if fixes and task is not None else None
+    narrow = fixes and not git_failed and task is not None
+    fixed = _fix_commits(project, spec, cast(str, task), last) if narrow else None
     steps: list[tuple[str, str, list[str]]] | None = None
-    fallback: str | None = fixed if isinstance(fixed, str) else None
+    fallback: str | None = "git_failed" if git_failed else fixed if isinstance(fixed, str) else None
     if full:
         # FULL-DIFF-AC01: the merge base on the spec's branch, else the first
         # matched red run; never the last review.
@@ -3092,15 +3110,18 @@ def _scope(
     if shown:
         diff_path.parent.mkdir(parents=True, exist_ok=True)
         if steps is not None:  # REVIEW-COST-AC01: each commit against its parent, oldest first
-            text = "".join(
+            parts = [
                 _range_diff(root, par, com, [f for f in shown if f in files])
                 for par, com, files in steps
                 if any(f in files for f in shown)
-            )
+            ]
+            if None in parts:  # REVIEW-COST-AC02: the whole task instead
+                return _scope(project, spec, option, task, git_failed=True)
+            text = "".join(cast(list[str], parts))
         elif task is None:
             text = _diff_text(root, base, shown, head is not None)
         else:
-            text = _range_diff(root, cast(str, base), cast(str, end), shown)
+            text = _range_diff(root, cast(str, base), cast(str, end), shown) or ""
         if not diff_path.parent.resolve().is_relative_to(root.resolve()):
             raise SpeconeError(
                 f"{diff_path.parent} is outside the project; review diff not written"
