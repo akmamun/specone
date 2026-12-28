@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "SECRETS-HARDEN-TWO",
+  "state": "approved",
+  "lane": "full",
+  "approval": {
+    "by": "TanmoyShome",
+    "at": "2026-12-28T07:00:54Z",
+    "hash": "b5f7df3b9a0199ae591ea63f9547833c0c5b8fa59d8d9527d842d66ec559d591",
+    "ac_hashes": {
+      "SECRETS-HARDEN-TWO-AC01": "1c567c519cfcbc1ebc1ef25ee9f0256ee7a1ec0c30dbb733d809144218b23e05",
+      "SECRETS-HARDEN-TWO-AC02": "ab5be5df0930b9ab3030d45d4015035a3c247cc69e59665fa21cc33b154f21b1",
+      "SECRETS-HARDEN-TWO-AC03": "5f6d90dfc4d75b0f4979ca78e6421dfd2610602f49ba8872b2764bc2cce381ee",
+      "SECRETS-HARDEN-TWO-AC04": "277a65954a0c6b577968418dbf82ff0decca5938dac147b7e9f51ae72b6761d0",
+      "SECRETS-HARDEN-TWO-AC05": "0135a3c7d1c35de702831107a96e07642a07cc699debff606c4a50786712dc70"
+    },
+    "hash_version": 2,
+    "test_hash": "07f678217e997ff9d98214d1432fbe52055b5242e00b6bf99c84922d4638bfd6",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "c2e8b41909c6790d9e9634e3b48e6caedc477c668476a57d9676537e95f4aae8"
+    },
+    "git": {
+      "name": "TanmoyShome",
+      "email": "tanmoy10-2099@diu.edu.bd"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-28T06:55:06Z",
+      "by": "TanmoyShome",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-28T06:56:55Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-28T07:00:54Z",
+      "by": "TanmoyShome",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

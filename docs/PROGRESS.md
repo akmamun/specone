@@ -26,7 +26,30 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   DOCS-PLAIN AC05 test, WINDOWS-TESTS (three test modules on Windows, first
   seen on the release PR) and GO-FIXTURE-AC03 (a test only the merge queue's
   `make mass` runs). Release checks: `make check` and `make mass` both
-  before the release push. Next: the owner picks the next batch.
+  before the release push. Next batch: v0.34.0 (below), specs waiting
+  for approval.
+
+## v0.34.0 batch (started 2026-12-28)
+
+- **Source:** the 2026-12-28 full code review (four reviewers, top claims
+  reproduced). The owner said "fix it" for the proposed first batch.
+- **Branch:** `v034` (from `main` at `a156a05a`), local only.
+- **Specs, in `spec_review`, waiting for the owner's approval:**
+  SECRETS-HARDEN-TWO (JSON, Bearer and cut-off key masking in the CLI and
+  the Action; Windows `::$DATA` and trailing-dot paths; git
+  `core.fsmonitor` off), FIX-BATCH-SIX (invalid YAML in the `spec` and
+  `fix` skill descriptions; `specone new` cleanup; `audit waive` lock;
+  umask), DEV-PORTABLE (`make` refuses a path with a space; Node 26.4 seed
+  test command; release needs a passing `os-tests (macos-latest)`).
+- **Next:** the owner runs `specone approve <ID>` for each, then build
+  tests first.
+- **Left for later (proposals needed, frozen ACs):** the guard failing
+  open when a check crashes (SECRET-GUARD-AC03); the security skill's
+  deterministic work moving into `specone audit --json`; dropping the
+  Action's copy of the secret rules (REVIEW-HARDEN-AC01). Also open from
+  the review, not in this batch: the Action's `setup-python`
+  `update-environment`, OpenAI `max_completion_tokens`, bare URLs in
+  `inert`, the stale "Release steps" below, README "What's new in v0.32".
 
 ## v0.33.0 batch (released 2026-12-27)
 
