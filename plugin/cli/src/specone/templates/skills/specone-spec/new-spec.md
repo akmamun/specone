@@ -92,6 +92,10 @@ brainstorm pick included). Ask every question yourself, in this session.
    - One AC per behaviour. Differences between channels, variants or edge
      cases of the same behaviour go under that AC or into Constraints;
      a stated default in Constraints is better than a new AC.
+   - For a spec that adds or changes a guard, a gate, a parser or a
+     validator, name its fail-closed rules in the ACs: what happens on
+     missing, empty, malformed or unknown input. Such input is refused or
+     fails with a message naming it, never passed silently.
    - Use the terms and facts from the knowledge files.
    - Each rejected brainstorm option goes under Constraints and non-goals
      as `Rejected option: <option> (<reason>)`.

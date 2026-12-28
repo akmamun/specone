@@ -50,7 +50,7 @@ None.
 ## Tasks
 
 - [x] 1.1 Write failing tests for AC01 to AC04 in `plugin/cli/tests/test_test_spec_evals.py` and update the AGENT-LOOP-AC01 job list test (covers: TEST-SPEC-EVALS-AC01, TEST-SPEC-EVALS-AC02, TEST-SPEC-EVALS-AC03, TEST-SPEC-EVALS-AC04)
-- [ ] 1.2 `default_projects(root)` lists `evals/*/tests` folders (covers: TEST-SPEC-EVALS-AC01; reuse: find_modules (scripts/test_spec.py:37), par_tests.run_modules (scripts/par_tests.py:219))
-- [ ] 1.3 `par_tests.run_all` zero-test message names the folder; Makefile `evals` target and fifth `check` job; help and CONTRIBUTING rows (covers: TEST-SPEC-EVALS-AC02; reuse: check_jobs name=command pattern (Makefile:92))
-- [ ] 1.4 Delete `plugin/cli/tests/test_eval_replay.py` (covers: TEST-SPEC-EVALS-AC03; new pattern: a deletion, nothing reused)
-- [ ] 1.5 Fail-closed rule in `new-spec.md` step 5, then `make skills` (covers: TEST-SPEC-EVALS-AC04; reuse: make skills (Makefile:106))
+- [x] 1.2 `default_projects(root)` lists `evals/*/tests` folders (covers: TEST-SPEC-EVALS-AC01; reuse: find_modules (scripts/test_spec.py:37), par_tests.run_modules (scripts/par_tests.py:219))
+- [x] 1.3 `par_tests.run_all` zero-test message names the folder; Makefile `evals` target and fifth `check` job; help and CONTRIBUTING rows (covers: TEST-SPEC-EVALS-AC02; reuse: check_jobs name=command pattern (Makefile:92))
+- [x] 1.4 Delete `plugin/cli/tests/test_eval_replay.py` (covers: TEST-SPEC-EVALS-AC03; new pattern: a deletion, nothing reused)
+- [x] 1.5 Fail-closed rule in `new-spec.md` step 5, then `make skills` (covers: TEST-SPEC-EVALS-AC04; reuse: make skills (Makefile:106))
