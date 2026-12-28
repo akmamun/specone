@@ -640,6 +640,7 @@ class SecretsHardenTwoTest(unittest.TestCase):
             ('f"Bearer {token}"', 'f"Bearer {token}"'),
             (f"{self.KEY_HEAD}\nMIIabcdefgh\n", "***\n"),  # AC03
             (f"{self.KEY_HEAD}\nMIIE\nabcdefghijklmnop\n", "***\n"),
+            (f"{self.KEY_HEAD}\nab\n", f"{self.KEY_HEAD}\nab\n"),
             ("the bearer\nauthenticationmechanisms", "the bearer\nauthenticationmechanisms"),
             (f'HEAD = "{self.KEY_HEAD}"', f'HEAD = "{self.KEY_HEAD}"'),
         ]

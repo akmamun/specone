@@ -195,6 +195,7 @@ BEARER_RE = re.compile(r"(?i)\b(bearer[ \t]+)[A-Za-z0-9._~+/-]{16,}=*")
 # separators share no character with the runs, so matching stays linear. Masking only.
 CUT_KEY_RE = re.compile(
     r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----"
+    r"(?=(?:(?:\s|\\[nr])*[A-Za-z0-9+/=]){8})"
     r"(?:\s|\\[nr])*[A-Za-z0-9+/=]+(?:(?:\s|\\[nr])+[A-Za-z0-9+/=]+)*"
 )
 

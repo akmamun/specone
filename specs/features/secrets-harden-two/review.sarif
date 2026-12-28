@@ -21,7 +21,13 @@
               "id": "spec-compliance/action-test-single-quote-json"
             },
             {
+              "id": "spec-compliance/cut-key-no-min-length"
+            },
+            {
               "id": "spec-compliance/cut-key-short-first-run"
+            },
+            {
+              "id": "spec-compliance/design-bearer-regex-stale"
             },
             {
               "id": "spec-compliance/spec-false-positives-only-claim"
@@ -74,7 +80,8 @@
         },
         {
           "ruleId": "spec-compliance/cut-key-short-first-run",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "CUT_KEY_RE needs a first key-data run of 8+ characters, so a cut-off key whose first data line is short is not masked."
           },
@@ -103,11 +110,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T07:20:02Z",
             "seen_commit": "af6f0d70947a908cb36060650c4809f712168575",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T07:34:43Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
+              "at": "2026-12-28T07:34:43Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "53861ad8842128edbda5b1b5eb3f31696bdc9b173625b7b16c94dc696cf6c121"
@@ -116,7 +128,8 @@
         },
         {
           "ruleId": "spec-compliance/action-test-single-quote-json",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The Action cross-check covers only the double-quoted JSON form of AC01."
           },
@@ -145,11 +158,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T07:20:02Z",
             "seen_commit": "af6f0d70947a908cb36060650c4809f712168575",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T07:34:43Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
+              "at": "2026-12-28T07:34:43Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "1693b430488e41a2064bcae71dadc082f2e29b5c4a9bd6b3a21233dea7d5f250"
@@ -158,7 +176,8 @@
         },
         {
           "ruleId": "security/windows-name-replaces-raw-name",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_windows_name replaces each path part instead of adding a second check, so a secret file whose real name holds ':' or a trailing dot is no longer secret on Linux and macOS."
           },
@@ -187,11 +206,16 @@
             "verified": false,
             "cwe": "CWE-178",
             "fix": "Secret when the raw parts or the Windows-form parts match; own-file exemption from the raw parts.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T07:20:02Z",
             "seen_commit": "af6f0d70947a908cb36060650c4809f712168575",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T07:34:43Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
+              "at": "2026-12-28T07:34:43Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "53861ad8842128edbda5b1b5eb3f31696bdc9b173625b7b16c94dc696cf6c121"
@@ -200,7 +224,8 @@
         },
         {
           "ruleId": "security/cut-key-json-escaped-unmasked",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A cut-off private key inside a JSON string with literal \\n escapes is not masked."
           },
@@ -229,11 +254,16 @@
             "verified": false,
             "cwe": "CWE-532",
             "fix": "Let the key-data separator also match literal \\n and \\r escapes.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T07:20:02Z",
             "seen_commit": "af6f0d70947a908cb36060650c4809f712168575",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T07:34:43Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
+              "at": "2026-12-28T07:34:43Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "53861ad8842128edbda5b1b5eb3f31696bdc9b173625b7b16c94dc696cf6c121"
@@ -242,7 +272,8 @@
         },
         {
           "ruleId": "security/bearer-crosses-newline",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "BEARER_RE's \\s+ crosses a newline, so prose ending a line with 'bearer' masks the next long word."
           },
@@ -271,14 +302,103 @@
             "verified": false,
             "cwe": null,
             "fix": "Use [ \\t]+.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T07:20:02Z",
             "seen_commit": "af6f0d70947a908cb36060650c4809f712168575",
+            "fixed_at": "2026-12-28T07:34:43Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
+              "at": "2026-12-28T07:34:43Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "53861ad8842128edbda5b1b5eb3f31696bdc9b173625b7b16c94dc696cf6c121"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/cut-key-no-min-length",
+          "level": "warning",
+          "message": {
+            "text": "CUT_KEY_RE accepts key data of any length, so a single short word after a BEGIN line is masked; AC03 says 8 or more key data characters."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 198
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "cut-key-no-min-length",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 198,
+            "ac": "SECRETS-HARDEN-TWO-AC03",
+            "summary": "CUT_KEY_RE accepts key data of any length, so a single short word after a BEGIN line is masked; AC03 says 8 or more key data characters.",
+            "evidence": "KEY_HEAD+'\\nab\\n' -> '***\\n' in both copies.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T07:34:43Z",
+            "seen_commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "53861ad8842128edbda5b1b5eb3f31696bdc9b173625b7b16c94dc696cf6c121"
+              "file_sha256": "59be9ab55045b91223c86a19eb52dbc2c9ba0140a75dda34f3c06ec206930498"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/design-bearer-regex-stale",
+          "level": "note",
+          "message": {
+            "text": "design.md quotes BEARER_RE with \\s+; the code uses [ \\t]+."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/secrets-harden-two/design.md"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "design-bearer-regex-stale",
+            "file": "specs/features/secrets-harden-two/design.md",
+            "line": 15,
+            "ac": "SECRETS-HARDEN-TWO-AC02",
+            "summary": "design.md quotes BEARER_RE with \\s+; the code uses [ \\t]+.",
+            "evidence": "design.md:15 vs secrets.py:192.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T07:34:43Z",
+            "seen_commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ee473a10590b3c3627b4d2cf8ebb4c90924e950625d8ca9e96715b679d087d6a"
             }
           }
         }
@@ -286,15 +406,15 @@
       "properties": {
         "spec_id": "SECRETS-HARDEN-TWO",
         "last_review": {
-          "commit": "af6f0d70947a908cb36060650c4809f712168575",
+          "commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
           "spec_sha256": "de948791f430e15eb703d1ff61ce2fa540bcc7aaed2b28d8d677edb67db7af73",
           "ac_sha256": "05d07c5bd8415e456b1b29099d2c1a69ceef1afe8d47babe5c43579a84abb5b1",
-          "at": "2026-12-28T07:20:02Z",
+          "at": "2026-12-28T07:34:43Z",
           "lenses": {
-            "spec-compliance": "af6f0d70947a908cb36060650c4809f712168575",
-            "security": "af6f0d70947a908cb36060650c4809f712168575"
+            "spec-compliance": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
+            "security": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [
             "security",
             "spec-compliance"
