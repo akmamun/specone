@@ -1,0 +1,38 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SECRET-RULE-ONE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "scope: AC02 names the owner-only skills by name (approve, waive); a new owner-only skill would fail AC04 as a target with no list. Define the exclusion by the `disable-model-invocation: true` front matter (OWNER-COMMANDS-AC02).",
+      "step": null,
+      "at": "2026-12-28T13:26:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC02's last And (\"on the tree this spec starts from, make skills changes no byte\") cannot be tested after the build; state it as idempotence: on a tree whose copies equal the source, make skills changes no byte.",
+      "step": null,
+      "at": "2026-12-28T13:26:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 says the source holds \"the list text that the 18 target files share today\"; \"today\" is time-relative. State the start and end words only; equality with targets is AC03.",
+      "step": null,
+      "at": "2026-12-28T13:26:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge: \"its own line indent\" is unclear when a copy's list lines have mixed indent. Name the rule: lines after the first get the indent of the list's second line in that file.",
+      "step": null,
+      "at": "2026-12-28T13:26:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC05 \"each says that ...\" is vague for a test; name the strings each doc must contain (`scripts/blocks/secret-files.md`, `make skills`, `DENYLIST`).",
+      "step": null,
+      "at": "2026-12-28T13:26:30Z"
+    }
+  ],
+  "summary": null
+}
