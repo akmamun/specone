@@ -157,13 +157,13 @@
       "properties": {
         "spec_id": "SECRET-RULE-ONE",
         "last_review": {
-          "commit": "bd69ee8c939f4f26c0cbb3fbfd946a9c7bc03655",
+          "commit": "5026b1185be464951cbb50e08d3de6613b600a65",
           "spec_sha256": "5347efec7e590bf9fd77cd0c3374a7f5f12a6d77a8509422a9c0c94cc9370f44",
           "ac_sha256": "b15fef28afba92fc1ab216e1fe47d6f8948339ad92a5f765df2438e473e5ebfb",
-          "at": "2026-12-28T13:55:10Z",
+          "at": "2026-12-28T14:23:17Z",
           "lenses": {
-            "security": "bd69ee8c939f4f26c0cbb3fbfd946a9c7bc03655",
-            "spec-compliance": "bd69ee8c939f4f26c0cbb3fbfd946a9c7bc03655"
+            "security": "5026b1185be464951cbb50e08d3de6613b600a65",
+            "spec-compliance": "5026b1185be464951cbb50e08d3de6613b600a65"
           },
           "base_from": "last_review",
           "dirty_lenses": []
