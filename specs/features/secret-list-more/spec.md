@@ -91,3 +91,4 @@ SECRET-LIST grows specone's secret list to 27 patterns. It left out a few token 
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-secret-list-more.md.
 - 2026-12-25: Amended by SECURITY-HARDEN-AC03/AC04: SECRET-LIST-MORE-AC01: the secret list grows from 34 patterns to 45. AC text unchanged.
 - 2026-12-27: Amended by SECRET-MASK-AC03: SECRET-LIST-MORE-AC01: the secret list grows from 45 patterns to 53. AC text unchanged.
+- 2026-12-28: Amended by GUARD-GAPS-THREE: SECRET-LIST-MORE-AC01: the secret list grows from 53 patterns to 55. AC text unchanged.

@@ -94,7 +94,8 @@ On Windows, use `.specone/bin/specone.cmd`; it tries `py -3` and then `python`.
    `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, `.gnupg/`,
    `.azure/`, `*.env`, `.dev.vars`, `local.settings.json`,
    `application_default_credentials.json`, `.credentials.json`,
-   `.codex/auth.json`, `composer/auth.json` and `.composer/auth.json`.
+   `.codex/auth.json`, `composer/auth.json`, `.composer/auth.json`,
+   `service-account*.json` and `*-service-account*.json`.
    `.env.example`, `.env.sample` and `.env.template` are allowed.
    This also covers the entries of `[secrets] files` in
    `.specone/config.toml`. Ask the human to handle a secret file.

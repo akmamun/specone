@@ -76,6 +76,9 @@ DENYLIST: tuple[str, ...] = (
     ".codex/auth.json",
     "composer/auth.json",
     ".composer/auth.json",
+    # GUARD-GAPS-THREE-AC05: cloud service account key files.
+    "service-account*.json",
+    "*-service-account*.json",
 )
 """The CLI's built-in list, in the same order (SECRET-LIST-AC07)."""
 

@@ -215,8 +215,8 @@ class ListAC03Test(unittest.TestCase):
     """SECRET-MASK-AC03: the built-in list knows 8 more secret files."""
 
     def test_SECRET_MASK_AC03_eight_patterns_after_the_45(self) -> None:
-        self.assertEqual(tuple(secrets.DENYLIST[45:]), NEW_PATTERNS)
-        self.assertEqual(len(secrets.DENYLIST), 53)
+        self.assertEqual(tuple(secrets.DENYLIST[45:53]), NEW_PATTERNS)
+        self.assertEqual(len(secrets.DENYLIST), 55)  # GUARD-GAPS-THREE-AC05
         self.assertEqual(tuple(_action_secrets().DENYLIST), tuple(secrets.DENYLIST))
 
     def test_SECRET_MASK_AC03_matcher_says_secret_in_any_case(self) -> None:
@@ -241,7 +241,7 @@ class ListAC03Test(unittest.TestCase):
     def test_SECRET_MASK_AC03_lookalikes_and_owner_decisions_not_secret(self) -> None:
         action = _action_secrets()
         for path in ("env.py", "environment.ts", DOT + "env.example", "secrets.py",
-                     "secrets.yml", "service-account.json", "kubeconfig",
+                     "secrets.yml", "kubeconfig",
                      DOT + "htpasswd", "locales/en/auth.json", "auth.json"):  # fmt: skip
             with self.subTest(path=path):
                 self.assertFalse(secrets.is_secret(path))
@@ -296,8 +296,8 @@ class InitRulesAC03Test(unittest.TestCase):
 
     def test_SECRET_MASK_AC03_init_writes_104_rules(self) -> None:
         rules = self.deny(self.project({}))
-        self.assertEqual(len(rules), 104)
-        self.assertEqual(rules[88:], self.rules(NEW_PATTERNS))
+        self.assertEqual(len(rules), 108)  # GUARD-GAPS-THREE-AC05
+        self.assertEqual(rules[88:104], self.rules(NEW_PATTERNS))
 
     def test_SECRET_MASK_AC03_rerun_on_88_rules_adds_only_the_16(self) -> None:
         old = self.rules(tuple(p for p in secrets.DENYLIST[:45] if p != GH_WINDOWS))
@@ -305,8 +305,8 @@ class InitRulesAC03Test(unittest.TestCase):
         root = self.project({".claude/settings.json": json.dumps({"permissions": {"deny": old}})})
         rules = self.deny(root)
         self.assertEqual(rules[:88], old)
-        self.assertEqual(rules[88:], self.rules(NEW_PATTERNS))
-        self.assertEqual(len(rules), 104)
+        self.assertEqual(rules[88:104], self.rules(NEW_PATTERNS))
+        self.assertEqual(len(rules), 108)  # GUARD-GAPS-THREE-AC05
 
 
 @POSIX_ONLY  # symlinks

@@ -44,7 +44,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, `*.env`, `.dev.vars`, `local.settings.json`, `application_default_credentials.json`, `.credentials.json`, `.codex/auth.json`, `composer/auth.json`, `.composer/auth.json`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, `*.env`, `.dev.vars`, `local.settings.json`, `application_default_credentials.json`, `.credentials.json`, `.codex/auth.json`, `composer/auth.json`, `.composer/auth.json`, `service-account*.json`, `*-service-account*.json`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -131,9 +131,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-security.md` (in other tools,
      `references/reviewer-spec-compliance.md` and
      `references/reviewer-security.md` in this skill's folder).
-   - The spec-compliance lens also reports each piece of code no AC needs
-     (its checklist item 3, D0021): the finding names the code and its
-     summary says "no AC requires it".
+   - Code no AC needs: follow **Unneeded code** in [findings.md](findings.md).
    - Each reviewer returns
      `{"status": "ok", "findings": [...], "summary": "<= 300 words"}`. Keep
      only that.
@@ -145,11 +143,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      second reviewer; its minor and nit findings are recorded as found, with
      `"verified": false`.
      Give it the diff file and, per finding, only `file`, `line` and
-     `summary`, plus `same_as` when set. It returns the findings it
-     reproduced, complete, with `"verified": false`. Fixed claims
-     (`"fixed": true`) skip the second pass and are recorded as returned. Inline: do the second pass yourself, reading
-     only the code each finding points at. Tell the user how
-     many blocker and major findings were dropped.
+     `summary`, plus `same_as` when set. Fixed claims (`"fixed": true`)
+     skip the second pass and are recorded as returned. Follow **Second
+     pass** in [findings.md](findings.md). Tell the user how many blocker
+     and major findings were dropped.
    - Pipe the reproduced list as JSON on stdin, with a quoted heredoc, to
      `specone findings add <ID> --lens <lens> --json`.
      A lens with no findings is still recorded with `[]` (it closes the

@@ -24,6 +24,7 @@ would block the user's session.
 from __future__ import annotations
 
 import bisect
+import contextlib
 import dataclasses
 import fnmatch
 import functools
@@ -34,6 +35,7 @@ import os
 import posixpath
 import re
 import shlex
+import stat
 import sys
 import tomllib
 from collections.abc import Callable, Container, Iterable
@@ -68,7 +70,7 @@ SECRET_SAMPLES = tuple(pattern.replace("*", "x") for pattern in DENYLIST if "/" 
 # or `*.conf` stays allowed (SECRET-LIST-AC06).
 ORDINARY_SAMPLES = (
     "readme.md", "main.py", "notes.txt", "src", ".gitignore",
-    "package.json", "ci.yml", "setup.ini", "app.conf",
+    "package.json", "ci.yml", "setup.ini", "app.conf", "app-config.json",
 )  # fmt: skip
 SHELL_SPLIT = re.compile(r"[;&|<>()]+")
 UNQUOTE = str.maketrans("", "", "'\"")
@@ -715,7 +717,27 @@ def _resolved(words: list[str], cwd: str) -> list[str]:
 CODE_NAMES = frozenset({"process.env", "import.meta.env", "Deno.env", "Bun.env"})
 
 
-def _code_name_word(word: str, cwd: str, rules: SecretRules) -> bool:
+def _entry_names(full: str, rules: SecretRules) -> bool:
+    """Whether a `[secrets] files` adding entry names a path (GUARD-GAPS-THREE-AC01).
+
+    An exact `!` entry first clears the built-in hit, so only a later adding
+    entry can match. A path outside the project counts as named (fail closed).
+    """
+    adding = tuple(entry for entry in rules.entries if not entry.allow)
+    if not adding:
+        return False
+    path = full.replace("\\", "/")
+    for root in rules.roots:
+        top = root.rstrip("/") + "/"
+        if path.lower().startswith(top.lower()):
+            rel = path[len(top) :].lower()
+            opened = secrets.SecretEntry("!" + rel, True, path=rel)
+            found = dataclasses.replace(rules, entries=(opened, *adding))
+            return secrets.secret_match(path, found) is not None
+    return True
+
+
+def _code_name_word(word: str, cwd: str, rules: SecretRules, dots: bool = True) -> bool:
     """Whether a command word is secret only through a code name (GUARD-SHELL-AC06).
 
     The word, or its part after `=`, must end in a code name (exact case) as
@@ -725,17 +747,20 @@ def _code_name_word(word: str, cwd: str, rules: SecretRules) -> bool:
     """
     plain = word.strip().strip("'\"")
     for piece in dict.fromkeys([plain, plain.split("=", 1)[-1]]):  # review F30: the end only
-        parts = piece.split()
+        # GUARD-GAPS-THREE-AC01: one trailing `\.` (a regex's escaped dot) is read off,
+        # in Bash only: in PowerShell a backslash is a path separator (spec Constraints).
+        dot = dots and piece.endswith("\\.") and not piece.endswith("\\.\\.")
+        stem = piece[:-2] if dot else piece
+        bare = plain[: len(plain) - len(piece)] + stem
+        parts = stem.split()
         name = parts[-1] if parts else ""
         if name not in CODE_NAMES or any(  # review F31: the whole word or piece as a file
-            os.path.lexists(_full(path, cwd)) for path in (name, piece, plain)
+            os.path.lexists(_full(path, cwd)) for path in (name, piece, plain, stem, bare)
         ):
             continue
-        full = _full(name, cwd)
-        built_in = secrets.secret_match(full, dataclasses.replace(rules, entries=()))
-        if secrets.secret_match(full, rules) != built_in:
+        if _entry_names(_full(name, cwd), rules):
             continue  # a `[secrets] files` entry names it
-        rest = plain[: len(plain) - len(piece)] + piece[: len(piece) - len(name)] + "x"
+        rest = bare[: len(bare) - len(name)] + "x"
         if secret_name(rest, cwd, rules) is None:
             return True
     return False
@@ -766,7 +791,15 @@ def named_secret(
         changes = PS_CHANGES_FOLDER if tool == "PowerShell" else CHANGES_FOLDER
         allow = not (isinstance(command, str) and changes.search(command))
         if allow:  # GUARD-SHELL-AC06: never after a folder change
-            words = [word for word in words if not _code_name_word(word, cwd, rules)]
+            bash = tool != "PowerShell"
+            exempt = {word for word in words if _code_name_word(word, cwd, rules, bash)}
+            # GUARD-GAPS-THREE-AC01: the `/` reading of an exempt word's `\.` goes too (Bash).
+            seps = {word.replace("\\", "/") for word in exempt if bash and "\\" in word}
+            words = [
+                word
+                for word in words
+                if word not in exempt and word.replace("'", "").replace('"', "") not in seps
+            ]
         values = [(word, allow, False) for word in [*words, *_resolved(words, cwd)]]
     else:
         keys = PATH_KEYS.get(tool, ())
@@ -2351,6 +2384,8 @@ def _restored_guarded(value: str, cwd: str) -> str | None:
     path = value.strip().strip("'\"").replace("\\", "/")
     if not path:
         return None
+    if path.startswith(":"):  # GUARD-GAPS-THREE-AC02: git pathspec magic, fail closed
+        return path
     if _self_file(path, cwd) or _proof_name(path, cwd):
         return path
     full = posixpath.normpath(_join(cwd.replace("\\", "/"), path) if cwd else path)
@@ -2366,15 +2401,19 @@ def _restored_guarded(value: str, cwd: str) -> str | None:
 GIT_CHECKOUT_VALUES = ("-b", "-B", "--orphan", "--conflict", "--pathspec-from-file")
 
 
-def _git_restore_targets(args: list[str]) -> list[str]:
+def _git_restore_targets(args: list[str], icase: bool = False) -> list[str]:
     """Paths `git checkout <rev> [--] <path>` or `git restore --source <rev>` restores.
 
     GUARD-SELF-AC03: without a revision (dropping local changes) there are none.
-    Each path is marked RESTORED and joined to a `-C` folder.
+    Each path is marked RESTORED and joined to a `-C` folder. A path with git
+    pathspec magic (a leading `:`) is kept as is, and case-blind matching
+    (`--icase-pathspecs` or `icase`) adds `:(icase)`, so both are refused
+    (GUARD-GAPS-THREE-AC02).
     """
     where = ""
     index = 0
     while index < len(args) and args[index].startswith("-"):
+        icase = icase or args[index] == "--icase-pathspecs"
         if args[index] in GIT_VALUE_FLAGS and index + 1 < len(args):
             if args[index] == "-C":
                 where = posixpath.join(where, args[index + 1])
@@ -2387,7 +2426,11 @@ def _git_restore_targets(args: list[str]) -> list[str]:
         paths = _restore_paths(rest)
     else:
         return []
-    return [RESTORED + posixpath.join(where, path) for path in paths]
+    found = []
+    for path in paths:
+        magic = path.strip().strip("'\"").startswith(":")
+        found.append(":(icase)" + path if icase else path if magic else posixpath.join(where, path))
+    return [RESTORED + path for path in found]
 
 
 def _checkout_paths(rest: list[str]) -> list[str]:
@@ -2435,7 +2478,12 @@ def _self_targets(words: list[str]) -> list[str]:
     `git mv` SELF_ONLY; `git checkout`/`git restore` paths from a revision are marked
     RESTORED.
     """
-    words = _unwrap(words)
+    command = _unwrap(words)
+    icase = any(  # GUARD-GAPS-THREE-AC02: case-blind pathspecs set before the command,
+        word.startswith("GIT_ICASE_PATHSPECS=")  # also by `env`/`sudo` (review F1)
+        for word in words[: len(words) - len(command)]
+    )
+    words = command
     if not words:
         return []
     tool = words[0].rsplit("/", 1)[-1].lower()
@@ -2444,7 +2492,7 @@ def _self_targets(words: list[str]) -> list[str]:
     if tool == "mv" or tool in PS_MOVES or tool in PS_RENAMES:  # every word: `mv -t` (F12)
         return [SELF_ONLY + word for word in words[1:]]
     if tool == "git":
-        found = _git_restore_targets(words[1:])
+        found = _git_restore_targets(words[1:], icase)
         rest = list(itertools.dropwhile(lambda w: w != "mv", words[1:]))
         if rest:
             found += [SELF_ONLY + w for w in [w for w in rest[1:] if not w.startswith("-")][:-1]]
@@ -2525,23 +2573,54 @@ def _patch_write(command: str, cwd: str) -> str | None:
     found = next(filter(None, (_patch_header_hit(text, root) for text in texts)), None)
     if found or not cwd or not _absolute(cwd):
         return found
-    base = os.path.realpath(secrets.find_project(cwd) or cwd)
+    base = _project_base(cwd)
     for part, files in tools:
         for name in [*files, *PATCH_INPUT.findall(part)]:
-            real = os.path.realpath(os.path.join(cwd, os.path.expanduser(name)))
-            if os.path.commonpath([real, base]) != base or not os.path.isfile(real):
-                continue
-            try:
-                if os.path.getsize(real) > MAX_PATCH:
-                    continue
-                with open(real, encoding="utf-8", errors="replace") as handle:
-                    text = handle.read(MAX_PATCH)
-            except OSError:
-                continue
-            found = _patch_header_hit(text, root)
+            read = _read_project_file(_project_real(name, cwd), base, MAX_PATCH)
+            found = _patch_header_hit(read[0], root) if read else None
             if found:
                 return found
     return None
+
+
+def _project_base(cwd: str) -> str:
+    """The real path of the project folder `cwd` is in (or of `cwd`)."""
+    return os.path.realpath(secrets.find_project(cwd) or cwd)
+
+
+def _project_real(name: str, cwd: str) -> str:
+    """The real path a file name a command gives stands for, from `cwd`."""
+    return os.path.realpath(os.path.join(cwd, os.path.expanduser(name)))
+
+
+def _read_project_file(real: str, base: str, limit: int) -> tuple[str, int] | None:
+    """A regular file's text and byte size when it is inside `base` and at most `limit` bytes.
+
+    None when the file is outside the project (another drive too, review F8),
+    not a regular file, too big or unreadable.
+    """
+    try:
+        if os.path.commonpath([real, base]) != base:
+            return None
+        # end-review F11: open without blocking (a FIFO swapped in), then check the fd
+        fd = os.open(real, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0))
+    except (OSError, ValueError):
+        return None
+    try:
+        info = os.fstat(fd)  # review F9: the opened file itself
+        if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
+            os.close(fd)
+            return None
+        handle = os.fdopen(fd, encoding="utf-8", errors="replace")
+    except (OSError, ValueError):
+        with contextlib.suppress(OSError):  # a failed fdopen may close it already
+            os.close(fd)
+        return None
+    try:
+        with handle:
+            return handle.read(limit), info.st_size
+    except (OSError, ValueError):
+        return None
 
 
 def _links_first(path: str) -> str | None:
@@ -4342,14 +4421,150 @@ def _raw_http_approves(words: list[str]) -> bool:
     return _http_approves_text(" ".join(words[index:]))
 
 
+RAW_HTTP_TOOL = re.compile(r"curl|wget", re.IGNORECASE)
+CURL_DATA = ("-d", "--data", "--data-ascii", "--data-binary", "--json")
+CURL_SHORT_DATA = re.compile(r"-[A-Za-z]*?d(.*)", re.DOTALL)  # `-d@x`, `-sSd@x`, `-sd`
+WGET_DATA = ("--post-file", "--body-file")
+
+
+def _http_body_names(words: list[str]) -> list[str]:
+    """The body files a curl or wget simple command names; `-` is standard input."""
+    index = _command_index(words)
+    if index is None:
+        return []
+    name = words[index].replace("\\", "/").rsplit("/", 1)[-1].lower().removesuffix(".exe")
+    rest = words[index + 1 :]
+    found: list[str] = []
+    for at, word in enumerate(rest):
+        follows = rest[at + 1] if at + 1 < len(rest) else ""
+        if name == "curl":
+            short = None if word.startswith("--") else CURL_SHORT_DATA.fullmatch(word)
+            value = follows if word in CURL_DATA else (short[1] or follows) if short else ""
+            if value.startswith("@"):
+                found.append(value[1:])
+        elif name == "wget":
+            key, eq, value = word.partition("=")
+            if key in WGET_DATA:
+                found.append(value if eq else follows)
+    return [n for n in found if n]
+
+
+SPACES = re.compile(r"\s+")
+EDGE = 32  # longer than any EVENT_APPROVE match that crosses a piece boundary
+BodyFacts = tuple[bool, bool, str]
+
+
+def _body_facts(text: str, cache: dict[str, BodyFacts]) -> BodyFacts:
+    """A body piece's review target, event APPROVE and edges, scanned once per text.
+
+    The edges keep the piece's start and end (whitespace runs made one space),
+    so an event split across two joined pieces is still found (review F2).
+    """
+    if text not in cache:
+        plain = RAW_QUOTES.sub("", text)
+        short = SPACES.sub(" ", plain)
+        edge = short if len(short) <= 2 * EDGE else short[:EDGE] + "\0" + short[-EDGE:]
+        found = (REVIEW_TARGET.search(plain) is not None, EVENT_APPROVE.search(plain) is not None)
+        cache[text] = (*found, edge)
+    return cache[text]
+
+
+def _event_spans(facts: list[BodyFacts]) -> bool:
+    """Whether the event APPROVE crosses a space that joins two body pieces."""
+    joints: list[int] = []
+    edges = ""
+    for at, fact in enumerate(facts):
+        if at:
+            joints.append(len(edges))
+            edges += " "
+        edges += fact[2]
+    return any(any(m.start() <= j < m.end() for j in joints) for m in EVENT_APPROVE.finditer(edges))
+
+
+@dataclasses.dataclass
+class BodyBudget:
+    """Body file reads shared by every `_decide` of one hook call (end-review F3)."""
+
+    left: int = MAX_PATCH  # bytes still to read, 1 MB in total
+    texts: dict[str, str] = dataclasses.field(default_factory=dict)  # real path to text
+
+
+BODY_MARK = re.compile(
+    r"(?<![\w-])(?:-[A-Za-z]*d|--data|--data-ascii|--data-binary|--json)\s*@"
+    r"|--post-file|--body-file"
+)
+
+
+def _http_body_approves(
+    command: str, cwd: str, rules: SecretRules, budget: BodyBudget | None = None
+) -> bool:
+    """Whether a curl or wget body file approves a pull request (GUARD-GAPS-THREE-AC04).
+
+    Each distinct body file inside the project, a regular file of at most
+    1 MB, is read once, 1 MB in total per hook call; a secret file is never
+    read and an unreadable one is let through. With a body file or `@-` and a
+    review target, the event APPROVE anywhere in the raw call refuses it too.
+    A call over MAX_COMMAND with a body file mark is refused unread, as the
+    review target may be only in the body file (end-review F6).
+    """
+    if not RAW_HTTP_TOOL.search(command):
+        return False
+    if len(command) > MAX_COMMAND:  # one linear scan each, fail closed
+        plain = RAW_QUOTES.sub("", command)
+        return all(rx.search(plain) for rx in (RAW_HTTP_TOOL, BODY_MARK))
+    programs: list[tuple[str, list[str]]] = []
+    for part in _parts(command):
+        for words, _ in _segments(part) or []:
+            names = _http_body_names(words)
+            if names:
+                programs.append((" ".join(words), list(dict.fromkeys(names))))
+    if not programs:
+        return False
+    budget = budget or BodyBudget()
+    texts: dict[str, str] = {}  # body file name to its text ("" when not read)
+    readable = bool(cwd) and _absolute(cwd)
+    base = _project_base(cwd) if readable else ""
+    target = False
+    cache: dict[str, BodyFacts] = {}
+    for words_text, names in programs:
+        for name in names:
+            if name in texts or name == "-":
+                continue
+            texts[name] = ""
+            if not readable or secret_name(name, cwd, rules) is not None:
+                continue
+            real = _project_real(name, cwd)
+            if real not in budget.texts:
+                budget.texts[real] = ""
+                read = None
+                if secret_name(real, cwd, rules) is None:
+                    read = _read_project_file(real, base, budget.left)
+                if read:
+                    budget.texts[real] = read[0]
+                    budget.left -= read[1]
+            texts[name] = budget.texts[real]
+        pieces = [words_text, *dict.fromkeys(texts.get(n, "") for n in names)]
+        facts = [_body_facts(p, cache) for p in pieces]
+        has_target = any(f[0] for f in facts)
+        if has_target and (any(f[1] for f in facts) or _event_spans(facts)):
+            return True
+        target = target or has_target
+    return target and EVENT_APPROVE.search(RAW_QUOTES.sub("", command)) is not None
+
+
 def _decide(
     tool: str,
     tool_input: dict[str, Any],
     where: str,
     rules: SecretRules,
     host: str | None,
+    budget: BodyBudget | None = None,
 ) -> dict[str, Any] | None:
-    """Every check on one call: the first refusal, or None."""
+    """Every check on one call: the first refusal, or None.
+
+    `budget` is the hook call's shared body file reads; a fresh one when None.
+    """
+    budget = budget or BodyBudget()
     command = tool_input.get("command")
     checks: list[Callable[[], dict[str, Any] | None]] = [
         lambda: _maybe(named_secret(tool, tool_input, where, rules), decision),
@@ -4361,6 +4576,12 @@ def _decide(
     if tool in COMMAND_TOOLS and isinstance(command, str):
         plain = powershell_command(command) if tool == "PowerShell" else command
         checks.append(lambda: _maybe(human_only(plain), _human_only_deny(command, host, where)))
+        checks.append(
+            lambda: _maybe(
+                GH_API if _http_body_approves(plain, where, rules, budget) else None,
+                _human_only_deny(command, host, where),
+            )
+        )
     for check in checks:
         try:  # an error in one check never skips the others (final audit)
             found = check()
@@ -4385,6 +4606,7 @@ def _decide_nested(
     """
     level: list[tuple[str, dict[str, Any]]] = [(tool, tool_input)]
     seen = 0
+    budget = BodyBudget()  # end-review F3: one body file budget for every string
     for depth in range(MAX_NESTING + 2):
         deeper: list[tuple[str, dict[str, Any]]] = []
         for kind, data in level:
@@ -4393,7 +4615,7 @@ def _decide_nested(
                 if _names_specone(text):
                     return _human_only_deny(text, host, where)(TOO_COMPLEX)
                 continue
-            found = _decide(kind, data, where, rules, host)
+            found = _decide(kind, data, where, rules, host, budget)
             if found:
                 return found
             command = data.get("command")
