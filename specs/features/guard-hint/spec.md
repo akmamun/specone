@@ -17,7 +17,8 @@ last_reviewed: 2026-12-28
 The specone guard reads each shell command an agent wants to run and refuses
 human-only commands, such as `specone approve`. This spec fixes four
 small gaps the owner approved: two from the MINOR-CLEANUP review, one from
-the GUARD-GAPS-THREE review, and one owner request.
+the GUARD-GAPS-THREE review, and one owner request. Its own review then
+found a fifth gap, which the owner added (AC05).
 
 First, in PowerShell the guard still treats `=#` after a `$name` as the start
 of a comment. An agent can put that pair in the middle of a line, as in
@@ -44,6 +45,11 @@ shell: no agent turn starts, so the build waits until the owner sends a
 message. Today the output does not say so. After this spec, a successful
 approve or waive ends with a line that tells the owner what to send.
 
+Fifth, the same PowerShell trick as `=#` works after other operators. In
+`$x = 1 +# '`, PowerShell starts a comment at `#`, but the guard reads the
+`'` as the start of a string. That string can hide an `iex` on the next
+line. After this spec, any runner after such a `#` is read as code.
+
 ## Users and scenarios
 
 - An agent runs a PowerShell command; a crafted `=#` must not hide a chained
@@ -51,6 +57,8 @@ approve or waive ends with a line that tells the owner what to send.
 - An owner in Codex or Copilot CLI reads a refusal of `--force` or a `gh`
   approval and must not be asked to run commands the agent chained onto it
   with one `!` line.
+- An agent runs a PowerShell command; a quote after `+#` or another
+  operator must not hide a later line from the guard.
 - An owner approves a spec or waives findings with a `!` command and must
   learn that the agent waits for a message.
 - An agent sets `GIT_ICASE_PATHSPECS` earlier in a call, then rolls back a
@@ -67,6 +75,10 @@ approve or waive ends with a line that tells the owner what to send.
   revision in the same call, or anywhere in the call for a rollback in a
   nested string, the system shall refuse the call with the proof-file
   reason.
+- When a PowerShell call has `#` right after a character that is not a
+  word break, the system shall read every runner after it as code, and
+  refuse the call with the human-only reason if a runner there runs a
+  human-only command.
 - When `specone approve` or `specone findings waive` succeeds, the system
   shall end its text with a `Next:` line that tells the owner to send the
   agent "continue" and the spec IDs.
@@ -164,6 +176,28 @@ approve or waive ends with a line that tells the owner what to send.
   `Next:` line, their own next step (OWNER-NEXT-AC01, OWNER-NEXT-AC02): the
   new line is not added there
 
+### GUARD-HINT-AC05: A runner after an unclear PowerShell `#` is read as code
+
+- **Given** a PowerShell tool call (GUARD-SHELL-AC03)
+- **When** the call text holds a `#` right after a character that is not
+  a word break, with no space between them: after any operator, such as
+  `+#`, `-#`, `*#`, `/#`, `!#`, `>#` or `=#`, after a closing quote, such
+  as `'a'#`, or inside a word, such as `a#b` (the `#` of `<#` and `#>`
+  does not count)
+- **Then** every PowerShell runner (`iex`, `Invoke-Expression`, `&`, or
+  `powershell` or `pwsh` with `-Command`) after that `#` is read as code,
+  never as text inside a string or a comment, so a human-only command it
+  runs refuses the call (fail closed)
+- **And** the three-line call `$x = 1 +# '`, then
+  `0; iex ('spec'+'one approve X')`, then `#'` is refused with the
+  human-only reason, and so are the same calls with `-#` and `*#`
+- **And** the three-line call `$x = 1 +# '`, then `Write-Output a#'`,
+  then `'; iex ('spec'+'one approve X')` is refused with the human-only
+  reason
+- **And** a `#` after a word break still starts a comment, as today;
+  `Write-Output a#b` and `$x = 1 +# note`, with nothing human-only in
+  them, stay allowed
+
 ## Constraints and non-goals
 
 - Amends these approved ACs, each by an `Amended by GUARD-HINT` History line
@@ -229,10 +263,18 @@ approve or waive ends with a line that tells the owner what to send.
   `!` command, the owner sends `continue <ID>`.
 - AC02 adds no operator beyond the owner's list; plain redirections (`>`,
   `<`) keep the `!` form.
-- In PowerShell, a `#` right after an operator other than `=` (such as
-  `+#`) never starts a comment; the text after it is read as code, as
-  before this spec. AC01 changes only `=#` (review F6, owner decision: no
-  code change).
+- AC05 covers every `#` that did not start a comment before this spec,
+  not only one after an operator, also one inside a string. It does not
+  try to tell which reading PowerShell uses: one call can mix a comment
+  `#` and a `#` that is part of a word, so no single reading is safe.
+  Reading every later runner as code can only add refusals (fail closed).
+  It may refuse a harmless line whose later quoted text names a runner and
+  a human-only command; that is on purpose.
+- AC05 applies to the human-only check of runners, as AC01 does; the
+  proof-file checks of a PowerShell call are unchanged by it.
+- Review F6, reproduced with `guard.hook_main` before this change: the
+  `+#`, `-#` and `*#` calls of AC05 were allowed; the same call with `=#`
+  was refused.
 - The terminal form still shows the whole refused line, as today; the owner
   reads it before running it.
 - No new dependency, command, flag or JSON field.
@@ -259,6 +301,12 @@ approve or waive ends with a line that tells the owner what to send.
   for it (GUARD-SELF).
 - **Agent turn:** one reply of the coding agent; a `!` command does not
   start one.
+- **Word break (PowerShell):** a space, a tab, a line break, or one of
+  `;` `(` `)` `{` `}` `,` `|` `&`; a `#` at the start of the call or right
+  after one of these starts a comment.
+- **Runner:** a PowerShell command that runs text as code: `iex`,
+  `Invoke-Expression`, `&`, or `powershell` or `pwsh` with `-Command`
+  (GUARD-SHELL-AC03).
 - **`$name`:** `$` followed by letters, digits, `_` or `:`, such as `$x` or
   `$env:X`.
 
@@ -305,5 +353,14 @@ approve or waive ends with a line that tells the owner what to send.
   the whole tool call at any depth; title, Requirement, F6 note and the
   GUARD-GAPS-THREE History line reworded. Not applied: rewriting the
   CLI-written amend History line (a log entry of its time).
+- 2026-12-28: AC05 added, owner decision on review F6 (replaces the "no
+  code change" note): a PowerShell `#` after any operator is read both as
+  code and as a comment, as `=#` is (AC01).
+- 2026-12-28: fresh spec-reviewer pass on AC05, 7 findings (1 major, 3
+  minor, 3 nit), applied: one call can mix a comment `#` and a word `#`,
+  so AC05 reads every runner after an unclear `#` as code instead of two
+  readings (with the mixed example); `<#`/`#>` excluded; Glossary entries
+  for word break and runner; Requirement and F6 note reworded; human-only
+  runners only.
 - 2026-12-28: GUARD-HINT-AC03 amended: Owner decision: add GUARD-HINT-AC03 (GUARD-GAPS-THREE review F7): a rollback from a revision is refused with the proof-file reason when GIT_ICASE_PATHSPECS is named anywhere earlier in the same call; amends GUARD-GAPS-THREE-AC02.
 - 2026-12-28: GUARD-HINT-AC02, GUARD-HINT-AC03 amended: Owner decision on review findings F3-F6: a nested rollback is refused when PATHSPECS appears anywhere in the call (F3 fix a); AC03 matches the text PATHSPECS, also in a built name (F4); AC02 adds <( and >( (F5); F6 noted in Constraints, no code change.
