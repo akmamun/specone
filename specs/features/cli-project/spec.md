@@ -86,3 +86,4 @@ Every specone command must know which project it works on. A developer often run
 - 2026-12-23: AC03 amended by SECRET-LIST-MORE: the denylist holds exactly the 34 patterns SECRET-LIST-AC01 and SECRET-LIST-MORE-AC01 name.
 - 2026-12-25: Amended by SECURITY-HARDEN-AC03/AC04: CLI-PROJECT-AC03: the denylist grows from 34 patterns to 45. AC text unchanged.
 - 2026-12-27: Amended by SECRET-MASK-AC03: CLI-PROJECT-AC03: the denylist grows from 45 patterns to 53. AC text unchanged.
+- 2026-12-28: Amended by GUARD-GAPS-THREE: CLI-PROJECT-AC03: the denylist grows from 53 patterns to 55. AC text unchanged.
