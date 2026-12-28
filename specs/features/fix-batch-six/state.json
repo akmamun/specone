@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH-SIX",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "TanmoyShome",
@@ -175,6 +175,15 @@
       "by": "specone",
       "note": "review fixes threaded-run-cli-leaks-stdout, waiver-lock-outside-root",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T07:19:42Z",
+      "by": "specone",
+      "note": "review fixes green",
+      "rework": false,
       "forced": false
     }
   ],
