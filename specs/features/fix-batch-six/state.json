@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH-SIX",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "TanmoyShome",
+    "at": "2026-12-28T08:27:51Z",
+    "hash": "d408e035c1f40e31875638c723dc4836ca89c213ff90f5088ae7db3f8868f6e9",
+    "ac_hashes": {
+      "FIX-BATCH-SIX-AC01": "e52077a5c6cf2926e8f6815d15f171a01c2bbc57d2025bac40a7d857bebda392",
+      "FIX-BATCH-SIX-AC02": "cb9f887fb1589c8b7db99d58027788ac8b7c42a3347fe74573264d14bd2b7b91",
+      "FIX-BATCH-SIX-AC03": "5d4c415a29cda1119fec14865a12c50fd770388ee5c7a3190848793b85ead9dd",
+      "FIX-BATCH-SIX-AC04": "e0bce96e6ef31df3d634112d905314ea35711494592bbc6937df2c2d882e3b92"
+    },
+    "hash_version": 2,
+    "test_hash": "9e6164314da0daca9014fbc83a3aa43a48571c49ff8b87a1ad6244183e46f78d",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4c03636cab09749ec2a2e238ac1fbb430ed65d9f70add4d8a1b14a8a65076ef4"
+    },
+    "git": {
+      "name": "TanmoyShome",
+      "email": "tanmoy10-2099@diu.edu.bd"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -199,6 +219,15 @@
       "by": "specone",
       "note": "AC03: the waive refuses and writes nothing when the lock would land outside the project (review finding waiver-lock-outside-root; spec sync). Owner's choice, 2026-12-28.",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-28T08:27:51Z",
+      "by": "TanmoyShome",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],

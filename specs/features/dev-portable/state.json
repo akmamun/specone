@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "DEV-PORTABLE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "TanmoyShome",
+    "at": "2026-12-28T08:27:52Z",
+    "hash": "96bb94ed30d36e9e16567abd15a0cd0a7711ebe4280542520aed99b615f428cd",
+    "ac_hashes": {
+      "DEV-PORTABLE-AC01": "a5c66835355ed4d446027a0f2e580ce592dcf5b9998b40e886aaba77673dbb8a",
+      "DEV-PORTABLE-AC02": "1d4af9f143dcf7ca8ab52c95c4fba0ee0449cab95f6d199d2e646d61a6d7feb4",
+      "DEV-PORTABLE-AC03": "3dae251f7699371f12c46a31730ac9543df117bcbece59eb9ec2022cd286e933"
+    },
+    "hash_version": 2,
+    "test_hash": "2d53cf100170e831244f18053876495f44362d5a99db07d7fcff32eac224fa58",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "03ab908724ba0f330af9949bd78ff3c7265b71c89529c41d3702bc42520b6f0b"
+    },
+    "git": {
+      "name": "TanmoyShome",
+      "email": "tanmoy10-2099@diu.edu.bd"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -314,6 +333,15 @@
       "by": "specone",
       "note": "AC03: only a run that GitHub Actions made counts (review finding gate-trusts-any-app-check-run; spec sync). Owner's choice, 2026-12-28.",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-28T08:27:52Z",
+      "by": "TanmoyShome",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],
