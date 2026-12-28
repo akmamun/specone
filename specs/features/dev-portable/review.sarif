@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.33.0",
+          "rules": [
+            {
+              "id": "spec-compliance/check-runs-filter-latest"
+            },
+            {
+              "id": "spec-compliance/folder-node-test-left-in-tests"
+            },
+            {
+              "id": "spec-compliance/glob-skips-dot-test-files"
+            },
+            {
+              "id": "spec-compliance/no-space-other-test-targets"
+            },
+            {
+              "id": "spec-compliance/release-tests-not-updated"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/release-tests-not-updated",
+          "level": "error",
+          "message": {
+            "text": "The new preflight step breaks RELEASE-GUARD-AC02's test (no github.token outside publish, fixed preflight steps) and INSTALL-ANY-TOOL-AC04's step-name test."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_dist.py"
+                },
+                "region": {
+                  "startLine": 1181
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "blocker",
+            "slug": "release-tests-not-updated",
+            "file": "plugin/cli/tests/test_dist.py",
+            "line": 1181,
+            "ac": "DEV-PORTABLE-AC03",
+            "summary": "The new preflight step breaks RELEASE-GUARD-AC02's test (no github.token outside publish, fixed preflight steps) and INSTALL-ANY-TOOL-AC04's step-name test.",
+            "evidence": "make check on a v034 clone: FAIL test_RELEASE_GUARD_AC02_parallel_checks_gate_publication (test_dist.py:1178, :1181) and test_INSTALL_ANY_TOOL_AC04_release_workflow_parses_and_names_its_steps.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T07:21:38Z",
+            "seen_commit": "263335996642b5ca4f5b837117573e611ad036c8",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ea7a62ddc489a28a792a903fa3ad29a795b746bb0c8e5cd5b29dfab9c5cff69a"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/folder-node-test-left-in-tests",
+          "level": "error",
+          "message": {
+            "text": "Two tests still run node --test src/todos/ as an argv list and fail on Node 26.4."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_skill_verify.py"
+                },
+                "region": {
+                  "startLine": 984
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "blocker",
+            "slug": "folder-node-test-left-in-tests",
+            "file": "plugin/cli/tests/test_skill_verify.py",
+            "line": 984,
+            "ac": "DEV-PORTABLE-AC02",
+            "summary": "Two tests still run node --test src/todos/ as an argv list and fail on Node 26.4.",
+            "evidence": "test_skill_verify.py:984 and test_skill_review.py:1097; SKILL-VERIFY AC01-AC03 and SKILL-REVIEW AC01 tests fail on Node 26.4.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T07:21:38Z",
+            "seen_commit": "263335996642b5ca4f5b837117573e611ad036c8",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4d691ef3e98058da301832dc3b4f5d84fa3a6d468012315999608ee72d132bd2"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/glob-skips-dot-test-files",
+          "level": "error",
+          "message": {
+            "text": "node --test src/todos/*_test.js skips *.test.js files; with no match node runs 0 tests and exits 0, so a red run can pass. The host-plan seed tells the agent to write important.test.js."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/seeds/todo-important-host-plan/specs/001-todo-important/tasks.md"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "blocker",
+            "slug": "glob-skips-dot-test-files",
+            "file": "evals/seeds/todo-important-host-plan/specs/001-todo-important/tasks.md",
+            "line": 7,
+            "ac": "DEV-PORTABLE-AC02",
+            "summary": "node --test src/todos/*_test.js skips *.test.js files; with no match node runs 0 tests and exits 0, so a red run can pass. The host-plan seed tells the agent to write important.test.js.",
+            "evidence": "Node 26.4 scratch folder with a failing src/todos/important.test.js: sh -c 'node --test src/todos/*_test.js' prints tests 0 and exits 0.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T07:21:38Z",
+            "seen_commit": "263335996642b5ca4f5b837117573e611ad036c8",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "438aeb48ade74c24ab442800caf0a2321df76847c60d4c8298195c2f6399160b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/no-space-other-test-targets",
+          "level": "note",
+          "message": {
+            "text": "test-spec has no no-space prerequisite."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Makefile"
+                },
+                "region": {
+                  "startLine": 29
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "no-space-other-test-targets",
+            "file": "Makefile",
+            "line": 29,
+            "ac": "DEV-PORTABLE-AC01",
+            "summary": "test-spec has no no-space prerequisite.",
+            "evidence": "Makefile:29; outside the AC.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T07:21:38Z",
+            "seen_commit": "263335996642b5ca4f5b837117573e611ad036c8",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "3717631a3ca0a611bac788e6d236b842d98422b54836cdba8a89d7467d949f83"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/check-runs-filter-latest",
+          "level": "note",
+          "message": {
+            "text": "The check-runs call uses the default filter=latest; filter=all lets the head_branch loop alone decide."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/release.yml"
+                },
+                "region": {
+                  "startLine": 48
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "check-runs-filter-latest",
+            "file": ".github/workflows/release.yml",
+            "line": 48,
+            "ac": "DEV-PORTABLE-AC03",
+            "summary": "The check-runs call uses the default filter=latest; filter=all lets the head_branch loop alone decide.",
+            "evidence": "No filter parameter on the check-runs call.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T07:21:38Z",
+            "seen_commit": "263335996642b5ca4f5b837117573e611ad036c8",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "92f26ef157b12449d6dc4052d543642098d4c4a54539ecacef6dbe4b666e49fa"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "DEV-PORTABLE",
+        "last_review": {
+          "commit": "263335996642b5ca4f5b837117573e611ad036c8",
+          "spec_sha256": "f504692bf22e4d00b3d24e6fe626dc1c51627e7d66f4b4007d5958a1e1f4022d",
+          "ac_sha256": "da279baed4c2660480f557dd24dca598f91dd12e84e8704ca586b7e714b7bf3f",
+          "at": "2026-12-28T07:21:38Z",
+          "lenses": {
+            "spec-compliance": "263335996642b5ca4f5b837117573e611ad036c8",
+            "security": "263335996642b5ca4f5b837117573e611ad036c8"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}
