@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SECRETS-HARDEN-TWO",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "Spec sync: cut-off key mask treats literal \n/\r escapes as separators (no AC). Owner: change the spec.",
+      "step": "verify",
+      "at": "2026-12-28T08:26:29Z"
+    }
+  ],
+  "summary": null
+}

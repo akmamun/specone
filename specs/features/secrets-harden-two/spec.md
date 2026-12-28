@@ -73,7 +73,8 @@ command. This spec closes all four.
 
 - **Given** `mask_secret_values` in the CLI and in the review Action
 - **When** the text has a private key BEGIN line, then 8 or more key data
-  characters (base64 and whitespace), and no END line, as in a cut-off log
+  characters (base64, split by whitespace or by a literal `\n` or `\r`
+  escape as in a JSON string), and no END line, as in a cut-off log
 - **Then** the BEGIN line and the key data become `***`
 - **And** a BEGIN line with no key data after it, such as
   `HEAD = "-----BEGIN RSA PRIVATE KEY-----"`, is unchanged
@@ -117,3 +118,4 @@ command. This spec closes all four.
 - 2026-12-28: Created from the 2026-12-28 code review.
 - 2026-12-28: Constraints: the cut-off key is masking only (the audit
   search splits each kind's pattern at `.*?`); no AC changed.
+- 2026-12-28: SECRETS-HARDEN-TWO-AC03 amended: AC03: literal / escapes separate key data too, so a cut-off key inside a JSON string is masked (spec sync). Owner's choice, 2026-12-28.

@@ -1,29 +1,9 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH-SIX",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "TanmoyShome",
-    "at": "2026-12-28T07:00:55Z",
-    "hash": "9892df3abe1d53089d21e8685e782a6936f1c66f5ba343a721d2dbd72a296a29",
-    "ac_hashes": {
-      "FIX-BATCH-SIX-AC01": "e52077a5c6cf2926e8f6815d15f171a01c2bbc57d2025bac40a7d857bebda392",
-      "FIX-BATCH-SIX-AC02": "cb9f887fb1589c8b7db99d58027788ac8b7c42a3347fe74573264d14bd2b7b91",
-      "FIX-BATCH-SIX-AC03": "5931b74ba6f9bb2710e3b2fe9f9e63e994de8378163f359c03b16e5315895891",
-      "FIX-BATCH-SIX-AC04": "e0bce96e6ef31df3d634112d905314ea35711494592bbc6937df2c2d882e3b92"
-    },
-    "hash_version": 2,
-    "test_hash": "9e6164314da0daca9014fbc83a3aa43a48571c49ff8b87a1ad6244183e46f78d",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4c03636cab09749ec2a2e238ac1fbb430ed65d9f70add4d8a1b14a8a65076ef4"
-    },
-    "git": {
-      "name": "TanmoyShome",
-      "email": "tanmoy10-2099@diu.edu.bd"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -211,11 +191,27 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-28T08:26:44Z",
+      "by": "specone",
+      "note": "AC03: the waive refuses and writes nothing when the lock would land outside the project (review finding waiver-lock-outside-root; spec sync). Owner's choice, 2026-12-28.",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "e94816576b57e515c8d54932e92d3067a8faa887",
   "last_review": {
     "commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
     "at": "2026-12-28T07:33:37Z"
-  }
+  },
+  "previous_ac_hashes": {
+    "FIX-BATCH-SIX-AC01": "e52077a5c6cf2926e8f6815d15f171a01c2bbc57d2025bac40a7d857bebda392",
+    "FIX-BATCH-SIX-AC02": "cb9f887fb1589c8b7db99d58027788ac8b7c42a3347fe74573264d14bd2b7b91",
+    "FIX-BATCH-SIX-AC03": "5931b74ba6f9bb2710e3b2fe9f9e63e994de8378163f359c03b16e5315895891",
+    "FIX-BATCH-SIX-AC04": "e0bce96e6ef31df3d634112d905314ea35711494592bbc6937df2c2d882e3b92"
+  },
+  "previous_hash_version": 2
 }

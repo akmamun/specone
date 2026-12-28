@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "DEV-PORTABLE",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "Spec sync: macOS gate counts only GitHub Actions runs (no AC). Owner: change the spec.",
+      "step": "verify",
+      "at": "2026-12-28T08:26:29Z"
+    }
+  ],
+  "summary": null
+}

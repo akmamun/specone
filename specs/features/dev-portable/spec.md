@@ -64,8 +64,9 @@ have passed, because the release workflow never checks them.
 - **Given** a pushed release tag
 - **When** the release workflow's `publish` job runs
 - **Then** its first step reads the check runs of the tagged commit and
-  stops with an error unless an `os-tests (macos-latest)` run from a check
-  suite on `main` finished with `success`
+  stops with an error unless an `os-tests (macos-latest)` run that GitHub
+  Actions made (app `github-actions`), from a check suite on `main`,
+  finished with `success`
 - **And** the `publish` job's permissions add only `checks: read`; the
   other jobs still hold no token (RELEASE-GUARD-AC02)
 
@@ -90,3 +91,4 @@ have passed, because the release workflow never checks them.
   `src/lib/price.test.ts`, which fails; two quoted globs keep the run to
   `src/todos/`.
 - 2026-12-28: DEV-PORTABLE-AC02 amended: AC02 again: plain node --test runs the seed's unrelated .ts test on Node 26; two quoted globs under src/todos. Owner's choice, 2026-12-28.
+- 2026-12-28: DEV-PORTABLE-AC03 amended: AC03: only a run that GitHub Actions made counts (review finding gate-trusts-any-app-check-run; spec sync). Owner's choice, 2026-12-28.

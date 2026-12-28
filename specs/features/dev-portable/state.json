@@ -1,28 +1,9 @@
 {
   "schema_version": 1,
   "id": "DEV-PORTABLE",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "TanmoyShome",
-    "at": "2026-12-28T07:30:05Z",
-    "hash": "460cc3034760c7f92dedd77cd4ec538d9ded8fb49ba6f730a80fcfa51d24bd63",
-    "ac_hashes": {
-      "DEV-PORTABLE-AC01": "a5c66835355ed4d446027a0f2e580ce592dcf5b9998b40e886aaba77673dbb8a",
-      "DEV-PORTABLE-AC02": "1d4af9f143dcf7ca8ab52c95c4fba0ee0449cab95f6d199d2e646d61a6d7feb4",
-      "DEV-PORTABLE-AC03": "42e8ef8f9a697bed0753e4ed0d0752e34e80e55a9e1fc74f38f9053945cd18e0"
-    },
-    "hash_version": 2,
-    "test_hash": "2d53cf100170e831244f18053876495f44362d5a99db07d7fcff32eac224fa58",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "03ab908724ba0f330af9949bd78ff3c7265b71c89529c41d3702bc42520b6f0b"
-    },
-    "git": {
-      "name": "TanmoyShome",
-      "email": "tanmoy10-2099@diu.edu.bd"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -325,6 +306,15 @@
       "note": "review clean; F4, F8 waived by owner",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-28T08:26:45Z",
+      "by": "specone",
+      "note": "AC03: only a run that GitHub Actions made counts (review finding gate-trusts-any-app-check-run; spec sync). Owner's choice, 2026-12-28.",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "6fbbfdf2f7fe2b6fdf6b959b28ea34b0103d6033",
@@ -334,7 +324,7 @@
   },
   "previous_ac_hashes": {
     "DEV-PORTABLE-AC01": "a5c66835355ed4d446027a0f2e580ce592dcf5b9998b40e886aaba77673dbb8a",
-    "DEV-PORTABLE-AC02": "662483ca43369d26e422d77f87dd023a7d767e01ab8203d3a5901a40f6c19fee",
+    "DEV-PORTABLE-AC02": "1d4af9f143dcf7ca8ab52c95c4fba0ee0449cab95f6d199d2e646d61a6d7feb4",
     "DEV-PORTABLE-AC03": "42e8ef8f9a697bed0753e4ed0d0752e34e80e55a9e1fc74f38f9053945cd18e0"
   },
   "previous_hash_version": 2

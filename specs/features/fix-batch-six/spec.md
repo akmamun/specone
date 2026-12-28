@@ -62,6 +62,8 @@ thread can create a file anyone can write.
 - **When** two `specone audit waive` runs for different findings overlap
 - **Then** the waiver file has both waivers
 - **And** the read and the write happen under the waiver file's lock
+- **And** when `.specone` or `.specone/state` is a symlink to a folder
+  outside the project, the waive stops with an error and writes no file
 
 ### FIX-BATCH-SIX-AC04: Writing a file never sets the umask to 0
 
@@ -82,3 +84,4 @@ thread can create a file anyone can write.
 ## History
 
 - 2026-12-28: Created from the 2026-12-28 code review.
+- 2026-12-28: FIX-BATCH-SIX-AC03 amended: AC03: the waive refuses and writes nothing when the lock would land outside the project (review finding waiver-lock-outside-root; spec sync). Owner's choice, 2026-12-28.
