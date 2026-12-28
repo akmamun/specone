@@ -24,7 +24,7 @@ from specone.command import (
     add_command,
     global_flags,
 )
-from specone.project import Project
+from specone.project import Project, app_for
 from specone.secrets import (
     is_regular_file,
     is_secret,
@@ -32,7 +32,7 @@ from specone.secrets import (
     read_bounded,
     walk_files,
 )
-from specone.spec import relative
+from specone.spec import Spec, relative
 from specone.state import (
     Move,
     Refusal,
@@ -374,10 +374,7 @@ def _knowledge_issues(project: Project, *, moved: bool) -> list[Issue]:
         blocks = parse_patterns(text, rel) if in_patterns else None
         if in_patterns:
             issues += _heading_issues(rel, lines)
-            folder = _app_patterns_folder(rel)
-            if folder is not None:
-                chars, per_spec = sizes.get(folder, (0, False))
-                sizes[folder] = (chars + len(text), per_spec or not rel.endswith(PATTERNS_FILE))
+            _add_size(sizes, rel, text)
         for line, value in _citations(text):
             if not _exists(project, bases, value, cache):
                 issues.append(
@@ -451,6 +448,70 @@ def _app_patterns_folder(rel: str) -> str | None:
     return folder.as_posix()
 
 
+def _add_size(sizes: dict[str, tuple[int, bool]], rel: str, text: str) -> None:
+    """Adds a pattern file to its app folder's size (KNOWLEDGE-FRESH-AC04, LOOP-SPEED-AC01).
+
+    Args:
+        sizes: Per app folder, the pattern characters together and whether
+            a `patterns/*.md` file exists; updated in place.
+        rel: The pattern file, root-relative POSIX.
+        text: Its text.
+    """
+    folder = _app_patterns_folder(rel)
+    if folder is not None:  # the common folder is never an app folder
+        chars, per_spec = sizes.get(folder, (0, False))
+        sizes[folder] = (chars + len(text), per_spec or not rel.endswith(PATTERNS_FILE))
+
+
+def _pattern_tokens(chars: int) -> int:
+    """Returns the tokens of pattern characters (CLI-CONTEXT-AC01: `context.tokens`)."""
+    return (chars + 3) // 4
+
+
+def _patterns_budget(project: Project) -> int:
+    """Returns `[knowledge] patterns_token_budget`, else the default (KNOWLEDGE-FRESH-AC04)."""
+    table = project.config.get("knowledge")
+    budget = table.get("patterns_token_budget") if isinstance(table, dict) else None
+    if not isinstance(budget, int) or isinstance(budget, bool) or budget <= 0:
+        return DEFAULT_PATTERNS_BUDGET
+    return budget
+
+
+def _over_budget(project: Project, spec: Spec) -> str | None:
+    """Tells why the spec's app pattern files block the record (LOOP-SPEED-AC01).
+
+    Args:
+        project: The project.
+        spec: The spec being recorded.
+
+    Returns:
+        The refusal message when the app's `patterns.md` and `patterns/*.md`
+        hold more tokens than the budget (counted as `_budget_issues` does),
+        else None; a spec with no app, or an app with no pattern files, never
+        blocks.
+    """
+    app = app_for(project, spec)
+    name = app.get("name") if app else None
+    if not isinstance(name, str) or not name:
+        return None
+    folder = (APPS_DIR / name).as_posix()
+    sizes: dict[str, tuple[int, bool]] = {}
+    for path in knowledge_paths(project):
+        rel = relative(path, project.root)
+        text = _read(path) if _in_patterns_place(rel) else None
+        if text is not None:
+            _add_size(sizes, rel, text)
+    tokens = _pattern_tokens(sizes.get(folder, (0, False))[0])
+    budget = _patterns_budget(project)
+    if tokens <= budget:
+        return None
+    return (
+        f"patterns_over_budget: {folder} pattern files hold {tokens} tokens, over [knowledge] "
+        f"patterns_token_budget = {budget}; merge the per-spec files in patterns/ into "
+        "patterns.md, shorten or drop entries, then record again"
+    )
+
+
 def _budget_issues(project: Project, sizes: dict[str, tuple[int, bool]]) -> list[Issue]:
     """Warns about each app whose pattern files are over the budget (KNOWLEDGE-FRESH-AC04).
 
@@ -462,13 +523,10 @@ def _budget_issues(project: Project, sizes: dict[str, tuple[int, bool]]) -> list
     Returns:
         One `patterns_over_budget` warning per app folder over the budget.
     """
-    table = project.config.get("knowledge")
-    budget = table.get("patterns_token_budget") if isinstance(table, dict) else None
-    if not isinstance(budget, int) or isinstance(budget, bool) or budget <= 0:
-        budget = DEFAULT_PATTERNS_BUDGET
+    budget = _patterns_budget(project)
     issues: list[Issue] = []
     for folder, (chars, per_spec) in sorted(sizes.items()):
-        tokens = (chars + 3) // 4  # CLI-CONTEXT-AC01: the formula of `context.tokens`
+        tokens = _pattern_tokens(chars)
         if tokens <= budget:
             continue
         merge = (
@@ -820,6 +878,9 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             f"knowledge lines cite sources that do not exist: {_missing_sources(issues)}; "
             "correct each source from the code or drop the line, then record again"
         )
+    over = _over_budget(project, spec)
+    if over is not None:
+        raise SpeconeError(over)
     record: dict[str, Any] = {}
 
     def write(state: StateData) -> None:

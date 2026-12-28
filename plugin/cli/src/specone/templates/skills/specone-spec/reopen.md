@@ -42,6 +42,12 @@ An ID resumes the spec where it is, or reopens it for a change.
      exits 1 with "amend without --source to rebuild", run it once more
      without `--source`; on any other error show its `error` and go to
      **Finish**.
+   - When the hand-over is a review "fix it and name it" answer (a finding
+     whose fix adds a behavior no AC names): add the behavior to that AC
+     (or the new AC), validate as above, and run
+     `specone amend <ID> --note -` (stdin: the finding ID and the
+     behavior). After the owner's approval the fix is built
+     test-first under the amended AC.
    - Any other reopen of a spec `blocked` from an amendable state
      (`approved` to `verifying`): as the first case.
    - `draft`, `spec_review`: leave it. Edit the spec.

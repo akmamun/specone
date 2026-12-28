@@ -1564,6 +1564,22 @@ def _timeout(value: str) -> int:
     return int(value)
 
 
+def _run_timeout(args: argparse.Namespace, app: dict[str, Any] | None) -> int:
+    """Returns the run's limit: `--timeout`, else `[[apps]].timeout_s`, else 900 (LOOP-SPEED-AC07).
+
+    Args:
+        args: The parsed arguments.
+        app: The spec's app, or None; `load_config` already checked its value.
+
+    Returns:
+        The seconds before the run is stopped.
+    """
+    if args.timeout is not None:
+        return int(args.timeout)
+    value = app.get("timeout_s") if app else None
+    return value if isinstance(value, int) and not isinstance(value, bool) else DEFAULT_TIMEOUT_S
+
+
 def _count(value: str) -> int:
     """Parses `--estimated-files`.
 
@@ -1656,8 +1672,9 @@ def register(subparsers: Subparsers) -> None:
     testrun.add_argument(
         "--timeout",
         type=_timeout,
-        default=DEFAULT_TIMEOUT_S,
-        help=f"seconds before the run is stopped (default {DEFAULT_TIMEOUT_S})",
+        default=None,
+        help=f"seconds before the run is stopped (default: [[apps]].timeout_s, else "
+        f"{DEFAULT_TIMEOUT_S})",
     )
     testrun.add_argument(
         "--skip-proven",
@@ -2934,7 +2951,7 @@ def _run_and_record(
         run_cwd = box.root / rel_cwd if box is not None and box.root is not None else cwd
         started_at = now_iso()
         clock = _run_clock()
-        exit_code, timed_out, output = _execute(command, run_cwd, args.timeout)
+        exit_code, timed_out, output = _execute(command, run_cwd, _run_timeout(args, app))
         duration = round(_run_clock() - clock, 3)  # real time, sleep included (AC10)
         # A linked dependency folder can load uncommitted work-tree code (an
         # editable install), so such a run keeps the work tree's `dirty`.

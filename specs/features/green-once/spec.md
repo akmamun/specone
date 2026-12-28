@@ -111,3 +111,4 @@ How measured: CLI tests for AC01 to AC03; in the next batch, count per commit th
 - 2026-12-23: Created (owner: all 8 improvements in v0.32).
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-green-once.md.
 - 2026-12-25: Amended by E2E-FIXES: GREEN-ONCE-AC02: outside `implementing` a green run (with or without `--skip-proven`) is refused before it runs, as E2E-FIXES-AC07 and the CLI-WORKFLOW-AC04 amendment require, instead of running without reuse. AC text unchanged.
+- 2026-12-27: Amended by LOOP-SPEED: GREEN-ONCE-AC04: the no-behavior fix steps run the spec-scoped green run without `--skip-proven` (LOOP-SPEED-AC06). AC text unchanged.

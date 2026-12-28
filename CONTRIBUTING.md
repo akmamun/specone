@@ -115,6 +115,9 @@ The full index of docs is [docs/README.md](docs/README.md).
 - Tests are lean: one or two per Then/And clause. Red and green runs run
   only the spec's own tests (`make test-spec SPEC=<ID>`); the full suite
   runs for recorded runs (verify) only.
+- When you limit parallel test runs with a test slot (any gate or queue),
+  wait for the slot before `specone testrun`, never inside `--cmd`: the
+  wait counts toward the timeout (`[[apps]].timeout_s`, 1800 for `cli`).
 - In a track worktree, move the spec to `implementing` there and record
   red, then green, with `make test-spec SPEC=<ID>`. Commit its
   `state.json` with the code. Leave that spec's `state.json` on the

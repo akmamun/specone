@@ -16,6 +16,11 @@ test = "make -C ../.. test"
 test_spec = "make -C ../.. test-spec SPEC={id}"
 # CLEAN-RUN: verify runs in a clean checkout of HEAD (.venv is linked in).
 clean_run = true
+# LOOP-SPEED-AC04: implement runs these before the green run.
+lint = "make -C ../.. lint"
+typecheck = "make -C ../.. typecheck"
+# LOOP-SPEED-AC07: a busy machine's full check takes up to about 1,570 s.
+timeout_s = 1800
 
 # The spec-aware PR review Action (D0038).
 [[apps]]

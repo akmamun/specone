@@ -141,7 +141,8 @@ If unavailable or unauthorized, use its checklist inline.
    - `{"status": "blocked" ...}` or `handoff` from any agent (also in the quick lane):
      read **Agent results** in [when-stuck.md](when-stuck.md).
    - Never run a green testrun per task: the one green run is step 8.
-8. **Green run.** After the last code task, run
+8. **Green run.** After the last code task, follow **Lint and typecheck**
+   in [when-stuck.md](when-stuck.md), then run
    `specone testrun <ID> --phase green --json`, again the spec's own tests.
    Never add `--cmd` to it, except exactly the red run's `--cmd` when it had one.
    - Fail: read **Green run failures** in [when-stuck.md](when-stuck.md).

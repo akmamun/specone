@@ -76,6 +76,19 @@ separate small pull request), so other branches get it.
   then a fresh agent for the same task. A second invalid envelope for
   the same task: stop and ask.
 
+## Lint and typecheck
+
+Before the green run (step 8, and after a fix in **Fix mode**): for each
+of `app.lint` and `app.typecheck` from `specone context <ID> --json`
+that is set, run it once from the app folder with the shell tool, not
+through `specone testrun` (no run is recorded). On a failure, a fresh
+implementer fixes a non-test file and a fresh test-writer fixes a test
+file without changing what a test checks; then both run again (one round
+is one run of each set command; a command that cannot start fails the
+round); after 3 failed rounds, stop in `implementing`, show the output
+tail and ask the user, as for green failures. An unset command is
+skipped without a message.
+
 ## Green run failures
 
 - Fail: give the output tail to a fresh implementer, then run green
@@ -84,15 +97,15 @@ separate small pull request), so other branches get it.
 
 ## Fix mode
 
+- After each fix, run **Lint and typecheck** above before the green run.
 - A fix that changes behavior: a test that fails without it, red run, fix,
   green run, as in the skill's steps 6 to 8.
 - A fix that changes no behavior (lint, types, a nit, removing unneeded
   code): commit the fix (a green run with uncommitted files does not
   count), then the green run
-  `specone testrun <ID> --phase green --skip-proven --json`
-  (never with `--cmd`; a result with `"skipped": "proven"` is a passing
-  green run: another spec's clean run of the full test at HEAD, or this
-  spec's own), then leave with
+  `specone testrun <ID> --phase green --json` with no `--cmd`, never
+  with one (the spec's own tests when the app has a spec-scoped command,
+  else the app's `test`), then leave with
   `specone state set <ID> <next> --by specone --no-behavior-change --note - --json`
   (stdin: `<review|verify> fix <name>, no behavior change`). It waives only
   the red/green check; a missing task review or an open major still stops

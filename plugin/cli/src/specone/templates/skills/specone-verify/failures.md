@@ -84,9 +84,9 @@ Neither the spec's front matter `test` nor the app's `test` is set (and
      recorded as usual, and the implement step makes its normal move.
    - A fix that changes no behavior (lint, typecheck): change the code and
      commit it (a green run with uncommitted files does not count), run
-     `specone testrun <ID> --phase green --skip-proven --json` with no
-     `--cmd` (the app's full test; a result with `"skipped": "proven"` is a
-     passing green run, reused from a clean run of it at HEAD), then `specone state set <ID> <next> --by specone
+     `specone testrun <ID> --phase green --json` with no `--cmd` (the
+     spec's own tests when the app has a spec-scoped command, else the
+     app's `test`; verify's full check still runs after), then `specone state set <ID> <next> --by specone
      --no-behavior-change --note - --json` (stdin: verify fix <check>, no
      behavior change). `<next>` is `reviewing` in the full lane and `verifying` in the
      quick lane (the CLI allows no other move out of `implementing`).
