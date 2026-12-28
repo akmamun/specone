@@ -1,10 +1,10 @@
 ---
 id: EVAL-REPLAY
 title: The eval runner answers Next-line replies and replays saved transcripts offline
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [evals/agent/runner.py, evals/README.md, CONTRIBUTING.md]
+code: [evals/agent/runner.py, evals/README.md, CONTRIBUTING.md, CHANGELOG.md]
 test: make -C ../.. test-spec SPEC=EVAL-REPLAY
 tests: [evals/agent/tests/]
 depends_on: [CLEAR-QUESTIONS, OWNER-INPUT, RELEASE-EVAL]
@@ -102,3 +102,4 @@ The paid release eval (`make release-eval`, RELEASE-EVAL) plays a simulated user
 - 2026-12-28: Spec review applied: AC03 split into AC03 (scoring), AC04 (bad input) and AC05 (docs); differs-line format, all-skipped and empty-transcript cases; AC01 and AC02 edge cases; reply order and Glossary terms.
 - 2026-12-28: Amended AC03 after the spec sync (owner): `--replay` skips a `questions` check with `before_file`; a `differs` line's `<old>` is `<none>` for the last turn and for a turn followed by the next `say` message.
 - 2026-12-28: EVAL-REPLAY-AC03 amended: Spec sync, owner chose "change the spec": AC03 now names the `before_file` skip for `questions` in --replay and the `differs` rule (`<old>` is `<none>` for the last turn and before the next `say` message), as the code does.
+- 2026-12-28: Done (full lane); change note changes/2026-12-28-eval-replay.md.
