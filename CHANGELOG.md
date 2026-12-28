@@ -113,6 +113,11 @@ The detailed log of how 0.1.0 was built is in
   and .NET file writes, and refuses pull request approvals sent with raw
   HTTP; the owner's approve and waive words end at a marker pasted text is
   unlikely to hold (GUARD-SHELL).
+- The guard allows a code search such as `grep -rn 'process.env\.' src`,
+  refuses a proof-file rollback written with git pathspec magic (`:/`) or
+  case-blind matching, checks an approval body that curl or wget reads
+  from a file inside the project, and treats `service-account*.json` and
+  `*-service-account*.json` as secret files (GUARD-GAPS-THREE).
 
 ### Evals
 
