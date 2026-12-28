@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/assets/logo.png" alt="specone logo" width="500">
+  <img src="docs/assets/logo.png" alt="specone" width="500">
 </p>
 
 <p align="center">
   <a href="https://github.com/visieai/specone/actions/workflows/ci.yml"><img src="https://github.com/visieai/specone/actions/workflows/ci.yml/badge.svg?event=merge_group" alt="CI"></a>
   <a href="https://github.com/visieai/specone/releases"><img src="https://img.shields.io/github/v/release/visieai/specone" alt="Release"></a>
   <a href="#requirements"><img src="https://img.shields.io/badge/python-3.11%2B-blue.svg" alt="Python 3.11+"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License-MIT"></a>
 </p>
 
 Spec-driven development for AI coding agents, with tests proven red then green by a CLI.
