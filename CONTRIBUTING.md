@@ -215,6 +215,11 @@ DOCS-PLAIN-AC04 sentence rule fails on a sentence over 40 words, and prints
   writes it. It runs three scenarios at once (`--jobs 3`). The table's
   `Failed checks` column names the checks a failed scenario missed. The
   transcripts of the failed runs are kept in `build/release-eval`.
+- Before `make release-eval`, run the free pre-check when a change touched a
+  skill's question or last line: replay the last saved transcripts with
+  `python3 evals/agent/runner.py <scenario> --replay <transcript.json>`
+  (EVAL-REPLAY). It starts no agent and costs nothing. It shows which checks
+  still pass and which replies the runner would now send differently.
 - The owner may also run `make tool-live` (TOOL-LIVE) once per release: one
   headless spec scenario in Gemini CLI, OpenCode, Codex, Antigravity
   (TOOL-LIVE-AGY) and Copilot CLI (TOOL-LIVE-MORE), scored from the files.

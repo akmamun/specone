@@ -77,6 +77,12 @@ The detailed log of how 0.1.0 was built is in
   owner steps warn and run in the plugin CLI instead; `specone init`
   rewrites a launcher an older specone wrote and otherwise keeps it with
   the new warning `launcher_kept` (GUARD-SELF).
+- Release eval tooling: the simulated user now answers a reply that ends
+  with a `` Next: `<text>` `` answer line, and reads a `Recommended:` line
+  after one blank line as part of its lettered question. The new
+  `runner.py --replay <transcript>` scores a saved transcript against a
+  scenario offline, as a free check before a paid `make release-eval`
+  (EVAL-REPLAY).
 
 ### Fixed
 
