@@ -27,6 +27,9 @@
               "id": "spec-compliance/no-space-other-test-targets"
             },
             {
+              "id": "spec-compliance/progress-dev-portable-status-stale"
+            },
+            {
               "id": "spec-compliance/progress-names-plain-node-test"
             },
             {
@@ -495,18 +498,66 @@
               "file_sha256": "111705eda911e3285536448ad6401d199c3b81c8e4d3afa84146664c8019e4d6"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/progress-dev-portable-status-stale",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "PROGRESS.md still gives DEV-PORTABLE as reviewing with F4/F8 waivers pending, and FIX-BATCH-SIX as verifying."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/PROGRESS.md"
+                },
+                "region": {
+                  "startLine": 45
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "progress-dev-portable-status-stale",
+            "file": "docs/PROGRESS.md",
+            "line": 45,
+            "ac": null,
+            "summary": "PROGRESS.md still gives DEV-PORTABLE as reviewing with F4/F8 waivers pending, and FIX-BATCH-SIX as verifying.",
+            "evidence": "PROGRESS.md:42-52 vs `specone findings list DEV-PORTABLE` (F4, F8 waived) and the state files (FIX-BATCH-SIX done, DEV-PORTABLE verifying).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T08:55:06Z",
+            "seen_commit": "972775bb5ac30059de9b3d5d2e40d79c8ba230fb",
+            "fixed_at": "2026-12-28T08:56:01Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "4efe6b7b0ac8378aa6bfb27d68cc7a8766ca4e7b",
+              "at": "2026-12-28T08:56:01Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "7d8f6c324b3e85512ee42aa4751f5f6952e4538f0d41c7c7b9e46a23c9cc015a"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "DEV-PORTABLE",
         "last_review": {
-          "commit": "a99eedce114c9f60e814c3cdfe2e16b30c0becf2",
-          "spec_sha256": "74b83980ddf098f3c71ff92f9b8b43844b5310b3cc497eb51673c9bc929c0bc1",
-          "ac_sha256": "953f9fb00771c7ff2e3223326629f23c9531378fdd04dec261f7dc3ba76ead6a",
-          "at": "2026-12-28T07:42:06Z",
+          "commit": "4efe6b7b0ac8378aa6bfb27d68cc7a8766ca4e7b",
+          "spec_sha256": "611b1f2cf5454052c864c3b58dcc397e2e848441a221c86be63ab28a6893eaa3",
+          "ac_sha256": "30add831d23cee7035c71b69867acf226afb73fab606e6b1d658a9df53958b72",
+          "at": "2026-12-28T08:56:01Z",
           "lenses": {
-            "spec-compliance": "a99eedce114c9f60e814c3cdfe2e16b30c0becf2",
-            "security": "a99eedce114c9f60e814c3cdfe2e16b30c0becf2"
+            "spec-compliance": "4efe6b7b0ac8378aa6bfb27d68cc7a8766ca4e7b",
+            "security": "4efe6b7b0ac8378aa6bfb27d68cc7a8766ca4e7b"
           },
           "base_from": "last_review",
           "dirty_lenses": []

@@ -344,7 +344,7 @@
 ## How a CI job skips on a pull request and fails closed
 
 - Use: `.github/workflows/ci.yml:157` (no job-level `if:`; each step has `github.event_name != 'pull_request'`, so the required check still reports)
-- Helper: `os-tests` macOS runs on Linux with steps skipped on PRs and the queue, so wait for the main push run before a tag; tests use `RUNS_ON` and `OS_STEP_IF`
+- Helper: `os-tests` macOS runs on Linux with steps skipped on PRs and the queue; the release `publish` gate counts only the main push run; tests use `RUNS_ON` and `OS_STEP_IF`
 - Paths: `.github/workflows/ci.yml`, `plugin/cli/tests/test_ci_queue_macos.py`, `plugin/cli/tests/test_ci_hygiene.py`
 
 ## How CI stays fast
@@ -379,7 +379,7 @@
 
 ## How make check and the commit hook run
 
-- Use: `Makefile:92` (`check_jobs.py` runs jobs at once, failing logs last)
+- Use: `Makefile:97` (`check_jobs.py` runs jobs at once, failing logs last)
 - Helper: `make setup` runs `install_hook.py`, which copies the hook (rerun after a hook change) and keeps another `core.hooksPath`; `dup_check.py` only warns
 - Paths: `Makefile`, `scripts/check_jobs.py`, `scripts/install_hook.py`, `scripts/dup_check.py`
 
