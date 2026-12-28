@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH-SIX",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "TanmoyShome",
@@ -122,6 +122,15 @@
       "at": "2026-12-28T07:08:16Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T07:11:56Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
