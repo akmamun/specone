@@ -23,12 +23,12 @@ feat(SECRETS-HARDEN-TWO): close the secret-masking and path gaps from the 2026-1
 | Phase | Command | Exit code | Time |
 |---|---|---|---|
 | red | `make -C ../.. test-spec SPEC=SECRETS-HARDEN-TWO` | 2 | 2026-12-28T07:03:08Z (1.8 s) |
-| green | `make -C ../.. test-spec SPEC=SECRETS-HARDEN-TWO` | 0 | 2026-12-28T08:28:13Z (2.0 s) |
-| verify | `make -C ../.. check` | 0 | 2026-12-28T08:28:57Z (226 s, proven by FIX-BATCH-SIX at the same commit) |
+| green | `make -C ../.. test-spec SPEC=SECRETS-HARDEN-TWO` | 0 | 2026-12-28T08:49:06Z (1.7 s) |
+| verify | `make -C ../.. check` | 0 | 2026-12-28T08:50:05Z (182 s) |
 
 ## Review
 
-Review: 8 findings; by severity: blocker 0, major 1, minor 4, nit 3; by lens: security 3, spec-compliance 5; open 0, fixed 8, waived 0.
+Review: 10 findings; by severity: blocker 0, major 1, minor 5, nit 4; by lens: security 3, spec-compliance 7; open 0, fixed 10, waived 0.
 
 ## Waivers
 

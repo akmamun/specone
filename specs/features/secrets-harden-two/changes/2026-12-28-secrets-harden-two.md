@@ -4,7 +4,7 @@
 - Date: 2026-12-28
 - Spec: `specs/features/secrets-harden-two/spec.md`
 - Commit range: a156a05a..feat/secrets-harden-two (merge base with main; the branch also holds the rest of v0.34)
-- Review: 8 findings; by severity: blocker 0, major 1, minor 4, nit 3; by lens: security 3, spec-compliance 5; open 0, fixed 8, waived 0.
+- Review: 10 findings; by severity: blocker 0, major 1, minor 5, nit 4; by lens: security 3, spec-compliance 7; open 0, fixed 10, waived 0.
 
 ## What changed
 
@@ -29,6 +29,7 @@
 - The cut-off key and Bearer forms are masking only (`CUT_KEY_RE`, `BEARER_RE`): the audit splits each kind's pattern at `.*?`, so adding them as kinds would have broken it. Recorded in the spec's Constraints.
 - `git push` does not run fsmonitor, so `pr.py`'s push argv is unchanged (FLOW-SHIP-AC02 checks it exactly).
 - Review round 1 found a major regression (the Windows name replaced the raw name) and five smaller gaps; round 2 found the missing 8-character minimum and a stale regex in design.md; round 3 was clean.
+- The review of the amended AC03 asked for an Action test of the JSON-escaped key and a 7-character case; both were added (tests only, no behavior change).
 - Spec sync found the JSON-escape separators had no AC. The owner chose to change the spec: AC03 was amended and approved again; the move back to reviewing was marked no behavior change.
 - Verify ran `make check` from a clone whose path has no space. Waivers: none. Forced moves: none.
 
