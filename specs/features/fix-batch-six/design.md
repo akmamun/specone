@@ -14,8 +14,9 @@ None.
   `folder.rmdir()` each get their own `suppress(OSError)`, so a spec file
   that was never written no longer skips the folder removal.
 - AC03: `run_waive` wraps `load_waivers` through `write_waivers` in
-  `state.locked(project.root / WAIVER_FILE)`. The lock file sits under
-  `.specone/`, whose `.gitignore` already has `*.lock`.
+  `state.locked(local_file(project, "audit-waivers.toml"))`. The lock file
+  sits in `.specone/state/`, which `runtime_dir` keeps inside the root
+  (review finding waiver-lock-outside-root), and which is git-ignored.
 - AC04: `state._UMASK`, read once when the module loads (before any
   thread); `write_text_atomic` uses it and never calls `os.umask`.
 

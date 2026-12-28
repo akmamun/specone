@@ -155,7 +155,7 @@ class WaiveLockTest(unittest.TestCase):
     def test_FIX_BATCH_SIX_AC03_read_and_write_under_the_lock(self) -> None:
         import fcntl
 
-        lock = self.root / (audit.WAIVER_FILE + ".lock")
+        lock = self.root / ".specone" / "state" / "audit-waivers.toml.lock"
         held: list[bool] = []
         real = audit.write_waivers
 
