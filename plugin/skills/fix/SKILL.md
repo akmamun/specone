@@ -1,6 +1,6 @@
 ---
 name: fix
-description: Fix a bug the safe way: write down what should happen, prove the bug with a failing test, then fix the code. Use when something works wrong.
+description: "Fix a bug the safe way: write down what should happen, prove the bug with a failing test, then fix the code. Use when something works wrong."
 argument-hint: "<what is wrong>"
 license: MIT
 metadata:

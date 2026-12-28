@@ -76,7 +76,7 @@ from specone.stack.python import (
     read_pyproject,
     requirement_files,
 )
-from specone.state import STATE_FILE, write_json_atomic, write_text_atomic
+from specone.state import STATE_FILE, locked, write_json_atomic, write_text_atomic
 
 SCHEMA = "specone.audit/1"
 OSV_API = "https://api.osv.dev/v1"
@@ -3076,19 +3076,20 @@ def run_waive(args: argparse.Namespace, project: Project) -> Result:
             f"`specone audit waive {ident} --reason <reason> --by <name>` in a terminal"
         )
     today = today_utc()
-    stored = load_waivers(project.root, today)
-    if stored.broken:  # WAIVER-STORE-AC04: a hand-edited file is never overwritten
-        raise SpeconeError(
-            f"{WAIVER_FILE} is not valid TOML or has a broken entry (see the warnings of "
-            "`specone audit`); fix or delete it by hand; nothing was written"
-        )
-    until = (date.fromisoformat(today) + timedelta(days=WAIVER_DAYS)).isoformat()
-    waiver = {
-        "id": ident,
-        "by": cast(str, _masked(by)),
-        "reason": cast(str, _masked(reason)),
-        "at": today,
-        "until": until,
-    }
-    write_waivers(project.root, new_store(stored, [waiver], today) or [waiver])
+    with locked(project.root / WAIVER_FILE):  # read to write: no waive is lost (FIX-BATCH-SIX-AC03)
+        stored = load_waivers(project.root, today)
+        if stored.broken:  # WAIVER-STORE-AC04: a hand-edited file is never overwritten
+            raise SpeconeError(
+                f"{WAIVER_FILE} is not valid TOML or has a broken entry (see the warnings of "
+                "`specone audit`); fix or delete it by hand; nothing was written"
+            )
+        until = (date.fromisoformat(today) + timedelta(days=WAIVER_DAYS)).isoformat()
+        waiver = {
+            "id": ident,
+            "by": cast(str, _masked(by)),
+            "reason": cast(str, _masked(reason)),
+            "at": today,
+            "until": until,
+        }
+        write_waivers(project.root, new_store(stored, [waiver], today) or [waiver])
     return Result(WAIVE_SCHEMA, {"waiver": waiver}, 0, f"Waived {ident} until {until}.")
