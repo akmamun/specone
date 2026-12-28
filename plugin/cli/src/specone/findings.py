@@ -1250,6 +1250,14 @@ def register(subparsers: Subparsers) -> None:
             "matched red run), without secret files; with no base it exits 1"
         ),
     )
+    scope.add_argument(
+        "--fixes",
+        action="store_true",
+        help=(
+            "with --task: only the task's commits since its last task review, each "
+            "against its parent; else the whole task, with the reason"
+        ),
+    )
     synced = actions.add_parser(
         "synced",
         parents=[global_flags()],
@@ -1314,7 +1322,11 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             raise UsageError(f"--full and {other} cannot be used together")  # FULL-DIFF-AC03
         if task is not None and args.base is not None:
             raise UsageError("--task and --base cannot be used together")
-        return _scope(project, find_spec(project, args.id), args.base, task, full=args.full)
+        if args.fixes and task is None:
+            raise UsageError("--fixes needs --task N")  # REVIEW-COST-AC02
+        return _scope(
+            project, find_spec(project, args.id), args.base, task, full=args.full, fixes=args.fixes
+        )
     if action == "synced":
         return _record_sync(project, find_spec(project, args.id))
     if args.type not in WAIVER_TYPES:  # WAIVE-ONE-AC01: checked before anything is read
@@ -2401,10 +2413,32 @@ def task_range(project: Project, spec: Spec, task: str) -> tuple[str, str]:
     Raises:
         SpeconeError: When no commit of the task is found.
     """
+    found = _task_commits(project, spec, task)
+    if not found:
+        raise SpeconeError(
+            f"no commit for task {task} of {spec.id}: expected a subject like "
+            f"`feat({spec.id}): ...` and a `Task: {task}` line"
+        )
+    oldest_parents = found[-1][1]
+    return oldest_parents[0] if oldest_parents else EMPTY_TREE, found[0][0]
+
+
+def _task_commits(project: Project, spec: Spec, task: str) -> list[tuple[str, list[str]]]:
+    """Lists the commits of one plan task, newest first, with their parents.
+
+    Args:
+        project: The project.
+        spec: The spec.
+        task: The task number.
+
+    Returns:
+        (commit, parents) pairs from the newest 2,000 commits of HEAD; empty
+        when there are none or `git log` fails.
+    """
     out = secrets.git(project.root, "log", "-n", "2000", "--format=%H%x00%P%x00%B%x1e", "HEAD")
     subject_re = scope_re(str(spec.id))
     trailer = f"Task: {task}"
-    found: list[tuple[str, str]] = []
+    found: list[tuple[str, list[str]]] = []
     for record in os.fsdecode(out or b"").split("\x1e"):
         parts = record.strip("\n").split("\0")
         if len(parts) < 3:
@@ -2412,13 +2446,62 @@ def task_range(project: Project, spec: Spec, task: str) -> tuple[str, str]:
         commit, parents, body = parts[0].strip(), parts[1].split(), parts[2]
         lines = [line.strip() for line in body.splitlines()]
         if lines and subject_re.match(lines[0]) and trailer in lines[1:]:
-            found.append((commit, parents[0] if parents else EMPTY_TREE))
-    if not found:
-        raise SpeconeError(
-            f"no commit for task {task} of {spec.id}: expected a subject like "
-            f"`feat({spec.id}): ...` and a `{trailer}` line"
-        )
-    return found[-1][1], found[0][0]
+            found.append((commit, parents))
+    return found
+
+
+FIX_SCOPE_FALLBACKS = {
+    "no_task_review": "no task review is stored for this task",
+    "not_a_commit": "the stored task review commit is not a commit",
+    "not_an_ancestor": "the stored task review commit is not an ancestor of HEAD",
+    "no_fix_commits": "no commit of this task comes after its last task review",
+    "merge_commit": "a commit of this task after its last task review is a merge commit",
+    "git_failed": "a git call failed",
+}
+
+
+def _fix_commits(
+    project: Project, spec: Spec, task: str, last: dict[str, Any] | None
+) -> tuple[str, list[tuple[str, str, list[str]]]] | str:
+    """Finds task N's commits since its last task review (REVIEW-COST-AC01, AC02).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        task: The task number.
+        last: The last review record, or None.
+
+    Returns:
+        (reviewed commit, [(parent, commit, files)] oldest first), or a
+        `FIX_SCOPE_FALLBACKS` code when the narrow scope cannot be used.
+    """
+    root = project.root
+    reviews = last.get("task_reviews") if last else None
+    reviewed = reviews.get(task) if isinstance(reviews, dict) else None
+    if not isinstance(reviewed, str):
+        return "no_task_review"
+    if not secrets.COMMIT_RE.fullmatch(reviewed) or (
+        secrets.git(root, "rev-parse", "--verify", "-q", f"{reviewed}^{{commit}}") is None
+    ):
+        return "not_a_commit"
+    if secrets.git(root, "merge-base", "--is-ancestor", reviewed, "HEAD") is None:
+        return "not_an_ancestor"
+    since = secrets.git(root, "rev-list", f"{reviewed}..HEAD")
+    if since is None:
+        return "git_failed"
+    after = set(os.fsdecode(since).split())
+    commits = [(c, p) for c, p in _task_commits(project, spec, task) if c in after]
+    if not commits:
+        return "no_fix_commits"
+    if any(len(parents) != 1 for _c, parents in commits):
+        return "merge_commit"
+    steps: list[tuple[str, str, list[str]]] = []
+    for commit, parents in reversed(commits):
+        names = secrets.git(root, "diff", "--name-only", "-z", "--relative", parents[0], commit)
+        if names is None:
+            return "git_failed"
+        steps.append((parents[0], commit, [os.fsdecode(r) for r in names.split(b"\0") if r]))
+    return reviewed, steps
 
 
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
@@ -2880,6 +2963,7 @@ def _scope(
     task: str | None = None,
     *,
     full: bool = False,
+    fixes: bool = False,
 ) -> Result:
     """Decides what a review covers and writes the diff file (SKILL-REVIEW-AC01).
 
@@ -2890,6 +2974,8 @@ def _scope(
         task: The plan task of a per-task review (CLI-FINDINGS-AC05), or None.
         full: The whole branch since it left main, for verify's spec sync
             (FULL-DIFF-AC01, AC02).
+        fixes: With `task`, only the task's commits since its last task
+            review, else the whole task and a fallback code (REVIEW-COST-AC01, AC02).
 
     Returns:
         The `specone.findings-scope/1` result.
@@ -2908,6 +2994,9 @@ def _scope(
     sarif_rel = _sarif_rel(spec)
     spec_changed = last is None or not same_review_spec(last, spec)
     end = head
+    fixed = _fix_commits(project, spec, task, last) if fixes and task is not None else None
+    steps: list[tuple[str, str, list[str]]] | None = None
+    fallback: str | None = fixed if isinstance(fixed, str) else None
     if full:
         # FULL-DIFF-AC01: the merge base on the spec's branch, else the first
         # matched red run; never the last review.
@@ -2929,6 +3018,16 @@ def _scope(
         ]
         reuse_ok = option is None  # REVIEW-REUSE-AC02: `--base` never reuses
         name = f"{spec_id}.review.diff"
+    elif isinstance(fixed, tuple):
+        # REVIEW-COST-AC01: from the task's last review, only its own commits.
+        base, steps = fixed
+        end = steps[-1][1]
+        base_from = f"task:{task}:fixes"
+        found = {f for _parent, _commit, files in steps for f in files}
+        specs = relative(project.specs_dir, root)
+        changed = sorted(p for p in found if p != sarif_rel and not not_proof_file(p, specs))
+        reuse_ok = False
+        name = f"{spec_id}.task-{task}.review.diff"
     else:
         base, end = task_range(project, spec, task)
         base_from = f"task:{task}"
@@ -2941,7 +3040,15 @@ def _scope(
     from specone.context import secret_renames  # context imports this module
 
     # HARDENING-AC01: a rename or copy touching a secret file hides both paths.
-    renamed = secret_renames(project, base, end if task is not None else None, changed)
+    if steps is None:
+        renamed = secret_renames(project, base, end if task is not None else None, changed)
+    else:
+        renamed = set().union(
+            *(
+                secret_renames(project, par, com, [f for f in changed if f in files])
+                for par, com, files in steps
+            )
+        )
     changed = sorted(set(changed) | renamed)
     secret = [p for p in changed if p in renamed or secrets.is_secret(p)]
     left_out = 0
@@ -2969,11 +3076,16 @@ def _scope(
     text = ""
     if shown:
         diff_path.parent.mkdir(parents=True, exist_ok=True)
-        text = (
-            _diff_text(root, base, shown, head is not None)
-            if task is None
-            else _range_diff(root, cast(str, base), cast(str, end), shown)
-        )
+        if steps is not None:  # REVIEW-COST-AC01: each commit against its parent, oldest first
+            text = "".join(
+                _range_diff(root, par, com, [f for f in shown if f in files])
+                for par, com, files in steps
+                if any(f in files for f in shown)
+            )
+        elif task is None:
+            text = _diff_text(root, base, shown, head is not None)
+        else:
+            text = _range_diff(root, cast(str, base), cast(str, end), shown)
         if not diff_path.parent.resolve().is_relative_to(root.resolve()):
             raise SpeconeError(
                 f"{diff_path.parent} is outside the project; review diff not written"
@@ -3011,9 +3123,13 @@ def _scope(
         "other_specs": other_specs,
         "warnings": warnings,
     }
+    if fallback is not None:  # REVIEW-COST-AC02
+        data["fix_scope_fallback"] = {"code": fallback}
     lines = [f"{spec_id}: review from {base or 'uncommitted changes only'}"]
     if base_from:
         lines[0] += f" ({base_from})"
+    if fallback is not None:
+        lines.append(f"whole task reviewed: {FIX_SCOPE_FALLBACKS[fallback]} ({fallback})")
     if reuse and (changed or left_out):
         lines.append("no change to this spec's files since the last review; reuse its result")
     elif reuse:

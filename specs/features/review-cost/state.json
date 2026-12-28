@@ -29,7 +29,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-COST",
+      "command_sha256": "cfb9b296a998e8faadec15ea3e6e01bef61a74c1f5854597affdbc0ef9655796",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "21a74adb33742016628d3530528390b028cd46d7",
+      "dirty": false,
+      "duration_s": 4.909,
+      "started_at": "2026-12-28T15:34:04Z",
+      "output_tail": "^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 536, in assert_has\n    self.assertIsNotNone(re.search(pattern, text), f\"{path}: {what}\")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: unexpectedly None : <project>/plugin/cli/src/specone/templates/skills/specone-implement/full-lane.md: no --fixes scope\n\n======================================================================\nFAIL: test_REVIEW_COST_AC03_task_mode_rechecks_given_findings_with_same_as (tests.test_review_cost.TaskRereviewTextAC03Test.test_REVIEW_COST_AC03_task_mode_rechecks_given_findings_with_same_as) (path='<project>/plugin/agents/reviewer-spec-compliance.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 603, in test_REVIEW_COST_AC03_task_mode_rechecks_given_findings_with_same_as\n    self.assertIn(\"open finding\", text, f\"{path}: task mode ignores open findings\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'open finding' not found in 'when the caller says \"task\", the diff file covers one plan task. check items 1, 2 and 5 for the acs the task covers, plus any obvious security problem. use \"lens\": \"task\" in every finding.' : <project>/plugin/agents/reviewer-spec-compliance.md: task mode ignores open findings\n\n======================================================================\nFAIL: test_REVIEW_COST_AC03_task_mode_rechecks_given_findings_with_same_as (tests.test_review_cost.TaskRereviewTextAC03Test.test_REVIEW_COST_AC03_task_mode_rechecks_given_findings_with_same_as) (path='<project>/plugin/cli/src/specone/templates/skills/specone-review/references/reviewer-spec-compliance.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 603, in test_REVIEW_COST_AC03_task_mode_rechecks_given_findings_with_same_as\n    self.assertIn(\"open finding\", text, f\"{path}: task mode ignores open findings\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'open finding' not found in 'when the caller says \"task\", the diff file covers one plan task. check items 1, 2 and 5 for the acs the task covers, plus any obvious security problem. use \"lens\": \"task\" in every finding.' : <project>/plugin/cli/src/specone/templates/skills/specone-review/references/reviewer-spec-compliance.md: task mode ignores open findings\n\n======================================================================\nFAIL: test_REVIEW_COST_AC03_task_mode_rechecks_given_findings_with_same_as (tests.test_review_cost.TaskRereviewTextAC03Test.test_REVIEW_COST_AC03_task_mode_rechecks_given_findings_with_same_as) (path='<project>/plugin/cli/src/specone/templates/skills/specone-verify/references/reviewer-spec-compliance.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 603, in test_REVIEW_COST_AC03_task_mode_rechecks_given_findings_with_same_as\n    self.assertIn(\"open finding\", text, f\"{path}: task mode ignores open findings\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'open finding' not found in 'when the caller says \"task\", the diff file covers one plan task. check items 1, 2 and 5 for the acs the task covers, plus any obvious security problem. use \"lens\": \"task\" in every finding.' : <project>/plugin/cli/src/specone/templates/skills/specone-verify/references/reviewer-spec-compliance.md: task mode ignores open findings\n\n----------------------------------------------------------------------\nRan 26 tests in 4.241s\n\nFAILED (failures=61)\nFAILED: 1 of 1 modules failed (1 modules, 26 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
