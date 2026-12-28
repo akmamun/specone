@@ -2163,6 +2163,16 @@ SELF_ONLY = "\1"  # marks a target that counts only for SELF_FILES (a move sourc
 CHMOD = "\5"  # a `chmod` argument: only for SELF_FILES, never a shared hook file
 RESTORED = "\2"  # marks a path git restores from a revision (GUARD-SELF-AC03)
 ICASE_NAME = "GIT_ICASE_PATHSPECS"  # named earlier: rollbacks case-blind (GUARD-HINT-AC03)
+ICASE_KEY = "\0icase"  # a nested string's input key: the name came earlier (GUARD-HINT-AC03)
+
+
+def _named_before(outer: str, inner: str) -> bool:
+    """Whether `ICASE_NAME` appears in `outer` before `inner` (GUARD-HINT-AC03, review F1, F3).
+
+    Fails closed: an inner string not found as is counts when the name appears at all.
+    """
+    name, where = outer.upper().find(ICASE_NAME), outer.find(inner)
+    return name >= 0 and (where < 0 or name < where)
 
 
 def _self_parts(path: str) -> bool:
@@ -2955,6 +2965,7 @@ def _bash_writes(
     depth: int = 0,
     targets: Callable[[list[str]], list[str]] = _write_targets,
     folder: Callable[[list[str]], str] | None = None,
+    icase: bool = False,
 ) -> str | None:
     """The file a Bash command writes that `match` picks, following `cd`.
 
@@ -2962,7 +2973,8 @@ def _bash_writes(
     project config (SECRET-LIST-AC06). A command over `MAX_COMMAND` counts
     when it holds one of `names`. `targets` reads the files a command writes
     by its arguments (`_powershell_writes` for PowerShell); `folder` reads a
-    folder change (`_ps_folder` for PowerShell, else `cd`/`pushd`).
+    folder change (`_ps_folder` for PowerShell, else `cd`/`pushd`). `icase`
+    is on when `GIT_ICASE_PATHSPECS` came before, in an outer call (GUARD-HINT-AC03).
     """
     match = match or _proof_file
     cwd = cwd.replace("\\", "/")  # one form for links, `cd` and targets (GUARD-WINDOWS-AC02)
@@ -2970,7 +2982,7 @@ def _bash_writes(
         plain = command.replace("\\", "/").lower()  # any case (GUARD-GAPS-TWO-AC02)
         return next((name for name in names if name in plain), None)
     links: dict[str, str] = {}  # links this command makes: link path -> source
-    icase = False  # GUARD-HINT-AC03: `GIT_ICASE_PATHSPECS` named earlier in this call
+    start = icase  # GUARD-HINT-AC03: `GIT_ICASE_PATHSPECS` named earlier in this call
     for part in _parts(_ansi_c(command)):  # `$'...'` read as bash does (final audit)
         segments = _segments(part)
         if segments is None:  # bash may accept what shlex cannot split: keep its redirects
@@ -3007,7 +3019,8 @@ def _bash_writes(
         icase = icase or ICASE_NAME in part.upper()  # also in a comment (GUARD-HINT-AC03)
     if depth < MAX_NESTING:  # `"$(echo x > <file>)"`: bash runs it (final audit)
         for inner in quoted_substitutions(command):
-            found = _bash_writes(inner, cwd, match, names, more, depth + 1, targets, folder)
+            on = start or _named_before(command, inner)  # review F1: nested strings too
+            found = _bash_writes(inner, cwd, match, names, more, depth + 1, targets, folder, on)
             if found:
                 return found
     return None
@@ -3489,6 +3502,7 @@ def proof_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> st
         # A long command is read by name only (F7): the launcher folder and hook file
         # names count however a `cd` reached them.
         names = (*WRITE_GUARDED, *SELF_FILES, ".specone/bin", "specone.json")
+        icase = tool_input.get(ICASE_KEY) is True  # GUARD-HINT-AC03 (review F3)
         if tool == "PowerShell":  # review F11: the same restore, patch and move forms
             plain = powershell_command(command)
             found = _bash_writes(
@@ -3498,13 +3512,14 @@ def proof_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> st
                 more=lambda words: [*_powershell_targets(words), *_self_targets(words)],
                 targets=_powershell_writes,
                 folder=_ps_folder,
+                icase=icase,
             )
             found = found or _patch_write(plain, cwd)
             if found is None and len(command) <= MAX_COMMAND:
                 found = _dotnet_writes(command.replace("\\", "/"), cwd)  # GUARD-SHELL-AC03
             return found
         # GUARD-SELF-AC01, AC03: `chmod`, move sources, git restores and readable patches.
-        found = _bash_writes(command, cwd, names=names, more=_self_targets)
+        found = _bash_writes(command, cwd, names=names, more=_self_targets, icase=icase)
         return found or _patch_write(command, cwd)
     if tool not in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
         return None
@@ -3650,6 +3665,7 @@ def hook_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str
             found = _shared_hook_file(plain, where)
             return found if found and _holds_hook(found) else None
 
+        icase = tool_input.get(ICASE_KEY) is True  # GUARD-HINT-AC03 (review F3)
         if tool == "PowerShell":
             return _bash_writes(
                 powershell_command(command),
@@ -3663,9 +3679,10 @@ def hook_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str
                 ],
                 targets=_powershell_writes,
                 folder=_ps_folder,
+                icase=icase,
             )
         more = lambda words: [*_self_targets(words), *_folder_targets(words)]  # noqa: E731
-        return _bash_writes(command, cwd, shared, SHARED_HOOK_NAMES, more)
+        return _bash_writes(command, cwd, shared, SHARED_HOOK_NAMES, more, icase=icase)
     if tool not in ("Edit", "Write", "MultiEdit"):
         return None
     value = tool_input.get("file_path")
@@ -4635,7 +4652,9 @@ def _decide_nested(
             if any(text.strip() for _, text in inner[room:]):  # review F1, F11: fail closed
                 return _human_only_deny(command, host, where)(TOO_COMPLEX)
             for inner_tool, text in inner[:room]:
-                deeper.append((inner_tool, {"command": text}))
+                # GUARD-HINT-AC03 (review F3): the name earlier reaches the nested string.
+                icase = data.get(ICASE_KEY) is True or _named_before(command, text)
+                deeper.append((inner_tool, {"command": text, ICASE_KEY: icase}))
             seen += len(inner)
         level = deeper
         if not level:
