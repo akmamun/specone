@@ -591,6 +591,7 @@ class AmendedClausesTest(unittest.TestCase):
             "POSIXLY_CORRECT=1 cp evil/specone -t x .specone/bin/",
             "cp evil/specone .specone/bin/specone --sparse always",  # F33
             "cp evil/specone .specone/bin/specone --no-pres mode",
+            "install evil/specone .specone/bin/specone --m 755",  # F34
             "cp -bS -t x/specone .specone/bin/",
         ):
             with self.subTest(command=command):

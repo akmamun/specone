@@ -2612,8 +2612,8 @@ VALUE_LONGS = (
 
 def _value_flag(word: str) -> bool:
     """Whether a word takes the next word as its value (`-S`, `--suffix`, `-bS`, `-m`) (F26)."""
-    prefix = len(word) >= 4 and word != "--strip"  # getopt prefixes (`--suf`, `--mo`)
-    long = prefix and any(option.startswith(word) for option in VALUE_LONGS)
+    # Any getopt prefix (`--m`, `--suf`); a wrong guess only adds a reading.
+    long = len(word) > 2 and any(option.startswith(word) for option in VALUE_LONGS)
     return long or VALUE_BUNDLE.fullmatch(word) is not None
 
 

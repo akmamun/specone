@@ -27,6 +27,9 @@
               "id": "security/hook-file-size-bypass"
             },
             {
+              "id": "security/install-short-long-prefix-value-misread"
+            },
+            {
               "id": "security/large-hook-file-escaped-text-bypass"
             },
             {
@@ -871,7 +874,7 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T15:15:41Z",
-            "seen_commit": "cd9b5b5b727818dff4bcf46ef85a21172773aa6e",
+            "seen_commit": "0d2bd2a8da790333d602ec3dc55efa210a69f7d1",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -1696,7 +1699,8 @@
         },
         {
           "ruleId": "security/cp-long-value-option-target-misread",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "GNU cp long options that require a value (`--sparse`, `--no-preserve`) are missing from VALUE_LONGS, so their value word after the real target is read as the copy target."
           },
@@ -1725,14 +1729,61 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:56:08Z",
             "seen_commit": "cd9b5b5b727818dff4bcf46ef85a21172773aa6e",
+            "fixed_at": "2026-12-28T00:57:36Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "0d2bd2a8da790333d602ec3dc55efa210a69f7d1",
+              "at": "2026-12-28T00:57:36Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "aa97f9888263e2b41eeeef0beb29445453448658ee0a216a3114c7921276bcb9"
+            }
+          }
+        },
+        {
+          "ruleId": "security/install-short-long-prefix-value-misread",
+          "level": "error",
+          "message": {
+            "text": "`--m`, `--g`, `--o` are unique install prefixes of value options, but _value_flag needs 4+ characters, so `install x .specone/bin/specone --m 755` targets `755`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2615
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F34",
+            "lens": "security",
+            "severity": "major",
+            "slug": "install-short-long-prefix-value-misread",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2615,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "`--m`, `--g`, `--o` are unique install prefixes of value options, but _value_flag needs 4+ characters, so `install x .specone/bin/specone --m 755` targets `755`.",
+            "evidence": "guard.py:2615 `prefix = len(word) >= 4 and word != \"--strip\"`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T00:57:36Z",
+            "seen_commit": "0d2bd2a8da790333d602ec3dc55efa210a69f7d1",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "aa97f9888263e2b41eeeef0beb29445453448658ee0a216a3114c7921276bcb9"
+              "file_sha256": "2004f0d5e3d53cb88f4c748b772bb7aad6a7ed5ad9c15a11d39584afeb799343"
             }
           }
         }
@@ -1740,13 +1791,13 @@
       "properties": {
         "spec_id": "GUARD-SELF",
         "last_review": {
-          "commit": "cd9b5b5b727818dff4bcf46ef85a21172773aa6e",
+          "commit": "0d2bd2a8da790333d602ec3dc55efa210a69f7d1",
           "spec_sha256": "cc1a22580dbcdc9d98737b48d41fa56b87229d31fe92058bf056c2af822ef669",
           "ac_sha256": "7b5ac8ddd30a5798991cd0635ff196f96460bf6d371e20799bc6dda101f61bf1",
-          "at": "2026-12-28T00:56:08Z",
+          "at": "2026-12-28T00:57:37Z",
           "lenses": {
-            "spec-compliance": "2f8e11dd6baec0ffa33618d900320081045edf4d",
-            "security": "cd9b5b5b727818dff4bcf46ef85a21172773aa6e"
+            "spec-compliance": "0d2bd2a8da790333d602ec3dc55efa210a69f7d1",
+            "security": "0d2bd2a8da790333d602ec3dc55efa210a69f7d1"
           },
           "base_from": "last_review",
           "dirty_lenses": [
