@@ -68,6 +68,12 @@
       "value": "GUARD-SHELL spec sync: 3 fail-closed rules no AC/History line describes: (1) over MAX_COMMAND a raw HTTP approval text is refused whatever the program (AC04 exemptions not applied); (2) same in a part the guard cannot split; (3) a heredoc segment the guard cannot split counts as fed to a shell. Change the spec (one History line recording these fail-closed rules; Recommended) or change the code (drop them)?",
       "step": "verify",
       "at": "2026-12-27T17:15:08Z"
+    },
+    {
+      "kind": "question",
+      "value": "GUARD-SHELL hit the review round limit (3 end-review fix rounds). Open majors: F36/F38 (same bug, two lenses: _git_subcommand skips -c/-- options, so `git -c core.editor=\"curl ... approve\" commit` gets the commit/tag exemption; fix: reuse _text_reader's git option rules) and F37 (curly quotes not joined by _ps_join, so iex (\u2018spec\u2019+\u2018one approve X\u2019) is allowed). Open minors: F33, F39, F40. Allow one more fix round (recommended: yes, the fixes are small and within AC03/AC04), or waive?",
+      "step": "review",
+      "at": "2026-12-28T01:12:25Z"
     }
   ],
   "summary": null

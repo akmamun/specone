@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SHELL",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -437,6 +437,40 @@
       "move_index": 32,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SHELL",
+      "command_sha256": "a82dd3d1118fe84f3052f86039077016561821e6f776db69b481fc8159657477",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "70ba2b0505d9b0bf528c969fe706652dfeb6231e",
+      "dirty": false,
+      "duration_s": 15.405,
+      "started_at": "2026-12-28T01:06:53Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SHELL\"\n==== FAILED cli: tests.test_guard_shell (exit 1) ====\n...........................................F......\n======================================================================\nFAIL: test_GUARD_SHELL_AC06_separator_runs_are_linear (tests.test_guard_shell.ReviewFixesTwoTest.test_GUARD_SHELL_AC06_separator_runs_are_linear)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 430, in test_GUARD_SHELL_AC06_separator_runs_are_linear\n    self.assertLess(time.perf_counter() - start, 1.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1.2717164158821106 not less than 1.0\n\n----------------------------------------------------------------------\nRan 50 tests in 4.035s\n\nFAILED (failures=1)\nFAILED: 1 of 5 modules failed (5 modules, 108 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 32,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SHELL",
+      "command_sha256": "a82dd3d1118fe84f3052f86039077016561821e6f776db69b481fc8159657477",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "70ba2b0505d9b0bf528c969fe706652dfeb6231e",
+      "dirty": false,
+      "duration_s": 9.884,
+      "started_at": "2026-12-28T01:08:26Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SHELL\"\nOK: 5 modules, 108 tests, 3 workers\n",
+      "move_index": 32,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -727,11 +761,20 @@
       "note": "review fixes F35; spec sync: path-prefixed echo/printf pipes, git global options before commit/tag",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T01:08:45Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "64a6241c5283313ef9adec90ed87544cec8b54c1",
-    "at": "2026-12-28T01:04:13Z"
+    "commit": "70ba2b0505d9b0bf528c969fe706652dfeb6231e",
+    "at": "2026-12-28T01:12:12Z"
   },
   "previous_ac_hashes": {
     "GUARD-SHELL-AC01": "2f59f8dfdd634ecad5d8fa901cd25bfb27c3663fd90b8188de816f5411b9eba4",
@@ -742,5 +785,10 @@
     "GUARD-SHELL-AC06": "d3a19d37eb6ecb96c012d92eadcaad768e50591c2623f6dea1c8f1a337f0c89c",
     "GUARD-SHELL-AC07": "5aa9a7b285b5c6024d694ea0bb96c57486678b52c8a2984a87bac1efe39d4649"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "last_sync": {
+    "commit": "70ba2b0505d9b0bf528c969fe706652dfeb6231e",
+    "ac_sha256": "4bbaac18baff1b6d9cda449a6faff3cd578459a536afc8d70ba06114d63afc38",
+    "at": "2026-12-28T01:12:11Z"
+  }
 }
