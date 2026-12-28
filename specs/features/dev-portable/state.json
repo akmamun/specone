@@ -42,6 +42,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DEV-PORTABLE",
+      "command_sha256": "5d235bea049b1244cf7c5af91a1c77015079f8538e7256887121b98d128ffdf0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "932b9e9b51d07cf012ec22ef553a130b06ffdbc5",
+      "dirty": true,
+      "duration_s": 1.632,
+      "started_at": "2026-12-28T07:15:01Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEV-PORTABLE\"\nOK: 1 modules, 7 tests, 8 workers (load 2.2 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

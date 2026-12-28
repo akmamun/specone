@@ -7,19 +7,23 @@ REVIEW := review
 # Where the dev tools live. CI installs them on PATH and runs `make ... BIN=`.
 BIN ?= $(CURDIR)/$(VENV)/bin/
 
-.PHONY: help setup test test-spec lint format typecheck coverage check validate-specs dist skills skill-releases release plugin-check mass bench tool-check release-check release-eval tool-live install-check security-bench security-bench-audit
+.PHONY: help setup test test-spec lint format typecheck coverage check validate-specs no-space dist skills skill-releases release plugin-check mass bench tool-check release-check release-eval tool-live install-check security-bench security-bench-audit
+
+# DEV-PORTABLE-AC01: the tool paths and the tests' `#!` lines cannot hold a space.
+no-space:
+	@case "$(CURDIR)" in *" "*) echo "the repository path has a space; move the repository to a path without spaces" >&2; exit 2;; esac
 
 help:             ## List the make targets with one line each
 	@grep -E '^[a-z][a-z-]*:.*## ' $(firstword $(MAKEFILE_LIST)) | sed 's/:[^#]*## /\t/' | expand -t 22
 
-setup:            ## Create .venv with the approved dev tools
+setup: no-space   ## Create .venv with the approved dev tools
 	$(PY) -m venv $(VENV)
 	$(VENV)/bin/pip install --quiet --require-hashes -r requirements-dev.txt
 	$(PY) scripts/install_hook.py
 
 # Both suites run through scripts/par_tests.py (TEST-FAST): one worker process per test
 # file, each through scripts/strict_tests.py, so a leaked resource fails its test (TEST-HYGIENE-AC04).
-test:             ## Run the CLI and review unit tests in parallel (stdlib unittest)
+test: no-space    ## Run the CLI and review unit tests in parallel (stdlib unittest)
 	$(PY) scripts/par_tests.py $(CLI) $(REVIEW)
 
 test-spec:        ## Run only the test files that name one spec's ACs: make test-spec SPEC=<ID>
@@ -89,7 +93,7 @@ coverage:         ## Tests with branch coverage; a 90% floor in each pyproject.t
 # TEST-FAST-AC02: lint, type checks, the tests and the spec check run at the same time.
 # AGENT-LOOP-AC01: scripts/check_jobs.py runs them, prints the failing logs last and ends
 # with `FAILED: <job>...`; a missing dev tool stops it before any job starts.
-check:            ## Everything CI runs (lint, typecheck, coverage and validate-specs at the same time)
+check: no-space   ## Everything CI runs (lint, typecheck, coverage and validate-specs at the same time)
 	@$(PY) scripts/check_jobs.py --bin "$(BIN)" \
 		lint="$(MAKE) --no-print-directory lint" \
 		typecheck="$(MAKE) --no-print-directory typecheck" \

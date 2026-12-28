@@ -51,10 +51,10 @@ None.
 
 ### 1. Failing tests
 
-- [ ] 1.1 Write failing tests for AC01 to AC03 (covers: DEV-PORTABLE-AC01, DEV-PORTABLE-AC02, DEV-PORTABLE-AC03; reuse: none)
+- [x] 1.1 Write failing tests for AC01 to AC03 (covers: DEV-PORTABLE-AC01, DEV-PORTABLE-AC02, DEV-PORTABLE-AC03; reuse: none)
 
 ### 2. Code
 
-- [ ] 2.1 `no-space` target (covers: DEV-PORTABLE-AC01; reuse: Makefile)
-- [ ] 2.2 Node test command and D0062 (covers: DEV-PORTABLE-AC02; reuse: none)
-- [ ] 2.3 Release macOS gate (covers: DEV-PORTABLE-AC03; reuse: release.yml preflight)
+- [x] 2.1 `no-space` target (covers: DEV-PORTABLE-AC01; reuse: Makefile)
+- [x] 2.2 Node test command and D0062 (covers: DEV-PORTABLE-AC02; reuse: none)
+- [x] 2.3 Release macOS gate (covers: DEV-PORTABLE-AC03; reuse: release.yml preflight)
