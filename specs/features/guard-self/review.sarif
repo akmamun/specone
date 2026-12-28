@@ -75,6 +75,9 @@
               "id": "spec-compliance/guard-help-omits-git-restores"
             },
             {
+              "id": "spec-compliance/holds-shared-redundant"
+            },
+            {
               "id": "spec-compliance/move-target-option-missed"
             },
             {
@@ -85,6 +88,9 @@
             },
             {
               "id": "spec-compliance/self-targets-docstring-chmod"
+            },
+            {
+              "id": "spec-compliance/shared-folders-constant-dup"
             },
             {
               "id": "spec-compliance/shared-hook-refuses-other-entry-removal"
@@ -827,7 +833,7 @@
           "ruleId": "security/planted-gitmodules-relative-launcher",
           "level": "warning",
           "message": {
-            "text": "The accepted gap is unchanged: the launcher match is built from init.choose_launcher on the project root and environment."
+            "text": "Accepted gap, unchanged: the launcher text is compared against init's choice for the project root, which a planted project file can steer."
           },
           "locations": [
             {
@@ -849,14 +855,14 @@
             "file": "plugin/cli/src/specone/owner.py",
             "line": 393,
             "ac": "GUARD-SELF-AC04",
-            "summary": "The accepted gap is unchanged: the launcher match is built from init.choose_launcher on the project root and environment.",
-            "evidence": "chosen = init.choose_launcher(project.root, init.default_cli_bin(), os.environ)",
+            "summary": "Accepted gap, unchanged: the launcher text is compared against init's choice for the project root, which a planted project file can steer.",
+            "evidence": "owner.py:393 unchanged since the last review.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T15:15:41Z",
-            "seen_commit": "779acd3475821b64e63a595328abf0ea87a84352",
+            "seen_commit": "a727568fbd98045aedfcffffeb1ca054eca66db4",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -1066,7 +1072,8 @@
         },
         {
           "ruleId": "security/shared-hook-folder-removal",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Removing or moving the folder that holds a shared hook file (`rm -rf .codex`, `mv .gemini x`) deletes the specone hook."
           },
@@ -1095,11 +1102,16 @@
             "verified": false,
             "cwe": "CWE-693",
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:04:04Z",
             "seen_commit": "dd59d8afe99386861ee51cad042328748c3b5654",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T00:44:22Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "a727568fbd98045aedfcffffeb1ca054eca66db4",
+              "at": "2026-12-28T00:44:22Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "d85659ab39bfd748c47459c13e79a2f8db99b98c79c0676bcc7e8c43a98b875d"
@@ -1323,7 +1335,7 @@
           "ruleId": "security/bundled-flag-value-misread",
           "level": "error",
           "message": {
-            "text": "A value flag written as its own word (`cp -S -t x/specone .specone/bin/`, `--suffix -t`, `-bS -t`) makes the parser treat the suffix value `-t` as the target option, so the real target folder is never checked."
+            "text": "The suffix value is skipped only for the exact `--suffix`; a shortened long option (`--su`, `--suf`) still lets `-t` be read as the target."
           },
           "locations": [
             {
@@ -1332,7 +1344,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 2561
+                  "startLine": 2600
                 }
               }
             }
@@ -1343,21 +1355,21 @@
             "severity": "major",
             "slug": "bundled-flag-value-misread",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 2561,
+            "line": 2600,
             "ac": "GUARD-SELF-AC01",
-            "summary": "A value flag written as its own word (`cp -S -t x/specone .specone/bin/`, `--suffix -t`, `-bS -t`) makes the parser treat the suffix value `-t` as the target option, so the real target folder is never checked.",
-            "evidence": "TARGET_BUNDLE matches a standalone -t right after -S/--suffix; _copy_targets and _target_folder take the next word as the folder.",
+            "summary": "The suffix value is skipped only for the exact `--suffix`; a shortened long option (`--su`, `--suf`) still lets `-t` be read as the target.",
+            "evidence": "guard.py:2600 `return word == \"--suffix\" or VALUE_BUNDLE.fullmatch(word) is not None`; `_target_option` accepts prefixes of `--target-directory`.",
             "verified": false,
-            "cwe": "CWE-20",
+            "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T00:24:46Z",
-            "seen_commit": "dd59d8afe99386861ee51cad042328748c3b5654",
+            "seen_commit": "a727568fbd98045aedfcffffeb1ca054eca66db4",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "d85659ab39bfd748c47459c13e79a2f8db99b98c79c0676bcc7e8c43a98b875d"
+              "file_sha256": "10ed1a9bfbb949ae5b68bae3ebe7523fba01eafbbb77aef339f006c146caae2c"
             }
           }
         },
@@ -1474,18 +1486,102 @@
               "file_sha256": "d85659ab39bfd748c47459c13e79a2f8db99b98c79c0676bcc7e8c43a98b875d"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/holds-shared-redundant",
+          "level": "warning",
+          "message": {
+            "text": "`_holds_shared` wraps `_holds_hook` with an `os.path.isfile` check `_hook_events` already makes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2214
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F29",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "holds-shared-redundant",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2214,
+            "ac": null,
+            "summary": "`_holds_shared` wraps `_holds_hook` with an `os.path.isfile` check `_hook_events` already makes.",
+            "evidence": "guard.py:2214-2216; guard.py:3404-3405.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T00:44:23Z",
+            "seen_commit": "a727568fbd98045aedfcffffeb1ca054eca66db4",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "10ed1a9bfbb949ae5b68bae3ebe7523fba01eafbbb77aef339f006c146caae2c"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/shared-folders-constant-dup",
+          "level": "warning",
+          "message": {
+            "text": "`SHARED_FOLDERS` repeats the shared hook file list in `SHARED_HOOK_NAMES`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2205
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F30",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "shared-folders-constant-dup",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2205,
+            "ac": null,
+            "summary": "`SHARED_FOLDERS` repeats the shared hook file list in `SHARED_HOOK_NAMES`.",
+            "evidence": "guard.py:2205 and guard.py:3355.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T00:44:23Z",
+            "seen_commit": "a727568fbd98045aedfcffffeb1ca054eca66db4",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "10ed1a9bfbb949ae5b68bae3ebe7523fba01eafbbb77aef339f006c146caae2c"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "GUARD-SELF",
         "last_review": {
-          "commit": "dd59d8afe99386861ee51cad042328748c3b5654",
-          "spec_sha256": "af23f5da805043b1d8cb8035c39d69407d1f16bb7aa95794faa53acb69cc3b55",
-          "ac_sha256": "bcd6dfff053cfed48463f043bfe3037002dece475e72a2e07ad941dc8dcd1754",
-          "at": "2026-12-28T00:31:10Z",
+          "commit": "a727568fbd98045aedfcffffeb1ca054eca66db4",
+          "spec_sha256": "cc1a22580dbcdc9d98737b48d41fa56b87229d31fe92058bf056c2af822ef669",
+          "ac_sha256": "7b5ac8ddd30a5798991cd0635ff196f96460bf6d371e20799bc6dda101f61bf1",
+          "at": "2026-12-28T00:44:23Z",
           "lenses": {
-            "spec-compliance": "dd59d8afe99386861ee51cad042328748c3b5654",
-            "security": "dd59d8afe99386861ee51cad042328748c3b5654"
+            "spec-compliance": "a727568fbd98045aedfcffffeb1ca054eca66db4",
+            "security": "a727568fbd98045aedfcffffeb1ca054eca66db4"
           },
           "base_from": "last_review",
           "dirty_lenses": []

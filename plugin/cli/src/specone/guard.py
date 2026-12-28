@@ -2202,18 +2202,10 @@ def _self_folder(value: str, cwd: str) -> str | None:
     return _held_file(value, cwd, SELF_FILES, SELF_FOLDERS, os.path.lexists)
 
 
-SHARED_FOLDERS = ((".codex", "hooks.json"), (".gemini", "settings.json"))
-
-
 def _shared_folder(value: str, cwd: str) -> str | None:
     """The shared hook file with the specone hook a marked folder holds (GUARD-SELF-AC02, F21)."""
-    files = tuple(f"{folder}/{name}" for folder, name in SHARED_FOLDERS)
-    return _held_file(value, cwd, files, SHARED_FOLDERS, _holds_shared)
-
-
-def _holds_shared(path: str) -> bool:
-    """Whether a shared hook file exists and holds the specone hook (or may: F10)."""
-    return os.path.isfile(path) and _holds_hook(path)
+    folders = tuple((name.split("/")[0], name.split("/")[1]) for name in SHARED_HOOK_NAMES)
+    return _held_file(value, cwd, SHARED_HOOK_NAMES, folders, _holds_hook)
 
 
 def _held_file(
@@ -2597,7 +2589,8 @@ VALUE_BUNDLE = re.compile(r"-[^-t]*[Sgmo]")  # a bundle that ends in a letter ta
 
 def _value_flag(word: str) -> bool:
     """Whether a word takes the next word as its value (`-S`, `--suffix`, `-bS`, `-m`) (F26)."""
-    return word == "--suffix" or VALUE_BUNDLE.fullmatch(word) is not None
+    long = len(word) >= 4 and "--suffix".startswith(word)  # `--su`, `--suf` (getopt prefixes)
+    return long or VALUE_BUNDLE.fullmatch(word) is not None
 
 
 def _target_option(word: str, after: list[str] | None = None) -> tuple[str | None, bool]:

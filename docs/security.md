@@ -578,6 +578,10 @@ These gaps remain. Each one has a control that holds when the tool does not.
   folders, is allowed, so `chmod 000` can stop Codex or Gemini CLI from
   loading the specone hook. The pull request diff and `specone init` (which
   adds the hook again) are the control.
+- `chmod` on a folder that holds the launcher or `.github/hooks/specone.json`
+  (such as `.specone` or `.github/hooks`) is allowed; only `chmod` on those
+  files and on `.specone/bin/` is refused. `ls -l` shows it, and `specone
+  init` rewrites the files.
 
 ### Narrow secret reads with the Claude Code sandbox
 

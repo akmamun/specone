@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SELF",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -701,11 +701,20 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T00:42:42Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "dd59d8afe99386861ee51cad042328748c3b5654",
-    "at": "2026-12-28T00:31:10Z"
+    "commit": "a727568fbd98045aedfcffffeb1ca054eca66db4",
+    "at": "2026-12-28T00:44:23Z"
   },
   "previous_ac_hashes": {
     "GUARD-SELF-AC01": "07d5dab43dc0c2ad99bae7ee43089e93d36453e8ecb4a6bdff6923aaafee3bee",

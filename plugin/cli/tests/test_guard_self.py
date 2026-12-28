@@ -581,6 +581,7 @@ class AmendedClausesTest(unittest.TestCase):
             "cp -Sxt evil .specone/bin/specone",
             "cp -S -t x/specone .specone/bin/",  # review F26: `-t` is the suffix value
             "cp --suffix -t x/specone .specone/bin/",
+            "cp --suf -t x/specone .specone/bin/",
             "cp -bS -t x/specone .specone/bin/",
         ):
             with self.subTest(command=command):
