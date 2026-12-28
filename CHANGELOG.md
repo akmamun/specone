@@ -9,6 +9,8 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-28
+
 ### Added
 
 - Owner steps work in Codex and other tools with a shell mode: copied
@@ -105,6 +107,19 @@ The detailed log of how 0.1.0 was built is in
   and .NET file writes, and refuses pull request approvals sent with raw
   HTTP; the owner's approve and waive words end at a marker pasted text is
   unlikely to hold (GUARD-SHELL).
+
+### Evals
+
+Built dist from 8cda147a100b, 1 run per scenario, a failed scenario run once more, model main.
+
+| Scenario | Result | Agent calls | Previous result | Previous calls | Failed checks |
+|---|---|---|---|---|---|
+| init/01-confirm-stack | pass | 3 | pass | 3 | - |
+| spec/05-valid-draft | flaky | 5 | pass | 3 | 1:tool_call, 3:sections, 4:history, 6:metrics_entries |
+| spec-review/01-po-review | pass | 3 | pass | 4 | - |
+| fix/01-new-owning-spec | pass | 2 | pass | 2 | - |
+| secure/01-no-spec-needed | flaky | 4 | pass | 3 | 3:transcript, 6:next_step |
+| build/13-go-quick-lane | skipped | 0 | skipped | 0 | - |
 
 ## [0.33.0] - 2026-12-26
 
