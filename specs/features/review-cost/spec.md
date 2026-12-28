@@ -336,3 +336,7 @@ falls back to today's behavior when its inputs cannot be checked.
 - 2026-12-28: Owner accepted for AC04: only `[[apps]].test` counts, so a
   spec with its own front-matter `test` always falls back to today's fix
   route (fail closed, F12 and F15); AC text unchanged.
+- 2026-12-28: Owner accepted for AC03 (round 4): each `open_findings`
+  item of `findings scope` has a `task` field (the plan task of a
+  task-lens finding, else null), and a task re-review gets only the open
+  findings whose task is N; AC text unchanged.

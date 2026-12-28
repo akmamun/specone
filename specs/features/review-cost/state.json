@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-COST",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -182,6 +182,23 @@
       "move_index": 13,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-COST",
+      "command_sha256": "cfb9b296a998e8faadec15ea3e6e01bef61a74c1f5854597affdbc0ef9655796",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "67d7eff8318cbe07c012e70fe9981d211595048c",
+      "dirty": false,
+      "duration_s": 55.066,
+      "started_at": "2026-12-28T16:46:56Z",
+      "output_tail": "python3 scripts/test_spec.py \"REVIEW-COST\"\nOK: 3 modules, 49 tests, 3 workers\n",
+      "move_index": 13,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -302,11 +319,29 @@
       "note": "Owner: round 4 to add the task field so AC03 re-reviews get only task N findings",
       "rework": true,
       "forced": true
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T16:47:59Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-28T16:49:32Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "0bc6f69945c9ea71851cd9350546288cd13a6214",
   "last_review": {
-    "commit": "9eb2688a281b676091caccda24dee350a4201131",
-    "at": "2026-12-28T16:29:53Z"
+    "commit": "67d7eff8318cbe07c012e70fe9981d211595048c",
+    "at": "2026-12-28T16:49:09Z"
   }
 }
