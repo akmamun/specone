@@ -624,6 +624,45 @@ class ReviewFixesSevenTest(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertIn(HUMAN, reason(ps(command)))
 
+    def test_GUARD_SHELL_AC03_runners_after_here_strings_and_comments(self) -> None:
+        # a quote inside a here-string or a comment opens no string.
+        for command in (
+            "$x = @'\nit's\n'@; iex \"spec`one approve X\"",
+            "$x = @\"\nit\"s\n\"@; & ('spec'+'one') approve X",
+            "# it's\n& ('spec'+'one') approve X",
+            "<# it's #> & ('spec'+'one') approve X",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(HUMAN, reason(ps(command)))
+
+    def test_GUARD_SHELL_AC03_runners_after_curly_quoted_strings(self) -> None:
+        # PowerShell takes curly quotes as quotes; an ASCII quote inside one opens no string.
+        for command in (
+            "$x = \u2018it's\u2019; & ('spec'+'one') approve X",
+            '$x = \u201cit"s\u201d; iex "spec`one approve X"',
+        ):
+            with self.subTest(command=command):
+                self.assertIn(HUMAN, reason(ps(command)))
+
+
+class SpecSyncEightTest(unittest.TestCase):
+    def test_GUARD_SHELL_AC02_echo_by_path_piped_to_a_shell(self) -> None:
+        for command in (
+            "/bin/echo 'specone approve X' | bash",
+            "/usr/bin/printf 'specone approve X' | sh",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(HUMAN, reason(bash(command)))
+
+    def test_GUARD_SHELL_AC04_git_options_before_commit_or_tag_allowed(self) -> None:
+        for command in (
+            'git -C . commit -m "pulls/1/reviews event=APPROVE"',
+            'git -c user.name=x tag -m "pulls/1/reviews event=APPROVE" v1',
+            'git --no-pager commit -m "pulls/1/reviews event=APPROVE"',
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(hook(bash(command)), "")
+
 
 if __name__ == "__main__":
     unittest.main()

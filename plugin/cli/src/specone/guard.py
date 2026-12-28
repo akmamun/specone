@@ -3739,7 +3739,7 @@ def _echo_text(words: list[str]) -> str | None:
     index = _command_index(words)
     if index is None:
         return None
-    name, rest = words[index], words[index + 1 :]
+    name, rest = words[index].rsplit("/", 1)[-1], words[index + 1 :]  # spec sync: /bin/echo
     if name == "echo":
         # bash's echo reads options (`-n`, `-e`, `-E`) only before the first operand
         count = next((n for n, word in enumerate(rest) if not ECHO_FLAG.fullmatch(word)), len(rest))
@@ -3948,12 +3948,32 @@ def _ps_statement_end(command: str, start: int) -> int:
     return index
 
 
+def _ps_skip(command: str, index: int) -> int:
+    """The end of a here-string or comment that starts at `index` in code, else `index`."""
+    if command.startswith(("@'\n", '@"\n', "@'\r\n", '@"\r\n'), index):
+        close = "\n" + command[index + 1] + "@"
+        end = command.find(close, index + 2)
+        return len(command) if end < 0 else end + len(close)
+    if command.startswith("<#", index):
+        end = command.find("#>", index + 2)
+        return len(command) if end < 0 else end + 2
+    if command[index] == "#" and command[index - 1 : index] in ("", " ", "\t", "\n", ";"):
+        end = command.find("\n", index)
+        return len(command) if end < 0 else end
+    return index
+
+
+PS_CURLY_QUOTES = str.maketrans("\u2018\u2019\u201a\u201b\u201c\u201d\u201e", "''''\"\"\"")
+
+
 def _ps_quoted(command: str) -> list[bool]:
     """For each character, whether it is text inside a PowerShell quoted string, in one pass.
 
     A backtick escapes the next character outside single quotes (review F34),
-    and a `$(...)` inside double quotes is code again (review F32).
+    and a `$(...)` inside double quotes is code again (review F32). Here-strings,
+    comments and curly quotes are known (review F35).
     """
+    command = command.translate(PS_CURLY_QUOTES)  # review F35: curly quotes are quotes
     inside: list[bool] = []
     stack = ["c"]  # c: code, s: '...', d: "...", p: `$(...)` (code) inside "..."
     depth = [0]  # open parentheses in each code level
@@ -3977,6 +3997,10 @@ def _ps_quoted(command: str) -> list[bool]:
                 depth.append(0)
                 index += 2
                 continue
+        elif (end := _ps_skip(command, index)) > index:  # a here-string or a comment is text
+            inside += [True] * (end - index)
+            index = end
+            continue
         elif char in "'\"":
             stack.append("s" if char == "'" else "d")
             text = True
@@ -4104,14 +4128,23 @@ def _http_approves_text(text: str) -> bool:
     return REVIEW_TARGET.search(plain) is not None and EVENT_APPROVE.search(plain) is not None
 
 
+def _git_subcommand(words: list[str]) -> str | None:
+    """The git subcommand after git's global options (`-C <path>`, `-c <name=value>`, `--x`)."""
+    index = 0
+    while index < len(words) and words[index].startswith("-"):
+        index += 2 if words[index] in ("-C", "-c") else 1
+    return words[index] if index < len(words) else None
+
+
 def _raw_http_approves(words: list[str]) -> bool:
     """Whether a program's words approve a pull request through raw HTTP (GUARD-SHELL-AC04)."""
     index = _command_index(words)
     if index is None:
         return False
     name = words[index].replace("\\", "/").rsplit("/", 1)[-1].lower()
-    after = words[index + 1 : index + 2]
-    if name in TEXT_PROGRAMS or (name == "git" and after and after[0] in ("commit", "tag")):
+    if name in TEXT_PROGRAMS or (
+        name == "git" and _git_subcommand(words[index + 1 :]) in ("commit", "tag")
+    ):
         return False
     return _http_approves_text(" ".join(words[index:]))
 
