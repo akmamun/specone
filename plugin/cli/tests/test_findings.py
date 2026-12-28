@@ -403,9 +403,9 @@ class GenericSecrets(FindingsCase):
 
         for text in ("key-" * 25_000, "x" * 100_000 + "_token", "a.b-" * 25_000 + " = 1"):
             with self.subTest(start=text[:8]):
-                started = time.monotonic()
+                started = time.process_time()
                 self.assertEqual(mask_secret_values(text), text)
-                self.assertLess(time.monotonic() - started, 1.0)
+                self.assertLess(time.process_time() - started, 1.0)
         long_name = "my-" * 30 + "password"
         self.assertEqual(mask_secret_values(f'{long_name} = "abcdefghij"'), f'{long_name} = "***"')
         self.assertEqual(mask_secret_values("x.api_key:'abcdefghij'"), "x.api_key:'***'")
@@ -438,9 +438,9 @@ class UnquotedSecretsAC04Test(unittest.TestCase):
 
         for text in ("key=" * 25_000, "token: " * 15_000, "secret=" + "x" * 100_000):
             with self.subTest(start=text[:8]):
-                started = time.monotonic()
+                started = time.process_time()
                 mask_secret_values(text)
-                self.assertLess(time.monotonic() - started, 1.0)
+                self.assertLess(time.process_time() - started, 1.0)
 
 
 class SarifFile(FindingsCase):

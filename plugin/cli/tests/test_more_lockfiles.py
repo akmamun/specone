@@ -605,10 +605,10 @@ class BrokenAC04(LockCase):
         opener = "/" + "*"  # a comment start, never closed
         for text in ('"\\' * 8000, (opener + "q") * 8000):
             with self.subTest(start=text[:3]):
-                started = time.monotonic()
+                started = time.process_time()
                 with self.assertRaises(ValueError):
                     locks.read_bun_lock(text, "", ["lodash"])
-                self.assertLess(time.monotonic() - started, 1.0)
+                self.assertLess(time.process_time() - started, 1.0)
 
     def test_MORE_LOCKFILES_AC04_crlf_and_minor_lock_version(self) -> None:
         def detect(crlf: bool) -> dict[str, Any]:

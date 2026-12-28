@@ -362,9 +362,9 @@ class FailSafeAC05Test(unittest.TestCase):
             for entry in (crafted, "/" + crafted, "x/**/" + crafted + "/"):
                 rules = rules_for(root, [entry])
                 self.assertIsNone(rules.error)
-                started = time.monotonic()
+                started = time.process_time()
                 self.assertFalse(secrets.is_secret("x/" + "a" * 50 + "/" + "a" * 50, rules))
-                self.assertLess(time.monotonic() - started, 0.5, entry)
+                self.assertLess(time.process_time() - started, 0.5, entry)
             self.assertTrue(secrets.is_secret("a" * 20 + "b", rules_for(root, [crafted])))
 
     def test_SECRET_LIST_AC05_bad_entry_turns_off_every_allow(self) -> None:

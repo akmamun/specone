@@ -729,11 +729,11 @@ class TraceRobustnessTest(TraceCase):
         from specone.trace import compile_glob
 
         path = "/".join(["a"] * 30) + "/y.py"
-        start = time.perf_counter()
+        start = time.process_time()
         self.assertFalse(compile_glob("**/" * 12 + "x.py").fullmatch(path))
         self.assertFalse(compile_glob("*a" * 12 + "b").fullmatch("a" * 60))
         self.assertTrue(compile_glob("**/**/**/y.py").fullmatch(path))
-        self.assertLess(time.perf_counter() - start, 1.0)
+        self.assertLess(time.process_time() - start, 1.0)
 
     def test_CLI_TRACE_AC01_fast_matcher_equals_reference(self) -> None:
         # CLI-TRACE-AC01 + QA-MASS Constraints (speed, Q1): the table matcher

@@ -924,9 +924,9 @@ class NodeTest(StackTestCase):
 
         specs = ", ".join(f'"a@^1.{n}"' for n in range(5000))
         text = f'{specs}:\n  version "1.0.0"\n  resolved "https://r/a/-/a-1.0.0.tgz"\n'
-        started = time.monotonic()
+        started = time.process_time()
         found = read_yarn_lock(text)
-        self.assertLess(time.monotonic() - started, 1.0)
+        self.assertLess(time.process_time() - started, 1.0)
         self.assertEqual(found["a@^1.4999"], "1.0.0")
 
     def test_CLI_STACK_AC03_pnpm_and_yarn_lockfiles(self) -> None:
