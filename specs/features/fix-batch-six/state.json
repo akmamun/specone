@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH-SIX",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "TanmoyShome",
@@ -353,12 +353,21 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-28T08:39:01Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "e94816576b57e515c8d54932e92d3067a8faa887",
   "last_review": {
-    "commit": "7dda9ba78ce97fb93741e6767f86be486360a5cc",
-    "at": "2026-12-28T08:37:45Z"
+    "commit": "0d9e794594ca5972155377e69d147a9da5f0872d",
+    "at": "2026-12-28T08:39:00Z"
   },
   "previous_ac_hashes": {
     "FIX-BATCH-SIX-AC01": "e52077a5c6cf2926e8f6815d15f171a01c2bbc57d2025bac40a7d857bebda392",

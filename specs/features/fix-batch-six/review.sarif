@@ -119,7 +119,8 @@
         },
         {
           "ruleId": "spec-compliance/ac03-state-symlink-case-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The amended AC03 covers a `.specone` or `.specone/state` symlink outside the project; the test checks only the `.specone` symlink."
           },
@@ -148,11 +149,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T08:37:45Z",
             "seen_commit": "7dda9ba78ce97fb93741e6767f86be486360a5cc",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T08:39:00Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0d9e794594ca5972155377e69d147a9da5f0872d",
+              "at": "2026-12-28T08:39:00Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "971f658c273d475c67e30b19f333fdb5ea38f5e30396bd452a86fa2f6bdacedc"
@@ -163,13 +169,13 @@
       "properties": {
         "spec_id": "FIX-BATCH-SIX",
         "last_review": {
-          "commit": "7dda9ba78ce97fb93741e6767f86be486360a5cc",
+          "commit": "0d9e794594ca5972155377e69d147a9da5f0872d",
           "spec_sha256": "b7f654c3319eb91fa126e43d3ff86cdbcad6e349698d2bb2d6f373420e94ad31",
           "ac_sha256": "7d7cb61336b723d542c00b539461d924b014a01f60a1c92ae2b3cb12bc0b7cd6",
-          "at": "2026-12-28T08:37:45Z",
+          "at": "2026-12-28T08:39:00Z",
           "lenses": {
-            "spec-compliance": "7dda9ba78ce97fb93741e6767f86be486360a5cc",
-            "security": "7dda9ba78ce97fb93741e6767f86be486360a5cc"
+            "spec-compliance": "0d9e794594ca5972155377e69d147a9da5f0872d",
+            "security": "0d9e794594ca5972155377e69d147a9da5f0872d"
           },
           "base_from": "last_review",
           "dirty_lenses": []
