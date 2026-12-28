@@ -217,13 +217,13 @@
             "line": 29,
             "ac": null,
             "summary": "test-spec still has no no-space prerequisite (left out on purpose, outside the AC).",
-            "evidence": "Makefile:29 test-spec has no prerequisite, while test has 'test: no-space'.",
+            "evidence": "Makefile:29 test-spec has no prerequisite; Makefile:26 has 'test: no-space'.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T07:21:38Z",
-            "seen_commit": "bb3686c5690e21ee2255a768dd83764438e7f2e6",
+            "seen_commit": "a99eedce114c9f60e814c3cdfe2e16b30c0becf2",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -282,7 +282,8 @@
         },
         {
           "ruleId": "spec-compliance/ci-comment-names-folder-form",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A ci.yml comment still says the Node seeds run `node --test <folder>`, which D0062 replaced with two quoted globs."
           },
@@ -311,11 +312,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T07:37:04Z",
             "seen_commit": "bb3686c5690e21ee2255a768dd83764438e7f2e6",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T07:42:06Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a99eedce114c9f60e814c3cdfe2e16b30c0becf2",
+              "at": "2026-12-28T07:42:06Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "a283cc926fc55b19d93b39413a6a7ba759f0b09bdefce172be96d941253224df"
@@ -324,7 +330,8 @@
         },
         {
           "ruleId": "spec-compliance/progress-names-plain-node-test",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "PROGRESS.md still gives DEV-PORTABLE as spec_review with AC02 amended to plain `node --test`."
           },
@@ -353,11 +360,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T07:37:04Z",
             "seen_commit": "bb3686c5690e21ee2255a768dd83764438e7f2e6",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T07:42:06Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a99eedce114c9f60e814c3cdfe2e16b30c0becf2",
+              "at": "2026-12-28T07:42:06Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f43beb29a66ecf5bb0bb152bc9b7b90471d3e3f94181dbf70743c199d047aca7"
@@ -368,7 +380,7 @@
           "ruleId": "spec-compliance/single-quoted-globs-not-cmd-safe",
           "level": "note",
           "message": {
-            "text": "The single-quoted globs depend on npm running scripts through sh; under cmd.exe on Windows no file matches and the run exits 0. The AC text fixes this form, so a change needs a proposal. The evals run in Docker on Linux."
+            "text": "The single-quoted globs depend on npm running scripts through sh; under cmd.exe no file matches."
           },
           "locations": [
             {
@@ -390,14 +402,14 @@
             "file": "evals/seeds/node-test-script/package.json",
             "line": 11,
             "ac": "DEV-PORTABLE-AC02",
-            "summary": "The single-quoted globs depend on npm running scripts through sh; under cmd.exe on Windows no file matches and the run exits 0. The AC text fixes this form, so a change needs a proposal. The evals run in Docker on Linux.",
-            "evidence": "node-test-script/package.json:11 and node-verify-scripts/package.json:11 use single quotes; sql-injection/package.json:11 uses escaped double quotes.",
+            "summary": "The single-quoted globs depend on npm running scripts through sh; under cmd.exe no file matches.",
+            "evidence": "evals/seeds/node-test-script/package.json:11 and node-verify-scripts/package.json:11 still use single quotes.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T07:37:04Z",
-            "seen_commit": "bb3686c5690e21ee2255a768dd83764438e7f2e6",
+            "seen_commit": "a99eedce114c9f60e814c3cdfe2e16b30c0becf2",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -408,7 +420,8 @@
         },
         {
           "ruleId": "security/gate-trusts-any-app-check-run",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The gate accepts any check run named os-tests (macos-latest) on a main suite; it does not check that GitHub Actions made it, so an app with checks:write could post a fake success."
           },
@@ -437,11 +450,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T07:37:04Z",
             "seen_commit": "bb3686c5690e21ee2255a768dd83764438e7f2e6",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T07:42:06Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "a99eedce114c9f60e814c3cdfe2e16b30c0becf2",
+              "at": "2026-12-28T07:42:06Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "111705eda911e3285536448ad6401d199c3b81c8e4d3afa84146664c8019e4d6"
@@ -452,13 +470,13 @@
       "properties": {
         "spec_id": "DEV-PORTABLE",
         "last_review": {
-          "commit": "bb3686c5690e21ee2255a768dd83764438e7f2e6",
+          "commit": "a99eedce114c9f60e814c3cdfe2e16b30c0becf2",
           "spec_sha256": "74b83980ddf098f3c71ff92f9b8b43844b5310b3cc497eb51673c9bc929c0bc1",
           "ac_sha256": "953f9fb00771c7ff2e3223326629f23c9531378fdd04dec261f7dc3ba76ead6a",
-          "at": "2026-12-28T07:37:04Z",
+          "at": "2026-12-28T07:42:06Z",
           "lenses": {
-            "spec-compliance": "bb3686c5690e21ee2255a768dd83764438e7f2e6",
-            "security": "bb3686c5690e21ee2255a768dd83764438e7f2e6"
+            "spec-compliance": "a99eedce114c9f60e814c3cdfe2e16b30c0becf2",
+            "security": "a99eedce114c9f60e814c3cdfe2e16b30c0becf2"
           },
           "base_from": "last_review",
           "dirty_lenses": []
