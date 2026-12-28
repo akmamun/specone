@@ -98,10 +98,19 @@ SECRET_VALUE_RE = re.compile(
 
 # A quoted value of 8+ characters assigned to a name whose name has key,
 # secret, token or password in it; the name stays, the value becomes `***`.
-SECRET_ASSIGN_RE = re.compile(r"""(?<![\w.-])([\w.-]{1,128})(\s*[:=]\s*)(["'])[^"'\r\n]{8,}\3""")
+# The separator may start with the name's closing quote: `"api_key": "..."`.
+SECRET_ASSIGN_RE = re.compile(
+    r"""(?<![\w.-])([\w.-]{1,128})(["']?\s*[:=]\s*)(["'])[^"'\r\n]{8,}\3"""
+)
 _SECRET_NAME_RE = re.compile(r"(?i)key|secret|token|password")
 # An unquoted value of 8+ characters up to the next whitespace.
 SECRET_UNQUOTED_RE = re.compile(r"""(?<![\w.-])([\w.-]{1,128})(\s*[:=][ \t]*)([^\s"'*]\S{7,})""")
+# A `Bearer` token, and a private key block with no END line (the CLI's rules).
+BEARER_RE = re.compile(r"(?i)\b(bearer\s+)[A-Za-z0-9._~+/-]{16,}=*")
+CUT_KEY_RE = re.compile(
+    r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----"
+    r"\s*[A-Za-z0-9+/=]{8,}(?:\s+[A-Za-z0-9+/=]{8,})*"
+)
 
 
 def _mask_assign(match: re.Match[str]) -> str:
@@ -131,6 +140,8 @@ def mask_secret_values(text: str) -> str:
         secret-named assignment value replaced by `***`.
     """
     masked = SECRET_VALUE_RE.sub("***", text)
+    masked = CUT_KEY_RE.sub("***", masked)
+    masked = BEARER_RE.sub(r"\1***", masked)
     masked = SECRET_ASSIGN_RE.sub(_mask_assign, masked)
     return SECRET_UNQUOTED_RE.sub(_mask_unquoted, masked)
 
@@ -413,6 +424,11 @@ def _specone_file(low: list[str]) -> bool:
     )
 
 
+def _windows_name(part: str) -> str:
+    """A path part as Windows opens it: up to the first `:`, no trailing dots or spaces."""
+    return part.split(":", 1)[0].rstrip(". ") or part
+
+
 def is_secret(path: str) -> bool:
     """Tells whether a file is on the secret list (the CLI's rules, SECRET-LIST-AC07).
 
@@ -422,7 +438,8 @@ def is_secret(path: str) -> bool:
     Returns:
         True when the file must never go into a request.
     """
-    low = [part.lower() for part in path.replace("\\", "/").split("/") if part not in ("", ".")]
+    parts = path.replace("\\", "/").split("/")
+    low = [_windows_name(part.lower()) for part in parts if part not in ("", ".")]
     if not low:
         return False
     if _built_in(low):
