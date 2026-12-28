@@ -4,7 +4,7 @@
 - Date: 2026-12-28
 - Spec: `specs/features/dev-portable/spec.md`
 - Commit range: a156a05a..feat/dev-portable (merge base with main; the branch also holds the rest of v0.34)
-- Review: 9 findings; by severity: blocker 3, major 0, minor 0, nit 6; by lens: security 1, spec-compliance 8; open 0, fixed 7, waived 2. Waived: false-positive 0, accepted-risk 2, wont-fix 0.
+- Review: 10 findings; by severity: blocker 3, major 0, minor 0, nit 7; by lens: security 1, spec-compliance 9; open 0, fixed 8, waived 2. Waived: false-positive 0, accepted-risk 2, wont-fix 0.
 
 ## What changed
 
@@ -24,6 +24,7 @@
 
 - AC02 and AC03 were amended after review round 1 (owner's choice): the gate moved into `publish` because RELEASE-GUARD-AC02 keeps every other job tokenless. AC02 was amended again: plain `node --test` also ran the node-npm-next seed's failing TypeScript test, so two quoted globs keep the run in `src/todos/` (D0062, which supersedes item 2 of D0044).
 - Spec sync found the GitHub Actions app filter (from review finding gate-trusts-any-app-check-run) had no AC. The owner chose to change the spec: AC03 was amended and approved again; the move back to reviewing was marked no behavior change.
+- The review of the amended AC03 found PROGRESS.md out of date (nit); it was fixed (docs only).
 - Waived by the owner (TanmoyShome), accepted risk: F4 no-space-other-test-targets ("test-spec runs one spec's tests; the space check is on setup, test and check") and F8 single-quoted-globs-not-cmd-safe ("evals run on Linux; a cmd.exe-safe form needs a proposal").
 - Verify ran `make check` from a clone whose path has no space. Forced moves: none.
 

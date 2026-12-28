@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DEV-PORTABLE",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "TanmoyShome",
@@ -476,6 +476,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-28T08:59:40Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "6fbbfdf2f7fe2b6fdf6b959b28ea34b0103d6033",
@@ -490,16 +499,16 @@
   },
   "previous_hash_version": 2,
   "last_sync": {
-    "commit": "370c2faf50779036e4076a01f0d211a1f37eac64",
+    "commit": "af0a8729b8fa2e70974070b88b5a8db456614b2d",
     "ac_sha256": "30add831d23cee7035c71b69867acf226afb73fab606e6b1d658a9df53958b72",
-    "at": "2026-12-28T08:33:20Z"
+    "at": "2026-12-28T08:59:39Z"
   },
   "knowledge": {
-    "at": "2026-12-28T08:54:05Z",
+    "at": "2026-12-28T08:59:39Z",
     "by": "specone",
     "summary": "added integrations.md: macOS release gate in the publish job (DEV-PORTABLE-AC03)\nreplaced architecture.md: make lint cite Makefile:36\nreplaced architecture.md: make skills cite Makefile:110\nreplaced patterns.md: check_jobs cite Makefile:97\nreplaced patterns.md: os-tests helper names the release publish gate",
     "nothing_new": false,
     "reason": null,
-    "move_index": 24
+    "move_index": 27
   }
 }

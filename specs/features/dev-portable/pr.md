@@ -19,12 +19,12 @@ feat(DEV-PORTABLE): make the dev setup work on more machines
 | Phase | Command | Exit code | Time |
 |---|---|---|---|
 | red | `make -C ../.. test-spec SPEC=DEV-PORTABLE` | 2 | 2026-12-28T07:14:26Z (2.3 s) |
-| green | `make -C ../.. test-spec SPEC=DEV-PORTABLE` | 0 | 2026-12-28T08:28:16Z (16.6 s) |
-| verify | `make -C ../.. check` | 0 | 2026-12-28T08:28:57Z (226 s, proven by FIX-BATCH-SIX at the same commit) |
+| green | `make -C ../.. test-spec SPEC=DEV-PORTABLE` | 0 | 2026-12-28T08:55:15Z (14.9 s) |
+| verify | `make -C ../.. check` | 0 | 2026-12-28T08:56:03Z (192 s) |
 
 ## Review
 
-Review: 9 findings; by severity: blocker 3, major 0, minor 0, nit 6; by lens: security 1, spec-compliance 8; open 0, fixed 7, waived 2. Waived: false-positive 0, accepted-risk 2, wont-fix 0.
+Review: 10 findings; by severity: blocker 3, major 0, minor 0, nit 7; by lens: security 1, spec-compliance 9; open 0, fixed 8, waived 2. Waived: false-positive 0, accepted-risk 2, wont-fix 0.
 
 ## Waivers
 
