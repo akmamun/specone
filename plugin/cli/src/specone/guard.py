@@ -1338,7 +1338,7 @@ def _parts(command: str, seps: list[str] | None = None) -> list[str]:
     `>|`, `>&file` and `&>` read as `>`. Text inside quotes stays in its part,
     so a multi-line message is not read as commands.
     """
-    text = CLOBBER.sub(">", _heredocs(command)[0].replace("\\\n", " "))
+    text = CLOBBER.sub(">", _heredocs(command)[0].replace("\\\n", ""))
     parts: list[str] = []
     current: list[str] = []
     quote = ""
@@ -3723,23 +3723,34 @@ def _here_strings(part: str) -> list[str]:
     return [after for word, after in itertools.pairwise(tokens) if word == "<<<"]
 
 
+GROUP_WORD_START = ("", " ", "\t", ";", "(", "&", "|")
+
+
 def _group_depth(part: str) -> int:
-    """How many `{` groups and `(` subshells a part opens, less those it closes."""
+    """How many `{` groups and `(` subshells a part opens, less those it closes.
+
+    Quotes, backslash pairs and a `#` comment are skipped (review F28).
+    """
     depth = 0
     quote = ""
-    for index, char in enumerate(part):
+    index = 0
+    while index < len(part):
+        char = part[index]
+        if char == "\\" and quote != "'":
+            index += 2
+            continue
         if quote:
             quote = "" if char == quote else quote
         elif char in "'\"":
             quote = char
+        elif char == "#" and part[index - 1 : index] in GROUP_WORD_START:
+            break
         elif char in "()":
             depth += 1 if char == "(" else -1
-        elif char in "{}" and part[index - 1 : index] in ("", " ", "\t", ";"):  # a `{` word
-            depth += (
-                (1 if char == "{" else -1)
-                if part[index + 1 : index + 2] in ("", " ", "\t", ";")
-                else 0
-            )
+        elif char in "{}" and part[index - 1 : index] in GROUP_WORD_START:  # a `{` word
+            ends = part[index + 1 : index + 2] in ("", " ", "\t", ";", ")")
+            depth += (1 if char == "{" else -1) if ends else 0
+        index += 1
     return depth
 
 
@@ -3853,7 +3864,11 @@ def _shell_heredocs(command: str) -> list[str]:
                 # review F19: redirects (`2>&1`, `&>`, `>|`) are not words of the command
                 head = command[segment:end] if cut < 0 else command[segment:cut] + " <<_"
                 # review F22, F23: backslash line breaks joined; `<<` kept so `0<<` drops the fd
-                split = _segments(CLOBBER.sub(">", head.replace("\\\n", " ")))
+                head = CLOBBER.sub(">", head.replace("\\\n", ""))
+                split = _segments(head)
+                if split is None and command.startswith("$(", end - 1):
+                    # `git commit -m "$(cat <<EOF`: the quote the `$(` opened in is closed
+                    split = _segments(head + '"')
                 # review F20: a command it cannot split fails closed
                 shell = split is None or any(_shell_string(words)[1] for words, _ in split)
             read += 1

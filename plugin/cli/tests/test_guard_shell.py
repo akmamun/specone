@@ -517,5 +517,23 @@ class ReviewFixesFiveTest(unittest.TestCase):
         self.assertEqual(hook(bash(after)), "")
 
 
+class ReviewFixesSixTest(unittest.TestCase):
+    """Review round 6 fixes; each names the AC it keeps."""
+
+    def test_GUARD_SHELL_AC02_group_end_reads_escapes_and_braces(self) -> None:
+        # review F28: an escaped `)`, a quoted `)` or `(` glued to `{` keeps the group open.
+        for command in (
+            "echo 'specone approve X' | ( echo \\) ; bash )",
+            'echo \'specone approve X\' | ( echo "\\")" ; bash )',
+            "echo 'specone approve X' | ({ cd x; }; bash)",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(HUMAN, reason(bash(command)))
+
+    def test_GUARD_SHELL_AC02_line_join_leaves_no_space(self) -> None:
+        # review F29: bash removes a backslash line break, so `ba\` + `sh` is `bash`.
+        self.assertIn(HUMAN, reason(bash("ba\\\nsh <<B\nspecone approve X\nB\n")))
+
+
 if __name__ == "__main__":
     unittest.main()

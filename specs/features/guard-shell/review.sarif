@@ -18,6 +18,9 @@
               "id": "security/dotnet-write-joined-path"
             },
             {
+              "id": "security/group-depth-closes-early"
+            },
+            {
               "id": "security/heredoc-fd-prefix-hides-shell"
             },
             {
@@ -28,6 +31,9 @@
             },
             {
               "id": "security/heredoc-segment-substitution-split"
+            },
+            {
+              "id": "security/line-join-adds-space"
             },
             {
               "id": "security/max-inner-fails-open"
@@ -1103,7 +1109,8 @@
         },
         {
           "ruleId": "security/heredoc-line-continuation-hides-shell",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A backslash line break between a shell and its heredoc (`bash \\` then `<<B` on the next line) makes the shell look like it has an operand, so the heredoc text is never checked, though the spec's Glossary joins backslash line breaks."
           },
@@ -1132,11 +1139,16 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Join backslash line breaks in the slice before splitting; add a test.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:24:31Z",
             "seen_commit": "772df66505ff41af3a87864b4181069c5c0ee163",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T00:29:06Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c6bf185d9592a71bbf1aed21d220730cba4ca032",
+              "at": "2026-12-28T00:29:06Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f9c4959065dfc70e36a5d9e7575d8e1b11aa642379b0032cf26f66da70409260"
@@ -1145,7 +1157,8 @@
         },
         {
           "ruleId": "security/heredoc-fd-prefix-hides-shell",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A heredoc with an explicit fd (`bash 0<<B`) still feeds bash's stdin, but the cut before `<<` leaves `0` as a word that looks like a script operand, so the heredoc text is not checked."
           },
@@ -1174,11 +1187,16 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Keep the `<<` in the split text so _segments drops the fd digit; add a test.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:24:31Z",
             "seen_commit": "772df66505ff41af3a87864b4181069c5c0ee163",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T00:29:06Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c6bf185d9592a71bbf1aed21d220730cba4ca032",
+              "at": "2026-12-28T00:29:06Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f9c4959065dfc70e36a5d9e7575d8e1b11aa642379b0032cf26f66da70409260"
@@ -1187,7 +1205,8 @@
         },
         {
           "ruleId": "spec-compliance/piped-group-later-shell",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A pipe into a `{ ...; }` group or `( ... )` subshell counts only when the shell is the group's first simple command, so `echo 'specone approve X' | { cd /tmp; bash; }` and `echo 'specone approve X' | (cd x; bash)` are allowed."
           },
@@ -1216,11 +1235,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:24:32Z",
             "seen_commit": "772df66505ff41af3a87864b4181069c5c0ee163",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T00:27:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c6bf185d9592a71bbf1aed21d220730cba4ca032",
+              "at": "2026-12-28T00:27:41Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f9c4959065dfc70e36a5d9e7575d8e1b11aa642379b0032cf26f66da70409260"
@@ -1229,7 +1253,8 @@
         },
         {
           "ruleId": "spec-compliance/duplicate-segment-scanner",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "`_segment_breaks` and `_search_alternation` are two separate one-pass, quote-aware scanners that find where a simple command starts after `;`, `|`, `&`, `(` or a line break; keep one and reuse it."
           },
@@ -1258,11 +1283,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:24:32Z",
             "seen_commit": "772df66505ff41af3a87864b4181069c5c0ee163",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T00:27:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c6bf185d9592a71bbf1aed21d220730cba4ca032",
+              "at": "2026-12-28T00:27:41Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f9c4959065dfc70e36a5d9e7575d8e1b11aa642379b0032cf26f66da70409260"
@@ -1271,7 +1301,8 @@
         },
         {
           "ruleId": "spec-compliance/unused-shell-word",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The function `_shell_word` is defined but never called; no AC requires it."
           },
@@ -1300,11 +1331,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:24:32Z",
             "seen_commit": "772df66505ff41af3a87864b4181069c5c0ee163",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T00:27:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c6bf185d9592a71bbf1aed21d220730cba4ca032",
+              "at": "2026-12-28T00:27:41Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f9c4959065dfc70e36a5d9e7575d8e1b11aa642379b0032cf26f66da70409260"
@@ -1315,7 +1351,7 @@
           "ruleId": "spec-compliance/history-misses-appendalllines",
           "level": "note",
           "message": {
-            "text": "The `Amended by GUARD-SHELL-AC03` History line in SECURITY-HARDEN lists the .NET methods but leaves out `AppendAllLines`, which AC03 now names."
+            "text": "The SECURITY-HARDEN History line for the GUARD-SHELL-AC03 amendment lists the .NET write methods but leaves out `AppendAllLines`, which GUARD-SHELL-AC03 names."
           },
           "locations": [
             {
@@ -1337,14 +1373,14 @@
             "file": "specs/features/security-harden/spec.md",
             "line": 448,
             "ac": "GUARD-SHELL-AC03",
-            "summary": "The `Amended by GUARD-SHELL-AC03` History line in SECURITY-HARDEN lists the .NET methods but leaves out `AppendAllLines`, which AC03 now names.",
-            "evidence": "security-harden/spec.md:448.",
+            "summary": "The SECURITY-HARDEN History line for the GUARD-SHELL-AC03 amendment lists the .NET write methods but leaves out `AppendAllLines`, which GUARD-SHELL-AC03 names.",
+            "evidence": "security-harden/spec.md:448; unchanged this round.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T00:24:32Z",
-            "seen_commit": "772df66505ff41af3a87864b4181069c5c0ee163",
+            "seen_commit": "c6bf185d9592a71bbf1aed21d220730cba4ca032",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -1352,18 +1388,102 @@
               "file_sha256": "e402d4fb81c235831136b7072e97340f39fe26b535a8785d795ff28cc3111a5b"
             }
           }
+        },
+        {
+          "ruleId": "security/group-depth-closes-early",
+          "level": "error",
+          "message": {
+            "text": "_group_depth counts an escaped `\\)`, a `)` after an escaped quote or in a `#` comment, and skips a `{` word glued to `(`, so a piped subshell looks closed after its first part and a later bare shell inside it is not fed the echo text."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3735
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F28",
+            "lens": "security",
+            "severity": "major",
+            "slug": "group-depth-closes-early",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3735,
+            "ac": "GUARD-SHELL-AC02",
+            "summary": "_group_depth counts an escaped `\\)`, a `)` after an escaped quote or in a `#` comment, and skips a `{` word glued to `(`, so a piped subshell looks closed after its first part and a later bare shell inside it is not fed the echo text.",
+            "evidence": "Reproduced: `echo 'specone approve X' | ( echo \\) ; bash )` and `echo 'specone approve X' | ({ cd x; }; bash)` give no refusal.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Skip backslash pairs, stop at a word-start `#`, and treat `(`, `&`, `|` as word starts for braces.",
+            "status": "open",
+            "first_seen": "2026-12-28T00:29:06Z",
+            "seen_commit": "c6bf185d9592a71bbf1aed21d220730cba4ca032",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b0fa95427d9618331de46562480a21c0c6b1f8427074756f1402466a102eedf1"
+            }
+          }
+        },
+        {
+          "ruleId": "security/line-join-adds-space",
+          "level": "warning",
+          "message": {
+            "text": "A backslash line break is replaced with a space, but bash removes it entirely, so a shell name split across lines (`ba\\<newline>sh <<B`) is read as `ba sh` and its heredoc is not checked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3856
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F29",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "line-join-adds-space",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3856,
+            "ac": "GUARD-SHELL-AC02",
+            "summary": "A backslash line break is replaced with a space, but bash removes it entirely, so a shell name split across lines (`ba\\<newline>sh <<B`) is read as `ba sh` and its heredoc is not checked.",
+            "evidence": "guard.py:3856 head.replace(\"\\\\\\n\", \" \"); same in _parts at guard.py:1341.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Join with an empty string.",
+            "status": "open",
+            "first_seen": "2026-12-28T00:29:06Z",
+            "seen_commit": "c6bf185d9592a71bbf1aed21d220730cba4ca032",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b0fa95427d9618331de46562480a21c0c6b1f8427074756f1402466a102eedf1"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "GUARD-SHELL",
         "last_review": {
-          "commit": "772df66505ff41af3a87864b4181069c5c0ee163",
+          "commit": "c6bf185d9592a71bbf1aed21d220730cba4ca032",
           "spec_sha256": "ab557a10788898ad59291471867a8e08418b1c735c292ab2e0ec42531123d614",
           "ac_sha256": "6246ebe1829f6606810f03ebfb24854f9a0bbf2b1efec319107e82010a5e7e35",
-          "at": "2026-12-28T00:24:32Z",
+          "at": "2026-12-28T00:29:06Z",
           "lenses": {
-            "spec-compliance": "772df66505ff41af3a87864b4181069c5c0ee163",
-            "security": "772df66505ff41af3a87864b4181069c5c0ee163"
+            "spec-compliance": "c6bf185d9592a71bbf1aed21d220730cba4ca032",
+            "security": "c6bf185d9592a71bbf1aed21d220730cba4ca032"
           },
           "base_from": "last_review",
           "dirty_lenses": []
