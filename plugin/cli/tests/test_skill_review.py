@@ -1094,7 +1094,7 @@ class ScenarioTest(unittest.TestCase):
                 shutil.copytree(SEEDS / "todo-important-tests", tmp, dirs_exist_ok=True)
                 shutil.copytree(SEEDS / seed, tmp, dirs_exist_ok=True)
                 proc = subprocess.run(
-                    ["node", "--test", "src/todos/"],
+                    ["node", "--test"],
                     cwd=tmp,
                     capture_output=True,
                     text=True,

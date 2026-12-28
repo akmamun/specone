@@ -17,7 +17,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 MESSAGE = "the repository path has a space; move the repository to a path without spaces"
-NODE_TEST = "node --test src/todos/*_test.js"
+NODE_TEST = "node --test"
 RELEASE = REPO / ".github" / "workflows" / "release.yml"
 GATE_STEP = "- name: macOS tests passed on the tagged commit"
 
@@ -64,15 +64,28 @@ class NodeSeedTest(unittest.TestCase):
         self.assertIn(f"scripts.test='{NODE_TEST} && exit 1'", scenario.read_text("utf-8"))
 
     @unittest.skipIf(shutil.which("node") is None, "node not installed")
-    def test_DEV_PORTABLE_AC02_command_runs_the_seed_tests(self) -> None:
+    def run_seed(self, name: str, body: str) -> int:
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         (root / "src" / "todos").mkdir(parents=True)
-        test = "require('node:test')('ok', () => {});\n"
-        (root / "src" / "todos" / "important_test.js").write_text(test, encoding="utf-8")
+        test = f"require('node:test')('t', () => {{ {body} }});\n"
+        (root / "src" / "todos" / name).write_text(test, encoding="utf-8")
         done = subprocess.run(
             ["sh", "-c", NODE_TEST], cwd=root, capture_output=True, text=True, check=False
         )
-        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        return done.returncode
+
+    @unittest.skipIf(shutil.which("node") is None, "node not installed")
+    def test_DEV_PORTABLE_AC02_command_runs_the_seed_tests(self) -> None:
+        for name in ("important_test.js", "important.test.js"):
+            with self.subTest(name=name):
+                self.assertEqual(self.run_seed(name, ""), 0)
+
+    @unittest.skipIf(shutil.which("node") is None, "node not installed")
+    def test_DEV_PORTABLE_AC02_failing_test_in_either_style_fails(self) -> None:
+        # Review finding glob-skips-dot-test-files: a red test is never skipped.
+        for name in ("important_test.js", "important.test.js"):
+            with self.subTest(name=name):
+                self.assertNotEqual(self.run_seed(name, "throw new Error('red');"), 0)
 
 
 def gate_script() -> str:
@@ -140,13 +153,19 @@ class ReleaseGateTest(unittest.TestCase):
                 self.assertNotEqual(done.returncode, 0)
                 self.assertIn("os-tests (macos-latest)", done.stdout)
 
-    def test_DEV_PORTABLE_AC03_preflight_token_reads_checks_and_contents_only(self) -> None:
+    def test_DEV_PORTABLE_AC03_gate_is_publish_first_step_with_checks_read(self) -> None:
         text = RELEASE.read_text(encoding="utf-8")
-        preflight = text[text.index("  preflight:") : text.index("\n  check:")]
-        block = preflight[preflight.index("    permissions:") : preflight.index("    steps:")]
-        perms = sorted(line.strip() for line in block.splitlines()[1:] if line.strip())
-        self.assertEqual(perms, ["checks: read", "contents: read"])
-        self.assertIn(GATE_STEP, preflight)
+        publish = text[text.index("\n  publish:") :]
+        steps = publish[publish.index("    steps:") :]
+        first = steps.splitlines()[1].strip()
+        self.assertEqual(first, GATE_STEP)
+        block = publish[publish.index("    permissions:") : publish.index("    steps:")]
+        perms = {line.split("#")[0].strip() for line in block.splitlines()[1:] if line.strip()}
+        self.assertIn("checks: read", perms)
+        self.assertIn("filter=all", gate_script())
+        others = text[: text.index("\n  publish:")]
+        self.assertNotIn(GATE_STEP, others)
+        self.assertNotIn("checks: read", others)
 
 
 if __name__ == "__main__":

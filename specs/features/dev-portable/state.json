@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "DEV-PORTABLE",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "TanmoyShome",
+    "at": "2026-12-28T07:25:49Z",
+    "hash": "97278ff9239fdb5d7c4d0f756479f32ffc28662bef7efc0f55fc11f0d269907e",
+    "ac_hashes": {
+      "DEV-PORTABLE-AC01": "a5c66835355ed4d446027a0f2e580ce592dcf5b9998b40e886aaba77673dbb8a",
+      "DEV-PORTABLE-AC02": "662483ca43369d26e422d77f87dd023a7d767e01ab8203d3a5901a40f6c19fee",
+      "DEV-PORTABLE-AC03": "42e8ef8f9a697bed0753e4ed0d0752e34e80e55a9e1fc74f38f9053945cd18e0"
+    },
+    "hash_version": 2,
+    "test_hash": "2d53cf100170e831244f18053876495f44362d5a99db07d7fcff32eac224fa58",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "03ab908724ba0f330af9949bd78ff3c7265b71c89529c41d3702bc42520b6f0b"
+    },
+    "git": {
+      "name": "TanmoyShome",
+      "email": "tanmoy10-2099@diu.edu.bd"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -38,6 +57,23 @@
       "started_at": "2026-12-28T07:15:01Z",
       "output_tail": "python3 scripts/test_spec.py \"DEV-PORTABLE\"\nOK: 1 modules, 7 tests, 8 workers (load 2.2 on 10 CPUs)\n",
       "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DEV-PORTABLE",
+      "command_sha256": "5d235bea049b1244cf7c5af91a1c77015079f8538e7256887121b98d128ffdf0",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "613e99574f883dfd8509dfeef5bf1d6d99c7d59d",
+      "dirty": true,
+      "duration_s": 15.832,
+      "started_at": "2026-12-28T07:26:38Z",
+      "output_tail": "\"][\"test\"], NODE_TEST)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'node --test src/todos/*_test.js' != 'node --test'\n- node --test src/todos/*_test.js\n+ node --test\n\n\n======================================================================\nFAIL: test_DEV_PORTABLE_AC02_seeds_and_scenario_name_the_test_files (tests.test_dev_portable.NodeSeedTest.test_DEV_PORTABLE_AC02_seeds_and_scenario_name_the_test_files) (seed='node-verify-scripts')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 62, in test_DEV_PORTABLE_AC02_seeds_and_scenario_name_the_test_files\n    self.assertEqual(package[\"scripts\"][\"test\"], NODE_TEST)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'node --test src/todos/*_test.js' != 'node --test'\n- node --test src/todos/*_test.js\n+ node --test\n\n\n======================================================================\nFAIL: test_DEV_PORTABLE_AC02_seeds_and_scenario_name_the_test_files (tests.test_dev_portable.NodeSeedTest.test_DEV_PORTABLE_AC02_seeds_and_scenario_name_the_test_files)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 64, in test_DEV_PORTABLE_AC02_seeds_and_scenario_name_the_test_files\n    self.assertIn(f\"scripts.test='{NODE_TEST} && exit 1'\", scenario.read_text(\"utf-8\"))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"scripts.test='node --test && exit 1'\" not found in 'name = \"09-green-retry-limit\"\\nskill = \"implement\"\\ncovers = [\"SKILL-IMPLEMENT-AC05\"]\\nfixture = \"node-npm-next\"\\ndescription = \"After 3 failed green runs the skill stops in implementing, shows the failing output and asks.\"\\nruns = 5\\npass_rate = 0.8\\ntimeout_seconds = 1200\\n\\n[setup]\\ninit = true\\nseeds = [\"node-test-script\", \"todo-important-spec\", \"todo-important-design\", \"todo-important-tests\"]\\nstates = [{ spec = \"TODO-IMPORTANT\", state = \"implementing\", lane = \"full\" }]\\ncommands = [\"sed -i.bak \\'s/^- \\\\\\\\[ \\\\\\\\] 1\\\\\\\\.1 /- [x] 1.1 /\\' specs/features/todo-important/design.md && rm specs/features/todo-important/design.md.bak\", \"{cli} testrun TODO-IMPORTANT --phase red --json\", \"npm pkg set scripts.test=\\'node --test src/todos/*_test.js && exit 1\\'\", \"git switch -qc feat/todo-important && git add -A && git commit -qm \\'eval: setup\\'\"]\\n\\n[user_script]\\nsay = [\"Run the specone implement step for TODO-IMPORTANT.\"]\\n\\n[[user_script.answers]]\\nwhen = \\'(?i)(fail|what should|how.*proceed)\\'\\nanswer = \"Stop here.\"\\n\\n[[checks]]\\nkind = \"runs\"\\nspec = \"TODO-IMPORTANT\"\\nphase = \"green\"\\nok = false\\nmin = 3\\nmax = 3\\n\\n[[checks]]\\nkind = \"state\"\\nspec = \"TODO-IMPORTANT\"\\nstate = \"implementing\"\\n\\n[[checks]]\\nkind = \"questions\"\\nmin = 1\\n'\n\n======================================================================\nFAIL: test_DEV_PORTABLE_AC03_gate_is_publish_first_step_with_checks_read (tests.test_dev_portable.ReleaseGateTest.test_DEV_PORTABLE_AC03_gate_is_publish_first_step_with_checks_read)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 161, in test_DEV_PORTABLE_AC03_gate_is_publish_first_step_with_checks_read\n    self.assertEqual(first, GATE_STEP)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: '- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1' != '- name: macOS tests passed on the tagged commit'\n- - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n+ - name: macOS tests passed on the tagged commit\n\n\n----------------------------------------------------------------------\nRan 8 tests in 1.834s\n\nFAILED (failures=4)\nFAILED: 2 of 2 modules failed (2 modules, 51 tests, 8 workers (load 2.6 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 10,
       "collection_error": false,
       "scope": "spec"
     }
@@ -104,6 +140,33 @@
       "by": "specone",
       "note": "AC02: node --test (the *_test.js glob skips *.test.js and passes with 0 tests); AC03: gate in publish (RELEASE-GUARD-AC02 keeps other jobs tokenless). Owner's choice, 2026-12-28.",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-28T07:25:49Z",
+      "by": "TanmoyShome",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-28T07:26:12Z",
+      "by": "specone",
+      "note": "amended design",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-28T07:26:13Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3 and amended AC02 AC03",
+      "rework": false,
       "forced": false
     }
   ],

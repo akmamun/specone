@@ -1033,7 +1033,7 @@ class ScenarioTest(unittest.TestCase):
         # SKILL-IMPLEMENT-AC05: 09 makes the test command always fail; 08 and 14
         # end in reviewing with every task checked off.
         nine = " ".join(scenarios()["09-green-retry-limit"]["setup"]["commands"])
-        self.assertIn("npm pkg set scripts.test='node --test src/todos/*_test.js && exit 1'", nine)
+        self.assertIn("npm pkg set scripts.test='node --test && exit 1'", nine)
         for stem in ("08-green-and-trailers", "14-host-plan"):
             with self.subTest(scenario=stem):
                 self.assertEqual(checks(stem, "state")[0]["state"], "reviewing")
