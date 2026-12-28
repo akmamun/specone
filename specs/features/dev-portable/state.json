@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DEV-PORTABLE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "TanmoyShome",
@@ -297,6 +297,15 @@
       "at": "2026-12-28T07:40:39Z",
       "by": "specone",
       "note": "round-2 nits fixed",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-28T07:53:04Z",
+      "by": "specone",
+      "note": "review clean; F4, F8 waived by owner",
       "rework": false,
       "forced": false
     }
