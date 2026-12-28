@@ -44,16 +44,20 @@ file is kept as today.
 
 - **Given** a project with Codex selected and a regular file
   `.codex/agents/specone-<role>.toml` whose text differs from the text init
-  renders now for that role
+  renders now for that role, whose exact bytes have a SHA-256 in the CLI's
+  list of shipped texts for that same role, and for which none of AC02's
+  keep cases holds
 - **When** `specone init` runs
-- **Then** init rewrites the file with the current text when the SHA-256 of
-  the file's exact bytes is in the CLI's list of shipped texts for that same
-  role; its `codex_agents` row has action `update`, the text report lists it
-  as updated, and the `git add` command init prints names it
-- **And** with `--dry-run` the row has action `update`, the text report says
-  "would update" for the file, and nothing is written
+- **Then** init rewrites the file with the current text; its `codex_agents`
+  row has action `update`, the text report has the line
+  `updated .codex/agents/specone-<role>.toml`, and the `git add` command
+  init prints names it
+- **And** with `--dry-run` the row has action `update`, the text report has
+  the line `would update .codex/agents/specone-<role>.toml`, and nothing is
+  written
 - **And** `docs/cli-json.md` and `docs/schemas/init-1.schema.json` list the
-  `update` action
+  `update` action, and the `codex_agent_not_added` description says the
+  target differs and is not an older shipped text for that role
 
 ### CODEX-ROLE-UPGRADE-AC02: every other differing role file is kept (fail closed)
 
@@ -61,14 +65,20 @@ file is kept as today.
   the text init renders now
 - **When** `specone init` runs, with or without `--dry-run`
 - **Then** init leaves the file unchanged, with action `not_added` and the
-  `codex_agent_not_added` warning as today, whenever any of these holds:
-  its SHA-256 is not in the list for that role (an edited file, or the
-  shipped text of a different role); init cannot read it; it is a symlink or
-  not a regular file; `.codex` or `.codex/agents` is not a real folder; its
-  role name is already defined in another file; or init cannot render the
-  current text for that role (its bundled role instructions are missing)
+  `codex_agent_not_added` warning as today, when any of these holds:
+  - (a) its SHA-256 is not in the list for that role (an edited file, or
+    another role's shipped text);
+  - (b) init cannot read it;
+  - (c) it is a symlink or not a regular file;
+  - (d) `.codex` or `.codex/agents` is not a real folder;
+  - (e) its role name is defined in another file;
+  - (f) init cannot render the current text for that role (its bundled role
+    instructions are missing).
 - **And** a rewrite happens only on a positive match; any error while reading
   or hashing the file keeps it unchanged
+- **And** init hashes the file again right before it writes; when the hash
+  no longer matches (the file was edited after the plan), the file is kept
+  with the warning and init still exits 0
 
 ### CODEX-ROLE-UPGRADE-AC03: the shipped list covers every released role text
 
@@ -95,6 +105,8 @@ file is kept as today.
     an older shipped role text is no longer kept with a conflict warning:
     init rewrites it (AC01). The report's actions grow from `create`,
     `unchanged` and `not_added` to also include `update`.
+- The v0.34.0 fixtures are LF files; the repo's `* text=auto eol=lf` rule
+  in `.gitattributes` keeps their bytes the same on every OS checkout.
 - The match is on the file's exact bytes, with no normalization. A file with
   other line endings or a trailing edit is treated as edited and kept. This
   is the safe default.
@@ -118,6 +130,15 @@ file is kept as today.
   same fingerprint have the same text.
 
 ## Open questions
+
+## Spec review
+
+- 2026-12-28: fresh spec-reviewer pass, 6 findings applied: AC01's match
+  condition moved to the Given and AC02's keep cases excluded; exact report
+  lines quoted; `codex_agent_not_added` doc wording added; fixture line
+  endings tied to `.gitattributes`; re-hash before write keeps a file edited
+  after the plan (fail closed, the reviewer's recommended default); AC02's
+  keep cases split into a list.
 
 ## History
 

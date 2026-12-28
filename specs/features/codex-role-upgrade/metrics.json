@@ -26,6 +26,42 @@
       "value": "readability: SHA-256 is used without a Glossary entry",
       "step": null,
       "at": "2026-12-28T13:23:27Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01's match condition sat in the Then and its Given did not exclude AC02's keep cases",
+      "step": null,
+      "at": "2026-12-28T13:36:36Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 gave no exact text report label for a real run",
+      "step": null,
+      "at": "2026-12-28T13:36:36Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: the codex_agent_not_added doc text 'the target differs' becomes inaccurate",
+      "step": null,
+      "at": "2026-12-28T13:36:36Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: byte-exact fixtures could change with git line-ending conversion",
+      "step": null,
+      "at": "2026-12-28T13:36:37Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: no default for a role file edited between plan and write",
+      "step": null,
+      "at": "2026-12-28T13:36:37Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: AC02's Then was one 90-word sentence with six conditions",
+      "step": null,
+      "at": "2026-12-28T13:36:37Z"
     }
   ],
   "summary": null
