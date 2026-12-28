@@ -1,7 +1,7 @@
 ---
 id: SECRETS-HARDEN-TWO
 title: Close the secret-masking, Windows path and git config gaps
-status: draft
+status: active
 owner: TanmoyShome
 app: cli
 code: [plugin/cli/src/specone/secrets.py, review/src/specone_review/secrets.py]
@@ -119,3 +119,4 @@ command. This spec closes all four.
 - 2026-12-28: Constraints: the cut-off key is masking only (the audit
   search splits each kind's pattern at `.*?`); no AC changed.
 - 2026-12-28: SECRETS-HARDEN-TWO-AC03 amended: AC03: literal `\n`/`\r` escapes separate key data too, so a cut-off key inside a JSON string is masked (spec sync). Owner's choice, 2026-12-28.
+- 2026-12-28: Done (full lane); change note changes/2026-12-28-secrets-harden-two.md.
