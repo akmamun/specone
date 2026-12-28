@@ -383,9 +383,9 @@
 
 ## How init plans and writes Codex roles
 
-<!-- source: plugin/cli/src/specone/codex_agents.py:91, updated: 2026-12-27 -->
-- Use: `plugin/cli/src/specone/codex_agents.py:91` (`plan`: seven `.codex/agents/specone-<role>.toml` from `references/<role>.md`; a differing file, taken name or missing reference is `not_added`)
-- Helper: `unsafe_directory` (`plugin/cli/src/specone/codex_agents.py:74`) is the one real-folder check, also for hooks (`_unsafe_hook_folder`, `plugin/cli/src/specone/init.py:1196`); `apply_plan` checks again (`plugin/cli/src/specone/init.py:1933`)
+<!-- source: plugin/cli/src/specone/codex_agents.py:150, updated: 2026-12-28 -->
+- Use: `plugin/cli/src/specone/codex_agents.py:150` (`plan`: seven `.codex/agents/specone-<role>.toml` from `references/<role>.md`; an older shipped text is `update`, any other differing file, taken name or missing reference is `not_added`)
+- Helper: `unsafe_directory` (`plugin/cli/src/specone/codex_agents.py:133`) is the one real-folder check, also for hooks (`_unsafe_hook_folder`, `plugin/cli/src/specone/init.py:1196`); `apply_plan` checks again (`plugin/cli/src/specone/init.py:1943`)
 - Paths: `plugin/cli/src/specone/codex_agents.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_codex_agents.py`
 
 ## How the guard hooks into Codex, Copilot CLI and Gemini CLI

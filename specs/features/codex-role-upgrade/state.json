@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "id": "CODEX-ROLE-UPGRADE",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-28T13:42:49Z",
+    "hash": "70d844eca967dd45fb43c6b381a1b398a07389c482f7422f1b66db620db46d17",
+    "ac_hashes": {
+      "CODEX-ROLE-UPGRADE-AC01": "ce5015963ed86f0fdca1bcaa3f978c4366d7473abf8563b718304351564781e8",
+      "CODEX-ROLE-UPGRADE-AC02": "ad4f9adacfa47960220a25a8bc8e9c624dd326f5f3b0ce1677ebb5c761ea2430",
+      "CODEX-ROLE-UPGRADE-AC03": "5fb53d0baaa2eb77cd297168ff146cacb9d22834d33b6c62deca453f92fa80dc"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=CODEX-ROLE-UPGRADE",
+      "command_sha256": "93edaa986a0fcc993bb1c353776e80e90d72f2d9eb81087ab1c48702f989951e",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "113458d2aa87afacb212231ff23df35fde137857",
+      "dirty": false,
+      "duration_s": 2.417,
+      "started_at": "2026-12-28T13:47:22Z",
+      "output_tail": " (codex)', '  copied .agents/skills/specone-security (codex)', '  copied .agents/skills/specone-spec (codex)', '  copied .agents/skills/specone-status (codex)', '  copied .agents/skills/specone-verify (codex)', 'added the specone guard PreToolUse hook `top=\"$(git rev-parse --show-toplevel)\"; [ -n \"$top\" ] && \"$top\"/.specone/bin/specone guard --host codex || { printf \\'%s\\\\n\\' \\'specone guard did not run (.specone/bin/specone missing or failed); this call was not checked. Run `specone init`.\\' >&2; }` to .codex/hooks.json (review and trust it in Codex with /hooks)', 'codex: Use starter prompts if shown on the Codex CLI welcome screen, or type your own request. https://developers.openai.com/codex/cli/', 'Shell completion: replace <shell> with your shell name.', '  codex: codex completion <shell>', 'Each command prints a script. Save or source it as your shell requires.', '', 'apps: none found', 'knowledge mode: common', 'warning: no_apps: no Python, Node or Go app found', 'warning: launcher_absolute: the launcher runs specone from <project>/plugin/cli/bin/specone, outside this project; it works only on this machine (not in clones or CI); add specone as a git submodule or install the plugin, or keep .specone/bin/specone out of git', 'warning: guard_hook_local: the specone guard hook in .codex/hooks.json works only where `specone init` ran; on other clones it is off, and each call warns \"specone guard did not run (.specone/bin/specone missing or failed); this call was not checked. Run `specone init`.\", until `specone init` runs there', 'warning: codex_agent_not_added: .codex/agents/specone-architect.toml left alone: existing file differs. Use the inline checklist.', 'warning: codex_agent_not_added: .codex/agents/specone-implementer.toml left alone: existing file differs. Use the inline checklist.', 'warning: codex_agent_not_added: .codex/agents/specone-knowledge-curator.toml left alone: existing file differs. Use the inline checklist.', 'warning: codex_agent_not_added: .codex/agents/specone-reviewer-security.toml left alone: existing file differs. Use the inline checklist.', 'warning: codex_agent_not_added: .codex/agents/specone-reviewer-spec-compliance.toml left alone: existing file differs. Use the inline checklist.', 'warning: codex_agent_not_added: .codex/agents/specone-spec-reviewer.toml left alone: existing file differs. Use the inline checklist.', 'warning: codex_agent_not_added: .codex/agents/specone-test-writer.toml left alone: existing file differs. Use the inline checklist.', '', 'next:', '  1. write the first spec: $specone-spec in Codex (or .specone/bin/specone new <ID> --title \"<title>\"); .specone/bin/specone next shows the next step', '  2. check the detected stack: add [[apps]] to .specone/config.toml; confirm it with .specone/bin/specone stack detect --write --confirmed', '  3. fill the TODO notes in .specone/knowledge/ ($specone-init in Codex)', \"  4. commit: git add .specone ':(exclude).specone/bin/specone' ':(exclude).specone/bin/specone.cmd' AGENTS.md .agents/skills/specone-* .gitattributes .codex/hooks.json\"]\n\n======================================================================\nFAIL: test_CODEX_ROLE_UPGRADE_AC02_edited_after_plan_is_kept (tests.test_codex_role_upgrade.RoleUpgrade.test_CODEX_ROLE_UPGRADE_AC02_edited_after_plan_is_kept)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_codex_role_upgrade.py\", line 262, in test_CODEX_ROLE_UPGRADE_AC02_edited_after_plan_is_kept\n    self.assertEqual(rows(result)[f\"{AGENTS}/specone-implementer.toml\"], \"update\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'not_added' != 'update'\n- not_added\n+ update\n\n\n----------------------------------------------------------------------\nRan 16 tests in 1.745s\n\nFAILED (failures=5, errors=9)\nFAILED: 1 of 1 modules failed (1 modules, 16 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CODEX-ROLE-UPGRADE",
+      "command_sha256": "93edaa986a0fcc993bb1c353776e80e90d72f2d9eb81087ab1c48702f989951e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "113458d2aa87afacb212231ff23df35fde137857",
+      "dirty": true,
+      "duration_s": 2.933,
+      "started_at": "2026-12-28T13:49:40Z",
+      "output_tail": "python3 scripts/test_spec.py \"CODEX-ROLE-UPGRADE\"\nOK: 1 modules, 16 tests, 3 workers\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "085aec93d8932ece71d6653dbb7283096edf9eab",
+      "dirty": true,
+      "duration_s": 870.652,
+      "started_at": "2026-12-28T13:51:06Z",
+      "output_tail": "efined by any spec', 'plugin/cli/tests/fixtures/codex_roles/v0.34.0/specone-test-writer.toml:3: SHOP-AC03 is not defined by any spec']\n\n----------------------------------------------------------------------\nRan 24 tests in 5.062s\n\nFAILED (failures=1)\nFAILED: 2 of 279 modules failed (279 modules, 6389 tests, 3 workers)\nmake[1]: *** [coverage] Error 1\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\n.specone/knowledge/apps/cli/patterns.md:173: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/owner.py:379`, but none of the entry's terms is near that line; the nearest line that holds one is line 398\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:388: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/codex_agents.py:74`, but none of the entry's terms is near that line; the nearest line that holds one is line 68\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nplugin/cli/tests/fixtures/codex_roles/v0.34.0/specone-test-writer.toml:3: error unknown_ac: SHOP-AC03 is not defined by any spec\n  hint: Fix the AC ID, or add the AC to its spec.\nplugin/cli/tests/fixtures/codex_roles/v0.34.0/specone-test-writer.toml:3: error unknown_ac: SHOP-AC03 is not defined by any spec\n  hint: Fix the AC ID, or add the AC to its spec.\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n2 error(s), 10 warning(s) in 251 spec(s)\nmake[1]: *** [validate-specs] Error 1\nFAILED: coverage validate-specs\nmake: *** [check] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CODEX-ROLE-UPGRADE",
+      "command_sha256": "93edaa986a0fcc993bb1c353776e80e90d72f2d9eb81087ab1c48702f989951e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3d60ba0a980f7f011c40e57e54a68ae70c029337",
+      "dirty": false,
+      "duration_s": 5.05,
+      "started_at": "2026-12-28T14:10:24Z",
+      "output_tail": "python3 scripts/test_spec.py \"CODEX-ROLE-UPGRADE\"\nOK: 1 modules, 16 tests, 3 workers\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8360712ec8c351de377591b410fd3b5b78425d1b",
+      "dirty": true,
+      "duration_s": 1087.708,
+      "started_at": "2026-12-28T14:11:25Z",
+      "output_tail": "133-134, 136, 141, 155, 162, 165\nsrc/specone_review/secrets.py                 244     34    106     14    84%   167, 175, 256-258, 260-262, 267, 269-283, 285-287, 318->310, 330, 346, 388-389, 405, 407-408, 464->462, 466->462, 518\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5447    250   1504    128    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\n.specone/knowledge/apps/cli/patterns.md:173: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/owner.py:379`, but none of the entry's terms is near that line; the nearest line that holds one is line 398\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:388: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/codex_agents.py:74`, but none of the entry's terms is near that line; the nearest line that holds one is line 69\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 10 warning(s) in 251 spec(s)\n",
+      "move_index": 10,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "95745c3f708f085446d65a39ba2209d1f23edcf0",
+      "dirty": false,
+      "duration_s": 1265.271,
+      "started_at": "2026-12-28T14:36:56Z",
+      "output_tail": "  99%   109, 512\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     450     12    112      7    96%   189, 201, 490, 563->575, 647, 744->742, 1047-1053, 1130\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/secrets.py                 244     34    106     14    84%   167, 175, 256-258, 260-262, 267, 269-283, 285-287, 318->310, 330, 346, 388-389, 405, 407-408, 464->462, 466->462, 518\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5447    250   1504    128    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\n.specone/knowledge/apps/cli/patterns.md:173: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/owner.py:379`, but none of the entry's terms is near that line; the nearest line that holds one is line 398\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 9 warning(s) in 251 spec(s)\n",
+      "move_index": 10,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-28T13:22:07Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-28T13:23:28Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-28T13:42:49Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-28T13:44:57Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-28T13:45:46Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T13:49:48Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-28T13:50:43Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-28T14:09:46Z",
+      "by": "specone",
+      "note": "verify failed: check",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T14:10:35Z",
+      "by": "specone",
+      "note": "verify fix check, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-28T14:10:49Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-28T14:58:15Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "branch_base": "7a39f78debd86c5d7e82f910ef1cf4bea1d59200",
+  "last_review": {
+    "commit": "cfaade6033e0c989e715ea3408c45ed3024c7e33",
+    "at": "2026-12-28T14:36:39Z"
+  },
+  "last_sync": {
+    "commit": "8360712ec8c351de377591b410fd3b5b78425d1b",
+    "ac_sha256": "62b26913decac3705204f83e704efc40383824dc029778e8b9dee110db60f9f2",
+    "at": "2026-12-28T14:11:15Z"
+  },
+  "knowledge": {
+    "at": "2026-12-28T14:30:38Z",
+    "by": "specone",
+    "summary": "replaced: patterns.md \"How init plans and writes Codex roles\" (update action, current lines)\nadded: patterns/codex-role-upgrade.md \"How init upgrades a file an older specone wrote\"\nadded: patterns/codex-role-upgrade.md \"Where test data that quotes AC IDs lives\"",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 10
+  }
+}
