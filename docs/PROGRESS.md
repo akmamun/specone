@@ -26,7 +26,8 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   DOCS-PLAIN AC05 test, WINDOWS-TESTS (three test modules on Windows, first
   seen on the release PR) and GO-FIXTURE-AC03 (a test only the merge queue's
   `make mass` runs). Release checks: `make check` and `make mass` both
-  before the release push. Next batch: v0.34.0 (below), in review.
+  before the release push. Next batch: v0.34.0 (below): all three specs
+  `done` on `v034`, waiting for the owner's push and PR.
 
 ## v0.34.0 batch (started 2026-12-28)
 
@@ -43,7 +44,7 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
     characters or more, also JSON-escaped) in the CLI and the Action;
     Windows `::$DATA` and trailing-dot paths as a second check; git
     `core.fsmonitor` off.
-  - DEV-PORTABLE, `verifying`, in the done step: `make` refuses a path with
+  - DEV-PORTABLE, `done`: `make` refuses a path with
     a space; the Node seeds run two quoted globs (D0062); the `publish`
     gate needs a GitHub Actions `os-tests (macos-latest)` run on `main`.
     F4 and F8 waived by the owner (accepted risk).
