@@ -386,6 +386,40 @@
       "move_index": 28,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SHELL",
+      "command_sha256": "a82dd3d1118fe84f3052f86039077016561821e6f776db69b481fc8159657477",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f55674fb406fc602e5eeeec5ae3fcec91870f106",
+      "dirty": true,
+      "duration_s": 6.997,
+      "started_at": "2026-12-28T00:54:46Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SHELL\"\n==== FAILED cli: tests.test_guard_shell (exit 1) ====\n........................FFFF.....................\n======================================================================\nFAIL: test_GUARD_SHELL_AC03_runners_in_subexpressions_and_after_escapes (tests.test_guard_shell.ReviewFixesSevenTest.test_GUARD_SHELL_AC03_runners_in_subexpressions_and_after_escapes) (command='Write-Output \"$(iex (\\'spec\\'+\\'one approve X\\'))\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 625, in test_GUARD_SHELL_AC03_runners_in_subexpressions_and_after_escapes\n    self.assertIn(HUMAN, reason(ps(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC03_runners_in_subexpressions_and_after_escapes (tests.test_guard_shell.ReviewFixesSevenTest.test_GUARD_SHELL_AC03_runners_in_subexpressions_and_after_escapes) (command='Write-Output \"a $(& (\\'spec\\'+\\'one\\') approve X) b\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 625, in test_GUARD_SHELL_AC03_runners_in_subexpressions_and_after_escapes\n    self.assertIn(HUMAN, reason(ps(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC03_runners_in_subexpressions_and_after_escapes (tests.test_guard_shell.ReviewFixesSevenTest.test_GUARD_SHELL_AC03_runners_in_subexpressions_and_after_escapes) (command=\"Write-Output `'; & ('spec'+'one') approve X\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 625, in test_GUARD_SHELL_AC03_runners_in_subexpressions_and_after_escapes\n    self.assertIn(HUMAN, reason(ps(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC03_runners_in_subexpressions_and_after_escapes (tests.test_guard_shell.ReviewFixesSevenTest.test_GUARD_SHELL_AC03_runners_in_subexpressions_and_after_escapes) (command='Write-Output `\"; iex \"spec`one approve X\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 625, in test_GUARD_SHELL_AC03_runners_in_subexpressions_and_after_escapes\n    self.assertIn(HUMAN, reason(ps(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n----------------------------------------------------------------------\nRan 46 tests in 2.253s\n\nFAILED (failures=4)\nFAILED: 1 of 5 modules failed (5 modules, 104 tests, 5 workers (load 5.7 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 30,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SHELL",
+      "command_sha256": "a82dd3d1118fe84f3052f86039077016561821e6f776db69b481fc8159657477",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f55674fb406fc602e5eeeec5ae3fcec91870f106",
+      "dirty": true,
+      "duration_s": 12.595,
+      "started_at": "2026-12-28T00:57:08Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SHELL\"\nOK: 5 modules, 104 tests, 5 workers (load 73.5 on 10 CPUs)\n",
+      "move_index": 30,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -640,11 +674,29 @@
       "note": "review fixes F30 F31, spec sync: echo flags after the text, PowerShell runners inside quotes",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T00:52:35Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-28T00:54:39Z",
+      "by": "specone",
+      "note": "review fixes F32 F34",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "3c02d16e85758b68aab1c772c9366b5516695fa9",
-    "at": "2026-12-28T00:50:11Z"
+    "commit": "f55674fb406fc602e5eeeec5ae3fcec91870f106",
+    "at": "2026-12-28T00:54:38Z"
   },
   "previous_ac_hashes": {
     "GUARD-SHELL-AC01": "2f59f8dfdd634ecad5d8fa901cd25bfb27c3663fd90b8188de816f5411b9eba4",

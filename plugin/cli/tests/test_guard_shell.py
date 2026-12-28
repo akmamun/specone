@@ -613,6 +613,17 @@ class ReviewFixesSevenTest(unittest.TestCase):
                 self.assertEqual(hook(ps(command)), "")
         self.assertIn(HUMAN, reason(ps("& ('spec'+'one') approve X")))
 
+    def test_GUARD_SHELL_AC03_runners_in_subexpressions_and_after_escapes(self) -> None:
+        # review F32: `$(...)` in a double-quoted string is code; F34: `` `' `` opens no string.
+        for command in (
+            "Write-Output \"$(iex ('spec'+'one approve X'))\"",
+            "Write-Output \"a $(& ('spec'+'one') approve X) b\"",
+            "Write-Output `'; & ('spec'+'one') approve X",
+            'Write-Output `"; iex "spec`one approve X"',
+        ):
+            with self.subTest(command=command):
+                self.assertIn(HUMAN, reason(ps(command)))
+
 
 if __name__ == "__main__":
     unittest.main()

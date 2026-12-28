@@ -719,7 +719,7 @@ def _code_name_word(word: str, cwd: str, rules: SecretRules) -> bool:
     name swapped for a plain one must name no secret file.
     """
     plain = word.strip().strip("'\"")
-    for piece in dict.fromkeys([plain, plain.rsplit("=", 1)[-1]]):  # review F30: the end only
+    for piece in dict.fromkeys([plain, plain.split("=", 1)[-1]]):  # review F30: the end only
         parts = piece.split()
         name = parts[-1] if parts else ""
         if name not in CODE_NAMES or any(  # review F31: the whole word or piece as a file
@@ -3949,22 +3949,48 @@ def _ps_statement_end(command: str, start: int) -> int:
 
 
 def _ps_quoted(command: str) -> list[bool]:
-    """For each character, whether it is inside a PowerShell quoted string, in one pass."""
+    """For each character, whether it is text inside a PowerShell quoted string, in one pass.
+
+    A backtick escapes the next character outside single quotes (review F34),
+    and a `$(...)` inside double quotes is code again (review F32).
+    """
     inside: list[bool] = []
-    quote = ""
-    escaped = False
-    for char in command:
-        if quote:
-            inside.append(True)
-            if escaped:
-                escaped = False
-            elif char == "`" and quote == '"':
-                escaped = True
-            elif char == quote:
-                quote = ""  # a doubled quote closes and opens again: still text
-        else:
-            inside.append(char in "'\"")
-            quote = char if char in "'\"" else ""
+    stack = ["c"]  # c: code, s: '...', d: "...", p: `$(...)` (code) inside "..."
+    depth = [0]  # open parentheses in each code level
+    index = 0
+    while index < len(command):
+        char, top = command[index], stack[-1]
+        text = top in "sd"
+        if char == "`" and top != "s":
+            inside += [text, text][: len(command) - index]
+            index += 2
+            continue
+        if top == "s":
+            if char == "'":
+                stack.pop()
+        elif top == "d":
+            if char == '"':
+                stack.pop()
+            elif command.startswith("$(", index):
+                inside += [True, False]
+                stack.append("p")
+                depth.append(0)
+                index += 2
+                continue
+        elif char in "'\"":
+            stack.append("s" if char == "'" else "d")
+            text = True
+        elif char == "(":
+            depth[-1] += 1
+        elif char == ")":
+            if depth[-1]:
+                depth[-1] -= 1
+            elif top == "p":
+                stack.pop()
+                depth.pop()
+                text = True
+        inside.append(text)
+        index += 1
     return inside
 
 

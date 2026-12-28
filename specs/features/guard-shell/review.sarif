@@ -48,6 +48,9 @@
               "id": "security/pipe-into-shell-gaps"
             },
             {
+              "id": "security/ps-quoted-ignores-unquoted-backtick-escape"
+            },
+            {
               "id": "security/quoted-alternation-redos"
             },
             {
@@ -67,6 +70,9 @@
             },
             {
               "id": "spec-compliance/cli-json-not-caught-list"
+            },
+            {
+              "id": "spec-compliance/code-name-whole-word-file-unnamed"
             },
             {
               "id": "spec-compliance/dotnet-appendalllines-extra"
@@ -94,6 +100,9 @@
             },
             {
               "id": "spec-compliance/piped-group-later-shell"
+            },
+            {
+              "id": "spec-compliance/ps-quoted-skips-subexpression"
             },
             {
               "id": "spec-compliance/text-programs-extra-exempt"
@@ -1499,7 +1508,8 @@
         },
         {
           "ruleId": "security/code-name-mid-word-exempts-env",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A word with a code name between two `=` signs is dropped from the secret check, so a path that ends in `.env` gets through, e.g. `cat 'a=process.env=/../.env'`."
           },
@@ -1528,11 +1538,16 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Only the whole word and its last `=` piece count; add a test.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:50:11Z",
             "seen_commit": "3c02d16e85758b68aab1c772c9366b5516695fa9",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T00:54:39Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "f55674fb406fc602e5eeeec5ae3fcec91870f106",
+              "at": "2026-12-28T00:54:39Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "1e97d8e25f840e10c1365f91fc2a8d94d022afaaba26ff20b635529e931abd05"
@@ -1541,7 +1556,8 @@
         },
         {
           "ruleId": "security/code-name-existence-checks-bare-name",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The existence check only looks for a file named after the bare code name, so `cat 'a process.env'` is exempt even when a file `a process.env` exists."
           },
@@ -1570,14 +1586,145 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Also skip when the whole word or piece exists as a file.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:50:11Z",
             "seen_commit": "3c02d16e85758b68aab1c772c9366b5516695fa9",
+            "fixed_at": "2026-12-28T00:54:39Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "f55674fb406fc602e5eeeec5ae3fcec91870f106",
+              "at": "2026-12-28T00:54:39Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1e97d8e25f840e10c1365f91fc2a8d94d022afaaba26ff20b635529e931abd05"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ps-quoted-skips-subexpression",
+          "level": "error",
+          "message": {
+            "text": "_powershell_inner skips every runner inside a double-quoted string, but PowerShell runs a $(...) subexpression there, so `Write-Output \"$(iex ('spec'+'one approve X'))\"` is not joined and checked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3976
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F32",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "ps-quoted-skips-subexpression",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3976,
+            "ac": "GUARD-SHELL-AC03",
+            "summary": "_powershell_inner skips every runner inside a double-quoted string, but PowerShell runs a $(...) subexpression there, so `Write-Output \"$(iex ('spec'+'one approve X'))\"` is not joined and checked.",
+            "evidence": "Reproduced: the hook allows that command at f55674fb.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T00:54:38Z",
+            "seen_commit": "f55674fb406fc602e5eeeec5ae3fcec91870f106",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "1e97d8e25f840e10c1365f91fc2a8d94d022afaaba26ff20b635529e931abd05"
+              "file_sha256": "e5647dc6509bf4f19f79f6af96e19b2b59b13dcf495a98223cf57a45a046d3ca"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/code-name-whole-word-file-unnamed",
+          "level": "warning",
+          "message": {
+            "text": "_code_name_word also keeps the refusal when a file named by the whole word or by the `=` piece exists (review F31), a rule AC06 does not state; AC06 asks only that no file named by the code name exists."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 725
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F33",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "code-name-whole-word-file-unnamed",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 725,
+            "ac": "GUARD-SHELL-AC06",
+            "summary": "_code_name_word also keeps the refusal when a file named by the whole word or by the `=` piece exists (review F31), a rule AC06 does not state; AC06 asks only that no file named by the code name exists.",
+            "evidence": "guard.py:725-727 checks lexists for name, piece and plain.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T00:54:38Z",
+            "seen_commit": "f55674fb406fc602e5eeeec5ae3fcec91870f106",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e5647dc6509bf4f19f79f6af96e19b2b59b13dcf495a98223cf57a45a046d3ca"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ps-quoted-ignores-unquoted-backtick-escape",
+          "level": "error",
+          "message": {
+            "text": "_ps_quoted treats a backtick-escaped quote outside strings as the start of a string, so a real `iex`, `&` or `powershell -Command` after it is skipped, e.g. ``Write-Output `'; & ('spec'+'one') approve X``."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3966
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F34",
+            "lens": "security",
+            "severity": "major",
+            "slug": "ps-quoted-ignores-unquoted-backtick-escape",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3966,
+            "ac": "GUARD-SHELL-AC03",
+            "summary": "_ps_quoted treats a backtick-escaped quote outside strings as the start of a string, so a real `iex`, `&` or `powershell -Command` after it is skipped, e.g. ``Write-Output `'; & ('spec'+'one') approve X``.",
+            "evidence": "guard.py:3965-3967 has no backtick handling outside quotes.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Outside quotes a backtick escapes the next character.",
+            "status": "open",
+            "first_seen": "2026-12-28T00:54:39Z",
+            "seen_commit": "f55674fb406fc602e5eeeec5ae3fcec91870f106",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e5647dc6509bf4f19f79f6af96e19b2b59b13dcf495a98223cf57a45a046d3ca"
             }
           }
         }
@@ -1585,13 +1732,13 @@
       "properties": {
         "spec_id": "GUARD-SHELL",
         "last_review": {
-          "commit": "3c02d16e85758b68aab1c772c9366b5516695fa9",
+          "commit": "f55674fb406fc602e5eeeec5ae3fcec91870f106",
           "spec_sha256": "0dea2565cc1531bc1ac3825c82699ebd0ec6dbf5aeec5994a0d3dab4bd06ebe0",
           "ac_sha256": "4bbaac18baff1b6d9cda449a6faff3cd578459a536afc8d70ba06114d63afc38",
-          "at": "2026-12-28T00:50:11Z",
+          "at": "2026-12-28T00:54:38Z",
           "lenses": {
-            "spec-compliance": "3c02d16e85758b68aab1c772c9366b5516695fa9",
-            "security": "3c02d16e85758b68aab1c772c9366b5516695fa9"
+            "spec-compliance": "f55674fb406fc602e5eeeec5ae3fcec91870f106",
+            "security": "f55674fb406fc602e5eeeec5ae3fcec91870f106"
           },
           "base_from": "last_review",
           "dirty_lenses": []
