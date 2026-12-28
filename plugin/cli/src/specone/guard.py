@@ -2162,21 +2162,10 @@ SELF_PARTS = tuple(tuple(name.split("/")) for name in SELF_FILES)
 SELF_ONLY = "\1"  # marks a target that counts only for SELF_FILES (a move source)
 CHMOD = "\5"  # a `chmod` argument: only for SELF_FILES, never a shared hook file
 RESTORED = "\2"  # marks a path git restores from a revision (GUARD-SELF-AC03)
-ICASE_NAME = "GIT_ICASE_PATHSPECS"  # named earlier: rollbacks case-blind (GUARD-HINT-AC03)
-ICASE_KEY = "\0icase"  # a nested string's input key: the name came earlier (GUARD-HINT-AC03)
-
-
-def _named_before(outer: str, inner: str) -> bool:
-    """Whether `ICASE_NAME` appears in `outer` before `inner` (GUARD-HINT-AC03, review F1, F3, F7).
-
-    Fails closed: an inner string not found as is counts when the name appears at all.
-    The name is found case-blind in `outer` itself, since upper-casing can lengthen
-    the text (`ß` to `SS`) and shift its index (review F7). The last copy of `inner`
-    is compared, so a decoy copy before the name hides nothing (review F3).
-    """
-    name = re.search(re.escape(ICASE_NAME), outer, re.IGNORECASE)
-    where = outer.rfind(inner)
-    return name is not None and (where < 0 or name.start() < where)
+# GUARD-HINT-AC03: this text, case-blind, before or in a rollback makes it case-blind;
+# anywhere in the call for a rollback in a nested string.
+ICASE_NAME = "PATHSPECS"
+ICASE_KEY = "\0icase"  # a nested string's input key: the text is in the call (GUARD-HINT-AC03)
 
 
 def _self_parts(path: str) -> bool:
@@ -2978,7 +2967,7 @@ def _bash_writes(
     when it holds one of `names`. `targets` reads the files a command writes
     by its arguments (`_powershell_writes` for PowerShell); `folder` reads a
     folder change (`_ps_folder` for PowerShell, else `cd`/`pushd`). `icase`
-    is on when `GIT_ICASE_PATHSPECS` came before, in an outer call (GUARD-HINT-AC03).
+    is on when `PATHSPECS` is in an outer call (GUARD-HINT-AC03).
     """
     match = match or _proof_file
     cwd = cwd.replace("\\", "/")  # one form for links, `cd` and targets (GUARD-WINDOWS-AC02)
@@ -2986,13 +2975,14 @@ def _bash_writes(
         plain = command.replace("\\", "/").lower()  # any case (GUARD-GAPS-TWO-AC02)
         return next((name for name in names if name in plain), None)
     links: dict[str, str] = {}  # links this command makes: link path -> source
-    start = icase  # GUARD-HINT-AC03: `GIT_ICASE_PATHSPECS` named earlier in this call
+    start = icase  # GUARD-HINT-AC03: `PATHSPECS` in an outer call
     for part in _parts(_ansi_c(command)):  # `$'...'` read as bash does (final audit)
         segments = _segments(part)
         if segments is None:  # bash may accept what shlex cannot split: keep its redirects
             segments = [([], RAW_REDIRECT.findall(part))]
         for split, split_writes in segments:
-            earlier, icase = icase, icase or any(ICASE_NAME in w.upper() for w in split)
+            # GUARD-HINT-AC03: the rollback's own words count too (fail closed)
+            icase = icase or any(ICASE_NAME in w.upper() for w in split)
             # Bash reads `$"x"` as `x`; shlex keeps the `$` (as in `_human_only_words`).
             words = [w[1:] if w.startswith("$") and len(w) > 1 else w for w in split]
             writes = [w[1:] if w.startswith("$") and len(w) > 1 else w for w in split_writes]
@@ -3003,7 +2993,7 @@ def _bash_writes(
                 cwd = _join(cwd, moved) if cwd else moved
                 continue
             extra = more(words) if more else []
-            if earlier:  # GUARD-HINT-AC03: a rollback is case-blind, refused unread (fail closed)
+            if icase:  # GUARD-HINT-AC03: a rollback is case-blind, refused unread (fail closed)
                 extra = [RESTORED + ":(icase)" + t[1:] if t[:1] == RESTORED else t for t in extra]
             for target in [*writes, *targets(words), *extra]:
                 found = match(target, cwd)
@@ -3023,7 +3013,7 @@ def _bash_writes(
         icase = icase or ICASE_NAME in part.upper()  # also in a comment (GUARD-HINT-AC03)
     if depth < MAX_NESTING:  # `"$(echo x > <file>)"`: bash runs it (final audit)
         for inner in quoted_substitutions(command):
-            on = start or _named_before(command, inner)  # review F1: nested strings too
+            on = start or ICASE_NAME in command.upper()  # GUARD-HINT-AC03: anywhere
             found = _bash_writes(inner, cwd, match, names, more, depth + 1, targets, folder, on)
             if found:
                 return found
@@ -3772,7 +3762,7 @@ def human_only_reason(name: str, command: str, host: str | None = None, cwd: str
         and name in ("--force", GH_REVIEW, GH_API)
         and len(typed) <= MAX_SHOWN
         and not any(char in typed for char in BANG_BREAKS)
-        and "$(" not in typed
+        and not any(sub in typed for sub in ("$(", "<(", ">("))
     ):  # MINOR-CLEANUP-AC09, GUARD-HINT-AC02: the `!` form only for one simple command
         return f"{head} {_host_ask(str(host), [typed])}"
     if name in SLASH_COMMANDS:  # OWNER-COMMANDS-AC04: the owner types the slash command
@@ -4227,19 +4217,33 @@ def _ps_statement_end(command: str, start: int) -> int:
 PS_WORD_BREAKS = " \t\r\n;(){},|&"
 
 
-def _ps_comment_start(command: str, index: int, equals_comment: bool = False) -> bool:
+def _ps_comment_start(command: str, index: int) -> bool:
     """Whether a `#` at `index` starts a comment: at a word break.
 
     A `#` right after `=` is read as code (GUARD-HINT-AC01): `--opt=#x` is one
-    word, and in `$x =# y` or `$x=# y` the text after it is code. With
-    `equals_comment` it starts a comment too, the second reading of `=#` that
-    `_powershell_inner` also checks, so a quote after it cannot hide code.
+    word, and in `$x =# y` or `$x=# y` the text after it is code.
     """
-    before = command[index - 1 : index]
-    return before in ("", *PS_WORD_BREAKS) or (equals_comment and before == "=")
+    return command[index - 1 : index] in ("", *PS_WORD_BREAKS)
 
 
-def _ps_skip(command: str, index: int, equals_comment: bool = False) -> int:
+def _ps_unclear_hash(command: str) -> int:
+    """The index of the first `#` right after a character that is not a word break, else -1.
+
+    GUARD-HINT-AC05: PowerShell may start a comment there (`$x = 1 +# '`) while
+    the guard reads on; the `#` of `<#` and `#>` does not count.
+    """
+    for index, char in enumerate(command):
+        if (
+            char == "#"
+            and not _ps_comment_start(command, index)
+            and command[index - 1] != "<"
+            and command[index + 1 : index + 2] != ">"
+        ):
+            return index
+    return -1
+
+
+def _ps_skip(command: str, index: int) -> int:
     """The end of a here-string or comment that starts at `index` in code, else `index`."""
     if command.startswith(("@'\n", "@'\r\n"), index):
         end = command.find("\n'@", index + 2)
@@ -4248,7 +4252,7 @@ def _ps_skip(command: str, index: int, equals_comment: bool = False) -> int:
         end = command.find("#>", index + 2)
         return len(command) if end < 0 else end + 2
     # review F40, F41
-    if command[index] == "#" and _ps_comment_start(command, index, equals_comment):
+    if command[index] == "#" and _ps_comment_start(command, index):
         end = command.find("\n", index)
         return len(command) if end < 0 else end
     return index
@@ -4257,7 +4261,7 @@ def _ps_skip(command: str, index: int, equals_comment: bool = False) -> int:
 PS_CURLY_QUOTES = str.maketrans("\u2018\u2019\u201a\u201b\u201c\u201d\u201e", "''''\"\"\"")
 
 
-def _ps_quoted(command: str, equals_comment: bool = False) -> list[bool]:
+def _ps_quoted(command: str) -> list[bool]:
     """For each character, whether it is text inside a PowerShell quoted string, in one pass.
 
     A backtick escapes the next character outside single quotes (review F34),
@@ -4300,7 +4304,7 @@ def _ps_quoted(command: str, equals_comment: bool = False) -> list[bool]:
             inside += [True, True]
             index += 2
             continue
-        elif (end := _ps_skip(command, index, equals_comment)) > index:  # here-string, comment
+        elif (end := _ps_skip(command, index)) > index:  # here-string, comment
             inside += [True] * (end - index)
             index = end
             continue
@@ -4324,13 +4328,12 @@ def _ps_quoted(command: str, equals_comment: bool = False) -> list[bool]:
 def _powershell_inner(command: str) -> list[str]:
     """The joined literal code `iex`, `&` and `powershell -Command` get (GUARD-SHELL-AC03)."""
     found: list[str] = []
-    # GUARD-HINT-AC01, fail closed: `=#` is read as code, and also as a comment
-    # so a quote after it cannot hide code; a runner is text only in both readings.
-    readings = [_ps_quoted(command)]
-    if "=#" in command:
-        readings.append(_ps_quoted(command, equals_comment=True))
+    quoted = _ps_quoted(command)
+    # GUARD-HINT-AC01, AC05, fail closed: a runner after an unclear `#` (`=#`, `+#`,
+    # `'a'#`) is code, since PowerShell may read that `#` as a comment start.
+    unclear = _ps_unclear_hash(command)
     for match in PS_RUNNERS.finditer(command):
-        if all(quoted[match.start()] for quoted in readings):
+        if quoted[match.start()] and not 0 <= unclear < match.start():
             continue  # spec sync: `&` or `iex` inside a quoted string is text
         rest = command[match.end() : _ps_statement_end(command, match.end())]
         joined = _ps_join(rest).strip()
@@ -4656,8 +4659,8 @@ def _decide_nested(
             if any(text.strip() for _, text in inner[room:]):  # review F1, F11: fail closed
                 return _human_only_deny(command, host, where)(TOO_COMPLEX)
             for inner_tool, text in inner[:room]:
-                # GUARD-HINT-AC03 (review F3): the name earlier reaches the nested string.
-                icase = data.get(ICASE_KEY) is True or _named_before(command, text)
+                # GUARD-HINT-AC03: the text anywhere in the call reaches the nested string.
+                icase = data.get(ICASE_KEY) is True or ICASE_NAME in command.upper()
                 deeper.append((inner_tool, {"command": text, ICASE_KEY: icase}))
             seen += len(inner)
         level = deeper
