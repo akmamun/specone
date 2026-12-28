@@ -13,6 +13,7 @@ import re
 import shutil
 import tempfile
 import unittest
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 from unittest import mock
@@ -306,7 +307,7 @@ class FixcheckCase(FixScopeCase):
         message = subject or f"test({SPEC}): failing test for F1"
         return self.commit(message, files or {"tests/test_fix.py": f"# {AC1}\n"})
 
-    def fix(self, files: dict[str, str | bytes]) -> None:
+    def fix(self, files: Mapping[str, str | bytes]) -> None:
         """Writes the uncommitted fix."""
         for rel, text in files.items():
             path = self.root / rel
