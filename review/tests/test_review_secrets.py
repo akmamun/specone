@@ -625,5 +625,43 @@ class ReadmeTest(unittest.TestCase):
         )
 
 
+class SecretsHardenTwoTest(unittest.TestCase):
+    """SECRETS-HARDEN-TWO: the Action masks and matches as the CLI does."""
+
+    KEY_HEAD = "-----BEGIN RSA " + "PRIVATE KEY-----"
+
+    def masks(self) -> list[tuple[str, str]]:
+        value = "abcd1234efgh5678"
+        return [
+            (f'{{"api_key": "{value}"}}', '{"api_key": "***"}'),  # AC01
+            (f'{{"name": "{value}"}}', f'{{"name": "{value}"}}'),
+            ("Authorization: Bearer abcdefgh12345678xyz", "Authorization: Bearer ***"),  # AC02
+            ('f"Bearer {token}"', 'f"Bearer {token}"'),
+            (f"{self.KEY_HEAD}\nMIIabcdefgh\n", "***\n"),  # AC03
+            (f'HEAD = "{self.KEY_HEAD}"', f'HEAD = "{self.KEY_HEAD}"'),
+        ]
+
+    def test_SECRETS_HARDEN_TWO_AC01_AC02_AC03_action_masks_like_the_cli(self) -> None:
+        from specone_review import secrets
+
+        cli = _load_cli_secrets()
+        for text, want in self.masks():
+            with self.subTest(text=text):
+                self.assertEqual(secrets.mask_secret_values(text), want)
+                self.assertEqual(cli.mask_secret_values(text), want)
+
+    def test_SECRETS_HARDEN_TWO_AC04_action_matches_windows_forms_like_the_cli(self) -> None:
+        from specone_review import secrets
+
+        cli = _load_cli_secrets()
+        samples = {".env::$DATA": True, ".env:x": True, "server.pem.": True,
+                   "server.pem ": True, ".ssh./id_rsa": True, "notes.txt::$DATA": False,
+                   "README.md.": False}  # fmt: skip
+        for path, want in samples.items():
+            with self.subTest(path=path):
+                self.assertEqual(secrets.is_secret(path), want)
+                self.assertEqual(cli.is_secret(path), want)
+
+
 if __name__ == "__main__":
     unittest.main()
