@@ -328,4 +328,5 @@ the known gaps in `docs/security.md`.
   `pulls/1/reviews` with an approving body file were allowed; the same
   review sent with `gh api` and `--input` was already refused.
 - 2026-12-28: Done (full lane); change note changes/2026-12-28-guard-gaps-three.md.
+- 2026-12-28: Amended by GUARD-HINT: GUARD-GAPS-THREE-AC02: a rollback from a revision is also refused when `GIT_ICASE_PATHSPECS` is named anywhere earlier in the same call, case-blind, in any form (such as `export`, a bare assignment, `env` or PowerShell `$env:`), fail closed. AC text unchanged.
 - 2026-12-28: Owner accepted review F10: a curl or wget call over 64,000 characters that names a body file is refused (fail closed), as GUARD-SHELL's long-command rule does; GUARD-GAPS-THREE-AC04 text unchanged.

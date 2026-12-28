@@ -1,16 +1,16 @@
 ---
 id: GUARD-HINT
-title: Fail closed on PowerShell `=#` and on chained commands in `!` hints
+title: Fail closed on PowerShell `=#`, chained `!` hints and an earlier `GIT_ICASE_PATHSPECS`
 status: draft
 owner: akmamun
 app: cli
 code: []
 tests: []
-depends_on: [MINOR-CLEANUP]
+depends_on: [MINOR-CLEANUP, GUARD-GAPS-THREE]
 last_reviewed: 2026-12-28
 ---
 
-# Fail closed on PowerShell `=#` and on chained commands in `!` hints
+# Fail closed on PowerShell `=#`, chained `!` hints and an earlier `GIT_ICASE_PATHSPECS`
 
 ## Purpose
 
@@ -29,6 +29,13 @@ other commands onto it, the owner would run those too. After this spec, the
 `!` form is offered only for one simple command; any other line gets only
 the terminal form, which the owner reads before running.
 
+Third, the GUARD-GAPS-THREE review (F7) found that the guard refuses a
+rollback with case-blind matching only when `GIT_ICASE_PATHSPECS=` sits
+right before `git`. An agent can set it earlier in the same call, as in
+`export GIT_ICASE_PATHSPECS=1 && git checkout HEAD~1 -- SPECS`, and roll
+back a proof file. The owner added this fix to this spec. After this spec,
+any earlier setting of that variable in the call is enough.
+
 ## Users and scenarios
 
 - An agent runs a PowerShell command; a crafted `=#` must not hide a chained
@@ -36,6 +43,8 @@ the terminal form, which the owner reads before running.
 - An owner in Codex or Copilot CLI reads a refusal of `--force` or a `gh`
   approval and must not be asked to run commands the agent chained onto it
   with one `!` line.
+- An agent sets `GIT_ICASE_PATHSPECS` earlier in a call, then rolls back a
+  path from an older revision; the guard must refuse it.
 
 ## Requirements
 
@@ -44,6 +53,9 @@ the terminal form, which the owner reads before running.
 - When `specone guard --host codex|copilot` refuses `--force` or a `gh`
   approval in a command with a shell operator, the system shall show only
   the terminal form.
+- When a call names `GIT_ICASE_PATHSPECS` before a rollback from a
+  revision in the same call, the system shall refuse the call with the
+  proof-file reason.
 
 ## Acceptance criteria
 
@@ -78,6 +90,27 @@ the terminal form, which the owner reads before running.
 - **And** `--host gemini`, no `--host`, and commands longer than 500
   characters behave as today
 
+### GUARD-HINT-AC03: `GIT_ICASE_PATHSPECS` set earlier refuses a rollback
+
+- **Given** the guard and a project with proof files (GUARD-GAPS-THREE-AC02)
+- **When** a call runs a rollback from a revision
+- **And** the name `GIT_ICASE_PATHSPECS` appears anywhere earlier in the
+  same call, compared case-blind, in any form and with any value, also
+  empty
+- **Then** the guard refuses the call with the proof-file reason, without
+  reading what the path selects (fail closed);
+  `export GIT_ICASE_PATHSPECS=1 && git checkout HEAD~1 -- SPECS` is refused
+- **And** each of these is refused: `GIT_ICASE_PATHSPECS=1; git restore -s
+  HEAD~1 SPECS`, the same with a line break in place of `;`,
+  `env GIT_ICASE_PATHSPECS=1 git checkout HEAD~1 -- SPECS`, and the
+  PowerShell calls `$env:GIT_ICASE_PATHSPECS='1'; git checkout HEAD~1 --
+  SPECS` and `Set-Item env:git_icase_pathspecs 1; git checkout HEAD~1 --
+  SPECS`
+- **And** with no such name before the rollback, a rollback is checked as
+  today (GUARD-GAPS-THREE-AC02): `git checkout HEAD~1 -- docs; export
+  GIT_ICASE_PATHSPECS=1` stays allowed, and `export GIT_ICASE_PATHSPECS=1
+  && git checkout -- ':/'` with no revision stays allowed
+
 ## Constraints and non-goals
 
 - Amends these approved ACs, each by an `Amended by GUARD-HINT` History line
@@ -91,11 +124,25 @@ the terminal form, which the owner reads before running.
     the refused command as typed": the `!` form is offered only when the
     command has no shell operator; otherwise only the terminal form is
     shown (AC02).
+  - GUARD-GAPS-THREE-AC02: "or the command sets case-blind matching with
+    the git flag `--icase-pathspecs` or the assignment
+    `GIT_ICASE_PATHSPECS=<any value>` before `git`": after this spec, a
+    setting of `GIT_ICASE_PATHSPECS` anywhere earlier in the same call
+    also counts (AC03).
 - AC01 may refuse a harmless PowerShell line whose comment, after `=#`,
   names a human-only command; that is on purpose (fail closed). The guard
   stays best effort on command text (HUMAN-ONLY).
 - AC02 checks the plain characters of the typed line and does not parse
   quotes: an operator inside a quoted argument also drops the `!` form.
+- AC03 matches the variable name, not a parsed assignment. Examples of
+  forms it covers: `export`, a bare assignment, `env`, `declare -x`,
+  `typeset -x`, PowerShell `$env:` and `Set-Item env:`. A mention in a
+  comment or a string, or a later `unset`, also refuses (fail closed). A
+  harmless rollback of a path that is not a proof file is then refused
+  too; the owner runs it in a terminal.
+- AC03 reads only the text of the current call. A `GIT_ICASE_PATHSPECS`
+  already in the environment, or set by an earlier tool call, is not seen;
+  the guard stays best effort on command text (HUMAN-ONLY).
 - AC02 adds no operator beyond the owner's list; redirections (`>`, `<`)
   keep the `!` form.
 - The terminal form still shows the whole refused line, as today; the owner
@@ -114,6 +161,14 @@ the terminal form, which the owner reads before running.
 - **Shell operator:** a character or pair that joins or nests commands; here
   `;`, `&&`, `||`, `|`, `&`, a line break (`\n` or `\r`), a backtick or
   `$(`.
+- **Rollback from a revision:** as in GUARD-GAPS-THREE, restoring a path's
+  content from an older revision with `git checkout <rev> [--] <path>`, or
+  `git restore` with `--source <rev>`, `-s <rev>` or `--source=<rev>`.
+- **Case-blind matching:** git matching a path without regard to upper or
+  lower case, turned on by `--icase-pathspecs` or `GIT_ICASE_PATHSPECS`.
+- **Proof file:** a file that records a spec's approval or review, such as
+  `state.json`; the proof-file reason is the refusal text the guard gives
+  for it (GUARD-SELF).
 - **`$name`:** `$` followed by letters, digits, `_` or `:`, such as `$x` or
   `$env:X`.
 
@@ -125,8 +180,17 @@ the terminal form, which the owner reads before running.
   applied: AC02 trims leading and trailing whitespace first and names `\n`
   and `\r`; AC01 drops the unclear "same call without `=#`" comparison and
   its When reads "even when the `=` follows a `$name`".
+- 2026-12-28: fresh spec-reviewer pass on AC03, 8 findings (2 major, 4
+  minor, 2 nit), all applied: AC03 matches the variable name anywhere
+  earlier, case-blind, in any form (the forms are examples in
+  Constraints); line-break, `env` and `Set-Item` examples; an allowed
+  setting after the rollback; scope of the current call only; Glossary
+  entries; `depends_on` names GUARD-GAPS-THREE.
 
 ## History
 
 - 2026-12-28: Created, from the owner-approved fixes of MINOR-CLEANUP
   review F1 and F2.
+- 2026-12-28: AC03 added, owner decision, from the GUARD-GAPS-THREE review
+  F7; amends GUARD-GAPS-THREE-AC02.
+- 2026-12-28: GUARD-HINT-AC03 amended: Owner decision: add GUARD-HINT-AC03 (GUARD-GAPS-THREE review F7): a rollback from a revision is refused with the proof-file reason when GIT_ICASE_PATHSPECS is named anywhere earlier in the same call; amends GUARD-GAPS-THREE-AC02.
