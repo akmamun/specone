@@ -845,7 +845,7 @@
           "ruleId": "security/planted-gitmodules-relative-launcher",
           "level": "warning",
           "message": {
-            "text": "Accepted gap, unchanged."
+            "text": "The launcher the owner step accepts is chosen from files inside the project, so a planted .gitmodules can make a relative launcher count as the expected one. Accepted gap, unchanged."
           },
           "locations": [
             {
@@ -867,14 +867,14 @@
             "file": "plugin/cli/src/specone/owner.py",
             "line": 393,
             "ac": "GUARD-SELF-AC04",
-            "summary": "Accepted gap, unchanged.",
-            "evidence": "owner.py:393 unchanged.",
+            "summary": "The launcher the owner step accepts is chosen from files inside the project, so a planted .gitmodules can make a relative launcher count as the expected one. Accepted gap, unchanged.",
+            "evidence": "owner.py:393 chosen = init.choose_launcher(project.root, ...); owner.py not changed since the last review.",
             "verified": false,
-            "cwe": null,
+            "cwe": "CWE-829",
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T15:15:41Z",
-            "seen_commit": "be5879fb9d210fdae2a548944e1925cd23af18fc",
+            "seen_commit": "94b341df5a10301d8c999d148c89d1e8cb7b8d7f",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -1804,13 +1804,13 @@
       "properties": {
         "spec_id": "GUARD-SELF",
         "last_review": {
-          "commit": "be5879fb9d210fdae2a548944e1925cd23af18fc",
-          "spec_sha256": "cc1a22580dbcdc9d98737b48d41fa56b87229d31fe92058bf056c2af822ef669",
+          "commit": "94b341df5a10301d8c999d148c89d1e8cb7b8d7f",
+          "spec_sha256": "d5c3dbe4993be5fd643d1533c5447bab4915237a54307fe46fe6564025259aea",
           "ac_sha256": "7b5ac8ddd30a5798991cd0635ff196f96460bf6d371e20799bc6dda101f61bf1",
-          "at": "2026-12-28T00:59:52Z",
+          "at": "2026-12-28T05:05:59Z",
           "lenses": {
-            "spec-compliance": "be5879fb9d210fdae2a548944e1925cd23af18fc",
-            "security": "be5879fb9d210fdae2a548944e1925cd23af18fc"
+            "spec-compliance": "94b341df5a10301d8c999d148c89d1e8cb7b8d7f",
+            "security": "94b341df5a10301d8c999d148c89d1e8cb7b8d7f"
           },
           "base_from": "last_review",
           "dirty_lenses": []

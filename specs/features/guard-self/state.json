@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SELF",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -804,11 +804,20 @@
       "note": "review clean, sync clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-28T05:06:09Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "be5879fb9d210fdae2a548944e1925cd23af18fc",
-    "at": "2026-12-28T00:59:52Z"
+    "commit": "94b341df5a10301d8c999d148c89d1e8cb7b8d7f",
+    "at": "2026-12-28T05:05:59Z"
   },
   "previous_ac_hashes": {
     "GUARD-SELF-AC01": "07d5dab43dc0c2ad99bae7ee43089e93d36453e8ecb4a6bdff6923aaafee3bee",
