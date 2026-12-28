@@ -612,13 +612,13 @@
       "properties": {
         "spec_id": "GUARD-GAPS-THREE",
         "last_review": {
-          "commit": "036846d7bee1e66acaa4c5b744165c7ee162603d",
+          "commit": "2a870ea0091236b98068f5961883b51c2de45729",
           "spec_sha256": "1f58cf75fe7ba0509a95a97cdb30fd6546540153e64cfaa01946515a609eaeb7",
           "ac_sha256": "b1f0206faa59c3594f6494f0d7375434c98a1247d95ed6daf51d31c6f6335c7e",
-          "at": "2026-12-28T15:17:30Z",
+          "at": "2026-12-28T15:53:03Z",
           "lenses": {
-            "spec-compliance": "036846d7bee1e66acaa4c5b744165c7ee162603d",
-            "security": "036846d7bee1e66acaa4c5b744165c7ee162603d"
+            "spec-compliance": "2a870ea0091236b98068f5961883b51c2de45729",
+            "security": "2a870ea0091236b98068f5961883b51c2de45729"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

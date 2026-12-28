@@ -149,6 +149,15 @@ class CodeNameEscapeAC01Test(TempProject):
                 finally:
                     path.unlink()
 
+    def test_GUARD_GAPS_THREE_AC01_powershell_is_not_changed(self) -> None:
+        # Spec Constraints: PowerShell is not changed by AC01, so a code name
+        # with one escaped dot in a PowerShell call stays refused.
+        for command in ("rg 'process.env\\.' src", "grep -rn 'process.env\\.' src"):
+            with self.subTest(command=command):
+                self.assertIn(
+                    REFUSED_FILE, reason(call("PowerShell", self.cwd, command=command))
+                )
+
 
 # --------------------------------------------------------------------------- AC02
 
