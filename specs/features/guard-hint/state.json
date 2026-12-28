@@ -24,7 +24,42 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-HINT",
+      "command_sha256": "d6f08bac645155271f14eb282c9967a19b473035e87cfee68b6e1622372170e7",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4d1ce14fddf5c70d302dacbaa6bfe7a2132da369",
+      "dirty": false,
+      "duration_s": 4.057,
+      "started_at": "2026-12-28T16:34:46Z",
+      "output_tail": "views -f event=APPROVE -f body=\"x && y\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_hint.py\", line 63, in test_GUARD_HINT_AC02_operator_gets_terminal_form_only\n    self.assertNotIn(\"`! \", got)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: '`! ' unexpectedly found in 'specone: `gh api review event APPROVE` is a human-only command (approve, findings waive, audit waive, owner, --force, approving a pull request with gh); an agent never runs it. Ask the owner to type `! gh api repos/acme/widgets/pulls/7/reviews -f event=APPROVE -f body=\"x && y\"` in the prompt (in a terminal: `gh api repos/acme/widgets/pulls/7/reviews -f event=APPROVE -f body=\"x && y\"`), then check the result.'\n\n======================================================================\nFAIL: test_GUARD_HINT_AC02_operator_gets_terminal_form_only (tests.test_guard_hint.BangOnlySimpleAC02Test.test_GUARD_HINT_AC02_operator_gets_terminal_form_only) (host='copilot', command=\"gh pr review 5 --approve --body 'a | b'\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_hint.py\", line 63, in test_GUARD_HINT_AC02_operator_gets_terminal_form_only\n    self.assertNotIn(\"`! \", got)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: '`! ' unexpectedly found in \"specone: `gh pr review --approve` is a human-only command (approve, findings waive, audit waive, owner, --force, approving a pull request with gh); an agent never runs it. Ask the owner to type `! gh pr review 5 --approve --body 'a | b'` in the prompt (in a terminal: `gh pr review 5 --approve --body 'a | b'`), then check the result.\"\n\n======================================================================\nFAIL: test_GUARD_HINT_AC01_equals_hash_after_a_name_is_code (tests.test_guard_hint.PowerShellEqualsHashAC01Test.test_GUARD_HINT_AC01_equals_hash_after_a_name_is_code) (command=\"Write-Output $x =#; iex ('spec'+'one approve X')\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_hint.py\", line 28, in test_GUARD_HINT_AC01_equals_hash_after_a_name_is_code\n    self.assertIn(HUMAN, reason(ps(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_HINT_AC01_equals_hash_after_a_name_is_code (tests.test_guard_hint.PowerShellEqualsHashAC01Test.test_GUARD_HINT_AC01_equals_hash_after_a_name_is_code) (command=\"$x=# note; iex ('spec'+'one approve X')\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_hint.py\", line 28, in test_GUARD_HINT_AC01_equals_hash_after_a_name_is_code\n    self.assertIn(HUMAN, reason(ps(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_HINT_AC01_equals_hash_after_a_name_is_code (tests.test_guard_hint.PowerShellEqualsHashAC01Test.test_GUARD_HINT_AC01_equals_hash_after_a_name_is_code) (command=\"$env:X =# note; iex ('spec'+'one approve X')\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_hint.py\", line 28, in test_GUARD_HINT_AC01_equals_hash_after_a_name_is_code\n    self.assertIn(HUMAN, reason(ps(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n----------------------------------------------------------------------\nRan 4 tests in 0.025s\n\nFAILED (failures=23)\nFAILED: 1 of 2 modules failed (2 modules, 30 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-HINT",
+      "command_sha256": "d6f08bac645155271f14eb282c9967a19b473035e87cfee68b6e1622372170e7",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4d1ce14fddf5c70d302dacbaa6bfe7a2132da369",
+      "dirty": true,
+      "duration_s": 5.463,
+      "started_at": "2026-12-28T16:39:23Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-HINT\"\nOK: 2 modules, 30 tests, 3 workers\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,

@@ -3665,9 +3665,9 @@ def human_only_reason(name: str, command: str, host: str | None = None, cwd: str
         host in BANG_HOSTS
         and name in ("--force", GH_REVIEW, GH_API)
         and len(typed) <= MAX_SHOWN
-        and "\n" not in typed
-        and "\r" not in typed
-    ):  # MINOR-CLEANUP-AC09: the `!` form, never cut or broken
+        and not any(char in typed for char in BANG_BREAKS)
+        and "$(" not in typed
+    ):  # MINOR-CLEANUP-AC09, GUARD-HINT-AC02: the `!` form only for one simple command
         return f"{head} {_host_ask(str(host), [typed])}"
     if name in SLASH_COMMANDS:  # OWNER-COMMANDS-AC04: the owner types the slash command
         return f"{head} Ask the owner to type {SLASH_COMMANDS[name]}, then check the result."
@@ -3683,6 +3683,9 @@ def human_only_reason(name: str, command: str, host: str | None = None, cwd: str
 # a line starting with `!` as a shell command (checked in their docs 2026-12-27).
 HOSTS = ("codex", "copilot", "gemini")
 BANG_HOSTS = ("codex", "copilot")
+# GUARD-HINT-AC02: characters that chain or substitute commands; a typed line
+# holding one gets the terminal form, not the `!` form.
+BANG_BREAKS = ";&|`\n\r"
 OWNER_CLI = ".specone/bin/specone"
 # The words that start each owner command, and the CLI words the owner types.
 OWNER_WORDS = {
@@ -4118,43 +4121,19 @@ def _ps_statement_end(command: str, start: int) -> int:
 PS_WORD_BREAKS = " \t\r\n;(){},|&"
 
 
-def _ps_name_start(command: str, end: int) -> int:
-    """Where the run of `$name` characters (letters, digits, `_`, `:`) that ends at `end` starts."""
-    start = end
-    while start > 0 and (command[start - 1].isalnum() or command[start - 1] in "_:"):
-        start -= 1
-    return start
+def _ps_comment_start(command: str, index: int, equals_comment: bool = False) -> bool:
+    """Whether a `#` at `index` starts a comment: at a word break.
 
-
-def _ps_comment_start(command: str, index: int) -> bool:
-    """Whether a `#` at `index` starts a comment: at a word break, or after an assignment `=`.
-
-    In `--opt=#x` the `#` is part of the word; in `$x =#` and `$x=#` it starts a
-    comment. A lone `=` starts one only after a `$name` word (MINOR-CLEANUP-AC02):
-    in `Write-Output =# x` or `${x} =# x` the text after it is code (fail closed).
+    A `#` right after `=` is read as code (GUARD-HINT-AC01): `--opt=#x` is one
+    word, and in `$x =# y` or `$x=# y` the text after it is code. With
+    `equals_comment` it starts a comment too, the second reading of `=#` that
+    `_powershell_inner` also checks, so a quote after it cannot hide code.
     """
     before = command[index - 1 : index]
-    if before != "=":
-        return before in ("", *PS_WORD_BREAKS)
-    start = _ps_name_start(command, index - 1)
-    if start < index - 1:  # `$x=#`
-        return command[start - 1 : start] == "$"
-    if command[start - 1 : start] not in ("", *PS_WORD_BREAKS):
-        return False
-    end = start
-    while end > 0 and command[end - 1] in " \t":
-        end -= 1
-    if end == start:  # `=` right after a word break that is no space: no `$name` before it
-        return False
-    name = _ps_name_start(command, end)
-    return (
-        name < end
-        and command[name - 1 : name] == "$"
-        and command[name - 2 : name - 1] in ("", *PS_WORD_BREAKS)
-    )
+    return before in ("", *PS_WORD_BREAKS) or (equals_comment and before == "=")
 
 
-def _ps_skip(command: str, index: int) -> int:
+def _ps_skip(command: str, index: int, equals_comment: bool = False) -> int:
     """The end of a here-string or comment that starts at `index` in code, else `index`."""
     if command.startswith(("@'\n", "@'\r\n"), index):
         end = command.find("\n'@", index + 2)
@@ -4162,7 +4141,8 @@ def _ps_skip(command: str, index: int) -> int:
     if command.startswith("<#", index):
         end = command.find("#>", index + 2)
         return len(command) if end < 0 else end + 2
-    if command[index] == "#" and _ps_comment_start(command, index):  # review F40, F41
+    # review F40, F41
+    if command[index] == "#" and _ps_comment_start(command, index, equals_comment):
         end = command.find("\n", index)
         return len(command) if end < 0 else end
     return index
@@ -4171,7 +4151,7 @@ def _ps_skip(command: str, index: int) -> int:
 PS_CURLY_QUOTES = str.maketrans("\u2018\u2019\u201a\u201b\u201c\u201d\u201e", "''''\"\"\"")
 
 
-def _ps_quoted(command: str) -> list[bool]:
+def _ps_quoted(command: str, equals_comment: bool = False) -> list[bool]:
     """For each character, whether it is text inside a PowerShell quoted string, in one pass.
 
     A backtick escapes the next character outside single quotes (review F34),
@@ -4214,7 +4194,7 @@ def _ps_quoted(command: str) -> list[bool]:
             inside += [True, True]
             index += 2
             continue
-        elif (end := _ps_skip(command, index)) > index:  # a here-string or a comment is text
+        elif (end := _ps_skip(command, index, equals_comment)) > index:  # here-string, comment
             inside += [True] * (end - index)
             index = end
             continue
@@ -4238,9 +4218,13 @@ def _ps_quoted(command: str) -> list[bool]:
 def _powershell_inner(command: str) -> list[str]:
     """The joined literal code `iex`, `&` and `powershell -Command` get (GUARD-SHELL-AC03)."""
     found: list[str] = []
-    quoted = _ps_quoted(command)
+    # GUARD-HINT-AC01, fail closed: `=#` is read as code, and also as a comment
+    # so a quote after it cannot hide code; a runner is text only in both readings.
+    readings = [_ps_quoted(command)]
+    if "=#" in command:
+        readings.append(_ps_quoted(command, equals_comment=True))
     for match in PS_RUNNERS.finditer(command):
-        if quoted[match.start()]:
+        if all(quoted[match.start()] for quoted in readings):
             continue  # spec sync: `&` or `iex` inside a quoted string is text
         rest = command[match.end() : _ps_statement_end(command, match.end())]
         joined = _ps_join(rest).strip()
