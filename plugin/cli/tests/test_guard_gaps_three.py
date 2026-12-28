@@ -164,6 +164,9 @@ class PathspecAC02Test(TempProject):
             "git --icase-pathspecs checkout HEAD~1 -- SPECS",
             "GIT_ICASE_PATHSPECS=1 git checkout HEAD~1 -- SPECS",
             "GIT_ICASE_PATHSPECS= git restore -s HEAD~1 Specs/Features",
+            # F1: the assignment after an `env` or `sudo` wrapper is still before `git`.
+            "env GIT_ICASE_PATHSPECS=1 git checkout HEAD~1 -- SPECS",
+            "sudo GIT_ICASE_PATHSPECS=1 git checkout HEAD~1 -- SPECS",
         ):
             with self.subTest(command=command):
                 self.assertIn(PROOF, reason(bash(command, self.cwd)))
