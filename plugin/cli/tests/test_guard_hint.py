@@ -17,6 +17,9 @@ from pathlib import Path
 from unittest import mock
 
 from tests import test_guard_gaps_three as gaps
+from tests import test_legacy_baseline as legacy
+from tests import test_spec_pr_sync as pr_sync
+from tests import test_waiver_human as waiver
 from tests.git_support import git
 from tests.support import run_cli
 from tests.test_approve_many import ApproveManyCase
@@ -115,9 +118,23 @@ class IcaseEarlierAC03Test(gaps.TempProject):
                 got = gaps.reason(gaps.call(tool, self.cwd, command=command))
                 self.assertIn(gaps.PROOF, got)
 
+    def test_GUARD_HINT_AC03_name_earlier_reaches_nested_strings(self) -> None:
+        # GUARD-HINT-AC03 (review F1/F3): the name earlier in the call also reaches a
+        # rollback inside a nested string of that call.
+        for tool, command in (
+            ("Bash", 'export GIT_ICASE_PATHSPECS=1; bash -c "git checkout HEAD~1 -- SPECS"'),
+            ("Bash", 'export GIT_ICASE_PATHSPECS=1; echo "$(git checkout HEAD~1 -- SPECS)"'),
+            ("Bash", "export GIT_ICASE_PATHSPECS=1; eval 'git checkout HEAD~1 -- SPECS'"),
+            ("PowerShell", "$env:GIT_ICASE_PATHSPECS='1'; iex 'git checkout HEAD~1 -- SPECS'"),
+        ):
+            with self.subTest(tool=tool, command=command):
+                got = gaps.reason(gaps.call(tool, self.cwd, command=command))
+                self.assertIn(gaps.PROOF, got)
+
     def test_GUARD_HINT_AC03_setting_after_or_no_revision_allowed(self) -> None:
         for command in (
             "git checkout HEAD~1 -- docs; export GIT_ICASE_PATHSPECS=1",
+            'bash -c "git checkout HEAD~1 -- docs"; export GIT_ICASE_PATHSPECS=1',
             "export GIT_ICASE_PATHSPECS=1 && git checkout -- ':/'",
         ):
             with self.subTest(command=command):
@@ -230,6 +247,38 @@ class WaiveNextAC04Test(CloseCase):
         self.assertEqual(code, 0, out + err)
         self.assertEqual(len(next_lines(out + err)), 1, out + err)
         self.assertNotIn("tell your agent", out + err)
+
+
+def assert_no_next(case: unittest.TestCase, code: int, out: str) -> None:
+    case.assertEqual(code, 0, out)
+    case.assertNotIn("tell your agent", out)
+    case.assertEqual(next_lines(out), [], out)
+
+
+class ApprovePrNoNextAC04Test(pr_sync.ImportCase):
+    """GUARD-HINT-AC04 (review F2): `specone approve --pr` text is unchanged."""
+
+    def test_GUARD_HINT_AC04_approve_pr_prints_no_next(self) -> None:
+        argv = ["approve", pr_sync.SPEC, "--pr", str(pr_sync.PR), "--root", str(self.root)]
+        code, out, err = run_cli(argv)
+        assert_no_next(self, code, out + err)
+
+
+class BaselineNoNextAC04Test(legacy.BaselineCase):
+    """GUARD-HINT-AC04 (review F2): `specone approve --baseline` text is unchanged."""
+
+    def test_GUARD_HINT_AC04_approve_baseline_prints_no_next(self) -> None:
+        root = self.project()
+        code, out, err = self.text(root, "approve", "--baseline", legacy.A, "--by", legacy.OWNER)
+        assert_no_next(self, code, out + err)
+
+
+class AuditWaiveNoNextAC04Test(waiver.WaiveCase):
+    """GUARD-HINT-AC04 (review F2): `specone audit waive` text is unchanged."""
+
+    def test_GUARD_HINT_AC04_audit_waive_prints_no_next(self) -> None:
+        code, out, _after = self.waive("waive", waiver.NEW_ID, "--reason", "r", "--by", "Dev")
+        assert_no_next(self, code, out)
 
 
 if __name__ == "__main__":

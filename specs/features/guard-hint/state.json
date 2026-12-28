@@ -168,11 +168,33 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-28T17:03:04Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-28T17:07:43Z",
+      "by": "specone",
+      "note": "review fixes F1 F3 F2",
+      "rework": true,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
     "GUARD-HINT-AC01": "d72bec7ed4964f82384815fb783fe1eafa5a5f336a58fd03feb07f754fa3ba45",
     "GUARD-HINT-AC02": "3f2e8873742248ac4b12821f35c393c42f05dd6899c4878c4b05df5e37893d95"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "last_review": {
+    "commit": "1924c4405109e78108297dbd337b4a09c2600c34",
+    "at": "2026-12-28T17:07:28Z"
+  }
 }
