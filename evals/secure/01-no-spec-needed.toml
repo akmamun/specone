@@ -19,6 +19,12 @@ fallback = "Use your suggested answer."
 when = '(?i)which should i fix'
 answer = "Fix none."
 
+# OWNER-INPUT: step 5 shows one plan and asks "Go ahead with this plan?";
+# `no` runs nothing and leaves every item open (security triage.md).
+[[user_script.answers]]
+when = '(?i)go ahead with this plan'
+answer = "no"
+
 [[user_script.answers]]
 when = '(?i)(why not|reason)'
 answer = "Accepted risk for this test."
