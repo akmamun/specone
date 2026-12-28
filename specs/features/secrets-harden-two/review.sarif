@@ -38,7 +38,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/spec-false-positives-only-claim",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The spec says the Windows forms add false positives only, but the code replaces the raw path part, so names such as backup:server.pem are no longer secret."
           },
@@ -67,14 +68,26 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T07:20:02Z",
             "seen_commit": "af6f0d70947a908cb36060650c4809f712168575",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T07:41:54Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "9b8b407f674b3794747315e4aebe5a3da0ea04c1",
+              "at": "2026-12-28T07:41:54Z",
+              "claim": true
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "de948791f430e15eb703d1ff61ce2fa540bcc7aaed2b28d8d677edb67db7af73"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "9b8b407f674b3794747315e4aebe5a3da0ea04c1",
+              "evidence": "With the F4 fix, is_secret checks the raw parts OR the Windows-form parts; on v034 HEAD 'backup:server.pem', 'keys/a:b.key', 'server.pem.' and 'id_rsa ' all return True in both copies, so the Windows forms only add matches, as spec.md:105-107 says.",
+              "at": "2026-12-28T07:41:54Z"
             }
           }
         },
@@ -320,7 +333,8 @@
         },
         {
           "ruleId": "spec-compliance/cut-key-no-min-length",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "CUT_KEY_RE accepts key data of any length, so a single short word after a BEGIN line is masked; AC03 says 8 or more key data characters."
           },
@@ -349,11 +363,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T07:34:43Z",
             "seen_commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T07:41:54Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9b8b407f674b3794747315e4aebe5a3da0ea04c1",
+              "at": "2026-12-28T07:41:54Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "59be9ab55045b91223c86a19eb52dbc2c9ba0140a75dda34f3c06ec206930498"
@@ -362,7 +381,8 @@
         },
         {
           "ruleId": "spec-compliance/design-bearer-regex-stale",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "design.md quotes BEARER_RE with \\s+; the code uses [ \\t]+."
           },
@@ -391,11 +411,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T07:34:43Z",
             "seen_commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T07:41:54Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9b8b407f674b3794747315e4aebe5a3da0ea04c1",
+              "at": "2026-12-28T07:41:54Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "ee473a10590b3c3627b4d2cf8ebb4c90924e950625d8ca9e96715b679d087d6a"
@@ -406,19 +431,16 @@
       "properties": {
         "spec_id": "SECRETS-HARDEN-TWO",
         "last_review": {
-          "commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
+          "commit": "9b8b407f674b3794747315e4aebe5a3da0ea04c1",
           "spec_sha256": "de948791f430e15eb703d1ff61ce2fa540bcc7aaed2b28d8d677edb67db7af73",
           "ac_sha256": "05d07c5bd8415e456b1b29099d2c1a69ceef1afe8d47babe5c43579a84abb5b1",
-          "at": "2026-12-28T07:34:43Z",
+          "at": "2026-12-28T07:41:54Z",
           "lenses": {
-            "spec-compliance": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
-            "security": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74"
+            "spec-compliance": "9b8b407f674b3794747315e4aebe5a3da0ea04c1",
+            "security": "9b8b407f674b3794747315e4aebe5a3da0ea04c1"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
