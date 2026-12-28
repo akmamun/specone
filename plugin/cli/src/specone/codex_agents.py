@@ -30,25 +30,25 @@ _ROLES = {
 # A release that changes a role adds its new hash here.
 SHIPPED_ROLES: dict[str, frozenset[str]] = {
     "architect": frozenset(
-        {"2a890898095ae82b060724884c144a829d45a4e93e6aa187689621a0180a146b"}  # v0.34.0
+        {"5d3de0d28b7e576a426ab883b2695dd6992edcf9ee249c6c70225884f33041e3"}  # v0.34.0
     ),
     "implementer": frozenset(
-        {"81b496fc565aa5f180fabe09b636d4d91655d66831446629981fdc4e938a0f47"}  # v0.34.0
+        {"5765021caff58e94860020cff9fa065a619cbe603691da4d2125231538d5d192"}  # v0.34.0
     ),
     "knowledge-curator": frozenset(
-        {"4f6f27d1211357e4b2b0e7a6127c8873d4254a7564476f07eba2f42af82e9064"}  # v0.34.0
+        {"54a80a96cae70d5d6a801667ce51da7048edf6408a67f292e0a516ad1b54b318"}  # v0.34.0
     ),
     "reviewer-security": frozenset(
-        {"132b112661fad6285784a5992f3df63123869d0064ab44d8b364d28a8c092e10"}  # v0.34.0
+        {"d6c0a493234489b69a0dc6c02978a4decb16ee6c630b97b61103e59a1e742181"}  # v0.34.0
     ),
     "reviewer-spec-compliance": frozenset(
-        {"4489de5a16fefa293dacf042624cd0c387753132e8a1287eeb74b2a5923eb6eb"}  # v0.34.0
+        {"15fe252d2bb1b4acdd86c686d8ac2954a4970d60a49b742a08f99c0c7c385da4"}  # v0.34.0
     ),
     "spec-reviewer": frozenset(
-        {"09b1cb34f3e096d00d08a1dbf89a7965eca96afc3b3cadba10955ae752f6ebcf"}  # v0.34.0
+        {"0d04ff158f4ede886f7607fd71f1bece02e332d5a8958ca3c0306751e9552851"}  # v0.34.0
     ),
     "test-writer": frozenset(
-        {"eac07f488ead4394ee296c49edb8e99787a15bc96de301ac26e29d7f28cacbcf"}  # v0.34.0
+        {"c3b56f4d96a2d92257024145217a6a51f6e602ee9af5426bd0c175a981a53203"}  # v0.34.0
     ),
 }
 
