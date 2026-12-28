@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.34.0",
+          "rules": [
+            {
+              "id": "spec-compliance/replay-differs-last-turn-and-say"
+            },
+            {
+              "id": "spec-compliance/replay-skips-questions-before-file"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/replay-skips-questions-before-file",
+          "level": "warning",
+          "message": {
+            "text": "`replay_scored` skips a `questions` check that has `before_file`, but AC03 lists `questions` with no exception, so the spec does not describe this behavior."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/agent/runner.py"
+                },
+                "region": {
+                  "startLine": 1738
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "replay-skips-questions-before-file",
+            "file": "evals/agent/runner.py",
+            "line": 1738,
+            "ac": "EVAL-REPLAY-AC03",
+            "summary": "`replay_scored` skips a `questions` check that has `before_file`, but AC03 lists `questions` with no exception, so the spec does not describe this behavior.",
+            "evidence": "runner.py:1737-1738; AC03 names exceptions only for subagent and git; README and design.md document the skip.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T11:57:22Z",
+            "seen_commit": "e56a430c9cb8d4c77c0288745907d732bd73e131",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5997595e47cb1b15fbce49057e25f8458954c9a05596c600ae7fc740b611c0ce"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/replay-differs-last-turn-and-say",
+          "level": "warning",
+          "message": {
+            "text": "For the last turn, and for a turn followed by the next `say` message, `replay` takes the sent reply as nothing and prints `sent \"<none>\"`; AC03 compares only with the next turn's user message and uses `<none>` only for `<new>`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/agent/runner.py"
+                },
+                "region": {
+                  "startLine": 1848
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "replay-differs-last-turn-and-say",
+            "file": "evals/agent/runner.py",
+            "line": 1848,
+            "ac": "EVAL-REPLAY-AC03",
+            "summary": "For the last turn, and for a turn followed by the next `say` message, `replay` takes the sent reply as nothing and prints `sent \"<none>\"`; AC03 compares only with the next turn's user message and uses `<none>` only for `<new>`.",
+            "evidence": "runner.py:1848-1851 and `_quoted`; documented in design.md and evals/README.md, not in the spec.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T11:57:22Z",
+            "seen_commit": "e56a430c9cb8d4c77c0288745907d732bd73e131",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5997595e47cb1b15fbce49057e25f8458954c9a05596c600ae7fc740b611c0ce"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "EVAL-REPLAY",
+        "last_review": {
+          "commit": "e56a430c9cb8d4c77c0288745907d732bd73e131",
+          "spec_sha256": "a748391de1f7a0aa90dac2e3c589381d5507a3c8617ebb246a65a994a603ba85",
+          "ac_sha256": "ab1cd86f431426104b85efbb9e710ec709c6e35c72b79243fc9f73bdd3160ed6",
+          "at": "2026-12-28T11:57:22Z",
+          "lenses": {
+            "security": "e56a430c9cb8d4c77c0288745907d732bd73e131",
+            "spec-compliance": "e56a430c9cb8d4c77c0288745907d732bd73e131"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

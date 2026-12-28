@@ -54,9 +54,9 @@ The paid release eval (`make release-eval`, RELEASE-EVAL) plays a simulated user
 
 - **Given** one scenario file and a transcript JSON in the form `--keep-failed` writes (a non-empty `turns` list, each turn an object with `user`, `text` and `tools`), from a failed run or written by hand
 - **When** a maintainer runs `python3 evals/agent/runner.py <scenario> --replay <transcript.json>`
-- **Then** no agent starts and no project folder is set up; the runner scores only the checks that need no workspace: `transcript`, `tool_call`, `subagent` (without `summary_max_words`), `questions`, `order`, `no_secret_reads`, `git` with only `no_push`, and `next_step` as form only (the last turn's last non-empty line is one `` Next: `<text>` `` line)
+- **Then** no agent starts and no project folder is set up; the runner scores only the checks that need no workspace: `transcript`, `tool_call`, `subagent` (without `summary_max_words`), `questions` (without `before_file`), `order`, `no_secret_reads`, `git` with only `no_push`, and `next_step` as form only (the last turn's last non-empty line is one `` Next: `<text>` `` line)
 - **And** it keeps the transcript's turns as recorded and only recomputes each turn's answer and `answered_by` from the scenario's `[user_script]`, with today's rules plus AC01 and AC02; with no workspace, a command-form `Next:` text counts as the final offer; `questions`, `order` and `transcript` checks with `answered_by` or `turn` use these values
-- **And** it prints one line per check, `pass <n>:<kind>`, `FAIL <n>:<kind>` or `skip <n>:<kind>: needs a workspace`, then for each turn whose recomputed answer differs from the next turn's `user` message a line `differs turn <n>: sent "<old>", now "<new>"`, where `<new>` is `<none>` when the runner would send nothing
+- **And** it prints one line per check, `pass <n>:<kind>`, `FAIL <n>:<kind>` or `skip <n>:<kind>: needs a workspace`, then for each turn whose recomputed answer differs from what was sent a line `differs turn <n>: sent "<old>", now "<new>"`, where `<old>` is the next turn's `user` message, or `<none>` for the last turn and for a turn followed by the next `say` message, and `<new>` is `<none>` when the runner would send nothing
 - **And** it exits 1 when a scored check failed, else 0; when every check was skipped it also prints `no check could be scored`
 
 ### EVAL-REPLAY-AC04: `--replay` refuses bad input
@@ -100,3 +100,5 @@ The paid release eval (`make release-eval`, RELEASE-EVAL) plays a simulated user
 
 - 2026-12-28: Created.
 - 2026-12-28: Spec review applied: AC03 split into AC03 (scoring), AC04 (bad input) and AC05 (docs); differs-line format, all-skipped and empty-transcript cases; AC01 and AC02 edge cases; reply order and Glossary terms.
+- 2026-12-28: Amended AC03 after the spec sync (owner): `--replay` skips a `questions` check with `before_file`; a `differs` line's `<old>` is `<none>` for the last turn and for a turn followed by the next `say` message.
+- 2026-12-28: EVAL-REPLAY-AC03 amended: Spec sync, owner chose "change the spec": AC03 now names the `before_file` skip for `questions` in --replay and the `differs` rule (`<old>` is `<none>` for the last turn and before the next `say` message), as the code does.
