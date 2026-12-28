@@ -34,6 +34,7 @@ import os
 import posixpath
 import re
 import shlex
+import stat
 import sys
 import tomllib
 from collections.abc import Callable, Container, Iterable
@@ -2568,23 +2569,42 @@ def _patch_write(command: str, cwd: str) -> str | None:
     found = next(filter(None, (_patch_header_hit(text, root) for text in texts)), None)
     if found or not cwd or not _absolute(cwd):
         return found
-    base = os.path.realpath(secrets.find_project(cwd) or cwd)
+    base = _project_base(cwd)
     for part, files in tools:
         for name in [*files, *PATCH_INPUT.findall(part)]:
-            real = os.path.realpath(os.path.join(cwd, os.path.expanduser(name)))
-            if os.path.commonpath([real, base]) != base or not os.path.isfile(real):
-                continue
-            try:
-                if os.path.getsize(real) > MAX_PATCH:
-                    continue
-                with open(real, encoding="utf-8", errors="replace") as handle:
-                    text = handle.read(MAX_PATCH)
-            except OSError:
-                continue
-            found = _patch_header_hit(text, root)
+            read = _read_project_file(_project_real(name, cwd), base, MAX_PATCH)
+            found = _patch_header_hit(read[0], root) if read else None
             if found:
                 return found
     return None
+
+
+def _project_base(cwd: str) -> str:
+    """The real path of the project folder `cwd` is in (or of `cwd`)."""
+    return os.path.realpath(secrets.find_project(cwd) or cwd)
+
+
+def _project_real(name: str, cwd: str) -> str:
+    """The real path a file name a command gives stands for, from `cwd`."""
+    return os.path.realpath(os.path.join(cwd, os.path.expanduser(name)))
+
+
+def _read_project_file(real: str, base: str, limit: int) -> tuple[str, int] | None:
+    """A regular file's text and byte size when it is inside `base` and at most `limit` bytes.
+
+    None when the file is outside the project (another drive too, review F8),
+    not a regular file, too big or unreadable.
+    """
+    try:
+        if os.path.commonpath([real, base]) != base or not os.path.isfile(real):
+            return None
+        with open(real, encoding="utf-8", errors="replace") as handle:
+            info = os.fstat(handle.fileno())  # review F9: the opened file itself
+            if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
+                return None
+            return handle.read(limit), info.st_size
+    except (OSError, ValueError):
+        return None
 
 
 def _links_first(path: str) -> str | None:
@@ -4432,16 +4452,37 @@ def _event_spans(facts: list[BodyFacts]) -> bool:
     return any(any(m.start() <= j < m.end() for j in joints) for m in EVENT_APPROVE.finditer(edges))
 
 
-def _http_body_approves(command: str, cwd: str, rules: SecretRules) -> bool:
+@dataclasses.dataclass
+class BodyBudget:
+    """Body file reads shared by every `_decide` of one hook call (end-review F3)."""
+
+    left: int = MAX_PATCH  # bytes still to read, 1 MB in total
+    texts: dict[str, str] = dataclasses.field(default_factory=dict)  # real path to text
+
+
+BODY_MARK = re.compile(
+    r"(?<![\w-])(?:-[A-Za-z]*d|--data|--data-ascii|--data-binary|--json)\s*@"
+    r"|--post-file|--body-file"
+)
+
+
+def _http_body_approves(
+    command: str, cwd: str, rules: SecretRules, budget: BodyBudget | None = None
+) -> bool:
     """Whether a curl or wget body file approves a pull request (GUARD-GAPS-THREE-AC04).
 
     Each distinct body file inside the project, a regular file of at most
-    1 MB, is read once, 1 MB in total per call; a secret file is never read
-    and an unreadable one is let through. With a body file or `@-` and a
+    1 MB, is read once, 1 MB in total per hook call; a secret file is never
+    read and an unreadable one is let through. With a body file or `@-` and a
     review target, the event APPROVE anywhere in the raw call refuses it too.
+    A call over MAX_COMMAND with a body file mark and a review target is
+    refused unread (end-review F6).
     """
-    if len(command) > MAX_COMMAND or not RAW_HTTP_TOOL.search(command):
+    if not RAW_HTTP_TOOL.search(command):
         return False
+    if len(command) > MAX_COMMAND:  # one linear scan each, fail closed
+        plain = RAW_QUOTES.sub("", command)
+        return all(rx.search(plain) for rx in (RAW_HTTP_TOOL, BODY_MARK, REVIEW_TARGET))
     programs: list[tuple[str, list[str]]] = []
     for part in _parts(command):
         for words, _ in _segments(part) or []:
@@ -4450,11 +4491,10 @@ def _http_body_approves(command: str, cwd: str, rules: SecretRules) -> bool:
                 programs.append((" ".join(words), list(dict.fromkeys(names))))
     if not programs:
         return False
+    budget = budget or BodyBudget()
     texts: dict[str, str] = {}  # body file name to its text ("" when not read)
-    real_texts: dict[str, str] = {}
-    left = MAX_PATCH
     readable = bool(cwd) and _absolute(cwd)
-    base = os.path.realpath(secrets.find_project(cwd) or cwd) if readable else ""
+    base = _project_base(cwd) if readable else ""
     target = False
     cache: dict[str, BodyFacts] = {}
     for words_text, names in programs:
@@ -4464,25 +4504,16 @@ def _http_body_approves(command: str, cwd: str, rules: SecretRules) -> bool:
             texts[name] = ""
             if not readable or secret_name(name, cwd, rules) is not None:
                 continue
-            real = os.path.realpath(os.path.join(cwd, os.path.expanduser(name)))
-            if real in real_texts:
-                texts[name] = real_texts[real]
-                continue
-            real_texts[real] = ""
-            if os.path.commonpath([real, base]) != base or not os.path.isfile(real):
-                continue
-            if secret_name(real, cwd, rules) is not None:
-                continue
-            try:
-                size = os.path.getsize(real)
-                if size > left:
-                    continue
-                with open(real, encoding="utf-8", errors="replace") as handle:
-                    text = handle.read(left)
-            except OSError:
-                continue
-            left -= size
-            texts[name] = real_texts[real] = text
+            real = _project_real(name, cwd)
+            if real not in budget.texts:
+                budget.texts[real] = ""
+                read = None
+                if secret_name(real, cwd, rules) is None:
+                    read = _read_project_file(real, base, budget.left)
+                if read:
+                    budget.texts[real] = read[0]
+                    budget.left -= read[1]
+            texts[name] = budget.texts[real]
         pieces = [words_text, *dict.fromkeys(texts.get(n, "") for n in names)]
         facts = [_body_facts(p, cache) for p in pieces]
         has_target = any(f[0] for f in facts)
@@ -4498,8 +4529,13 @@ def _decide(
     where: str,
     rules: SecretRules,
     host: str | None,
+    budget: BodyBudget | None = None,
 ) -> dict[str, Any] | None:
-    """Every check on one call: the first refusal, or None."""
+    """Every check on one call: the first refusal, or None.
+
+    `budget` is the hook call's shared body file reads; a fresh one when None.
+    """
+    budget = budget or BodyBudget()
     command = tool_input.get("command")
     checks: list[Callable[[], dict[str, Any] | None]] = [
         lambda: _maybe(named_secret(tool, tool_input, where, rules), decision),
@@ -4513,7 +4549,7 @@ def _decide(
         checks.append(lambda: _maybe(human_only(plain), _human_only_deny(command, host, where)))
         checks.append(
             lambda: _maybe(
-                GH_API if _http_body_approves(plain, where, rules) else None,
+                GH_API if _http_body_approves(plain, where, rules, budget) else None,
                 _human_only_deny(command, host, where),
             )
         )
@@ -4541,6 +4577,7 @@ def _decide_nested(
     """
     level: list[tuple[str, dict[str, Any]]] = [(tool, tool_input)]
     seen = 0
+    budget = BodyBudget()  # end-review F3: one body file budget for every string
     for depth in range(MAX_NESTING + 2):
         deeper: list[tuple[str, dict[str, Any]]] = []
         for kind, data in level:
@@ -4549,7 +4586,7 @@ def _decide_nested(
                 if _names_specone(text):
                     return _human_only_deny(text, host, where)(TOO_COMPLEX)
                 continue
-            found = _decide(kind, data, where, rules, host)
+            found = _decide(kind, data, where, rules, host, budget)
             if found:
                 return found
             command = data.get("command")
