@@ -208,6 +208,16 @@
               }
             }
           ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "test-spec runs one spec's tests; the space check is on setup, test and check",
+              "properties": {
+                "type": "accepted-risk"
+              }
+            }
+          ],
           "properties": {
             "id": "F4",
             "lens": "spec-compliance",
@@ -221,12 +231,17 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "waived",
             "first_seen": "2026-12-28T07:21:38Z",
             "seen_commit": "a99eedce114c9f60e814c3cdfe2e16b30c0becf2",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
+            "waiver": {
+              "by": "TanmoyShome",
+              "reason": "test-spec runs one spec's tests; the space check is on setup, test and check",
+              "type": "accepted-risk",
+              "at": "2026-12-28T07:52:31Z"
+            },
             "baseline": {
               "file_sha256": "3717631a3ca0a611bac788e6d236b842d98422b54836cdba8a89d7467d949f83"
             }
@@ -394,6 +409,16 @@
               }
             }
           ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "evals run on Linux; a cmd.exe-safe form needs a proposal",
+              "properties": {
+                "type": "accepted-risk"
+              }
+            }
+          ],
           "properties": {
             "id": "F8",
             "lens": "spec-compliance",
@@ -407,12 +432,17 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "waived",
             "first_seen": "2026-12-28T07:37:04Z",
             "seen_commit": "a99eedce114c9f60e814c3cdfe2e16b30c0becf2",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
+            "waiver": {
+              "by": "TanmoyShome",
+              "reason": "evals run on Linux; a cmd.exe-safe form needs a proposal",
+              "type": "accepted-risk",
+              "at": "2026-12-28T07:52:31Z"
+            },
             "baseline": {
               "file_sha256": "07e7fda2e24c557257fb9dbf8f26b6f32553ede71f3e538d0be348333fad2bf8"
             }
