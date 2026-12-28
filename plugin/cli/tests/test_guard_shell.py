@@ -443,5 +443,56 @@ class ReviewFixesThreeTest(unittest.TestCase):
         self.assertEqual(hook(bash(quiet)), "")
 
 
+class AmendF21Test(unittest.TestCase):
+    """The 2026-12-27 amendment: F21 and the stdin rules; each names its AC."""
+
+    TEXT = "\nspecone approve X\nB\n"
+
+    def test_GUARD_SHELL_AC02_heredoc_shell_anywhere_on_the_command_line(self) -> None:
+        # AC02 (review F21): `$(...)`, groups, subshells, `$`/backtick operands, strict line.
+        for head in (
+            "bash $(true) <<B",
+            'bash "$(true)" <<B',
+            "bash `true` <<B",
+            "bash $EMPTY <<B",
+            "{ bash; } <<B",
+            "( bash ) <<B",
+            "echo x | bash; cat <<B",
+        ):
+            with self.subTest(head=head):
+                self.assertIn(HUMAN, reason(bash(head + self.TEXT)))
+        self.assertEqual(hook(bash("cat <<B" + self.TEXT)), "")
+
+    def test_GUARD_SHELL_AC02_piped_group_and_dollar_operand(self) -> None:
+        # AC02: a piped `{ bash; }` and a `$` or backtick first operand read stdin.
+        for command in (
+            "echo 'specone approve X' | { bash; }",
+            "echo 'specone approve X' | bash $EMPTY",
+            "echo 'specone approve X' | bash `true`",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(HUMAN, reason(bash(command)))
+        self.assertEqual(hook(bash("echo 'specone approve X' | bash run.sh")), "")
+
+    def test_GUARD_SHELL_AC02_unsplittable_heredoc_head_counts_as_a_shell(self) -> None:
+        # AC02: a command the guard cannot split before `<<` counts as given to a shell.
+        self.assertIn(HUMAN, reason(bash("cat 'open <<B" + self.TEXT)))
+
+    def test_GUARD_SHELL_AC01_over_max_command_holds_specone(self) -> None:
+        # AC01: over MAX_COMMAND no inner read; refused when it holds specone, any case.
+        pad = "x" * (guard_mod.MAX_COMMAND + 1)
+        self.assertNotEqual(reason(bash(f"echo {pad}; bash -c 'SpecOne status'")), "")
+        self.assertEqual(hook(bash(f"echo {pad}")), "")
+
+    def test_GUARD_SHELL_AC04_raw_text_over_max_command_and_graphql(self) -> None:
+        # AC04: over MAX_COMMAND or unsplittable, any program, GraphQL `event: APPROVE`.
+        pad = "y" * (guard_mod.MAX_COMMAND + 1)
+        url = "https://api.github.com/repos/o/r/pulls/1/reviews"
+        approval = "approving a pull request"
+        self.assertIn(approval, reason(bash(f"grep {url} event=APPROVE {pad}")))
+        gql = "gh api graphql -f query='mutation { addPullRequestReview(input: {event: APPROVE"
+        self.assertIn(approval, reason(bash(gql)))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,9 +1,32 @@
 {
   "schema_version": 1,
   "id": "GUARD-SHELL",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-27T17:34:04Z",
+    "hash": "59ddef09feeade8fa60432e325040b8aa46ecc08ed42fe4aaa23e9af2f4ab219",
+    "ac_hashes": {
+      "GUARD-SHELL-AC01": "2f59f8dfdd634ecad5d8fa901cd25bfb27c3663fd90b8188de816f5411b9eba4",
+      "GUARD-SHELL-AC02": "3d675bb8e697ed1b6644e48f042cd1892f17f0b3861f28d9d40c3d392c6a3ba2",
+      "GUARD-SHELL-AC03": "c94d91fc57c8f70faac5c752693fd0054d85fc2e762be2c6f884117966497a3d",
+      "GUARD-SHELL-AC04": "36770afb34d5f95a4a77e81816da98b48476f4ebbad63823a4771b9883c34449",
+      "GUARD-SHELL-AC05": "bc46374dd79e41569f3c84f775f20a74fc4ca49e7e698f6f7736a8b5f6f0df50",
+      "GUARD-SHELL-AC06": "d3a19d37eb6ecb96c012d92eadcaad768e50591c2623f6dea1c8f1a337f0c89c",
+      "GUARD-SHELL-AC07": "5aa9a7b285b5c6024d694ea0bb96c57486678b52c8a2984a87bac1efe39d4649"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -176,6 +199,40 @@
       "move_index": 13,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SHELL",
+      "command_sha256": "a82dd3d1118fe84f3052f86039077016561821e6f776db69b481fc8159657477",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d40a707cfa3dcbf459d5e27ff03ef875dcc00c69",
+      "dirty": true,
+      "duration_s": 7.783,
+      "started_at": "2026-12-28T00:20:51Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SHELL\"\n==== FAILED cli: tests.test_guard_shell (exit 1) ====\n.FFFFF...............................\n======================================================================\nFAIL: test_GUARD_SHELL_AC02_heredoc_shell_anywhere_on_the_command_line (tests.test_guard_shell.AmendF21Test.test_GUARD_SHELL_AC02_heredoc_shell_anywhere_on_the_command_line) (head='bash $(true) <<B')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 463, in test_GUARD_SHELL_AC02_heredoc_shell_anywhere_on_the_command_line\n    self.assertIn(HUMAN, reason(bash(head + self.TEXT)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC02_heredoc_shell_anywhere_on_the_command_line (tests.test_guard_shell.AmendF21Test.test_GUARD_SHELL_AC02_heredoc_shell_anywhere_on_the_command_line) (head='bash $EMPTY <<B')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 463, in test_GUARD_SHELL_AC02_heredoc_shell_anywhere_on_the_command_line\n    self.assertIn(HUMAN, reason(bash(head + self.TEXT)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC02_heredoc_shell_anywhere_on_the_command_line (tests.test_guard_shell.AmendF21Test.test_GUARD_SHELL_AC02_heredoc_shell_anywhere_on_the_command_line) (head='{ bash; } <<B')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 463, in test_GUARD_SHELL_AC02_heredoc_shell_anywhere_on_the_command_line\n    self.assertIn(HUMAN, reason(bash(head + self.TEXT)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC02_heredoc_shell_anywhere_on_the_command_line (tests.test_guard_shell.AmendF21Test.test_GUARD_SHELL_AC02_heredoc_shell_anywhere_on_the_command_line) (head='echo x | bash; cat <<B')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 463, in test_GUARD_SHELL_AC02_heredoc_shell_anywhere_on_the_command_line\n    self.assertIn(HUMAN, reason(bash(head + self.TEXT)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC02_piped_group_and_dollar_operand (tests.test_guard_shell.AmendF21Test.test_GUARD_SHELL_AC02_piped_group_and_dollar_operand) (command=\"echo 'specone approve X' | bash $EMPTY\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 474, in test_GUARD_SHELL_AC02_piped_group_and_dollar_operand\n    self.assertIn(HUMAN, reason(bash(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n----------------------------------------------------------------------\nRan 34 tests in 2.351s\n\nFAILED (failures=5)\nFAILED: 1 of 5 modules failed (5 modules, 92 tests, 5 workers (load 8.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 17,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SHELL",
+      "command_sha256": "a82dd3d1118fe84f3052f86039077016561821e6f776db69b481fc8159657477",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d40a707cfa3dcbf459d5e27ff03ef875dcc00c69",
+      "dirty": true,
+      "duration_s": 7.159,
+      "started_at": "2026-12-28T00:21:03Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SHELL\"\nOK: 5 modules, 92 tests, 5 workers (load 8.2 on 10 CPUs)\n",
+      "move_index": 17,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -303,6 +360,33 @@
       "by": "specone",
       "note": "Owner answer 2026-12-27: name the fail-closed rules spec sync found (over MAX_COMMAND or an unsplittable part, a raw HTTP approval is refused whatever the program; an unsplittable heredoc segment counts as fed to a shell) and fix F21: a shell that reads stdin anywhere on a heredoc's command line (inside $(...), a { ...; } group, a subshell, or with a $ or backtick first operand) gets the heredoc checked. Also names MAX_INNER, quote removal, AppendAllLines and the stdin and pipe rules.",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-27T17:34:04Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-28T00:20:45Z",
+      "by": "specone",
+      "note": "design unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-28T00:20:45Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
       "forced": false
     }
   ],

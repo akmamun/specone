@@ -3694,8 +3694,10 @@ def _shell_string(words: list[str]) -> tuple[str | None, bool]:
     has_c, has_s, operand = _shell_options(words, index + 1)
     if has_c:
         return (words[operand] if operand < len(words) else None), False
-    # review F13: `-s`, `-` and /dev/stdin read stdin too
+    # review F13: `-s`, `-` and /dev/stdin read stdin too; AC02: a first operand
+    # with `$` or a backtick may be empty, so it counts too (strict on purpose)
     stdin = operand >= len(words) or words[operand] in STDIN_NAMES
+    stdin = stdin or any(mark in words[operand] for mark in "$`")
     return None, has_s or stdin
 
 
@@ -3800,27 +3802,34 @@ def _segment_breaks(command: str, bodies: dict[int, int]) -> list[int]:
 
 
 def _shell_heredocs(command: str) -> list[str]:
-    """The heredoc bodies given to a bare shell."""
+    """The heredoc bodies given to a shell that reads stdin (GUARD-SHELL-AC02, review F21).
+
+    A heredoc counts when any simple command on its command line, before its
+    `<<`, is such a shell, also one inside `$(...)`, `{ ...; }` or `( ... )`,
+    or cannot be split. Each simple command is read once (review F10).
+    """
     if "<<" not in command:
         return []
     bodies: list[str] = []
-    bare: dict[int, bool] = {}  # by segment start: whether its heredocs go to a shell
     heredocs = _heredoc_scan(command)[2]
-    breaks = _segment_breaks(command, {h[2]: h[3] for h in heredocs})
+    starts = [0, *_segment_breaks(command, {h[2]: h[3] for h in heredocs})]
+    read = 0  # the next simple command to read
+    shell = False  # whether the command line so far holds such a shell
     for start, _eol, body_start, body_end, _exact in heredocs:
-        # review F10, F17: the simple command a heredoc belongs to, read once
-        at = bisect.bisect_right(breaks, start) - 1
-        segment = breaks[at] if at >= 0 else 0
-        if segment not in bare:
-            first = command.find("<<", segment, start + 2)
-            # review F19: redirects (`2>&1`, `&>`, `>|`) are not words of the command
-            split = _segments(CLOBBER.sub(">", command[segment:first]))
-            if split is None:
-                bare[segment] = True  # review F20: a segment it cannot split fails closed
-            else:
-                words = split[0][0] if split else []
-                bare[segment] = bool(words) and _shell_string(words)[1]
-        if bare[segment]:
+        while read < len(starts) and starts[read] <= start:
+            segment = starts[read]
+            if segment == 0 or command[segment - 1] == "\n":
+                shell = False  # a new command line
+            if not shell:
+                # a break comes after its `;`, `|`, `&`, `(` or line break: leave it out
+                end = starts[read + 1] - 1 if read + 1 < len(starts) else len(command)
+                cut = command.find("<<", segment, end)
+                # review F19: redirects (`2>&1`, `&>`, `>|`) are not words of the command
+                split = _segments(CLOBBER.sub(">", command[segment : end if cut < 0 else cut]))
+                # review F20: a command it cannot split fails closed
+                shell = split is None or any(_shell_string(words)[1] for words, _ in split)
+            read += 1
+        if shell:
             bodies.append(command[body_start:body_end])
     return bodies
 
