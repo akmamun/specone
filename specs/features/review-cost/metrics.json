@@ -1,0 +1,62 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "REVIEW-COST",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC04 exit code for a <since> that is not a commit is ambiguous (0 with false, or 1)",
+      "step": null,
+      "at": "2026-12-28T15:08:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC04 test commit may hold several test files; Constraints and AC06 say one",
+      "step": null,
+      "at": "2026-12-28T15:08:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 fix_ok counts the user's own uncommitted paths",
+      "step": null,
+      "at": "2026-12-28T15:08:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC05 does not say what happens when the small-fix implementer returns blocked",
+      "step": null,
+      "at": "2026-12-28T15:08:15Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC03 cites FINDINGS-CLOSE-AC01 for closing on changed code; that is AC02",
+      "step": null,
+      "at": "2026-12-28T15:08:15Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 does not cover a spec not in implementing",
+      "step": null,
+      "at": "2026-12-28T15:08:15Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC07 checks today's tree size, which a lasting test cannot hold",
+      "step": null,
+      "at": "2026-12-28T15:08:15Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC04 'counts for the red/green guard' names no rule",
+      "step": null,
+      "at": "2026-12-28T15:08:15Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: AC04 Then is one long sentence; glossary lacks red run, fail closed and others",
+      "step": null,
+      "at": "2026-12-28T15:08:15Z"
+    }
+  ],
+  "summary": null
+}

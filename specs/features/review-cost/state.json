@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "REVIEW-COST",
+  "state": "spec_review",
+  "lane": "full",
+  "approval": null,
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-28T15:03:52Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-28T15:08:51Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}
