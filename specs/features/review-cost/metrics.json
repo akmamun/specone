@@ -62,6 +62,18 @@
       "value": "The end review reached its 3-round fix limit with an open AC03 sync mismatch (open_findings has no task field, so a task re-review cannot pick out task N's findings). Allow a 4th round? Owner answer: allow round 4 to fix AC03 with a task field.",
       "step": "review",
       "at": "2026-12-28T16:40:09Z"
+    },
+    {
+      "kind": "question",
+      "value": "Verify failed 3 rounds in a row (1: Codex role hashes for the edited agents, fixed; 2: three knowledge citations moved, fixed; 3: make check timed out after 1977 s at load ~29, no test failure). Keep fixing, change the AC, or cancel? Recommended: keep fixing, re-run make check when the machine is less loaded; the last two failures were fixed and the third is a timeout, not a test failure.",
+      "step": "verify",
+      "at": "2026-12-28T18:02:35Z"
+    },
+    {
+      "kind": "question",
+      "value": "Verify failed 3 rounds in a row: keep fixing, change the AC, or cancel? Owner answer: keep fixing.",
+      "step": "verify",
+      "at": "2026-12-28T18:03:36Z"
     }
   ],
   "summary": null
