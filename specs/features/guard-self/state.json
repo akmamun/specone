@@ -1,9 +1,32 @@
 {
   "schema_version": 1,
   "id": "GUARD-SELF",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-28T00:37:59Z",
+    "hash": "9fc6f42da972fa8b42a8d0023f922f4efd2308c0e5a2f38382489fa2cf0b0e32",
+    "ac_hashes": {
+      "GUARD-SELF-AC01": "07d5dab43dc0c2ad99bae7ee43089e93d36453e8ecb4a6bdff6923aaafee3bee",
+      "GUARD-SELF-AC02": "9ef92e814c14645fd2e3f3422bfee6620eed79e448f4f3999ee147f74bf53a5a",
+      "GUARD-SELF-AC03": "7460127b81143d39b1008c625c8a93bcef2310cedd5eda91598e40dae557f1c1",
+      "GUARD-SELF-AC04": "1f6b001e0b24c25f64202b9ff3b07b121f714430e54f1dfc8eed5fa17f0917e5",
+      "GUARD-SELF-AC05": "2763b8e304bb1c4d7094462a4d7f529a4ce48de8f1ac95a71e7829114cbf7ec0",
+      "GUARD-SELF-AC06": "d610022f44943ae5670cefcb368b43b4de980a4b9ae9ac1d156d2ef14679e679",
+      "GUARD-SELF-AC07": "5bf1f2d574773ee4b1eea3dfff70ca71e666247fe2169d70010397c0f61eb656"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -363,6 +386,40 @@
       "move_index": 25,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f2e822597c417d13e9449b4664a995594ba8e786",
+      "dirty": true,
+      "duration_s": 4.71,
+      "started_at": "2026-12-28T00:38:42Z",
+      "output_tail": "-----------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 694, in test_GUARD_SELF_AC02_folders_that_hold_a_shared_hook_file\n    self.assertIn(\"specone guard hook\", reason(data))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone guard hook' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC02_folders_that_hold_a_shared_hook_file (tests.test_guard_self.AmendedClausesTest.test_GUARD_SELF_AC02_folders_that_hold_a_shared_hook_file) (data={'command': 'rm -rf ./.Gemini/'})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 694, in test_GUARD_SELF_AC02_folders_that_hold_a_shared_hook_file\n    self.assertIn(\"specone guard hook\", reason(data))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone guard hook' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC02_folders_that_hold_a_shared_hook_file (tests.test_guard_self.AmendedClausesTest.test_GUARD_SELF_AC02_folders_that_hold_a_shared_hook_file) (data={'command': 'git rm -r .codex'})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 694, in test_GUARD_SELF_AC02_folders_that_hold_a_shared_hook_file\n    self.assertIn(\"specone guard hook\", reason(data))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone guard hook' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC02_folders_that_hold_a_shared_hook_file (tests.test_guard_self.AmendedClausesTest.test_GUARD_SELF_AC02_folders_that_hold_a_shared_hook_file) (data={'command': 'cp -r x .gemini'})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 694, in test_GUARD_SELF_AC02_folders_that_hold_a_shared_hook_file\n    self.assertIn(\"specone guard hook\", reason(data))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone guard hook' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC02_folders_that_hold_a_shared_hook_file (tests.test_guard_self.AmendedClausesTest.test_GUARD_SELF_AC02_folders_that_hold_a_shared_hook_file) (data={'command': 'Remove-Item -Recurse .gemini'})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 694, in test_GUARD_SELF_AC02_folders_that_hold_a_shared_hook_file\n    self.assertIn(\"specone guard hook\", reason(data))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone guard hook' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC02_folders_that_hold_a_shared_hook_file (tests.test_guard_self.AmendedClausesTest.test_GUARD_SELF_AC02_folders_that_hold_a_shared_hook_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 698, in test_GUARD_SELF_AC02_folders_that_hold_a_shared_hook_file\n    self.assertIn(\"specone guard hook\", reason(bash(\"rm -rf .gemini\", self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone guard hook' not found in ''\n\n----------------------------------------------------------------------\nRan 47 tests in 4.076s\n\nFAILED (failures=10)\nFAILED: 1 of 3 modules failed (3 modules, 99 tests, 7 workers (load 3.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 31,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f2e822597c417d13e9449b4664a995594ba8e786",
+      "dirty": true,
+      "duration_s": 4.431,
+      "started_at": "2026-12-28T00:41:09Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SELF\"\nOK: 3 modules, 99 tests, 8 workers (load 2.3 on 10 CPUs)\n",
+      "move_index": 31,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -616,6 +673,33 @@
       "by": "specone",
       "note": "Owner answer 2026-12-28: AC02 also refuses removing, moving or overwriting a folder that holds a shared hook file with the specone hook (review F21), with AC01's \"file exists below it\" rule; F27 (piped patch text) and F28 (chmod on a shared hook file) are known gaps, recorded in Constraints and docs/security.md. One more fix round also covers F26 (a value flag before -t).",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-28T00:37:59Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-28T00:38:26Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-28T00:38:26Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
       "forced": false
     }
   ],

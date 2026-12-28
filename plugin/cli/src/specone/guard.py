@@ -2181,7 +2181,11 @@ def _folder_targets(words: list[str]) -> list[str]:
 
 def _target_folder(args: list[str]) -> list[str]:
     """The folder a `-t` target option names (`_target_option`), if any."""
+    skip = False
     for index, word in enumerate(args):
+        if skip or _value_flag(word):  # `-S -t`: `-t` is the suffix (F26)
+            skip = not skip and _value_flag(word)
+            continue
         folder, _next = _target_option(word, args[index + 1 : index + 2])
         if folder:
             return [folder]
@@ -2195,24 +2199,53 @@ def _self_folder(value: str, cwd: str) -> str | None:
     move the launcher with its folder. A folder (or glob) at or above one of
     the project's AC01 files, or any other folder, counts when it holds one.
     """
+    return _held_file(value, cwd, SELF_FILES, SELF_FOLDERS, os.path.lexists)
+
+
+SHARED_FOLDERS = ((".codex", "hooks.json"), (".gemini", "settings.json"))
+
+
+def _shared_folder(value: str, cwd: str) -> str | None:
+    """The shared hook file with the specone hook a marked folder holds (GUARD-SELF-AC02, F21)."""
+    files = tuple(f"{folder}/{name}" for folder, name in SHARED_FOLDERS)
+    return _held_file(value, cwd, files, SHARED_FOLDERS, _holds_shared)
+
+
+def _holds_shared(path: str) -> bool:
+    """Whether a shared hook file exists and holds the specone hook (or may: F10)."""
+    return os.path.isfile(path) and _holds_hook(path)
+
+
+def _held_file(
+    value: str,
+    cwd: str,
+    files: tuple[str, ...],
+    folders: tuple[tuple[str, str], ...],
+    held: Callable[[str], bool],
+) -> str | None:
+    """The file a REMOVED or NAMED folder (or glob) holds, when `held` says it counts.
+
+    A folder at or above one of the project's `files`, in any letter case, or
+    another folder named as in `folders`, with the file below it.
+    """
     mark, path = value[:1], value[1:].strip().strip("'\"").replace("\\", "/")
     if mark not in (REMOVED, NAMED) or not path:
         return None
     full = posixpath.normpath(_join(cwd.replace("\\", "/"), path) if cwd else path)
     parts = full.rstrip("/").lower().split("/")
     root = _project_root(cwd)
-    for rel in SELF_FILES if root else ():
+    for rel in files if root else ():
         want = f"{root}/{rel}".lower().split("/")
         guarded = f"{root}/{rel}"  # only a folder that holds the file (spec sync)
-        if len(parts) < len(want) and all(map(_dot_part, want, parts)) and os.path.lexists(guarded):
+        if len(parts) < len(want) and all(map(_dot_part, want, parts)) and held(guarded):
             return guarded
     if any(char in path for char in GLOB_CHARS):
         return None
-    for folder, below in SELF_FOLDERS:
+    for folder, below in folders:
         tail = folder.split("/")
-        held = f"{full.rstrip('/')}/{below}"
-        if parts[-len(tail) :] == tail and os.path.lexists(held):
-            return held
+        found = f"{full.rstrip('/')}/{below}"
+        if parts[-len(tail) :] == tail and held(found):
+            return found
     return None
 
 
@@ -2559,6 +2592,12 @@ def _proof_name(path: str, cwd: str) -> bool:
 # A short-flag bundle with `t` before any letter that takes a value (`-S`, and
 # `install`'s `-g`, `-m`, `-o`), which would end the bundle (GUARD-SELF review).
 TARGET_BUNDLE = re.compile(r"-[^-Sgmot][^Sgmot]*t|-t")
+VALUE_BUNDLE = re.compile(r"-[^-t]*[Sgmo]")  # a bundle that ends in a letter taking a value
+
+
+def _value_flag(word: str) -> bool:
+    """Whether a word takes the next word as its value (`-S`, `--suffix`, `-bS`, `-m`) (F26)."""
+    return word == "--suffix" or VALUE_BUNDLE.fullmatch(word) is not None
 
 
 def _target_option(word: str, after: list[str] | None = None) -> tuple[str | None, bool]:
@@ -2602,6 +2641,8 @@ def _copy_targets(
     for index, word in enumerate(args):
         if skip:
             skip = False
+        elif target_flag and _value_flag(word):  # `-S <suffix>`: its value is no `-t` (F26)
+            skip = True
         elif target_flag and _target_option(word)[1]:
             folder, skip = _target_option(word, args[index + 1 : index + 2])
         elif target_flag and _target_option(word)[0] is not None:
@@ -3435,6 +3476,8 @@ def hook_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str
         def shared(value: str, where: str) -> str | None:
             if value.startswith(CHMOD):  # AC01's `chmod` rule is for the AC01 files only
                 return None
+            if value[:1] in (REMOVED, NAMED):  # a folder that holds the file (F21)
+                return _shared_folder(value, where)
             plain = value.lstrip(SELF_ONLY + RESTORED)
             found = _shared_hook_file(plain, where)
             return found if found and _holds_hook(found) else None
@@ -3445,11 +3488,16 @@ def hook_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str
                 cwd,
                 shared,
                 SHARED_HOOK_NAMES,
-                lambda words: [*_powershell_targets(words), *_self_targets(words)],
+                lambda words: [
+                    *_powershell_targets(words),
+                    *_self_targets(words),
+                    *_folder_targets(words),
+                ],
                 targets=_powershell_writes,
                 folder=_ps_folder,
             )
-        return _bash_writes(command, cwd, shared, SHARED_HOOK_NAMES, _self_targets)
+        more = lambda words: [*_self_targets(words), *_folder_targets(words)]  # noqa: E731
+        return _bash_writes(command, cwd, shared, SHARED_HOOK_NAMES, more)
     if tool not in ("Edit", "Write", "MultiEdit"):
         return None
     value = tool_input.get("file_path")

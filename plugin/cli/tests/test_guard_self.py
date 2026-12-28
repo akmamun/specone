@@ -579,6 +579,9 @@ class AmendedClausesTest(unittest.TestCase):
             "mv -ft.github x",
             "install -gstaff evil .specone/bin/specone",
             "cp -Sxt evil .specone/bin/specone",
+            "cp -S -t x/specone .specone/bin/",  # review F26: `-t` is the suffix value
+            "cp --suffix -t x/specone .specone/bin/",
+            "cp -bS -t x/specone .specone/bin/",
         ):
             with self.subTest(command=command):
                 self.assertIn(SELF_REASON, reason(bash(command, self.cwd)))
@@ -672,6 +675,29 @@ class AmendedClausesTest(unittest.TestCase):
         rel, _data = self.gemini()
         self.assertEqual(hook(bash(f"chmod 644 {rel}", self.cwd)), "")
         self.assertIn("specone guard hook", reason(bash(f"mv {rel} x", self.cwd)))
+
+    def test_GUARD_SELF_AC02_folders_that_hold_a_shared_hook_file(self) -> None:
+        # review F21 (AC02 amended 2026-12-28)
+        self.gemini()
+        (self.root / ".codex").mkdir()
+        codex = {"hooks": {"PreToolUse": [specone_hook("codex")]}}
+        (self.root / ".codex/hooks.json").write_text(json.dumps(codex), encoding="utf-8")
+        for data in (
+            bash("rm -rf .gemini", self.cwd),
+            bash("mv .codex x", self.cwd),
+            bash("rm -rf ./.Gemini/", self.cwd),
+            bash("git rm -r .codex", self.cwd),
+            bash("cp -r x .gemini", self.cwd),
+            call("PowerShell", self.cwd, command="Remove-Item -Recurse .gemini"),
+        ):
+            with self.subTest(data=data["tool_input"]):
+                self.assertIn("specone guard hook", reason(data))
+        padded = {"pad": "x" * 200, "hooks": {"BeforeTool": [specone_hook("gemini")]}}
+        (self.root / ".gemini/settings.json").write_text(json.dumps(padded), encoding="utf-8")
+        with mock.patch.object(guard_mod, "MAX_HOOK_FILE", 64):  # fail closed inside a folder
+            self.assertIn("specone guard hook", reason(bash("rm -rf .gemini", self.cwd)))
+        (self.root / ".gemini/settings.json").write_text('{"model": {}}', encoding="utf-8")
+        self.assertEqual(hook(bash("rm -rf .gemini", self.cwd)), "")  # no hook in it
 
     def test_GUARD_SELF_AC02_edit_whose_old_text_is_missing_is_refused(self) -> None:
         rel, _data = self.gemini()

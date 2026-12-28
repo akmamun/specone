@@ -1379,6 +1379,16 @@
               }
             }
           ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Known gaps by owner decision 2026-12-28, in the spec Constraints and docs/security.md",
+              "properties": {
+                "type": "accepted-risk"
+              }
+            }
+          ],
           "properties": {
             "id": "F27",
             "lens": "security",
@@ -1392,12 +1402,17 @@
             "verified": false,
             "cwe": "CWE-693",
             "fix": null,
-            "status": "open",
+            "status": "waived",
             "first_seen": "2026-12-28T00:24:46Z",
             "seen_commit": "dd59d8afe99386861ee51cad042328748c3b5654",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "Known gaps by owner decision 2026-12-28, in the spec Constraints and docs/security.md",
+              "type": "accepted-risk",
+              "at": "2026-12-28T00:38:00Z"
+            },
             "baseline": {
               "file_sha256": "d85659ab39bfd748c47459c13e79a2f8db99b98c79c0676bcc7e8c43a98b875d"
             }
@@ -1421,6 +1436,16 @@
               }
             }
           ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Known gaps by owner decision 2026-12-28, in the spec Constraints and docs/security.md",
+              "properties": {
+                "type": "accepted-risk"
+              }
+            }
+          ],
           "properties": {
             "id": "F28",
             "lens": "security",
@@ -1434,12 +1459,17 @@
             "verified": false,
             "cwe": "CWE-693",
             "fix": null,
-            "status": "open",
+            "status": "waived",
             "first_seen": "2026-12-28T00:31:10Z",
             "seen_commit": "dd59d8afe99386861ee51cad042328748c3b5654",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "Known gaps by owner decision 2026-12-28, in the spec Constraints and docs/security.md",
+              "type": "accepted-risk",
+              "at": "2026-12-28T00:38:00Z"
+            },
             "baseline": {
               "file_sha256": "d85659ab39bfd748c47459c13e79a2f8db99b98c79c0676bcc7e8c43a98b875d"
             }
