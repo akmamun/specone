@@ -1531,6 +1531,8 @@ def _launcher_file(root: Path, launcher: Launcher) -> tuple[PlannedFile, dict[st
     content = render_launcher(launcher)
     if not os.path.lexists(path):
         return PlannedFile(LAUNCHER_PATH, "create", content, 0o755), None
+    if path.is_symlink():  # never read or rewritten; `skip_links` names it (MINOR-CLEANUP-AC06)
+        return PlannedFile(LAUNCHER_PATH, "skip", None, None), None
     skip = PlannedFile(LAUNCHER_PATH, "skip", None, None)
     try:
         text = read_text(path)
@@ -1940,6 +1942,69 @@ def skip_outside(root: Path, plan: InitPlan) -> InitPlan:
     return dataclasses.replace(plan, files=files, warnings=(*plan.warnings, warning))
 
 
+LINK_CHECKED_ELSEWHERE = frozenset({AGENTS_PATH, CLAUDE_MD_PATH, DOT_CLAUDE_MD_PATH})
+"""Planned files whose links have their own checks (INIT-AGENTS-AC03, INIT-NUDGE-AC04)."""
+
+
+def skip_links(root: Path, plan: InitPlan) -> InitPlan:
+    """Skips each planned file that is itself a link inside the project (MINOR-CLEANUP-AC06).
+
+    Runs after `skip_outside`, which names links that lead outside. A file
+    another warning already names (such as `guard_hook_not_added`) gets no
+    second one.
+
+    Args:
+        root: The project root.
+        plan: The plan.
+
+    Returns:
+        The plan with those files as `skip` and one `init_path_link` warning
+        naming them, or the plan unchanged.
+    """
+    named = {f for w in plan.warnings for f in w.get("files") or ()}
+    linked = [
+        f.path
+        for f in plan.files
+        if not f.path.endswith("/")
+        and f.path not in LINK_CHECKED_ELSEWHERE
+        and f.path not in named
+        and (root / f.path).is_symlink()
+    ]
+    if not linked:
+        return plan
+    files = tuple(
+        PlannedFile(f.path, "skip", None, None) if f.path in linked else f for f in plan.files
+    )
+    warning = {
+        "code": "init_path_link",
+        "app": None,
+        "files": linked,
+        "message": "left alone, because the file is a link: " + ", ".join(linked),
+    }
+    return dataclasses.replace(plan, files=files, warnings=(*plan.warnings, warning))
+
+
+def _write_new(path: Path, content: str, create_only: bool, mode: int | None) -> None:
+    """Writes a planned file without following a link at its last part (MINOR-CLEANUP-AC06).
+
+    Raises:
+        OSError: When the file is a link (also one made after the plan) or
+            cannot be written.
+    """
+    no_follow = getattr(os, "O_NOFOLLOW", 0)
+    if not no_follow and path.is_symlink():  # Windows: check right before the open
+        raise OSError(f"{path.name} is a link")
+    flags = os.O_WRONLY | os.O_CREAT | (os.O_EXCL if create_only else os.O_TRUNC) | no_follow
+    fd = os.open(path, flags, 0o666)  # the mode `open()` uses, before the umask
+    with open(fd, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(content)
+        if mode is not None:
+            if hasattr(os, "fchmod"):
+                os.fchmod(handle.fileno(), mode)
+            else:
+                os.chmod(path, mode)
+
+
 def apply_plan(root: Path, plan: InitPlan) -> list[str]:
     """Writes the planned folders and files that are `create` or `update`.
 
@@ -1980,11 +2045,8 @@ def apply_plan(root: Path, plan: InitPlan) -> list[str]:
             if guarded and path.is_symlink():
                 raise SpeconeError(f"unsafe path: {item.path}")
             path.parent.mkdir(parents=True, exist_ok=True)
-            mode = "x" if item.action == "create" and item.path.startswith(".codex/") else "w"
-            with open(path, mode, encoding="utf-8", newline="\n") as handle:
-                handle.write(item.content)
-            if item.mode is not None:
-                os.chmod(path, item.mode)
+            create_only = item.action == "create" and item.path.startswith(".codex/")
+            _write_new(path, item.content, create_only, item.mode)
         except OSError as exc:
             raise SpeconeError(f"cannot write {item.path}: {exc}") from exc
     return unwritten
@@ -2483,7 +2545,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         if agent.conflict:
             warning = _codex_agent_warning(agent.path, agent.conflict)
             plan = dataclasses.replace(plan, warnings=(*plan.warnings, warning))
-    plan = skip_outside(root, plan)  # SECRET-MASK-AC04
+    plan = skip_links(root, skip_outside(root, plan))  # SECRET-MASK-AC04, MINOR-CLEANUP-AC06
     driver, driver_warning = merge_driver(root, write=not dry_run)
     if driver_warning is not None:
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, driver_warning))

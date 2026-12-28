@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.34.0",
+          "rules": [
+            {
+              "id": "security/bang-form-copies-chained-command"
+            },
+            {
+              "id": "security/ps-assign-comment-not-statement-start"
+            },
+            {
+              "id": "spec-compliance/map-record-files-duplicated"
+            },
+            {
+              "id": "spec-compliance/reopen-bullet-text-changed"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "security/ps-assign-comment-not-statement-start",
+          "level": "warning",
+          "message": {
+            "text": "A `$name =#` pattern counts as a comment start even when `$name` is an argument (not at the start of a statement), so code after `=#` can be masked from the guard's scan."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4151
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "ps-assign-comment-not-statement-start",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4151,
+            "ac": "MINOR-CLEANUP-AC02",
+            "summary": "A `$name =#` pattern counts as a comment start even when `$name` is an argument (not at the start of a statement), so code after `=#` can be masked from the guard's scan.",
+            "evidence": "guard.py:4150-4154 accepts any word break before `$`, so it does not check for the start of a statement.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Treat `$x =#` as a comment only when `$x` starts a statement; fail closed otherwise.",
+            "status": "open",
+            "first_seen": "2026-12-28T15:26:29Z",
+            "seen_commit": "57106fbf0189972ddba06a9081cd0e5a116a1aaf",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ddfdf9868435592a116e49c8f012828a2ad3266050820279e3b1c8424fb2283e"
+            }
+          }
+        },
+        {
+          "ruleId": "security/bang-form-copies-chained-command",
+          "level": "warning",
+          "message": {
+            "text": "For --force, gh review and gh api on codex or copilot, the owner is asked to run the agent's whole typed line as a `!` command, so any commands the agent chained onto it run with the owner's approval."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3671
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "bang-form-copies-chained-command",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3671,
+            "ac": "MINOR-CLEANUP-AC09",
+            "summary": "For --force, gh review and gh api on codex or copilot, the owner is asked to run the agent's whole typed line as a `!` command, so any commands the agent chained onto it run with the owner's approval.",
+            "evidence": "guard.py:3663-3671: `typed = command.strip()`, checked only for length and line breaks, then `_host_ask(str(host), [typed])`.",
+            "verified": false,
+            "cwe": "CWE-77",
+            "fix": "Offer the `!` form only for a single simple command with no shell operators or substitutions; otherwise the terminal form only.",
+            "status": "open",
+            "first_seen": "2026-12-28T15:26:29Z",
+            "seen_commit": "57106fbf0189972ddba06a9081cd0e5a116a1aaf",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ddfdf9868435592a116e49c8f012828a2ad3266050820279e3b1c8424fb2283e"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/map-record-files-duplicated",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "map.py adds its own `SPEC_RECORDS = (\"state.json\", \"metrics.json\")` and a record-file test in `_other_record`, which repeat `tools.SPEC_RECORD_FILES` and `tools.is_spec_record`; reuse the tools.py constant (and `is_spec_record`) instead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/map.py"
+                },
+                "region": {
+                  "startLine": 258
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "map-record-files-duplicated",
+            "file": "plugin/cli/src/specone/map.py",
+            "line": 258,
+            "ac": "MINOR-CLEANUP-AC07",
+            "summary": "map.py adds its own `SPEC_RECORDS = (\"state.json\", \"metrics.json\")` and a record-file test in `_other_record`, which repeat `tools.SPEC_RECORD_FILES` and `tools.is_spec_record`; reuse the tools.py constant (and `is_spec_record`) instead.",
+            "evidence": "plugin/cli/src/specone/map.py:258 `SPEC_RECORDS = (\"state.json\", \"metrics.json\")`, and map.py:269-270 repeat plugin/cli/src/specone/tools.py:311 `SPEC_RECORD_FILES` and tools.py:314-326 `is_spec_record`. map.py:31 already imports from specone.tools.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T15:28:01Z",
+            "seen_commit": "aa2d62cfab28f85329015d2c219622bccb742fff",
+            "fixed_at": "2026-12-28T15:32:38Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "57106fbf0189972ddba06a9081cd0e5a116a1aaf",
+              "at": "2026-12-28T15:32:38Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "af86f0a29819e927e9c59e98eb277a0194e1867718f7db6c82b1a166dcef01c6"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/reopen-bullet-text-changed",
+          "level": "warning",
+          "message": {
+            "text": "AC08 says the text of each bullet is unchanged, but the reorder changed the 'Any other reopen' bullet ('as the first case' became 'as the `approved` to `verifying` case') and added a validate sentence to step 3's lead, so the spec no longer matches the skill text."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/spec/reopen.md"
+                },
+                "region": {
+                  "startLine": 53
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "reopen-bullet-text-changed",
+            "file": "plugin/skills/spec/reopen.md",
+            "line": 53,
+            "ac": "MINOR-CLEANUP-AC08",
+            "summary": "AC08 says the text of each bullet is unchanged, but the reorder changed the 'Any other reopen' bullet ('as the first case' became 'as the `approved` to `verifying` case') and added a validate sentence to step 3's lead, so the spec no longer matches the skill text.",
+            "evidence": "reopen.md:52-53 and lines 30-31; AC08's And clause says 'the text of each bullet is unchanged'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T15:28:01Z",
+            "seen_commit": "57106fbf0189972ddba06a9081cd0e5a116a1aaf",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "76148e2beb74bdbfc766caeeff03a95db68b80dbce1d5071fb40926a2c7ed855"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "MINOR-CLEANUP",
+        "last_review": {
+          "commit": "57106fbf0189972ddba06a9081cd0e5a116a1aaf",
+          "spec_sha256": "13db855bfec166e0ba869d484c8a01b3051412102b3fa00f38f1a6371d27769c",
+          "ac_sha256": "f1a161a54a2aae8b7985e53d75cd3876d1f02a307e371561952a4bc41a1e5e59",
+          "at": "2026-12-28T15:32:38Z",
+          "lenses": {
+            "security": "57106fbf0189972ddba06a9081cd0e5a116a1aaf",
+            "spec-compliance": "57106fbf0189972ddba06a9081cd0e5a116a1aaf"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

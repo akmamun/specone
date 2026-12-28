@@ -454,6 +454,7 @@ def _clean(root: Path) -> bool:
     done = subprocess.run(  # noqa: S603 (fixed git arguments)
         [runner.GIT, "status", "--porcelain"],
         cwd=root,
+        env=runner.git_env(),  # MINOR-CLEANUP-AC10: never the caller's GIT_DIR
         capture_output=True,
         text=True,
         check=False,

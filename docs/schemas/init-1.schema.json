@@ -188,6 +188,7 @@
               "codex_agent_not_added",
               "guard_hook_not_added",
               "init_path_outside",
+              "init_path_link",
               "guard_hook_local",
               "launcher_kept"
             ]

@@ -153,7 +153,7 @@ skills folder and status](docs/install.md#supported-ai-tools).
 
 - Without a written target, an agent guesses your intent.
 - The approved spec is the contract.
-- Each AC has a test seen failing, then passing, checked by the CLI, not the AI.
+- Each AC has a test [seen failing, then passing](docs/concepts.md#red-and-green-runs), checked by the CLI, not the AI.
 - Reviews compare the code with the ACs.
 - The spec stays in the repo to explain the code later.
 

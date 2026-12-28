@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import html
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 from specone_review import markers
@@ -128,6 +128,14 @@ def nul_hunk_notes(diff: Sequence[FileDiff]) -> list[str]:
         f"{code(d.path)} with a NUL byte."
         for d in diff
         if d.nul_hunks
+    ]
+
+
+def open_key_notes(paths: Iterable[str]) -> list[str]:
+    """Returns a note per file whose sent text was cut at an open key line (MINOR-CLEANUP-AC04)."""
+    return [
+        f"Partly reviewed: {code(path)}: text after a private key line with no end line was masked."
+        for path in sorted(set(paths))
     ]
 
 
