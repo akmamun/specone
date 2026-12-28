@@ -1,0 +1,32 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "GUARD-GAPS-THREE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC01 covers PowerShell calls, but PowerShell reads a backslash as a separator, so the PowerShell form stays refused (verified).",
+      "step": null,
+      "at": "2026-12-28T13:25:59Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: git --icase-pathspecs and GIT_ICASE_PATHSPECS=1 make a case-changed rollback path (SPECS) restore proof files; AC02 does not cover it (verified in a temp repo).",
+      "step": null,
+      "at": "2026-12-28T13:25:59Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Purpose has 40+ word sentences; proof file, fail closed, word check are not in the Glossary.",
+      "step": null,
+      "at": "2026-12-28T13:25:59Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC03's second And clause has no exact text; the quoted sentence spans a line break.",
+      "step": null,
+      "at": "2026-12-28T13:25:59Z"
+    }
+  ],
+  "summary": null
+}
