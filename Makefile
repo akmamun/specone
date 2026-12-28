@@ -7,7 +7,7 @@ REVIEW := review
 # Where the dev tools live. CI installs them on PATH and runs `make ... BIN=`.
 BIN ?= $(CURDIR)/$(VENV)/bin/
 
-.PHONY: help setup test test-spec lint format typecheck coverage check validate-specs dist skills skill-releases release plugin-check mass bench tool-check release-check release-eval tool-live install-check security-bench security-bench-audit
+.PHONY: help setup test test-spec evals lint format typecheck coverage check validate-specs dist skills skill-releases release plugin-check mass bench tool-check release-check release-eval tool-live install-check security-bench security-bench-audit
 
 help:             ## List the make targets with one line each
 	@grep -E '^[a-z][a-z-]*:.*## ' $(firstword $(MAKEFILE_LIST)) | sed 's/:[^#]*## /\t/' | expand -t 22
@@ -22,9 +22,14 @@ setup:            ## Create .venv with the approved dev tools
 test:             ## Run the CLI and review unit tests in parallel (stdlib unittest)
 	$(PY) scripts/par_tests.py $(CLI) $(REVIEW)
 
-test-spec:        ## Run only the test files that name one spec's ACs: make test-spec SPEC=<ID>
+test-spec:        ## Run only the test files (CLI, review and evals/*/tests) that name one spec's ACs: make test-spec SPEC=<ID>
 	@test -n "$(SPEC)" || { echo "usage: make test-spec SPEC=<ID>" >&2; exit 2; }
 	$(PY) scripts/test_spec.py "$(SPEC)"
+
+# TEST-SPEC-EVALS-AC02: the agent and A/B eval tests, strict and without coverage; a
+# `make check` job. A missing folder or one with no test file fails (par_tests).
+evals:            ## The agent and A/B eval tests (evals/agent, evals/ab), strict, no coverage
+	PYTHONDONTWRITEBYTECODE=1 $(PY) scripts/par_tests.py evals/agent evals/ab
 
 # scripts/ (dev tooling, not shipped) uses the CLI's ruff settings.
 RUFF_SCRIPTS := --config $(CLI)/pyproject.toml scripts
@@ -89,12 +94,14 @@ coverage:         ## Tests with branch coverage; a 90% floor in each pyproject.t
 # TEST-FAST-AC02: lint, type checks, the tests and the spec check run at the same time.
 # AGENT-LOOP-AC01: scripts/check_jobs.py runs them, prints the failing logs last and ends
 # with `FAILED: <job>...`; a missing dev tool stops it before any job starts.
-check:            ## Everything CI runs (lint, typecheck, coverage and validate-specs at the same time)
+# TEST-SPEC-EVALS-AC02: the fifth job, evals, runs the agent and A/B eval tests.
+check:            ## Everything CI runs (lint, typecheck, coverage, validate-specs and evals, the agent and A/B eval tests, at the same time)
 	@$(PY) scripts/check_jobs.py --bin "$(BIN)" \
 		lint="$(MAKE) --no-print-directory lint" \
 		typecheck="$(MAKE) --no-print-directory typecheck" \
 		coverage="$(MAKE) --no-print-directory coverage" \
-		validate-specs="$(MAKE) --no-print-directory validate-specs"
+		validate-specs="$(MAKE) --no-print-directory validate-specs" \
+		evals="$(MAKE) --no-print-directory evals"
 
 validate-specs:   ## This repo's own specs, as docs/install.md tells users to check theirs in CI
 	PYTHONDONTWRITEBYTECODE=1 $(CLI)/bin/specone validate --require-tests --from-state implementing

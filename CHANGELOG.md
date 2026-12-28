@@ -91,6 +91,10 @@ The detailed log of how 0.1.0 was built is in
   older specone release wrote, so an upgrade keeps the roles current
   without a warning; an edited role file is still kept, with the warning
   (CODEX-ROLE-UPGRADE).
+- `make test-spec` also finds the eval tools' tests (`evals/*/tests`),
+  `make check` runs the agent and A/B eval tests as a fifth job, `evals`,
+  and the spec skill asks drafts of a guard or parser to name their
+  fail-closed rules in the ACs (TEST-SPEC-EVALS).
 
 ### Fixed
 
