@@ -255,6 +255,21 @@ def _left_out(rel: str, spec: Spec, specs_dir: str) -> bool:
     )
 
 
+SPEC_RECORDS = ("state.json", "metrics.json")
+
+
+def _other_record(rel: str, specs_dir: str, root: Path) -> bool:
+    """Whether `rel` is another spec's `state.json` or `metrics.json` at a root specs folder.
+
+    With `specs_dir` `.` a spec folder is any folder right below the root that
+    holds a `spec.md` (MINOR-CLEANUP-AC07); its records are never `code`.
+    """
+    if specs_dir not in ("", "."):
+        return False
+    folder, sep, name = rel.partition("/")
+    return bool(sep) and name in SPEC_RECORDS and (root / folder / "spec.md").is_file()
+
+
 def _safe_entry(rel: str) -> str | None:
     """The front matter entry for a changed file (CLI-MAP-AC05).
 
@@ -508,7 +523,11 @@ def fill(project: Project, spec_arg: str) -> dict[str, Any]:
     code: list[str] = []
     tests: list[str] = []
     for rel in changed:
-        if _left_out(rel, spec, specs_dir) or any(g.fullmatch(rel) for g in own):
+        if (
+            _left_out(rel, spec, specs_dir)
+            or _other_record(rel, specs_dir, project.root)
+            or any(g.fullmatch(rel) for g in own)
+        ):
             continue
         entry = _safe_entry(rel)
         if entry is None or entry in code or entry in tests:

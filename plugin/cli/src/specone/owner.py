@@ -391,6 +391,7 @@ def _launcher_text(project: Project, launcher: Path) -> str | None:
     except (OSError, UnicodeError):
         return None
     chosen = init.choose_launcher(project.root, init.default_cli_bin(), os.environ)
+    # The owner step runs the launcher only when its text is exactly init's.
     return text if text == init.render_launcher(chosen) else None
 
 

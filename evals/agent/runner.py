@@ -427,10 +427,19 @@ def _stream(argv: Sequence[str], cwd: Path, stop: str | None) -> list[str]:
 # --- setup -----------------------------------------------------------------------
 
 
+def git_env() -> dict[str, str]:
+    """This environment without any `GIT_*` variable (MINOR-CLEANUP-AC10).
+
+    Inside a git hook, `GIT_DIR`, `GIT_WORK_TREE` or `GIT_INDEX_FILE` would
+    point git at the caller's repository instead of the temp project.
+    """
+    return {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+
+
 def _git(cwd: Path, *args: str) -> None:
-    """Runs git with a throwaway identity; raises on failure."""
+    """Runs git with a throwaway identity, in `cwd` only; raises on failure."""
     env = {
-        **os.environ,
+        **git_env(),
         "GIT_AUTHOR_NAME": "specone eval",
         "GIT_AUTHOR_EMAIL": "eval@example.invalid",
         "GIT_COMMITTER_NAME": "specone eval",
@@ -1513,7 +1522,13 @@ def find_scenarios(args: Sequence[str]) -> list[Path]:
 def _git_out(root: Path, *args: str) -> str | None:
     """Runs git and returns its stdout, or None when it fails."""
     proc = subprocess.run(
-        [GIT, *args], cwd=root, capture_output=True, text=True, timeout=120, check=False
+        [GIT, *args],
+        cwd=root,
+        env=git_env(),
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
     )
     return proc.stdout if proc.returncode == 0 else None
 

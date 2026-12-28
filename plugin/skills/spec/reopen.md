@@ -27,14 +27,8 @@ An ID resumes the spec where it is, or reopens it for a change.
    - `cancelled`: make no move. Run `specone context <ID> --json`, show the
      state and its `allowed_next` moves, and go to **Finish**.
 3. **Reopen for a change** (the user asks for one, or a step returns
-   `next: "spec"`). By its state:
-   - `approved` to `verifying`, or `done`: edit the ACs, run
-     `specone validate <ID> --json` and fix its errors (at most 3 rounds),
-     then run `specone amend <ID> --note - --json` (stdin: the reason). It adds the
-     History line and moves the spec to `spec_review` (`done` through
-     `draft`); the CLI clears the approval. Never show `specone amend` to
-     the user; show the changed ACs. If it fails, show its `error`
-     and go to **Finish**.
+   `next: "spec"`). To validate, run `specone validate <ID> --json` and
+   fix its errors (at most 3 rounds). By its state:
    - When the hand-over is a spec-sync "change the spec" answer, for a spec
      in `verifying` or in `blocked` with `blocked_from` `verifying`: edit
      the ACs, validate as above, and run
@@ -48,8 +42,15 @@ An ID resumes the spec where it is, or reopens it for a change.
      `specone amend <ID> --note -` (stdin: the finding ID and the
      behavior). After the owner's approval the fix is built
      test-first under the amended AC.
+   - `approved` to `verifying`, or `done`: edit the ACs, run
+     `specone validate <ID> --json` and fix its errors (at most 3 rounds),
+     then run `specone amend <ID> --note - --json` (stdin: the reason). It adds the
+     History line and moves the spec to `spec_review` (`done` through
+     `draft`); the CLI clears the approval. Never show `specone amend` to
+     the user; show the changed ACs. If it fails, show its `error`
+     and go to **Finish**.
    - Any other reopen of a spec `blocked` from an amendable state
-     (`approved` to `verifying`): as the first case.
+     (`approved` to `verifying`): as the `approved` to `verifying` case.
    - `draft`, `spec_review`: leave it. Edit the spec.
    - Other `blocked`, `cancelled`: make no move; as in step 2.
 

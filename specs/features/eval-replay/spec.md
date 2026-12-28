@@ -6,7 +6,7 @@ owner: akmamun
 app: cli
 code: [evals/agent/runner.py, evals/README.md, CONTRIBUTING.md, CHANGELOG.md]
 test: make -C ../.. test-spec SPEC=EVAL-REPLAY
-tests: [evals/agent/tests/]
+tests: [evals/agent/tests/, plugin/cli/tests/test_eval_replay.py]
 depends_on: [CLEAR-QUESTIONS, OWNER-INPUT, RELEASE-EVAL]
 last_reviewed: 2026-12-28
 ---

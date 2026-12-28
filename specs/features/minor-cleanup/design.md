@@ -60,6 +60,7 @@ Risk: AC11's `approval_stale` clause needs the four specs' recorded
 | specs/features/guard-shell/spec.md | `tests` list | MINOR-CLEANUP-AC11 |
 | .specone/knowledge/apps/cli/architecture.md | shorter wording | MINOR-CLEANUP-AC12 |
 | .specone/knowledge/apps/cli/patterns.md | `owner.py` citation line | MINOR-CLEANUP-AC12 |
+| plugin/cli/src/specone/owner.py | comment naming the owner step at the launcher text check, so the citation check finds a term there | MINOR-CLEANUP-AC12 |
 | plugin/cli/tests/test_minor_cleanup.py | New: CLI, docs and spec tests | MINOR-CLEANUP-AC01, MINOR-CLEANUP-AC02, MINOR-CLEANUP-AC03, MINOR-CLEANUP-AC05, MINOR-CLEANUP-AC06, MINOR-CLEANUP-AC07, MINOR-CLEANUP-AC08, MINOR-CLEANUP-AC09, MINOR-CLEANUP-AC10, MINOR-CLEANUP-AC11, MINOR-CLEANUP-AC12 |
 | review/tests/test_minor_cleanup.py | New: Action tests | MINOR-CLEANUP-AC04 |
 
@@ -76,12 +77,16 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for the CLI, docs, skill, eval and spec ACs (covers: MINOR-CLEANUP-AC01, MINOR-CLEANUP-AC02, MINOR-CLEANUP-AC03, MINOR-CLEANUP-AC05, MINOR-CLEANUP-AC06, MINOR-CLEANUP-AC07, MINOR-CLEANUP-AC08, MINOR-CLEANUP-AC09, MINOR-CLEANUP-AC10, MINOR-CLEANUP-AC11, MINOR-CLEANUP-AC12)
-- [ ] 1.2 Write failing tests for the review Action note (covers: MINOR-CLEANUP-AC04)
-- [ ] 2.1 Guard: `=#` rule and `!` form for `--force`/`gh`; docs/security.md sentences (covers: MINOR-CLEANUP-AC01, MINOR-CLEANUP-AC02, MINOR-CLEANUP-AC09; reuse: `_host_ask` (plugin/cli/src/specone/guard.py:3740), `_ps_comment_start` (plugin/cli/src/specone/guard.py:4112))
-- [ ] 2.2 Review Action open-key note (covers: MINOR-CLEANUP-AC04; reuse: `nul_hunk_notes` (review/src/specone_review/summary.py:124), `PRIVATE_KEY_OPEN_RE` (review/src/specone_review/secrets.py:122))
-- [ ] 2.3 CLI `_MASK_PASSES` table (covers: MINOR-CLEANUP-AC05; reuse: `_MASK_PASSES` (review/src/specone_review/secrets.py:197))
-- [ ] 2.4 init link skip and no-follow write; JSON docs (covers: MINOR-CLEANUP-AC06; reuse: `skip_outside` (plugin/cli/src/specone/init.py:1902), `write_claude_md` no-follow open (plugin/cli/src/specone/init.py:1479))
-- [ ] 2.5 `map --fill` root records (covers: MINOR-CLEANUP-AC07; reuse: `_left_out` (plugin/cli/src/specone/map.py:240))
+- [x] 1.1 Write failing tests for the CLI, docs, skill, eval and spec ACs (covers: MINOR-CLEANUP-AC01, MINOR-CLEANUP-AC02, MINOR-CLEANUP-AC03, MINOR-CLEANUP-AC05, MINOR-CLEANUP-AC06, MINOR-CLEANUP-AC07, MINOR-CLEANUP-AC08, MINOR-CLEANUP-AC09, MINOR-CLEANUP-AC10, MINOR-CLEANUP-AC11, MINOR-CLEANUP-AC12)
+- [x] 1.2 Write failing tests for the review Action note (covers: MINOR-CLEANUP-AC04)
+- [x] 2.1 Guard: `=#` rule and `!` form for `--force`/`gh`; docs/security.md sentences (covers: MINOR-CLEANUP-AC01, MINOR-CLEANUP-AC02, MINOR-CLEANUP-AC09; reuse: `_host_ask` (plugin/cli/src/specone/guard.py:3740), `_ps_comment_start` (plugin/cli/src/specone/guard.py:4112))
+- [x] 2.2 Review Action open-key note (covers: MINOR-CLEANUP-AC04; reuse: `nul_hunk_notes` (review/src/specone_review/summary.py:124), `PRIVATE_KEY_OPEN_RE` (review/src/specone_review/secrets.py:122))
+- [x] 2.3 CLI `_MASK_PASSES` table (covers: MINOR-CLEANUP-AC05; reuse: `_MASK_PASSES` (review/src/specone_review/secrets.py:197))
+- [x] 2.4 init link skip and no-follow write; JSON docs (covers: MINOR-CLEANUP-AC06; reuse: `skip_outside` (plugin/cli/src/specone/init.py:1902), `write_claude_md` no-follow open (plugin/cli/src/specone/init.py:1479))
+- [x] 2.5 `map --fill` root records (covers: MINOR-CLEANUP-AC07; reuse: `_left_out` (plugin/cli/src/specone/map.py:240))
 - [ ] 2.6 Docs, reopen order, knowledge, front matter (covers: MINOR-CLEANUP-AC03, MINOR-CLEANUP-AC08, MINOR-CLEANUP-AC11, MINOR-CLEANUP-AC12; new pattern: text edits only)
-- [ ] 2.7 Live check `git_env()` (covers: MINOR-CLEANUP-AC10; new pattern: no helper strips `GIT_*` today)
+- [x] 2.7 Live check `git_env()` (covers: MINOR-CLEANUP-AC10; new pattern: no helper strips `GIT_*` today)
+
+## Auto-replans
+
+- plugin/cli/src/specone/owner.py

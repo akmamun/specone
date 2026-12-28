@@ -20,7 +20,7 @@ from specone_review import noise, prompts, replies
 from specone_review.diff import FileDiff, Hunk
 from specone_review.findings import Finding, Lens, Location, Severity
 from specone_review.fingerprint import fingerprint
-from specone_review.llm import LlmRequest
+from specone_review.llm import LlmError, LlmRequest
 from specone_review.mapping import AcRef, ReviewMap
 
 Ask = Callable[[LlmRequest], str | None]
@@ -430,6 +430,9 @@ class AcReviewer:
         order: The ACs to review, in review order.
         not_reviewed: ACs whose request `ask` did not make (it returned None).
         dropped: Reason to the count of reply items and findings dropped.
+        open_key_paths: Files whose text in a sent request (also one that
+            failed) was cut at a private key line with no end line
+            (MINOR-CLEANUP-AC04).
     """
 
     def __init__(
@@ -485,6 +488,7 @@ class AcReviewer:
         self._labels: dict[tuple[str, int], dict[str, list[replies.HunkLabel]]] = {}
         self.not_reviewed: list[str] = []
         self.dropped: Counter[str] = Counter()
+        self.open_key_paths: set[str] = set()
 
     def calls(self) -> dict[str, int]:
         """The LLM calls one pass makes per spec (REVIEW-HARDEN-AC04).
@@ -504,6 +508,21 @@ class AcReviewer:
         ids = self._ids.get(spec_id) or prompts.hunk_ids(self._map.hunks.get(spec_id, ()))
         return prompts.spec_prefix(self._texts.get(self._map.spec_files.get(spec_id, ""), ""), ids)
 
+    def _send(self, request: LlmRequest, open_keys: set[str]) -> str | None:
+        """Sends one request and records its open-key files once it was sent (AC04).
+
+        A request `ask` did not make (None, or `Stopped` before the call)
+        records nothing; one that failed after it was sent (`LlmError`) does.
+        """
+        try:
+            text = self._ask(request)
+        except LlmError:
+            self.open_key_paths |= open_keys
+            raise
+        if text is not None:
+            self.open_key_paths |= open_keys
+        return text
+
     def __call__(self, ac_id: str) -> noise.Review:
         """Reviews `ac_id` in its next pass and returns its screened findings and verdict."""
         spec_id, ac = self._refs[ac_id]
@@ -516,7 +535,10 @@ class AcReviewer:
         tests = {path: self._texts[path] for path in tested if path in self._texts}
         collector = _Collector()
         verdict: str | None = None
-        text = self._ask(prompts.ac_request(spec_text, ac, ids, tests, self._stack))
+        text = self._send(
+            prompts.ac_request(spec_text, ac, ids, tests, self._stack),
+            prompts.open_key_paths(spec_path, spec_text, ids, tests, ac),
+        )
         labels = self._labels.setdefault((spec_id, run), {})
         if text is None:
             if run == 0:
@@ -531,7 +553,10 @@ class AcReviewer:
         if self._last.get(spec_id) == ac_id:
             _unrequested(collector, self._labels.pop((spec_id, run)), ids)
             if self._correctness and ids:
-                answer = self._ask(prompts.correctness_request(spec_text, ids, self._stack))
+                answer = self._send(
+                    prompts.correctness_request(spec_text, ids, self._stack),
+                    prompts.open_key_paths(spec_path, spec_text, ids, {}),
+                )
                 if answer is not None:
                     _correctness(collector, answer, ids, self._added)
         kept, screened = screen(collector.findings, self._diff)

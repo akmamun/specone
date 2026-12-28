@@ -290,6 +290,7 @@ def run(
         passes = noise.run_passes(llm_acs, ask, inputs.reproduce)
         if isinstance(ask, checks.AcReviewer):
             _log_dropped(ask.dropped)
+            notes += summary.open_key_notes(ask.open_key_paths)  # MINOR-CLEANUP-AC04
         llm_found += passes.confirmed
         verdicts.update(passes.verdicts)
         unconfirmed = tuple(_unique(passes.unconfirmed))

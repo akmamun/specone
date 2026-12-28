@@ -5,7 +5,7 @@ status: active
 owner: akmamun
 app: cli
 code: [docs/cli-json.md, docs/schemas/init-1.schema.json, docs/security.md, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/guard.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/owner.py]
-tests: []
+tests: [plugin/cli/tests/test_guard_self.py]
 depends_on: [HUMAN-ONLY, SECURITY-HARDEN, OWNER-COMMANDS, OWNER-INPUT, GUARD-GAPS-TWO]
 last_reviewed: 2026-12-28
 ---

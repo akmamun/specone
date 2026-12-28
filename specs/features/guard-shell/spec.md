@@ -5,7 +5,7 @@ status: active
 owner: akmamun
 app: cli
 code: [docs/cli-json.md, docs/security.md, plugin/cli/src/specone/guard.py, plugin/skills/approve/SKILL.md, plugin/skills/waive/SKILL.md]
-tests: []
+tests: [plugin/cli/tests/test_guard_shell.py, plugin/cli/tests/test_guard_gaps.py, plugin/cli/tests/test_owner_commands_skills.py, plugin/cli/tests/test_flow_trim.py, plugin/cli/tests/test_waiver_human.py]
 depends_on: [HUMAN-ONLY, GUARD-GAPS, GUARD-GAPS-TWO, SECURITY-HARDEN, APPROVE-PR, OWNER-COMMANDS, E2E-FIXES]
 last_reviewed: 2026-12-28
 ---

@@ -489,8 +489,9 @@ class SkillTextAC03Test(unittest.TestCase):
         self.assertNotIn("before any edit", flat)
         self.assertNotIn("`specone state set <ID> draft", flat)
         self.assertLess(flat.find("edit the ACs"), flat.find("specone amend"))
-        # Review fix 2026-12-22: edit, then validate rounds, then amend.
-        edit = flat.find("edit the ACs")
+        # Review fix 2026-12-22: edit, then validate rounds, then amend; in the general
+        # bullet, which comes after the two hand-over bullets (MINOR-CLEANUP-AC08).
+        edit = flat.find("`approved` to `verifying`, or `done`: edit the ACs")
         validate = flat.find("`specone validate <ID> --json`", edit)
         self.assertLess(edit, validate)
         self.assertLess(validate, flat.find("specone amend", edit))

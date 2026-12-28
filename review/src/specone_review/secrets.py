@@ -206,6 +206,11 @@ _MASK_PASSES: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], str] | str]
 )
 
 
+def has_open_key(text: str) -> bool:
+    """Whether masking cuts `text` at a private key line with no end line (MINOR-CLEANUP-AC04)."""
+    return PRIVATE_KEY_OPEN_RE.search(SECRET_VALUE_RE.sub("***", text)) is not None
+
+
 def mask_secret_values(text: str) -> str:
     """Replaces secret values with `***`, with the CLI's rules (SECRET-MASK-AC01).
 

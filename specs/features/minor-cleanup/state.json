@@ -34,7 +34,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=MINOR-CLEANUP",
+      "command_sha256": "303c394ec49e70452a2f145ff3346de423b354e994b59f2ff911a716e80e7f82",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2eabc58bfa3e36f3e91d27e1eff5c19d22bc9b28",
+      "dirty": false,
+      "duration_s": 6.554,
+      "started_at": "2026-12-28T13:53:46Z",
+      "output_tail": "ts]`, when the hunk shows no table line above it, or when it adds or removes a table line (that moves the keys below it). Each host's hook fails open: a missing launcher, a hook error or a host timeout lets the call go on, with one warning line on stderr when the launcher is missing or fails. A two-step rollback (`git reset <rev> -- <file>`, then `git checkout -- <file>`) is not caught either, nor is a rollback path written with git pathspec magic (`:/` or `:(top)`). Also not checked: a patch the guard cannot read (a patch file outside the project, over 1 MB, or made by a command). In `relative` mode the launcher runs specone code inside the project, such as a `tools/specone` submodule; the guard does not protect that code, so an agent that changes it changes the guard in Codex, Copilot CLI and Gemini CLI. In `absolute` mode, an agent that adds a specone submodule (`.gitmodules`) and runs `specone init` switches the project to `relative` mode, so read `.gitmodules` changes in review. The real control is the pull request diff of `state.json`, `review.sarif`, `.specone/audit-waivers.toml` and the guard's own files, reviewed by a person. The git identity on an approval records who ran it, but it does not prove a human did.\n\n----------------------------------------------------------------------\nRan 28 tests in 5.571s\n\nFAILED (failures=25, errors=1)\n==== FAILED review: tests.test_minor_cleanup (exit 1) ====\n.FF\n======================================================================\nFAIL: test_MINOR_CLEANUP_AC04_note_kept_when_the_request_fails (tests.test_minor_cleanup.OpenKeyNoteAC04Test.test_MINOR_CLEANUP_AC04_note_kept_when_the_request_fails)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_minor_cleanup.py\", line 110, in test_MINOR_CLEANUP_AC04_note_kept_when_the_request_fails\n    self.assertIn(NOTE.format(path=APP.code_path), text)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'Partly reviewed: `src/app.py`: text after a private key line with no end line was masked.' not found in '## specone-review\\n\\n> **Partial review:** an LLM call still failed after 3 retries, so no further LLM calls were made. ACs not reviewed: `APP-AC01`.\\n\\nACs touched: 1; untested: 0; open findings: 0; settled: 0.\\nOpen findings by severity: blocker 0, major 0, minor 0, nit 0.\\n0 earlier findings still open, 0 fixed, 0 settled.\\nLLM cost: 0 USD; tokens: input 0, cached input 0, cache-write input 0, output 0; calls: 0.\\nReview: https://github.test/pull/7#pullrequestreview-1001\\n\\n| AC | touched | tested | verdict |\\n|---|---|---|---|\\n| APP-AC01 | code, tests | yes | - |\\n'\n\n======================================================================\nFAIL: test_MINOR_CLEANUP_AC04_open_key_masked_and_noted_once_per_file (tests.test_minor_cleanup.OpenKeyNoteAC04Test.test_MINOR_CLEANUP_AC04_open_key_masked_and_noted_once_per_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_minor_cleanup.py\", line 104, in test_MINOR_CLEANUP_AC04_open_key_masked_and_noted_once_per_file\n    self.assertEqual(text.count(NOTE.format(path=path)), 1, text)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : ## specone-review\n\nACs touched: 1; untested: 0; open findings: 0; settled: 0.\nOpen findings by severity: blocker 0, major 0, minor 0, nit 0.\n0 earlier findings still open, 0 fixed, 0 settled.\nLLM cost: 0.0000 USD; tokens: input 10, cached input 0, cache-write input 0, output 1; calls: 1.\nNo review posted: no new findings to post.\n\n| AC | touched | tested | verdict |\n|---|---|---|---|\n| APP-AC01 | code, tests | yes | unclear |\n\n\n----------------------------------------------------------------------\nRan 3 tests in 0.089s\n\nFAILED (failures=2)\nFAILED: 2 of 2 modules failed (2 modules, 31 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,

@@ -2,7 +2,7 @@
 
 ## How we read git output as text
 
-- Use: `plugin/cli/src/specone/secrets.py:1210` (`git_text`: decoded, stripped; None when there is no root, git is missing, fails, times out or prints nothing)
+- Use: `plugin/cli/src/specone/secrets.py:1219` (`git_text`: decoded, stripped; None when there is no root, git is missing, fails, times out or prints nothing)
 - Helper: add `or ""` where empty text is wanted; `-z` listings stay on raw `secrets.git`
 - Paths: `plugin/cli/src/specone/secrets.py`
 
@@ -111,7 +111,7 @@
 ## How a spec leaves implementing or is mapped
 
 - Use: `plugin/cli/src/specone/state.py:954` (`no_behavior_change` waives only red/green and needs a green run; never `--force`)
-- Helper: `map --fill` never writes an approved spec's `tests`; new files go to `tests_left_out` (`plugin/cli/src/specone/map.py:472`); `_safe_entry` turns a path with a character in `_UNSAFE_ENTRY` into its nearest safe folder
+- Helper: `map --fill` never writes an approved spec's `tests`; new files go to `tests_left_out` (`plugin/cli/src/specone/map.py:487`); `_safe_entry` turns a path with a character in `_UNSAFE_ENTRY` into its nearest safe folder
 - Paths: `plugin/cli/src/specone/state.py`, `plugin/cli/src/specone/map.py`
 
 ## How JSON output carries fields and error codes
@@ -170,7 +170,7 @@
 ## How owner-only commands run
 
 - Use: `plugin/skills/approve/SKILL.md:19` (a `!` block runs `owner approve --exit-zero` with words in a quoted heredoc; end word `SPECONE_OWNER_WORDS_END_<32 hex>`, the same in approve and waive, GUARD-SHELL-AC05)
-- Helper: `owner_only` (`scripts/dist.py:508`) keeps such skills out of portable copies; `owner` runs `.specone/bin/specone` only if it equals init's text (`plugin/cli/src/specone/owner.py:379`), else runs itself
+- Helper: `owner_only` (`scripts/dist.py:508`) keeps such skills out of portable copies; `owner` runs `.specone/bin/specone` only if it equals init's text (`plugin/cli/src/specone/owner.py:395`), else runs itself
 - Paths: `plugin/skills/approve/SKILL.md`, `scripts/dist.py`, `plugin/cli/src/specone/owner.py`
 
 ## How we replace an installed folder and undo a failed swap
@@ -211,7 +211,7 @@
 
 ## How init writes into user files and workflows
 
-- Use: `plugin/cli/src/specone/init.py:1596` (`_workflow_file`: renders a template, never changes an existing file, warns `_exists` or `_outdated`)
+- Use: `plugin/cli/src/specone/init.py:1598` (`_workflow_file`: renders a template, never changes an existing file, warns `_exists` or `_outdated`)
 - Helper: `write_claude_md` uses `O_EXCL` or `os.replace`; `PROMPT_SUGGESTION_KEY` is added only when absent; tests read workflows with `blocks`. A workflow that installs specone first installs the hash-pinned build backend, written by a quoted heredoc copied from `review/build-requirements.txt`, then specone with `--no-build-isolation --no-deps`; a test keeps the copy equal (SECURITY-CLAIMS-AC04)
 - Paths: `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_scheduled_audit.py`, `plugin/cli/tests/test_security_claims.py`
 
@@ -385,12 +385,12 @@
 
 <!-- source: plugin/cli/src/specone/codex_agents.py:91, updated: 2026-12-27 -->
 - Use: `plugin/cli/src/specone/codex_agents.py:91` (`plan`: seven `.codex/agents/specone-<role>.toml` from `references/<role>.md`; a differing file, taken name or missing reference is `not_added`)
-- Helper: `unsafe_directory` (`plugin/cli/src/specone/codex_agents.py:74`) is the one real-folder check, also for hooks (`_unsafe_hook_folder`, `plugin/cli/src/specone/init.py:1196`); `apply_plan` checks again (`plugin/cli/src/specone/init.py:1933`)
+- Helper: `unsafe_directory` (`plugin/cli/src/specone/codex_agents.py:74`) is the one real-folder check, also for hooks (`_unsafe_hook_folder`, `plugin/cli/src/specone/init.py:1196`); `apply_plan` checks again (`plugin/cli/src/specone/init.py:1998`)
 - Paths: `plugin/cli/src/specone/codex_agents.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_codex_agents.py`
 
 ## How the guard hooks into Codex, Copilot CLI and Gemini CLI
 
-<!-- source: plugin/cli/src/specone/guard.py:4467, updated: 2026-12-28 -->
-- Use: `plugin/cli/src/specone/guard.py:4467` (`host_payloads` maps via `HOST_SHELLS` to Claude Code payloads, one per `apply_patch` path; `host_deny` writes the deny form)
+<!-- source: plugin/cli/src/specone/guard.py:4496, updated: 2026-12-28 -->
+- Use: `plugin/cli/src/specone/guard.py:4496` (`host_payloads` maps via `HOST_SHELLS` to Claude Code payloads, one per `apply_patch` path; `host_deny` writes the deny form)
 - Helper: `guard_hook_file` (`plugin/cli/src/specone/init.py:1204`) adds or updates one entry (`GUARD_HOOK_MATCHERS`, fail-open). A new tool needs `HOST_SHELLS`, a matcher, documented fields
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_host_file_tools.py`

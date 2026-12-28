@@ -389,7 +389,14 @@ which drop local changes, still work.
     (`Invoke-Expression`, `iex`, `&` and `powershell -Command` with literal
     pieces), .NET file writes (`[IO.File]::WriteAllText` and its kin) and
     raw HTTP approvals (a pull request review with the event `APPROVE`, sent
-    by `curl`, `wget` or any other program). It is not a sandbox. A
+    by `curl`, `wget` or any other program). Two readings are strict on
+    purpose. A word that ends in a code name such as `process.env` is read
+    as a secret file when a file named by the whole word, or by its part
+    after `=`, exists in the call's working folder. After a wrapper such as
+    `sudo`, a shell name (`sh`, `bash`, `zsh`, `dash` or `ksh`) right after
+    any option word is read as a shell, even after the wrapped program's own
+    words. Both can refuse a harmless call on purpose (fail closed). It is
+    not a sandbox. A
     deliberate script can get past it, for example with `eval` of a
     variable, a script file, `python -c` and other interpreters (also one
     that writes a guarded file), or `tmux` or `screen` command strings. Also

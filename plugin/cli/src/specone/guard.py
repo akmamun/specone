@@ -3660,6 +3660,15 @@ def human_only_reason(name: str, command: str, host: str | None = None, cwd: str
         name = sub.group(1) if sub.group(1) == "approve" else f"findings {sub.group(1)}"
     if host is not None and name not in ("--force", GH_REVIEW, GH_API):  # OWNER-INPUT-AC06
         return f"{head} {_host_ask(host, _owner_commands(name, command, cwd))}"
+    typed = command.strip()
+    if (
+        host in BANG_HOSTS
+        and name in ("--force", GH_REVIEW, GH_API)
+        and len(typed) <= MAX_SHOWN
+        and "\n" not in typed
+        and "\r" not in typed
+    ):  # MINOR-CLEANUP-AC09: the `!` form, never cut or broken
+        return f"{head} {_host_ask(str(host), [typed])}"
     if name in SLASH_COMMANDS:  # OWNER-COMMANDS-AC04: the owner types the slash command
         return f"{head} Ask the owner to type {SLASH_COMMANDS[name]}, then check the result."
     if name in ("--force", GH_REVIEW, GH_API):
@@ -4109,19 +4118,39 @@ def _ps_statement_end(command: str, start: int) -> int:
 PS_WORD_BREAKS = " \t\r\n;(){},|&"
 
 
-def _ps_comment_start(command: str, index: int) -> bool:
-    """Whether a `#` at `index` starts a comment: at a word break, or after a separate `=`.
+def _ps_name_start(command: str, end: int) -> int:
+    """Where the run of `$name` characters (letters, digits, `_`, `:`) that ends at `end` starts."""
+    start = end
+    while start > 0 and (command[start - 1].isalnum() or command[start - 1] in "_:"):
+        start -= 1
+    return start
 
-    In `--opt=#x` the `#` is part of the word; in `$x =#` and `$x=#` it starts a comment.
+
+def _ps_comment_start(command: str, index: int) -> bool:
+    """Whether a `#` at `index` starts a comment: at a word break, or after an assignment `=`.
+
+    In `--opt=#x` the `#` is part of the word; in `$x =#` and `$x=#` it starts a
+    comment. A lone `=` starts one only after a `$name` word (MINOR-CLEANUP-AC02):
+    in `Write-Output =# x` or `${x} =# x` the text after it is code (fail closed).
     """
     before = command[index - 1 : index]
     if before != "=":
         return before in ("", *PS_WORD_BREAKS)
-    start = index - 1
-    while start > 0 and (command[start - 1].isalnum() or command[start - 1] in "_:"):
-        start -= 1
-    return (start == index - 1 and command[start - 1 : start] in ("", *PS_WORD_BREAKS)) or (
-        start < index - 1 and command[start - 1 : start] == "$"
+    start = _ps_name_start(command, index - 1)
+    if start < index - 1:  # `$x=#`
+        return command[start - 1 : start] == "$"
+    if command[start - 1 : start] not in ("", *PS_WORD_BREAKS):
+        return False
+    end = start
+    while end > 0 and command[end - 1] in " \t":
+        end -= 1
+    if end == start:  # `=` right after a word break that is no space: no `$name` before it
+        return False
+    name = _ps_name_start(command, end)
+    return (
+        name < end
+        and command[name - 1 : name] == "$"
+        and command[name - 2 : name - 1] in ("", *PS_WORD_BREAKS)
     )
 
 

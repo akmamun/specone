@@ -5,7 +5,7 @@ status: active
 owner: akmamun
 app: cli
 code: [CHANGELOG.md, CONTRIBUTING.md, docs/cli-json.md, docs/guide.md, plugin/cli/src/specone/knowledge.py, plugin/cli/src/specone/project.py, plugin/cli/src/specone/templates/skills/specone-done/knowledge.md, plugin/cli/src/specone/templates/skills/specone-implement/SKILL.md, plugin/cli/src/specone/templates/skills/specone-implement/when-stuck.md, plugin/cli/src/specone/templates/skills/specone-review/findings.md, plugin/cli/src/specone/templates/skills/specone-spec/reopen.md, plugin/cli/src/specone/templates/skills/specone-verify/failures.md, plugin/cli/src/specone/workflow.py, plugin/skills/done/knowledge.md, plugin/skills/implement/SKILL.md, plugin/skills/implement/when-stuck.md, plugin/skills/review/findings.md, plugin/skills/spec/reopen.md, plugin/skills/verify/failures.md]
-tests: []
+tests: [plugin/cli/tests/test_loop_speed.py, plugin/cli/tests/test_knowledge_fresh_repo.py, plugin/cli/tests/test_green_once.py, plugin/cli/tests/test_skill_verify.py]
 depends_on: [KNOWLEDGE-FRESH, PATTERNS-PER-SPEC, CLI-KNOWLEDGE, SKILL-DONE, SKILL-IMPLEMENT, SKILL-REVIEW, GREEN-ONCE, NO-BEHAVIOR-CHANGE, RUN-SCOPE, CLI-WORKFLOW, AGENT-LOOP, SYNC-AMEND]
 last_reviewed: 2026-12-28
 ---

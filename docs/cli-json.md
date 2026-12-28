@@ -1071,6 +1071,10 @@ or `files` entry when one file is to blame.
   or its real folder is outside it: it is skipped and named; init exits 2
   and writes nothing when `.specone` or its `bin`, `knowledge`, `state` or
   `reports` folder is a link or not a folder; SECRET-MASK-AC04),
+  `init_path_link` (a planned file other than `AGENTS.md` and `CLAUDE.md`,
+  the launcher included, is itself a link to a file inside the project or
+  to nothing: it is skipped and named, and the link and its target stay
+  unchanged; MINOR-CLEANUP-AC06),
   `guard_hook_local` (the launcher is in `absolute` or `plugin` mode and a
   host guard hook was written or kept: the hook works only where
   `specone init` ran, and is off in other clones until init runs there;
