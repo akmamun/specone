@@ -86,6 +86,9 @@ DENYLIST: tuple[str, ...] = (
     ".codex/auth.json",
     "composer/auth.json",
     ".composer/auth.json",
+    # GUARD-GAPS-THREE-AC05: cloud service account key files.
+    "service-account*.json",
+    "*-service-account*.json",
 )
 """The built-in secret list (SECRET-LIST-AC01): name patterns (no `/`) match the
 file name, path patterns (an inner `/`) the path's last parts, folder patterns
@@ -277,19 +280,28 @@ def _secret_env_values() -> list[str]:
     return sorted(values, key=len, reverse=True)
 
 
+# The mask passes after the environment values, in order (SECRET-MASK-AC01); the
+# review Action's copy runs the same table (MINOR-CLEANUP-AC05).
+_MASK_PASSES: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], str] | str], ...] = (
+    (SECRET_VALUE_RE, "***"),
+    (PRIVATE_KEY_OPEN_RE, _mask_open_key),
+    (AUTH_HEADER_RE, r"\1***"),
+    (URL_PASSWORD_RE, r"\1***"),
+    (SECRET_QUOTED_KEY_RE, _mask_quoted_key),
+    (SECRET_XML_RE, _mask_xml),
+    (SECRET_ASSIGN_RE, _mask_assign),
+    (SECRET_UNQUOTED_RE, _mask_unquoted),
+)
+
+
 def _mask_text(text: str) -> str:
     """Every masking pass, in order (SECRET-MASK-AC01)."""
     masked = text
     for value in _secret_env_values():
         masked = masked.replace(value, "***")
-    masked = SECRET_VALUE_RE.sub("***", masked)
-    masked = PRIVATE_KEY_OPEN_RE.sub(_mask_open_key, masked)
-    masked = AUTH_HEADER_RE.sub(r"\1***", masked)
-    masked = URL_PASSWORD_RE.sub(r"\1***", masked)
-    masked = SECRET_QUOTED_KEY_RE.sub(_mask_quoted_key, masked)
-    masked = SECRET_XML_RE.sub(_mask_xml, masked)
-    masked = SECRET_ASSIGN_RE.sub(_mask_assign, masked)
-    return SECRET_UNQUOTED_RE.sub(_mask_unquoted, masked)
+    for pattern, substitute in _MASK_PASSES:
+        masked = pattern.sub(substitute, masked)
+    return masked
 
 
 def mask_secret_values(text: object) -> object:

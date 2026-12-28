@@ -92,3 +92,4 @@ require local setup when the install files are ignored.
 
 - 2026-12-27: Created from the Codex compatibility review and owner request.
 - 2026-12-27: Done (full lane); change note changes/2026-12-27-codex-agents.md.
+- 2026-12-28: Amended by CODEX-ROLE-UPGRADE: CODEX-AGENTS-AC01: init now rewrites a role file whose exact text an older specone release shipped for that role (row action `update`); any other differing file is still kept with the warning. AC text unchanged.

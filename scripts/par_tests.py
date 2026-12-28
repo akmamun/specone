@@ -203,8 +203,9 @@ def run_all(
     `i % N == K - 1` run; an empty shard exits 2 (CI-SPEED-AC03). `cov_dir`
     holds each project's coverage data (CHECK-SPEED-BACK-AC01).
     """
-    if not all(discover(p) for p in projects):
-        print("par_tests: no test files found", file=sys.stderr)
+    empty = next((p for p in projects if not discover(p)), None)
+    if empty is not None:  # TEST-SPEC-EVALS-AC02: never pass on zero tests from one folder
+        print(f"par_tests: no test files found in {empty}", file=sys.stderr)
         return 1
     work = work_list(projects)
     if shard is not None:

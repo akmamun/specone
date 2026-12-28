@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "id": "TEST-SPEC-EVALS",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-28T13:42:50Z",
+    "hash": "c254e2d5a8bda0034f45b0a944243725f3b675d9665b6337c3e6242c7f2dea9d",
+    "ac_hashes": {
+      "TEST-SPEC-EVALS-AC01": "426a3f25241ad6f356c9fa7839bfa93b4d8eb91aca50f899b42dc9e9c2123008",
+      "TEST-SPEC-EVALS-AC02": "c62426eed833621976c0f251fdd0a6f69047751263b9219046f3c207f4a075bb",
+      "TEST-SPEC-EVALS-AC03": "54e492f657ed5a7f1455856a192222a972694228d82d2d885291c04196e6882f",
+      "TEST-SPEC-EVALS-AC04": "47c1c12f63cc90c00fa4e41f81ac60498a21a933abde8f6d2aeb814a7a8d8004"
+    },
+    "hash_version": 2,
+    "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=TEST-SPEC-EVALS",
+      "command_sha256": "2d3e0ffb04c08ec2b074c35a455b728b838ca830d35df05d863e4d80b70987f9",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a84627439899bf80d53c10709f1742fa48584a9c",
+      "dirty": true,
+      "duration_s": 3.473,
+      "started_at": "2026-12-28T13:47:20Z",
+      "output_tail": "sts.test_eval_replay')\n('evals/agent', 'tests.test_runner')\n\n- [('plugin/cli', 'tests.test_eval_replay')]\n+ [('evals/agent', 'tests.test_runner')]\n\n======================================================================\nFAIL: test_TEST_SPEC_EVALS_AC02_folder_with_no_test_file_fails_naming_it (tests.test_test_spec_evals.ParTestsFailClosedTest.test_TEST_SPEC_EVALS_AC02_folder_with_no_test_file_fails_naming_it)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_spec_evals.py\", line 225, in test_TEST_SPEC_EVALS_AC02_folder_with_no_test_file_fails_naming_it\n    self.assertIn(f\"par_tests: no test files found in {empty}\", out)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'par_tests: no test files found in /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpto389yjf/ab' not found in 'par_tests: no test files found\\n'\n\n======================================================================\nFAIL: test_TEST_SPEC_EVALS_AC02_missing_folder_fails_naming_it (tests.test_test_spec_evals.ParTestsFailClosedTest.test_TEST_SPEC_EVALS_AC02_missing_folder_fails_naming_it)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_spec_evals.py\", line 217, in test_TEST_SPEC_EVALS_AC02_missing_folder_fails_naming_it\n    self.assertIn(f\"par_tests: no test files found in {missing}\", out)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'par_tests: no test files found in /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmprwa3q749/ab' not found in 'par_tests: no test files found\\n'\n\n======================================================================\nFAIL: test_TEST_SPEC_EVALS_AC01_real_repo_includes_agent_and_ab (tests.test_test_spec_evals.TestSpecFindsEvalsTest.test_TEST_SPEC_EVALS_AC01_real_repo_includes_agent_and_ab)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_spec_evals.py\", line 91, in test_TEST_SPEC_EVALS_AC01_real_repo_includes_agent_and_ab\n    self.assertTrue({\"plugin/cli\", \"review\", \"evals/agent\", \"evals/ab\"} <= found, found)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : {'review', 'plugin/cli'}\n\n----------------------------------------------------------------------\nRan 19 tests in 2.855s\n\nFAILED (failures=24, errors=5)\n==== FAILED cli: tests.test_agent_loop_check_jobs (exit 1) ====\n...F...\n======================================================================\nFAIL: test_AGENT_LOOP_AC01_make_check_calls_check_jobs_with_five_jobs_and_bin (tests.test_agent_loop_check_jobs.MakefileTest.test_AGENT_LOOP_AC01_make_check_calls_check_jobs_with_five_jobs_and_bin) (job='evals')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_check_jobs.py\", line 204, in test_AGENT_LOOP_AC01_make_check_calls_check_jobs_with_five_jobs_and_bin\n    self.assertRegex(\n    ~~~~~~~~~~~~~~~~^\n        recipe, rf\"{re.escape(name)}=[^ ]*\\$\\(MAKE\\)[^\\n]*?\\b{re.escape(name)}\\b\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Regex didn't match: 'evals=[^ ]*\\\\$\\\\(MAKE\\\\)[^\\\\n]*?\\\\bevals\\\\b' not found in '@$(PY) scripts/check_jobs.py --bin \"$(BIN)\"  lint=\"$(MAKE) --no-print-directory lint\"  typecheck=\"$(MAKE) --no-print-directory typecheck\"  coverage=\"$(MAKE) --no-print-directory coverage\"  validate-specs=\"$(MAKE) --no-print-directory validate-specs\"'\n\n----------------------------------------------------------------------\nRan 7 tests in 0.593s\n\nFAILED (failures=1)\nFAILED: 2 of 2 modules failed (2 modules, 26 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=TEST-SPEC-EVALS",
+      "command_sha256": "2d3e0ffb04c08ec2b074c35a455b728b838ca830d35df05d863e4d80b70987f9",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7b2b7c26898ddbc83997e4dba4c86221d945060f",
+      "dirty": true,
+      "duration_s": 16.888,
+      "started_at": "2026-12-28T13:49:29Z",
+      "output_tail": "python3 scripts/test_spec.py \"TEST-SPEC-EVALS\"\nOK: 2 modules, 26 tests, 3 workers\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "04d2edcbf0ed716c40aa51864c63798e5796860b",
+      "dirty": false,
+      "duration_s": 950.397,
+      "started_at": "2026-12-28T13:53:03Z",
+      "output_tail": "review/run.py                     450     12    112      7    96%   189, 201, 490, 563->575, 647, 744->742, 1047-1053, 1130\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/secrets.py                 244     34    106     14    84%   167, 175, 256-258, 260-262, 267, 269-283, 285-287, 318->310, 330, 346, 388-389, 405, 407-408, 464->462, 466->462, 518\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5447    250   1504    128    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\n.specone/knowledge/apps/cli/patterns.md:173: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/owner.py:379`, but none of the entry's terms is near that line; the nearest line that holds one is line 398\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 9 warning(s) in 251 spec(s)\n== evals ==\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/par_tests.py evals/agent evals/ab\nOK: 3 modules, 76 tests, 3 workers\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "65d6651266f7b4c893193b62620171fdcdb76aef",
+      "dirty": false,
+      "duration_s": 1096.009,
+      "started_at": "2026-12-28T14:11:03Z",
+      "output_tail": "no issues found in 81 source files\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\n.specone/knowledge/apps/cli/patterns.md:173: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/owner.py:379`, but none of the entry's terms is near that line; the nearest line that holds one is line 398\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 9 warning(s) in 251 spec(s)\n== evals ==\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/par_tests.py evals/agent evals/ab\nOK: 3 modules, 76 tests, 3 workers\n== coverage ==\n==== FAILED cli: tests.test_guard_shell (exit 1) ====\n...................................................F......\n======================================================================\nFAIL: test_GUARD_SHELL_AC06_separator_runs_are_linear (tests.test_guard_shell.ReviewFixesTwoTest.test_GUARD_SHELL_AC06_separator_runs_are_linear)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 430, in test_GUARD_SHELL_AC06_separator_runs_are_linear\n    self.assertLess(time.perf_counter() - start, 1.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1.9679349998477846 not less than 1.0\n\n----------------------------------------------------------------------\nRan 58 tests in 6.368s\n\nFAILED (failures=1)\nFAILED: 1 of 278 modules failed (278 modules, 6383 tests, 3 workers)\nmake[1]: *** [coverage] Error 1\nFAILED: coverage\nmake: *** [check] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=TEST-SPEC-EVALS",
+      "command_sha256": "2d3e0ffb04c08ec2b074c35a455b728b838ca830d35df05d863e4d80b70987f9",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "363f267530b954faba5808206fa92403c2e4176a",
+      "dirty": false,
+      "duration_s": 18.031,
+      "started_at": "2026-12-28T14:30:19Z",
+      "output_tail": "python3 scripts/test_spec.py \"TEST-SPEC-EVALS\"\nOK: 2 modules, 26 tests, 3 workers\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e06593b4a928a8c089a78f615890d5578450a3d8",
+      "dirty": false,
+      "duration_s": 1531.414,
+      "started_at": "2026-12-28T14:31:21Z",
+      "output_tail": "review/run.py                     450     12    112      7    96%   189, 201, 490, 563->575, 647, 744->742, 1047-1053, 1130\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/secrets.py                 244     34    106     14    84%   167, 175, 256-258, 260-262, 267, 269-283, 285-287, 318->310, 330, 346, 388-389, 405, 407-408, 464->462, 466->462, 518\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5447    250   1504    128    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\n.specone/knowledge/apps/cli/patterns.md:173: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/owner.py:379`, but none of the entry's terms is near that line; the nearest line that holds one is line 398\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 9 warning(s) in 251 spec(s)\n== evals ==\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/par_tests.py evals/agent evals/ab\nOK: 3 modules, 76 tests, 3 workers\n",
+      "move_index": 10,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-28T13:24:00Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-28T13:26:48Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-28T13:42:50Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-28T13:44:57Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-28T13:45:14Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T13:49:52Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-28T13:52:51Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-28T14:29:56Z",
+      "by": "specone",
+      "note": "verify failed: check (GUARD-SHELL-AC06 wall-clock timing test under load; fixed on track/integrate by ca8f2140)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T14:30:42Z",
+      "by": "specone",
+      "note": "verify fix check, no behavior change (timing tests measure CPU time, ca8f2140)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-28T14:30:56Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-28T14:57:33Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "363f267530b954faba5808206fa92403c2e4176a",
+    "at": "2026-12-28T14:30:54Z"
+  },
+  "last_sync": {
+    "commit": "363f267530b954faba5808206fa92403c2e4176a",
+    "ac_sha256": "fb57e574e7ca10a58d6a045a3d314b00a05e987effabd2d97966149f77708317",
+    "at": "2026-12-28T14:30:56Z"
+  },
+  "knowledge": {
+    "at": "2026-12-28T14:57:31Z",
+    "by": "specone",
+    "summary": "replaced: patterns.md \"How make check and the commit hook run\" now cites Makefile:98 and the five jobs\nadded: patterns/test-spec-evals.md \"How make test-spec finds a spec's eval tool tests\"",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 10
+  }
+}

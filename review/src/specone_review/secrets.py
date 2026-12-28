@@ -76,6 +76,9 @@ DENYLIST: tuple[str, ...] = (
     ".codex/auth.json",
     "composer/auth.json",
     ".composer/auth.json",
+    # GUARD-GAPS-THREE-AC05: cloud service account key files.
+    "service-account*.json",
+    "*-service-account*.json",
 )
 """The CLI's built-in list, in the same order (SECRET-LIST-AC07)."""
 
@@ -204,6 +207,11 @@ _MASK_PASSES: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], str] | str]
     (SECRET_ASSIGN_RE, _mask_assign),
     (SECRET_UNQUOTED_RE, _mask_unquoted),
 )
+
+
+def has_open_key(text: str) -> bool:
+    """Whether masking cuts `text` at a private key line with no end line (MINOR-CLEANUP-AC04)."""
+    return PRIVATE_KEY_OPEN_RE.search(SECRET_VALUE_RE.sub("***", text)) is not None
 
 
 def mask_secret_values(text: str) -> str:

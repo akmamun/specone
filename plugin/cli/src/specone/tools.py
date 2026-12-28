@@ -472,7 +472,19 @@ def owner_only(path: Path) -> bool:
     Returns:
         True when its front matter turns model invocation off.
     """
-    head = path.read_text(encoding="utf-8").split("\n---\n", 1)[0]
+    return owner_only_text(path.read_text(encoding="utf-8"))
+
+
+def owner_only_text(text: str) -> bool:
+    """Tells whether a `SKILL.md` text turns model invocation off (`owner_only`).
+
+    Args:
+        text: The skill file's text.
+
+    Returns:
+        True when its front matter has `disable-model-invocation: true`.
+    """
+    head = text.split("\n---\n", 1)[0]
     return "\ndisable-model-invocation: true\n" in f"{head}\n"
 
 

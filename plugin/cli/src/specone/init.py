@@ -1531,6 +1531,8 @@ def _launcher_file(root: Path, launcher: Launcher) -> tuple[PlannedFile, dict[st
     content = render_launcher(launcher)
     if not os.path.lexists(path):
         return PlannedFile(LAUNCHER_PATH, "create", content, 0o755), None
+    if path.is_symlink():  # never read or rewritten; `skip_links` names it (MINOR-CLEANUP-AC06)
+        return PlannedFile(LAUNCHER_PATH, "skip", None, None), None
     skip = PlannedFile(LAUNCHER_PATH, "skip", None, None)
     try:
         text = read_text(path)
@@ -1563,6 +1565,16 @@ def _shipped_launcher(text: str) -> bool:
     normal = VERSION_RE.sub("@v{{VERSION}}#subdirectory", normal)
     digest = hashlib.sha256(normal.encode("utf-8", "surrogatepass")).hexdigest()
     return digest in SHIPPED_LAUNCHERS
+
+
+def _codex_agent_warning(path: str, why: str) -> dict[str, Any]:
+    """The `codex_agent_not_added` warning: a Codex role file init leaves alone."""
+    return {
+        "code": "codex_agent_not_added",
+        "app": None,
+        "files": [path],
+        "message": f"{path} left alone: {why}. Use the inline checklist.",
+    }
 
 
 def _launcher_kept() -> dict[str, Any]:
@@ -1930,6 +1942,69 @@ def skip_outside(root: Path, plan: InitPlan) -> InitPlan:
     return dataclasses.replace(plan, files=files, warnings=(*plan.warnings, warning))
 
 
+LINK_CHECKED_ELSEWHERE = frozenset({AGENTS_PATH, CLAUDE_MD_PATH, DOT_CLAUDE_MD_PATH})
+"""Planned files whose links have their own checks (INIT-AGENTS-AC03, INIT-NUDGE-AC04)."""
+
+
+def skip_links(root: Path, plan: InitPlan) -> InitPlan:
+    """Skips each planned file that is itself a link inside the project (MINOR-CLEANUP-AC06).
+
+    Runs after `skip_outside`, which names links that lead outside. A file
+    another warning already names (such as `guard_hook_not_added`) gets no
+    second one.
+
+    Args:
+        root: The project root.
+        plan: The plan.
+
+    Returns:
+        The plan with those files as `skip` and one `init_path_link` warning
+        naming them, or the plan unchanged.
+    """
+    named = {f for w in plan.warnings for f in w.get("files") or ()}
+    linked = [
+        f.path
+        for f in plan.files
+        if not f.path.endswith("/")
+        and f.path not in LINK_CHECKED_ELSEWHERE
+        and f.path not in named
+        and (root / f.path).is_symlink()
+    ]
+    if not linked:
+        return plan
+    files = tuple(
+        PlannedFile(f.path, "skip", None, None) if f.path in linked else f for f in plan.files
+    )
+    warning = {
+        "code": "init_path_link",
+        "app": None,
+        "files": linked,
+        "message": "left alone, because the file is a link: " + ", ".join(linked),
+    }
+    return dataclasses.replace(plan, files=files, warnings=(*plan.warnings, warning))
+
+
+def _write_new(path: Path, content: str, create_only: bool, mode: int | None) -> None:
+    """Writes a planned file without following a link at its last part (MINOR-CLEANUP-AC06).
+
+    Raises:
+        OSError: When the file is a link (also one made after the plan) or
+            cannot be written.
+    """
+    no_follow = getattr(os, "O_NOFOLLOW", 0)
+    if not no_follow and path.is_symlink():  # Windows: check right before the open
+        raise OSError(f"{path.name} is a link")
+    flags = os.O_WRONLY | os.O_CREAT | (os.O_EXCL if create_only else os.O_TRUNC) | no_follow
+    fd = os.open(path, flags, 0o666)  # the mode `open()` uses, before the umask
+    with open(fd, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(content)
+        if mode is not None:
+            if hasattr(os, "fchmod"):
+                os.fchmod(handle.fileno(), mode)
+            else:
+                os.chmod(path, mode)
+
+
 def apply_plan(root: Path, plan: InitPlan) -> list[str]:
     """Writes the planned folders and files that are `create` or `update`.
 
@@ -1939,7 +2014,8 @@ def apply_plan(root: Path, plan: InitPlan) -> list[str]:
 
     Returns:
         The paths left unwritten: an AGENTS.md update that cannot be written
-        (INIT-AGENTS-AC03; the output then shows the section to add).
+        (INIT-AGENTS-AC03; the output then shows the section to add), and a
+        Codex role update whose file changed since the plan (CODEX-ROLE-UPGRADE-AC02).
 
     Raises:
         SpeconeError: When any other file or folder cannot be written (exit 1).
@@ -1957,16 +2033,20 @@ def apply_plan(root: Path, plan: InitPlan) -> list[str]:
             if item.content is None:
                 path.mkdir(parents=True, exist_ok=True)
                 continue
-            if (item.path.startswith(".codex/") or item.path in GUARD_HOOK_FILES.values()) and (
-                _unsafe_hook_folder(root, item.path) or path.is_symlink()
-            ):
+            guarded = item.path.startswith(".codex/") or item.path in GUARD_HOOK_FILES.values()
+            if guarded and _unsafe_hook_folder(root, item.path):
+                raise SpeconeError(f"unsafe path: {item.path}")
+            if item.action == "update" and item.path.startswith(f"{codex_agents.DIRECTORY}/"):
+                # CODEX-ROLE-UPGRADE-AC02: hashed again and written on one no-follow
+                # handle; a link or an edit since the plan keeps the file.
+                if not codex_agents.rewrite_if_shipped(root, item.path, item.content):
+                    unwritten.append(item.path)
+                continue
+            if guarded and path.is_symlink():
                 raise SpeconeError(f"unsafe path: {item.path}")
             path.parent.mkdir(parents=True, exist_ok=True)
-            mode = "x" if item.action == "create" and item.path.startswith(".codex/") else "w"
-            with open(path, mode, encoding="utf-8", newline="\n") as handle:
-                handle.write(item.content)
-            if item.mode is not None:
-                os.chmod(path, item.mode)
+            create_only = item.action == "create" and item.path.startswith(".codex/")
+            _write_new(path, item.content, create_only, item.mode)
         except OSError as exc:
             raise SpeconeError(f"cannot write {item.path}: {exc}") from exc
     return unwritten
@@ -2456,19 +2536,16 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, local))
     agents = codex_agents.plan(root) if "codex" in names else []
     for agent in agents:
-        action: Action = "create" if agent.content else "skip"
+        action: Action = "skip"
+        if agent.content:
+            action = "update" if agent.update else "create"  # CODEX-ROLE-UPGRADE-AC01
         if agent.content or os.path.lexists(root / agent.path):  # no file: nothing kept
             file = PlannedFile(agent.path, action, agent.content, None)
             plan = dataclasses.replace(plan, files=(*plan.files, file))
         if agent.conflict:
-            warning = {
-                "code": "codex_agent_not_added",
-                "app": None,
-                "files": [agent.path],
-                "message": f"{agent.path} left alone: {agent.conflict}. Use the inline checklist.",
-            }
+            warning = _codex_agent_warning(agent.path, agent.conflict)
             plan = dataclasses.replace(plan, warnings=(*plan.warnings, warning))
-    plan = skip_outside(root, plan)  # SECRET-MASK-AC04
+    plan = skip_links(root, skip_outside(root, plan))  # SECRET-MASK-AC04, MINOR-CLEANUP-AC06
     driver, driver_warning = merge_driver(root, write=not dry_run)
     if driver_warning is not None:
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, driver_warning))
@@ -2483,6 +2560,25 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             plan = dataclasses.replace(plan, files=kept)
         elif agents_update:
             plan = dataclasses.replace(plan, agents_section=None)
+        # CODEX-ROLE-UPGRADE-AC02: a role file edited after the plan is kept.
+        changed = {p for p in unwritten if p.startswith(f"{codex_agents.DIRECTORY}/")}
+        if changed:
+            moved = "it changed since init read it"
+            plan = dataclasses.replace(
+                plan,
+                files=tuple(
+                    PlannedFile(f.path, "skip", None, None) if f.path in changed else f
+                    for f in plan.files
+                ),
+                warnings=(
+                    *plan.warnings,
+                    *(_codex_agent_warning(p, moved) for p in sorted(changed)),
+                ),
+            )
+            agents = [
+                dataclasses.replace(a, content=None, conflict=moved) if a.path in changed else a
+                for a in agents
+            ]
         # INIT-NUDGE-AC04: CLAUDE.md is checked again when it is written.
         if claude_md is not None and claude_md.action != "skip":
             why = write_claude_md(root, claude_md)

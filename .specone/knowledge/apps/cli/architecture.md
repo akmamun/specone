@@ -3,10 +3,10 @@
 - An app's `check` replaces test, lint and typecheck in verify; done needs passing verify runs of `check` and `test` at HEAD or done-step files only since (DONE-LEAN-AC03). <!-- source: plugin/cli/src/specone/workflow.py:858, updated: 2026-12-27 -->
 - `test_proven` accepts a clean passing `green`/`verify` run of the spec's `test` at HEAD (or done-step files only since), newer than its last failure; `--skip-proven` then records nothing. <!-- source: plugin/cli/src/specone/workflow.py:929, updated: 2026-12-27 -->
 - `testrun` runs commands from the app folder (`app_path`). <!-- source: plugin/cli/src/specone/workflow.py:2699, updated: 2026-12-27 -->
-- A command that could not start (`not_started`) counts as neither red nor green. <!-- source: plugin/cli/src/specone/workflow.py:2961, updated: 2026-12-27 -->
+- A command that never started (`not_started`) is neither red nor green. <!-- source: plugin/cli/src/specone/workflow.py:2961, updated: 2026-12-27 -->
 - Guards match runs by `command_sha256`; only pre-v0.21.0 runs without a hash match by masked text (RUN-HASH). <!-- source: plugin/cli/src/specone/workflow.py:523, updated: 2026-12-12 -->
-- The done guard needs a test command (else forceable `done_test_missing`) and a clean tree (`dirty_feature_files`); dirty runs and `dirty_lenses` do not count; its end-review check ignores the spec's `pr.md` and change notes (DONE-LEAN). <!-- source: plugin/cli/src/specone/workflow.py:1484, updated: 2026-12-14 -->
-- Done step 0 and the done guard (`_major_guard`) stop on an open major finding (SKILL-WORDING-AC04). <!-- source: plugin/cli/src/specone/findings.py:1045, updated: 2026-12-26 -->
+- The done guard needs a test command (else forceable `done_test_missing`) and a clean tree (`dirty_feature_files`); dirty runs do not count (DONE-LEAN). <!-- source: plugin/cli/src/specone/workflow.py:1484, updated: 2026-12-14 -->
+- Done step 0 and the done guard `_major_guard` stop on an open major finding (SKILL-WORDING-AC04). <!-- source: plugin/cli/src/specone/findings.py:1045, updated: 2026-12-26 -->
 - Trace never counts Markdown, a spec's own folder or `specs_dir` as tests. <!-- source: plugin/cli/src/specone/trace.py:610, updated: 2026-12-06 -->
 - A `cancelled` spec gets no `untested_ac` (CLI-TRACE-AC06). <!-- source: plugin/cli/src/specone/trace.py:753, updated: 2026-12-19 -->
 - Lazy loading (FAST-START, D0028): `_only_command` imports only the named command's module; help and unknown commands build the full parser. <!-- source: plugin/cli/src/specone/cli.py:73, updated: 2026-12-09 -->
@@ -19,13 +19,14 @@
 - `make lint` and `make format` also cover `evals/`; mypy does not. <!-- source: Makefile:28, updated: 2026-12-12 -->
 - One version everywhere: tests fail when a `VERSION_PLACES` file or a `vX.Y.Z` tag in `DOC_FILES` differs from `__version__`. <!-- source: scripts/release.py:25, updated: 2026-12-12 -->
 - Portable `specone-*` skills under `templates/skills/` are generated: edit `plugin/skills/`, `plugin/agents/` or `plugin/templates/`, then run `make skills`. <!-- source: Makefile:85, updated: 2026-12-12 -->
+- So is their secret-file list: edit `scripts/blocks/secret-files.md` and `DENYLIST` (SECRET-RULE-ONE). <!-- source: plugin/cli/src/specone/secrets.py:32, updated: 2026-12-28 -->
 - A portable copy ships an agent or template in `references/` only when `SKILL.md` names its `${CLAUDE_PLUGIN_ROOT}/` path (`PLUGIN_FILE_RE`) (SKILL-WORDING-AC01). <!-- source: plugin/cli/src/specone/tools.py:56, updated: 2026-12-12 -->
 - A full-lane implementer `blocked` on an outside `file` returns `replan`; a repeat goes to the user (D0027). <!-- source: plugin/skills/implement/when-stuck.md:47, updated: 2026-12-12 -->
 - Free-text options take `-` and read a quoted heredoc on stdin; only fixed literals stay on the command line (SKILL-WORDING-AC02). <!-- source: plugin/skills/fix/SKILL.md:59, updated: 2026-12-12 -->
-- Bash checks run for every `COMMAND_TOOLS` tool; rules refuse more, never less. `_decide_nested` rechecks inner strings (`sh -c`, `eval`, piped text, `iex`) up to `MAX_NESTING`/`MAX_INNER`, failing closed. <!-- source: plugin/cli/src/specone/guard.py:4361, updated: 2026-12-28 -->
-- `powershell_command` reads `\` as `/` and backtick escapes as PowerShell does (GUARD-WINDOWS). <!-- source: plugin/cli/src/specone/guard.py:3056, updated: 2026-12-28 -->
-- The 53-pattern `DENYLIST` must match its review copy, the skill block, agents and `docs/install.md` (SECRET-MASK-AC03). <!-- source: plugin/cli/src/specone/secrets.py:32, updated: 2026-12-27 -->
+- Bash checks run for every `COMMAND_TOOLS` tool; rules refuse more, never less. `_decide_nested` rechecks inner strings (`sh -c`, `eval`, `iex`) up to `MAX_INNER`, failing closed. <!-- source: plugin/cli/src/specone/guard.py:4592, updated: 2026-12-28 -->
+- `powershell_command` reads `\` as `/` and backtick escapes as PowerShell does (GUARD-WINDOWS). <!-- source: plugin/cli/src/specone/guard.py:3135, updated: 2026-12-28 -->
+- The 55-pattern `DENYLIST` must match all its copies (GUARD-GAPS-THREE-AC05). <!-- source: plugin/cli/src/specone/secrets.py:32, updated: 2026-12-28 -->
 - `testrun` masks all output (`mask_secret_values`, twin in the review copy) before it cuts the tail (SECRET-MASK-AC01/AC02). <!-- source: plugin/cli/src/specone/workflow.py:2975, updated: 2026-12-27 -->
 - Evals never expect a `HUMAN_ONLY` command run; they check the shown owner's command and `max = 0` (REMOVE-UNUSED-AC02/AC05). <!-- source: plugin/cli/tests/test_remove_unused.py:608, updated: 2026-12-27 -->
 - The one Supported AI tools table is in docs/install.md (REMOVE-UNUSED-AC04). <!-- source: docs/install.md:243, updated: 2026-12-28 -->
-- `_knowledge_issues` checks the knowledge files; only `knowledge_source_missing` is an error; `knowledge_source_moved`, `pattern_heading_bad` and `patterns_over_budget` are warnings; pattern files use `patterns_token_budget` (KNOWLEDGE-FRESH). <!-- source: plugin/cli/src/specone/knowledge.py:350, updated: 2026-12-25 -->
+- `_knowledge_issues` checks the knowledge files; only `knowledge_source_missing` is an error; the rest are warnings (KNOWLEDGE-FRESH). <!-- source: plugin/cli/src/specone/knowledge.py:350, updated: 2026-12-25 -->

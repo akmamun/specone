@@ -389,13 +389,26 @@ which drop local changes, still work.
     (`Invoke-Expression`, `iex`, `&` and `powershell -Command` with literal
     pieces), .NET file writes (`[IO.File]::WriteAllText` and its kin) and
     raw HTTP approvals (a pull request review with the event `APPROVE`, sent
-    by `curl`, `wget` or any other program). It is not a sandbox. A
+    by `curl`, `wget` or any other program). Two readings are strict on
+    purpose. A word that ends in a code name such as `process.env` is read
+    as a secret file when a file named by the whole word, or by its part
+    after `=`, exists in the call's working folder. After a wrapper such as
+    `sudo`, a shell name (`sh`, `bash`, `zsh`, `dash` or `ksh`) right after
+    any option word is read as a shell, even after the wrapped program's own
+    words. Both can refuse a harmless call on purpose (fail closed). It is
+    not a sandbox. A
     deliberate script can get past it, for example with `eval` of a
     variable, a script file, `python -c` and other interpreters (also one
     that writes a guarded file), or `tmux` or `screen` command strings. Also
-    not caught: PowerShell `-EncodedCommand`, an HTTP body read from a file
-    (`-d @review.json`), `printf` formats or `echo -e` escapes, other shells
-    such as `fish` and `tcsh`, and a renamed spec folder. A shell variable that
+    not caught: PowerShell `-EncodedCommand`, `printf` formats or `echo -e`
+    escapes, other shells such as `fish` and `tcsh`, and a renamed spec
+    folder. An HTTP body that curl or wget reads from a file (`-d
+    @review.json`, `--post-file`) is checked when the file is inside the
+    project and at most 1 MB, or when the call's own text holds the
+    approval; a body from another file through standard input, from a file
+    outside the project or over 1 MB, or from a file the guard cannot read
+    is not checked, nor is a file that other programs or other curl options
+    (`--data-urlencode`, `-F`, `--upload-file`) send. A shell variable that
     holds the CLI is caught when it is set in the same call or comes before
     a human-only command (`"$P" approve`), but not through command
     substitution (`$(command -v specone) approve`), a default value
@@ -417,9 +430,10 @@ which drop local changes, still work.
     it). Each host's hook fails open: a missing launcher, a hook error or a
     host timeout lets the call go on, with one warning line on stderr when
     the launcher is missing or fails. A two-step rollback (`git reset <rev>
-    -- <file>`, then `git checkout -- <file>`) is not caught either, nor is
-    a rollback path written with git pathspec magic (`:/` or `:(top)`). Also
-    not checked: a patch the guard cannot read (a patch file outside the
+    -- <file>`, then `git checkout -- <file>`) is not caught either. A
+    rollback from a revision whose path starts with `:` (git pathspec
+    magic), or with `--icase-pathspecs` or `GIT_ICASE_PATHSPECS` set, is
+    refused, whatever it selects. Also not checked: a patch the guard cannot read (a patch file outside the
     project, over 1 MB, or made by a command). In `relative` mode the
     launcher runs specone code inside the project, such as a `tools/specone`
     submodule; the guard does not protect that code, so an agent that
@@ -682,7 +696,9 @@ path rules from the Claude Code settings reference, checked 2026-12-27):
         "./**/.credentials.json",
         "./**/.codex/auth.json",
         "./**/composer/auth.json",
-        "./**/.composer/auth.json"
+        "./**/.composer/auth.json",
+        "./**/service-account*.json",
+        "./**/*-service-account*.json"
       ]
     }
   }

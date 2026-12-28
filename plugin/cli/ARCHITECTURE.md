@@ -105,7 +105,7 @@ flowchart TD
 | `map.py` | `specone map`: changed files to specs and ACs (uses trace's `compile_glob`) | CLI-MAP |
 | `branch.py` | `specone branch <ID>`: the spec's build branch, `feat/<id-lower>` or `fix/<id-lower>` (after a `fix:` note), reusing an existing branch of that kind, else an older `specone/<id-lower>` branch; switches with `git switch` (`-c` new, `-C` when already merged) and lists the uncommitted paths it carried; `spec_branches()` is used by `findings scope` and `map --fill` | CLI-WORKFLOW |
 | `claims.py` | No command: advisory worktree ownership of a spec build, kept under the git common dir; stalled after `[agents] stall_hours`; only `specone handoff --takeover` replaces another owner | SPEC-CLAIM |
-| `codex_agents.py` | No command: plans the project's Codex custom agents (`.codex/agents/specone-<role>.toml`) from the role references in the portable skills `tools.portable_skills_dir()` gives; keeps every existing file, reports a name clash, a changed file or a missing reference as a conflict (init warns `codex_agent_not_added`). `unsafe_directory` is the real-folder check (lstat, never followed) init uses for `.codex`. Imports `frontmatter`, `secrets`, `tools`; `init` uses it for `--tools codex` | CODEX-AGENTS |
+| `codex_agents.py` | No command: plans the project's Codex custom agents (`.codex/agents/specone-<role>.toml`) from the role references in the portable skills `tools.portable_skills_dir()` gives; keeps every existing file except one whose exact bytes hash to an older shipped text for its role (`SHIPPED_ROLES`; init rewrites it, `update`, and hashes it again right before the write with `still_shipped`), reports a name clash, any other changed file or a missing reference as a conflict (init warns `codex_agent_not_added`). `unsafe_directory` is the real-folder check (lstat, never followed) init uses for `.codex`. Imports `frontmatter`, `secrets`, `tools`; `init` uses it for `--tools codex` | CODEX-AGENTS, CODEX-ROLE-UPGRADE |
 | `tools.py` | Tool table and `init --tools`: plan, link or copy the portable `specone-*` skills, `unchanged`/`update`/`conflict` (no `register`) | INSTALL-ANY-TOOL, SKILL-UPGRADE |
 | `trace.py` | Test discovery, AC mentions, `specone trace`, trace checks for validate; `compile_glob` and `globs_overlap` | CLI-TRACE |
 | `validate.py` | `specone validate`, `Issue`, check registry | CLI-VALIDATE |
@@ -253,7 +253,7 @@ No config and not
 ## secrets.py
 
 ```python
-DENYLIST: tuple[str, ...]            # 53 name, path (`.kube/config`) and folder (`.ssh/`) patterns
+DENYLIST: tuple[str, ...]            # 55 name, path (`.kube/config`) and folder (`.ssh/`) patterns
 ENV_EXAMPLES: tuple[str, ...]        # .env.example, .env.sample, .env.template: allowed
 IGNORED_DIRS: frozenset[str] = frozenset({".git", "node_modules", ".venv", "venv",
     "__pycache__", "dist", "build", ".specone", "out", "coverage", ".next"})
@@ -290,6 +290,18 @@ the last match wins, `!` allows one exact file, and no entry hides
 specone's own files. Callers pass whole paths, never only a name. The hook
 (`guard.py`) loads the rules from the call's `cwd`; the review Action keeps
 a mirror in `review/src/specone_review/secrets.py`.
+
+**Changing the secret-file list.** The built-in patterns live in
+`DENYLIST` in `plugin/cli/src/specone/secrets.py`. The list text that agents
+and skills show lives in one source file, `scripts/blocks/secret-files.md`.
+A list change edits `DENYLIST`, that file, the review Action's mirror
+(`review/src/specone_review/secrets.py`), `docs/install.md`,
+`docs/security.md` and the `AGENTS.md` template
+(`plugin/cli/src/specone/templates/AGENTS.md`), then runs `make skills`,
+which writes the list into every agent and skill and their portable copies.
+The copies in agents and skills are never edited by hand: the unit tests
+(`make check`), `dist.py skills --check` and `make dist` fail on a copy
+that differs (SECRET-RULE-ONE).
 
 ### Speed
 

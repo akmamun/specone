@@ -188,6 +188,7 @@
               "codex_agent_not_added",
               "guard_hook_not_added",
               "init_path_outside",
+              "init_path_link",
               "guard_hook_local",
               "launcher_kept"
             ]
@@ -336,14 +337,14 @@
       }
     },
     "codex_agents": {
-      "description": "CODEX-AGENTS-AC01: only when Codex is selected. One entry per project role, including preview and conflicts.",
+      "description": "CODEX-AGENTS-AC01: only when Codex is selected. One entry per project role, including preview and conflicts; `update` rewrites a file that is exactly a role text an older specone release wrote for that role (CODEX-ROLE-UPGRADE-AC01).",
       "type": "array",
       "items": {
         "type": "object",
         "properties": {
           "name": {"type": "string"},
           "path": {"type": "string"},
-          "action": {"enum": ["create", "unchanged", "not_added"]}
+          "action": {"enum": ["create", "unchanged", "update", "not_added"]}
         },
         "required": ["name", "path", "action"],
         "additionalProperties": false

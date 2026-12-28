@@ -29,9 +29,9 @@ stops. To skip the hook once, run `git commit --no-verify`.
 
 | Command | What it does |
 |---|---|
-| `make check` | Lint, `mypy --strict`, tests of the CLI and of `review/`, each with a 90% branch coverage floor (D0025), plus `make validate-specs`; the steps run at the same time. `make coverage` runs both test suites in one queue. CI runs this; its `check` job uses 8 workers. |
+| `make check` | Lint, `mypy --strict`, tests of the CLI and of `review/`, each with a 90% branch coverage floor (D0025), plus `make validate-specs` and the `evals` job (the agent and A/B eval tests, `make evals`, no coverage); the steps run at the same time. `make coverage` runs both test suites in one queue. CI runs this; its `check` job uses 8 workers. |
 | `make test` | Tests only, CLI and review tests in parallel; needs only the Python from [Setup](#setup). Workers: `SPECONE_TEST_JOBS=N`, else one per CPU minus the 1-minute load, at least half the CPUs (one per CPU in CI); also for `make check` and `make test-spec` |
-| `make test-spec SPEC=<ID>` | Only the tests that name one spec's ACs (the fast loop while building) |
+| `make test-spec SPEC=<ID>` | Only the tests that name one spec's ACs (the fast loop while building); it searches the CLI and review suites and `evals/*/tests` |
 | `make format` | Apply formatting |
 | `make mass` | Mass tests: fixture matrix, spec fuzz, the eval tools' own tests (no network, no model) |
 | `make skills` | Regenerate the portable `specone-*` skills after editing `plugin/skills/`, `plugin/agents/` or `plugin/templates/` |
@@ -371,3 +371,15 @@ or its row reads `skipped`.
 ## Security
 
 Report problems privately: see [SECURITY.md](SECURITY.md).
+
+**Changing the secret-file list.** The built-in patterns live in
+`DENYLIST` in `plugin/cli/src/specone/secrets.py`. The list text that agents
+and skills show lives in one source file, `scripts/blocks/secret-files.md`.
+A list change edits `DENYLIST`, that file, the review Action's mirror
+(`review/src/specone_review/secrets.py`), `docs/install.md`,
+`docs/security.md` and the `AGENTS.md` template
+(`plugin/cli/src/specone/templates/AGENTS.md`), then runs `make skills`,
+which writes the list into every agent and skill and their portable copies.
+The copies in agents and skills are never edited by hand: the unit tests
+(`make check`), `dist.py skills --check` and `make dist` fail on a copy
+that differs (SECRET-RULE-ONE).

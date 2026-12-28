@@ -162,6 +162,10 @@ def copy_specone(dest: Path, *, with_tests: bool = False, source: Path = REPO) -
         shutil.copy2(source / name, dest / name)
     (dest / ".claude-plugin").mkdir()
     shutil.copy2(source / ".claude-plugin" / "marketplace.json", dest / ".claude-plugin")
+    block = source / "scripts" / "blocks" / "secret-files.md"
+    if block.is_file():  # SECRET-RULE-ONE-AC03: `make skills` and `make dist` read it
+        (dest / "scripts" / "blocks").mkdir(parents=True)
+        shutil.copy2(block, dest / "scripts" / "blocks")
     for rel in tracked_plugin_files(source):
         if not with_tests and rel.startswith("plugin/cli/tests/"):
             continue

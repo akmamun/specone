@@ -88,8 +88,8 @@ class ListAC03Test(unittest.TestCase):
 
     def test_SECURITY_HARDEN_AC03_list_is_45_lower_case_patterns_in_order(self) -> None:
         self.assertEqual(tuple(secrets.DENYLIST[:45]), FULL)
-        self.assertEqual(tuple(secrets.DENYLIST), ALL)  # SECRET-MASK-AC03
-        self.assertEqual(len(secrets.DENYLIST), 53)  # SECRET-MASK-AC03
+        self.assertEqual(tuple(secrets.DENYLIST[:53]), ALL)  # SECRET-MASK-AC03
+        self.assertEqual(len(secrets.DENYLIST), 55)  # GUARD-GAPS-THREE-AC05
         for pattern in secrets.DENYLIST:
             with self.subTest(pattern=pattern):
                 self.assertEqual(pattern, pattern.lower())
@@ -122,7 +122,7 @@ class ListAC03Test(unittest.TestCase):
 
     def test_SECURITY_HARDEN_AC03_review_mirror_holds_the_same_45(self) -> None:
         mirror = tuple(_action_secrets().DENYLIST)
-        self.assertEqual(mirror, ALL)  # SECRET-MASK-AC03
+        self.assertEqual(mirror[:53], ALL)  # SECRET-MASK-AC03
         self.assertEqual(mirror, tuple(secrets.DENYLIST))
 
     def test_SECURITY_HARDEN_AC03_key_type_files_never_allowed(self) -> None:
@@ -170,8 +170,8 @@ class InitAC03Test(unittest.TestCase):
         self.init(root)
         rules = self.deny(root)
         expected = _rules(tuple(p for p in ALL if p != GH_WINDOWS))  # SECRET-MASK-AC03
-        self.assertEqual(rules, expected)
-        self.assertEqual(len(rules), 104)  # SECRET-MASK-AC03
+        self.assertEqual(rules[:104], expected)
+        self.assertEqual(len(rules), 108)  # GUARD-GAPS-THREE-AC05
         self.assertFalse([r for r in rules if "github cli" in r.lower()], rules)
 
     def test_SECURITY_HARDEN_AC03_rerun_adds_only_the_20_missing_rules(self) -> None:
@@ -183,8 +183,8 @@ class InitAC03Test(unittest.TestCase):
         rules = self.deny(root)
         self.assertEqual(rules[:68], old)
         added = tuple(p for p in ADDED + MASK_ADDED if p != GH_WINDOWS)  # SECRET-MASK-AC03
-        self.assertEqual(rules[68:], _rules(added))
-        self.assertEqual(len(rules), 104)  # SECRET-MASK-AC03
+        self.assertEqual(rules[68:104], _rules(added))
+        self.assertEqual(len(rules), 108)  # GUARD-GAPS-THREE-AC05
 
 
 # --------------------------------------------------------------------------- AC04

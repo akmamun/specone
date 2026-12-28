@@ -38,7 +38,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, `*.env`, `.dev.vars`, `local.settings.json`, `application_default_credentials.json`, `.credentials.json`, `.codex/auth.json`, `composer/auth.json`, `.composer/auth.json`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, `*.env`, `.dev.vars`, `local.settings.json`, `application_default_credentials.json`, `.credentials.json`, `.codex/auth.json`, `composer/auth.json`, `.composer/auth.json`, `service-account*.json`, `*-service-account*.json`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -104,9 +104,8 @@ If unavailable or unauthorized, use its checklist inline.
    Then run `specone map --fill <ID> --json`. It adds each file the spec's
    own commits changed on its branch, or on the checked-out build branch, to
    the front matter `code:` or `tests:`;
-   never edit those two lists by hand. Show its `fill.added` list (or "no new files"). An approved spec's `tests:` is never changed (the approval
-   covers it): show each path in `fill.tests_left_out` and say it can be
-   added only with a new approval. If it exits 1, say its message and go on.
+   never edit those two lists by hand. Show its `fill.added` list (or "no new files"), then follow **Map fill** in
+   [change-note-rules.md](change-note-rules.md).
 2. **Change note.** First run `specone metrics record <ID> --json` (step
    5) and keep its `review_text`. Write `changes/<YYYY-MM-DD>-<slug>.md` next to
    `spec.md` (slug = the spec folder name) from the change-note template

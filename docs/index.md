@@ -2,7 +2,7 @@
 
 specone brings spec-driven development to AI coding agents. You approve a
 short spec. Then the CLI, not the AI, checks that every acceptance criterion
-has a test that failed first and passes now.
+has a test that [failed first and passes now](concepts.md#red-and-green-runs).
 
 New here? Start with the [Quick start](quickstart.md). It takes you from
 an installed specone to your first done spec.

@@ -83,6 +83,18 @@ The detailed log of how 0.1.0 was built is in
   `runner.py --replay <transcript>` scores a saved transcript against a
   scenario offline, as a free check before a paid `make release-eval`
   (EVAL-REPLAY).
+- The secret-file list in specone's agents and skills now comes from one
+  file, `scripts/blocks/secret-files.md`: `make skills` writes it into every
+  copy, and `make check` and `make dist` fail on a copy that differs. The
+  text the agents read does not change (SECRET-RULE-ONE).
+- `specone init` now rewrites a Codex role file that is exactly what an
+  older specone release wrote, so an upgrade keeps the roles current
+  without a warning; an edited role file is still kept, with the warning
+  (CODEX-ROLE-UPGRADE).
+- `make test-spec` also finds the eval tools' tests (`evals/*/tests`),
+  `make check` runs the agent and A/B eval tests as a fifth job, `evals`,
+  and the spec skill asks drafts of a guard or parser to name their
+  fail-closed rules in the ACs (TEST-SPEC-EVALS).
 
 ### Fixed
 
@@ -90,6 +102,7 @@ The detailed log of how 0.1.0 was built is in
   dirty check (SHARED-TREE).
 - A `\|` in a search pattern is no longer read as a Windows path and
   refused (GUARD-SHELL).
+- Open minor review findings closed: a lone PowerShell `=#` no longer hides code, init skips file links, the review summary notes text cut at an open key line, and docs, skill and knowledge slips (MINOR-CLEANUP).
 
 ### Security
 
@@ -113,6 +126,11 @@ The detailed log of how 0.1.0 was built is in
   and .NET file writes, and refuses pull request approvals sent with raw
   HTTP; the owner's approve and waive words end at a marker pasted text is
   unlikely to hold (GUARD-SHELL).
+- The guard allows a code search such as `grep -rn 'process.env\.' src`,
+  refuses a proof-file rollback written with git pathspec magic (`:/`) or
+  case-blind matching, checks an approval body that curl or wget reads
+  from a file inside the project, and treats `service-account*.json` and
+  `*-service-account*.json` as secret files (GUARD-GAPS-THREE).
 
 ### Evals
 

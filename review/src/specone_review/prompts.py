@@ -154,6 +154,39 @@ def _secret_hunk(hunk: Hunk) -> bool:
     )
 
 
+def open_key_paths(
+    spec_path: str,
+    spec_text: str,
+    hunks: Mapping[str, Hunk],
+    tests: Mapping[str, str],
+    ac: AcRef | None = None,
+) -> set[str]:
+    """The files whose text in a request is cut by an open private key line (MINOR-CLEANUP-AC04).
+
+    It reads the same pieces `build` and `correctness_request` send: the spec
+    without its AC sections and the AC (both `spec_path`), each hunk of a
+    file that is not secret-named, and each test file that is not.
+
+    Args:
+        spec_path: The spec's `spec.md` path.
+        spec_text: The spec's text at head.
+        hunks: The spec's hunks by ID.
+        tests: Path to head text of each test file sent; empty for correctness.
+        ac: The AC sent; None for a correctness request.
+    """
+    found: set[str] = set()
+    spec_parts = [specdoc.without_acs(spec_text), ac.text if ac is not None else ""]
+    if spec_path and any(secrets.has_open_key(part) for part in spec_parts):
+        found.add(spec_path)
+    for hunk in hunks.values():
+        if not _secret_hunk(hunk) and secrets.has_open_key("\n".join(hunk.lines)):
+            found.add(hunk.path)
+    for path, text in tests.items():
+        if not secrets.is_secret(path) and secrets.has_open_key(text):
+            found.add(path)
+    return found
+
+
 def _hunk_parts(hunks: Mapping[str, Hunk]) -> list[str]:
     """Returns the quoted hunks, each headed by its ID, without secret-named files."""
     parts: list[str] = []
