@@ -823,7 +823,7 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T16:25:29Z",
-            "seen_commit": "67d7eff8318cbe07c012e70fe9981d211595048c",
+            "seen_commit": "80cbe425bd348cf8b449eb3dd84f0a6f5ca8c637",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -836,13 +836,13 @@
       "properties": {
         "spec_id": "REVIEW-COST",
         "last_review": {
-          "commit": "67d7eff8318cbe07c012e70fe9981d211595048c",
-          "spec_sha256": "dc1a79dd3fa1448eca3cf7ac28ffa576f2e68e90900ffb858635ad1d35c087ec",
+          "commit": "80cbe425bd348cf8b449eb3dd84f0a6f5ca8c637",
+          "spec_sha256": "3608077c6a17434a315a2b30aae30bd85b0ec2dc6b96f86b814b7386fd220454",
           "ac_sha256": "83e088f435dc66ced6038a18aa7a9f3b0bf54f690c99385e165e724c6a9bfef9",
-          "at": "2026-12-28T16:49:09Z",
+          "at": "2026-12-28T17:14:18Z",
           "lenses": {
-            "security": "67d7eff8318cbe07c012e70fe9981d211595048c",
-            "spec-compliance": "67d7eff8318cbe07c012e70fe9981d211595048c"
+            "security": "80cbe425bd348cf8b449eb3dd84f0a6f5ca8c637",
+            "spec-compliance": "80cbe425bd348cf8b449eb3dd84f0a6f5ca8c637"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
