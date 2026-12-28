@@ -140,19 +140,19 @@
 
 ## How the guard finds human-only commands
 
-- Use: `plugin/cli/src/specone/guard.py:728` (`HUMAN_ONLY`; a new human-only command needs an entry)
+- Use: `plugin/cli/src/specone/guard.py:770` (`HUMAN_ONLY`; a new human-only command needs an entry)
 - Helper: `_raw_human_only` (`RAW_KEYWORD`) and `_gh_review_approves` (skips `GH_VALUE_FLAGS` values) stay linear (CWE-407); the CLI sets `allow_abbrev` off
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/cli.py`
 
 ## How the guard reads the CLI kept in a shell variable
 
-- Use: `plugin/cli/src/specone/guard.py:1889` (`_human_only` reads the parts in order once; `_CliNames` keeps the CLI variables set so far, as a view over the outer call, never copied)
+- Use: `plugin/cli/src/specone/guard.py:1936` (`_human_only` reads the parts in order once; `_CliNames` keeps the CLI variables set so far, as a view over the outer call, never copied)
 - Helper: each quoted substitution is checked against the names set by then; an unquoted heredoc body gets all the call's names (fail closed). A human-only word wins over `VARIABLE_CLI`. Keep it linear: test counted work, not wall time
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/tests/test_guard_gaps_two.py`
 
 ## How the guard tells prose heredocs from commands
 
-- Use: `plugin/cli/src/specone/guard.py:479` (`_text_heredocs` drops a body only when every command is a `_text_reader`: bare `cat`, `tee`, `specone`, or `git`/`gh` with a `TEXT_SUBCOMMANDS` entry)
+- Use: `plugin/cli/src/specone/guard.py:521` (`_text_heredocs` drops a body only when every command is a `_text_reader`: bare `cat`, `tee`, `specone`, or `git`/`gh` with a `TEXT_SUBCOMMANDS` entry)
 - Helper: a `$`, `!`, quoted program, path flag, CR or odd delimiter keeps the body checked; a secret name in a dropped body counts as a path (`PATH_NAME`). Before the git subcommand only `-C <dir>`, `GIT_PLAIN_FLAGS` and safe `--name=value` may come. Add a reader only with a bypass test
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/tests/test_e2e_fixes_guard.py`
 
@@ -163,20 +163,20 @@
 
 ## How the guard reads word forms and drive paths
 
-- Use: `plugin/cli/src/specone/guard.py:945` (`_expand_words` with one budget per command; past it a specone command is too complex)
+- Use: `plugin/cli/src/specone/guard.py:987` (`_expand_words` with one budget per command; past it a specone command is too complex)
 - Helper: limits `MAX_BRACE_WORDS`, `MAX_BRACE_STEPS`, `MAX_BRACE_MARKS`; `_ansi_c` decodes `$'...'`; `_cli_name` matches any case and `.exe`/`.cmd`; `_absolute`, `_join`, `_colon_pieces` handle drive paths, never `posixpath.isabs`
 - Paths: `plugin/cli/src/specone/guard.py`
 
 ## How the guard checks a long command for secrets
 
-- Use: `plugin/cli/src/specone/guard.py:287` (over `MAX_COMMAND` characters, split on white space with quotes removed, not `shlex`)
+- Use: `plugin/cli/src/specone/guard.py:327` (over `MAX_COMMAND` characters, split on white space with quotes removed, not `shlex`)
 - Helper: each distinct word is checked once, with backslashes dropped and as `/`
 - Paths: `plugin/cli/src/specone/guard.py`
 
 ## How owner-only commands run
 
 - Use: `plugin/skills/approve/SKILL.md:19` (a `!` block runs `owner approve --exit-zero` with words in a quoted heredoc)
-- Helper: `owner_only` (`scripts/dist.py:508`) keeps such skills out of portable copies; `owner` hands off to `.specone/bin/specone`, setting `SPECONE_OWNER_DELEGATED`, and runs itself on Windows or with no launcher
+- Helper: `owner_only` (`scripts/dist.py:508`) keeps such skills out of portable copies; `owner` runs `.specone/bin/specone` only if it equals init's text (`plugin/cli/src/specone/owner.py:379`), else runs itself
 - Paths: `plugin/skills/approve/SKILL.md`, `scripts/dist.py`, `plugin/cli/src/specone/owner.py`
 
 ## How we hash a skill folder
@@ -229,19 +229,19 @@
 
 ## How init writes into user files and workflows
 
-- Use: `plugin/cli/src/specone/init.py:1482` (`_workflow_file`: renders a template, never changes an existing file, warns `_exists` or `_outdated`)
+- Use: `plugin/cli/src/specone/init.py:1596` (`_workflow_file`: renders a template, never changes an existing file, warns `_exists` or `_outdated`)
 - Helper: `write_claude_md` uses `O_EXCL` or `os.replace`; `PROMPT_SUGGESTION_KEY` is added only when absent; tests read workflows with `blocks`. A workflow that installs specone first installs the hash-pinned build backend, written by a quoted heredoc copied from `review/build-requirements.txt`, then specone with `--no-build-isolation --no-deps`; a test keeps the copy equal (SECURITY-CLAIMS-AC04)
 - Paths: `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_scheduled_audit.py`, `plugin/cli/tests/test_security_claims.py`
 
 ## How init warns about unread settings
 
-- Use: `plugin/cli/src/specone/init.py:547` (`_UNREAD_SETTINGS` table; add a row to flag a key)
+- Use: `plugin/cli/src/specone/init.py:566` (`_UNREAD_SETTINGS` table; add a row to flag a key)
 - Helper: `_unread_settings` skips init's own `DEFAULT_CODE_REVIEWER`; configs are warned, never rewritten
 - Paths: `plugin/cli/src/specone/init.py`
 
 ## How init shows per-tool guidance
 
-- Use: `plugin/cli/src/specone/init.py:2007` (`_prompt_guidance`: one entry per selected tool, in JSON and text, also with `--dry-run`)
+- Use: `plugin/cli/src/specone/init.py:2066` (`_prompt_guidance`: one entry per selected tool, in JSON and text, also with `--dry-run`)
 - Helper: it only informs; no tool setting is written
 - Paths: `plugin/cli/src/specone/init.py`
 
@@ -427,12 +427,12 @@
 
 <!-- source: plugin/cli/src/specone/codex_agents.py:91, updated: 2026-12-27 -->
 - Use: `plugin/cli/src/specone/codex_agents.py:91` (`plan`: seven `.codex/agents/specone-<role>.toml` from `references/<role>.md`; a differing file, taken name or missing reference is `not_added`)
-- Helper: `unsafe_directory` (`plugin/cli/src/specone/codex_agents.py:74`) is the one real-folder check, also for hooks (`_unsafe_hook_folder`, `plugin/cli/src/specone/init.py:1177`); `apply_plan` checks again (`plugin/cli/src/specone/init.py:1838`)
+- Helper: `unsafe_directory` (`plugin/cli/src/specone/codex_agents.py:74`) is the one real-folder check, also for hooks (`_unsafe_hook_folder`, `plugin/cli/src/specone/init.py:1196`); `apply_plan` checks again (`plugin/cli/src/specone/init.py:1869`)
 - Paths: `plugin/cli/src/specone/codex_agents.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_codex_agents.py`
 
 ## How the guard hooks into Codex, Copilot CLI and Gemini CLI
 
-<!-- source: plugin/cli/src/specone/guard.py:3075, updated: 2026-12-27 -->
-- Use: `plugin/cli/src/specone/guard.py:3075` (`host_payloads` maps via `HOST_SHELLS` to Claude Code payloads, one per `apply_patch` path; `host_deny` writes the deny form)
-- Helper: `guard_hook_file` (`plugin/cli/src/specone/init.py:1185`) adds or updates one entry (`GUARD_HOOK_MATCHERS`, fail-open). A new tool needs `HOST_SHELLS`, a matcher, documented fields
+<!-- source: plugin/cli/src/specone/guard.py:4242, updated: 2026-12-28 -->
+- Use: `plugin/cli/src/specone/guard.py:4242` (`host_payloads` maps via `HOST_SHELLS` to Claude Code payloads, one per `apply_patch` path; `host_deny` writes the deny form)
+- Helper: `guard_hook_file` (`plugin/cli/src/specone/init.py:1204`) adds or updates one entry (`GUARD_HOOK_MATCHERS`, fail-open). A new tool needs `HOST_SHELLS`, a matcher, documented fields
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_host_file_tools.py`

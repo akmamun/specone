@@ -1,13 +1,13 @@
 ---
 id: GUARD-SELF
 title: The guard protects its own launcher and hook files
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [docs/cli-json.md, docs/schemas/init-1.schema.json, docs/security.md, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/guard.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/owner.py]
 tests: []
 depends_on: [HUMAN-ONLY, SECURITY-HARDEN, OWNER-COMMANDS, OWNER-INPUT, GUARD-GAPS-TWO]
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 ---
 
 # The guard protects its own launcher and hook files
@@ -327,3 +327,4 @@ these gaps, and keeps `specone init` able to write the files.
 - 2026-12-27: GUARD-SELF-AC01, GUARD-SELF-AC02, GUARD-SELF-AC04, GUARD-SELF-AC07 amended: Owner answer 2026-12-27: fix F18 (writes that push a shared hook file past MAX_HOOK_FILE or hide the hook text are refused, AC02), the upgrade bug (init rewrites a launcher an older specone shipped for the same MODE and TARGET, else warns launcher_kept; new AC07, amends CLI-INIT-AC03 and AC05), and F14 (the owner step runs the launcher text it compared, with -I and PYTHONSAFEPATH, AC04). AC01 and AC02 also name the fail-closed rules the code has (.specone/bin folder rule, over-size commands, over-size or unparseable hook files) and parent-folder writes.
 - 2026-12-28: GUARD-SELF-AC02 amended: Owner answer 2026-12-28: AC02 also refuses removing, moving or overwriting a folder that holds a shared hook file with the specone hook (review F21), when the file exists below it; F27 (piped patch text) and F28 (chmod on a shared hook file) are known gaps, recorded in Constraints and docs/security.md. One more fix round also covers F26 (a value flag before -t).
 - 2026-12-28: Verify spec sync, owner decision: Constraints list two more known gaps already in docs/security.md (chmod on a folder that holds an AC01 file; the two-step git reset then git checkout rollback). No AC changed.
+- 2026-12-28: Done (full lane); change note changes/2026-12-28-guard-self.md.
