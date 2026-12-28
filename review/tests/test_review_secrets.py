@@ -635,13 +635,17 @@ class SecretsHardenTwoTest(unittest.TestCase):
         return [
             (f'{{"api_key": "{value}"}}', '{"api_key": "***"}'),  # AC01
             (f'{{"name": "{value}"}}', f'{{"name": "{value}"}}'),
+            (f"{{'auth_token': '{value}'}}", "{'auth_token': '***'}"),
             ("Authorization: Bearer abcdefgh12345678xyz", "Authorization: Bearer ***"),  # AC02
             ('f"Bearer {token}"', 'f"Bearer {token}"'),
             (f"{self.KEY_HEAD}\nMIIabcdefgh\n", "***\n"),  # AC03
+            (f"{self.KEY_HEAD}\nMIIE\nabcdefghijklmnop\n", "***\n"),
+            ("the bearer\nauthenticationmechanisms", "the bearer\nauthenticationmechanisms"),
             (f'HEAD = "{self.KEY_HEAD}"', f'HEAD = "{self.KEY_HEAD}"'),
         ]
 
-    def test_SECRETS_HARDEN_TWO_AC01_AC02_AC03_action_masks_like_the_cli(self) -> None:
+    def test_SECRETS_HARDEN_TWO_AC01_action_masks_like_the_cli(self) -> None:
+        # covers: SECRETS-HARDEN-TWO-AC02, SECRETS-HARDEN-TWO-AC03
         from specone_review import secrets
 
         cli = _load_cli_secrets()
@@ -656,7 +660,8 @@ class SecretsHardenTwoTest(unittest.TestCase):
         cli = _load_cli_secrets()
         samples = {".env::$DATA": True, ".env:x": True, "server.pem.": True,
                    "server.pem ": True, ".ssh./id_rsa": True, "notes.txt::$DATA": False,
-                   "README.md.": False}  # fmt: skip
+                   "README.md.": False, "backup:server.pem": True,
+                   "keys/a:b.key": True}  # fmt: skip
         for path, want in samples.items():
             with self.subTest(path=path):
                 self.assertEqual(secrets.is_secret(path), want)

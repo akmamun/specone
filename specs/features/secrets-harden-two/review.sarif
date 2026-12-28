@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.33.0",
+          "rules": [
+            {
+              "id": "security/bearer-crosses-newline"
+            },
+            {
+              "id": "security/cut-key-json-escaped-unmasked"
+            },
+            {
+              "id": "security/windows-name-replaces-raw-name"
+            },
+            {
+              "id": "spec-compliance/action-test-single-quote-json"
+            },
+            {
+              "id": "spec-compliance/cut-key-short-first-run"
+            },
+            {
+              "id": "spec-compliance/spec-false-positives-only-claim"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/spec-false-positives-only-claim",
+          "level": "warning",
+          "message": {
+            "text": "The spec says the Windows forms add false positives only, but the code replaces the raw path part, so names such as backup:server.pem are no longer secret."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/secrets-harden-two/spec.md"
+                },
+                "region": {
+                  "startLine": 107
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "spec-false-positives-only-claim",
+            "file": "specs/features/secrets-harden-two/spec.md",
+            "line": 107,
+            "ac": "SECRETS-HARDEN-TWO-AC04",
+            "summary": "The spec says the Windows forms add false positives only, but the code replaces the raw path part, so names such as backup:server.pem are no longer secret.",
+            "evidence": "secrets.py:880 parts = [_windows_name(part) for part in parts]; is_secret('backup:server.pem') True before a660dcf0, False now.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T07:20:02Z",
+            "seen_commit": "af6f0d70947a908cb36060650c4809f712168575",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "de948791f430e15eb703d1ff61ce2fa540bcc7aaed2b28d8d677edb67db7af73"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/cut-key-short-first-run",
+          "level": "warning",
+          "message": {
+            "text": "CUT_KEY_RE needs a first key-data run of 8+ characters, so a cut-off key whose first data line is short is not masked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 195
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "cut-key-short-first-run",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 195,
+            "ac": "SECRETS-HARDEN-TWO-AC03",
+            "summary": "CUT_KEY_RE needs a first key-data run of 8+ characters, so a cut-off key whose first data line is short is not masked.",
+            "evidence": "mask_secret_values(KEY_HEAD + '\\nMIIE\\nabcdefghijklmnop\\n') is unchanged.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T07:20:02Z",
+            "seen_commit": "af6f0d70947a908cb36060650c4809f712168575",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "53861ad8842128edbda5b1b5eb3f31696bdc9b173625b7b16c94dc696cf6c121"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/action-test-single-quote-json",
+          "level": "note",
+          "message": {
+            "text": "The Action cross-check covers only the double-quoted JSON form of AC01."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "review/tests/test_review_secrets.py"
+                },
+                "region": {
+                  "startLine": 633
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "action-test-single-quote-json",
+            "file": "review/tests/test_review_secrets.py",
+            "line": 633,
+            "ac": "SECRETS-HARDEN-TWO-AC01",
+            "summary": "The Action cross-check covers only the double-quoted JSON form of AC01.",
+            "evidence": "masks() lists only double-quoted JSON.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T07:20:02Z",
+            "seen_commit": "af6f0d70947a908cb36060650c4809f712168575",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1693b430488e41a2064bcae71dadc082f2e29b5c4a9bd6b3a21233dea7d5f250"
+            }
+          }
+        },
+        {
+          "ruleId": "security/windows-name-replaces-raw-name",
+          "level": "error",
+          "message": {
+            "text": "_windows_name replaces each path part instead of adding a second check, so a secret file whose real name holds ':' or a trailing dot is no longer secret on Linux and macOS."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 880
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "security",
+            "severity": "major",
+            "slug": "windows-name-replaces-raw-name",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 880,
+            "ac": "SECRETS-HARDEN-TWO-AC04",
+            "summary": "_windows_name replaces each path part instead of adding a second check, so a secret file whose real name holds ':' or a trailing dot is no longer secret on Linux and macOS.",
+            "evidence": "is_secret('backup:server.pem') and is_secret('keys/a:b.key') True before a660dcf0, False now, in the CLI and the Action.",
+            "verified": false,
+            "cwe": "CWE-178",
+            "fix": "Secret when the raw parts or the Windows-form parts match; own-file exemption from the raw parts.",
+            "status": "open",
+            "first_seen": "2026-12-28T07:20:02Z",
+            "seen_commit": "af6f0d70947a908cb36060650c4809f712168575",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "53861ad8842128edbda5b1b5eb3f31696bdc9b173625b7b16c94dc696cf6c121"
+            }
+          }
+        },
+        {
+          "ruleId": "security/cut-key-json-escaped-unmasked",
+          "level": "warning",
+          "message": {
+            "text": "A cut-off private key inside a JSON string with literal \\n escapes is not masked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 195
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "cut-key-json-escaped-unmasked",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 195,
+            "ac": "SECRETS-HARDEN-TWO-AC03",
+            "summary": "A cut-off private key inside a JSON string with literal \\n escapes is not masked.",
+            "evidence": "mask_secret_values of a JSON private_key value with \\\\n escapes and no END line is unchanged.",
+            "verified": false,
+            "cwe": "CWE-532",
+            "fix": "Let the key-data separator also match literal \\n and \\r escapes.",
+            "status": "open",
+            "first_seen": "2026-12-28T07:20:02Z",
+            "seen_commit": "af6f0d70947a908cb36060650c4809f712168575",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "53861ad8842128edbda5b1b5eb3f31696bdc9b173625b7b16c94dc696cf6c121"
+            }
+          }
+        },
+        {
+          "ruleId": "security/bearer-crosses-newline",
+          "level": "note",
+          "message": {
+            "text": "BEARER_RE's \\s+ crosses a newline, so prose ending a line with 'bearer' masks the next long word."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 192
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "bearer-crosses-newline",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 192,
+            "ac": "SECRETS-HARDEN-TWO-AC02",
+            "summary": "BEARER_RE's \\s+ crosses a newline, so prose ending a line with 'bearer' masks the next long word.",
+            "evidence": "mask_secret_values('the bearer\\nauthenticationmechanisms are') gives 'the bearer\\n*** are'.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Use [ \\t]+.",
+            "status": "open",
+            "first_seen": "2026-12-28T07:20:02Z",
+            "seen_commit": "af6f0d70947a908cb36060650c4809f712168575",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "53861ad8842128edbda5b1b5eb3f31696bdc9b173625b7b16c94dc696cf6c121"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "SECRETS-HARDEN-TWO",
+        "last_review": {
+          "commit": "af6f0d70947a908cb36060650c4809f712168575",
+          "spec_sha256": "de948791f430e15eb703d1ff61ce2fa540bcc7aaed2b28d8d677edb67db7af73",
+          "ac_sha256": "05d07c5bd8415e456b1b29099d2c1a69ceef1afe8d47babe5c43579a84abb5b1",
+          "at": "2026-12-28T07:20:02Z",
+          "lenses": {
+            "spec-compliance": "af6f0d70947a908cb36060650c4809f712168575",
+            "security": "af6f0d70947a908cb36060650c4809f712168575"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -15,15 +15,19 @@ the two keep matching.
 - AC02: a masking-only `BEARER_RE` (`(?i)\b(bearer\s+)[A-Za-z0-9._~+/-]{16,}=*`),
   applied in `mask_secret_values` after the value patterns. It is not in
   `SECRET_VALUE_KINDS`, so `specone audit` kinds and schema stay the same.
-- AC03: a masking-only `CUT_KEY_RE`: the BEGIN line, then
-  `\s*[A-Za-z0-9+/=]{8,}(?:\s+[A-Za-z0-9+/=]{8,})*`, applied after the
-  value patterns (a full block is already masked). Runs are split by
-  required whitespace, so matching stays linear. The `private-key` audit
-  kind is unchanged: `audit_checks` splits it at `.*?` for its fast search.
+- AC03: a masking-only `CUT_KEY_RE`: the BEGIN line, then key data runs
+  split by whitespace or a `\n`/`\r` escape (a key inside a JSON string),
+  applied after the value patterns (a full block is already masked). The
+  separators share no character with the runs, so matching stays linear.
+  The `private-key` audit kind is unchanged: `audit_checks` splits it at
+  `.*?` for its fast search.
 - AC04: `_windows_name(part)`: the part up to the first `:`, without
-  trailing dots and spaces; the part itself when that leaves nothing.
-  The CLI applies it to `_split`'s parts in `_secret_match` and to the name
-  in `_plain_name`; the Action applies it to `is_secret`'s parts.
+  trailing dots and spaces; the part itself when that leaves nothing. It is
+  a second check, never a replacement: a path is secret when its parts as
+  written or their Windows form match (`_parts_match` in the CLI; both
+  forms in the Action's `is_secret`; both names in `_plain_name`).
+  specone's own-file exemption reads the parts as written (review finding
+  windows-name-replaces-raw-name).
 - AC05: `_git` adds `-c core.fsmonitor=false`. `specone pr`'s other git
   calls go through `_git`; its `git push` reads no work tree, so it never
   runs fsmonitor and stays as it is (FLOW-SHIP-AC02 checks its argv).
