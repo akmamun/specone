@@ -52,6 +52,9 @@ gaps and fixes that false refusal.
   the system shall refuse it.
 - When the owner's words hold the old end marker, the system shall still
   pass them to the CLI as text only.
+- When a command word is matched only by the `*.env` secret pattern and
+  is a code name (AC06) that names no existing file, the
+  system shall not treat it as a secret file.
 - When a shell that reads stdin appears before a heredoc's `<<` on the
   same command line, the system shall check the heredoc text as a command.
 - If the guard cannot split the command before a heredoc's `<<`, then the
@@ -186,6 +189,19 @@ gaps and fixes that false refusal.
   separator in that pattern, so the call is allowed
 - **And** `grep "x" secrets\.env` and `cat .\secrets\db.txt` stay refused
   with the secret-file reason
+- **And** on any OS, in the word check of a Bash or PowerShell call, a
+  word matched only by the `*.env` pattern (SECRET-MASK-AC03) is not a
+  secret file when the word, or its part after `=`, has as its last
+  space-separated part a code name (Glossary) in exactly that letter case,
+  and no file of that name exists from the call's working folder:
+  `git grep -n process.env`, `git log --grep=process.env`,
+  `echo 'uses process.env' >> NOTES.md` and
+  `npx vitest run -t 'reads import.meta.env'` are allowed; `cat prod.env`,
+  `cat PROCESS.ENV`, and `cat process.env` when a file `process.env`
+  exists stay refused with the secret-file reason; the exemption does not
+  apply when the command changes folder (as SECURITY-HARDEN's folder rule
+  reads `cd`, `pushd` and `Set-Location`), so `cd sub && cat process.env`
+  stays refused
 
 ### GUARD-SHELL-AC07: The docs list what is read and what is not
 
@@ -250,6 +266,8 @@ gaps and fixes that false refusal.
   command substitution or file read.
 - **Command line:** the text from the last unquoted line break before a
   heredoc's `<<` up to it, with backslash line breaks joined.
+- **Code name:** a name for environment variables in program code, not a
+  file: `process.env`, `import.meta.env`, `Deno.env` or `Bun.env`.
 
 ## Open questions
 
@@ -257,6 +275,7 @@ gaps and fixes that false refusal.
 
 - 2026-12-27: Findings applied: AC04 limited to programs that send a request (commit messages and grep allowed); AC03 counts only the `Copy`/`Move` target; a 1-second bound for the 64,000-character test; AC01 deeper-than-MAX_NESTING rule and `--login`/`-o`/`--` flag forms; `printf` formats named as not caught; AC05 marker fixed once; AC06 result named; a Not in scope line. Owner accepted 2026-12-27 that a script printing such a command inside `bash -c` is refused. Minor left: Glossary terms.
 - 2026-12-27 (amend): 5 findings applied: a shell whose first operand holds `$` or a backtick reads stdin (`bash $EMPTY`, ``bash `true` ``), also for pipes; a piped `{ bash; }` counts; the F21 rule is strict on the whole command line (`echo x | bash; cat <<B` refused) and Requirements match the ACs; Command line defined; AC04 names the `event` key; AC01 names the existing over-size `specone` refusal.
+- 2026-12-28 (amend, AC06 code names): 5 findings applied: where the code name sits in a word (last space-separated part, also after `=`); a folder change keeps the refusal; any OS and both Bash and PowerShell calls, since they share the word check; exact letter case, `.NAME` dropped (a `process.env.X` word never matches `*.env`); Code name in the Glossary and the Requirement points to AC06.
 
 ## History
 
@@ -265,3 +284,4 @@ gaps and fixes that false refusal.
 - 2026-12-27: Independent re-verification said the grep-pattern false refusal (SC-12) did not reproduce; a direct test of the v0.34 guard refused it (grep pattern and heredoc forms), so AC06 stays.
 - 2026-12-27: Review (security): AC03's .NET writes also cover `[IO.File]::AppendAllLines`, the same kind of write as `AppendAllText`. AC01: past 32 inner command strings in one call the guard refuses the call as too complex instead of reading on, and past `MAX_NESTING` it reads `specone` after quote removal (`$'...'` included). AC text unchanged.
 - 2026-12-27: GUARD-SHELL-AC01, GUARD-SHELL-AC02, GUARD-SHELL-AC03, GUARD-SHELL-AC04 amended: Owner answer 2026-12-27: name the fail-closed rules spec sync found (over MAX_COMMAND or an unsplittable part, a raw HTTP approval is refused whatever the program; an unsplittable heredoc segment counts as fed to a shell) and fix F21: a shell that reads stdin anywhere on a heredoc's command line (inside $(...), a { ...; } group, a subshell, or with a $ or backtick first operand) gets the heredoc checked. Also names MAX_INNER, quote removal, AppendAllLines and the stdin and pipe rules.
+- 2026-12-28: GUARD-SHELL-AC06 amended: Owner decision 2026-12-28: GUARD-SHELL carries the fix for a false refusal since SECRET-MASK added `*.env`: in the Bash word check, a word matched only by `*.env` is not a secret file when it is the code name process.env, import.meta.env, Deno.env or Bun.env (optionally .NAME) and no file of that name exists from the working folder; real `.env`/`x.env` files stay refused.

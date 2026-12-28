@@ -177,3 +177,4 @@ and writes outside the project. This spec closes all four.
 - 2026-12-27: Created, from the v0.34 security audit report 3 (SC-01,
   SC-02, SC-03, SC-06); owner choice "address all valid issues in v0.34".
 - 2026-12-27: Independent re-verification: dropped `--password`/`-p`/`*pass` name masking (by design: names without key/secret/token/password) and the names `.htpasswd` (owner decision in SECRET-LIST), `service-account*.json`, `secrets.yml|yaml|json` and `kubeconfig` (frequent non-secret files); 8 new patterns, 53 in total, 104 deny rules.
+- 2026-12-28: Amended by GUARD-SHELL: SECRET-MASK-AC03: in the Bash word check, a word matched only by `*.env` is not a secret file when it is the code name `process.env`, `import.meta.env`, `Deno.env` or `Bun.env` (optionally `.NAME`) and no file of that name exists (GUARD-SHELL-AC06). AC text unchanged.

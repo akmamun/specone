@@ -1351,7 +1351,7 @@
           "ruleId": "spec-compliance/history-misses-appendalllines",
           "level": "note",
           "message": {
-            "text": "The SECURITY-HARDEN History line for the GUARD-SHELL-AC03 amendment lists the .NET write methods but leaves out `AppendAllLines`, which GUARD-SHELL-AC03 names."
+            "text": "The 'Amended by GUARD-SHELL-AC03' History line lists the .NET write methods but leaves out AppendAllLines, which GUARD-SHELL-AC03 names."
           },
           "locations": [
             {
@@ -1373,14 +1373,14 @@
             "file": "specs/features/security-harden/spec.md",
             "line": 448,
             "ac": "GUARD-SHELL-AC03",
-            "summary": "The SECURITY-HARDEN History line for the GUARD-SHELL-AC03 amendment lists the .NET write methods but leaves out `AppendAllLines`, which GUARD-SHELL-AC03 names.",
-            "evidence": "security-harden/spec.md:448; unchanged this round.",
+            "summary": "The 'Amended by GUARD-SHELL-AC03' History line lists the .NET write methods but leaves out AppendAllLines, which GUARD-SHELL-AC03 names.",
+            "evidence": "security-harden/spec.md:448; unchanged.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T00:24:32Z",
-            "seen_commit": "c6bf185d9592a71bbf1aed21d220730cba4ca032",
+            "seen_commit": "f1f8685a333e80f11b7a3e9f6a0d3ec09ee0bbba",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -1477,12 +1477,12 @@
       "properties": {
         "spec_id": "GUARD-SHELL",
         "last_review": {
-          "commit": "c6bf185d9592a71bbf1aed21d220730cba4ca032",
+          "commit": "f1f8685a333e80f11b7a3e9f6a0d3ec09ee0bbba",
           "spec_sha256": "ab557a10788898ad59291471867a8e08418b1c735c292ab2e0ec42531123d614",
           "ac_sha256": "6246ebe1829f6606810f03ebfb24854f9a0bbf2b1efec319107e82010a5e7e35",
-          "at": "2026-12-28T00:29:06Z",
+          "at": "2026-12-28T00:35:54Z",
           "lenses": {
-            "spec-compliance": "c6bf185d9592a71bbf1aed21d220730cba4ca032",
+            "spec-compliance": "f1f8685a333e80f11b7a3e9f6a0d3ec09ee0bbba",
             "security": "c6bf185d9592a71bbf1aed21d220730cba4ca032"
           },
           "base_from": "last_review",
