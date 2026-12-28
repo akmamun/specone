@@ -1,10 +1,10 @@
 ---
 id: DEV-PORTABLE
 title: Make the dev checks and release gate work on more machines
-status: draft
+status: active
 owner: TanmoyShome
 app: cli
-code: [Makefile, .github/workflows/release.yml, evals/seeds/node-test-script/package.json, evals/seeds/node-verify-scripts/package.json, evals/implement/09-green-retry-limit.toml, evals/README.md]
+code: [Makefile, .github/workflows/release.yml, evals/seeds/node-test-script/package.json, evals/seeds/node-verify-scripts/package.json, evals/implement/09-green-retry-limit.toml, evals/README.md, .github/workflows/ci.yml, docs/decisions/0062-node-seeds-name-test-files.md, docs/decisions/README.md, evals/seeds/todo-important-host-plan/specs/001-todo-important/plan.md]
 tests: [plugin/cli/tests/test_dev_portable.py]
 depends_on: [CI-QUEUE-LINUX]
 last_reviewed: 2026-12-28
@@ -92,3 +92,4 @@ have passed, because the release workflow never checks them.
   `src/todos/`.
 - 2026-12-28: DEV-PORTABLE-AC02 amended: AC02 again: plain node --test runs the seed's unrelated .ts test on Node 26; two quoted globs under src/todos. Owner's choice, 2026-12-28.
 - 2026-12-28: DEV-PORTABLE-AC03 amended: AC03: only a run that GitHub Actions made counts (review finding gate-trusts-any-app-check-run; spec sync). Owner's choice, 2026-12-28.
+- 2026-12-28: Done (full lane); change note changes/2026-12-28-dev-portable.md.
