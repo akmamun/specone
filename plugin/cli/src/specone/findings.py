@@ -3135,7 +3135,7 @@ def _scope(
     other_specs = _other_specs(project, spec, shown, text) if not full and task is None else []
     # EARLY-SYNC-AC01: reuse a clean sync while no own file and no AC changed.
     sync_reuse = full and _sync_reuse(project, spec, spec_ac_sha256(spec))
-    keep = ("id", "lens", "severity", "slug", "file", "line", "summary")
+    keep = ("id", "lens", "severity", "slug", "file", "line", "summary", "task")  # REVIEW-COST-AC03
     open_findings = [
         {key: f.get(key) for key in keep} for f in load_findings(spec) if f["status"] == "open"
     ]

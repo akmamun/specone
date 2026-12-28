@@ -165,6 +165,23 @@
       "move_index": 11,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-COST",
+      "command_sha256": "cfb9b296a998e8faadec15ea3e6e01bef61a74c1f5854597affdbc0ef9655796",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d9cfc7ecb887ad03879f70b9b470c018a56bae79",
+      "dirty": false,
+      "duration_s": 22.683,
+      "started_at": "2026-12-28T16:41:59Z",
+      "output_tail": "03_open_findings_carry_task) (slug='end-bug')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 812, in test_REVIEW_COST_AC03_open_findings_carry_task\n    self.assertIn(\"task\", by_slug[slug], f\"{slug}: open_findings item has no task\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'task' not found in {'id': 'F3', 'lens': 'security', 'severity': 'blocker', 'slug': 'end-bug', 'file': 'src/db.py', 'line': 7, 'summary': 'User input reaches the SQL query.'} : end-bug: open_findings item has no task\n\n======================================================================\nFAIL: test_REVIEW_COST_AC03_schema_and_docs_describe_open_finding_task (tests.test_review_cost.OpenFindingTaskAC03Test.test_REVIEW_COST_AC03_schema_and_docs_describe_open_finding_task)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 824, in test_REVIEW_COST_AC03_schema_and_docs_describe_open_finding_task\n    self.assertIsNotNone(task, \"open_findings items have no task property\")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: unexpectedly None : open_findings items have no task property\n\n======================================================================\nFAIL: test_REVIEW_COST_AC03_rereview_gets_open_findings_whose_task_is_n (tests.test_review_cost.TaskOpenFindingsTextAC03Test.test_REVIEW_COST_AC03_rereview_gets_open_findings_whose_task_is_n) (path='<project>/plugin/skills/implement/full-lane.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 850, in test_REVIEW_COST_AC03_rereview_gets_open_findings_whose_task_is_n\n    self.assert_has(\n    ~~~~~~~~~~~~~~~^\n        near,\n        ^^^^^\n    ...<4 lines>...\n        \"re-reviewer not limited to open_findings whose task is N\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 704, in assert_has\n    self.assertIsNotNone(re.search(pattern, text), f\"{path}: {what}\")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: unexpectedly None : <project>/plugin/skills/implement/full-lane.md: re-reviewer not limited to open_findings whose task is N\n\n======================================================================\nFAIL: test_REVIEW_COST_AC03_rereview_gets_open_findings_whose_task_is_n (tests.test_review_cost.TaskOpenFindingsTextAC03Test.test_REVIEW_COST_AC03_rereview_gets_open_findings_whose_task_is_n) (path='<project>/plugin/cli/src/specone/templates/skills/specone-implement/full-lane.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 850, in test_REVIEW_COST_AC03_rereview_gets_open_findings_whose_task_is_n\n    self.assert_has(\n    ~~~~~~~~~~~~~~~^\n        near,\n        ^^^^^\n    ...<4 lines>...\n        \"re-reviewer not limited to open_findings whose task is N\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 704, in assert_has\n    self.assertIsNotNone(re.search(pattern, text), f\"{path}: {what}\")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: unexpectedly None : <project>/plugin/cli/src/specone/templates/skills/specone-implement/full-lane.md: re-reviewer not limited to open_findings whose task is N\n\n----------------------------------------------------------------------\nRan 35 tests in 21.691s\n\nFAILED (failures=6)\nFAILED: 1 of 3 modules failed (3 modules, 49 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 13,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

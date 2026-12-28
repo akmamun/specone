@@ -196,6 +196,13 @@
           },
           "summary": {
             "type": "string"
+          },
+          "task": {
+            "description": "The plan task a task-lens finding was recorded with (`findings add --lens task --task N`); null for other findings (REVIEW-COST-AC03).",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
