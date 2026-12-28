@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.34.0",
+          "rules": [
+            {
+              "id": "task/icase-env-after-wrapper"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/icase-env-after-wrapper",
+          "level": "error",
+          "message": {
+            "text": "GIT_ICASE_PATHSPECS is found only among the assignments before the first word, so `env GIT_ICASE_PATHSPECS=1 git checkout HEAD~1 -- SPECS` (or with `sudo`) is not seen as case-blind and SPECS is allowed, though the AC refuses the assignment before `git`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2476
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "major",
+            "slug": "icase-env-after-wrapper",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2476,
+            "ac": "GUARD-GAPS-THREE-AC02",
+            "summary": "GIT_ICASE_PATHSPECS is found only among the assignments before the first word, so `env GIT_ICASE_PATHSPECS=1 git checkout HEAD~1 -- SPECS` (or with `sudo`) is not seen as case-blind and SPECS is allowed, though the AC refuses the assignment before `git`.",
+            "evidence": "guard.py:2476-2479 computes icase with itertools.takewhile(ASSIGNMENT.fullmatch, words), which stops at env; _unwrap then skips env to git, so _git_restore_targets gets icase=False.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T14:01:57Z",
+            "seen_commit": "6d1cf18d51f98c0dfde84d331cc0dc30010df760",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "1c34bbc375b92211b5dd3e29bfc5228fe6ee35b66598159fc76ed66eb9948776"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "GUARD-GAPS-THREE",
+        "last_review": {
+          "task_reviews": {
+            "2.1": "6d1cf18d51f98c0dfde84d331cc0dc30010df760"
+          },
+          "task_rounds": {
+            "2.1": [
+              {
+                "commit": "6d1cf18d51f98c0dfde84d331cc0dc30010df760",
+                "at": "2026-12-28T14:01:57Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

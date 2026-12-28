@@ -393,9 +393,15 @@ which drop local changes, still work.
     deliberate script can get past it, for example with `eval` of a
     variable, a script file, `python -c` and other interpreters (also one
     that writes a guarded file), or `tmux` or `screen` command strings. Also
-    not caught: PowerShell `-EncodedCommand`, an HTTP body read from a file
-    (`-d @review.json`), `printf` formats or `echo -e` escapes, other shells
-    such as `fish` and `tcsh`, and a renamed spec folder. A shell variable that
+    not caught: PowerShell `-EncodedCommand`, `printf` formats or `echo -e`
+    escapes, other shells such as `fish` and `tcsh`, and a renamed spec
+    folder. An HTTP body that curl or wget reads from a file (`-d
+    @review.json`, `--post-file`) is checked when the file is inside the
+    project and at most 1 MB, or when the call's own text holds the
+    approval; a body from another file through standard input, from a file
+    outside the project or over 1 MB, or from a file the guard cannot read
+    is not checked, nor is a file that other programs or other curl options
+    (`--data-urlencode`, `-F`, `--upload-file`) send. A shell variable that
     holds the CLI is caught when it is set in the same call or comes before
     a human-only command (`"$P" approve`), but not through command
     substitution (`$(command -v specone) approve`), a default value

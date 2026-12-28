@@ -272,7 +272,7 @@ class DocsAndBoundAC07Test(unittest.TestCase):
             "`python -c`",
             "`tmux`",
             "`-EncodedCommand`",
-            "an HTTP body read from a file",
+            "An HTTP body that curl or wget reads from a file",
             "`printf` formats",
             "`fish`",
         ):
@@ -293,7 +293,7 @@ class DocsAndBoundAC07Test(unittest.TestCase):
             "`python -c`",
             "`tmux`",
             "`-EncodedCommand`",
-            "an HTTP body read from a file",
+            "an HTTP body from another file through standard input",
             "`printf` formats",
             "`fish`",
         ):

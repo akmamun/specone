@@ -4371,6 +4371,91 @@ def _raw_http_approves(words: list[str]) -> bool:
     return _http_approves_text(" ".join(words[index:]))
 
 
+RAW_HTTP_TOOL = re.compile(r"curl|wget", re.IGNORECASE)
+CURL_DATA = ("-d", "--data", "--data-ascii", "--data-binary", "--json")
+CURL_SHORT_DATA = re.compile(r"-[A-Za-z]*?d(.*)", re.DOTALL)  # `-d@x`, `-sSd@x`, `-sd`
+WGET_DATA = ("--post-file", "--body-file")
+
+
+def _http_body_names(words: list[str]) -> list[str]:
+    """The body files a curl or wget simple command names; `-` is standard input."""
+    index = _command_index(words)
+    if index is None:
+        return []
+    name = words[index].replace("\\", "/").rsplit("/", 1)[-1].lower().removesuffix(".exe")
+    rest = words[index + 1 :]
+    found: list[str] = []
+    for at, word in enumerate(rest):
+        follows = rest[at + 1] if at + 1 < len(rest) else ""
+        if name == "curl":
+            short = None if word.startswith("--") else CURL_SHORT_DATA.fullmatch(word)
+            value = follows if word in CURL_DATA else (short[1] or follows) if short else ""
+            if value.startswith("@"):
+                found.append(value[1:])
+        elif name == "wget":
+            key, eq, value = word.partition("=")
+            if key in WGET_DATA:
+                found.append(value if eq else follows)
+    return [n for n in found if n]
+
+
+def _http_body_approves(command: str, cwd: str, rules: SecretRules) -> bool:
+    """Whether a curl or wget body file approves a pull request (GUARD-GAPS-THREE-AC04).
+
+    Each distinct body file inside the project, a regular file of at most
+    1 MB, is read once, 1 MB in total per call; a secret file is never read
+    and an unreadable one is let through. With a body file or `@-` and a
+    review target, the event APPROVE anywhere in the raw call refuses it too.
+    """
+    if len(command) > MAX_COMMAND or not RAW_HTTP_TOOL.search(command):
+        return False
+    programs: list[tuple[str, list[str]]] = []
+    for part in _parts(command):
+        for words, _ in _segments(part) or []:
+            names = _http_body_names(words)
+            if names:
+                programs.append((" ".join(words), list(dict.fromkeys(names))))
+    if not programs:
+        return False
+    texts: dict[str, str] = {}  # body file name to its text ("" when not read)
+    real_texts: dict[str, str] = {}
+    left = MAX_PATCH
+    readable = bool(cwd) and _absolute(cwd)
+    base = os.path.realpath(secrets.find_project(cwd) or cwd) if readable else ""
+    target = False
+    for words_text, names in programs:
+        for name in names:
+            if name in texts or name == "-":
+                continue
+            texts[name] = ""
+            if not readable or secret_name(name, cwd, rules) is not None:
+                continue
+            real = os.path.realpath(os.path.join(cwd, os.path.expanduser(name)))
+            if real in real_texts:
+                texts[name] = real_texts[real]
+                continue
+            real_texts[real] = ""
+            if os.path.commonpath([real, base]) != base or not os.path.isfile(real):
+                continue
+            if secret_name(real, cwd, rules) is not None:
+                continue
+            try:
+                size = os.path.getsize(real)
+                if size > left:
+                    continue
+                with open(real, encoding="utf-8", errors="replace") as handle:
+                    text = handle.read(left)
+            except OSError:
+                continue
+            left -= size
+            texts[name] = real_texts[real] = text
+        body = " ".join([words_text, *dict.fromkeys(texts.get(n, "") for n in names)])
+        if _http_approves_text(body):
+            return True
+        target = target or REVIEW_TARGET.search(RAW_QUOTES.sub("", body)) is not None
+    return target and EVENT_APPROVE.search(RAW_QUOTES.sub("", command)) is not None
+
+
 def _decide(
     tool: str,
     tool_input: dict[str, Any],
@@ -4390,6 +4475,12 @@ def _decide(
     if tool in COMMAND_TOOLS and isinstance(command, str):
         plain = powershell_command(command) if tool == "PowerShell" else command
         checks.append(lambda: _maybe(human_only(plain), _human_only_deny(command, host, where)))
+        checks.append(
+            lambda: _maybe(
+                GH_API if _http_body_approves(plain, where, rules) else None,
+                _human_only_deny(command, host, where),
+            )
+        )
     for check in checks:
         try:  # an error in one check never skips the others (final audit)
             found = check()
