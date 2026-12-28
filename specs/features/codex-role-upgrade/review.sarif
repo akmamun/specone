@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/apply-plan-docstring",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "apply_plan's Returns docstring still says only an AGENTS.md update is left unwritten; it now also returns a Codex role update whose file changed since the plan."
           },
@@ -46,11 +47,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T13:50:31Z",
             "seen_commit": "085aec93d8932ece71d6653dbb7283096edf9eab",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T14:10:45Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "3d60ba0a980f7f011c40e57e54a68ae70c029337",
+              "at": "2026-12-28T14:10:45Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f59b7739ad4aa44b75765fc85e61399a6539f59edd298ae7c9e880761220651b"
@@ -61,16 +67,19 @@
       "properties": {
         "spec_id": "CODEX-ROLE-UPGRADE",
         "last_review": {
-          "commit": "085aec93d8932ece71d6653dbb7283096edf9eab",
+          "commit": "3d60ba0a980f7f011c40e57e54a68ae70c029337",
           "spec_sha256": "8bdd961647760225f748c88b0b65adfc35f96c6fb86c2447f372c65a670e21f2",
           "ac_sha256": "62b26913decac3705204f83e704efc40383824dc029778e8b9dee110db60f9f2",
-          "at": "2026-12-28T13:50:31Z",
+          "at": "2026-12-28T14:10:46Z",
           "lenses": {
-            "spec-compliance": "085aec93d8932ece71d6653dbb7283096edf9eab",
-            "security": "085aec93d8932ece71d6653dbb7283096edf9eab"
+            "spec-compliance": "3d60ba0a980f7f011c40e57e54a68ae70c029337",
+            "security": "3d60ba0a980f7f011c40e57e54a68ae70c029337"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": []
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }

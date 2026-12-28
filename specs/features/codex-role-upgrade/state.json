@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CODEX-ROLE-UPGRADE",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -76,6 +76,23 @@
       "move_index": 7,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CODEX-ROLE-UPGRADE",
+      "command_sha256": "93edaa986a0fcc993bb1c353776e80e90d72f2d9eb81087ab1c48702f989951e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3d60ba0a980f7f011c40e57e54a68ae70c029337",
+      "dirty": false,
+      "duration_s": 5.05,
+      "started_at": "2026-12-28T14:10:24Z",
+      "output_tail": "python3 scripts/test_spec.py \"CODEX-ROLE-UPGRADE\"\nOK: 1 modules, 16 tests, 3 workers\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -150,12 +167,31 @@
       "note": "verify failed: check",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T14:10:35Z",
+      "by": "specone",
+      "note": "verify fix check, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-28T14:10:49Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "7a39f78debd86c5d7e82f910ef1cf4bea1d59200",
   "last_review": {
-    "commit": "085aec93d8932ece71d6653dbb7283096edf9eab",
-    "at": "2026-12-28T13:50:31Z"
+    "commit": "3d60ba0a980f7f011c40e57e54a68ae70c029337",
+    "at": "2026-12-28T14:10:46Z"
   },
   "last_sync": {
     "commit": "085aec93d8932ece71d6653dbb7283096edf9eab",
