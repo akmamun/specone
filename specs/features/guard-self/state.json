@@ -352,6 +352,40 @@
       "move_index": 23,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "779acd3475821b64e63a595328abf0ea87a84352",
+      "dirty": true,
+      "duration_s": 4.708,
+      "started_at": "2026-12-28T00:25:16Z",
+      "output_tail": ".specone/bin/specone')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 584, in test_GUARD_SELF_AC01_copy_into_a_folder_that_holds_the_launcher\n    self.assertIn(SELF_REASON, reason(bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'only `specone init` writes this file' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC02_file_that_cannot_be_opened_is_not_checked (tests.test_guard_self.AmendedClausesTest.test_GUARD_SELF_AC02_file_that_cannot_be_opened_is_not_checked)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 659, in test_GUARD_SELF_AC02_file_that_cannot_be_opened_is_not_checked\n    self.assertEqual(hook(write), \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: '{\"hookSpecificOutput\": {\"hookEventName\": [434 chars]}}\\n' != ''\n- {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"specone: /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpadca8o2z/.gemini/settings.json holds the specone guard hook; an agent never removes or changes it, nor the other entries of its hook event, and never writes this file from a shell. Other settings in it may be edited with Edit or Write. The owner may run `specone init` to add the hook again.\"}}\n\n\n======================================================================\nFAIL: test_GUARD_SELF_AC03_restore_of_a_specs_folder_without_proof_files (tests.test_guard_self.AmendedClausesTest.test_GUARD_SELF_AC03_restore_of_a_specs_folder_without_proof_files)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 665, in test_GUARD_SELF_AC03_restore_of_a_specs_folder_without_proof_files\n    self.assertEqual(hook(bash(\"git checkout HEAD~1 -- specs/notes/\", self.cwd)), \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '{\"hookSpecificOutput\": {\"hookEventName\": [270 chars]}}\\n' != ''\n- {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"specone: specs/notes/ holds the approval or the findings and is written only by the specone CLI; an agent never edits it by hand. Use the specone command that records the change, or ask the owner.\"}}\n\n\n======================================================================\nFAIL: test_GUARD_SELF_AC06_guard_help_names_git_restores (tests.test_guard_self.ReviewFixesTest.test_GUARD_SELF_AC06_guard_help_names_git_restores)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 466, in test_GUARD_SELF_AC06_guard_help_names_git_restores\n    self.assertIn(phrase, text)  # spec sync round 3 (AC06)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 'git checkout <rev> --' not found in \"usage: specone guard [-h] [--json] [--root PATH] [--host {codex,copilot,gemini}] PreToolUse hook: refuse secret files, human-only commands, proof-file writes and writes to the guard's own launcher and hook files, also git restores of them from a revision and readable patches (reads hook JSON on stdin) options: -h, --help show this help message and exit --json print machine-readable JSON --root PATH project root (default: nearest folder with .specone/config.toml) --host {codex,copilot,gemini} the tool that runs the hook\"\n\n----------------------------------------------------------------------\nRan 46 tests in 4.059s\n\nFAILED (failures=7)\nFAILED: 1 of 3 modules failed (3 modules, 98 tests, 5 workers (load 7.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 25,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "779acd3475821b64e63a595328abf0ea87a84352",
+      "dirty": true,
+      "duration_s": 4.381,
+      "started_at": "2026-12-28T00:28:24Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SELF\"\nOK: 3 modules, 98 tests, 8 workers (load 2.4 on 10 CPUs)\n",
+      "move_index": 25,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -561,11 +595,29 @@
       "note": "review fixes F20 (bundled and shortened -t), round-2 spec sync (folders count only when they hold a guard file; patch text read only from heredocs and here-strings)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T00:21:52Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-28T00:25:16Z",
+      "by": "specone",
+      "note": "review fixes F25 F26 and round-3 spec sync (unopenable hook file, specs folder restores, guard help)",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "4d88953b3ac0d7efde411e06e384902715b71c23",
-    "at": "2026-12-28T00:19:02Z"
+    "commit": "779acd3475821b64e63a595328abf0ea87a84352",
+    "at": "2026-12-28T00:24:46Z"
   },
   "previous_ac_hashes": {
     "GUARD-SELF-AC01": "ec04ce4fef8aa2b98fd3dd3f254d2f3608309ed33fd412adbe30d1fd9296df7e",

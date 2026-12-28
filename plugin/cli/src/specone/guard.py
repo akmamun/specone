@@ -2169,12 +2169,13 @@ def _folder_targets(words: list[str]) -> list[str]:
     if tool in ("rm", "rmdir") or tool in PS_REMOVES:
         return [REMOVED + arg for arg in args]
     moves = tool == "mv" or tool in PS_MOVES or tool in PS_RENAMES
-    if moves and "-t" in words:  # `mv -t <folder> <source>...`: every word may be a source
-        return [REMOVED + arg for arg in args]
+    folder = _target_folder(words[1:])
+    if moves and folder:  # `mv -t <folder> <source>...`: every word may be a source
+        return [REMOVED + arg for arg in args] + [NAMED + folder[0]]
     if moves:
         return [REMOVED + arg for arg in args[:-1]] + [NAMED + arg for arg in args[-1:]]
     if tool in ("cp", "ln") or tool in PS_COPIES:
-        return [NAMED + folder for folder in _target_folder(words[1:]) or args[-1:]]
+        return [NAMED + target for target in folder or args[-1:]]
     return []
 
 
@@ -2279,11 +2280,6 @@ def _restored_guarded(value: str, cwd: str) -> str | None:
         return path
     full = posixpath.normpath(_join(cwd.replace("\\", "/"), path) if cwd else path)
     glob = any(char in path for char in GLOB_CHARS)
-    root = _project_root(cwd)
-    inside = posixpath.relpath(full, root).lower().split("/") if root else []
-    folder = glob or path.endswith("/") or os.path.isdir(full)
-    if inside[:1] == ["specs"] and folder:  # the specs folder, or a folder or glob in it (F1)
-        return path
     for guarded in _guarded_files(cwd):
         if guarded == full or guarded.startswith(full.rstrip("/") + "/"):
             return path
@@ -2560,6 +2556,11 @@ def _proof_name(path: str, cwd: str) -> bool:
         return False
 
 
+# A short-flag bundle with `t` before any letter that takes a value (`-S`, and
+# `install`'s `-g`, `-m`, `-o`), which would end the bundle (GUARD-SELF review).
+TARGET_BUNDLE = re.compile(r"-[^-Sgmot][^Sgmot]*t|-t")
+
+
 def _target_option(word: str, after: list[str] | None = None) -> tuple[str | None, bool]:
     """The folder a `-t` target option names, and whether it is the next word.
 
@@ -2573,7 +2574,7 @@ def _target_option(word: str, after: list[str] | None = None) -> tuple[str | Non
             return None, False
         if eq:
             return value, False
-    elif word.startswith("-") and "t" in word[1:]:
+    elif TARGET_BUNDLE.match(word):
         rest = word[word.index("t", 1) + 1 :]
         if rest:
             return rest, False
@@ -3366,8 +3367,8 @@ def _hook_events(path: str) -> tuple[str | None, dict[str, Any] | None]:
         with open(path, "rb") as handle:
             raw = handle.read()
         text = raw.decode("utf-8")
-    except OSError:
-        return None, None
+    except OSError:  # its text is unknown: only a file whose text holds the hook counts
+        return None, {}
     except UnicodeError:  # counts only when its text holds the hook (GUARD-SELF-AC02)
         held = GUARD_COMMAND.encode() in raw and b"specone" in raw
         return None, None if held else {}
@@ -3379,7 +3380,7 @@ def _hook_events(path: str) -> tuple[str | None, dict[str, Any] | None]:
 
 
 def _has_hook_text(path: str) -> bool:
-    """Whether a file holds the guard command text, read in parts (unreadable: True)."""
+    """Whether a file holds the guard command text, read in parts (unreadable: False)."""
     word = GUARD_COMMAND.encode()
     tail = b""
     try:
@@ -3388,8 +3389,8 @@ def _has_hook_text(path: str) -> bool:
                 if word in tail + part:
                     return True
                 tail = part[-len(word) :]
-    except OSError:
-        return True
+    except OSError:  # its text is unknown
+        return False
     return False
 
 
@@ -4356,7 +4357,8 @@ def register(subparsers: Subparsers) -> None:
         (
             "PreToolUse hook: refuse secret files, human-only commands, proof-file "
             "writes and writes to the guard's own launcher and hook files, also git "
-            "restores of them from a revision and readable patches (reads hook JSON on stdin)"
+            "restores of proof-file and guard files from a revision (`git checkout <rev> --`, "
+            "`git restore --source`) and readable patches (reads hook JSON on stdin)"
         ),
         needs_config=False,
     )

@@ -445,7 +445,7 @@ class ReviewFixesTest(unittest.TestCase):
     def test_GUARD_SELF_AC03_powershell_restores_and_moves_are_refused(self) -> None:
         # review F11, F12: the PowerShell branch reads the same forms; `mv -t` sources count.
         (self.root / "specs/features/x").mkdir(parents=True)
-        (self.root / "specs/features/x/spec.md").write_text("x")
+        (self.root / "specs/features/x/state.json").write_text("{}")  # a folder that holds one
         for data in (
             call("PowerShell", self.cwd, command="git checkout HEAD~1 -- specs/features/x"),
             call("PowerShell", self.cwd, command="git restore -s HEAD~1 .specone/bin/specone"),
@@ -462,6 +462,8 @@ class ReviewFixesTest(unittest.TestCase):
         text = " ".join(out.split())
         self.assertIn("launcher", text)
         self.assertIn("git restores", text)
+        for phrase in ("git checkout <rev> --", "git restore --source", "proof-file"):
+            self.assertIn(phrase, text)  # spec sync round 3 (AC06)
 
 
 class InitAllowedAC05Test(unittest.TestCase):
@@ -572,6 +574,14 @@ class AmendedClausesTest(unittest.TestCase):
         for command in ("cp -rt .github x/hooks", "ln -st .specone/bin x", "cp --targ=.github x"):
             with self.subTest(command=command):  # review round 2: bundled and shortened `-t`
                 self.assertIn(SELF_REASON, reason(bash(command, self.cwd)))
+        for command in (  # review round 3: moves with `-t`, values bundled before `t`
+            "mv --target-directory=.github x",
+            "mv -ft.github x",
+            "install -gstaff evil .specone/bin/specone",
+            "cp -Sxt evil .specone/bin/specone",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(SELF_REASON, reason(bash(command, self.cwd)))
         other = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         for command in ("cp notes.txt .", "mv notes.txt .", "rm -rf .specone", "cp x .github"):
             with self.subTest(command=command):  # no guard file in that folder (spec sync)
@@ -636,6 +646,26 @@ class AmendedClausesTest(unittest.TestCase):
         (self.root / rel).write_bytes(b"\xff" + HOOK.format(host="gemini").encode())
         write = call("Write", self.cwd, file_path=rel, content="{}")
         self.assertIn("specone guard hook", reason(write))
+
+    @unittest.skipIf(os.name == "nt" or os.geteuid() == 0, "POSIX modes, not root")
+    def test_GUARD_SELF_AC02_file_that_cannot_be_opened_is_not_checked(self) -> None:
+        # spec sync round 3: only a file whose text holds the hook counts.
+        (self.root / ".gemini").mkdir()
+        path = self.root / ".gemini/settings.json"
+        path.write_text("{}")
+        path.chmod(0)
+        self.addCleanup(path.chmod, 0o644)
+        write = call("Write", self.cwd, file_path=".gemini/settings.json", content="{}")
+        self.assertEqual(hook(write), "")
+
+    def test_GUARD_SELF_AC03_restore_of_a_specs_folder_without_proof_files(self) -> None:
+        # spec sync round 3: a folder counts only when it holds a guarded file.
+        (self.root / "specs/notes").mkdir(parents=True)
+        (self.root / "specs/notes/a.md").write_text("x")
+        self.assertEqual(hook(bash("git checkout HEAD~1 -- specs/notes/", self.cwd)), "")
+        (self.root / "specs/features/x").mkdir(parents=True)
+        (self.root / "specs/features/x/state.json").write_text("{}")
+        self.assertNotEqual(reason(bash("git checkout HEAD~1 -- specs/", self.cwd)), "")
 
     def test_GUARD_SELF_AC02_chmod_of_a_shared_hook_file_is_not_checked(self) -> None:
         # spec sync: AC01's `chmod` rule is for the AC01 files only.

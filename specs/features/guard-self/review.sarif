@@ -9,6 +9,9 @@
           "version": "0.33.0",
           "rules": [
             {
+              "id": "security/bundled-flag-value-misread"
+            },
+            {
               "id": "security/bundled-target-flag-bypass"
             },
             {
@@ -34,6 +37,9 @@
             },
             {
               "id": "security/patch-tool-regex-quadratic"
+            },
+            {
+              "id": "security/piped-patch-text-unchecked"
             },
             {
               "id": "security/planted-gitmodules-relative-launcher"
@@ -64,6 +70,9 @@
             },
             {
               "id": "spec-compliance/guard-help-omits-git-restores"
+            },
+            {
+              "id": "spec-compliance/move-target-option-missed"
             },
             {
               "id": "spec-compliance/restore-specs-folder-overrefuses"
@@ -815,7 +824,7 @@
           "ruleId": "security/planted-gitmodules-relative-launcher",
           "level": "warning",
           "message": {
-            "text": "The launcher is compared against what init would write for the current project and environment, so a project-planted input to that choice remains the accepted open gap."
+            "text": "The accepted gap is unchanged: the launcher match is built from init.choose_launcher on the project root and environment."
           },
           "locations": [
             {
@@ -837,14 +846,14 @@
             "file": "plugin/cli/src/specone/owner.py",
             "line": 393,
             "ac": "GUARD-SELF-AC04",
-            "summary": "The launcher is compared against what init would write for the current project and environment, so a project-planted input to that choice remains the accepted open gap.",
+            "summary": "The accepted gap is unchanged: the launcher match is built from init.choose_launcher on the project root and environment.",
             "evidence": "chosen = init.choose_launcher(project.root, init.default_cli_bin(), os.environ)",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T15:15:41Z",
-            "seen_commit": "4d88953b3ac0d7efde411e06e384902715b71c23",
+            "seen_commit": "779acd3475821b64e63a595328abf0ea87a84352",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -999,7 +1008,8 @@
         },
         {
           "ruleId": "spec-compliance/folder-targets-reparses-copy",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_target_folder finds -t only as its own word or as a -t<dir> prefix, so combined short flags such as `cp -rt .github/hooks specone.json` fall back to the last argument."
           },
@@ -1028,14 +1038,26 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:04:04Z",
             "seen_commit": "4d88953b3ac0d7efde411e06e384902715b71c23",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T00:24:46Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "779acd3475821b64e63a595328abf0ea87a84352",
+              "at": "2026-12-28T00:24:46Z",
+              "claim": true
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "09a971a0a03a849a7194d26a2bd0e8b9d19a8c9756cd4f6d736061f46ff1605d"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "779acd3475821b64e63a595328abf0ea87a84352",
+              "evidence": "_target_folder and _copy_targets use _target_option (bundled -rt, -ft<dir>, --targ[=]).",
+              "at": "2026-12-28T00:24:45Z"
             }
           }
         },
@@ -1043,7 +1065,7 @@
           "ruleId": "security/shared-hook-folder-removal",
           "level": "error",
           "message": {
-            "text": "Removing or moving the folder that holds a shared hook file (`rm -rf .gemini`, `mv .codex x`) is still not refused, so the agent can drop the guard hook."
+            "text": "Removing or moving the folder that holds a shared hook file (`rm -rf .gemini`, `mv .codex x`) is still not refused."
           },
           "locations": [
             {
@@ -1052,7 +1074,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 3435
+                  "startLine": 2143
                 }
               }
             }
@@ -1063,16 +1085,16 @@
             "severity": "major",
             "slug": "shared-hook-folder-removal",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 3435,
+            "line": 2143,
             "ac": "GUARD-SELF-AC02",
-            "summary": "Removing or moving the folder that holds a shared hook file (`rm -rf .gemini`, `mv .codex x`) is still not refused, so the agent can drop the guard hook.",
-            "evidence": "hook_file_write passes only _self_targets as more; shared() checks only the file path itself.",
+            "summary": "Removing or moving the folder that holds a shared hook file (`rm -rf .gemini`, `mv .codex x`) is still not refused.",
+            "evidence": "SELF_FOLDERS has no .gemini or .codex entry.",
             "verified": false,
             "cwe": "CWE-284",
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T00:04:04Z",
-            "seen_commit": "4d88953b3ac0d7efde411e06e384902715b71c23",
+            "seen_commit": "779acd3475821b64e63a595328abf0ea87a84352",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -1083,7 +1105,8 @@
         },
         {
           "ruleId": "spec-compliance/folder-targets-docstring-stale",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The _folder_targets docstring still says NAMED marking keeps `cp notes.txt .` allowed."
           },
@@ -1112,20 +1135,33 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:18:53Z",
             "seen_commit": "4d88953b3ac0d7efde411e06e384902715b71c23",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T00:24:46Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "779acd3475821b64e63a595328abf0ea87a84352",
+              "at": "2026-12-28T00:24:46Z",
+              "claim": true
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "09a971a0a03a849a7194d26a2bd0e8b9d19a8c9756cd4f6d736061f46ff1605d"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "779acd3475821b64e63a595328abf0ea87a84352",
+              "evidence": "_folder_targets docstring updated.",
+              "at": "2026-12-28T00:24:45Z"
             }
           }
         },
         {
           "ruleId": "spec-compliance/self-targets-docstring-chmod",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The _self_targets docstring still says chmod arguments are marked SELF_ONLY, but they are now marked CHMOD."
           },
@@ -1154,20 +1190,33 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:18:53Z",
             "seen_commit": "4d88953b3ac0d7efde411e06e384902715b71c23",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T00:24:46Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "779acd3475821b64e63a595328abf0ea87a84352",
+              "at": "2026-12-28T00:24:46Z",
+              "claim": true
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "09a971a0a03a849a7194d26a2bd0e8b9d19a8c9756cd4f6d736061f46ff1605d"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "779acd3475821b64e63a595328abf0ea87a84352",
+              "evidence": "_self_targets docstring says CHMOD.",
+              "at": "2026-12-28T00:24:45Z"
             }
           }
         },
         {
           "ruleId": "security/bundled-target-flag-bypass",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A copy or link whose -t is bundled with other short flags (`cp -ft .specone/bin <src>/specone`), or that uses a shortened long option (`--target=`), writes into the launcher folder without a refusal."
           },
@@ -1196,9 +1245,147 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:19:02Z",
             "seen_commit": "4d88953b3ac0d7efde411e06e384902715b71c23",
+            "fixed_at": "2026-12-28T00:24:46Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "779acd3475821b64e63a595328abf0ea87a84352",
+              "at": "2026-12-28T00:24:46Z",
+              "claim": true
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "09a971a0a03a849a7194d26a2bd0e8b9d19a8c9756cd4f6d736061f46ff1605d"
+            },
+            "fix_claim": {
+              "lens": "security",
+              "commit": "779acd3475821b64e63a595328abf0ea87a84352",
+              "evidence": "_target_option reads -ft, -rt, --target=, --targ in _copy_targets and _target_folder.",
+              "at": "2026-12-28T00:24:46Z"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/move-target-option-missed",
+          "level": "error",
+          "message": {
+            "text": "The move branch of _folder_targets checks only the exact word -t, not _target_option, so `mv --target-directory=.github x` and `mv -ft.github x` are not refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2172
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F25",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "move-target-option-missed",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2172,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "The move branch of _folder_targets checks only the exact word -t, not _target_option, so `mv --target-directory=.github x` and `mv -ft.github x` are not refused.",
+            "evidence": "guard.py:2168 drops '-' words; 2172 `if moves and \"-t\" in words`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T00:24:45Z",
+            "seen_commit": "779acd3475821b64e63a595328abf0ea87a84352",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "09a971a0a03a849a7194d26a2bd0e8b9d19a8c9756cd4f6d736061f46ff1605d"
+            }
+          }
+        },
+        {
+          "ruleId": "security/bundled-flag-value-misread",
+          "level": "error",
+          "message": {
+            "text": "Any short-option word that contains a t is taken as a -t target option even when an earlier letter takes a value, so `install -gstaff evil .specone/bin/specone` or `cp -Sxt evil .specone/bin/specone` takes evil as the target folder and misses the launcher."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2576
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F26",
+            "lens": "security",
+            "severity": "major",
+            "slug": "bundled-flag-value-misread",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2576,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "Any short-option word that contains a t is taken as a -t target option even when an earlier letter takes a value, so `install -gstaff evil .specone/bin/specone` or `cp -Sxt evil .specone/bin/specone` takes evil as the target folder and misses the launcher.",
+            "evidence": "_target_option: word.startswith('-') and 't' in word[1:].",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T00:24:46Z",
+            "seen_commit": "779acd3475821b64e63a595328abf0ea87a84352",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "09a971a0a03a849a7194d26a2bd0e8b9d19a8c9756cd4f6d736061f46ff1605d"
+            }
+          }
+        },
+        {
+          "ruleId": "security/piped-patch-text-unchecked",
+          "level": "warning",
+          "message": {
+            "text": "Patch headers are read only from heredocs and here-strings (as AC03 says); a patch piped in by echo or printf, or by process substitution, is not checked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2452
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F27",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "piped-patch-text-unchecked",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2452,
+            "ac": "GUARD-SELF-AC03",
+            "summary": "Patch headers are read only from heredocs and here-strings (as AC03 says); a patch piped in by echo or printf, or by process substitution, is not checked.",
+            "evidence": "_patch_write texts from _heredoc_scan and _here_strings only.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T00:24:46Z",
+            "seen_commit": "779acd3475821b64e63a595328abf0ea87a84352",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -1211,19 +1398,16 @@
       "properties": {
         "spec_id": "GUARD-SELF",
         "last_review": {
-          "commit": "4d88953b3ac0d7efde411e06e384902715b71c23",
+          "commit": "779acd3475821b64e63a595328abf0ea87a84352",
           "spec_sha256": "af23f5da805043b1d8cb8035c39d69407d1f16bb7aa95794faa53acb69cc3b55",
           "ac_sha256": "bcd6dfff053cfed48463f043bfe3037002dece475e72a2e07ad941dc8dcd1754",
-          "at": "2026-12-28T00:19:02Z",
+          "at": "2026-12-28T00:24:46Z",
           "lenses": {
-            "spec-compliance": "4d88953b3ac0d7efde411e06e384902715b71c23",
-            "security": "4d88953b3ac0d7efde411e06e384902715b71c23"
+            "spec-compliance": "779acd3475821b64e63a595328abf0ea87a84352",
+            "security": "779acd3475821b64e63a595328abf0ea87a84352"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
