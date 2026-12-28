@@ -1,22 +1,23 @@
 ---
 id: GUARD-HINT
-title: Fail closed on PowerShell `=#`, chained `!` hints and an earlier `GIT_ICASE_PATHSPECS`
+title: Fail closed on PowerShell `=#`, chained `!` hints and an earlier `GIT_ICASE_PATHSPECS`; tell the owner to message the agent
 status: draft
 owner: akmamun
 app: cli
 code: []
 tests: []
-depends_on: [MINOR-CLEANUP, GUARD-GAPS-THREE]
+depends_on: [MINOR-CLEANUP, GUARD-GAPS-THREE, CLI-APPROVE, OWNER-NEXT]
 last_reviewed: 2026-12-28
 ---
 
-# Fail closed on PowerShell `=#`, chained `!` hints and an earlier `GIT_ICASE_PATHSPECS`
+# Fail closed on PowerShell `=#`, chained `!` hints and an earlier `GIT_ICASE_PATHSPECS`; tell the owner to message the agent
 
 ## Purpose
 
 The specone guard reads each shell command an agent wants to run and refuses
-human-only commands, such as `specone approve`. The MINOR-CLEANUP review
-found two small gaps, and the owner approved fixing both.
+human-only commands, such as `specone approve`. This spec fixes four
+small gaps the owner approved: two from the MINOR-CLEANUP review, one from
+the GUARD-GAPS-THREE review, and one owner request.
 
 First, in PowerShell the guard still treats `=#` after a `$name` as the start
 of a comment. An agent can put that pair in the middle of a line, as in
@@ -36,6 +37,12 @@ right before `git`. An agent can set it earlier in the same call, as in
 back a proof file. The owner added this fix to this spec. After this spec,
 any earlier setting of that variable in the call is enough.
 
+Fourth, when the owner runs `specone approve` or `specone findings waive`
+as a `!` command in Codex or Claude Code, the command runs only in the
+shell: no agent turn starts, so the build waits until the owner sends a
+message. Today the output does not say so. After this spec, a successful
+approve or waive ends with a line that tells the owner what to send.
+
 ## Users and scenarios
 
 - An agent runs a PowerShell command; a crafted `=#` must not hide a chained
@@ -43,6 +50,8 @@ any earlier setting of that variable in the call is enough.
 - An owner in Codex or Copilot CLI reads a refusal of `--force` or a `gh`
   approval and must not be asked to run commands the agent chained onto it
   with one `!` line.
+- An owner approves a spec or waives findings with a `!` command and must
+  learn that the agent waits for a message.
 - An agent sets `GIT_ICASE_PATHSPECS` earlier in a call, then rolls back a
   path from an older revision; the guard must refuse it.
 
@@ -56,6 +65,9 @@ any earlier setting of that variable in the call is enough.
 - When a call names `GIT_ICASE_PATHSPECS` before a rollback from a
   revision in the same call, the system shall refuse the call with the
   proof-file reason.
+- When `specone approve` or `specone findings waive` succeeds, the system
+  shall end its text with a `Next:` line that tells the owner to send the
+  agent "continue" and the spec IDs.
 
 ## Acceptance criteria
 
@@ -111,6 +123,31 @@ any earlier setting of that variable in the call is enough.
   GIT_ICASE_PATHSPECS=1` stays allowed, and `export GIT_ICASE_PATHSPECS=1
   && git checkout -- ':/'` with no revision stays allowed
 
+### GUARD-HINT-AC04: A successful approve or waive tells the owner to message the agent
+
+- **Given** a spec `<ID>` that `specone approve` can approve, or open
+  findings of `<ID>` that `specone findings waive` can waive (the text is
+  the same in every tool)
+- **When** `specone approve <ID>` (also with no ID, where it picks `<ID>`)
+  or `specone findings waive <ID> <finding>... --type <type> --reason
+  <text>` succeeds, without `--json`
+- **Then** its text output keeps every line it prints today and ends with
+  one more line: `Next: tell your agent "continue <ID>"`, also when other
+  open blockers of `<ID>` remain after the waive
+- **And** `specone approve A B`, when both are approved, ends with one line
+  `Next: tell your agent "continue A B"`; each `<ID>` is the spec's ID as
+  in the result (`data.id`), also when a folder name was typed, in typed
+  order
+- **And** a refused or failed call (exit 1 or 2, such as a stale or
+  unknown spec, one refused ID of several, or an unknown finding) prints no
+  `Next:` line (fail closed)
+- **And** the `--json` output, every exit code, `specone approve --pr` and
+  `--baseline`, and `specone audit waive` are unchanged
+- **And** `specone owner approve` and `specone owner waive` (the
+  `/specone:approve` and `/specone:waive` skills) still end with exactly one
+  `Next:` line, their own next step (OWNER-NEXT-AC01, OWNER-NEXT-AC02): the
+  new line is not added there
+
 ## Constraints and non-goals
 
 - Amends these approved ACs, each by an `Amended by GUARD-HINT` History line
@@ -129,6 +166,11 @@ any earlier setting of that variable in the call is enough.
     `GIT_ICASE_PATHSPECS=<any value>` before `git`": after this spec, a
     setting of `GIT_ICASE_PATHSPECS` anywhere earlier in the same call
     also counts (AC03).
+  - CLI-APPROVE-AC06: "the text prints one line per ID": after this
+    spec, a fully successful call adds one `Next:` line at the end (AC04).
+  - OWNER-NEXT (Constraints, not an AC): "in other tools the owner runs
+    `specone approve` directly, whose text is unchanged": after this spec,
+    that text ends with the AC04 `Next:` line.
 - AC01 may refuse a harmless PowerShell line whose comment, after `=#`,
   names a human-only command; that is on purpose (fail closed). The guard
   stays best effort on command text (HUMAN-ONLY).
@@ -137,12 +179,31 @@ any earlier setting of that variable in the call is enough.
 - AC03 matches the variable name, not a parsed assignment. Examples of
   forms it covers: `export`, a bare assignment, `env`, `declare -x`,
   `typeset -x`, PowerShell `$env:` and `Set-Item env:`. A mention in a
-  comment or a string, or a later `unset`, also refuses (fail closed). A
+  comment or a string, a longer name that holds it, or a later `unset`,
+  also refuses (fail closed). A
   harmless rollback of a path that is not a proof file is then refused
   too; the owner runs it in a terminal.
 - AC03 reads only the text of the current call. A `GIT_ICASE_PATHSPECS`
   already in the environment, or set by an earlier tool call, is not seen;
   the guard stays best effort on command text (HUMAN-ONLY).
+- AC04: a `!` command in Codex or Claude Code runs only in the shell and
+  starts no agent turn, so the owner must send a message. In Claude Code
+  the `/specone:approve` skill already runs inside an agent turn and goes
+  on with the build (FLOW-SHIP-AC01), so `specone owner` keeps its own
+  single `Next:` line. AC04 adds no JSON field.
+- AC04's line is added only where the CLI prints the text of a top-level
+  `specone approve` or `specone findings waive` call. It is never part of
+  the result text that `specone owner` reuses, so the owner step keeps its
+  single `Next:` line (OWNER-NEXT-AC02).
+- AC04's line is an instruction, not text to type: a deliberate exception
+  to the skills' "`Next:` is exactly what the owner types" rule, in the
+  owner's own wording. An agent that receives `continue <ID>` re-reads the
+  state of `<ID>` and goes on from `specone next <ID>`, as the skills'
+  owner-step rule says; no skill text changes.
+- AC04 leaves `--pr` out: `specone approve --pr` approves from a pull
+  request and usually runs outside an agent session. The HUMAN-ONLY
+  scenario "the owner runs it and the build goes on" now means: after a
+  `!` command, the owner sends `continue <ID>`.
 - AC02 adds no operator beyond the owner's list; redirections (`>`, `<`)
   keep the `!` form.
 - The terminal form still shows the whole refused line, as today; the owner
@@ -169,6 +230,8 @@ any earlier setting of that variable in the call is enough.
 - **Proof file:** a file that records a spec's approval or review, such as
   `state.json`; the proof-file reason is the refusal text the guard gives
   for it (GUARD-SELF).
+- **Agent turn:** one reply of the coding agent; a `!` command does not
+  start one.
 - **`$name`:** `$` followed by letters, digits, `_` or `:`, such as `$x` or
   `$env:X`.
 
@@ -186,6 +249,13 @@ any earlier setting of that variable in the call is enough.
   Constraints); line-break, `env` and `Set-Item` examples; an allowed
   setting after the rollback; scope of the current call only; Glossary
   entries; `depends_on` names GUARD-GAPS-THREE.
+- 2026-12-28: fresh spec-reviewer pass on AC03 and AC04, 12 findings (1
+  major, 7 minor, 4 nit), applied: where the AC04 line is added (never in
+  `specone owner` text), how `<ID>` is resolved, open blockers left after
+  a waive, `--pr` left out with its reason, the `Next:` wording kept as
+  the owner's (a stated exception), how an agent resumes, History lines;
+  AC03 also counts a longer name. Not applied: a HUMAN-ONLY History line
+  (its scenario is no AC; noted in Constraints).
 
 ## History
 
@@ -193,4 +263,7 @@ any earlier setting of that variable in the call is enough.
   review F1 and F2.
 - 2026-12-28: AC03 added, owner decision, from the GUARD-GAPS-THREE review
   F7; amends GUARD-GAPS-THREE-AC02.
+- 2026-12-28: AC04 added, owner decision: a successful direct approve or
+  waive ends with `Next: tell your agent "continue <ID>"`; amends
+  CLI-APPROVE-AC06 and the OWNER-NEXT Constraints.
 - 2026-12-28: GUARD-HINT-AC03 amended: Owner decision: add GUARD-HINT-AC03 (GUARD-GAPS-THREE review F7): a rollback from a revision is refused with the proof-file reason when GIT_ICASE_PATHSPECS is named anywhere earlier in the same call; amends GUARD-GAPS-THREE-AC02.
