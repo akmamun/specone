@@ -83,6 +83,10 @@ The detailed log of how 0.1.0 was built is in
   `runner.py --replay <transcript>` scores a saved transcript against a
   scenario offline, as a free check before a paid `make release-eval`
   (EVAL-REPLAY).
+- `make test-spec` also finds the eval tools' tests (`evals/*/tests`),
+  `make check` runs the agent and A/B eval tests as a fifth job, `evals`,
+  and the spec skill asks drafts of a guard or parser to name their
+  fail-closed rules in the ACs (TEST-SPEC-EVALS).
 
 ### Fixed
 

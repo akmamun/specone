@@ -1,10 +1,10 @@
 ---
 id: TEST-SPEC-EVALS
 title: make test-spec finds eval tool tests, and drafts name fail-closed rules
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [scripts/test_spec.py, scripts/par_tests.py, Makefile, CONTRIBUTING.md, plugin/skills/spec/new-spec.md, plugin/cli/tests/test_eval_replay.py]
+code: [scripts/test_spec.py, scripts/par_tests.py, Makefile, CONTRIBUTING.md, plugin/skills/spec/new-spec.md, plugin/cli/tests/test_eval_replay.py, plugin/cli/src/specone/templates/skills/specone-spec/new-spec.md]
 tests: [plugin/cli/tests/]
 depends_on: [TEST-FAST, AGENT-LOOP, EVAL-REPLAY, SKILL-SPEC]
 last_reviewed: 2026-12-28
@@ -104,3 +104,4 @@ ACs while it is drafted, not after a review finds the gap.
 
 - 2026-12-28: Created.
 - 2026-12-28: Spec review applied: AC02 names the folder in the zero-tests message (`scripts/par_tests.py` added to `code:`) and the doc updates; Constraints say mass and corpus tests run strict in `make test-spec`; Glossary explains the route.
+- 2026-12-28: Done (full lane); change note changes/2026-12-28-test-spec-evals.md.

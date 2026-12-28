@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.34.0",
+          "rules": [
+            {
+              "id": "spec-compliance/ci-comment-four-jobs"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/ci-comment-four-jobs",
+          "level": "note",
+          "message": {
+            "text": "The ci.yml comment still says `make check` runs all four jobs in parallel; it now runs five (evals added)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/ci.yml"
+                },
+                "region": {
+                  "startLine": 62
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "ci-comment-four-jobs",
+            "file": ".github/workflows/ci.yml",
+            "line": 62,
+            "ac": "TEST-SPEC-EVALS-AC02",
+            "summary": "The ci.yml comment still says `make check` runs all four jobs in parallel; it now runs five (evals added).",
+            "evidence": "ci.yml:62 `(`make check`: all four in parallel,`; Makefile check recipe now passes evals as a fifth job (AC02). ci.yml is not in the plan's files, so a fix needs a replan.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T13:52:44Z",
+            "seen_commit": "04d2edcbf0ed716c40aa51864c63798e5796860b",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "a283cc926fc55b19d93b39413a6a7ba759f0b09bdefce172be96d941253224df"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "TEST-SPEC-EVALS",
+        "last_review": {
+          "commit": "04d2edcbf0ed716c40aa51864c63798e5796860b",
+          "spec_sha256": "8310c7b5b44dd9b0f59b8f880bf2b1771c1545de12eb06b6becfcbfa4a2bde01",
+          "ac_sha256": "fb57e574e7ca10a58d6a045a3d314b00a05e987effabd2d97966149f77708317",
+          "at": "2026-12-28T13:52:44Z",
+          "lenses": {
+            "spec-compliance": "04d2edcbf0ed716c40aa51864c63798e5796860b",
+            "security": "04d2edcbf0ed716c40aa51864c63798e5796860b"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

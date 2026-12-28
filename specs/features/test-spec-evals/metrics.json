@@ -28,5 +28,50 @@
       "at": "2026-12-28T13:26:41Z"
     }
   ],
-  "summary": null
+  "summary": {
+    "recorded_at": "2026-12-28T14:09:24Z",
+    "questions": 0,
+    "spec_findings": 4,
+    "tokens": null,
+    "findings": {
+      "by_severity": {
+        "blocker": 0,
+        "major": 0,
+        "minor": 0,
+        "nit": 1
+      },
+      "by_lens": {
+        "spec-compliance": 1
+      },
+      "by_status": {
+        "open": 1,
+        "fixed": 0,
+        "waived": 0
+      },
+      "waived_by_type": {
+        "false-positive": 0,
+        "accepted-risk": 0,
+        "wont-fix": 0,
+        "untyped": 0
+      }
+    },
+    "rework_loops": 0,
+    "forced_moves": 0,
+    "seconds_per_state": {
+      "draft": 168.0,
+      "spec_review": 962.0,
+      "approved": 127.0,
+      "planned": 17.0,
+      "implementing": 278.0,
+      "reviewing": 179.0
+    },
+    "acs": 4,
+    "tested_acs": 4,
+    "ac_coverage": 1.0,
+    "lane": "full",
+    "tokens_by_step": null,
+    "agent_runs": null,
+    "build_seconds": 601.0,
+    "verify_rounds_total": 0
+  }
 }
