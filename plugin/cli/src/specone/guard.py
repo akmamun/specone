@@ -3719,13 +3719,13 @@ def _shell_string(words: list[str]) -> tuple[str | None, bool]:
     A bare shell (`bash`, `sh -s`) reads its commands from stdin.
     """
     index = _command_index(words)
-    if index is None:
-        return None, False
-    name = words[index].replace("\\", "/").rsplit("/", 1)[-1]
-    if name == "eval":
+    name = None if index is None else words[index].replace("\\", "/").rsplit("/", 1)[-1]
+    if name == "eval" and index is not None:
         return (" ".join(words[index + 1 :]) or None), False
-    if name not in SHELLS:
-        return None, False
+    if index is None or name not in SHELLS:
+        index = _shell_after_option(words)  # spec sync: `env -i bash -c ...`
+        if index is None:
+            return None, False
     has_c, has_s, operand = _shell_options(words, index + 1)
     if has_c:
         return (words[operand] if operand < len(words) else None), False
@@ -3734,6 +3734,28 @@ def _shell_string(words: list[str]) -> tuple[str | None, bool]:
     stdin = operand >= len(words) or words[operand] in STDIN_NAMES
     stdin = stdin or any(mark in words[operand] for mark in "$`")
     return None, has_s or stdin
+
+
+def _shell_after_option(words: list[str]) -> int | None:
+    """The index of a shell word right after a wrapper's option (`sudo -E bash`), else None.
+
+    `_command_index` reads that word as the option's value; as a shell it is
+    read too, failing closed (GUARD-SHELL-AC01, spec sync).
+    """
+    wrapped = after_option = False
+    for index, word in enumerate(words):
+        name = word.replace("\\", "/").rsplit("/", 1)[-1]
+        if name in VARIABLE_WRAPPERS:
+            wrapped, after_option = True, False
+        elif word.startswith("-") and wrapped:
+            after_option = True
+        elif after_option and name in SHELLS:
+            return index
+        elif not (after_option or ASSIGNMENT.fullmatch(word)):
+            return None
+        else:
+            after_option = False
+    return None
 
 
 ECHO_FLAG = re.compile(r"-[neE]+")
@@ -3939,7 +3961,7 @@ def _ps_statement_end(command: str, start: int) -> int:
     quote = ""
     index = start
     while index < len(command):
-        char = command[index]
+        char = command[index].translate(PS_CURLY_QUOTES)  # review F42
         if quote:
             if char == "`" and quote == '"':
                 index += 1
@@ -3953,7 +3975,23 @@ def _ps_statement_end(command: str, start: int) -> int:
     return index
 
 
-PS_WORD_BREAKS = " \t\r\n;(){},|&="
+PS_WORD_BREAKS = " \t\r\n;(){},|&"
+
+
+def _ps_comment_start(command: str, index: int) -> bool:
+    """Whether a `#` at `index` starts a comment: at a word break, or after a separate `=`.
+
+    In `--opt=#x` the `#` is part of the word; in `$x =#` and `$x=#` it starts a comment.
+    """
+    before = command[index - 1 : index]
+    if before != "=":
+        return before in ("", *PS_WORD_BREAKS)
+    start = index - 1
+    while start > 0 and (command[start - 1].isalnum() or command[start - 1] in "_:"):
+        start -= 1
+    return (start == index - 1 and command[start - 1 : start] in ("", *PS_WORD_BREAKS)) or (
+        start < index - 1 and command[start - 1 : start] == "$"
+    )
 
 
 def _ps_skip(command: str, index: int) -> int:
@@ -3964,7 +4002,7 @@ def _ps_skip(command: str, index: int) -> int:
     if command.startswith("<#", index):
         end = command.find("#>", index + 2)
         return len(command) if end < 0 else end + 2
-    if command[index] == "#" and (index == 0 or command[index - 1] in PS_WORD_BREAKS):  # review F40
+    if command[index] == "#" and _ps_comment_start(command, index):  # review F40, F41
         end = command.find("\n", index)
         return len(command) if end < 0 else end
     return index

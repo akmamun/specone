@@ -700,5 +700,33 @@ class ReviewFixesEightTest(unittest.TestCase):
                 self.assertIn(HUMAN, reason(ps(command)))
 
 
+class ReviewFixesNineTest(unittest.TestCase):
+    def test_GUARD_SHELL_AC01_shell_after_a_wrapper_option(self) -> None:
+        # spec sync: a wrapper's option before the shell does not hide its -c string.
+        for command in (
+            "env -i bash -c 'specone approve X'",
+            "sudo -E bash -c 'specone approve X'",
+            "env -i bash -c 'spec''one approve X'",
+            "FOO=1 sudo -E -H /bin/sh -c 'specone approve X'",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(HUMAN, reason(bash(command)))
+
+    def test_GUARD_SHELL_AC01_wrapper_option_values_stay_allowed(self) -> None:
+        for command in ("sudo -u bash ls", "env -i make -j bash"):
+            with self.subTest(command=command):
+                self.assertEqual(hook(bash(command)), "")
+
+    def test_GUARD_SHELL_AC03_equals_hash_in_an_argument_is_no_comment(self) -> None:
+        # review F41: in argument mode `--opt=#x` is one word, not a comment.
+        command = "Write-Output --opt=#x; & ('spec'+'one') approve X"
+        self.assertIn(HUMAN, reason(ps(command)))
+
+    def test_GUARD_SHELL_AC03_curly_quotes_do_not_end_the_statement(self) -> None:
+        # review F42
+        command = "iex (\u2018echo a;\u2019+\u2018 spec\u2019+\u2018one approve X\u2019)"
+        self.assertIn(HUMAN, reason(ps(command)))
+
+
 if __name__ == "__main__":
     unittest.main()

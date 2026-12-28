@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SHELL",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -505,6 +505,23 @@
       "move_index": 34,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SHELL",
+      "command_sha256": "a82dd3d1118fe84f3052f86039077016561821e6f776db69b481fc8159657477",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c4714bf81c06712649bb878e8576806a73713fff",
+      "dirty": true,
+      "duration_s": 8.838,
+      "started_at": "2026-12-28T01:22:04Z",
+      "output_tail": "_after_a_wrapper_option (tests.test_guard_shell.ReviewFixesNineTest.test_GUARD_SHELL_AC01_shell_after_a_wrapper_option) (command=\"env -i bash -c 'specone approve X'\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 713, in test_GUARD_SHELL_AC01_shell_after_a_wrapper_option\n    self.assertIn(HUMAN, reason(bash(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC01_shell_after_a_wrapper_option (tests.test_guard_shell.ReviewFixesNineTest.test_GUARD_SHELL_AC01_shell_after_a_wrapper_option) (command=\"sudo -E bash -c 'specone approve X'\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 713, in test_GUARD_SHELL_AC01_shell_after_a_wrapper_option\n    self.assertIn(HUMAN, reason(bash(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC01_shell_after_a_wrapper_option (tests.test_guard_shell.ReviewFixesNineTest.test_GUARD_SHELL_AC01_shell_after_a_wrapper_option) (command=\"env -i bash -c 'spec''one approve X'\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 713, in test_GUARD_SHELL_AC01_shell_after_a_wrapper_option\n    self.assertIn(HUMAN, reason(bash(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC01_shell_after_a_wrapper_option (tests.test_guard_shell.ReviewFixesNineTest.test_GUARD_SHELL_AC01_shell_after_a_wrapper_option) (command=\"FOO=1 sudo -E -H /bin/sh -c 'specone approve X'\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 713, in test_GUARD_SHELL_AC01_shell_after_a_wrapper_option\n    self.assertIn(HUMAN, reason(bash(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC03_curly_quotes_do_not_end_the_statement (tests.test_guard_shell.ReviewFixesNineTest.test_GUARD_SHELL_AC03_curly_quotes_do_not_end_the_statement)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 728, in test_GUARD_SHELL_AC03_curly_quotes_do_not_end_the_statement\n    self.assertIn(HUMAN, reason(ps(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC03_equals_hash_in_an_argument_is_no_comment (tests.test_guard_shell.ReviewFixesNineTest.test_GUARD_SHELL_AC03_equals_hash_in_an_argument_is_no_comment)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 723, in test_GUARD_SHELL_AC03_equals_hash_in_an_argument_is_no_comment\n    self.assertIn(HUMAN, reason(ps(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n----------------------------------------------------------------------\nRan 58 tests in 2.491s\n\nFAILED (failures=6)\nFAILED: 1 of 5 modules failed (5 modules, 116 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 36,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -821,6 +838,15 @@
       "by": "specone",
       "note": "green",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-28T01:21:15Z",
+      "by": "akmamun",
+      "note": "Owner allows one more fix round for the AC01 wrapper-option gap and F41 F42, 2026-12-28",
+      "rework": true,
       "forced": false
     }
   ],
