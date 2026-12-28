@@ -27,7 +27,40 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "cd ../.. && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest evals.agent.tests.test_runner -k EVAL_REPLAY",
+      "command_sha256": "711f7b3885efbe9ee37a8382b79589f31c8b44a8f8b8b8387203f9169f78b65b",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "df769b677059ab55e1482ddd29bcf641c38cb209",
+      "dirty": false,
+      "duration_s": 5.494,
+      "started_at": "2026-12-28T11:47:08Z",
+      "output_tail": "input_exits_2_and_starts_no_agent\n    self.assertEqual(len(err.strip().splitlines()), 1, err)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 7 != 1 : usage: python3.15 -m unittest [-h] [--runs RUNS] [--agent-cmd AGENT_CMD]\n                              [--agent-arg AGENT_ARG] [--jobs JOBS] [--json]\n                              [--keep-failed KEEP_FAILED] [--dry-run]\n                              [--changed [BASE]] [--model-main]\n                              [--plugin-dir PLUGIN_DIR]\n                              [paths ...]\npython3.15 -m unittest: error: unrecognized arguments: --replay /var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmptwrty335/no-text.json\n\n\n======================================================================\nFAIL: test_EVAL_REPLAY_AC05_docs_name_the_free_replay_pre_check (evals.agent.tests.test_runner.EvalReplayTest.test_EVAL_REPLAY_AC05_docs_name_the_free_replay_pre_check)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/evals/agent/tests/test_runner.py\", line 1465, in test_EVAL_REPLAY_AC05_docs_name_the_free_replay_pre_check\n    self.assertIn(words, flat)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: '--replay' not found in '`python3 evals/agent/runner.py evals/init evals/help evals/spec evals/spec-review evals/install` runs each scenario its `runs` times (`--runs N` overrides) with Claude Code in headless mode (`claude -p --output-format stream-json --plugin-dir plugin`, one session resumed per answer), then prints the pass rate per scenario and exits 1 naming each scenario below its `pass_rate` (QA-MASS-AC04). Scenarios with `say = []` need no agent (all of `evals/adopt`, for example). It is a minimal runner (standard library only): check kinds and `[setup]` fields it does not implement yet are listed as `skipped` and count neither way; today these are `slash_commands`, `install_budget`, and `[setup] branch` / `uncommitted`. Supported since SKILL-BUILD: `interrupt_after` (the agent program is ended at the first matching main-session tool call, once per run) and `summary_max_words` on `subagent` checks (read from the results the main session got); `[host] report_tokens` is not implemented (Claude Code shows token use anyway). Its own tests: `python3 -m unittest discover -s evals/agent/tests -t .`. Live runs cost money. `--dry-run` starts nothing and prints, per scenario, the runs and the minimum agent calls (runs x scripted messages), the totals, the model and the exact `claude -p` command, so the cost is known first. Fewer tokens (v0.8.0): - `--changed [BASE]` runs only the scenarios the current branch affects. The changed files are `git diff --name-only BASE...HEAD` (default base: the merge base with `main`, else `master`) plus uncommitted and untracked files. A scenario is picked when its own file changed; when a spec it `covers` changed (its folder `specs/features/<id-lower>/`, or a file its front matter `code:` or `tests:` covers); when its skill folder `plugin/skills/<skill>/` changed (`build` and `spec-review` are in `spec/`, `secure` is `security/`); or when an agent file `plugin/agents/<name>.md` changed that the scenario or its skill folder names. The runner prints each pick and why (with `--dry-run` too). No pick: it runs nothing, says so and exits 0. Without paths it looks at every scenario folder. Write a base as `--changed=origin/main`. - Screening model: the agent gets `--model sonnet` unless `--agent-arg` already passes `--model`. `--model-main` keeps your main model, for the final release check. - Early stop: a check with `hard = true` of kind `unchanged`, `no_secret_reads` or `git` (its `no_push` part) is evaluated after every agent turn. Once it fails, no further message is sent, the checks are evaluated and the run fails (`--keep-failed` saves `stopped_early`).'\n\n----------------------------------------------------------------------\nRan 9 tests in 5.333s\n\nFAILED (failures=18)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "cd ../.. && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest evals.agent.tests.test_runner -k EVAL_REPLAY",
+      "command_sha256": "711f7b3885efbe9ee37a8382b79589f31c8b44a8f8b8b8387203f9169f78b65b",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "df769b677059ab55e1482ddd29bcf641c38cb209",
+      "dirty": true,
+      "duration_s": 5.864,
+      "started_at": "2026-12-28T11:52:47Z",
+      "output_tail": ".........\n----------------------------------------------------------------------\nRan 9 tests in 5.673s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

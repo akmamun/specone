@@ -64,10 +64,10 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for the Next-line reply and the blank-line Recommended line (covers: EVAL-REPLAY-AC01, EVAL-REPLAY-AC02; reuse: `scripted` fake agent (evals/agent/tests/test_runner.py:39))
-- [ ] 1.2 Write failing tests for `--replay` scoring and bad input (covers: EVAL-REPLAY-AC03, EVAL-REPLAY-AC04; reuse: `--keep-failed` transcript test (evals/agent/tests/test_runner.py:183))
-- [ ] 1.3 Write a failing doc test for `--replay` in the eval and release docs (covers: EVAL-REPLAY-AC05; new pattern: a plain text read of the two doc files)
-- [ ] 2.1 `pick_reply`, `next_line`, `answer_form`; `questions` counts `next` turns as suggested (covers: EVAL-REPLAY-AC01; reuse: `play` reply rules (evals/agent/runner.py:640))
-- [ ] 2.2 Blank-line `Recommended:` in `lettered_questions` (covers: EVAL-REPLAY-AC02; reuse: `lettered_questions` (evals/agent/runner.py:715))
-- [ ] 2.3 `--replay` in `main` (covers: EVAL-REPLAY-AC03, EVAL-REPLAY-AC04; reuse: `evaluate` (evals/agent/runner.py:990), `save_failed` format (evals/agent/runner.py:1298))
-- [ ] 2.4 Docs and the CHANGELOG line (covers: EVAL-REPLAY-AC05; new pattern: docs only)
+- [x] 1.1 Write failing tests for the Next-line reply and the blank-line Recommended line (covers: EVAL-REPLAY-AC01, EVAL-REPLAY-AC02; reuse: `scripted` fake agent (evals/agent/tests/test_runner.py:39))
+- [x] 1.2 Write failing tests for `--replay` scoring and bad input (covers: EVAL-REPLAY-AC03, EVAL-REPLAY-AC04; reuse: `--keep-failed` transcript test (evals/agent/tests/test_runner.py:183))
+- [x] 1.3 Write a failing doc test for `--replay` in the eval and release docs (covers: EVAL-REPLAY-AC05; new pattern: a plain text read of the two doc files)
+- [x] 2.1 `pick_reply`, `next_line`, `answer_form`; `questions` counts `next` turns as suggested (covers: EVAL-REPLAY-AC01; reuse: `play` reply rules (evals/agent/runner.py:640))
+- [x] 2.2 Blank-line `Recommended:` in `lettered_questions` (covers: EVAL-REPLAY-AC02; reuse: `lettered_questions` (evals/agent/runner.py:715))
+- [x] 2.3 `--replay` in `main` (covers: EVAL-REPLAY-AC03, EVAL-REPLAY-AC04; reuse: `evaluate` (evals/agent/runner.py:990), `save_failed` format (evals/agent/runner.py:1298))
+- [x] 2.4 Docs and the CHANGELOG line (covers: EVAL-REPLAY-AC05; new pattern: docs only)

@@ -50,6 +50,40 @@ Fewer tokens (v0.8.0):
   agent turn. Once it fails, no further message is sent, the checks are
   evaluated and the run fails (`--keep-failed` saves `stopped_early`).
 
+Free pre-check (EVAL-REPLAY): `python3 evals/agent/runner.py <scenario>
+--replay <transcript.json>` scores a saved transcript against one scenario.
+No agent starts and no project folder is set up, so it costs nothing. The
+transcript is the JSON file `--keep-failed` writes (`make release-eval`
+keeps them in `build/release-eval`), or one written by hand: a non-empty
+`turns` list, each turn an object with `user`, `text` and `tools`. Use it
+after you change a skill's question or last line, or a scenario's answer
+rules, before a paid run.
+
+- The turns stay as recorded. The runner only recomputes each turn's answer
+  and `answered_by` from the scenario's `[user_script]`. With no project
+  folder, a command-form `Next:` text counts as the final offer.
+- It scores the checks that need no project folder: `transcript`,
+  `tool_call`, `subagent` (without `summary_max_words`), `questions`
+  (without `before_file`), `order`, `no_secret_reads`, `git` with only
+  `no_push`, and `next_step` by form only (the last turn's last non-empty
+  line is one `` Next: `<text>` `` line).
+- It prints one line per check: `pass <n>:<kind>`, `FAIL <n>:<kind>` or
+  `skip <n>:<kind>: needs a workspace`. Then, for each turn whose new answer
+  differs from what was sent, it prints
+  `differs turn <n>: sent "<old>", now "<new>"`. Turns count from 1, and
+  `<none>` means no reply. A turn followed by the next `say` message, or the
+  last turn, sent nothing.
+- It exits 1 when a scored check failed, else 0. When every check was
+  skipped it also prints `no check could be scored`.
+- It exits 2 with one message when the transcript is missing, is not JSON,
+  or has no or an empty `turns` list or a turn without `text`. It also
+  exits 2 when the scenario is missing or not valid TOML, when not exactly
+  one scenario is given, or with `--runs`, `--changed` or `--dry-run`.
+
+A replay holds the agent's old replies. It catches a scenario rule or
+runner change that no longer fits them, not a new agent reply, so it is a
+pre-check and not a release gate.
+
 ## Other eval folders
 
 | Folder | What it is |
@@ -143,7 +177,19 @@ turn: a turn that asks 3 lettered questions counts as 3 questions in 1
 message. A question **has a suggestion** when its text includes
 `Suggested:` or `Recommended:` (case does not matter). A message with
 lettered questions (`A.`, `B.`, ..., CLEAR-QUESTIONS) gets one `A: <answer>`
-line per question: its `Recommended:` answer, else the `fallback`.
+line per question: its `Recommended:` answer, else the `fallback`. A
+`Recommended:` line right after one blank line still belongs to the question
+above it (EVAL-REPLAY-AC02).
+
+When no answer rule and no lettered question matches, and the message's last
+non-empty line is exactly `` Next: `<text>` `` (OWNER-INPUT-AC02), the runner
+sends `<text>` as the reply (EVAL-REPLAY-AC01). This counts as a question with
+`answered_by = "next"`, and the `Next:` line is its suggestion. It does not
+apply when `<text>` is a command (starts with `/`, `!` or `$`, or its first
+word is `specone` or ends with `/specone`), the `command` of `{cli} next
+--json`, or a template (empty or ending with `:`). The order is: an answer
+rule, then the final offer (no reply), then lettered questions, then the
+`Next:` text, then the `fallback` for a last line with `?` or `Recommended:`.
 
 Internal steps (plan, implement, review, verify, done) are hidden from the
 `/` menu (D0028), so their scenarios ask in plain words, for example

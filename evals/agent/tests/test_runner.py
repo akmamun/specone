@@ -1288,7 +1288,7 @@ class EvalReplayTest(unittest.TestCase):
         self.assertEqual(self.play(rule, [PLAN_REPLY, "Done."])[1], ["go", "yes, but fix F2"])
         lettered = "A. Which name? Recommended: DEMO\n\nNext: `yes`"
         self.assertEqual(self.play(self.scenario(), [lettered, "Done."])[1], ["go", "A: DEMO"])
-        bare = self.scenario("bare_fallback = true\nfallback = \"no\"\n")
+        bare = self.scenario('bare_fallback = true\nfallback = "no"\n')
         self.assertEqual(self.play(bare, [lettered, "Done."])[1], ["go", "no"])
 
     # --- AC02 ---------------------------------------------------------------
@@ -1297,7 +1297,9 @@ class EvalReplayTest(unittest.TestCase):
         self,
     ) -> None:
         # EVAL-REPLAY-AC02: the real 05-valid-draft reply now gets "A: include\nB: ok".
-        self.assertEqual(self.play(self.scenario(), [DRAFT_REPLY, "Done."])[1][1], "A: include\nB: ok")
+        self.assertEqual(
+            self.play(self.scenario(), [DRAFT_REPLY, "Done."])[1][1], "A: include\nB: ok"
+        )
         for line in ("**Recommended:** ok", "  recommended: ok", "RECOMMENDED: `ok`"):
             with self.subTest(line=line):
                 text = "A. Name? Recommended: x\nB. Keep these.\n- one\n\n" + line
@@ -1409,7 +1411,7 @@ class EvalReplayTest(unittest.TestCase):
             out.splitlines(),
             [
                 "skip 1:file_exists: needs a workspace",
-                'differs turn 1: sent "Use DEMO.", now "<none>"',
+                'differs turn 1: sent "Use DEMO.", now "Use your suggested answer."',
                 "no check could be scored",
             ],
         )
