@@ -9,6 +9,9 @@
           "version": "0.33.0",
           "rules": [
             {
+              "id": "security/bundled-target-flag-bypass"
+            },
+            {
               "id": "security/git-reset-restore-two-step"
             },
             {
@@ -54,6 +57,9 @@
               "id": "spec-compliance/duplicate-guard-hook-detection"
             },
             {
+              "id": "spec-compliance/folder-targets-docstring-stale"
+            },
+            {
               "id": "spec-compliance/folder-targets-reparses-copy"
             },
             {
@@ -64,6 +70,9 @@
             },
             {
               "id": "spec-compliance/security-doc-double-refused"
+            },
+            {
+              "id": "spec-compliance/self-targets-docstring-chmod"
             },
             {
               "id": "spec-compliance/shared-hook-refuses-other-entry-removal"
@@ -806,7 +815,7 @@
           "ruleId": "security/planted-gitmodules-relative-launcher",
           "level": "warning",
           "message": {
-            "text": "The launcher used as the expected text is still chosen from the project folder (submodule_cli reads .gitmodules from the project), so planted files can make an in-project CLI count as the expected relative launcher; the spec accepts this as an open gap."
+            "text": "The launcher is compared against what init would write for the current project and environment, so a project-planted input to that choice remains the accepted open gap."
           },
           "locations": [
             {
@@ -828,14 +837,14 @@
             "file": "plugin/cli/src/specone/owner.py",
             "line": 393,
             "ac": "GUARD-SELF-AC04",
-            "summary": "The launcher used as the expected text is still chosen from the project folder (submodule_cli reads .gitmodules from the project), so planted files can make an in-project CLI count as the expected relative launcher; the spec accepts this as an open gap.",
-            "evidence": "owner.py:393 choose_launcher(project.root, ...); init.py submodule_cli reads root/.gitmodules.",
+            "summary": "The launcher is compared against what init would write for the current project and environment, so a project-planted input to that choice remains the accepted open gap.",
+            "evidence": "chosen = init.choose_launcher(project.root, init.default_cli_bin(), os.environ)",
             "verified": false,
-            "cwe": "CWE-426",
+            "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T15:15:41Z",
-            "seen_commit": "d40a707cfa3dcbf459d5e27ff03ef875dcc00c69",
+            "seen_commit": "4d88953b3ac0d7efde411e06e384902715b71c23",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -942,7 +951,8 @@
         },
         {
           "ruleId": "spec-compliance/dot-copy-target-allowed",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_self_folder counts a NAMED (copy, link or move) target only inside the project, so `cp -r payload/. .` or `cp -r payload/.specone .` in a project with the launcher is allowed and can overwrite .specone/bin/specone, though AC01 names `.` among the folders that hold a guard file."
           },
@@ -971,11 +981,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:04:04Z",
             "seen_commit": "d40a707cfa3dcbf459d5e27ff03ef875dcc00c69",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T00:18:53Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "4d88953b3ac0d7efde411e06e384902715b71c23",
+              "at": "2026-12-28T00:18:53Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "94605ac4067ab9318a62fbff88ee96318e651b4dd5e2d72517da9af01ba6f87e"
@@ -986,7 +1001,7 @@
           "ruleId": "spec-compliance/folder-targets-reparses-copy",
           "level": "error",
           "message": {
-            "text": "_folder_targets takes the last word of cp/ln as the target and ignores -t/--target-directory, so `cp -r -t .github payload/hooks` is not refused."
+            "text": "_target_folder finds -t only as its own word or as a -t<dir> prefix, so combined short flags such as `cp -rt .github/hooks specone.json` fall back to the last argument."
           },
           "locations": [
             {
@@ -995,7 +1010,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 2176
+                  "startLine": 2181
                 }
               }
             }
@@ -1006,21 +1021,21 @@
             "severity": "major",
             "slug": "folder-targets-reparses-copy",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 2176,
+            "line": 2181,
             "ac": "GUARD-SELF-AC01",
-            "summary": "_folder_targets takes the last word of cp/ln as the target and ignores -t/--target-directory, so `cp -r -t .github payload/hooks` is not refused.",
-            "evidence": "guard.py:2167 drops words starting with '-'; 2176 marks only args[-1:] NAMED.",
+            "summary": "_target_folder finds -t only as its own word or as a -t<dir> prefix, so combined short flags such as `cp -rt .github/hooks specone.json` fall back to the last argument.",
+            "evidence": "guard.py:2184-2190 word in ('-t','--target-directory') / word.startswith('-t'); `-rt` matches neither.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T00:04:04Z",
-            "seen_commit": "d40a707cfa3dcbf459d5e27ff03ef875dcc00c69",
+            "seen_commit": "4d88953b3ac0d7efde411e06e384902715b71c23",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "94605ac4067ab9318a62fbff88ee96318e651b4dd5e2d72517da9af01ba6f87e"
+              "file_sha256": "09a971a0a03a849a7194d26a2bd0e8b9d19a8c9756cd4f6d736061f46ff1605d"
             }
           }
         },
@@ -1028,7 +1043,7 @@
           "ruleId": "security/shared-hook-folder-removal",
           "level": "error",
           "message": {
-            "text": "A shell or PowerShell command that removes or moves the whole .codex or .gemini folder (rm -rf .gemini, mv .codex x) is not refused, so an agent can delete the shared hook file and turn off the Codex or Gemini guard."
+            "text": "Removing or moving the folder that holds a shared hook file (`rm -rf .gemini`, `mv .codex x`) is still not refused, so the agent can drop the guard hook."
           },
           "locations": [
             {
@@ -1037,7 +1052,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 3400
+                  "startLine": 3435
                 }
               }
             }
@@ -1048,21 +1063,147 @@
             "severity": "major",
             "slug": "shared-hook-folder-removal",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 3400,
+            "line": 3435,
             "ac": "GUARD-SELF-AC02",
-            "summary": "A shell or PowerShell command that removes or moves the whole .codex or .gemini folder (rm -rf .gemini, mv .codex x) is not refused, so an agent can delete the shared hook file and turn off the Codex or Gemini guard.",
-            "evidence": "guard.py:3398-3401 shared calls _shared_hook_file, which matches only .codex/hooks.json or .gemini/settings.json paths; SELF_FOLDERS lists only .specone, .github, .github/hooks.",
+            "summary": "Removing or moving the folder that holds a shared hook file (`rm -rf .gemini`, `mv .codex x`) is still not refused, so the agent can drop the guard hook.",
+            "evidence": "hook_file_write passes only _self_targets as more; shared() checks only the file path itself.",
             "verified": false,
             "cwe": "CWE-284",
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T00:04:04Z",
-            "seen_commit": "d40a707cfa3dcbf459d5e27ff03ef875dcc00c69",
+            "seen_commit": "4d88953b3ac0d7efde411e06e384902715b71c23",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "94605ac4067ab9318a62fbff88ee96318e651b4dd5e2d72517da9af01ba6f87e"
+              "file_sha256": "09a971a0a03a849a7194d26a2bd0e8b9d19a8c9756cd4f6d736061f46ff1605d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/folder-targets-docstring-stale",
+          "level": "note",
+          "message": {
+            "text": "The _folder_targets docstring still says NAMED marking keeps `cp notes.txt .` allowed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2157
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F22",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "folder-targets-docstring-stale",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2157,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "The _folder_targets docstring still says NAMED marking keeps `cp notes.txt .` allowed.",
+            "evidence": "guard.py:2156-2157.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T00:18:53Z",
+            "seen_commit": "4d88953b3ac0d7efde411e06e384902715b71c23",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "09a971a0a03a849a7194d26a2bd0e8b9d19a8c9756cd4f6d736061f46ff1605d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/self-targets-docstring-chmod",
+          "level": "note",
+          "message": {
+            "text": "The _self_targets docstring still says chmod arguments are marked SELF_ONLY, but they are now marked CHMOD."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2370
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F23",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "self-targets-docstring-chmod",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2370,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "The _self_targets docstring still says chmod arguments are marked SELF_ONLY, but they are now marked CHMOD.",
+            "evidence": "guard.py:2370-2371 vs 2379.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T00:18:53Z",
+            "seen_commit": "4d88953b3ac0d7efde411e06e384902715b71c23",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "09a971a0a03a849a7194d26a2bd0e8b9d19a8c9756cd4f6d736061f46ff1605d"
+            }
+          }
+        },
+        {
+          "ruleId": "security/bundled-target-flag-bypass",
+          "level": "error",
+          "message": {
+            "text": "A copy or link whose -t is bundled with other short flags (`cp -ft .specone/bin <src>/specone`), or that uses a shortened long option (`--target=`), writes into the launcher folder without a refusal."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2188
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F24",
+            "lens": "security",
+            "severity": "major",
+            "slug": "bundled-target-flag-bypass",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2188,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "A copy or link whose -t is bundled with other short flags (`cp -ft .specone/bin <src>/specone`), or that uses a shortened long option (`--target=`), writes into the launcher folder without a refusal.",
+            "evidence": "_target_folder and _copy_targets match only a separate -t/--target-directory or a -t<dir> prefix.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T00:19:02Z",
+            "seen_commit": "4d88953b3ac0d7efde411e06e384902715b71c23",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "09a971a0a03a849a7194d26a2bd0e8b9d19a8c9756cd4f6d736061f46ff1605d"
             }
           }
         }
@@ -1070,13 +1211,13 @@
       "properties": {
         "spec_id": "GUARD-SELF",
         "last_review": {
-          "commit": "d40a707cfa3dcbf459d5e27ff03ef875dcc00c69",
+          "commit": "4d88953b3ac0d7efde411e06e384902715b71c23",
           "spec_sha256": "af23f5da805043b1d8cb8035c39d69407d1f16bb7aa95794faa53acb69cc3b55",
           "ac_sha256": "bcd6dfff053cfed48463f043bfe3037002dece475e72a2e07ad941dc8dcd1754",
-          "at": "2026-12-28T00:04:04Z",
+          "at": "2026-12-28T00:19:02Z",
           "lenses": {
-            "spec-compliance": "d40a707cfa3dcbf459d5e27ff03ef875dcc00c69",
-            "security": "d40a707cfa3dcbf459d5e27ff03ef875dcc00c69"
+            "spec-compliance": "4d88953b3ac0d7efde411e06e384902715b71c23",
+            "security": "4d88953b3ac0d7efde411e06e384902715b71c23"
           },
           "base_from": "last_review",
           "dirty_lenses": [

@@ -569,10 +569,15 @@ class AmendedClausesTest(unittest.TestCase):
         ):
             with self.subTest(command=command):
                 self.assertIn(SELF_REASON, reason(bash(command, self.cwd)))
+        for command in ("cp -rt .github x/hooks", "ln -st .specone/bin x", "cp --targ=.github x"):
+            with self.subTest(command=command):  # review round 2: bundled and shortened `-t`
+                self.assertIn(SELF_REASON, reason(bash(command, self.cwd)))
         other = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
-        for command in ("cp notes.txt .", "mv notes.txt ."):  # no launcher in that folder
-            with self.subTest(command=command):
+        for command in ("cp notes.txt .", "mv notes.txt .", "rm -rf .specone", "cp x .github"):
+            with self.subTest(command=command):  # no guard file in that folder (spec sync)
                 self.assertEqual(hook(bash(command, str(other))), "")
+        text = "git apply x.patch && echo '+++ b/specs/features/x/state.json'"
+        self.assertEqual(hook(bash(text, str(other))), "")  # AC03: only heredoc text is read
 
     def test_GUARD_SELF_AC01_over_size_command_naming_a_hook_file_is_refused(self) -> None:
         pad = "; echo " + "x" * 70_000

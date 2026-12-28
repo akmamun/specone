@@ -318,6 +318,40 @@
       "move_index": 21,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4d88953b3ac0d7efde411e06e384902715b71c23",
+      "dirty": true,
+      "duration_s": 6.226,
+      "started_at": "2026-12-28T00:18:28Z",
+      "output_tail": "\nFAIL: test_GUARD_SELF_AC01_copy_into_a_folder_that_holds_the_launcher (tests.test_guard_self.AmendedClausesTest.test_GUARD_SELF_AC01_copy_into_a_folder_that_holds_the_launcher) (command='cp -rt .github x/hooks')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 574, in test_GUARD_SELF_AC01_copy_into_a_folder_that_holds_the_launcher\n    self.assertIn(SELF_REASON, reason(bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'only `specone init` writes this file' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC01_copy_into_a_folder_that_holds_the_launcher (tests.test_guard_self.AmendedClausesTest.test_GUARD_SELF_AC01_copy_into_a_folder_that_holds_the_launcher) (command='cp --targ=.github x')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 574, in test_GUARD_SELF_AC01_copy_into_a_folder_that_holds_the_launcher\n    self.assertIn(SELF_REASON, reason(bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'only `specone init` writes this file' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC01_copy_into_a_folder_that_holds_the_launcher (tests.test_guard_self.AmendedClausesTest.test_GUARD_SELF_AC01_copy_into_a_folder_that_holds_the_launcher) (command='rm -rf .specone')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 578, in test_GUARD_SELF_AC01_copy_into_a_folder_that_holds_the_launcher\n    self.assertEqual(hook(bash(command, str(other))), \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '{\"hookSpecificOutput\": {\"hookEventName\": [438 chars]}}\\n' != ''\n- {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"specone: /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpfha5xrp2/.specone/bin/specone is part of the specone guard (its launcher, a file in `.specone/bin/` the launcher could load, or its hook file); only `specone init` writes this file, so an agent never writes, moves or removes it. If it must change, the owner may run `specone init` to rewrite it.\"}}\n\n\n======================================================================\nFAIL: test_GUARD_SELF_AC01_copy_into_a_folder_that_holds_the_launcher (tests.test_guard_self.AmendedClausesTest.test_GUARD_SELF_AC01_copy_into_a_folder_that_holds_the_launcher) (command='cp x .github')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 578, in test_GUARD_SELF_AC01_copy_into_a_folder_that_holds_the_launcher\n    self.assertEqual(hook(bash(command, str(other))), \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '{\"hookSpecificOutput\": {\"hookEventName\": [444 chars]}}\\n' != ''\n- {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"specone: /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpfha5xrp2/.github/hooks/specone.json is part of the specone guard (its launcher, a file in `.specone/bin/` the launcher could load, or its hook file); only `specone init` writes this file, so an agent never writes, moves or removes it. If it must change, the owner may run `specone init` to rewrite it.\"}}\n\n\n----------------------------------------------------------------------\nRan 44 tests in 5.240s\n\nFAILED (failures=4)\nFAILED: 1 of 3 modules failed (3 modules, 96 tests, 5 workers (load 9.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 23,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "99ac0fcad9619b97faa0145c366dfea16b7faac4",
+      "dirty": true,
+      "duration_s": 4.812,
+      "started_at": "2026-12-28T00:21:47Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SELF\"\nOK: 3 modules, 96 tests, 5 workers (load 7.8 on 10 CPUs)\n",
+      "move_index": 23,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -509,11 +543,29 @@
       "note": "review fixes F19 F20 and spec sync (unreadable hook file without hook text; chmod on shared hook files)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T00:15:43Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-28T00:18:27Z",
+      "by": "specone",
+      "note": "review fixes F20 (bundled and shortened -t), round-2 spec sync (folders count only when they hold a guard file; patch text read only from heredocs and here-strings)",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "d40a707cfa3dcbf459d5e27ff03ef875dcc00c69",
-    "at": "2026-12-28T00:04:04Z"
+    "commit": "4d88953b3ac0d7efde411e06e384902715b71c23",
+    "at": "2026-12-28T00:19:02Z"
   },
   "previous_ac_hashes": {
     "GUARD-SELF-AC01": "ec04ce4fef8aa2b98fd3dd3f254d2f3608309ed33fd412adbe30d1fd9296df7e",

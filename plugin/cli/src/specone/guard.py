@@ -2145,16 +2145,16 @@ SELF_FOLDERS = (
     (".github", "hooks/specone.json"),
     (".github/hooks", "specone.json"),
 )
-REMOVED = "\3"  # a removed or moved folder: also one at or above the project (GUARD-SELF-AC01)
-NAMED = "\4"  # a copy, link or move target: only a folder inside the project or by name
+REMOVED = "\3"  # a removed folder or move source (GUARD-SELF-AC01)
+NAMED = "\4"  # a copy, link or move target folder (GUARD-SELF-AC01)
 
 
 def _folder_targets(words: list[str]) -> list[str]:
     """The folders a command removes, moves, or copies or links onto (GUARD-SELF-AC01).
 
     `rm`, `rmdir`, `git rm` and PowerShell removals, and move sources, are
-    marked REMOVED; the last word of `cp`, `ln` and a move is marked NAMED,
-    so `cp notes.txt .` stays allowed (SECRET-LIST-AC05).
+    marked REMOVED; the `-t` folder, or else the last word, of `cp`, `ln`
+    and a move is marked NAMED.
     """
     words = _unwrap(words)
     if not words:
@@ -2179,14 +2179,11 @@ def _folder_targets(words: list[str]) -> list[str]:
 
 
 def _target_folder(args: list[str]) -> list[str]:
-    """The folder of `-t <folder>`, `-t<folder>` or `--target-directory[=]<folder>`, if any."""
+    """The folder a `-t` target option names (`_target_option`), if any."""
     for index, word in enumerate(args):
-        if word in ("-t", "--target-directory"):
-            return args[index + 1 : index + 2]
-        if word.startswith("--target-directory="):
-            return [word.split("=", 1)[1]]
-        if word.startswith("-t") and len(word) > 2 and not word.startswith("--"):
-            return [word[2:]]
+        folder, _next = _target_option(word, args[index + 1 : index + 2])
+        if folder:
+            return [folder]
     return []
 
 
@@ -2194,10 +2191,8 @@ def _self_folder(value: str, cwd: str) -> str | None:
     """The AC01 file a marked folder (or glob) holds, when the command would reach it.
 
     GUARD-SELF-AC01: `rm -rf .specone`, `mv .github x` or `rm -rf .` remove or
-    move the launcher with its folder. A REMOVED folder at or above the
-    project's AC01 files counts whether or not they exist; a NAMED one inside
-    the project too, and `.` or a folder above it when the file exists; any
-    other folder counts when it holds one.
+    move the launcher with its folder. A folder (or glob) at or above one of
+    the project's AC01 files, or any other folder, counts when it holds one.
     """
     mark, path = value[:1], value[1:].strip().strip("'\"").replace("\\", "/")
     if mark not in (REMOVED, NAMED) or not path:
@@ -2207,10 +2202,8 @@ def _self_folder(value: str, cwd: str) -> str | None:
     root = _project_root(cwd)
     for rel in SELF_FILES if root else ():
         want = f"{root}/{rel}".lower().split("/")
-        guarded = f"{root}/{rel}"
-        # NAMED `.` or a folder above it: only when it holds the file (`cp notes.txt .`)
-        reach = mark == REMOVED or len(parts) > len(root.split("/")) or os.path.lexists(guarded)
-        if reach and len(parts) < len(want) and all(map(_dot_part, want, parts)):
+        guarded = f"{root}/{rel}"  # only a folder that holds the file (spec sync)
+        if len(parts) < len(want) and all(map(_dot_part, want, parts)) and os.path.lexists(guarded):
             return guarded
     if any(char in path for char in GLOB_CHARS):
         return None
@@ -2367,8 +2360,8 @@ def _restore_paths(rest: list[str]) -> list[str]:
 def _self_targets(words: list[str]) -> list[str]:
     """Targets that count only for the AC01 files, and git restores (GUARD-SELF-AC01, AC03).
 
-    `chmod`'s file arguments and the sources of `mv` and `git mv` are marked
-    SELF_ONLY; `git checkout`/`git restore` paths from a revision are marked
+    `chmod`'s file arguments are marked CHMOD and the sources of `mv` and
+    `git mv` SELF_ONLY; `git checkout`/`git restore` paths from a revision are marked
     RESTORED.
     """
     words = _unwrap(words)
@@ -2456,7 +2449,9 @@ def _patch_write(command: str, cwd: str) -> str | None:
     if not tools:
         return None
     root = cwd.replace("\\", "/")
-    found = _patch_header_hit(command, root)
+    texts = [command[h[2] : h[3]] for h in _heredoc_scan(command)[2]]
+    texts += [text for part, _files in tools for text in _here_strings(part)]
+    found = next(filter(None, (_patch_header_hit(text, root) for text in texts)), None)
     if found or not cwd or not _absolute(cwd):
         return found
     base = os.path.realpath(secrets.find_project(cwd) or cwd)
@@ -2565,6 +2560,28 @@ def _proof_name(path: str, cwd: str) -> bool:
         return False
 
 
+def _target_option(word: str, after: list[str] | None = None) -> tuple[str | None, bool]:
+    """The folder a `-t` target option names, and whether it is the next word.
+
+    Bundled short flags (`-rt <folder>`, `-ft<folder>`) and GNU's shortened
+    long option (`--target=<folder>`, `--targ <folder>`) count too (GUARD-SELF
+    review). Not an option: `(None, False)`.
+    """
+    if word.startswith("--"):
+        name, eq, value = word.partition("=")
+        if len(name) < 3 or not "--target-directory".startswith(name):
+            return None, False
+        if eq:
+            return value, False
+    elif word.startswith("-") and "t" in word[1:]:
+        rest = word[word.index("t", 1) + 1 :]
+        if rest:
+            return rest, False
+    else:
+        return None, False
+    return (after[0] if after else None), True
+
+
 def _copy_targets(
     args: list[str],
     value_flags: tuple[str, ...] = (),
@@ -2584,11 +2601,10 @@ def _copy_targets(
     for index, word in enumerate(args):
         if skip:
             skip = False
-        elif target_flag and word in ("-t", "--target-directory"):
-            folder = args[index + 1] if index + 1 < len(args) else None
-            skip = True
-        elif target_flag and word.startswith("--target-directory="):
-            folder = word.split("=", 1)[1]
+        elif target_flag and _target_option(word)[1]:
+            folder, skip = _target_option(word, args[index + 1 : index + 2])
+        elif target_flag and _target_option(word)[0] is not None:
+            folder = _target_option(word)[0]
         elif word in value_flags:
             skip = True
         elif not word.startswith("-"):
