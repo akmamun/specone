@@ -93,17 +93,17 @@ jobs:
       # (CI-QUEUE-LINUX); this is publish's first step, so nothing is built
       # or pushed before it passes. The merge queue reports the same check name on the
       # same commit with its steps skipped, so only a check run whose suite
-      # ran on `main` counts.
+      # ran on `main` and that GitHub Actions made counts.
       - name: macOS tests passed on the tagged commit
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.sha }}
         run: |
           api="repos/$GITHUB_REPOSITORY"
-          runs="$(gh api "$api/commits/$SHA/check-runs?check_name=os-tests%20(macos-latest)&filter=all&per_page=100" --jq '.check_runs[] | "\(.check_suite.id) \(.status) \(.conclusion)"')"
+          runs="$(gh api "$api/commits/$SHA/check-runs?check_name=os-tests%20(macos-latest)&filter=all&per_page=100" --jq '.check_runs[] | "\(.check_suite.id) \(.app.slug) \(.status) \(.conclusion)"')"
           ok=""
-          while read -r suite status conclusion; do
-            if [ -n "$suite" ] && [ "$status" = completed ] && [ "$conclusion" = success ] \
+          while read -r suite app status conclusion; do
+            if [ -n "$suite" ] && [ "$app" = github-actions ] && [ "$status" = completed ] && [ "$conclusion" = success ] \
               && [ "$(gh api "$api/check-suites/$suite" --jq .head_branch)" = main ]; then
               ok=1
             fi
