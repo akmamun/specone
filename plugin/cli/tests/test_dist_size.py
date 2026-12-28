@@ -124,7 +124,8 @@ class DistSizeTest(DistTestCase):
 
     def test_DIST_SIZE_AC01_size_line_has_files_kb_budget_and_signed_change(self) -> None:
         # DIST-SIZE-AC01 (budget 2400 KB since the owner decision of 2026-12-28,
-        # docs/proposals/2026-12-28-dist-budget.md): one line `dist: F files, K KB (budget 185 files, 2400 KB);
+        # docs/proposals/2026-12-28-dist-budget.md): one line
+        # `dist: F files, K KB (budget 185 files, 2400 KB);
         # since dist-v<prev>: +n files, +m KB`, K = ceil(B / 1024), prev by `pick`.
         repo, _ = self.released_repo(dist_tag=True)
         old_files, old_kb = tree_measure(repo, f"dist-{PREV}")
