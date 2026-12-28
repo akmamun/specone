@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -24,6 +25,20 @@ from tests.test_approve import path_to
 from tests.test_findings import AC1, SPEC, FindingsCase
 
 REPO = Path(__file__).resolve().parents[3]
+
+
+def failing_git(marker: str) -> Any:
+    """Patches `specone.secrets.git` so a call with `marker` in its args fails (None)."""
+    from specone import secrets
+
+    real = secrets.git
+
+    def fake(root: Any, *args: str, **kwargs: Any) -> Any:
+        if marker in args:
+            return None
+        return real(root, *args, **kwargs)
+
+    return mock.patch.object(secrets, "git", fake)
 
 
 class FixScopeCase(FindingsCase):
@@ -206,6 +221,21 @@ class FallbackAC02Test(FixScopeCase):
                 )
                 self.assertEqual(code, 2)
 
+    def test_REVIEW_COST_AC02_failed_git_call_falls_back(self) -> None:
+        # REVIEW-COST-AC02: a git call on the narrow path fails -> exactly the
+        # `--task` output plus fix_scope_fallback code git_failed.
+        self.first_build()
+        self.commit(f"fix({SPEC}): fix a\n\nTask: 1.1", {"src/a.py": "a = 2\n"})
+        code, plain = self.scope("--task", "1.1")
+        self.assertEqual(code, 0, plain)
+        plain_diff = self.diff_text(plain)
+        with failing_git("--no-walk"):
+            code, payload = self.scope("--task", "1.1", "--fixes")
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(payload.pop("fix_scope_fallback", None), {"code": "git_failed"})
+        self.assertEqual(payload, plain)
+        self.assertEqual(self.diff_text(payload), plain_diff)
+
     def test_REVIEW_COST_AC02_docs_and_schema_describe_fixes(self) -> None:
         # REVIEW-COST-AC02: cli-json.md and the scope schema.
         schema = json.loads(
@@ -363,19 +393,21 @@ class FixcheckAC04Test(FixcheckCase):
 
     def test_REVIEW_COST_AC04_each_broken_proof_rule_fails(self) -> None:
         # REVIEW-COST-AC04: each failed proof rule gives exit 0, proof_ok and
-        # fix_ok false, and a reason.
+        # fix_ok false, and its own reason code; the fix itself is small.
         def two_commits() -> None:
             commit = self.make_test_commit()
             self.commit(f"test({SPEC}): more\n", {"tests/test_more.py": "# more\n"})
             self.put_run(fix_red_run(commit))
 
-        def merge() -> None:
+        def merge() -> str:
+            # One merge commit after <since>: its first parent is not <since>.
             git(self.root, "checkout", "-q", "-b", "side")
-            self.make_test_commit()
+            side = self.make_test_commit()
             git(self.root, "checkout", "-q", "main")
-            self.commit("main work", {"main.txt": "m\n"})
             git(self.root, "merge", "-q", "--no-ff", "-m", f"test({SPEC}): merge", "side")
+            git(self.root, "branch", "-q", "-D", "side")
             self.put_run(fix_red_run(git(self.root, "rev-parse", "HEAD").strip()))
+            return side
 
         def red(**extra: Any) -> Any:
             return lambda: self.put_run(fix_red_run(self.make_test_commit(), **extra))
@@ -388,35 +420,47 @@ class FixcheckAC04Test(FixcheckCase):
             self.put_run(fix_red_run(self.since))
 
         other_cmd = "pytest -x"
-        cases: dict[str, Any] = {
-            "no_commit": lambda: None,
-            "two_commits": two_commits,
-            "merge": merge,
-            "subject": commit_with({"tests/test_fix.py": "# t\n"}, f"feat({SPEC}): add test"),
-            "two_test_files": commit_with(
-                {"tests/test_fix.py": "# t\n", "tests/test_b.py": "# b\n"}
+        cases: dict[str, tuple[Any, tuple[str, ...]]] = {
+            "no_commit": (lambda: None, ("commit_count",)),
+            "two_commits": (two_commits, ("commit_count",)),
+            "merge": (merge, ("merge_commit", "parent_not_since")),
+            "subject": (
+                commit_with({"tests/test_fix.py": "# t\n"}, f"feat({SPEC}): add test"),
+                ("subject",),
             ),
-            "no_test_file": commit_with({"src/app.py": "x = 3\n"}),
-            "src_in_commit": commit_with({"tests/test_fix.py": "# t\n", "src/app.py": "x = 3\n"}),
-            "run_other_commit": other_commit_run,
-            "run_dirty": red(dirty=True),
-            "other_cmd": red(
-                command=other_cmd,
-                command_sha256=hashlib.sha256(other_cmd.encode("utf-8")).hexdigest(),
+            "two_test_files": (
+                commit_with({"tests/test_fix.py": "# t\n", "tests/test_b.py": "# b\n"}),
+                ("test_files",),
             ),
-            "exit_127": red(exit_code=127),
-            "exit_0": red(exit_code=0, matched=False),
-            "collection_error": red(collection_error=True),
-            "timed_out": red(timed_out=True),
-            "no_red_run": red(phase="green", exit_code=0),
+            "no_test_file": (commit_with({"src/app.py": "x = 3\n"}), ("test_files",)),
+            "src_in_commit": (
+                commit_with({"tests/test_fix.py": "# t\n", "src/app.py": "x = 3\n"}),
+                ("other_files_in_commit",),
+            ),
+            "run_other_commit": (other_commit_run, ("run_commit",)),
+            "run_dirty": (red(dirty=True), ("run_dirty",)),
+            "other_cmd": (
+                red(
+                    command=other_cmd,
+                    command_sha256=hashlib.sha256(other_cmd.encode("utf-8")).hexdigest(),
+                ),
+                ("run_command",),
+            ),
+            "exit_127": (red(exit_code=127), ("run_exit_code",)),
+            "exit_0": (red(exit_code=0, matched=False), ("run_exit_code",)),
+            "collection_error": (red(collection_error=True), ("run_collection_error",)),
+            "timed_out": (red(timed_out=True), ("run_timed_out",)),
+            "no_red_run": (red(phase="green", exit_code=0), ("no_red_run",)),
         }
-        for name, build in cases.items():
+        for name, (build, expected) in cases.items():
             with self.subTest(case=name):
                 self.reset()
-                build()
-                self.fix({"src/app.py": "x = 2\n" * 60})
-                code, payload = self.fixcheck()
-                self.assert_failed(payload, code)
+                since = build()
+                self.fix({"src/new_fix.py": "x = 2\n"})  # small: fix size is not the cause
+                code, payload = self.fixcheck(since)
+                reasons = self.assert_failed(payload, code)
+                for reason in expected:
+                    self.assertIn(reason, reasons, payload)
 
     def test_REVIEW_COST_AC04_not_implementing_and_unreadable_state_fail_closed(self) -> None:
         # REVIEW-COST-AC04: a spec not in implementing is `not_implementing`;
@@ -433,18 +477,27 @@ class FixcheckAC04Test(FixcheckCase):
     def test_REVIEW_COST_AC04_fix_too_big_or_touching_tests_fails_fix_only(self) -> None:
         # REVIEW-COST-AC04: proof_ok true, fix_ok false for a test file, 3 other
         # files (one untracked), more than 40 lines, or a binary file.
-        cases: dict[str, dict[str, str | bytes]] = {
-            "test_file": {"src/app.py": "x = 2\n", "tests/test_fix.py": "# changed\n"},
-            "untracked_test": {"src/app.py": "x = 1\n" * 59, "tests/test_new.py": "# new\n"},
-            "three_files": {
-                "src/app.py": "x = 1\n" * 59,
-                "src/db.py": "x = 1\n" * 59,
-                "src/third.py": "t = 1\n",
-            },
-            "too_many_lines": {"src/app.py": "y = 2\n" * 21 + "x = 1\n" * 39},
-            "binary": {"src/blob.bin": b"\x00\x01\x02\xff"},
+        cases: dict[str, tuple[dict[str, str | bytes], str]] = {
+            "test_file": (
+                {"src/app.py": "x = 2\n", "tests/test_fix.py": "# changed\n"},
+                "fix_test_file",
+            ),
+            "untracked_test": (
+                {"src/app.py": "x = 1\n" * 59, "tests/test_new.py": "# new\n"},
+                "fix_test_file",
+            ),
+            "three_files": (
+                {
+                    "src/app.py": "x = 1\n" * 59,
+                    "src/db.py": "x = 1\n" * 59,
+                    "src/third.py": "t = 1\n",
+                },
+                "fix_files",
+            ),
+            "too_many_lines": ({"src/app.py": "y = 2\n" * 21 + "x = 1\n" * 39}, "fix_lines"),
+            "binary": ({"src/blob.bin": b"\x00\x01\x02\xff"}, "fix_binary"),
         }
-        for name, files in cases.items():
+        for name, (files, expected) in cases.items():
             with self.subTest(case=name):
                 self.reset()
                 self.good_proof()
@@ -453,7 +506,102 @@ class FixcheckAC04Test(FixcheckCase):
                 self.assertEqual(code, 0, payload)
                 self.assertIs(payload.get("proof_ok"), True, payload)
                 self.assertIs(payload.get("fix_ok"), False, payload)
-                self.assertTrue(payload.get("reasons"), payload)
+                self.assertIn(expected, payload.get("reasons") or [], payload)
+
+    def test_REVIEW_COST_AC04_failed_git_call_fails_closed(self) -> None:
+        # REVIEW-COST-AC04: a failed git call (the fix's diff or untracked list)
+        # exits 0 with proof_ok and fix_ok false and git_failed in reasons.
+        for marker in ("--numstat", "--others"):
+            with self.subTest(git=marker):
+                self.reset()
+                self.good_proof()
+                self.fix({"src/new_fix.py": "x = 2\n"})
+                with failing_git(marker):
+                    code, payload = self.fixcheck()
+                self.assertIn("git_failed", self.assert_failed(payload, code))
+
+    def test_REVIEW_COST_AC04_red_run_of_spec_test_command_fails(self) -> None:
+        # REVIEW-COST-AC04: the red run must use the app's configured test
+        # command; the spec's own front-matter `test` does not count.
+        spec_cmd = "pytest -q"
+        text = spec_md(SPEC, app="app").replace(
+            "owner: tester\n", f"owner: tester\ntest: {spec_cmd}\n"
+        )
+        (self.root / spec_rel(SPEC)).write_text(text, encoding="utf-8")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "--amend", "--no-edit")
+        self.since = git(self.root, "rev-parse", "HEAD").strip()
+        commit = self.make_test_commit()
+        sha = hashlib.sha256(spec_cmd.encode("utf-8")).hexdigest()
+        self.put_run(fix_red_run(commit, command=spec_cmd, command_sha256=sha))
+        self.fix({"src/new_fix.py": "x = 2\n"})
+        code, payload = self.fixcheck()
+        self.assertIn("run_command", self.assert_failed(payload, code))
+
+    def test_REVIEW_COST_AC04_newest_red_run_overall_is_checked(self) -> None:
+        # REVIEW-COST-AC04: the spec's newest red run must match the commit; an
+        # older matching red run does not save it.
+        commit = self.make_test_commit()
+        newer = fix_red_run(self.since, started_at="2026-12-28T01:00:00Z")
+        newer.pop("move_index")
+        write_state(
+            self.root,
+            SPEC,
+            state="implementing",
+            history=path_to("implementing"),
+            runs=[fix_red_run(commit), newer],
+        )
+        self.fix({"src/new_fix.py": "x = 2\n"})
+        code, payload = self.fixcheck()
+        self.assertIn("run_commit", self.assert_failed(payload, code))
+
+    def test_REVIEW_COST_AC04_fix_outside_project_folder_counts(self) -> None:
+        # REVIEW-COST-AC04: with the project in a subfolder of its git repo, a
+        # change outside the project folder counts toward files and lines; the
+        # spec folder's state.json and metrics.json still do not count.
+        repo = self.root
+        shutil.rmtree(repo / ".git")
+        proj = repo / "proj"
+        proj.mkdir()
+        for child in list(repo.iterdir()):
+            if child != proj:
+                shutil.move(str(child), str(proj / child.name))
+        (repo / "outside").mkdir()
+        (repo / "outside/lib.py").write_text("x = 1\n" * 60, encoding="utf-8")
+        git(repo, "init", "-q", "-b", "main")
+        git(repo, "add", "-A")
+        git(repo, "commit", "-q", "-m", "base")
+        self.root = proj
+        self.since = git(repo, "rev-parse", "HEAD").strip()
+        small = {"src/app.py": "x = 2\n" + "x = 1\n" * 59}  # 1 added + 1 deleted
+        cases: dict[str, tuple[dict[str, str], str | None]] = {
+            "counted_but_small": (
+                {**small, "../outside/new1.py": "n = 1\n", METRICS_REL: '{"tokens": 1}\n'},
+                None,
+            ),
+            "outside_lines": (
+                {**small, "../outside/lib.py": "y = 2\n" * 21 + "x = 1\n" * 39},
+                "fix_lines",
+            ),
+            "outside_files": (
+                {**small, "../outside/new1.py": "n = 1\n", "../outside/new2.py": "n = 2\n"},
+                "fix_files",
+            ),
+        }
+        for name, (files, expected) in cases.items():
+            with self.subTest(case=name):
+                git(repo, "reset", "-q", "--hard", self.since)
+                git(repo, "clean", "-q", "-fd")
+                self.good_proof()
+                self.fix(files)
+                code, payload = self.fixcheck()
+                self.assertEqual(code, 0, payload)
+                self.assertIs(payload.get("proof_ok"), True, payload)
+                if expected is None:
+                    self.assertIs(payload.get("fix_ok"), True, payload)
+                else:
+                    self.assertIs(payload.get("fix_ok"), False, payload)
+                    self.assertIn(expected, payload.get("reasons") or [], payload)
 
     def test_REVIEW_COST_AC04_unknown_spec_or_bad_since_exits_1(self) -> None:
         # REVIEW-COST-AC04: an unknown spec ID or a since git does not accept

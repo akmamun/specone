@@ -9,6 +9,18 @@
           "version": "0.34.0",
           "rules": [
             {
+              "id": "security/fixcheck-size-ignores-outside-project"
+            },
+            {
+              "id": "security/small-fix-undo-rolls-back-proof"
+            },
+            {
+              "id": "spec-compliance/fixcheck-fix-reason-codes-unchecked"
+            },
+            {
+              "id": "spec-compliance/fixcheck-git-failed-untested"
+            },
+            {
               "id": "task/fixcheck-numstat-not-relative"
             },
             {
@@ -489,11 +501,189 @@
               "file_sha256": "40276870cb5350750d7ebfcf33149b7fc7580fb8556c8456844eb0f144dc7a77"
             }
           }
+        },
+        {
+          "ruleId": "security/small-fix-undo-rolls-back-proof",
+          "level": "warning",
+          "message": {
+            "text": "The skill says to undo the small-fix agent's commit and changes; that commit includes the spec's state.json and the guard does not cover a whole-tree reset, so the undo can roll back recorded runs."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/implement/when-stuck.md"
+                },
+                "region": {
+                  "startLine": 115
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "small-fix-undo-rolls-back-proof",
+            "file": "plugin/skills/implement/when-stuck.md",
+            "line": 115,
+            "ac": "REVIEW-COST-AC05",
+            "summary": "The skill says to undo the small-fix agent's commit and changes; that commit includes the spec's state.json and the guard does not cover a whole-tree reset, so the undo can roll back recorded runs.",
+            "evidence": "when-stuck.md:112 and 115-116; implementer small-fix step 2 commits state.json; guard.py:2369-2410 covers only checkout/restore with a revision.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Say the undo keeps the spec folder's state.json and metrics.json.",
+            "status": "open",
+            "first_seen": "2026-12-28T16:01:49Z",
+            "seen_commit": "9e92385836489eb6f89c8139376fd187d3d14dc0",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "487c6816a6ffd7b8153d22fcb7da812bf29704e74fe31267285f8a8a22473c2b"
+            }
+          }
+        },
+        {
+          "ruleId": "security/fixcheck-size-ignores-outside-project",
+          "level": "warning",
+          "message": {
+            "text": "fixcheck counts fix size only inside the project folder and skips gitignored files, so changes outside a subfolder project are not counted."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 3327
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "fixcheck-size-ignores-outside-project",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 3327,
+            "ac": "REVIEW-COST-AC04",
+            "summary": "fixcheck counts fix size only inside the project folder and skips gitignored files, so changes outside a subfolder project are not counted.",
+            "evidence": "findings.py:3319-3332 diff --relative HEAD -- . and ls-files --others --exclude-standard -- .",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Count changed paths outside the project too.",
+            "status": "open",
+            "first_seen": "2026-12-28T16:01:49Z",
+            "seen_commit": "9e92385836489eb6f89c8139376fd187d3d14dc0",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f7adcc2c7aac0d61a1f28dc050bfee72dd0ea1bbc59cb65b1cfa19287a9e034c"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/fixcheck-git-failed-untested",
+          "level": "warning",
+          "message": {
+            "text": "No test checks that a failed `git` call in fixcheck exits 0 with proof_ok and fix_ok false."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_review_cost.py"
+                },
+                "region": {
+                  "startLine": 420
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "fixcheck-git-failed-untested",
+            "file": "plugin/cli/tests/test_review_cost.py",
+            "line": 420,
+            "ac": "REVIEW-COST-AC04",
+            "summary": "No test checks that a failed `git` call in fixcheck exits 0 with proof_ok and fix_ok false.",
+            "evidence": "Only not-implementing and unreadable state are tested.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T16:01:56Z",
+            "seen_commit": "9e92385836489eb6f89c8139376fd187d3d14dc0",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1e24992ca569fe64a32a8b9bb9b002060d97ff96cd28aa811a9aa89817211176"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/fixcheck-fix-reason-codes-unchecked",
+          "level": "warning",
+          "message": {
+            "text": "The fix-too-big subtests check only that reasons is not empty, not the expected fix code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_review_cost.py"
+                },
+                "region": {
+                  "startLine": 455
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "fixcheck-fix-reason-codes-unchecked",
+            "file": "plugin/cli/tests/test_review_cost.py",
+            "line": 455,
+            "ac": "REVIEW-COST-AC04",
+            "summary": "The fix-too-big subtests check only that reasons is not empty, not the expected fix code.",
+            "evidence": "test_review_cost.py:455 assertTrue(payload.get('reasons')).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T16:01:56Z",
+            "seen_commit": "9e92385836489eb6f89c8139376fd187d3d14dc0",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1e24992ca569fe64a32a8b9bb9b002060d97ff96cd28aa811a9aa89817211176"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "REVIEW-COST",
         "last_review": {
+          "commit": "9e92385836489eb6f89c8139376fd187d3d14dc0",
+          "spec_sha256": "52c8fafcca8ca0c2012162abf72d8bdf544ebd7db87db147de330b8a4c9e1cfe",
+          "ac_sha256": "83e088f435dc66ced6038a18aa7a9f3b0bf54f690c99385e165e724c6a9bfef9",
+          "at": "2026-12-28T16:01:56Z",
+          "lenses": {
+            "security": "9e92385836489eb6f89c8139376fd187d3d14dc0",
+            "spec-compliance": "9e92385836489eb6f89c8139376fd187d3d14dc0"
+          },
+          "base_from": "branch_base",
+          "dirty_lenses": [],
           "task_reviews": {
             "1.2": "bbd344dce061fa36c48a71216e735efaca04f6c4",
             "2.2": "f5320a5475a4a2d581988472e6be1e4fea2444d7",
