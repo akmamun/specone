@@ -118,4 +118,4 @@ command. This spec closes all four.
 - 2026-12-28: Created from the 2026-12-28 code review.
 - 2026-12-28: Constraints: the cut-off key is masking only (the audit
   search splits each kind's pattern at `.*?`); no AC changed.
-- 2026-12-28: SECRETS-HARDEN-TWO-AC03 amended: AC03: literal / escapes separate key data too, so a cut-off key inside a JSON string is masked (spec sync). Owner's choice, 2026-12-28.
+- 2026-12-28: SECRETS-HARDEN-TWO-AC03 amended: AC03: literal `\n`/`\r` escapes separate key data too, so a cut-off key inside a JSON string is masked (spec sync). Owner's choice, 2026-12-28.
