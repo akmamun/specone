@@ -5,7 +5,7 @@ status: active
 owner: akmamun
 app: cli
 code: [docs/cli-json.md, docs/schemas/init-1.schema.json, docs/security.md, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/guard.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/owner.py]
-tests: [plugin/cli/tests/test_guard_self.py]
+tests: []
 depends_on: [HUMAN-ONLY, SECURITY-HARDEN, OWNER-COMMANDS, OWNER-INPUT, GUARD-GAPS-TWO]
 last_reviewed: 2026-12-28
 ---
@@ -328,5 +328,4 @@ these gaps, and keeps `specone init` able to write the files.
 - 2026-12-28: GUARD-SELF-AC02 amended: Owner answer 2026-12-28: AC02 also refuses removing, moving or overwriting a folder that holds a shared hook file with the specone hook (review F21), when the file exists below it; F27 (piped patch text) and F28 (chmod on a shared hook file) are known gaps, recorded in Constraints and docs/security.md. One more fix round also covers F26 (a value flag before -t).
 - 2026-12-28: Verify spec sync, owner decision: Constraints list two more known gaps already in docs/security.md (chmod on a folder that holds an AC01 file; the two-step git reset then git checkout rollback). No AC changed.
 - 2026-12-28: Done (full lane); change note changes/2026-12-28-guard-self.md.
-- 2026-12-28: Amended by MINOR-CLEANUP: front matter `tests` adds `plugin/cli/tests/test_guard_self.py` (MINOR-CLEANUP-AC11). No AC changed.
 - 2026-12-28: Amended by MINOR-CLEANUP: GUARD-SELF-AC07: a launcher that is itself a symlink is not rewritten; init skips it with an `init_path_link` warning (MINOR-CLEANUP-AC06). AC text unchanged.

@@ -5,7 +5,7 @@ status: active
 owner: akmamun
 app: cli
 code: [docs/cli-json.md, docs/security.md, plugin/cli/src/specone/guard.py, plugin/skills/approve/SKILL.md, plugin/skills/waive/SKILL.md]
-tests: [plugin/cli/tests/test_guard_shell.py, plugin/cli/tests/test_guard_gaps.py, plugin/cli/tests/test_owner_commands_skills.py, plugin/cli/tests/test_flow_trim.py, plugin/cli/tests/test_waiver_human.py]
+tests: []
 depends_on: [HUMAN-ONLY, GUARD-GAPS, GUARD-GAPS-TWO, SECURITY-HARDEN, APPROVE-PR, OWNER-COMMANDS, E2E-FIXES]
 last_reviewed: 2026-12-28
 ---
@@ -287,4 +287,3 @@ gaps and fixes that false refusal.
 - 2026-12-28: GUARD-SHELL-AC06 amended: Owner decision 2026-12-28: GUARD-SHELL carries the fix for a false refusal since SECRET-MASK added `*.env`: in the Bash word check, a word matched only by `*.env` is not a secret file when it is the code name process.env, import.meta.env, Deno.env or Bun.env (optionally .NAME) and no file of that name exists from the working folder; real `.env`/`x.env` files stay refused.
 - 2026-12-28: Done (full lane); change note changes/2026-12-28-guard-shell.md.
 - 2026-12-28: Amended by MINOR-CLEANUP: GUARD-SHELL-AC06: the code-name exemption also does not apply when a file named by the whole word or its part after `=` exists (review F33); GUARD-SHELL-AC01: a shell word right after any option word that follows a wrapper is read as a shell, also after the wrapped program's words (review F43). Both fail closed and are already in the code (MINOR-CLEANUP-AC01). AC text unchanged.
-- 2026-12-28: Amended by MINOR-CLEANUP: front matter `tests` adds `plugin/cli/tests/test_guard_shell.py`, `test_guard_gaps.py`, `test_owner_commands_skills.py`, `test_flow_trim.py` and `test_waiver_human.py`, as the change note names (MINOR-CLEANUP-AC11). No AC changed.

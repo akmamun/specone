@@ -1,37 +1,9 @@
 {
   "schema_version": 1,
   "id": "MINOR-CLEANUP",
-  "state": "implementing",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-28T13:42:48Z",
-    "hash": "583e4c86888382c78a9c43f7726b94afd0dda679c7efe4bff7a9089bc5a479a6",
-    "ac_hashes": {
-      "MINOR-CLEANUP-AC01": "3fb76fcd8430a5e569d0d8c2cded907cd359919f5e69bc694447d69cca5346df",
-      "MINOR-CLEANUP-AC02": "932ef54502cede1e4151b87736943981d86a270e99f048a66da30063afa8ddc6",
-      "MINOR-CLEANUP-AC03": "15053d426d5549e27c5b0f1e776b0322eef07a4bc9d6b2238e9f53de6e2af31b",
-      "MINOR-CLEANUP-AC04": "39227bf1d20739de95bd1a3308b39eba0848f63fcadaf96eb877a222b1560e21",
-      "MINOR-CLEANUP-AC05": "109a25727bf010d81ab8a197ddee1b34a9d50b5cd3edd9df04077ece7e82169a",
-      "MINOR-CLEANUP-AC06": "509872b5d3c31ea7720dfd946334d3265c20a19c9814950458ea744a618aa90a",
-      "MINOR-CLEANUP-AC07": "71ece3d2ec85d51bcc2bda8485fd605a28e4f01faaa419ecbf3aa2aca977dccf",
-      "MINOR-CLEANUP-AC08": "c715e8906f51b64912f8a58a1e894ebc866a43f17ec89834f3f2715c4e39470f",
-      "MINOR-CLEANUP-AC09": "cf1accf251ba41d879aa07fe20880b95781372ec8e24ec79f109b7c4f11de18c",
-      "MINOR-CLEANUP-AC10": "1735ed835fef5cf30e255d8242bdcd816243d0e9e521df77214d185528c37613",
-      "MINOR-CLEANUP-AC11": "94167d55fe0a7989bd5b43a9068eb5b93f10ecab14d913f47b7ec7bb5349f7ac",
-      "MINOR-CLEANUP-AC12": "95a34def7f23fbad3430123d8de1092089f68f32489941cbcb5621b24c6b95b4"
-    },
-    "hash_version": 2,
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -98,6 +70,30 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "spec_review",
+      "at": "2026-12-28T15:13:49Z",
+      "by": "specone",
+      "note": "Owner decision: AC11 dropped; a done spec's tests: front matter is part of its approval, and trace finds those tests by AC ID.",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "previous_ac_hashes": {
+    "MINOR-CLEANUP-AC01": "3fb76fcd8430a5e569d0d8c2cded907cd359919f5e69bc694447d69cca5346df",
+    "MINOR-CLEANUP-AC02": "932ef54502cede1e4151b87736943981d86a270e99f048a66da30063afa8ddc6",
+    "MINOR-CLEANUP-AC03": "15053d426d5549e27c5b0f1e776b0322eef07a4bc9d6b2238e9f53de6e2af31b",
+    "MINOR-CLEANUP-AC04": "39227bf1d20739de95bd1a3308b39eba0848f63fcadaf96eb877a222b1560e21",
+    "MINOR-CLEANUP-AC05": "109a25727bf010d81ab8a197ddee1b34a9d50b5cd3edd9df04077ece7e82169a",
+    "MINOR-CLEANUP-AC06": "509872b5d3c31ea7720dfd946334d3265c20a19c9814950458ea744a618aa90a",
+    "MINOR-CLEANUP-AC07": "71ece3d2ec85d51bcc2bda8485fd605a28e4f01faaa419ecbf3aa2aca977dccf",
+    "MINOR-CLEANUP-AC08": "c715e8906f51b64912f8a58a1e894ebc866a43f17ec89834f3f2715c4e39470f",
+    "MINOR-CLEANUP-AC09": "cf1accf251ba41d879aa07fe20880b95781372ec8e24ec79f109b7c4f11de18c",
+    "MINOR-CLEANUP-AC10": "1735ed835fef5cf30e255d8242bdcd816243d0e9e521df77214d185528c37613",
+    "MINOR-CLEANUP-AC11": "94167d55fe0a7989bd5b43a9068eb5b93f10ecab14d913f47b7ec7bb5349f7ac",
+    "MINOR-CLEANUP-AC12": "95a34def7f23fbad3430123d8de1092089f68f32489941cbcb5621b24c6b95b4"
+  },
+  "previous_hash_version": 2
 }

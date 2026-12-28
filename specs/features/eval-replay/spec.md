@@ -6,7 +6,7 @@ owner: akmamun
 app: cli
 code: [evals/agent/runner.py, evals/README.md, CONTRIBUTING.md, CHANGELOG.md]
 test: make -C ../.. test-spec SPEC=EVAL-REPLAY
-tests: [evals/agent/tests/, plugin/cli/tests/test_eval_replay.py]
+tests: [evals/agent/tests/]
 depends_on: [CLEAR-QUESTIONS, OWNER-INPUT, RELEASE-EVAL]
 last_reviewed: 2026-12-28
 ---
@@ -103,4 +103,3 @@ The paid release eval (`make release-eval`, RELEASE-EVAL) plays a simulated user
 - 2026-12-28: Amended AC03 after the spec sync (owner): `--replay` skips a `questions` check with `before_file`; a `differs` line's `<old>` is `<none>` for the last turn and for a turn followed by the next `say` message.
 - 2026-12-28: EVAL-REPLAY-AC03 amended: Spec sync, owner chose "change the spec": AC03 now names the `before_file` skip for `questions` in --replay and the `differs` rule (`<old>` is `<none>` for the last turn and before the next `say` message), as the code does.
 - 2026-12-28: Done (full lane); change note changes/2026-12-28-eval-replay.md.
-- 2026-12-28: Amended by MINOR-CLEANUP: front matter `tests` adds `plugin/cli/tests/test_eval_replay.py`, as the change note's Follow-ups name (MINOR-CLEANUP-AC11). No AC changed.

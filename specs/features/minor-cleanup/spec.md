@@ -25,7 +25,7 @@ spec closes the ones that are still real:
 - a `map --fill` slip when specs live at the project root;
 - owner refusals in Codex and Copilot CLI that skip the `!` form;
 - small doc and skill fixes, a live-check git step that trusts the caller's
-  git settings, missing `tests:` entries in four done specs, and two
+  git settings, and two
   knowledge file slips (a file over its token budget, a stale citation).
 
 Findings that are fixed, closed by a later AC, or accepted by the owner
@@ -213,25 +213,6 @@ stay out (Constraints).
   commit there, `_git_out(temp, "rev-parse", "HEAD")` returns the temp
   repository's commit, not the other repository's
 
-### MINOR-CLEANUP-AC11: Four done specs list their test files
-
-- **Given** the done specs LOOP-SPEED, GUARD-SELF, EVAL-REPLAY and
-  GUARD-SHELL
-- **When** a test reads their front matter
-- **Then** LOOP-SPEED's `tests` lists `test_loop_speed.py`,
-  `test_knowledge_fresh_repo.py`, `test_green_once.py` and
-  `test_skill_verify.py` (all under `plugin/cli/tests/`)
-- **And** GUARD-SELF's `tests` lists `plugin/cli/tests/test_guard_self.py`
-- **And** EVAL-REPLAY's `tests` keeps `evals/agent/tests/` and adds
-  `plugin/cli/tests/test_eval_replay.py`
-- **And** GUARD-SHELL's `tests` lists `test_guard_shell.py`,
-  `test_guard_gaps.py`, `test_owner_commands_skills.py`, `test_flow_trim.py`
-  and `test_waiver_human.py` (all under `plugin/cli/tests/`), the files its
-  change note `changes/2026-12-28-guard-shell.md` names
-- **And** `specone validate` reports no `approval_stale` for any of the
-  four, and no other part of their `spec.md` changes (besides the History
-  lines written with this draft)
-
 ### MINOR-CLEANUP-AC12: The CLI knowledge files pass their own checks
 
 - **Given** `.specone/knowledge/apps/cli/architecture.md` (1,502 tokens
@@ -274,9 +255,6 @@ stay out (Constraints).
     the launcher ... when its MODE and TARGET equal the ones init chooses
     now": a launcher that is itself a symlink is not rewritten; it is
     skipped with `init_path_link` (AC06).
-  - The front matter `tests:` of LOOP-SPEED, GUARD-SELF, EVAL-REPLAY and
-    GUARD-SHELL, which their approvals covered (FILL-KEEPS-APPROVAL-AC01):
-    AC11 adds the listed files; this approval covers them.
 - Record fixes written with this draft (no AC, no code): a HOST-FILE-TOOLS
   History line names E2E-FIXES-AC03 as also amended (review F16), and an
   OWNER-INPUT History line names the in-place update of an older specone
@@ -363,3 +341,6 @@ stay out (Constraints).
 - 2026-12-28: Owner approved adding GUARD-SHELL to AC11 and AC12 (the CLI
   `architecture.md` over its token budget and a stale `owner.py` citation in
   `patterns.md`).
+- 2026-12-28: AC11 dropped by owner decision: a done spec's `tests:` front
+  matter is part of its approval; trace finds those tests by AC ID.
+- 2026-12-28: MINOR-CLEANUP-AC11 amended: Owner decision: AC11 dropped; a done spec's tests: front matter is part of its approval, and trace finds those tests by AC ID.

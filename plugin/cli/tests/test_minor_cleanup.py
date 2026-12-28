@@ -31,7 +31,6 @@ from tests.test_guard_shell import bash, host_call, ps, reason
 REPO = Path(__file__).resolve().parents[3]
 HUMAN = "is a human-only command"
 BLOCKED = "specone blocks secret files"
-SPECS = REPO / "specs" / "features"
 
 
 def load_file(name: str, path: Path) -> ModuleType:
@@ -439,13 +438,6 @@ class LiveGitAC10Test(unittest.TestCase):
         self.assertTrue(tool_live._clean(self.temp))
 
 
-def front_tests(spec: str) -> list[str]:
-    """The `tests` list of a spec's front matter, as written on one line."""
-    text = (SPECS / spec / "spec.md").read_text(encoding="utf-8")
-    line = next(x for x in text.split("---", 2)[1].splitlines() if x.startswith("tests:"))
-    return [v.strip() for v in line.split(":", 1)[1].strip().strip("[]").split(",") if v.strip()]
-
-
 class RepoChecks:
     """One `specone validate --json` and one context run over this repository."""
 
@@ -465,44 +457,6 @@ class RepoChecks:
             _code, out, _err = run_cli(["--root", str(REPO), "context", "MINOR-CLEANUP", "--json"])
             cls._context = json.loads(out)
         return cls._context
-
-
-class DoneSpecTestsAC11Test(unittest.TestCase):
-    """MINOR-CLEANUP-AC11: four done specs list their test files."""
-
-    def test_MINOR_CLEANUP_AC11_tests_lists(self) -> None:
-        cli = "plugin/cli/tests/"
-        expected = {
-            "loop-speed": [
-                f"{cli}test_loop_speed.py",
-                f"{cli}test_knowledge_fresh_repo.py",
-                f"{cli}test_green_once.py",
-                f"{cli}test_skill_verify.py",
-            ],
-            "guard-self": [f"{cli}test_guard_self.py"],
-            "eval-replay": ["evals/agent/tests/", f"{cli}test_eval_replay.py"],
-            "guard-shell": [
-                f"{cli}test_guard_shell.py",
-                f"{cli}test_guard_gaps.py",
-                f"{cli}test_owner_commands_skills.py",
-                f"{cli}test_flow_trim.py",
-                f"{cli}test_waiver_human.py",
-            ],
-        }
-        for spec, files in expected.items():
-            with self.subTest(spec=spec):
-                self.assertEqual(sorted(front_tests(spec)), sorted(files))
-                for rel in files:
-                    self.assertTrue((REPO / rel).exists(), rel)
-
-    def test_MINOR_CLEANUP_AC11_no_stale_approval(self) -> None:
-        ids = {"LOOP-SPEED", "GUARD-SELF", "EVAL-REPLAY", "GUARD-SHELL"}
-        stale = [
-            i
-            for i in RepoChecks.validate()["issues"]
-            if i["code"] == "approval_stale" and i.get("spec_id") in ids
-        ]
-        self.assertEqual(stale, [])
 
 
 class KnowledgeAC12Test(unittest.TestCase):
