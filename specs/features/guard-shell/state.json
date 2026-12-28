@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SHELL",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -539,6 +539,57 @@
       "move_index": 36,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": null,
+      "timed_out": true,
+      "matched": false,
+      "commit": "2242dccb999fa88a0d6955c4b3e52fb245669167",
+      "dirty": false,
+      "duration_s": 3083.909,
+      "started_at": "2026-12-28T01:28:21Z",
+      "output_tail": "",
+      "move_index": 38,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "2242dccb999fa88a0d6955c4b3e52fb245669167",
+      "dirty": false,
+      "duration_s": 817.819,
+      "started_at": "2026-12-28T04:20:28Z",
+      "output_tail": "d ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/guard-gaps/spec.md:151: warning amend_line_no_ac: History line amended by GUARD-SHELL-AC01 names no AC of GUARD-GAPS\n  hint: Name the ACs it changes, such as `GUARD-GAPS-AC01`, or write `no AC changed`.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/human-only/spec.md:214: warning amend_line_no_ac: History line amended by GUARD-SHELL-AC02 names no AC of HUMAN-ONLY\n  hint: Name the ACs it changes, such as `HUMAN-ONLY-AC01`, or write `no AC changed`.\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 19 warning(s) in 248 spec(s)\n== lint ==\n<project>/.venv/bin/ruff check plugin/cli review\nE501 Line too long (111 > 100)\n   --> plugin/cli/tests/test_dist_size.py:127:101\n    |\n125 |     def test_DIST_SIZE_AC01_size_line_has_files_kb_budget_and_signed_change(self) -> None:\n126 |         # DIST-SIZE-AC01 (budget 2400 KB since the owner decision of 2026-12-28,\n127 |         # docs/proposals/2026-12-28-dist-budget.md): one line `dist: F files, K KB (budget 185 files, 2400 KB);\n    |                                                                                                     ^^^^^^^^^^^\n128 |         # since dist-v<prev>: +n files, +m KB`, K = ceil(B / 1024), prev by `pick`.\n129 |         repo, _ = self.released_repo(dist_tag=True)\n    |\n\nE501 Line too long (117 > 100)\n   --> plugin/cli/tests/test_questions_once.py:109:101\n    |\n107 | class DistSizeAC03(unittest.TestCase):\n108 |     def test_QUESTIONS_ONCE_AC03_dist_within_unchanged_budget(self) -> None:\n109 |         # QUESTIONS-ONCE-AC03: the dist tree of HEAD is at or under the 2400 KB (owner decision 2026-12-28, was 2250)\n    |                                                                                                     ^^^^^^^^^^^^^^^^^\n110 |         # budget, and the budget is unchanged.\n111 |         dist = dist_module()\n    |\n\nFound 2 errors.\nmake[1]: *** [lint] Error 1\nFAILED: lint\nmake: *** [check] Error 1\n",
+      "move_index": 38,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "cffd82b854724910b14856cdf051c7a4a1192f87",
+      "dirty": false,
+      "duration_s": 510.819,
+      "started_at": "2026-12-28T04:34:49Z",
+      "output_tail": "y's terms is near that line; the nearest line that holds one is line 1196\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:393: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/guard.py:3075`, but none of the entry's terms is near that line; the nearest line that holds one is line 4291\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:394: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/guard.py:3075`, but none of the entry's terms is near that line; the nearest line that holds one is line 4291\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:395: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/init.py:1185`, but none of the entry's terms is near that line; the nearest line that holds one is line 1204\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/guard-gaps/spec.md:151: warning amend_line_no_ac: History line amended by GUARD-SHELL-AC01 names no AC of GUARD-GAPS\n  hint: Name the ACs it changes, such as `GUARD-GAPS-AC01`, or write `no AC changed`.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/human-only/spec.md:214: warning amend_line_no_ac: History line amended by GUARD-SHELL-AC02 names no AC of HUMAN-ONLY\n  hint: Name the ACs it changes, such as `HUMAN-ONLY-AC01`, or write `no AC changed`.\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 19 warning(s) in 248 spec(s)\n",
+      "move_index": 38,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -883,11 +934,20 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-28T04:49:45Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "454a726c7407a047b3d8fd22bb0e547e3c9e18b5",
-    "at": "2026-12-28T01:27:02Z"
+    "commit": "0d734a34409a5d6062688d07503aa1d469691311",
+    "at": "2026-12-28T04:49:43Z"
   },
   "previous_ac_hashes": {
     "GUARD-SHELL-AC01": "2f59f8dfdd634ecad5d8fa901cd25bfb27c3663fd90b8188de816f5411b9eba4",
@@ -900,8 +960,16 @@
   },
   "previous_hash_version": 2,
   "last_sync": {
-    "commit": "454a726c7407a047b3d8fd22bb0e547e3c9e18b5",
+    "commit": "cffd82b854724910b14856cdf051c7a4a1192f87",
     "ac_sha256": "4bbaac18baff1b6d9cda449a6faff3cd578459a536afc8d70ba06114d63afc38",
-    "at": "2026-12-28T01:28:14Z"
+    "at": "2026-12-28T04:45:28Z"
+  },
+  "knowledge": {
+    "at": "2026-12-28T04:47:59Z",
+    "by": "specone",
+    "summary": "architecture.md: replaced the COMMAND_TOOLS entry (shortened), adding _decide_nested (inner strings rechecked up to MAX_NESTING/MAX_INNER, fail closed)\narchitecture.md: replaced the powershell_command entry's citation (guard.py:2938)\npatterns.md: replaced the owner-only command entry, adding the random heredoc end word (GUARD-SHELL-AC05)\npatterns.md: replaced six stale guard.py citations (HUMAN_ONLY, _human_only, _text_heredocs, _expand_words, shell_words, host_payloads)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 38
   }
 }

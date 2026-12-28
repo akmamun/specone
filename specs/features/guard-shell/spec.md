@@ -1,13 +1,13 @@
 ---
 id: GUARD-SHELL
 title: The guard reads commands run through a shell string
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [docs/cli-json.md, docs/security.md, plugin/cli/src/specone/guard.py, plugin/skills/approve/SKILL.md, plugin/skills/waive/SKILL.md]
 tests: []
 depends_on: [HUMAN-ONLY, GUARD-GAPS, GUARD-GAPS-TWO, SECURITY-HARDEN, APPROVE-PR, OWNER-COMMANDS, E2E-FIXES]
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 ---
 
 # The guard reads commands run through a shell string
@@ -285,3 +285,4 @@ gaps and fixes that false refusal.
 - 2026-12-27: Review (security): AC03's .NET writes also cover `[IO.File]::AppendAllLines`, the same kind of write as `AppendAllText`. AC01: past 32 inner command strings in one call the guard refuses the call as too complex instead of reading on, and past `MAX_NESTING` it reads `specone` after quote removal (`$'...'` included). AC text unchanged.
 - 2026-12-27: GUARD-SHELL-AC01, GUARD-SHELL-AC02, GUARD-SHELL-AC03, GUARD-SHELL-AC04 amended: Owner answer 2026-12-27: name the fail-closed rules spec sync found (over MAX_COMMAND or an unsplittable part, a raw HTTP approval is refused whatever the program; an unsplittable heredoc segment counts as fed to a shell) and fix F21: a shell that reads stdin anywhere on a heredoc's command line (inside $(...), a { ...; } group, a subshell, or with a $ or backtick first operand) gets the heredoc checked. Also names MAX_INNER, quote removal, AppendAllLines and the stdin and pipe rules.
 - 2026-12-28: GUARD-SHELL-AC06 amended: Owner decision 2026-12-28: GUARD-SHELL carries the fix for a false refusal since SECRET-MASK added `*.env`: in the Bash word check, a word matched only by `*.env` is not a secret file when it is the code name process.env, import.meta.env, Deno.env or Bun.env (optionally .NAME) and no file of that name exists from the working folder; real `.env`/`x.env` files stay refused.
+- 2026-12-28: Done (full lane); change note changes/2026-12-28-guard-shell.md.
