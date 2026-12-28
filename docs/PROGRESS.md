@@ -53,11 +53,18 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 - **Checks:** `make check` from a clean clone of `v034` (path without a
   space): 6080 tests, only `test_next_suggest_mod` AC06 fails (local
   Claude Code version, below).
-- **Then:** verify (blocked, see Local machine), `done`, then the owner's
-  push and PR.
+- **Verify (2026-12-28):** `make check` passed in a clean clone
+  (`459ff1d6`, with the VS Code extension's Claude Code 2.1.358 first on
+  PATH). Spec sync found one behavior per spec that no AC described (the
+  waive refusal, JSON-escaped key separators, the GitHub Actions app
+  filter). The owner chose "change the spec": each AC03 is amended and all
+  three specs are `spec_review`. **Next:** the owner runs `specone approve`
+  for the three; then verify again (no code change) and `done`, then the
+  owner's push and PR.
   This checkout's path has a space, so `make test` refuses it; run checks
   from a clone (`git clone --local --branch v034 . <path without space>`).
-- **Local machine:** the `claude` on PATH (2.1.191) is older than NEXT-SUGGEST needs
+- **Local machine:** the `claude` on PATH (`~/.local/bin/claude`, 2.1.191;
+  the VS Code extension is 2.1.358) is older than NEXT-SUGGEST needs
   (2.1.287), so `test_next_suggest_mod` AC06 fails locally only.
 - **Left for later (proposals needed, frozen ACs):** the guard failing
   open when a check crashes (SECRET-GUARD-AC03); the security skill's
