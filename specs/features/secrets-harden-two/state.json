@@ -436,11 +436,11 @@
     "at": "2026-12-28T08:53:31Z"
   },
   "knowledge": {
-    "at": "2026-12-28T08:47:31Z",
+    "at": "2026-12-28T08:53:40Z",
     "by": "specone",
     "summary": "added patterns.md: How we check a path's Windows form for secrets\nreplaced patterns.md: git_text cite secrets.py:1166\nreplaced patterns.md: SECRET_VALUE_KINDS helper names the masking-only forms (BEARER_RE, CUT_KEY_RE)\nreplaced patterns.md: shorter FIX-BATCH-SIX entries, to stay within the patterns token budget",
     "nothing_new": false,
     "reason": null,
-    "move_index": 17
+    "move_index": 20
   }
 }
