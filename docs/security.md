@@ -580,8 +580,7 @@ These gaps remain. Each one has a control that holds when the tool does not.
   adds the hook again) are the control.
 - `chmod` on a folder that holds the launcher or `.github/hooks/specone.json`
   (such as `.specone` or `.github/hooks`) is allowed; only `chmod` on those
-  files and on `.specone/bin/` is refused. `ls -l` shows it, and `specone
-  init` rewrites the files.
+  files and on `.specone/bin/` is refused. `ls -ld` shows a changed mode.
 
 ### Narrow secret reads with the Claude Code sandbox
 

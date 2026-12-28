@@ -833,7 +833,7 @@
           "ruleId": "security/planted-gitmodules-relative-launcher",
           "level": "warning",
           "message": {
-            "text": "Accepted gap, unchanged: the launcher text is compared against init's choice for the project root, which a planted project file can steer."
+            "text": "Accepted gap, still present."
           },
           "locations": [
             {
@@ -855,14 +855,14 @@
             "file": "plugin/cli/src/specone/owner.py",
             "line": 393,
             "ac": "GUARD-SELF-AC04",
-            "summary": "Accepted gap, unchanged: the launcher text is compared against init's choice for the project root, which a planted project file can steer.",
-            "evidence": "owner.py:393 unchanged since the last review.",
+            "summary": "Accepted gap, still present.",
+            "evidence": "owner.py:393 unchanged.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T15:15:41Z",
-            "seen_commit": "a727568fbd98045aedfcffffeb1ca054eca66db4",
+            "seen_commit": "2f8e11dd6baec0ffa33618d900320081045edf4d",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -1335,7 +1335,7 @@
           "ruleId": "security/bundled-flag-value-misread",
           "level": "error",
           "message": {
-            "text": "The suffix value is skipped only for the exact `--suffix`; a shortened long option (`--su`, `--suf`) still lets `-t` be read as the target."
+            "text": "`install`'s long value options `--mode` and `--strip-program` are not value flags, so a following `-t` is read as the target folder."
           },
           "locations": [
             {
@@ -1344,7 +1344,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 2600
+                  "startLine": 2590
                 }
               }
             }
@@ -1355,21 +1355,21 @@
             "severity": "major",
             "slug": "bundled-flag-value-misread",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 2600,
+            "line": 2590,
             "ac": "GUARD-SELF-AC01",
-            "summary": "The suffix value is skipped only for the exact `--suffix`; a shortened long option (`--su`, `--suf`) still lets `-t` be read as the target.",
-            "evidence": "guard.py:2600 `return word == \"--suffix\" or VALUE_BUNDLE.fullmatch(word) is not None`; `_target_option` accepts prefixes of `--target-directory`.",
+            "summary": "`install`'s long value options `--mode` and `--strip-program` are not value flags, so a following `-t` is read as the target folder.",
+            "evidence": "_value_flag matches only `--suffix` prefixes and VALUE_BUNDLE; `install --mode -t x/specone .specone/bin/`.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T00:24:46Z",
-            "seen_commit": "a727568fbd98045aedfcffffeb1ca054eca66db4",
+            "seen_commit": "2f8e11dd6baec0ffa33618d900320081045edf4d",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "10ed1a9bfbb949ae5b68bae3ebe7523fba01eafbbb77aef339f006c146caae2c"
+              "file_sha256": "308db1c56ed7d76a6ca39435641cee5dc90975394a91c1e8ff464690e95be43b"
             }
           }
         },
@@ -1489,7 +1489,8 @@
         },
         {
           "ruleId": "spec-compliance/holds-shared-redundant",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "`_holds_shared` wraps `_holds_hook` with an `os.path.isfile` check `_hook_events` already makes."
           },
@@ -1518,11 +1519,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:44:23Z",
             "seen_commit": "a727568fbd98045aedfcffffeb1ca054eca66db4",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T00:46:50Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "2f8e11dd6baec0ffa33618d900320081045edf4d",
+              "at": "2026-12-28T00:46:50Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "10ed1a9bfbb949ae5b68bae3ebe7523fba01eafbbb77aef339f006c146caae2c"
@@ -1531,7 +1537,8 @@
         },
         {
           "ruleId": "spec-compliance/shared-folders-constant-dup",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "`SHARED_FOLDERS` repeats the shared hook file list in `SHARED_HOOK_NAMES`."
           },
@@ -1560,11 +1567,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:44:23Z",
             "seen_commit": "a727568fbd98045aedfcffffeb1ca054eca66db4",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T00:46:50Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "2f8e11dd6baec0ffa33618d900320081045edf4d",
+              "at": "2026-12-28T00:46:50Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "10ed1a9bfbb949ae5b68bae3ebe7523fba01eafbbb77aef339f006c146caae2c"
@@ -1575,16 +1587,19 @@
       "properties": {
         "spec_id": "GUARD-SELF",
         "last_review": {
-          "commit": "a727568fbd98045aedfcffffeb1ca054eca66db4",
+          "commit": "2f8e11dd6baec0ffa33618d900320081045edf4d",
           "spec_sha256": "cc1a22580dbcdc9d98737b48d41fa56b87229d31fe92058bf056c2af822ef669",
           "ac_sha256": "7b5ac8ddd30a5798991cd0635ff196f96460bf6d371e20799bc6dda101f61bf1",
-          "at": "2026-12-28T00:44:23Z",
+          "at": "2026-12-28T00:46:50Z",
           "lenses": {
-            "spec-compliance": "a727568fbd98045aedfcffffeb1ca054eca66db4",
-            "security": "a727568fbd98045aedfcffffeb1ca054eca66db4"
+            "spec-compliance": "2f8e11dd6baec0ffa33618d900320081045edf4d",
+            "security": "2f8e11dd6baec0ffa33618d900320081045edf4d"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }

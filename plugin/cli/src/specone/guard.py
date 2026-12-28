@@ -2587,9 +2587,13 @@ TARGET_BUNDLE = re.compile(r"-[^-Sgmot][^Sgmot]*t|-t")
 VALUE_BUNDLE = re.compile(r"-[^-t]*[Sgmo]")  # a bundle that ends in a letter taking a value
 
 
+VALUE_LONGS = ("--suffix", "--mode", "--strip-program", "--group", "--owner")  # cp, mv, ln, install
+
+
 def _value_flag(word: str) -> bool:
     """Whether a word takes the next word as its value (`-S`, `--suffix`, `-bS`, `-m`) (F26)."""
-    long = len(word) >= 4 and "--suffix".startswith(word)  # `--su`, `--suf` (getopt prefixes)
+    prefix = len(word) >= 4 and word != "--strip"  # getopt prefixes (`--suf`, `--mo`)
+    long = prefix and any(option.startswith(word) for option in VALUE_LONGS)
     return long or VALUE_BUNDLE.fullmatch(word) is not None
 
 
