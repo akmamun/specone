@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SHELL",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -318,6 +318,40 @@
       "move_index": 21,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SHELL",
+      "command_sha256": "a82dd3d1118fe84f3052f86039077016561821e6f776db69b481fc8159657477",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2026a8e1cf1253a944cfe0cdaf668499e98b462e",
+      "dirty": true,
+      "duration_s": 8.433,
+      "started_at": "2026-12-28T00:44:06Z",
+      "output_tail": "files: reads import.meta.env matches the secret list (.env, keys, credentials). It is never read or changed by an agent; ask the user to handle it themselves, or do it yourself without the agent.\"}}\n\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC06_code_names_are_allowed (tests.test_guard_shell.CodeNameAC06Test.test_GUARD_SHELL_AC06_code_names_are_allowed) (command='git grep -n Deno.env -- src')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 557, in test_GUARD_SHELL_AC06_code_names_are_allowed\n    self.assertEqual(hook(bash(command, self.folder)), \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '{\"hookSpecificOutput\": {\"hookEventName\": [278 chars]}}\\n' != ''\n- {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"specone blocks secret files: Deno.env matches the secret list (.env, keys, credentials). It is never read or changed by an agent; ask the user to handle it themselves, or do it yourself without the agent.\"}}\n\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC06_code_names_are_allowed (tests.test_guard_shell.CodeNameAC06Test.test_GUARD_SHELL_AC06_code_names_are_allowed) (command='grep -rln Bun.env . | wc -l')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 557, in test_GUARD_SHELL_AC06_code_names_are_allowed\n    self.assertEqual(hook(bash(command, self.folder)), \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '{\"hookSpecificOutput\": {\"hookEventName\": [277 chars]}}\\n' != ''\n- {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"specone blocks secret files: Bun.env matches the secret list (.env, keys, credentials). It is never read or changed by an agent; ask the user to handle it themselves, or do it yourself without the agent.\"}}\n\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC06_code_names_are_allowed (tests.test_guard_shell.CodeNameAC06Test.test_GUARD_SHELL_AC06_code_names_are_allowed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 559, in test_GUARD_SHELL_AC06_code_names_are_allowed\n    self.assertEqual(hook(ps_call), \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\nAssertionError: '{\"hookSpecificOutput\": {\"hookEventName\": [281 chars]}}\\n' != ''\n- {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"specone blocks secret files: process.env matches the secret list (.env, keys, credentials). It is never read or changed by an agent; ask the user to handle it themselves, or do it yourself without the agent.\"}}\n\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC01_shell_strings_in_powershell (tests.test_guard_shell.PowerShellShellStringAC01Test.test_GUARD_SHELL_AC01_shell_strings_in_powershell)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 573, in test_GUARD_SHELL_AC01_shell_strings_in_powershell\n    self.assertIn(HUMAN, reason(ps('bash -c \"specone approve DEMO\"')))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n----------------------------------------------------------------------\nRan 41 tests in 2.480s\n\nFAILED (failures=8)\nFAILED: 1 of 5 modules failed (5 modules, 99 tests, 5 workers (load 11.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 26,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SHELL",
+      "command_sha256": "a82dd3d1118fe84f3052f86039077016561821e6f776db69b481fc8159657477",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2026a8e1cf1253a944cfe0cdaf668499e98b462e",
+      "dirty": true,
+      "duration_s": 7.228,
+      "started_at": "2026-12-28T00:45:03Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SHELL\"\nOK: 5 modules, 99 tests, 5 workers (load 8.2 on 10 CPUs)\n",
+      "move_index": 26,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -534,6 +568,24 @@
       "at": "2026-12-28T00:42:17Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-28T00:43:15Z",
+      "by": "specone",
+      "note": "design unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-28T00:43:16Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }

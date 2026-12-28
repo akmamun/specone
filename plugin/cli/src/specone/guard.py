@@ -24,6 +24,7 @@ would block the user's session.
 from __future__ import annotations
 
 import bisect
+import dataclasses
 import fnmatch
 import functools
 import io
@@ -705,6 +706,34 @@ def _resolved(words: list[str], cwd: str) -> list[str]:
     return found
 
 
+# GUARD-SHELL-AC06 (2026-12-28): names of environment variables in code, not files.
+CODE_NAMES = frozenset({"process.env", "import.meta.env", "Deno.env", "Bun.env"})
+
+
+def _code_name_word(word: str, cwd: str, rules: SecretRules) -> bool:
+    """Whether a command word is secret only through a code name (GUARD-SHELL-AC06).
+
+    The word, or its part after `=`, must end in a code name (exact case) as
+    its last space-separated part; no file of that name may exist from `cwd`;
+    the project's `[secrets] files` must not name it; and the word with that
+    name swapped for a plain one must name no secret file.
+    """
+    plain = word.strip().strip("'\"")
+    for piece in [plain, *plain.split("=")[1:]]:
+        parts = piece.split()
+        name = parts[-1] if parts else ""
+        if name not in CODE_NAMES or os.path.lexists(_full(name, cwd)):
+            continue
+        full = _full(name, cwd)
+        built_in = secrets.secret_match(full, dataclasses.replace(rules, entries=()))
+        if secrets.secret_match(full, rules) != built_in:
+            continue  # a `[secrets] files` entry names it
+        rest = plain[: len(plain) - len(piece)] + piece[: len(piece) - len(name)] + "x"
+        if secret_name(rest, cwd, rules) is None:
+            return True
+    return False
+
+
 def named_secret(
     tool: str, tool_input: dict[str, Any], cwd: str = "", rules: SecretRules | None = None
 ) -> str | None:
@@ -729,6 +758,8 @@ def named_secret(
         # PowerShell also changes folder by Set-Location and its aliases, any case.
         changes = PS_CHANGES_FOLDER if tool == "PowerShell" else CHANGES_FOLDER
         allow = not (isinstance(command, str) and changes.search(command))
+        if allow:  # GUARD-SHELL-AC06: never after a folder change
+            words = [word for word in words if not _code_name_word(word, cwd, rules)]
         values = [(word, allow, False) for word in [*words, *_resolved(words, cwd)]]
     else:
         keys = PATH_KEYS.get(tool, ())
@@ -3922,13 +3953,19 @@ def _powershell_inner(command: str) -> list[str]:
     return found
 
 
-def inner_commands(tool: str, command: str) -> list[str]:
-    """The literal command strings a call hands to a shell, checked as calls of `tool`."""
+def inner_commands(tool: str, command: str) -> list[tuple[str, str]]:
+    """The literal command strings a call hands on, each with the tool it is checked as.
+
+    A PowerShell call's string code is checked as PowerShell (AC03); a shell
+    string, `eval` words or text piped into a shell is checked as Bash, also
+    in a PowerShell call (AC01, spec sync).
+    """
     if len(command) > MAX_COMMAND:
         return []
     if tool == "PowerShell":
-        return _powershell_inner(command)
-    return _bash_inner(command)
+        found = [("PowerShell", text) for text in _powershell_inner(command)]
+        return found + [("Bash", text) for text in _bash_inner(powershell_command(command))]
+    return [("Bash", text) for text in _bash_inner(command)]
 
 
 DOLLAR_QUOTE = re.compile(r"\$(?=['\"])")
@@ -4085,11 +4122,10 @@ def _decide_nested(
                 inner = inner_commands(kind, command)
             except Exception:  # the hook must never break the session (AC03)
                 inner = []
-            inner_tool = "PowerShell" if kind == "PowerShell" else "Bash"
             room = max(0, MAX_INNER - seen)
-            if any(text.strip() for text in inner[room:]):  # review F1, F11: fail closed
+            if any(text.strip() for _, text in inner[room:]):  # review F1, F11: fail closed
                 return _human_only_deny(command, host, where)(TOO_COMPLEX)
-            for text in inner[:room]:
+            for inner_tool, text in inner[:room]:
                 deeper.append((inner_tool, {"command": text}))
             seen += len(inner)
         level = deeper

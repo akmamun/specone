@@ -535,5 +535,47 @@ class ReviewFixesSixTest(unittest.TestCase):
         self.assertIn(HUMAN, reason(bash("ba\\\nsh <<B\nspecone approve X\nB\n")))
 
 
+REFUSED_FILE = "blocks secret files"
+
+
+class CodeNameAC06Test(unittest.TestCase):
+    """GUARD-SHELL-AC06 (2026-12-28 amend): code names matched by `*.env` are not files."""
+
+    def setUp(self) -> None:
+        self.folder = tempfile.mkdtemp()
+
+    def test_GUARD_SHELL_AC06_code_names_are_allowed(self) -> None:
+        for command in (
+            "git grep -n process.env",
+            "git log --grep=process.env",
+            "echo 'uses process.env' >> NOTES.md",
+            "npx vitest run -t 'reads import.meta.env'",
+            "git grep -n Deno.env -- src",
+            "grep -rln Bun.env . | wc -l",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(hook(bash(command, self.folder)), "")
+        ps_call = call("PowerShell", self.folder, command="Select-String process.env app.js")
+        self.assertEqual(hook(ps_call), "")
+
+    def test_GUARD_SHELL_AC06_real_env_files_stay_refused(self) -> None:
+        for command in ("cat prod.env", "cat PROCESS.ENV", "cd sub && cat process.env"):
+            with self.subTest(command=command):
+                self.assertIn(REFUSED_FILE, reason(bash(command, self.folder)))
+        Path(self.folder, "process.env").write_text("x\n", encoding="utf-8")
+        self.assertIn(REFUSED_FILE, reason(bash("cat process.env", self.folder)))
+
+
+class PowerShellShellStringAC01Test(unittest.TestCase):
+    """GUARD-SHELL-AC01 (spec sync): a shell `-c` string in a PowerShell call is read too."""
+
+    def test_GUARD_SHELL_AC01_shell_strings_in_powershell(self) -> None:
+        self.assertIn(HUMAN, reason(ps('bash -c "specone approve DEMO"')))
+        self.assertIn("`--force`", reason(ps("sh -c 'specone state set A done --force'")))
+        written = reason(ps("bash -lc 'echo x > specs/features/x/state.json'"))
+        self.assertIn("is written only by the specone CLI", written)
+        self.assertEqual(hook(ps("bash -lc 'ls'")), "")
+
+
 if __name__ == "__main__":
     unittest.main()
