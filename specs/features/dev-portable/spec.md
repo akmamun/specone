@@ -53,8 +53,9 @@ have passed, because the release workflow never checks them.
 - **Given** the Node seeds and the eval scenarios that name their test
   command
 - **When** the test command runs
-- **Then** it is `node --test`, which runs every `*.test.js` and
-  `*_test.js` file outside `node_modules` on Node 22 to 26.4
+- **Then** it is `node --test 'src/todos/**/*.test.js'
+  'src/todos/**/*_test.js'`, which runs every `*.test.js` and `*_test.js`
+  file under `src/todos/`, and no other test, on Node 22 to 26.4
 - **And** a failing test in either naming style makes it exit with a
   nonzero code
 
@@ -84,3 +85,8 @@ have passed, because the release workflow never checks them.
   `*.test.js` files and passes with no tests; AC03 puts the gate in
   `publish`, because RELEASE-GUARD-AC02 keeps every other job tokenless.
 - 2026-12-28: DEV-PORTABLE-AC02, DEV-PORTABLE-AC03 amended: AC02: node --test (the *_test.js glob skips *.test.js and passes with 0 tests); AC03: gate in publish (RELEASE-GUARD-AC02 keeps other jobs tokenless). Owner's choice, 2026-12-28.
+- 2026-12-28: Amended AC02 again (owner's choice): plain `node --test`
+  also runs TypeScript tests on Node 26, such as the node-npm-next seed's
+  `src/lib/price.test.ts`, which fails; two quoted globs keep the run to
+  `src/todos/`.
+- 2026-12-28: DEV-PORTABLE-AC02 amended: AC02 again: plain node --test runs the seed's unrelated .ts test on Node 26; two quoted globs under src/todos. Owner's choice, 2026-12-28.

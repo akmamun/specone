@@ -68,4 +68,4 @@ before D0037 say "fspec", specone's old name. The latest is D0062.
 | [D0059](0059-owner-slash-commands.md) | The owner's steps are user commands | accepted | - |
 | [D0060](0060-plugin-ships-only-read-templates.md) | The plugin ships only the templates a skill reads | accepted | - |
 | [D0061](0061-plain-us-english-docs.md) | User docs are plain US English, checked in make check | accepted | - |
-| [D0062](0062-node-seeds-name-test-files.md) | The Node seeds name their test files | accepted | - |
+| [D0062](0062-node-seeds-name-test-files.md) | The Node seeds name their test files with two globs | accepted | - |
