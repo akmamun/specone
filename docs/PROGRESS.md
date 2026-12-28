@@ -11,11 +11,12 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 
 ## Current state (2026-12-28)
 
-- **Batch v0.34 built** (details in the next section): all 13 specs
-  `done` and merged into `track/integrate`. Final `make check` green
-  (2026-12-28): 277 modules, 6,364 tests, coverage 95/96/94. Dist 2,277 of
-  2,400 KB ([dist budget](proposals/2026-12-28-dist-budget.md)). Next: the
-  release steps below (the owner is running `make release-eval`).
+- **Batch v0.34 ready to release** (details in the next section): all 14
+  specs `done` and merged into `track/integrate` (EVAL-REPLAY added
+  2026-12-28 after the release-eval reruns). Release commit `4cdfdae7`;
+  `make release-check` green on the final branch (check, mass, tool-check,
+  skills, dist 2,277 of 2,400 KB, CHANGELOG, release-eval 5 of 5 pass on the
+  release commit). Next: owner live checks, push, PR, merge, tag.
 - **Release:** v0.33.0 (2026-12-27, PR #161, tag on `754c66cf`; `dist` and
   `dist-v0.33.0` pushed by the release workflow; `make install-check` 8 of 8).
   Earlier releases: the [CHANGELOG](../CHANGELOG.md). Exceptions to "tags are
@@ -129,12 +130,12 @@ be removed once nothing runs in them (`git worktree remove`, `git branch
 
 ### Release steps (owner steps marked)
 
-1. Done: all 13 specs merged into `track/integrate`; delta batch review
-   doc fixes on `track/v034-polish`.
-2. **Owner (running):** paid `make release-eval` on the release candidate
-   (fills the `### Evals` table).
-3. `make release VERSION=0.34.0`, `make check`, `make mass`,
-   `make release-check`; security alert pages (standing rule below).
+1. Done: all 14 specs merged into `track/integrate`; delta batch review
+   doc fixes merged.
+2. Done: release commit (`make release VERSION=0.34.0`) and the owner's
+   paid `make release-eval` on it: 5 of 5 pass (Go skipped). Two stale eval
+   scenario parts from OWNER-INPUT were fixed first (`evals/secure/`).
+3. Done: `make release-check` green; Dependabot and CodeQL: 0 open alerts.
 4. **Owner live checks:** Codex `!` approve works; the Codex hook blocks
    an agent's `approve`; `/specone:fix` alone reads the shared
    `questions.md`; Codex lists the 7 specone roles.
