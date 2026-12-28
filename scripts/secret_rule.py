@@ -65,14 +65,17 @@ def source_lines(data: bytes | None) -> list[str]:
         The list lines, without indent changes and without the final newline.
 
     Raises:
-        RuleError: When the file is missing, empty, not UTF-8, or does not
-            start with `START` and end with `END` (one final newline allowed).
+        RuleError: When the file is missing, empty, not UTF-8, holds `START`
+            more than once, or does not start with `START` and end with `END`
+            (one final newline allowed).
     """
     if data is None:
         raise RuleError("is missing")
     text = _text(data).removesuffix("\n")
     if not text.strip():
         raise RuleError("is empty")
+    if text.count(START) > 1:
+        raise RuleError(f"has the list start {START} more than once")
     if not text.startswith(START) or not text.endswith(END) or text.count(END) != 1:
         raise RuleError(f"must start with {START} and end with {END}")
     return text.split("\n")

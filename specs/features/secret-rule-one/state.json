@@ -61,6 +61,40 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECRET-RULE-ONE",
+      "command_sha256": "7c909839d1a1d6048451181d0ce151851889b83de782f6ace2ebae819137f8f0",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "454911cd51911b47034c945d932ed69c2d92871e",
+      "dirty": false,
+      "duration_s": 10.027,
+      "started_at": "2026-12-28T13:54:15Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECRET-RULE-ONE\"\n==== FAILED cli: tests.test_secret_rule_one (exit 1) ====\n....FF........\n======================================================================\nFAIL: test_SECRET_RULE_ONE_AC04_bad_source_file_refuses (tests.test_secret_rule_one.RefuseAC04Test.test_SECRET_RULE_ONE_AC04_bad_source_file_refuses) (file='scripts/blocks/secret-files.md', args=(), kind='start twice')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_secret_rule_one.py\", line 273, in assert_refused\n    self.assertEqual(code, 1, out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : make skills: wrote 11 portable skills to plugin/cli/src/specone/templates/skills/\n\n\n======================================================================\nFAIL: test_SECRET_RULE_ONE_AC04_bad_source_file_refuses (tests.test_secret_rule_one.RefuseAC04Test.test_SECRET_RULE_ONE_AC04_bad_source_file_refuses) (file='scripts/blocks/secret-files.md', args=('--check',), kind='start twice')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_secret_rule_one.py\", line 274, in assert_refused\n    self.assertIn(name, out)\n    ~~~~~~~~~~~~~^^^^^^^^^^^\nAssertionError: 'scripts/blocks/secret-files.md' not found in 'make skills: plugin/agents/architect.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/agents/implementer.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/agents/knowledge-curator.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/agents/reviewer-security.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/agents/reviewer-spec-compliance.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/agents/spec-reviewer.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/agents/test-writer.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/skills/done/SKILL.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/skills/fix/SKILL.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/skills/help/SKILL.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/skills/implement/SKILL.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/skills/init/SKILL.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/skills/plan/SKILL.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/skills/review/SKILL.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/skills/security/SKILL.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/skills/spec/SKILL.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/skills/status/SKILL.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/skills/verify/SKILL.md: has the list start `.env`, `.env.*`, more than once; run make skills\\n'\n\n----------------------------------------------------------------------\nRan 13 tests in 4.293s\n\nFAILED (failures=2)\nFAILED: 1 of 2 modules failed (2 modules, 40 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECRET-RULE-ONE",
+      "command_sha256": "7c909839d1a1d6048451181d0ce151851889b83de782f6ace2ebae819137f8f0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "454911cd51911b47034c945d932ed69c2d92871e",
+      "dirty": true,
+      "duration_s": 8.082,
+      "started_at": "2026-12-28T13:54:48Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECRET-RULE-ONE\"\nOK: 2 modules, 40 tests, 3 workers\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
