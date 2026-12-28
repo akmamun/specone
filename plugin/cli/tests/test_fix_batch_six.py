@@ -5,8 +5,11 @@ Every test name carries the AC it covers.
 
 from __future__ import annotations
 
+import contextlib
+import io
 import os
 import re
+import shutil
 import stat
 import sys
 import tempfile
@@ -18,7 +21,7 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
-from specone import audit, state, workflow
+from specone import audit, cli, state, workflow
 from tests.support import make_project, run_cli
 
 REPO = Path(__file__).resolve().parents[3]
@@ -106,9 +109,12 @@ class WaiveLockTest(unittest.TestCase):
     def setUp(self) -> None:
         self.root = make_project(Path(self.enterContext(tempfile.TemporaryDirectory())), {})
 
+    def argv(self, ident: str) -> list[str]:
+        return ["audit", "waive", ident, "--reason", "not reachable", "--by", "t", "--root",
+                str(self.root)]  # fmt: skip
+
     def waive(self, ident: str) -> None:
-        argv = ["audit", "waive", ident, "--reason", "not reachable", "--by", "t"]
-        code, out, err = run_cli([*argv, "--root", str(self.root)])
+        code, out, err = run_cli(self.argv(ident))
         self.assertEqual(code, 0, out + err)
 
     def test_FIX_BATCH_SIX_AC03_two_overlapping_waives_keep_both(self) -> None:
@@ -119,15 +125,28 @@ class WaiveLockTest(unittest.TestCase):
             time.sleep(0.3)  # without the lock, the other waive loads the same old file
             return loaded
 
-        with mock.patch.object(audit, "load_waivers", slow_load):
+        codes: list[int] = []
+
+        def waive(ident: str) -> None:
+            codes.append(cli.main(self.argv(ident)))
+
+        # The output goes to one buffer set up here: redirect_stdout is process-wide,
+        # so the threads call main directly and the main thread checks their codes.
+        out = io.StringIO()
+        with (
+            mock.patch.object(audit, "load_waivers", slow_load),
+            contextlib.redirect_stdout(out),
+            contextlib.redirect_stderr(out),
+        ):
             runs = [
-                threading.Thread(target=self.waive, args=(ident,))
+                threading.Thread(target=waive, args=(ident,))
                 for ident in ("GHSA-aaaa-bbbb-0001", "GHSA-aaaa-bbbb-0002")
             ]
             for run in runs:
                 run.start()
             for run in runs:
                 run.join()
+        self.assertEqual(codes, [0, 0], out.getvalue())
         stored = tomllib.loads((self.root / audit.WAIVER_FILE).read_text(encoding="utf-8"))
         ids = sorted(entry["id"] for entry in next(iter(stored.values())))
         self.assertEqual(ids, ["GHSA-aaaa-bbbb-0001", "GHSA-aaaa-bbbb-0002"])
@@ -154,6 +173,19 @@ class WaiveLockTest(unittest.TestCase):
         with mock.patch.object(audit, "write_waivers", check_write):
             self.waive("GHSA-aaaa-bbbb-0003")
         self.assertEqual(held, [True])
+
+    @unittest.skipIf(sys.platform == "win32", "symlink")
+    def test_FIX_BATCH_SIX_AC03_lock_never_lands_outside_the_project(self) -> None:
+        # Review finding waiver-lock-outside-root: a `.specone` symlinked outside
+        # the project gets no lock file there.
+        outside = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        real = self.root / ".specone"
+        (outside / "config.toml").write_bytes((real / "config.toml").read_bytes())
+        shutil.rmtree(real)
+        real.symlink_to(outside, target_is_directory=True)
+        code, _out, _err = run_cli(self.argv("GHSA-aaaa-bbbb-0004"))
+        self.assertNotEqual(code, 0)
+        self.assertEqual(sorted(p.name for p in outside.rglob("*")), ["config.toml"])
 
 
 class UmaskTest(unittest.TestCase):
