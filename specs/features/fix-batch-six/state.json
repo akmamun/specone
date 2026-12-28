@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH-SIX",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "TanmoyShome",
@@ -162,6 +162,23 @@
       "move_index": 15,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=FIX-BATCH-SIX",
+      "command_sha256": "e0a52ebd50c370eb998c475709dae6523a255e4db1ac9e99f3f99e97de78d4dd",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7dda9ba78ce97fb93741e6767f86be486360a5cc",
+      "dirty": true,
+      "duration_s": 1.133,
+      "started_at": "2026-12-28T08:37:56Z",
+      "output_tail": "python3 scripts/test_spec.py \"FIX-BATCH-SIX\"\nOK: 1 modules, 9 tests, 8 workers (load 2.8 on 10 CPUs)\n",
+      "move_index": 16,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -300,12 +317,21 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-28T08:37:46Z",
+      "by": "specone",
+      "note": "review fix ac03-state-symlink-case-untested (test only)",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "e94816576b57e515c8d54932e92d3067a8faa887",
   "last_review": {
-    "commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
-    "at": "2026-12-28T07:33:37Z"
+    "commit": "7dda9ba78ce97fb93741e6767f86be486360a5cc",
+    "at": "2026-12-28T08:37:45Z"
   },
   "previous_ac_hashes": {
     "FIX-BATCH-SIX-AC01": "e52077a5c6cf2926e8f6815d15f171a01c2bbc57d2025bac40a7d857bebda392",

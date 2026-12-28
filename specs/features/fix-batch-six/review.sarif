@@ -12,6 +12,9 @@
               "id": "security/waiver-lock-outside-root"
             },
             {
+              "id": "spec-compliance/ac03-state-symlink-case-untested"
+            },
+            {
               "id": "spec-compliance/threaded-run-cli-leaks-stdout"
             }
           ]
@@ -113,18 +116,60 @@
               "file_sha256": "3472798aab0aec9e0c243d551b2c8f1b87373d22d280d4ec72958e61f290ab55"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/ac03-state-symlink-case-untested",
+          "level": "warning",
+          "message": {
+            "text": "The amended AC03 covers a `.specone` or `.specone/state` symlink outside the project; the test checks only the `.specone` symlink."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_fix_batch_six.py"
+                },
+                "region": {
+                  "startLine": 179
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac03-state-symlink-case-untested",
+            "file": "plugin/cli/tests/test_fix_batch_six.py",
+            "line": 179,
+            "ac": "FIX-BATCH-SIX-AC03",
+            "summary": "The amended AC03 covers a `.specone` or `.specone/state` symlink outside the project; the test checks only the `.specone` symlink.",
+            "evidence": "spec.md:65-66 names both; test_FIX_BATCH_SIX_AC03_lock_never_lands_outside_the_project (test_fix_batch_six.py:179-190) symlinks only `.specone`. The code refuses both (runtime_dir, state.py:527-529), checked by hand.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T08:37:45Z",
+            "seen_commit": "7dda9ba78ce97fb93741e6767f86be486360a5cc",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "971f658c273d475c67e30b19f333fdb5ea38f5e30396bd452a86fa2f6bdacedc"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "FIX-BATCH-SIX",
         "last_review": {
-          "commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
-          "spec_sha256": "e52f0e8dd2d4c90fc280a220979c18406e3af2d82e12e73cee8e1b95adba2307",
-          "ac_sha256": "175c7ba0e4a3c0161567890b84481243be53b57c7e11e3c5427714dea9ec0211",
-          "at": "2026-12-28T07:33:37Z",
+          "commit": "7dda9ba78ce97fb93741e6767f86be486360a5cc",
+          "spec_sha256": "b7f654c3319eb91fa126e43d3ff86cdbcad6e349698d2bb2d6f373420e94ad31",
+          "ac_sha256": "7d7cb61336b723d542c00b539461d924b014a01f60a1c92ae2b3cb12bc0b7cd6",
+          "at": "2026-12-28T08:37:45Z",
           "lenses": {
-            "spec-compliance": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
-            "security": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74"
+            "spec-compliance": "7dda9ba78ce97fb93741e6767f86be486360a5cc",
+            "security": "7dda9ba78ce97fb93741e6767f86be486360a5cc"
           },
           "base_from": "last_review",
           "dirty_lenses": []

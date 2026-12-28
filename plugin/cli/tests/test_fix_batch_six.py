@@ -187,6 +187,18 @@ class WaiveLockTest(unittest.TestCase):
         self.assertNotEqual(code, 0)
         self.assertEqual(sorted(p.name for p in outside.rglob("*")), ["config.toml"])
 
+    @unittest.skipIf(sys.platform == "win32", "symlink")
+    def test_FIX_BATCH_SIX_AC03_state_symlink_outside_writes_nothing(self) -> None:
+        # Review finding ac03-state-symlink-case-untested: the `.specone/state` case.
+        outside = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        state_dir = self.root / ".specone" / "state"
+        shutil.rmtree(state_dir, ignore_errors=True)
+        state_dir.symlink_to(outside, target_is_directory=True)
+        code, _out, _err = run_cli(self.argv("GHSA-aaaa-bbbb-0005"))
+        self.assertNotEqual(code, 0)
+        self.assertEqual(list(outside.rglob("*")), [])
+        self.assertFalse((self.root / ".specone" / "audit-waivers.toml").exists())
+
 
 class UmaskTest(unittest.TestCase):
     def test_FIX_BATCH_SIX_AC04_write_never_calls_umask(self) -> None:
