@@ -26,5 +26,5 @@
 - `powershell_command` reads `\` as `/` and backtick escapes as PowerShell does (GUARD-WINDOWS). <!-- source: plugin/cli/src/specone/guard.py:2462, updated: 2026-12-27 -->
 - The 45-pattern `DENYLIST` must match its review Action copy, the shared skill block, agents and `docs/install.md` (SECURITY-HARDEN-AC04). <!-- source: plugin/cli/src/specone/secrets.py:32, updated: 2026-12-25 -->
 - Evals never expect the agent to run a `HUMAN_ONLY` command; they check the shown owner's command and `max = 0` (REMOVE-UNUSED-AC02/AC05). <!-- source: plugin/cli/tests/test_remove_unused.py:608, updated: 2026-12-27 -->
-- The one Supported AI tools table is in docs/install.md (REMOVE-UNUSED-AC04). <!-- source: docs/install.md:236, updated: 2026-12-27 -->
+- The one Supported AI tools table is in docs/install.md (REMOVE-UNUSED-AC04). <!-- source: docs/install.md:243, updated: 2026-12-28 -->
 - `_knowledge_issues` checks the knowledge files; only `knowledge_source_missing` is an error; `knowledge_source_moved`, `pattern_heading_bad` and `patterns_over_budget` are warnings; pattern files use `patterns_token_budget` (KNOWLEDGE-FRESH). <!-- source: plugin/cli/src/specone/knowledge.py:350, updated: 2026-12-25 -->

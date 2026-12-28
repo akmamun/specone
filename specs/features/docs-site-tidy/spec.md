@@ -1,13 +1,13 @@
 ---
 id: DOCS-SITE-TIDY
 title: A shorter README and an easier docs site
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [README.md, mkdocs.yml, docs/index.md, docs/quickstart.md, docs/install.md, docs/security.md, docs/commands.md, docs/guide.md, docs/concepts.md, plugin/cli/tests/]
 tests: []
 depends_on: [DOCS-SITE, DOCS-SITE-MORE, DOCS-PLAIN, README-SECURITY, SECURITY-CLAIMS, OWNER-INPUT]
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 ---
 
 # A shorter README and an easier docs site
@@ -524,3 +524,4 @@ titled output blocks and an edit link. All of it uses MkDocs Material
   quick start rewritten, AC05 pins listed, new AC13 example and how it
   works, new AC14 other sections and one link list, each cut fact with its
   docs home); `pymdownx.details` dropped from AC08; one spec kept.
+- 2026-12-28: Done (full lane); change note changes/2026-12-28-docs-site-tidy.md.
