@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRETS-HARDEN-TWO",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "TanmoyShome",
@@ -197,6 +197,23 @@
       "dirty": false,
       "move_index": 17,
       "proven_by": "FIX-BATCH-SIX"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECRETS-HARDEN-TWO",
+      "command_sha256": "d43b750c67f9fe143772cbf7aa834200a6cf1881afd0b2f5f68839a293929cb5",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ac5cd4bf920860dfd3e4ebfa6c5d3b69c5801f74",
+      "dirty": false,
+      "duration_s": 1.712,
+      "started_at": "2026-12-28T08:49:06Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECRETS-HARDEN-TWO\"\nOK: 2 modules, 40 tests, 8 workers (load 2.7 on 10 CPUs)\n",
+      "move_index": 18,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -362,6 +379,16 @@
       "note": "review fixes action-test-lacks-json-escape-case, progress-next-step-stale (tests and docs only)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T08:49:11Z",
+      "by": "specone",
+      "note": "review fixes action-test-lacks-json-escape-case and progress-next-step-stale: tests and docs only",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "280b4a1cd3b87fc290a9776f09c91d9e6b2b5317",
