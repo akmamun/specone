@@ -25,6 +25,18 @@
             },
             {
               "id": "task/fixes-git-failure-no-fallback"
+            },
+            {
+              "id": "task/open-findings-no-task-field"
+            },
+            {
+              "id": "task/small-fix-blocked-fix-ok-commits-partial"
+            },
+            {
+              "id": "task/small-fix-envelope-task-field"
+            },
+            {
+              "id": "task/small-fix-no-context-step"
             }
           ]
         }
@@ -305,6 +317,178 @@
               "file_sha256": "f7adcc2c7aac0d61a1f28dc050bfee72dd0ea1bbc59cb65b1cfa19287a9e034c"
             }
           }
+        },
+        {
+          "ruleId": "task/open-findings-no-task-field",
+          "level": "warning",
+          "message": {
+            "text": "The skill gives the re-reviewer task N's open findings from `open_findings`, but scope output has no `task` field, so task N's findings cannot be told apart from other tasks' task-lens findings."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/implement/full-lane.md"
+                },
+                "region": {
+                  "startLine": 87
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "open-findings-no-task-field",
+            "file": "plugin/skills/implement/full-lane.md",
+            "line": 87,
+            "ac": "REVIEW-COST-AC03",
+            "summary": "The skill gives the re-reviewer task N's open findings from `open_findings`, but scope output has no `task` field, so task N's findings cannot be told apart from other tasks' task-lens findings.",
+            "evidence": "full-lane.md:87-88; findings.py keep = (id, lens, severity, slug, file, line, summary).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T15:57:33Z",
+            "seen_commit": "e98545872e0dfdb9596bd87ae3f6cbcdeb2d5039",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "3.2",
+            "baseline": {
+              "file_sha256": "7fe741bab5e2bd41163737a8e9800be4a6b59d458e85cdbe3a0b40d9fc7b116b"
+            }
+          }
+        },
+        {
+          "ruleId": "task/small-fix-blocked-fix-ok-commits-partial",
+          "level": "warning",
+          "message": {
+            "text": "When the small-fix implementer returns blocked after a valid red run, fixcheck can still give fix_ok true for an empty or partial change, which is then committed; the green-run loop recovers it later."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/implement/when-stuck.md"
+                },
+                "region": {
+                  "startLine": 118
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "small-fix-blocked-fix-ok-commits-partial",
+            "file": "plugin/skills/implement/when-stuck.md",
+            "line": 118,
+            "ac": "REVIEW-COST-AC05",
+            "summary": "When the small-fix implementer returns blocked after a valid red run, fixcheck can still give fix_ok true for an empty or partial change, which is then committed; the green-run loop recovers it later.",
+            "evidence": "when-stuck.md:110 and 118-119; AC05 as written.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T15:57:33Z",
+            "seen_commit": "e98545872e0dfdb9596bd87ae3f6cbcdeb2d5039",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "3.2",
+            "baseline": {
+              "file_sha256": "487c6816a6ffd7b8153d22fcb7da812bf29704e74fe31267285f8a8a22473c2b"
+            }
+          }
+        },
+        {
+          "ruleId": "task/small-fix-no-context-step",
+          "level": "warning",
+          "message": {
+            "text": "Small-fix mode gets no task number but does not say which `specone context` call to run for the AC text and test command."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/agents/implementer.md"
+                },
+                "region": {
+                  "startLine": 37
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "small-fix-no-context-step",
+            "file": "plugin/agents/implementer.md",
+            "line": 37,
+            "ac": "REVIEW-COST-AC06",
+            "summary": "Small-fix mode gets no task number but does not say which `specone context` call to run for the AC text and test command.",
+            "evidence": "implementer.md:37-38 and Step 1 at line 18 needs --task <n>.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T15:57:33Z",
+            "seen_commit": "e98545872e0dfdb9596bd87ae3f6cbcdeb2d5039",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "3.2",
+            "baseline": {
+              "file_sha256": "40276870cb5350750d7ebfcf33149b7fc7580fb8556c8456844eb0f144dc7a77"
+            }
+          }
+        },
+        {
+          "ruleId": "task/small-fix-envelope-task-field",
+          "level": "note",
+          "message": {
+            "text": "The Return envelope requires `task`, which small-fix mode does not have."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/agents/implementer.md"
+                },
+                "region": {
+                  "startLine": 108
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "small-fix-envelope-task-field",
+            "file": "plugin/agents/implementer.md",
+            "line": 108,
+            "ac": "REVIEW-COST-AC06",
+            "summary": "The Return envelope requires `task`, which small-fix mode does not have.",
+            "evidence": "implementer.md:108.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T15:57:33Z",
+            "seen_commit": "e98545872e0dfdb9596bd87ae3f6cbcdeb2d5039",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "3.2",
+            "baseline": {
+              "file_sha256": "40276870cb5350750d7ebfcf33149b7fc7580fb8556c8456844eb0f144dc7a77"
+            }
+          }
         }
       ],
       "properties": {
@@ -312,7 +496,8 @@
         "last_review": {
           "task_reviews": {
             "1.2": "bbd344dce061fa36c48a71216e735efaca04f6c4",
-            "2.2": "f5320a5475a4a2d581988472e6be1e4fea2444d7"
+            "2.2": "f5320a5475a4a2d581988472e6be1e4fea2444d7",
+            "3.2": "e98545872e0dfdb9596bd87ae3f6cbcdeb2d5039"
           },
           "task_rounds": {
             "1.2": [
@@ -333,6 +518,12 @@
               {
                 "commit": "f5320a5475a4a2d581988472e6be1e4fea2444d7",
                 "at": "2026-12-28T15:52:08Z"
+              }
+            ],
+            "3.2": [
+              {
+                "commit": "e98545872e0dfdb9596bd87ae3f6cbcdeb2d5039",
+                "at": "2026-12-28T15:57:33Z"
               }
             ]
           }

@@ -77,7 +77,7 @@ class FixScopeCase(FindingsCase):
 
     def diff_text(self, payload: dict[str, Any]) -> str:
         """Reads the payload's diff file."""
-        return (self.root / payload["diff_file"]).read_text(encoding="utf-8")
+        return (self.root / str(payload["diff_file"])).read_text(encoding="utf-8")
 
 
 class FixCommitsAC01Test(FixScopeCase):
