@@ -15,15 +15,18 @@ the two keep matching.
 - AC02: a masking-only `BEARER_RE` (`(?i)\b(bearer\s+)[A-Za-z0-9._~+/-]{16,}=*`),
   applied in `mask_secret_values` after the value patterns. It is not in
   `SECRET_VALUE_KINDS`, so `specone audit` kinds and schema stay the same.
-- AC03: the `private-key` pattern gets a second branch for a cut-off block:
-  `\s*[A-Za-z0-9+/=]{8,}(?:\s+[A-Za-z0-9+/=]{8,})*` after the BEGIN line.
-  Runs are split by required whitespace, so matching stays linear.
+- AC03: a masking-only `CUT_KEY_RE`: the BEGIN line, then
+  `\s*[A-Za-z0-9+/=]{8,}(?:\s+[A-Za-z0-9+/=]{8,})*`, applied after the
+  value patterns (a full block is already masked). Runs are split by
+  required whitespace, so matching stays linear. The `private-key` audit
+  kind is unchanged: `audit_checks` splits it at `.*?` for its fast search.
 - AC04: `_windows_name(part)`: the part up to the first `:`, without
   trailing dots and spaces; the part itself when that leaves nothing.
   The CLI applies it to `_split`'s parts in `_secret_match` and to the name
   in `_plain_name`; the Action applies it to `is_secret`'s parts.
-- AC05: `_git` adds `-c core.fsmonitor=false`; `pr.py`'s direct git argv
-  (`git push`) adds the same.
+- AC05: `_git` adds `-c core.fsmonitor=false`. `specone pr`'s other git
+  calls go through `_git`; its `git push` reads no work tree, so it never
+  runs fsmonitor and stays as it is (FLOW-SHIP-AC02 checks its argv).
 
 Rejected: OS-specific path rules (the CLI and the Action must agree);
 turning off `core.hooksPath` (read commands run no hooks; `git push` runs
@@ -35,7 +38,6 @@ the user's own hooks on purpose).
 |---|---|---|
 | plugin/cli/src/specone/secrets.py | JSON keys, Bearer, cut-off key, Windows names, fsmonitor | SECRETS-HARDEN-TWO-AC01, SECRETS-HARDEN-TWO-AC02, SECRETS-HARDEN-TWO-AC03, SECRETS-HARDEN-TWO-AC04, SECRETS-HARDEN-TWO-AC05 |
 | review/src/specone_review/secrets.py | the same masking and Windows names | SECRETS-HARDEN-TWO-AC01, SECRETS-HARDEN-TWO-AC02, SECRETS-HARDEN-TWO-AC03, SECRETS-HARDEN-TWO-AC04 |
-| plugin/cli/src/specone/pr.py | fsmonitor off for `git push` | SECRETS-HARDEN-TWO-AC05 |
 | plugin/cli/tests/test_secrets_harden_two.py | New: CLI tests | SECRETS-HARDEN-TWO-AC01, SECRETS-HARDEN-TWO-AC02, SECRETS-HARDEN-TWO-AC03, SECRETS-HARDEN-TWO-AC04, SECRETS-HARDEN-TWO-AC05 |
 | review/tests/test_review_secrets.py | Action tests and CLI cross-check | SECRETS-HARDEN-TWO-AC01, SECRETS-HARDEN-TWO-AC02, SECRETS-HARDEN-TWO-AC03, SECRETS-HARDEN-TWO-AC04 |
 
@@ -54,11 +56,11 @@ None.
 
 ### 1. Failing tests
 
-- [ ] 1.1 Write failing CLI tests for AC01 to AC05 (covers: SECRETS-HARDEN-TWO-AC01, SECRETS-HARDEN-TWO-AC02, SECRETS-HARDEN-TWO-AC03, SECRETS-HARDEN-TWO-AC04, SECRETS-HARDEN-TWO-AC05; reuse: mask_secret_values (plugin/cli/src/specone/secrets.py:204))
-- [ ] 1.2 Write failing Action tests for AC01 to AC04 (covers: SECRETS-HARDEN-TWO-AC01, SECRETS-HARDEN-TWO-AC02, SECRETS-HARDEN-TWO-AC03, SECRETS-HARDEN-TWO-AC04; reuse: _load_cli_secrets (review/tests/test_review_secrets.py:118))
+- [x] 1.1 Write failing CLI tests for AC01 to AC05 (covers: SECRETS-HARDEN-TWO-AC01, SECRETS-HARDEN-TWO-AC02, SECRETS-HARDEN-TWO-AC03, SECRETS-HARDEN-TWO-AC04, SECRETS-HARDEN-TWO-AC05; reuse: mask_secret_values (plugin/cli/src/specone/secrets.py:204))
+- [x] 1.2 Write failing Action tests for AC01 to AC04 (covers: SECRETS-HARDEN-TWO-AC01, SECRETS-HARDEN-TWO-AC02, SECRETS-HARDEN-TWO-AC03, SECRETS-HARDEN-TWO-AC04; reuse: _load_cli_secrets (review/tests/test_review_secrets.py:118))
 
 ### 2. Code
 
-- [ ] 2.1 Masking in both copies (covers: SECRETS-HARDEN-TWO-AC01, SECRETS-HARDEN-TWO-AC02, SECRETS-HARDEN-TWO-AC03; reuse: SECRET_ASSIGN_RE (plugin/cli/src/specone/secrets.py:180))
-- [ ] 2.2 Windows names in both copies (covers: SECRETS-HARDEN-TWO-AC04; reuse: _secret_match (plugin/cli/src/specone/secrets.py:850))
-- [ ] 2.3 fsmonitor off (covers: SECRETS-HARDEN-TWO-AC05; reuse: _git (plugin/cli/src/specone/secrets.py:1107))
+- [x] 2.1 Masking in both copies (covers: SECRETS-HARDEN-TWO-AC01, SECRETS-HARDEN-TWO-AC02, SECRETS-HARDEN-TWO-AC03; reuse: SECRET_ASSIGN_RE (plugin/cli/src/specone/secrets.py:180))
+- [x] 2.2 Windows names in both copies (covers: SECRETS-HARDEN-TWO-AC04; reuse: _secret_match (plugin/cli/src/specone/secrets.py:850))
+- [x] 2.3 fsmonitor off (covers: SECRETS-HARDEN-TWO-AC05; reuse: _git (plugin/cli/src/specone/secrets.py:1107))

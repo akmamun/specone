@@ -4,7 +4,7 @@ title: Close the secret-masking, Windows path and git config gaps
 status: draft
 owner: TanmoyShome
 app: cli
-code: [plugin/cli/src/specone/secrets.py, plugin/cli/src/specone/pr.py, review/src/specone_review/secrets.py]
+code: [plugin/cli/src/specone/secrets.py, review/src/specone_review/secrets.py]
 tests: [plugin/cli/tests/test_secrets_harden_two.py, review/tests/test_review_secrets.py]
 depends_on: [CLI-FINDINGS, SECRET-LIST, SECRET-GUARD, REVIEW-HARDEN]
 last_reviewed: 2026-12-28
@@ -101,8 +101,8 @@ command. This spec closes all four.
 ## Constraints and non-goals
 
 - No new dependency. No new audit kind and no schema change.
-- The private-key change also lets `specone audit` find a cut-off key,
-  with the existing kind `private-key`.
+- The cut-off key and Bearer forms are masking only: `specone audit`
+  keeps its kinds and its fast `private-key` search unchanged.
 - The path forms are checked on every OS, so the CLI and the Action stay
   the same. On Linux and macOS this adds false positives only for names
   that end in a dot or space or hold a `:`, which are rare.
@@ -115,3 +115,5 @@ command. This spec closes all four.
 ## History
 
 - 2026-12-28: Created from the 2026-12-28 code review.
+- 2026-12-28: Constraints: the cut-off key is masking only (the audit
+  search splits each kind's pattern at `.*?`); no AC changed.
