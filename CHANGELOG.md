@@ -90,6 +90,7 @@ The detailed log of how 0.1.0 was built is in
   dirty check (SHARED-TREE).
 - A `\|` in a search pattern is no longer read as a Windows path and
   refused (GUARD-SHELL).
+- Open minor review findings closed: a lone PowerShell `=#` no longer hides code, init skips file links, the review summary notes text cut at an open key line, and docs, skill and knowledge slips (MINOR-CLEANUP).
 
 ### Security
 

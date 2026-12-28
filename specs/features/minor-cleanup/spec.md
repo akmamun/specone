@@ -1,10 +1,10 @@
 ---
 id: MINOR-CLEANUP
 title: Close open minor review findings from v0.34 and earlier
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [README.md, docs/cli-json.md, docs/index.md, docs/schemas/init-1.schema.json, docs/security.md, evals/agent/runner.py, plugin/cli/src/specone/guard.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/map.py, plugin/cli/src/specone/owner.py, plugin/cli/src/specone/secrets.py, plugin/cli/src/specone/templates/skills/specone-spec/reopen.md, plugin/skills/spec/reopen.md, review/src/specone_review/checks.py, review/src/specone_review/prompts.py, review/src/specone_review/run.py, review/src/specone_review/secrets.py, review/src/specone_review/summary.py, scripts/tool_live.py]
 tests: []
 depends_on: [GUARD-SHELL, SECRET-MASK, OWNER-INPUT, HUMAN-ONLY, SHARED-TREE]
 last_reviewed: 2026-12-28
@@ -344,3 +344,4 @@ stay out (Constraints).
 - 2026-12-28: AC11 dropped by owner decision: a done spec's `tests:` front
   matter is part of its approval; trace finds those tests by AC ID.
 - 2026-12-28: MINOR-CLEANUP-AC11 amended: Owner decision: AC11 dropped; a done spec's tests: front matter is part of its approval, and trace finds those tests by AC ID.
+- 2026-12-28: Done (full lane); change note changes/2026-12-28-minor-cleanup.md.

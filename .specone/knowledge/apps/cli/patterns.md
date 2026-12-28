@@ -394,3 +394,31 @@
 - Use: `plugin/cli/src/specone/guard.py:4496` (`host_payloads` maps via `HOST_SHELLS` to Claude Code payloads, one per `apply_patch` path; `host_deny` writes the deny form)
 - Helper: `guard_hook_file` (`plugin/cli/src/specone/init.py:1204`) adds or updates one entry (`GUARD_HOOK_MATCHERS`, fail-open). A new tool needs `HOST_SHELLS`, a matcher, documented fields
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_host_file_tools.py`
+
+## How an app setting becomes a testrun default
+
+<!-- source: plugin/cli/src/specone/workflow.py:1567, updated: 2026-12-28 -->
+- Use: `plugin/cli/src/specone/workflow.py:1567` (`_run_timeout`: `--timeout`, else the app's `timeout_s`, else 900)
+- Helper: `load_config` checks the value at load (`plugin/cli/src/specone/project.py:112`) and names the app and key; add a per-app default the same way, with no CLI flag
+- Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/src/specone/project.py`
+
+## How init writes a planned file without following a link
+
+<!-- source: plugin/cli/src/specone/init.py:1977, updated: 2026-12-28 -->
+- Use: `plugin/cli/src/specone/init.py:1977` (`_write_new`: `O_NOFOLLOW` open; on Windows an `is_symlink` check right before it)
+- Helper: `skip_links` (`plugin/cli/src/specone/init.py:1939`) skips a planned link with one `init_path_link` warning
+- Paths: `plugin/cli/src/specone/init.py`
+
+## How the two secret mask copies stay in step
+
+<!-- source: plugin/cli/src/specone/secrets.py:282, updated: 2026-12-28 -->
+- Use: `plugin/cli/src/specone/secrets.py:282` (`_MASK_PASSES`; the review Action's `secrets.py` runs the same table)
+- Helper: a new pass goes in both tables; a MINOR-CLEANUP-AC05 test compares them
+- Paths: `plugin/cli/src/specone/secrets.py`, `review/src/specone_review/secrets.py`
+
+## How a maintainer script runs git in a temp project
+
+<!-- source: evals/agent/runner.py:430, updated: 2026-12-28 -->
+- Use: `evals/agent/runner.py:430` (`git_env`: the environment without any `GIT_*` variable)
+- Helper: `_git` and `scripts/tool_live.py` `_clean` both use it
+- Paths: `evals/agent/runner.py`, `scripts/tool_live.py`
