@@ -589,6 +589,8 @@ class AmendedClausesTest(unittest.TestCase):
             "cp -- -t x/specone .specone/bin/",  # after `--`, `-t` is a file (F32)
             "install -- -t x/specone .specone/bin/",
             "POSIXLY_CORRECT=1 cp evil/specone -t x .specone/bin/",
+            "cp evil/specone .specone/bin/specone --sparse always",  # F33
+            "cp evil/specone .specone/bin/specone --no-pres mode",
             "cp -bS -t x/specone .specone/bin/",
         ):
             with self.subTest(command=command):

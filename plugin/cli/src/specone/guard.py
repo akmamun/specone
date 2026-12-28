@@ -2598,7 +2598,16 @@ TARGET_BUNDLE = re.compile(r"-[^-Sgmot][^Sgmot]*t|-t")
 VALUE_BUNDLE = re.compile(r"-[^-t]*[Sgmo]")  # a bundle that ends in a letter taking a value
 
 
-VALUE_LONGS = ("--suffix", "--mode", "--strip-program", "--group", "--owner")  # cp, mv, ln, install
+# The long options of GNU cp, mv, ln and install that require a value (`-t` aside).
+VALUE_LONGS = (
+    "--suffix",
+    "--mode",
+    "--strip-program",
+    "--group",
+    "--owner",
+    "--sparse",
+    "--no-preserve",
+)
 
 
 def _value_flag(word: str) -> bool:

@@ -15,6 +15,9 @@
               "id": "security/bundled-target-flag-bypass"
             },
             {
+              "id": "security/cp-long-value-option-target-misread"
+            },
+            {
               "id": "security/double-dash-target-misread"
             },
             {
@@ -868,7 +871,7 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T15:15:41Z",
-            "seen_commit": "7933b31473d78b12baabd002e1a77ffaab0c2fc8",
+            "seen_commit": "cd9b5b5b727818dff4bcf46ef85a21172773aa6e",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -1645,7 +1648,8 @@
         },
         {
           "ruleId": "security/double-dash-target-misread",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "After `--` (or with POSIXLY_CORRECT), cp and install treat `-t` as a file, but the guard reads it as the target option, so `cp -- -t <decoy> .specone/bin/` writes into .specone/bin/."
           },
@@ -1674,14 +1678,61 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:52:59Z",
             "seen_commit": "7933b31473d78b12baabd002e1a77ffaab0c2fc8",
+            "fixed_at": "2026-12-28T00:56:08Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "cd9b5b5b727818dff4bcf46ef85a21172773aa6e",
+              "at": "2026-12-28T00:56:08Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "73fbae0fe5b38c219eecf1748ee01d20e25e298be0d48a6eadb69cbe9be22964"
+            }
+          }
+        },
+        {
+          "ruleId": "security/cp-long-value-option-target-misread",
+          "level": "error",
+          "message": {
+            "text": "GNU cp long options that require a value (`--sparse`, `--no-preserve`) are missing from VALUE_LONGS, so their value word after the real target is read as the copy target."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2601
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F33",
+            "lens": "security",
+            "severity": "major",
+            "slug": "cp-long-value-option-target-misread",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2601,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "GNU cp long options that require a value (`--sparse`, `--no-preserve`) are missing from VALUE_LONGS, so their value word after the real target is read as the copy target.",
+            "evidence": "`cp <payload> .specone/bin/specone --sparse always` returns only `always`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T00:56:08Z",
+            "seen_commit": "cd9b5b5b727818dff4bcf46ef85a21172773aa6e",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "73fbae0fe5b38c219eecf1748ee01d20e25e298be0d48a6eadb69cbe9be22964"
+              "file_sha256": "aa97f9888263e2b41eeeef0beb29445453448658ee0a216a3114c7921276bcb9"
             }
           }
         }
@@ -1689,13 +1740,13 @@
       "properties": {
         "spec_id": "GUARD-SELF",
         "last_review": {
-          "commit": "7933b31473d78b12baabd002e1a77ffaab0c2fc8",
+          "commit": "cd9b5b5b727818dff4bcf46ef85a21172773aa6e",
           "spec_sha256": "cc1a22580dbcdc9d98737b48d41fa56b87229d31fe92058bf056c2af822ef669",
           "ac_sha256": "7b5ac8ddd30a5798991cd0635ff196f96460bf6d371e20799bc6dda101f61bf1",
-          "at": "2026-12-28T00:52:59Z",
+          "at": "2026-12-28T00:56:08Z",
           "lenses": {
             "spec-compliance": "2f8e11dd6baec0ffa33618d900320081045edf4d",
-            "security": "7933b31473d78b12baabd002e1a77ffaab0c2fc8"
+            "security": "cd9b5b5b727818dff4bcf46ef85a21172773aa6e"
           },
           "base_from": "last_review",
           "dirty_lenses": [
