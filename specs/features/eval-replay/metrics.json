@@ -1,0 +1,56 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "EVAL-REPLAY",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC03 holds scoring, derivation, output, exit codes and docs in one AC",
+      "step": null,
+      "at": "2026-12-28T11:35:44Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC03 does not give the format of the line for a turn whose answer differs",
+      "step": null,
+      "at": "2026-12-28T11:35:44Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC03 misses malformed turns, empty turns, all checks skipped, bad or missing scenario",
+      "step": null,
+      "at": "2026-12-28T11:35:45Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC03 does not say replay keeps the recorded turns and only recomputes answered_by",
+      "step": null,
+      "at": "2026-12-28T11:35:45Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: AC01 is long; answer rule and fallback are undefined; precedence order unstated",
+      "step": null,
+      "at": "2026-12-28T11:35:46Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC01 misses several code spans, no code span, Next line not last, repeated Next text",
+      "step": null,
+      "at": "2026-12-28T11:35:46Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC02 misses a Recommended line with no lettered question before it; several-question example",
+      "step": null,
+      "at": "2026-12-28T11:35:47Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC02 does not say whether letter case or indentation of Recommended matters",
+      "step": null,
+      "at": "2026-12-28T11:35:48Z"
+    }
+  ],
+  "summary": null
+}
