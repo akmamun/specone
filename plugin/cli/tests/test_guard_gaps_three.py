@@ -358,6 +358,15 @@ class BodyFileAC04Test(TempProject):
                 self.assertGreater(len(command), 64_000)
                 self.assertNotIn("specone", command)
                 self.assertIn(APPROVAL, self.refused(command))
+        # GUARD-GAPS-THREE-AC04: the review target is only in the file (GraphQL mutation).
+        self.put(
+            "q.json", '{"query":"mutation { addPullRequestReview(input:{event: APPROVE}) }"}'
+        )
+        command = f"curl -d @q.json {GRAPHQL}" + " # " + "x" * 64_100
+        with self.subTest(pad="graphql"):
+            self.assertGreater(len(command), 64_000)
+            self.assertNotIn("specone", command)
+            self.assertIn(APPROVAL, self.refused(command))
 
     def test_GUARD_GAPS_THREE_AC04_one_1_mb_total_across_nested_shells(self) -> None:
         # End-review F3: the per-call total is shared by every inner shell string.

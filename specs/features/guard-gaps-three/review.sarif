@@ -12,6 +12,9 @@
               "id": "security/body-file-check-exception-fail-open"
             },
             {
+              "id": "security/body-file-open-fifo-race"
+            },
+            {
               "id": "security/body-file-read-toctou"
             },
             {
@@ -22,6 +25,9 @@
             },
             {
               "id": "spec-compliance/ac01-word-file-case-untested"
+            },
+            {
+              "id": "spec-compliance/ac04-over-max-command-refusal-unspecified"
             },
             {
               "id": "spec-compliance/body-budget-per-decide"
@@ -139,7 +145,8 @@
         },
         {
           "ruleId": "spec-compliance/body-budget-per-decide",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The 1 MB body-file budget (`left = MAX_PATCH`) starts over on every `_decide` call, and `_decide_nested` runs `_decide` once for the call and once for each of up to MAX_INNER (32) inner command strings, so one tool call can read up to about 33 MB, not 'at most 1 MB in total per call'."
           },
@@ -168,11 +175,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T15:08:22Z",
             "seen_commit": "e6822d6260a743e6044fae5a7c808ed1eb679912",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T15:13:37Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9144f239fdb4a655d4a8eb8d254be2e443048b46",
+              "at": "2026-12-28T15:13:37Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b702f3a06b1fa242e70a25e4e57442d9aea4ca6394b8b211a904c17a841c0c9d"
@@ -181,7 +193,8 @@
         },
         {
           "ruleId": "spec-compliance/duplicate-bounded-project-read",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "`_http_body_approves` repeats `_patch_write`'s bounded read of a project file (realpath, project containment, isfile, size cap, UTF-8 read with errors replaced) instead of using one shared helper pulled out of `_patch_write`."
           },
@@ -210,11 +223,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T15:08:22Z",
             "seen_commit": "e6822d6260a743e6044fae5a7c808ed1eb679912",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T15:13:37Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9144f239fdb4a655d4a8eb8d254be2e443048b46",
+              "at": "2026-12-28T15:13:37Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b702f3a06b1fa242e70a25e4e57442d9aea4ca6394b8b211a904c17a841c0c9d"
@@ -223,7 +241,8 @@
         },
         {
           "ruleId": "spec-compliance/ac01-word-file-case-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "AC01's fail-closed case for an existing file named by the word, or by the word without the `\\.`, has no test. Only a file named by the code name (`process.env`) is created."
           },
@@ -252,11 +271,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T15:08:22Z",
             "seen_commit": "e6822d6260a743e6044fae5a7c808ed1eb679912",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T15:13:37Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9144f239fdb4a655d4a8eb8d254be2e443048b46",
+              "at": "2026-12-28T15:13:37Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "fbdf691a5f42ba4bd28b015eb13bc1c309928a91fdd4b20955f5dd95a7ee8b8f"
@@ -267,7 +291,7 @@
           "ruleId": "security/http-body-file-long-command-bypass",
           "level": "error",
           "message": {
-            "text": "A curl or wget call that names an approving body file and is padded past MAX_COMMAND (64,000 characters) is allowed: _http_body_approves returns False without reading the file, and the long-command branch of _human_only only fails closed when the APPROVE event is in the command text itself."
+            "text": "A curl body-file approval longer than MAX_COMMAND is refused only when the review target is in the command text; a GraphQL call whose body file carries the review mutation and APPROVE can still be padded past 64,000 chars and pass unread."
           },
           "locations": [
             {
@@ -276,7 +300,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 4443
+                  "startLine": 4485
                 }
               }
             }
@@ -287,21 +311,21 @@
             "severity": "major",
             "slug": "http-body-file-long-command-bypass",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 4443,
+            "line": 4485,
             "ac": "GUARD-GAPS-THREE-AC04",
-            "summary": "A curl or wget call that names an approving body file and is padded past MAX_COMMAND (64,000 characters) is allowed: _http_body_approves returns False without reading the file, and the long-command branch of _human_only only fails closed when the APPROVE event is in the command text itself.",
-            "evidence": "guard.py:4443 returns False when len(command) > MAX_COMMAND; guard.py:2021-2026 long branch refuses only on specone, _raw_gh_review, _http_approves_text or _raw_variable_human_only; guard.py:4273 inner_commands returns [] when over MAX_COMMAND.",
+            "summary": "A curl body-file approval longer than MAX_COMMAND is refused only when the review target is in the command text; a GraphQL call whose body file carries the review mutation and APPROVE can still be padded past 64,000 chars and pass unread.",
+            "evidence": "guard.py:4483-4485 requires REVIEW_TARGET in the command text; the short path takes has_target from the file text too (guard.py:4519).",
             "verified": false,
             "cwe": "CWE-863",
-            "fix": "Fail closed on over-long calls: refuse when the quote-stripped text matches RAW_HTTP_TOOL and REVIEW_TARGET and has a body-file mark (@ after a curl data flag, --post-file, --body-file).",
+            "fix": "In the over-length branch, fail closed on RAW_HTTP_TOOL plus BODY_MARK alone.",
             "status": "open",
             "first_seen": "2026-12-28T15:08:23Z",
-            "seen_commit": "e6822d6260a743e6044fae5a7c808ed1eb679912",
+            "seen_commit": "9144f239fdb4a655d4a8eb8d254be2e443048b46",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "b702f3a06b1fa242e70a25e4e57442d9aea4ca6394b8b211a904c17a841c0c9d"
+              "file_sha256": "cc11981f19b98296eb129e07a418c155e8829899f7a3949b6dfa3c5330e26bc8"
             }
           }
         },
@@ -309,7 +333,7 @@
           "ruleId": "security/icase-pathspecs-export-bypass",
           "level": "warning",
           "message": {
-            "text": "Case-blind pathspec matching is only seen as a GIT_ICASE_PATHSPECS= assignment in front of git, so `export GIT_ICASE_PATHSPECS=1 && git checkout HEAD~1 -- SPECS` rolls back proof files without a refusal."
+            "text": "GIT_ICASE_PATHSPECS is seen only as an assignment word in front of the git command, so exporting it earlier in the same call is unseen."
           },
           "locations": [
             {
@@ -318,7 +342,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 2477
+                  "startLine": 2478
                 }
               }
             }
@@ -329,27 +353,28 @@
             "severity": "minor",
             "slug": "icase-pathspecs-export-bypass",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 2477,
+            "line": 2478,
             "ac": "GUARD-GAPS-THREE-AC02",
-            "summary": "Case-blind pathspec matching is only seen as a GIT_ICASE_PATHSPECS= assignment in front of git, so `export GIT_ICASE_PATHSPECS=1 && git checkout HEAD~1 -- SPECS` rolls back proof files without a refusal.",
-            "evidence": "icase only looks at words before the command word of the same simple command; export in an earlier simple command is not checked.",
+            "summary": "GIT_ICASE_PATHSPECS is seen only as an assignment word in front of the git command, so exporting it earlier in the same call is unseen.",
+            "evidence": "icase checks only the prefix words of this simple command.",
             "verified": false,
             "cwe": "CWE-178",
-            "fix": "Also set icase when any simple command in the call exports or declares GIT_ICASE_PATHSPECS.",
+            "fix": "Also treat an earlier export of GIT_ICASE_PATHSPECS in the same call as setting icase.",
             "status": "open",
             "first_seen": "2026-12-28T15:08:23Z",
-            "seen_commit": "e6822d6260a743e6044fae5a7c808ed1eb679912",
+            "seen_commit": "9144f239fdb4a655d4a8eb8d254be2e443048b46",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "b702f3a06b1fa242e70a25e4e57442d9aea4ca6394b8b211a904c17a841c0c9d"
+              "file_sha256": "cc11981f19b98296eb129e07a418c155e8829899f7a3949b6dfa3c5330e26bc8"
             }
           }
         },
         {
           "ruleId": "security/body-file-check-exception-fail-open",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "On Windows, a body file on another drive makes os.path.commonpath raise ValueError; _decide turns that into no finding, so the call's other body files and the raw-text APPROVE rule are never checked."
           },
@@ -378,11 +403,16 @@
             "verified": false,
             "cwe": "CWE-636",
             "fix": "Catch ValueError per file and continue.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T15:08:23Z",
             "seen_commit": "e6822d6260a743e6044fae5a7c808ed1eb679912",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T15:13:37Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "9144f239fdb4a655d4a8eb8d254be2e443048b46",
+              "at": "2026-12-28T15:13:37Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b702f3a06b1fa242e70a25e4e57442d9aea4ca6394b8b211a904c17a841c0c9d"
@@ -391,7 +421,8 @@
         },
         {
           "ruleId": "security/body-file-read-toctou",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Size check, regular-file check and read happen at different times and the read is capped in characters, so a file swapped or grown in between can exceed the 1 MB budget or block on a FIFO."
           },
@@ -420,14 +451,103 @@
             "verified": false,
             "cwe": "CWE-367",
             "fix": "Open binary, fstat the handle, read min(size,left) bytes, decode with errors=replace.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T15:08:23Z",
             "seen_commit": "e6822d6260a743e6044fae5a7c808ed1eb679912",
+            "fixed_at": "2026-12-28T15:13:37Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "9144f239fdb4a655d4a8eb8d254be2e443048b46",
+              "at": "2026-12-28T15:13:37Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b702f3a06b1fa242e70a25e4e57442d9aea4ca6394b8b211a904c17a841c0c9d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac04-over-max-command-refusal-unspecified",
+          "level": "warning",
+          "message": {
+            "text": "_http_body_approves now refuses, without reading anything, a curl/wget call over MAX_COMMAND (64,000 chars) with a body-file mark, even with no APPROVE anywhere; AC04 does not describe this fail-closed rule."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4483
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac04-over-max-command-refusal-unspecified",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4483,
+            "ac": "GUARD-GAPS-THREE-AC04",
+            "summary": "_http_body_approves now refuses, without reading anything, a curl/wget call over MAX_COMMAND (64,000 chars) with a body-file mark, even with no APPROVE anywhere; AC04 does not describe this fail-closed rule.",
+            "evidence": "guard.py:4483-4485 long branch; AC04 fail-open clause says such a call is decided as today.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T15:13:37Z",
+            "seen_commit": "9144f239fdb4a655d4a8eb8d254be2e443048b46",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "b702f3a06b1fa242e70a25e4e57442d9aea4ca6394b8b211a904c17a841c0c9d"
+              "file_sha256": "cc11981f19b98296eb129e07a418c155e8829899f7a3949b6dfa3c5330e26bc8"
+            }
+          }
+        },
+        {
+          "ruleId": "security/body-file-open-fifo-race",
+          "level": "note",
+          "message": {
+            "text": "os.path.isfile runs before open(), so a racing swap to a FIFO can make open() block; S_ISREG on the fd runs only after open returns."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2600
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "body-file-open-fifo-race",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2600,
+            "ac": "GUARD-GAPS-THREE-AC04",
+            "summary": "os.path.isfile runs before open(), so a racing swap to a FIFO can make open() block; S_ISREG on the fd runs only after open returns.",
+            "evidence": "_read_project_file: isfile check, then open, then fstat.",
+            "verified": false,
+            "cwe": "CWE-367",
+            "fix": "os.open with O_NONBLOCK where available, fstat S_ISREG, then wrap the fd.",
+            "status": "open",
+            "first_seen": "2026-12-28T15:13:37Z",
+            "seen_commit": "9144f239fdb4a655d4a8eb8d254be2e443048b46",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "cc11981f19b98296eb129e07a418c155e8829899f7a3949b6dfa3c5330e26bc8"
             }
           }
         }
@@ -435,15 +555,15 @@
       "properties": {
         "spec_id": "GUARD-GAPS-THREE",
         "last_review": {
-          "commit": "e6822d6260a743e6044fae5a7c808ed1eb679912",
+          "commit": "9144f239fdb4a655d4a8eb8d254be2e443048b46",
           "spec_sha256": "1f58cf75fe7ba0509a95a97cdb30fd6546540153e64cfaa01946515a609eaeb7",
           "ac_sha256": "b1f0206faa59c3594f6494f0d7375434c98a1247d95ed6daf51d31c6f6335c7e",
-          "at": "2026-12-28T15:08:23Z",
+          "at": "2026-12-28T15:13:37Z",
           "lenses": {
-            "spec-compliance": "e6822d6260a743e6044fae5a7c808ed1eb679912",
-            "security": "e6822d6260a743e6044fae5a7c808ed1eb679912"
+            "spec-compliance": "9144f239fdb4a655d4a8eb8d254be2e443048b46",
+            "security": "9144f239fdb4a655d4a8eb8d254be2e443048b46"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
             "2.1": "aa7da14041dadab2161ae753d7674b008d93d1ce",
