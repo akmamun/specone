@@ -417,9 +417,10 @@ which drop local changes, still work.
     it). Each host's hook fails open: a missing launcher, a hook error or a
     host timeout lets the call go on, with one warning line on stderr when
     the launcher is missing or fails. A two-step rollback (`git reset <rev>
-    -- <file>`, then `git checkout -- <file>`) is not caught either, nor is
-    a rollback path written with git pathspec magic (`:/` or `:(top)`). Also
-    not checked: a patch the guard cannot read (a patch file outside the
+    -- <file>`, then `git checkout -- <file>`) is not caught either. A
+    rollback from a revision whose path starts with `:` (git pathspec
+    magic), or with `--icase-pathspecs` or `GIT_ICASE_PATHSPECS` set, is
+    refused, whatever it selects. Also not checked: a patch the guard cannot read (a patch file outside the
     project, over 1 MB, or made by a command). In `relative` mode the
     launcher runs specone code inside the project, such as a `tools/specone`
     submodule; the guard does not protect that code, so an agent that

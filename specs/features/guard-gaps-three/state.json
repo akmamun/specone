@@ -27,7 +27,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-GAPS-THREE",
+      "command_sha256": "157e7aa22a5f328abd454366d5205dc217df74d68daa02dc7c04b4ff6080efdb",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "42cc5f08eb9ec77ecba5f16e4cc287d2f8919faf",
+      "dirty": false,
+      "duration_s": 1.799,
+      "started_at": "2026-12-28T13:53:26Z",
+      "output_tail": "GAPS_THREE_AC05_matcher_cases (tests.test_guard_gaps_three.ServiceAccountListAC05Test.test_GUARD_GAPS_THREE_AC05_matcher_cases) (path='service-account-key.json')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_three.py\", line 353, in test_GUARD_GAPS_THREE_AC05_matcher_cases\n    self.assertTrue(secrets.is_secret(path))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_GUARD_GAPS_THREE_AC05_matcher_cases (tests.test_guard_gaps_three.ServiceAccountListAC05Test.test_GUARD_GAPS_THREE_AC05_matcher_cases) (path='firebase-service-account.json')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_three.py\", line 353, in test_GUARD_GAPS_THREE_AC05_matcher_cases\n    self.assertTrue(secrets.is_secret(path))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_GUARD_GAPS_THREE_AC05_matcher_cases (tests.test_guard_gaps_three.ServiceAccountListAC05Test.test_GUARD_GAPS_THREE_AC05_matcher_cases) (path='config/gcp-service-account-prod.json')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_three.py\", line 353, in test_GUARD_GAPS_THREE_AC05_matcher_cases\n    self.assertTrue(secrets.is_secret(path))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_GUARD_GAPS_THREE_AC05_matcher_cases (tests.test_guard_gaps_three.ServiceAccountListAC05Test.test_GUARD_GAPS_THREE_AC05_matcher_cases) (path='Service-Account.JSON')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_three.py\", line 353, in test_GUARD_GAPS_THREE_AC05_matcher_cases\n    self.assertTrue(secrets.is_secret(path))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_GUARD_GAPS_THREE_AC05_shell_globs (tests.test_guard_gaps_three.ServiceAccountListAC05Test.test_GUARD_GAPS_THREE_AC05_shell_globs)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_three.py\", line 366, in test_GUARD_GAPS_THREE_AC05_shell_globs\n    self.assertIn(REFUSED_FILE, reason(bash(\"cat *service-account*.json\", cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'blocks secret files' not found in ''\n\n======================================================================\nFAIL: test_GUARD_GAPS_THREE_AC05_two_patterns_after_the_53 (tests.test_guard_gaps_three.ServiceAccountListAC05Test.test_GUARD_GAPS_THREE_AC05_two_patterns_after_the_53)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_three.py\", line 343, in test_GUARD_GAPS_THREE_AC05_two_patterns_after_the_53\n    self.assertEqual(tuple(secrets.DENYLIST[53:]), SA)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: () != ('service-account*.json', '*-service-account*.json')\n\nSecond tuple contains 2 additional elements.\nFirst extra element 0:\n'service-account*.json'\n\n- ()\n+ ('service-account*.json', '*-service-account*.json')\n\n----------------------------------------------------------------------\nRan 23 tests in 0.894s\n\nFAILED (failures=98)\nFAILED: 1 of 1 modules failed (1 modules, 23 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,

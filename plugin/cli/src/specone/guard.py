@@ -715,6 +715,26 @@ def _resolved(words: list[str], cwd: str) -> list[str]:
 CODE_NAMES = frozenset({"process.env", "import.meta.env", "Deno.env", "Bun.env"})
 
 
+def _entry_names(full: str, rules: SecretRules) -> bool:
+    """Whether a `[secrets] files` adding entry names a path (GUARD-GAPS-THREE-AC01).
+
+    An exact `!` entry first clears the built-in hit, so only a later adding
+    entry can match. A path outside the project counts as named (fail closed).
+    """
+    adding = tuple(entry for entry in rules.entries if not entry.allow)
+    if not adding:
+        return False
+    path = full.replace("\\", "/")
+    for root in rules.roots:
+        top = root.rstrip("/") + "/"
+        if path.lower().startswith(top.lower()):
+            rel = path[len(top) :].lower()
+            opened = secrets.SecretEntry("!" + rel, True, path=rel)
+            found = dataclasses.replace(rules, entries=(opened, *adding))
+            return secrets.secret_match(path, found) is not None
+    return True
+
+
 def _code_name_word(word: str, cwd: str, rules: SecretRules) -> bool:
     """Whether a command word is secret only through a code name (GUARD-SHELL-AC06).
 
@@ -725,17 +745,18 @@ def _code_name_word(word: str, cwd: str, rules: SecretRules) -> bool:
     """
     plain = word.strip().strip("'\"")
     for piece in dict.fromkeys([plain, plain.split("=", 1)[-1]]):  # review F30: the end only
-        parts = piece.split()
+        # GUARD-GAPS-THREE-AC01: one trailing `\.` (a regex's escaped dot) is read off.
+        stem = piece[:-2] if piece.endswith("\\.") and not piece.endswith("\\.\\.") else piece
+        bare = plain[: len(plain) - len(piece)] + stem
+        parts = stem.split()
         name = parts[-1] if parts else ""
         if name not in CODE_NAMES or any(  # review F31: the whole word or piece as a file
-            os.path.lexists(_full(path, cwd)) for path in (name, piece, plain)
+            os.path.lexists(_full(path, cwd)) for path in (name, piece, plain, stem, bare)
         ):
             continue
-        full = _full(name, cwd)
-        built_in = secrets.secret_match(full, dataclasses.replace(rules, entries=()))
-        if secrets.secret_match(full, rules) != built_in:
+        if _entry_names(_full(name, cwd), rules):
             continue  # a `[secrets] files` entry names it
-        rest = plain[: len(plain) - len(piece)] + piece[: len(piece) - len(name)] + "x"
+        rest = bare[: len(bare) - len(name)] + "x"
         if secret_name(rest, cwd, rules) is None:
             return True
     return False
@@ -766,7 +787,14 @@ def named_secret(
         changes = PS_CHANGES_FOLDER if tool == "PowerShell" else CHANGES_FOLDER
         allow = not (isinstance(command, str) and changes.search(command))
         if allow:  # GUARD-SHELL-AC06: never after a folder change
-            words = [word for word in words if not _code_name_word(word, cwd, rules)]
+            exempt = {word for word in words if _code_name_word(word, cwd, rules)}
+            # GUARD-GAPS-THREE-AC01: the `/` reading of an exempt word's `\.` goes too.
+            seps = {word.replace("\\", "/") for word in exempt if "\\" in word}
+            words = [
+                word
+                for word in words
+                if word not in exempt and word.replace("'", "").replace('"', "") not in seps
+            ]
         values = [(word, allow, False) for word in [*words, *_resolved(words, cwd)]]
     else:
         keys = PATH_KEYS.get(tool, ())
@@ -2351,6 +2379,8 @@ def _restored_guarded(value: str, cwd: str) -> str | None:
     path = value.strip().strip("'\"").replace("\\", "/")
     if not path:
         return None
+    if path.startswith(":"):  # GUARD-GAPS-THREE-AC02: git pathspec magic, fail closed
+        return path
     if _self_file(path, cwd) or _proof_name(path, cwd):
         return path
     full = posixpath.normpath(_join(cwd.replace("\\", "/"), path) if cwd else path)
@@ -2366,15 +2396,19 @@ def _restored_guarded(value: str, cwd: str) -> str | None:
 GIT_CHECKOUT_VALUES = ("-b", "-B", "--orphan", "--conflict", "--pathspec-from-file")
 
 
-def _git_restore_targets(args: list[str]) -> list[str]:
+def _git_restore_targets(args: list[str], icase: bool = False) -> list[str]:
     """Paths `git checkout <rev> [--] <path>` or `git restore --source <rev>` restores.
 
     GUARD-SELF-AC03: without a revision (dropping local changes) there are none.
-    Each path is marked RESTORED and joined to a `-C` folder.
+    Each path is marked RESTORED and joined to a `-C` folder. A path with git
+    pathspec magic (a leading `:`) is kept as is, and case-blind matching
+    (`--icase-pathspecs` or `icase`) adds `:(icase)`, so both are refused
+    (GUARD-GAPS-THREE-AC02).
     """
     where = ""
     index = 0
     while index < len(args) and args[index].startswith("-"):
+        icase = icase or args[index] == "--icase-pathspecs"
         if args[index] in GIT_VALUE_FLAGS and index + 1 < len(args):
             if args[index] == "-C":
                 where = posixpath.join(where, args[index + 1])
@@ -2387,7 +2421,11 @@ def _git_restore_targets(args: list[str]) -> list[str]:
         paths = _restore_paths(rest)
     else:
         return []
-    return [RESTORED + posixpath.join(where, path) for path in paths]
+    found = []
+    for path in paths:
+        magic = path.strip().strip("'\"").startswith(":")
+        found.append(":(icase)" + path if icase else path if magic else posixpath.join(where, path))
+    return [RESTORED + path for path in found]
 
 
 def _checkout_paths(rest: list[str]) -> list[str]:
@@ -2435,6 +2473,10 @@ def _self_targets(words: list[str]) -> list[str]:
     `git mv` SELF_ONLY; `git checkout`/`git restore` paths from a revision are marked
     RESTORED.
     """
+    icase = any(  # GUARD-GAPS-THREE-AC02: case-blind pathspecs from the environment
+        word.startswith("GIT_ICASE_PATHSPECS=")
+        for word in itertools.takewhile(ASSIGNMENT.fullmatch, words)
+    )
     words = _unwrap(words)
     if not words:
         return []
@@ -2444,7 +2486,7 @@ def _self_targets(words: list[str]) -> list[str]:
     if tool == "mv" or tool in PS_MOVES or tool in PS_RENAMES:  # every word: `mv -t` (F12)
         return [SELF_ONLY + word for word in words[1:]]
     if tool == "git":
-        found = _git_restore_targets(words[1:])
+        found = _git_restore_targets(words[1:], icase)
         rest = list(itertools.dropwhile(lambda w: w != "mv", words[1:]))
         if rest:
             found += [SELF_ONLY + w for w in [w for w in rest[1:] if not w.startswith("-")][:-1]]
