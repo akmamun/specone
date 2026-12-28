@@ -1,14 +1,30 @@
-"""Tests for PowerShell `=#` and chained `!` hints (spec: GUARD-HINT).
+"""Tests for the GUARD-HINT guard gaps and the approve/waive `Next:` line.
+
+AC01 PowerShell `=#`, AC02 chained `!` hints, AC03 an earlier
+`GIT_ICASE_PATHSPECS`, AC04 the `Next:` line after approve and waive.
 
 Every test names the AC it covers. The guard runs in process through the
-helpers of `tests.test_guard_shell`.
+helpers of `tests.test_guard_shell` and `tests.test_guard_gaps_three`; the
+CLI runs in temporary projects from the approve, waive and owner fixtures.
 """
 
 from __future__ import annotations
 
+import json
+import os
 import unittest
+from pathlib import Path
+from unittest import mock
 
+from tests import test_guard_gaps_three as gaps
+from tests.git_support import git
+from tests.support import run_cli
+from tests.test_approve_many import ApproveManyCase
+from tests.test_approve_no_id import waiting_project
+from tests.test_findings_close import CloseCase, finding
 from tests.test_guard_shell import bash, host_call, ps, reason
+from tests.test_owner_commands_cli import owner, owner_env
+from tests.test_workflow import SPEC
 
 HUMAN = "is a human-only command"
 RUN = "iex ('spec'+'one approve X')"
@@ -74,6 +90,146 @@ class BangOnlySimpleAC02Test(unittest.TestCase):
                     got = reason(host_call(host, command), host)
                     self.assertIn(f"type `! {typed}` in the prompt", got)
                     self.assertIn(f"(in a terminal: `{typed}`)", got)
+
+
+class IcaseEarlierAC03Test(gaps.TempProject):
+    """GUARD-HINT-AC03: `GIT_ICASE_PATHSPECS` set earlier refuses a rollback."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        for rel in ("specs/features/x/state.json", "specs/features/x/spec.md", "docs/a.md"):
+            self.put(rel, "{}\n")
+
+    def test_GUARD_HINT_AC03_name_earlier_in_the_call_is_refused(self) -> None:
+        for tool, command in (
+            ("Bash", "export GIT_ICASE_PATHSPECS=1 && git checkout HEAD~1 -- SPECS"),
+            ("Bash", "GIT_ICASE_PATHSPECS=1; git restore -s HEAD~1 SPECS"),
+            ("Bash", "GIT_ICASE_PATHSPECS=1\ngit restore -s HEAD~1 SPECS"),
+            ("Bash", "env GIT_ICASE_PATHSPECS=1 git checkout HEAD~1 -- SPECS"),
+            # Constraints: any value (also empty), case-blind, a longer name, a harmless path.
+            ("Bash", "export MY_git_icase_pathspecs_X=; git checkout HEAD~1 -- docs"),
+            ("PowerShell", "$env:GIT_ICASE_PATHSPECS='1'; git checkout HEAD~1 -- SPECS"),
+            ("PowerShell", "Set-Item env:git_icase_pathspecs 1; git checkout HEAD~1 -- SPECS"),
+        ):
+            with self.subTest(tool=tool, command=command):
+                got = gaps.reason(gaps.call(tool, self.cwd, command=command))
+                self.assertIn(gaps.PROOF, got)
+
+    def test_GUARD_HINT_AC03_setting_after_or_no_revision_allowed(self) -> None:
+        for command in (
+            "git checkout HEAD~1 -- docs; export GIT_ICASE_PATHSPECS=1",
+            "export GIT_ICASE_PATHSPECS=1 && git checkout -- ':/'",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(gaps.hook(gaps.bash(command, self.cwd)), "")
+
+
+def tell(*ids: str) -> str:
+    return f'Next: tell your agent "continue {" ".join(ids)}"'
+
+
+def next_lines(text: str) -> list[str]:
+    return [line for line in text.splitlines() if line.strip().startswith("Next:")]
+
+
+class ApproveNextAC04Test(ApproveManyCase):
+    """GUARD-HINT-AC04: a successful approve tells the owner to message the agent."""
+
+    def approve(self, root: Path, *argv: str) -> tuple[int, str, str]:
+        return run_cli(["approve", *argv, "--by", "anna", "--root", str(root)])
+
+    def test_GUARD_HINT_AC04_one_id_keeps_its_line_and_ends_with_next(self) -> None:
+        root = self.project()
+        code, out, err = self.approve(root, "ALPHA")
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(self.lines(out), ["ALPHA: approved by anna", tell("ALPHA")], out)
+
+    def test_GUARD_HINT_AC04_no_id_pick_names_the_picked_spec(self) -> None:
+        root = waiting_project(self, {"ONE": "spec_review", "TWO": "draft"})
+        code, out, err = self.approve(root)
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(self.lines(out)[-1], tell("ONE"), out)
+        self.assertEqual(len(next_lines(out)), 1, out)
+
+    def test_GUARD_HINT_AC04_several_ids_one_line_real_ids_typed_order(self) -> None:
+        root = self.project()
+        folder = "alpha"  # the folder of ALPHA (`spec_rel`), not its ID
+        code, out, err = self.approve(root, "BETA", folder)
+        self.assertEqual(code, 0, out + err)
+        lines = self.lines(out)
+        self.assertEqual(
+            lines, ["BETA: approved by anna", "ALPHA: approved by anna", tell("BETA", "ALPHA")]
+        )
+
+    def test_GUARD_HINT_AC04_refused_calls_print_no_next(self) -> None:
+        root = self.project()
+        self.assertEqual(self.approve(root, "GAMMA")[0], 0)
+        for argv in (("NOPE",), ("GAMMA",), ("ALPHA", "NOPE")):
+            with self.subTest(argv=argv):
+                code, out, err = self.approve(root, *argv)
+                self.assertEqual(code, 1, out + err)
+                self.assertEqual(next_lines(out + err), [], out + err)
+
+    def test_GUARD_HINT_AC04_json_has_no_next(self) -> None:
+        root = self.project()
+        for argv in (("ALPHA",), ("BETA", "GAMMA")):
+            with self.subTest(argv=argv):
+                code, out, err = self.approve(root, *argv, "--json")
+                self.assertEqual(code, 0, out + err)
+                self.assertTrue(json.loads(out)["ok"], out)
+                self.assertNotIn("tell your agent", out)
+                self.assertNotIn("Next", out)
+
+    def test_GUARD_HINT_AC04_owner_approve_keeps_its_single_next(self) -> None:
+        root = self.project()
+        self.enterContext(mock.patch.dict(os.environ, owner_env(), clear=True))
+        git(root, "init", "-q", "-b", "main")
+        code, out, err = owner(root, "approve", "ALPHA\n")
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(len(next_lines(out + err)), 1, out + err)
+        self.assertNotIn("tell your agent", out + err)
+
+
+class WaiveNextAC04Test(CloseCase):
+    """GUARD-HINT-AC04: a successful waive tells the owner to message the agent."""
+
+    def setUp(self) -> None:
+        self.root = self.repo()
+        self.add(self.root, [finding(), finding(slug="second-one", file="src/b.py")])
+
+    def waive(self, *argv: str) -> tuple[int, str, str]:
+        return run_cli(["findings", "waive", SPEC, *argv, "--root", str(self.root)])
+
+    def test_GUARD_HINT_AC04_waive_ends_with_next_while_a_blocker_stays(self) -> None:
+        code, out, err = self.waive("F1", "--type", "wont-fix", "--by", "Ann", "--reason", "x")
+        self.assertEqual(code, 0, out + err)
+        lines = out.rstrip().splitlines()
+        self.assertEqual(lines[0], f"{SPEC}: F1 waived (wont-fix) by Ann", out)
+        self.assertEqual(lines[-1], tell(SPEC), out)
+        self.assertEqual(len(next_lines(out)), 1, out)
+        code, out, err = self.waive(
+            "F2", "--type", "wont-fix", "--by", "A", "--reason", "y", "--json"
+        )
+        self.assertEqual(code, 0, out + err)
+        self.assertTrue(json.loads(out)["ok"], out)
+        self.assertNotIn("Next", out)
+
+    def test_GUARD_HINT_AC04_failed_waive_prints_no_next(self) -> None:
+        for argv, want in (
+            (("F9", "--type", "wont-fix"), 1),
+            (("F1", "--type", "other"), 2),
+        ):
+            with self.subTest(argv=argv):
+                code, out, err = self.waive(*argv, "--by", "Ann", "--reason", "x")
+                self.assertEqual(code, want, out + err)
+                self.assertEqual(next_lines(out + err), [], out + err)
+
+    def test_GUARD_HINT_AC04_owner_waive_keeps_its_single_next(self) -> None:
+        self.enterContext(mock.patch.dict(os.environ, owner_env(), clear=True))
+        code, out, err = owner(self.root, "waive", f"{SPEC} F1 false-positive checked\n")
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(len(next_lines(out + err)), 1, out + err)
+        self.assertNotIn("tell your agent", out + err)
 
 
 if __name__ == "__main__":
