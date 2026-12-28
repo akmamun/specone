@@ -320,6 +320,21 @@ class BodyFileAC04Test(TempProject):
         self.assertLess(time.process_time() - start, 1.0)
         self.assertIn(APPROVAL, found)
 
+    def test_GUARD_GAPS_THREE_AC04_one_bounded_pass_for_many_programs_on_1_mb(self) -> None:
+        head = '{"event":"COMMENT","pad":"'
+        tail = '"}'
+        body = head + "x" * (MB - len(head) - len(tail)) + tail
+        self.assertEqual(len(body.encode("utf-8")), MB)
+        self.put("c.json", body)
+        program = f"curl -d@c.json {URL};"
+        command = program * (64_000 // len(program))
+        self.assertLessEqual(len(command), 64_000)
+        self.assertGreater(command.count("curl "), 900)
+        start = time.process_time()
+        out = hook(bash(command, self.cwd))
+        self.assertLess(time.process_time() - start, 1.0)
+        self.assertEqual(out, "")
+
     def test_GUARD_GAPS_THREE_AC04_security_doc(self) -> None:
         text = flat((REPO / "docs/security.md").read_text(encoding="utf-8"))
         gap = "an HTTP body read from a file (`-d @review.json`)"

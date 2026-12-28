@@ -20,7 +20,8 @@
       "results": [
         {
           "ruleId": "task/icase-env-after-wrapper",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "GIT_ICASE_PATHSPECS is found only among the assignments before the first word, so `env GIT_ICASE_PATHSPECS=1 git checkout HEAD~1 -- SPECS` (or with `sudo`) is not seen as case-blind and SPECS is allowed, though the AC refuses the assignment before `git`."
           },
@@ -49,11 +50,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T14:01:57Z",
             "seen_commit": "6d1cf18d51f98c0dfde84d331cc0dc30010df760",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-28T14:05:47Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.1",
+              "commit": "aa7da14041dadab2161ae753d7674b008d93d1ce",
+              "at": "2026-12-28T14:05:47Z"
+            },
             "waiver": null,
             "task": "2.1",
             "baseline": {
@@ -109,7 +115,7 @@
         "spec_id": "GUARD-GAPS-THREE",
         "last_review": {
           "task_reviews": {
-            "2.1": "6d1cf18d51f98c0dfde84d331cc0dc30010df760",
+            "2.1": "aa7da14041dadab2161ae753d7674b008d93d1ce",
             "2.2": "cfd28a168d4f6a9518e1bf85966e719801558ffc"
           },
           "task_rounds": {
@@ -117,6 +123,10 @@
               {
                 "commit": "6d1cf18d51f98c0dfde84d331cc0dc30010df760",
                 "at": "2026-12-28T14:01:57Z"
+              },
+              {
+                "commit": "aa7da14041dadab2161ae753d7674b008d93d1ce",
+                "at": "2026-12-28T14:05:47Z"
               }
             ],
             "2.2": [
