@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-GAPS-THREE",
-  "state": "implementing",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -214,6 +214,40 @@
       "move_index": 17,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-GAPS-THREE",
+      "command_sha256": "157e7aa22a5f328abd454366d5205dc217df74d68daa02dc7c04b4ff6080efdb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "09dde772e5227b5bdb02bcd9a5ba9b7f154dd0f9",
+      "dirty": false,
+      "duration_s": 1.905,
+      "started_at": "2026-12-28T16:17:11Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-GAPS-THREE\"\nOK: 4 modules, 90 tests, 3 workers\n",
+      "move_index": 17,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "09dde772e5227b5bdb02bcd9a5ba9b7f154dd0f9",
+      "dirty": false,
+      "duration_s": 539.572,
+      "started_at": "2026-12-28T16:18:06Z",
+      "output_tail": "one/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/guard.py:809`, but none of the entry's terms is near that line; the nearest line that holds one is line 842\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:143: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/guard.py:1975`, but none of the entry's terms is near that line; the nearest line that holds one is line 1983\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:173: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/owner.py:379`, but none of the entry's terms is near that line; the nearest line that holds one is line 398\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:393: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/guard.py:4467`, but none of the entry's terms is near that line; the nearest line that holds one is line 4644\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:394: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/guard.py:4467`, but none of the entry's terms is near that line; the nearest line that holds one is line 4644\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 15 warning(s) in 251 spec(s)\n",
+      "move_index": 19,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -370,10 +404,50 @@
       "note": "spec sync: plugin/cli/src/specone/guard.py:791 (GUARD-GAPS-THREE-AC01 exemption also runs for PowerShell; the spec's Constraints say PowerShell stays refused, so the code changes to match the approved spec)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T16:17:13Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-28T16:17:59Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-28T16:33:11Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "2a870ea0091236b98068f5961883b51c2de45729",
-    "at": "2026-12-28T15:53:03Z"
+    "commit": "09dde772e5227b5bdb02bcd9a5ba9b7f154dd0f9",
+    "at": "2026-12-28T16:17:58Z"
+  },
+  "last_sync": {
+    "commit": "09dde772e5227b5bdb02bcd9a5ba9b7f154dd0f9",
+    "ac_sha256": "b1f0206faa59c3594f6494f0d7375434c98a1247d95ed6daf51d31c6f6335c7e",
+    "at": "2026-12-28T16:28:34Z"
+  },
+  "knowledge": {
+    "at": "2026-12-28T16:31:39Z",
+    "by": "specone",
+    "summary": "architecture.md: DENYLIST is 55 patterns; guard line citations updated. patterns/guard-gaps-three.md: the shared bounded file reader (_read_project_file, BodyBudget). patterns.md: moved guard.py citations updated.",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 19
   }
 }
