@@ -154,9 +154,7 @@ class CodeNameEscapeAC01Test(TempProject):
         # with one escaped dot in a PowerShell call stays refused.
         for command in ("rg 'process.env\\.' src", "grep -rn 'process.env\\.' src"):
             with self.subTest(command=command):
-                self.assertIn(
-                    REFUSED_FILE, reason(call("PowerShell", self.cwd, command=command))
-                )
+                self.assertIn(REFUSED_FILE, reason(call("PowerShell", self.cwd, command=command)))
 
 
 # --------------------------------------------------------------------------- AC02

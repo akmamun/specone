@@ -737,7 +737,7 @@ def _entry_names(full: str, rules: SecretRules) -> bool:
     return True
 
 
-def _code_name_word(word: str, cwd: str, rules: SecretRules) -> bool:
+def _code_name_word(word: str, cwd: str, rules: SecretRules, dots: bool = True) -> bool:
     """Whether a command word is secret only through a code name (GUARD-SHELL-AC06).
 
     The word, or its part after `=`, must end in a code name (exact case) as
@@ -747,8 +747,10 @@ def _code_name_word(word: str, cwd: str, rules: SecretRules) -> bool:
     """
     plain = word.strip().strip("'\"")
     for piece in dict.fromkeys([plain, plain.split("=", 1)[-1]]):  # review F30: the end only
-        # GUARD-GAPS-THREE-AC01: one trailing `\.` (a regex's escaped dot) is read off.
-        stem = piece[:-2] if piece.endswith("\\.") and not piece.endswith("\\.\\.") else piece
+        # GUARD-GAPS-THREE-AC01: one trailing `\.` (a regex's escaped dot) is read off,
+        # in Bash only: in PowerShell a backslash is a path separator (spec Constraints).
+        dot = dots and piece.endswith("\\.") and not piece.endswith("\\.\\.")
+        stem = piece[:-2] if dot else piece
         bare = plain[: len(plain) - len(piece)] + stem
         parts = stem.split()
         name = parts[-1] if parts else ""
@@ -789,9 +791,10 @@ def named_secret(
         changes = PS_CHANGES_FOLDER if tool == "PowerShell" else CHANGES_FOLDER
         allow = not (isinstance(command, str) and changes.search(command))
         if allow:  # GUARD-SHELL-AC06: never after a folder change
-            exempt = {word for word in words if _code_name_word(word, cwd, rules)}
-            # GUARD-GAPS-THREE-AC01: the `/` reading of an exempt word's `\.` goes too.
-            seps = {word.replace("\\", "/") for word in exempt if "\\" in word}
+            bash = tool != "PowerShell"
+            exempt = {word for word in words if _code_name_word(word, cwd, rules, bash)}
+            # GUARD-GAPS-THREE-AC01: the `/` reading of an exempt word's `\.` goes too (Bash).
+            seps = {word.replace("\\", "/") for word in exempt if bash and "\\" in word}
             words = [
                 word
                 for word in words
@@ -2600,7 +2603,7 @@ def _read_project_file(real: str, base: str, limit: int) -> tuple[str, int] | No
         if os.path.commonpath([real, base]) != base:
             return None
         # end-review F11: open without blocking (a FIFO swapped in), then check the fd
-        fd = os.open(real, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+        fd = os.open(real, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0))
     except (OSError, ValueError):
         return None
     try:

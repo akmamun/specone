@@ -197,6 +197,23 @@
       "move_index": 16,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-GAPS-THREE",
+      "command_sha256": "157e7aa22a5f328abd454366d5205dc217df74d68daa02dc7c04b4ff6080efdb",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5a72a7e4ca988e108096869f067ff707b3b3859b",
+      "dirty": false,
+      "duration_s": 1.91,
+      "started_at": "2026-12-28T16:16:10Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-GAPS-THREE\"\n==== FAILED cli: tests.test_guard_gaps_three (exit 1) ====\n...............FF............\n======================================================================\nFAIL: test_GUARD_GAPS_THREE_AC01_powershell_is_not_changed (tests.test_guard_gaps_three.CodeNameEscapeAC01Test.test_GUARD_GAPS_THREE_AC01_powershell_is_not_changed) (command=\"rg 'process.env\\\\.' src\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_three.py\", line 157, in test_GUARD_GAPS_THREE_AC01_powershell_is_not_changed\n    self.assertIn(\n    ~~~~~~~~~~~~~^\n        REFUSED_FILE, reason(call(\"PowerShell\", self.cwd, command=command))\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: 'blocks secret files' not found in ''\n\n======================================================================\nFAIL: test_GUARD_GAPS_THREE_AC01_powershell_is_not_changed (tests.test_guard_gaps_three.CodeNameEscapeAC01Test.test_GUARD_GAPS_THREE_AC01_powershell_is_not_changed) (command=\"grep -rn 'process.env\\\\.' src\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_three.py\", line 157, in test_GUARD_GAPS_THREE_AC01_powershell_is_not_changed\n    self.assertIn(\n    ~~~~~~~~~~~~~^\n        REFUSED_FILE, reason(call(\"PowerShell\", self.cwd, command=command))\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: 'blocks secret files' not found in ''\n\n----------------------------------------------------------------------\nRan 28 tests in 1.219s\n\nFAILED (failures=2)\nFAILED: 1 of 4 modules failed (4 modules, 90 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 17,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
