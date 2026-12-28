@@ -2175,21 +2175,29 @@ def _folder_targets(words: list[str]) -> list[str]:
     if moves:
         return [REMOVED + arg for arg in args[:-1]] + [NAMED + arg for arg in args[-1:]]
     if tool in ("cp", "ln") or tool in PS_COPIES:
-        return [NAMED + target for target in folder or args[-1:]]
+        last = args[-1:] if not folder or any(map(_value_flag, words[1:])) else []
+        return [NAMED + target for target in [*folder, *last]]
     return []
 
 
 def _target_folder(args: list[str]) -> list[str]:
-    """The folder a `-t` target option names (`_target_option`), if any."""
-    skip = False
-    for index, word in enumerate(args):
-        if skip or _value_flag(word):  # `-S -t`: `-t` is the suffix (F26)
-            skip = not skip and _value_flag(word)
-            continue
-        folder, _next = _target_option(word, args[index + 1 : index + 2])
-        if folder:
-            return [folder]
-    return []
+    """The folders a `-t` target option names (`_target_option`), if any.
+
+    After a word that may take a value (`-S`, `--suf`), both readings count:
+    the next word as that value and as a `-t` option (F26, fail closed).
+    """
+    found: list[str] = []
+    for values in (True, False) if any(map(_value_flag, args)) else (False,):
+        skip = False
+        for index, word in enumerate(args):
+            if skip or (values and _value_flag(word)):
+                skip = not skip
+                continue
+            folder, _next = _target_option(word, args[index + 1 : index + 2])
+            if folder:
+                found.append(folder)
+                break
+    return found
 
 
 def _self_folder(value: str, cwd: str) -> str | None:
@@ -2632,13 +2640,27 @@ def _copy_targets(
     (GUARD-GAPS-TWO-AC03). Without `target_flag` (`rsync`, where `-t` keeps
     times), `-t` is a plain flag, not a target folder.
     """
+    if target_flag and any(map(_value_flag, args)):  # `-S -t`: read both ways (F26)
+        both = _copy_reading(args, value_flags, one_here, values=True)
+        return [*both, *_copy_reading(args, value_flags, one_here, values=False)]
+    return _copy_reading(args, value_flags, one_here, values=False, target_flag=target_flag)
+
+
+def _copy_reading(
+    args: list[str],
+    value_flags: tuple[str, ...],
+    one_here: bool,
+    values: bool,
+    target_flag: bool = True,
+) -> list[str]:
+    """One reading of `_copy_targets`: with `values`, `_value_flag` words take a value."""
     folder: str | None = None
     files: list[str] = []
     skip = False
     for index, word in enumerate(args):
         if skip:
             skip = False
-        elif target_flag and _value_flag(word):  # `-S <suffix>`: its value is no `-t` (F26)
+        elif values and _value_flag(word):  # `-S <suffix>`: its value is no `-t` (F26)
             skip = True
         elif target_flag and _target_option(word)[1]:
             folder, skip = _target_option(word, args[index + 1 : index + 2])

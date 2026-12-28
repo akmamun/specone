@@ -57,6 +57,9 @@
               "id": "security/shared-hook-folder-removal"
             },
             {
+              "id": "security/strip-prefix-value-misread"
+            },
+            {
               "id": "spec-compliance/ac04-target-test-vacuous-marker"
             },
             {
@@ -1335,7 +1338,7 @@
           "ruleId": "security/bundled-flag-value-misread",
           "level": "error",
           "message": {
-            "text": "`install`'s long value options `--mode` and `--strip-program` are not value flags, so a following `-t` is read as the target folder."
+            "text": "VALUE_BUNDLE also matches bundles where `-S` already took its value (`-Sm`), so a real `-t <folder>` after them is skipped."
           },
           "locations": [
             {
@@ -1344,7 +1347,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 2590
+                  "startLine": 2587
                 }
               }
             }
@@ -1355,21 +1358,21 @@
             "severity": "major",
             "slug": "bundled-flag-value-misread",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 2590,
+            "line": 2587,
             "ac": "GUARD-SELF-AC01",
-            "summary": "`install`'s long value options `--mode` and `--strip-program` are not value flags, so a following `-t` is read as the target folder.",
-            "evidence": "_value_flag matches only `--suffix` prefixes and VALUE_BUNDLE; `install --mode -t x/specone .specone/bin/`.",
+            "summary": "VALUE_BUNDLE also matches bundles where `-S` already took its value (`-Sm`), so a real `-t <folder>` after them is skipped.",
+            "evidence": "VALUE_BUNDLE `-[^-t]*[Sgmo]` fullmatches `-Sm`; _copy_targets and _target_folder skip the next `-t`.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T00:24:46Z",
-            "seen_commit": "2f8e11dd6baec0ffa33618d900320081045edf4d",
+            "seen_commit": "626e958054b05561ad1dec049a4c6575099746b6",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "308db1c56ed7d76a6ca39435641cee5dc90975394a91c1e8ff464690e95be43b"
+              "file_sha256": "cf374ad50c9ed72bf0daf794f36ffc551d6bd76cc778db53babbe658226e7816"
             }
           }
         },
@@ -1582,18 +1585,60 @@
               "file_sha256": "10ed1a9bfbb949ae5b68bae3ebe7523fba01eafbbb77aef339f006c146caae2c"
             }
           }
+        },
+        {
+          "ruleId": "security/strip-prefix-value-misread",
+          "level": "error",
+          "message": {
+            "text": "Prefixes `--str`, `--stri`, `--strip-` are read as `--strip-program`; for cp and mv they mean the no-value `--strip-trailing-slashes`, so a real `-t .specone/bin/` after them is skipped."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2595
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F31",
+            "lens": "security",
+            "severity": "major",
+            "slug": "strip-prefix-value-misread",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2595,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "Prefixes `--str`, `--stri`, `--strip-` are read as `--strip-program`; for cp and mv they mean the no-value `--strip-trailing-slashes`, so a real `-t .specone/bin/` after them is skipped.",
+            "evidence": "`_value_flag(\"--stri\")` is true; _copy_targets (2641) and _target_folder (2186) skip the next `-t`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T00:49:00Z",
+            "seen_commit": "626e958054b05561ad1dec049a4c6575099746b6",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "cf374ad50c9ed72bf0daf794f36ffc551d6bd76cc778db53babbe658226e7816"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "GUARD-SELF",
         "last_review": {
-          "commit": "2f8e11dd6baec0ffa33618d900320081045edf4d",
+          "commit": "626e958054b05561ad1dec049a4c6575099746b6",
           "spec_sha256": "cc1a22580dbcdc9d98737b48d41fa56b87229d31fe92058bf056c2af822ef669",
           "ac_sha256": "7b5ac8ddd30a5798991cd0635ff196f96460bf6d371e20799bc6dda101f61bf1",
-          "at": "2026-12-28T00:46:50Z",
+          "at": "2026-12-28T00:48:59Z",
           "lenses": {
             "spec-compliance": "2f8e11dd6baec0ffa33618d900320081045edf4d",
-            "security": "2f8e11dd6baec0ffa33618d900320081045edf4d"
+            "security": "626e958054b05561ad1dec049a4c6575099746b6"
           },
           "base_from": "last_review",
           "dirty_lenses": [
