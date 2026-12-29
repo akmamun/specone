@@ -377,7 +377,7 @@ copy over a folder that holds one of these files (such as `.specone`,
 `.github`, `.codex` or `.gemini`). A plain copy or move into such a folder
 (`cp a.json .`) is allowed when the names it makes there are clear and none
 of them is or holds a guarded file. A source such as `"$F"`, `dir/`,
-`dir/.` or `dir/*`, or any copy in a call with `xargs`, is refused. An
+`dir/.` or `dir/*`, or a copy that `xargs` runs, is refused. An
 unquoted `$(...)` before the folder (`cp $(ls) .`) is not caught. These git forms that bring back an old
 proof file or guard file are refused: `git checkout <rev> --` with a path
 (also without `--`), `git restore --source` with a revision, and a readable

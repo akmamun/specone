@@ -590,6 +590,23 @@
       "move_index": 41,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a1937e5f73834a9cbe28c1a6f9fb559b3a5425d8",
+      "dirty": false,
+      "duration_s": 36.226,
+      "started_at": "2026-12-29T09:51:07Z",
+      "output_tail": "===================================================================\nFAIL: test_GUARD_SELF_AC01_ordinary_copies_into_a_folder_are_allowed (tests.test_guard_self_final.CopyIntoFolderTest.test_GUARD_SELF_AC01_ordinary_copies_into_a_folder_are_allowed) (command='cp --preserve=mode,timestamps a.json .')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 54, in check\n    self.assertEqual(found, \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^\nAssertionError: 'specone: /private/var/folders/_1/rqznkflj[311 chars]ain.' != ''\n- specone: /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp5gjuqq8b/.codex/hooks.json holds the specone guard hook; an agent never removes or changes it, nor the other entries of its hook event, and never writes this file from a shell. Other settings in it may be edited with Edit or Write. The owner may run `specone init` to add the hook again.\n\n\n======================================================================\nFAIL: test_GUARD_SELF_AC01_ordinary_copies_into_a_folder_are_allowed (tests.test_guard_self_final.CopyIntoFolderTest.test_GUARD_SELF_AC01_ordinary_copies_into_a_folder_are_allowed) (command=\"cp -r 'app/[id]' .\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 54, in check\n    self.assertEqual(found, \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^\nAssertionError: 'specone: /private/var/folders/_1/rqznkflj[311 chars]ain.' != ''\n- specone: /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp5gjuqq8b/.codex/hooks.json holds the specone guard hook; an agent never removes or changes it, nor the other entries of its hook event, and never writes this file from a shell. Other settings in it may be edited with Edit or Write. The owner may run `specone init` to add the hook again.\n\n\n======================================================================\nFAIL: test_GUARD_SELF_AC01_ordinary_copies_into_a_folder_are_allowed (tests.test_guard_self_final.CopyIntoFolderTest.test_GUARD_SELF_AC01_ordinary_copies_into_a_folder_are_allowed) (command='Copy-Item src/a.json -Destination . -ErrorAction Stop')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 293, in test_GUARD_SELF_AC01_ordinary_copies_into_a_folder_are_allowed\n    self.assertEqual(reason(call(\"PowerShell\", self.cwd, command=command)), \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone: /private/var/folders/_1/rqznkflj[311 chars]ain.' != ''\n- specone: /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp5gjuqq8b/.codex/hooks.json holds the specone guard hook; an agent never removes or changes it, nor the other entries of its hook event, and never writes this file from a shell. Other settings in it may be edited with Edit or Write. The owner may run `specone init` to add the hook again.\n\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC01_a_shared_hook_file_is_read_once_per_call (tests.test_guard_self_final.CopyIntoFolderTest.test_GUARD_SHELL_AC01_a_shared_hook_file_is_read_once_per_call)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 426, in test_GUARD_SHELL_AC01_a_shared_hook_file_is_read_once_per_call\n    self.assertLessEqual(read.call_count, 2)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: 600 not less than or equal to 2\n\n----------------------------------------------------------------------\nRan 22 tests in 34.516s\n\nFAILED (failures=12)\nFAILED: 1 of 5 modules failed (5 modules, 138 tests, 5 workers (load 22.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 43,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

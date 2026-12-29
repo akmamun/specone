@@ -10,6 +10,7 @@ import json
 import shutil
 import unittest
 from pathlib import Path
+from time import process_time
 from unittest import mock
 
 from specone import guard
@@ -239,7 +240,9 @@ class FolderScopeTest(FinalCase):
             lambda n: "(cd src);" * n,
             lambda n: "cd a||" * (n // 5) + "rm b",
         ):
-            assert_linear(self, lambda text: reason(bash(text, self.cwd)), shape, 1500)
+            assert_linear(
+                self, lambda text: reason(bash(text, self.cwd)), shape, 1500, process_time
+            )
 
 
 class CopyIntoFolderTest(FinalCase):
@@ -416,7 +419,9 @@ class CopyIntoFolderTest(FinalCase):
             lambda n: "cp " + "*a " * n + ".",
             lambda n: "ln -s b a;" * n + "cp " + "a " * n + ".",
         ):
-            assert_linear(self, lambda text: reason(bash(text, self.cwd)), shape, 1500)
+            assert_linear(
+                self, lambda text: reason(bash(text, self.cwd)), shape, 1500, process_time
+            )
         names = " ".join(f"src/a{index}.py" for index in range(500))
         self.check((f"cp {names} .", f"mv {names} ."), "")
 
