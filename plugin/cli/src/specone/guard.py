@@ -551,7 +551,7 @@ def _notes_target(word: guard_text.Word, call: str) -> bool:
         return False  # a plain relative one is left to PLAIN_TARGET
     if not word.raw and call[word.start + 1 : word.end - 1] != path:
         return False  # not one whole quoted word
-    if path in ("", "/dev/null") or path.startswith(("~", "-")) or NOT_IN_TARGET.search(path):
+    if not path or path.startswith(("~", "-")) or NOT_IN_TARGET.search(path):
         return False
     hidden = any(part.startswith(".") for part in path.split("/"))
     return not (hidden or path.endswith("/") or _reader_name(path))
@@ -610,8 +610,8 @@ def _notes_call(call: str, cwd: str) -> tuple[str, list[bool]]:
                 targets.append(word)
         if first is not None and first.raw and first.text == "tee":
             targets += [word for word in command.words[1:] if word.text not in TEE_OPTIONS]
-    edits += [(w.start, w.end, PLAIN_NOTES) for w in targets if _notes_target(w, call)]
-    # Every target, `/dev/null` too: AC05 names no exception.
+    for word in filter(lambda word: _notes_target(word, call), targets):  # `/dev/null` is no file
+        edits.append((word.start, word.end, word.text if word.text == "/dev/null" else PLAIN_NOTES))
     if targets and all(word.text.endswith(NOTES_ENDINGS) for word in targets):
         edits += [(c.start, c.end, "") for c in commands if _beside_notes(c)]
     out: list[str] = []
