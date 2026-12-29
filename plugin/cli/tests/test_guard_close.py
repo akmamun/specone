@@ -18,6 +18,7 @@ from typing import Any
 from unittest import mock
 
 from specone import guard
+from specone.secrets import BUILT_IN
 from tests import OWN_LIMIT
 from tests.speed import assert_linear, untraced
 from tests.test_guard_self import REPO, SELF_REASON, call, reason, specone_hook
@@ -346,6 +347,16 @@ class PatchesAC04Test(CloseCase):
         self.check(
             PROOF, "cp gone/a x; cp a real/way/state.json", "cp nope/a x; cp a nope/../" + STATE
         )
+
+    def test_GUARD_CLOSE_AC04_a_number_range_makes_only_digits(self) -> None:
+        many = "{,}" * (guard.MAX_BRACE_FREE + 1)  # more lists than the pattern check takes
+        names = [s for s in guard._samples(BUILT_IN.adding) if re.search("[0-9]", s)]
+        self.assertTrue(names)
+        for name in names:
+            word = re.sub("[0-9]+", lambda m: f"{{{m[0]}..{m[0]}}}", name) + many
+            self.assertTrue(guard._brace_hit(word, BUILT_IN), word)
+        for word in ("x{1..1}", "{1..9}", "part-{01..12}", "file{1..20..2}.txt"):
+            self.assertIsNone(guard._brace_hit(word + many, BUILT_IN), word)
 
     def test_GUARD_CLOSE_AC04_a_kept_lookup_equals_a_new_one(self) -> None:
         # also a relative path after a missing one, a broken link and what is below it

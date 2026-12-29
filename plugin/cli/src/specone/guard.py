@@ -860,10 +860,14 @@ def _brace_hit(word: str, rules: SecretRules) -> str | None:
 
 BRACE_MARKS = str.maketrans("", "", "{},")
 INNER_BRACES = re.compile(r"\{[^{}]*\}")
+NUMBER_RANGE = re.compile(r"\{-?[0-9]+(?:\.\.-?[0-9]+){1,2}\}")
+DIGITS_MARK = "\0"  # stands for a number range: it makes digits and `-`, nothing else
 
 
 def _range_star(braces: re.Match[str]) -> str:
-    """`{a..z}` as `*`, the way `_brace_regex` reads it; any other list as it is."""
+    """`{a..z}` as `*`, `{1..9}` as digits; any other list as it is."""
+    if NUMBER_RANGE.fullmatch(braces[0]):
+        return DIGITS_MARK
     return "*" if ".." in braces[0] else braces[0]
 
 
@@ -877,7 +881,10 @@ def _in_order(sample: str, text: str) -> bool:
     for char in text:
         if index == len(sample) or char == "*":
             return True
-        if char in "?[" or char == sample[index]:
+        if char == DIGITS_MARK:
+            while index < len(sample) and sample[index] in "-0123456789":
+                index += 1
+        elif char in "?[" or char == sample[index]:
             index += 1
     return index == len(sample)
 
