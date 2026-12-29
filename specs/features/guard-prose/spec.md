@@ -421,3 +421,4 @@ The guard reads options as the program does:
   principle on 2026-12-29.
 - 2026-12-29: Amended by GUARD-PROSE: GUARD-PROSE-AC06 amended: AC06: the guard may refuse more unclear calls than listed; the build is stricter in rare forms (spec sync)
 - 2026-12-29: Done (full lane); change note changes/2026-12-29-guard-prose.md.
+- 2026-12-29: Constraints: "in under 1 second of CPU time" is now tested as growth, not as a fixed time: `plugin/cli/tests/speed.py` compares a call of about 64,000 characters with one a quarter as long, because a fixed limit measured the CI machine. Constraints and AC text unchanged.

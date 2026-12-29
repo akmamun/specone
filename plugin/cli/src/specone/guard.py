@@ -391,8 +391,6 @@ def _bash_secret_words(
     return [*words, *(hit for hit in hits if hit)]
 
 
-# E2E-FIXES-AC01: programs that read a heredoc body as text, not as a command.
-TEXT_READERS = ("cat", "tee", "git", "gh", "specone")
 # The `git` and `gh` subcommands that read a body as text. Any other one could be
 # an alias, and a `!` alias hands the body to a shell (task review F1).
 # `hash-object` is left out: `--stdin-paths` reads each body line as a path (review F12).

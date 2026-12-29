@@ -129,8 +129,8 @@ The detailed log of how 0.1.0 was built is in
 - Open minor review findings closed: a lone PowerShell `=#` no longer hides code, init skips file links, the review summary notes text cut at an open key line, and docs, skill and knowledge slips (MINOR-CLEANUP).
 - `specone pr` refuses a `pr.md` that is a link, too large or not UTF-8,
   and masks secret values in the pull request title and body (FLOW-SHIP).
-- The review Action gives each model call 120 seconds in total: a reply that
-  trickles in is retried like a timeout (PARTIAL-RUNS).
+- The review Action gives the body of each model reply 120 seconds in total:
+  a reply that trickles in is retried like a timeout (PARTIAL-RUNS).
 - The small-fix check of `specone findings fixcheck` accepts the test run
   that `specone testrun` makes for the spec itself, and no longer counts the
   spec's own `review.sarif`. When a review reports a waived finding again
@@ -189,7 +189,6 @@ The detailed log of how 0.1.0 was built is in
   `os.getenv` defaults, `=>` and escaped JSON. A file next to the project
   launcher, such as `re.py`, can no longer stop it or the guard hook that
   runs it (AUDIT-FIXES).
-
 - The guard refuses a proof-file rollback with every source flag git takes
   (`git restore -Ws <rev>`, `--sour=<rev>`), reads `chmod` and `patch`
   behind `sudo`, `env`, `time`, `command` and `nohup`, and refuses a very

@@ -27,7 +27,7 @@
 ## Decisions made during the work
 
 - The first version of the wider mask could leave the next secret on the line readable (F2 major, F3 minor). The old pattern runs first again and the wide one last; a test covers it.
-- The owner kept AC04 as approved. These forms are not masked and are listed under Known gaps in `docs/security.md`: a default in `os.environ.get(...)`, Go `const <name> string =`, and a type written `str|None` with no spaces.
+- AC04 stays as the owner approved it. These forms are not masked and are listed under Known gaps in `docs/security.md`: a default in `os.environ.get(...)`, Go `const <name> string =`, and a type written `str|None` with no spaces.
 - `docs/security.md` and `docs/cli-json.md` were corrected after review (F5, F6).
 - Waivers: none. Forced moves: none.
 

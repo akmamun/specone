@@ -13,8 +13,8 @@ specone is at 0.x, and every documented part is stable
 
 ## What specone promises
 
-- **specone never pushes, merges into the base branch, or deploys.** Its
-  agents work on a branch and stop to ask before anything that installs a
+- **specone never merges into the base branch or deploys.** It pushes only a
+  spec branch, with `specone pr` and only after your yes. Its agents work on a branch and stop to ask before anything that installs a
   package or touches secrets.
 - **Only a person should approve or waive.** In Claude Code a hook refuses
   the usual forms an agent types to approve, waive or force (in Codex,

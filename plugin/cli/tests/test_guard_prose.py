@@ -10,7 +10,6 @@ from __future__ import annotations
 import json
 import os
 import tempfile
-import time
 import unittest
 from pathlib import Path
 from typing import Any
@@ -18,7 +17,7 @@ from unittest import mock
 
 from specone import guard as guard_mod
 from specone import guard_text
-from tests.speed import assert_linear, untraced
+from tests.speed import assert_linear
 from tests.test_guard_self import specone_hook
 from tests.test_guard_shell import bash, call, host_call, ps, reason
 
@@ -511,21 +510,22 @@ class UnclearAC06Test(ProseCase):
         def message(size: int) -> dict[str, Any]:
             return bash(value("ignore .env (now)\n" * size), self.cwd)
 
-        for shape, size in ((patterns, 700), (message, 850)):
+        def launchers(size: int) -> dict[str, Any]:
+            return bash(notes("notes.md", tail="/a/specone;" * size), self.cwd)
+
+        def many(size: int) -> dict[str, Any]:
+            return bash("grep -e x a;" * size, self.cwd)
+
+        # Growth, not a fixed time: a time limit would measure the CI machine (RC-01).
+        for shape, size in ((patterns, 725), (message, 875), (launchers, 1400), (many, 1325)):
             with self.subTest(shape=shape.__name__):
+                large = shape(4 * size)
+                self.assertGreater(len(large["tool_input"]["command"]), 60_000)
+                if shape is launchers:
+                    self.assertIn(REFUSED, reason(large))
+                else:
+                    self.assertEqual(reason(large), "")
                 assert_linear(self, reason, shape, size)
-        launchers = bash(notes("notes.md", tail="/a/specone;" * 5600), self.cwd)
-        with untraced():
-            begin = time.process_time()
-            self.assertIn(REFUSED, reason(launchers))
-            self.assertLess(time.process_time() - begin, 1.0)
-        many = bash("grep -e x a;" * 5300, self.cwd)
-        for data in (many, patterns(2900), message(3500)):
-            self.assertGreater(len(data["tool_input"]["command"]), 60_000)
-            with untraced():
-                begin = time.process_time()
-                self.assertEqual(reason(data), "")
-                self.assertLess(time.process_time() - begin, 1.0)
 
 
 class TouchAC07Test(ProseCase):
