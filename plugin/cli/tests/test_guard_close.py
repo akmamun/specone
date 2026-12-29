@@ -10,6 +10,7 @@ import os
 import re
 import unittest
 from pathlib import Path
+from time import process_time
 from unittest import mock
 
 from tests.speed import assert_linear
@@ -83,6 +84,30 @@ class WrappersAC01Test(CloseCase):
         self.check(SELF_REASON, f"busybox chmod 0 {LAUNCHER}", f"stdbuf -oL chmod 0 {LAUNCHER}")
         self.check(HUMAN, "ionice -c 3 specone approve X", "stdbuf -oL specone approve X")
 
+    def test_GUARD_CLOSE_AC01_shell_strings_behind_the_wrappers_are_read(self) -> None:
+        # review: as behind `nice`
+        for wrapper in ("nice -n 5", "stdbuf -oL", "ionice -c 3", "ionice -c3", "busybox"):
+            self.check(PROOF, f"{wrapper} bash -c 'rm {STATE}'")
+            self.check(HUMAN, f"echo 'specone approve X' | {wrapper} bash")
+            self.check("", f"{wrapper} bash -c 'make test'", f"{wrapper} bash scripts/x.sh")
+
+    def test_GUARD_CLOSE_AC01_no_earlier_refusal_is_lost(self) -> None:
+        # review: an unknown program behind two wrappers stays unsure
+        self.check(
+            PROOF,
+            f"sudo ionice -c 3 foo rm {STATE}",
+            f"env stdbuf -oL foo rm {STATE}",
+            f"sudo busybox setuidgid me rm {STATE}",
+        )
+        self.check("", "sudo ionice -c 3 make install", "sudo stdbuf -oL cat a.txt")
+
+    def test_GUARD_CLOSE_AC01_a_redirect_does_not_hide_a_tool(self) -> None:
+        self.check(
+            SELF_REASON,
+            f"nice -n 5 > /dev/null chown root {LAUNCHER}",
+            f"nice -n 5 > /dev/null curl -o {LAUNCHER} {URL}/x",
+        )
+
     def test_GUARD_CLOSE_AC01_mode_tools_are_refused_like_chmod(self) -> None:
         self.check(
             SELF_REASON,
@@ -118,6 +143,9 @@ class WritersAC02Test(CloseCase):
             f"curl -fsSLo {LAUNCHER} {URL}/x",
             f"curl -o{LAUNCHER} {URL}/x",
             f"sudo curl --output {LAUNCHER} {URL}/x",
+            f"curl -#Lo {LAUNCHER} {URL}/x",
+            f"cd .specone/bin && curl -4O {URL}/json.py",
+            f"wget -4O {LAUNCHER} {URL}/x",
             f"cd .specone/bin && curl -LO {URL}/json.py",
             f"curl --output-dir .specone/bin -O {URL}/x.py",
             f"wget -O {LAUNCHER} {URL}/x",
@@ -166,6 +194,9 @@ class WritersAC02Test(CloseCase):
             f"sort {STATE}",
             "sort -o names.txt names.txt",
             "find . -name '*.pyc' -delete",
+            "find . -name '*.orig' -not -path '*/.*/*' -delete",
+            "find . -name '*.orig' ! -path './.specone/*' -delete",
+            f"cd specs/features/demo && wget -P /tmp {URL}/state.json",
             "find . -name '*.sh' -exec chmod +x {} +",
             "find .specone/bin -type f -exec cat {} +",
             "find specs -name state.json",
@@ -222,7 +253,30 @@ class PatchesAC04Test(CloseCase):
             self.check(PROOF, f"git apply {name}.patch", f"patch -p1 < {name}.patch")
 
     def test_GUARD_CLOSE_AC04_an_argument_of_patch_counts(self) -> None:
-        self.check(PROOF, f"patch {STATE} ok.patch", f"patch -o {STATE} src/a.py ok.patch")
+        self.check(
+            PROOF,
+            f"patch {STATE} ok.patch",
+            f"patch -o {STATE} src/a.py ok.patch",
+            f"patch -so{STATE} src/a.py ok.patch",
+            "patch -d specs/features/demo state.json ../../../ok.patch",
+        )
+
+    def test_GUARD_CLOSE_AC04_a_patch_of_the_hook_file_is_refused(self) -> None:
+        patch = headers(".gemini/settings.json")
+        self.check("guard hook", f"git apply <<'EOF'\n{patch}EOF\n")
+        (Path(self.cwd) / ".gemini/settings.json").write_text("{}", encoding="utf-8")
+        self.check("", f"git apply <<'EOF'\n{patch}EOF\n")
+
+    def test_GUARD_CLOSE_AC04_a_deep_folder_costs_its_depth(self) -> None:
+        # review: the hook's time limit must not run out
+        deep = "cd /" + "a/" * 15_000
+        begin = process_time()
+        self.check(
+            COMPLEX,
+            f"{deep} && git apply " + "".join(f"{n} " for n in range(5_500)),
+            f"{deep} && " + "cd . && " * 3_000 + "git apply ok.patch",
+        )
+        self.assertLess(process_time() - begin, 5)
 
     def test_GUARD_CLOSE_AC04_many_folders_are_too_complex(self) -> None:
         moves = " && ".join(f"cd d{index}" for index in range(17))

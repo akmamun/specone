@@ -724,20 +724,26 @@ These gaps remain. Each one has a control that holds when the tool does not.
   folders, is allowed, so `chmod 000` can stop Codex or Gemini CLI from
   loading the specone hook. The pull request diff and `specone init` (which
   adds the hook again) are the control.
-- The guard refuses `mkdir`, `mktemp`, `curl`, `wget`, `tar`, `unzip`, `sort`,
-  `find` and `patch` when an argument or an output option names a proof file or
-  one of the guard's own files. These ways to change such a file are not
-  caught, and the pull request diff is the control:
-    - `find` that picks the file by `-name`, or from a folder above it
+- The guard also reads what these tools write: every argument of `mkdir`,
+  `mktemp` and `patch`; the output options of `curl`, `wget`, `sort`, `tar` and
+  `unzip`; and every argument of a `find` that deletes or runs a command such
+  as `rm`. These ways to change a proof file or one of the guard's own files
+  are not caught, and the pull request diff is the control:
+    - `find` that picks the file by `-name`, or from a folder above it, or runs
+      a tool by its path (`-exec /bin/rm`)
     - `xargs`, when the file name comes from standard input
     - the content of an archive that `tar` or `unzip` unpacks
-    - other write options: `tar -cf`, `wget -o`, `curl -D`, `curl -c` and
-      `find -fprint`
+    - other write options: `tar -cf`, `wget -o`, `curl -D`, `curl -c`,
+      `curl --remote-name-all` and `find -fprint`
+    - a shortened long option (`sort --out=<file>`) and `tar` options without a
+      dash (`tar xCf <folder> a.tar`)
 - A patch is read from the folder the call starts in and from each folder that
   a `cd` before it, or a folder option of the patch command, names. These
   patches are not caught, and the pull request diff is the control:
     - a patch file named by a glob, a brace list or a variable
-    - a patch after a `cd` to a folder in a variable
+    - a patch after a `cd` to a folder in a variable, or in a `bash -c` string
+      after a `cd` outside it
+    - a patch with `git --work-tree=<folder>`
     - a quoted name with backslash escapes in a patch header
 - `chmod` on a folder that holds the launcher or `.github/hooks/specone.json`
   (such as `.github/hooks`) is allowed; only `chmod` on those

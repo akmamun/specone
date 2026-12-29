@@ -295,3 +295,7 @@ these files stays the real control.
 - 2026-12-29: Created, from the open guard findings of v0.34: GUARD-PROSE
   F20, GUARD-GAPS-THREE F7, MINOR-CLEANUP F5, audit N-5, N-6 and N-9, and the
   known gaps of `docs/security.md`.
+- 2026-12-29: First review, two readings of the code (no AC changed): AC02's
+  "every argument" of `find` leaves out a pattern that `find` negates (`-not
+  -path '*/.*/*'`), because it names what stays; and a release label is also
+  read when `gh` or `release` is part of a longer word (fail closed).

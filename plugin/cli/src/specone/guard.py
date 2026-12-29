@@ -906,12 +906,6 @@ def named_secret(
     return found
 
 
-def _gh_release(command: str) -> bool:
-    """Whether a call has the word `gh` and, after it, `release`."""
-    start = re.search(r"\bgh\b", command)
-    return start is not None and re.search(r"\brelease\b", command[start.end() :]) is not None
-
-
 def _named_secret(
     tool: str, tool_input: dict[str, Any], cwd: str, rules: SecretRules, notes: str | None
 ) -> str | None:
@@ -928,7 +922,8 @@ def _named_secret(
             # `Get-Content x\ .env` names `.env` and is refused: the safer reading,
             # described in the spec's Constraints (review F12).
             words += _bash_secret_words(powershell_command(command), rules)
-        if isinstance(command, str) and _gh_release(command):  # GUARD-CLOSE-AC05: `<file>#<label>`
+        if isinstance(command, str) and "release" in command.partition("gh")[2]:
+            # `gh release create v1 '<file>#<label>'` (GUARD-CLOSE-AC05)
             words += [word.split("#", 1)[0] for word in words if "#" in word]
         words = list(dict.fromkeys(words))  # nested substitutions repeat words
         # After `cd` a word may name another folder's file: no `!` entry applies.
@@ -1828,10 +1823,11 @@ def _module_word(name: str, python: bool) -> bool:
 WRAPPERS = frozenset(
     {
         "env", "command", "exec", "sudo", "nohup", "time", "timeout", "nice", "xargs", "uvx",
+        "stdbuf", "ionice", "busybox",
     }
 )  # fmt: skip
 # GUARD-GAPS-TWO-AC05: more runners, counted as wrappers only in the variable scan (review F9).
-VARIABLE_WRAPPERS = WRAPPERS | {"doas", "setsid", "ionice"}
+VARIABLE_WRAPPERS = WRAPPERS | {"doas", "setsid"}
 RUN_WRAPPERS = frozenset({"uv", "pipx", "poetry"})  # followed by `run`
 # Shell words that come before a command: `if x; then rm y; fi`, `{ rm y; }`, `! rm y`.
 KEYWORDS = frozenset({"if", "then", "else", "elif", "while", "until", "do", "!", "{", "builtin"})
@@ -2933,60 +2929,65 @@ def _restore_paths(rest: list[str]) -> list[str]:
     return paths if source else []
 
 
-# GUARD-CLOSE-AC01: these change a file's mode, owner, flags or access list.
 MODE_TOOLS = ("chmod", "chown", "chgrp", "setfacl", "chflags", "chattr")
 NONE = "(?!)"
-# GUARD-CLOSE-AC02: the options that name a file a tool writes, and a folder it writes in.
-# Not in WRITE_TOOLS: a new name there could hide a tool after an unclear wrapper option.
+# GUARD-CLOSE-AC02: a tool's options that name a file it writes, and a folder it writes in.
+# Not in WRITE_TOOLS, where a new name could hide a tool after an unclear option.
+PATCH_FOLDER = r"-[\w#]*?[dC]|--directory"  # also git's `-C`
 OUTPUT_OPTIONS = {
-    "curl": ("-[a-zA-Z]*?o|--output", "--output-dir"),
-    "wget": ("-[a-zA-Z]*?O|--output-document", "-[a-zA-Z]*?P|--directory-prefix"),
-    "sort": ("-[a-zA-Z]*?o|--output", NONE),
-    "tar": (NONE, "-[a-zA-Z]*?C|--directory"),
-    "unzip": (NONE, "-[a-zA-Z]*?d"),
+    "curl": (r"-[\w#]*?o|--output", "--output-dir"),
+    "wget": (r"-[\w#]*?O|--output-document", r"-[\w#]*?P|--directory-prefix"),
+    "sort": (r"-[\w#]*?o|--output", NONE),
+    "tar": (NONE, r"-[\w#]*?C|--directory"),
+    "unzip": (NONE, r"-[\w#]*?d"),
     "mkdir": ("", NONE),  # every argument
     "mktemp": ("", NONE),
-    "patch": ("", NONE),
+    "patch": ("", PATCH_FOLDER),
     "find": ("", NONE),
 }
-REMOTE_NAME = re.compile("-[a-zA-Z]*O[a-zA-Z]*|--remote-name(?:-all)?")
+REMOTE_NAME = re.compile(r"-[\w#]*O\w*|--remote-name")
 FIND_WRITES = frozenset({"-delete", "rm", "mv", "cp", "ln", "tee", "sed", "truncate", "chmod"})
 
 
 def _option_values(pattern: str, args: list[str]) -> list[str]:
-    """The values of the options `pattern` matches: joined, after `=`, or the next word."""
+    """The options' values: joined, after `=`, or the next word."""
     option = re.compile(f"(?:{pattern})(?:=(.*)|((?!-).*))", re.DOTALL)
-    found = []
-    for word, after in itertools.zip_longest(args, args[1:], fillvalue=""):
-        match = option.fullmatch(word)
-        if match:
-            found.append(match[1] or match[2] or after)
-    return found
+    pairs = zip(map(option.fullmatch, args), [*args[1:], ""], strict=False)
+    return [match[1] or match[2] or after for match, after in pairs if match]
 
 
 def _output_targets(tool: str, args: list[str]) -> list[str]:
     """The paths a tool writes by its options or arguments (GUARD-CLOSE-AC02)."""
-    if tool == "find" and FIND_WRITES.isdisjoint(args):
-        return []
+    if tool == "find":
+        if FIND_WRITES.isdisjoint(args):
+            return []
+        # `-not -path <pattern>` names what `find` leaves alone
+        args = [
+            word for a, word in zip(["", "", *args], args, strict=False) if a not in ("!", "-not")
+        ]
     file_options, folder_options = OUTPUT_OPTIONS[tool]
-    if not file_options:
-        return [*args, *_option_values("-[a-zA-Z]|--[a-z-]+", args)]
-    files = _option_values(file_options, args) if file_options != NONE else []
+    files = _option_values(file_options or r"-\w*?o|-\w|--[a-z-]+", args)
+    files += [] if file_options else args
     folders = _option_values(folder_options, args)
+    names = []
     if tool == "wget" or (tool == "curl" and any(map(REMOTE_NAME.fullmatch, args))):
         urls = [word for word in args if "/" in word and word[0] != "-"]
-        files += [re.split("[?#]", url)[0].rsplit("/", 1)[-1] for url in urls]
-    _folder_work().spend(len(folders) * len(files))
-    return [*files, *folders, *(posixpath.join(at, name) for at in folders for name in files)]
+        names = [re.split("[?#]", url)[0].rsplit("/", 1)[-1] for url in urls]
+    names += files
+    _folder_work().spend(len(folders) * len(names))
+    return [
+        *files,
+        *folders,
+        *(posixpath.join(at, name) for at in folders or [""] for name in names),
+    ]
 
 
 def _self_targets(words: list[str]) -> list[str]:
     """Targets that count only for the AC01 files, and git restores (GUARD-SELF-AC01, AC03).
 
-    The arguments of `chmod` and its kin are marked CHMOD and the sources of `mv` and
+    `chmod`'s file arguments are marked CHMOD and the sources of `mv` and
     `git mv` SELF_ONLY; `git checkout`/`git restore` paths from a revision are marked
-    RESTORED. The files `touch` makes or changes count as written (GUARD-PROSE-AC07),
-    and so do the paths of `_output_targets`.
+    RESTORED. The files `touch` makes or changes count as written (GUARD-PROSE-AC07).
     """
     # every word: a mode such as `-x` or `755` never names a file
     found = [CHMOD + word for tool in MODE_TOOLS for word in _tool_words(words, tool)[1:]]
@@ -3018,7 +3019,6 @@ PATCH_HEADER = re.compile(
     r"|(?:---|\+\+\+|rename to|copy to|Index:)[ \t]+(\S+))",
     re.MULTILINE,
 )
-PATCH_FOLDER = "-[a-zA-Z]*?[dC]|--directory"  # `patch -d`, `git -C`, `git apply --directory`
 MAX_ROOTS = 16  # folders one call may name for its patches (GUARD-CLOSE-AC04)
 PATCH_WORD = re.compile(r"\b(?:patch|apply|am)\b")
 PATCH_INPUT = re.compile(r"(?<![<\d])<\s*['\"]?([^\s'\";&|<>()]+)")
@@ -3027,22 +3027,23 @@ MAX_PATCH = 1024 * 1024  # bytes of a named patch file the guard reads (GUARD-SE
 MAX_PATCHES = 8 * MAX_PATCH  # bytes of all patch files one hook call names (review F7)
 
 
-def _patch_header_hit(text: str, roots: list[str]) -> str | None:
-    """The first guarded file a patch header names, read from each of `roots`."""
+def _patch_header_hit(text: str, roots: list[str], depth: int) -> str | None:
+    """The first guarded file a header names from one of `roots`; `depth` is a name's work."""
     work = _folder_work()
     for match in PATCH_HEADER.finditer(text):
         for name in match.groups():
             if not name or name == "/dev/null":
                 continue
             name = name.strip('"')
-            work.spend(2 * (len(roots) - 1))
+            work.spend(depth)
             for path in (name, name.split("/", 1)[-1]):  # with and without `a/`, `b/`
                 for root in roots:
                     full = posixpath.normpath(_join(root, path))
-                    if _self_parts(full):
-                        return full
                     if _proof_name(path, root):
                         return path
+                    hook = full.lower().endswith(SHARED_HOOK_NAMES) and _holds_hook(full)
+                    if hook or _self_parts(full):
+                        return full
     return None
 
 
@@ -3080,13 +3081,13 @@ def _patch_write(command: str, cwd: str) -> str | None:
 
     GUARD-SELF-AC03: the command's own text (a heredoc or here-string) and
     each named patch file inside the project of at most 1 MB are read; a
-    patch the guard cannot read is let through. Names and files are read from
-    the call's folder and from each one a `cd` before the patch or an option of
-    the patch command names (GUARD-CLOSE-AC04).
+    patch the guard cannot read is let through. Each folder a `cd` or the patch
+    command names counts too (GUARD-CLOSE-AC04).
     """
     if len(command) > MAX_COMMAND or not PATCH_WORD.search(command):  # review F8: linear
         return None
     tools: list[tuple[str, list[str]]] = []
+    work = _folder_work()  # shared by every nested command string
     here = root = cwd.replace("\\", "/")
     named, roots = {root: None}, [root]
     for part in _parts(command):
@@ -3096,8 +3097,9 @@ def _patch_write(command: str, cwd: str) -> str | None:
             at = here
             for folder in [moved] if moved else _option_values(PATCH_FOLDER, words) * patch:
                 if len(named) <= MAX_ROOTS:  # past it no longer path is built
-                    at = _join(at, folder)
-                    named.update({posixpath.normpath(p): None for p in (_join(root, folder), at)})
+                    at = posixpath.normpath(_join(at, folder))
+                    named.update({posixpath.normpath(_join(root, folder)): None, at: None})
+                    work.spend(_path_steps(at) + _path_steps(folder))
             here = at if moved else here
             if patch:
                 if len(named) > MAX_ROOTS:
@@ -3106,22 +3108,23 @@ def _patch_write(command: str, cwd: str) -> str | None:
                 roots = [*named]
     if not tools:
         return None
+    top = _path_steps(root)
+    depth = sum(1 + max(0, _path_steps(at) - top) for at in roots[1:])
     texts = [command[h[2] : h[3]] for h in _heredoc_scan(command)[2]]
     texts += [text for part, _files in tools for text in _here_strings(part)]
-    found = next(filter(None, (_patch_header_hit(text, roots) for text in texts)), None)
+    found = next(filter(None, (_patch_header_hit(text, roots, depth) for text in texts)), None)
     if found or not cwd or not _absolute(cwd):
         return found
     base = _project_base(cwd)
     names = [name for part, files in tools for name in [*files, *PATCH_INPUT.findall(part)]]
-    work = _folder_work()  # shared by every nested command string
     names = list(dict.fromkeys(names))
-    work.spend(len(names) * (len(roots) - 1) * TARGET_STEPS)
+    work.spend(len(names) * depth * TARGET_STEPS)
     for real in dict.fromkeys(_project_real(name, at) for name in names for at in roots):
         if (real, *roots) in work.patches:
             continue
         work.patches.add((real, *roots))
         read = _read_project_file(real, base, MAX_PATCH)
-        found = _patch_header_hit(read[0], roots) if read else None
+        found = _patch_header_hit(read[0], roots, depth) if read else None
         if found:
             return found
         work.patch_left -= read[1] if read else 0
@@ -3486,18 +3489,20 @@ def _past_options(words: list[str], index: int, name: str) -> int | None:
 def _hidden_program(word: str) -> bool:
     """Whether an option's value may be more: `$X` splits, and `nice -n 5 > x rm` loses its 5."""
     name = word.replace("\\", "/").rsplit("/", 1)[-1].lower()
-    tools = (WRITE_TOOLS, WRAPPERS, RUNNERS, ("chmod", "patch"))
+    tools = (WRITE_TOOLS, WRAPPERS, RUNNERS, MODE_TOOLS, OUTPUT_OPTIONS)
     return any(char in word for char in "$`") or any(name in group for group in tools)
 
 
 def _program_index(words: list[str], index: int) -> int | None:
     """The index of the program the wrappers at `index` run, or None when that is not sure."""
+    first, inner = index, False
     while index < len(words):
         word = words[index]
         name = word.replace("\\", "/").rsplit("/", 1)[-1].lower()
         if word in KEYWORDS or ASSIGNMENT.fullmatch(word):
             index += 1
         elif name in WRAPPER_OPTIONS:
+            inner = inner or (index > first and name in RUNNERS)
             after = _past_options(words, index + 1, name)
             if after is None:
                 return None
@@ -3511,6 +3516,7 @@ def _program_index(words: list[str], index: int) -> int | None:
             or name in RUNNERS
             or name in WRAPPERS
             or any(char in word for char in "$`=")
+            or (inner and not _hidden_program(word))  # `sudo ionice foo rm x`
         ):
             return None
         else:
@@ -3543,7 +3549,7 @@ def _unwrap(words: list[str], tools: frozenset[str] = WRITE_TOOLS) -> list[str]:
     while index < len(words) and ASSIGNMENT.fullmatch(words[index]):
         index += 1
     name = words[index].replace("\\", "/").rsplit("/", 1)[-1].lower() if index < len(words) else ""
-    if name not in WRAPPERS and name not in WRAPPER_OPTIONS:
+    if name not in WRAPPERS and name != "doas":
         return words[index:]
     program = _program_index(words, index)
     if program is not None:
@@ -4756,6 +4762,8 @@ def _host_ask(host: str, commands: list[str]) -> str:
 def proof_file_reason(path: str) -> str:
     """The refusal reason for a write to a proof file (HUMAN-ONLY-AC06)."""
     plain = posixpath.normpath(path.replace("\\", "/"))
+    if plain.lower().endswith(SHARED_HOOK_NAMES):  # a patch of it (GUARD-CLOSE-AC04)
+        return hook_file_reason(path)
     if _self_parts(plain) or plain.lower() in (".specone/bin", "specone.json"):  # GUARD-SELF-AC01
         return (
             f"specone: {path} is part of the specone guard (its launcher, a file in "
@@ -4873,8 +4881,7 @@ def _shell_after_option(words: list[str]) -> int | None:
     """The index of a shell word right after an option behind a wrapper, else None.
 
     `_command_index` reads that word as the option's value; as a shell it is
-    read too, failing closed (GUARD-SHELL-AC01, spec sync), also after the wrapped
-    program's own words: `sudo foo -x bash` (GUARD-CLOSE-AC05).
+    read too, failing closed (GUARD-SHELL-AC01), as in `sudo foo -x bash`.
     """
     wrapped = after_option = False
     for index, word in enumerate(words):
