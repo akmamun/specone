@@ -67,9 +67,10 @@ The guard reads options as the program does:
 - After `--` every word is an operand.
 - In a short flag group, the first letter that takes a value takes the rest
   of the group, or else the next word. An option whose value is optional
-  (`--color`) never takes the next word.
-- A value given as the next word is exempt only when it does not start with
-  `-`.
+  (`--color`, `-S` of `git commit`) takes the rest of its group and never the
+  next word, so `git commit -Sm .env` stays refused.
+- A value that is the next word and starts with `-` makes the call unclear
+  (AC06).
 - "No `-f`" means that option in no form: alone, joined, in a group (`-rf`) or
   as `--file=<f>`.
 
@@ -107,8 +108,9 @@ The guard reads options as the program does:
 - **Then** the filter is exempt: `jq '.credentials' config.json`,
   `jq -r .env package.json` and `yq '.services.app.env' compose.yml` are
   allowed
-- **And** a `jq` filter stays checked when it holds the word `import` or
-  `include` (a word is a run of letters, digits and `_`)
+- **And** a filter of either program stays checked when it holds the word
+  `import`, `include` or `modulemeta` (a word is a run of letters, digits and
+  `_`)
 - **And** a `yq` filter stays checked when it holds a quote, a parenthesis,
   `$` or `@`, or when a path of that name exists from the call's working
   folder, because `yq` then opens it (`yq .env compose.yml` in a folder with a
@@ -121,8 +123,9 @@ The guard reads options as the program does:
 
 - **Given** a Bash call
 - **When** `pytest`, `python -m pytest` or `python3 -m pytest` gets a value
-  with `-k`, or `jest`, `vitest` or `vitest run`, also after `npx`, gets one
-  with `-t` or `--testNamePattern` (as the next word or joined)
+  with `-k` (as the next word or joined), or `jest`, `vitest` or `vitest run`,
+  also after `npx`, gets one with `-t` as the next word, or with
+  `--testNamePattern` as the next word or after `=`
 - **Then** that value is exempt: `pytest -k credentials`,
   `pytest -k 'not credentials' tests` and
   `npx jest -t 'reads credentials'` are allowed
@@ -130,6 +133,10 @@ The guard reads options as the program does:
   `pytest -k x .env`, `pytest -c .env`, `pytest -k @.env`,
   `npx jest --config .env -t x` and `npx jest -t --config=credentials.json`
   stay refused
+- **And** `jest` and `vitest` split a one-dash word letter by letter, so one
+  with more than one letter or with a joined value makes the call unclear:
+  `npx jest -tc=.env`, `npx jest -tc.env` and `npx vitest -tc=.env` stay
+  refused
 
 ### GUARD-PROSE-AC04: Commit and pull request text is not a file
 
@@ -147,14 +154,18 @@ The guard reads options as the program does:
   `"$(cat <<'EOF'`, a line break, the text, a line `EOF`, and `)"`, where the
   delimiter is any plain word (`[A-Za-z0-9_]+`) in single or double quotes and
   the text ends at the first line equal to it; the whole text is then exempt
-- **And** the text stays checked when some shells could end the value early:
-  when a line in it starts, after spaces or tabs, with the delimiter followed
-  by `)`, or when a `)` in it has a `"`, `$` or backtick anywhere after it. So
-  a heredoc value with the text line `x)"; cat .env #` or `EOF)"; cat .env #`
-  stays refused
-- **And** after a heredoc value, a later word of the call that holds a `)` is
-  not exempt, because an open quote in the text can move the end there in old
-  bash versions
+- **And** some shells can end that value at another place, so no word of the
+  call is exempt, the text included, when one of these holds:
+  - a line of the text starts, after spaces or tabs, with the delimiter
+    followed by `)`: the text line `EOF)"; cat .env #`;
+  - a `)` in the text has a `"`, `$` or backtick anywhere after it in the
+    text: the text line `x)"; cat .env #`;
+  - after the value's closing `"`, the rest of the call, later lines included,
+    holds a quote or a parenthesis: the text line `it's` followed by
+    `-m 'x)"' -m '; cat ./credentials #'`, the text line `x)" '` followed by
+    `-m '; cat ./credentials #'`, or a second heredoc value
+- **And** a message `don't commit .env` in the heredoc value is allowed when
+  nothing, or only plain words such as `&& git status`, follow it
 - **And** any other command substitution in the value, an unquoted delimiter
   (`<<EOF`) or any other word inside the `$(...)` keeps the call checked as
   today: `git commit -m "$(cat .env)"`, `gh pr create --body "$(cat .env)"`
@@ -177,16 +188,21 @@ The guard reads options as the program does:
   starts with `.`; with the body line "Never commit credentials to the
   repo.", `cat > /tmp/notes.md <<'EOF'`, `cat > "notes.md" <<'EOF'` and
   `tee "/tmp/my notes.md" <<'EOF'` are allowed
+- **And** a target file named `cat` or `tee`, in any letter case and with any
+  ending, keeps the body checked, because the same call could then run it
 - **And** when a piece writes the body to a file, the call may also hold
   `mkdir`, `wc`, `ls` and `git add`, joined by `&&`, `;` or a line break and
-  never by a pipe, with no option that reads file names from a file
-  (`--files0-from`, `--pathspec-from-file`), and `git add` with no word
-  between `git` and `add` and no write target named `config`,
-  `config.worktree`, `commondir` or `HEAD` (any letter case), which git could
-  read as its own files: `mkdir -p out && cat > out/notes.md <<'EOF'`, and
-  the same heredoc followed by `wc -l notes.md` or `git add notes.md`, are
-  allowed; any other added program (`sh`, `python3`,
-  `make`, `git commit`) keeps the body checked, as today
+  never by a pipe, with no option, in full or shortened, that reads file names
+  from a file (`--files0-from`, `--pathspec-from-file`), with no word between
+  `git` and `add`, and only when the name of every write target ends in `.md`
+  or `.txt`: `mkdir -p out && cat > out/notes.md <<'EOF'`, and the same
+  heredoc followed by `wc -l notes.md` or `git add notes.md`, are allowed
+- **And** in such a call a target with any other name keeps the body checked,
+  because `git add` or a later program could read or run it: git's own files
+  (`config`, `config.worktree`, `commondir`, `HEAD`, `gitconfig`), a script
+  that a git filter runs (`clean.sh`) or a program (`wc`); any other added
+  program (`sh`, `python3`, `make`, `git commit`) keeps the body checked, as
+  today
 - **And** the bare word `specone` may also be a path, plain or in quotes, when
   its real path (links followed) is the project's own `.specone/bin/specone`,
   the `bin/specone` of the CLI that runs the guard, or `specone.cmd` next to
@@ -199,9 +215,11 @@ The guard reads options as the program does:
   with `"file": "config/.env"` is allowed there
 - **And** these stay refused: `cat > .env <<'EOF'`, `cat > /srv/.env <<'EOF'`,
   `cat .env > /tmp/x <<'EOF'`, and `cat > /tmp/x.sh <<'EOF'` with the body
-  line `cat .env`, followed by `sh /tmp/x.sh`; and a body line
+  line `cat .env`, followed by `sh /tmp/x.sh`; a body line
   `fsmonitor = cat .env` written to `g/config`, followed by
-  `git --git-dir=g --work-tree=. add .`
+  `git --git-dir=g --work-tree=. add .`; and the same line written to
+  `config` or `/opt/homebrew/etc/gitconfig`, or `cat .env` written to
+  `clean.sh`, each followed by `git add .`
 
 ### GUARD-PROSE-AC06: When in doubt, the guard checks every word
 
@@ -231,14 +249,17 @@ The guard reads options as the program does:
     shortened, that reads arguments, revisions or file names from a file or
     from standard input (such as `--files0-from`, `--pathspec-from-file` or
     `git log --stdin`), or that names a program to run (such as
-    `--compress-program`); no word of a `pytest` call starts with `@`; and no
-    `yq` command has `-f`, `--from-file`, `--expression` or a filter with a
-    parenthesis;
-  - no command writes a file: no `>`, `>>`, `>|` or `&>` other than to
-    `/dev/null` or `&N`, no second operand of `uniq`, and no option that
-    writes one (such as `sort -o`, `--output` or `yq -i`);
-  - in each command with such a word, the guard knows every option and
-    whether it takes a value; an unknown or shortened option, `git -c`, or an
+    `--compress-program`, or `-O` of `git grep`); and no word of a `pytest`
+    call starts with `@`;
+  - no `jq` or `yq` command has `-f` or `--from-file`, or a filter with the
+    word `import`, `include` or `modulemeta`; and no `yq` command has
+    `--expression`, `--split-exp-file` or a filter with a parenthesis;
+  - no command writes a file: no redirect that holds a `>`, with or without a
+    number (`>`, `>>`, `>|`, `&>`, `>&`, `<>`), other than to `/dev/null` or
+    `&N`, no second operand of `uniq`, and no option that writes one (such as
+    `sort -o`, `--output` or `yq -i`);
+  - in every command, with or without such a word, the guard knows each option
+    and whether it takes a value; an unknown or shortened option, `git -c`, or an
     option that takes the next word in only some versions of the program (such
     as `--context` without `=` in `grep`) makes the call unclear
 - **And** a test shows these stay refused: `echo x | xargs grep credentials`,
@@ -247,7 +268,10 @@ The guard reads options as the program does:
   `grep -ho 'cat .env' notes.md | sh`,
   `grep -oz '.env' .gitignore | sort --files0-f=-`,
   `jq -nr '".env"' | git log -p --stdin`,
+  `grep -ho 'import "./credentials" as $c; $c' notes.md | jq -nf /dev/stdin`,
+  `grep -ho '"./credentials"' notes.md | jq modulemeta`,
   `jq -nr '"cat .env"' > .husky/pre-commit && git commit -m x`,
+  `jq -nr '"cat .env"' 1<> .husky/pre-commit && git commit -m x`,
   `grep -c x a.py # -e '` with a next line `cat ./credentials #'`,
   `cat $(grep -o '.env' .gitignore)`, `grep x {a,.env}`,
   `grep --context 3 credentials src`, `cd sub && grep credentials .`,
@@ -287,12 +311,18 @@ The guard reads options as the program does:
     piece writes a file, every piece is `cat` or `tee`", "every simple command
     of the call is such a reader", "quoted or escaped program name" and "the
     bare word `specone`" get AC05's additions (four more programs, and the
-    launcher path, also in quotes); and "a secret name in such a body counts
-    only when it is written as a path" no longer holds for a body that
+    launcher path, also in quotes); "every word still counts ... in a body of
+    a call outside the Given limits" no longer holds for AC04's heredoc value
+    and for a body that AC05 reads as prose; and "a secret name in such a body
+    counts only when it is written as a path" no longer holds for a body that
     `specone findings add` reads: no name counts there.
   - GUARD-SHELL-AC06 and GUARD-GAPS-THREE-AC01: their conditions for a code
     name (such as "no file of that name exists") no longer matter for a word
-    that AC01 to AC04 exempt. They still hold for every other word.
+    that AC01 to AC04 exempt. They still hold for every other word. The
+    GUARD-GAPS-THREE constraint that `grep '\.env' README.md` and
+    `rg "process\.env"` stay refused changes: the first is now allowed as a
+    pattern (AC01); the second stays refused, for its backslash in double
+    quotes (AC06).
   - GUARD-SELF-AC01, GUARD-SELF-AC02 and HUMAN-ONLY-AC06: the write forms on
     one of these files also include `touch` (AC07). The folder clauses of
     GUARD-SELF-AC01 and GUARD-SELF-AC02 do not apply to `touch`, except on
@@ -316,10 +346,14 @@ The guard reads options as the program does:
 - A clear call writes no file, because a later program in the same call could
   run it (a git hook, a test file). So `grep -rn credentials src > out.txt`
   stays refused; run it without the redirect.
-- AC04's rule for an early end is needed on macOS: its bash 3.2 ends the value
-  at the first `)` in the text and runs what follows (seen 2026-12-29; zsh and
-  dash do not). So a message with a secret-like word and a `)` before a code
-  span in backticks stays refused. The tests run no shell.
+- AC04's rule for an early or late end is needed on macOS: its bash 3.2 can end
+  the value at a `)` in the text, or, after an open quote in the text, at a
+  `)` in a later word, and then runs what follows (seen 2026-12-29; zsh does
+  not). So a message with a secret-like word and a `)` before a code span in
+  backticks stays refused, and so does one with a quoted word after the value;
+  put `--title '...'` before `--body`. The tests run no shell.
+- AC05's `.md` and `.txt` rule is only for a call with one of the four added
+  programs. A call with only `cat` or `tee` may write any plain name.
 - A positional name after `jest` or `vitest` (`npx jest credentials`) picks
   the test files to open, so it stays checked. Use `-t`.
 - AC05 compares the launcher's place, not its content: other rules guard the
