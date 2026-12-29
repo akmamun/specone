@@ -21,6 +21,9 @@
               "id": "security/old-assign-mask-starts-at-closing-quote"
             },
             {
+              "id": "security/plain-value-cut-by-unquoted-pass"
+            },
+            {
               "id": "security/quoted-re-quadratic"
             },
             {
@@ -36,10 +39,19 @@
               "id": "spec-compliance/default-equal-to-name-masks-name"
             },
             {
+              "id": "spec-compliance/escaped-json-after-label-readable"
+            },
+            {
               "id": "spec-compliance/new-forms-value-partly-readable"
             },
             {
+              "id": "spec-compliance/plain-value-other-quote-after-unquoted-readable"
+            },
+            {
               "id": "spec-compliance/uncommitted-doc-says-checked-the-same-way"
+            },
+            {
+              "id": "spec-compliance/value-ending-in-key-equals-hides-next-name"
             },
             {
               "id": "task/dead-secret-name-check"
@@ -387,7 +399,8 @@
         },
         {
           "ruleId": "security/quoted-re-quadratic",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "QUOTED_RE takes quadratic time on one long line of escaped quotes, so untrusted text can hang masking in both copies."
           },
@@ -416,11 +429,16 @@
             "verified": false,
             "cwe": "CWE-1333",
             "fix": "Track the masks by position instead of searching for quoted text; add the text to the 1 MB test.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:06:14Z",
             "seen_commit": "e25ae3fc5d6b146dab280698003cf415571543f7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:15:13Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "f71cf28621fceecb2c80946e634c2a35c9f19b75",
+              "at": "2026-12-29T11:15:13Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "8e37edfd05a78ee55e47c2ef56c715ad33a79149b18c62f43f44e1105a2e98fe"
@@ -429,7 +447,8 @@
         },
         {
           "ruleId": "security/unquoted-pass-breaks-value-match",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A value with spaces of the new forms stays partly readable when the unquoted pass takes one of its quotes first, because the last step then no longer finds the whole quoted value."
           },
@@ -458,11 +477,16 @@
             "verified": false,
             "cwe": "CWE-532",
             "fix": "Track the masks by position and add the inputs as tests in both copies.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:06:14Z",
             "seen_commit": "e25ae3fc5d6b146dab280698003cf415571543f7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:15:13Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "f71cf28621fceecb2c80946e634c2a35c9f19b75",
+              "at": "2026-12-29T11:15:13Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "8e37edfd05a78ee55e47c2ef56c715ad33a79149b18c62f43f44e1105a2e98fe"
@@ -471,7 +495,8 @@
         },
         {
           "ruleId": "spec-compliance/new-forms-value-partly-readable",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Part of a value of the three new forms stays readable when an older pass already changed the value's text or took its opening quote."
           },
@@ -500,11 +525,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Track the masks by position and add the three inputs as tests.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:06:15Z",
             "seen_commit": "e25ae3fc5d6b146dab280698003cf415571543f7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:15:13Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f71cf28621fceecb2c80946e634c2a35c9f19b75",
+              "at": "2026-12-29T11:15:13Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "8e37edfd05a78ee55e47c2ef56c715ad33a79149b18c62f43f44e1105a2e98fe"
@@ -513,7 +543,8 @@
         },
         {
           "ruleId": "spec-compliance/default-equal-to-name-masks-name",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "When a default is the same text as the variable name, the name is masked too; AC04 says the name stays readable."
           },
@@ -542,11 +573,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Mask by position.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:06:15Z",
             "seen_commit": "e25ae3fc5d6b146dab280698003cf415571543f7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:15:13Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f71cf28621fceecb2c80946e634c2a35c9f19b75",
+              "at": "2026-12-29T11:15:13Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "8e37edfd05a78ee55e47c2ef56c715ad33a79149b18c62f43f44e1105a2e98fe"
@@ -557,7 +593,7 @@
           "ruleId": "spec-compliance/change-note-says-forms-not-masked",
           "level": "note",
           "message": {
-            "text": "The change note of the first round still says that the three new forms are not masked."
+            "text": "The change note of the first round still says that the three new forms are not masked and that F4 stays open."
           },
           "locations": [
             {
@@ -579,14 +615,14 @@
             "file": "specs/features/audit-fixes/changes/2026-12-29-audit-fixes.md",
             "line": 30,
             "ac": "AUDIT-FIXES-AC04",
-            "summary": "The change note of the first round still says that the three new forms are not masked.",
-            "evidence": "Line 30 lists them under Known gaps; docs/security.md no longer does.",
+            "summary": "The change note of the first round still says that the three new forms are not masked and that F4 stays open.",
+            "evidence": "Lines 30 and 36; docs/security.md no longer lists them.",
             "verified": false,
             "cwe": null,
             "fix": "Correct it when the spec closes again.",
             "status": "open",
             "first_seen": "2026-12-29T11:06:15Z",
-            "seen_commit": "e25ae3fc5d6b146dab280698003cf415571543f7",
+            "seen_commit": "f71cf28621fceecb2c80946e634c2a35c9f19b75",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -594,18 +630,186 @@
               "file_sha256": "239e087eb7d027994a000c87188c63bc4354fc9bd807892ae0aaa5b4f436f1a9"
             }
           }
+        },
+        {
+          "ruleId": "security/plain-value-cut-by-unquoted-pass",
+          "level": "error",
+          "message": {
+            "text": "A plain quoted value with spaces stays partly readable when the unquoted pass of an earlier secret name takes its opening quote, because _any_values adds a plain value only when it starts inside another quoted value."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 386
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "security",
+            "severity": "major",
+            "slug": "plain-value-cut-by-unquoted-pass",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 386,
+            "ac": null,
+            "summary": "A plain quoted value with spaces stays partly readable when the unquoted pass of an earlier secret name takes its opening quote, because _any_values adds a plain value only when it starts inside another quoted value.",
+            "evidence": "Reproduced by running both copies: token = *** keeps the words after the first one readable, and so does log(\"user:\", token=*** The old code did the same.",
+            "verified": false,
+            "cwe": "CWE-532",
+            "fix": "Let _any_values add every value SECRET_ANY_RE finds, in both copies, with both inputs as tests.",
+            "status": "open",
+            "first_seen": "2026-12-29T11:15:13Z",
+            "seen_commit": "f71cf28621fceecb2c80946e634c2a35c9f19b75",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4b7b776f2d39ab2e1455eeaa014eb0edeb3106d1c4ac6380c02927b84ed4901c"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/escaped-json-after-label-readable",
+          "level": "error",
+          "message": {
+            "text": "The escaped JSON form stays readable when a quoted label that ends in a colon comes before it on the line, because the last step does not cover that form."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 385
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "escaped-json-after-label-readable",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 385,
+            "ac": "AUDIT-FIXES-AC04",
+            "summary": "The escaped JSON form stays readable when a quoted label that ends in a colon comes before it on the line, because the last step does not cover that form.",
+            "evidence": "Traced by the reviewer: after a label such as \"token:\" the plain pass takes the backslash before the escaped name, so SECRET_ESCAPED_RE no longer matches. Older than this change.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Add the value span of each SECRET_ESCAPED_RE match in the original text, in both copies, with a test.",
+            "status": "open",
+            "first_seen": "2026-12-29T11:15:13Z",
+            "seen_commit": "f71cf28621fceecb2c80946e634c2a35c9f19b75",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4b7b776f2d39ab2e1455eeaa014eb0edeb3106d1c4ac6380c02927b84ed4901c"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/plain-value-other-quote-after-unquoted-readable",
+          "level": "warning",
+          "message": {
+            "text": "A plain quoted secret that holds the other quote stays readable when the unquoted pass masks its name or first part. Same cause as plain-value-cut-by-unquoted-pass of the security lens."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 386
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "plain-value-other-quote-after-unquoted-readable",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 386,
+            "ac": null,
+            "summary": "A plain quoted secret that holds the other quote stays readable when the unquoted pass masks its name or first part. Same cause as plain-value-cut-by-unquoted-pass of the security lens.",
+            "evidence": "Reproduced by running: token: *** \"***\"}) keeps the value readable.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Add the value of every SECRET_ANY_RE match.",
+            "status": "open",
+            "first_seen": "2026-12-29T11:15:13Z",
+            "seen_commit": "f71cf28621fceecb2c80946e634c2a35c9f19b75",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4b7b776f2d39ab2e1455eeaa014eb0edeb3106d1c4ac6380c02927b84ed4901c"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/value-ending-in-key-equals-hides-next-name",
+          "level": "note",
+          "message": {
+            "text": "After a secret value that contains key and ends in an equals sign, the next name on the line is masked too, though CLI-FINDINGS-AC04 says the name stays readable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 386
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "value-ending-in-key-equals-hides-next-name",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 386,
+            "ac": null,
+            "summary": "After a secret value that contains key and ends in an equals sign, the next name on the line is masked too, though CLI-FINDINGS-AC04 says the name stays readable.",
+            "evidence": "api_key=\"***\"***\"<v>\" gives three *** in a row; no secret is readable.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Accept it in one Constraints line at the next amend.",
+            "status": "open",
+            "first_seen": "2026-12-29T11:15:13Z",
+            "seen_commit": "f71cf28621fceecb2c80946e634c2a35c9f19b75",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4b7b776f2d39ab2e1455eeaa014eb0edeb3106d1c4ac6380c02927b84ed4901c"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "AUDIT-FIXES",
         "last_review": {
-          "commit": "e25ae3fc5d6b146dab280698003cf415571543f7",
+          "commit": "f71cf28621fceecb2c80946e634c2a35c9f19b75",
           "spec_sha256": "0ee70edf3f28119d41887b38dc176d502faff87454042273ed77455935d0f37f",
           "ac_sha256": "6a76b802875a9416821421654309647cc04b99eb8f24757e23d8aedbed6b47d3",
-          "at": "2026-12-29T11:06:15Z",
+          "at": "2026-12-29T11:15:13Z",
           "lenses": {
-            "security": "e25ae3fc5d6b146dab280698003cf415571543f7",
-            "spec-compliance": "e25ae3fc5d6b146dab280698003cf415571543f7"
+            "security": "f71cf28621fceecb2c80946e634c2a35c9f19b75",
+            "spec-compliance": "f71cf28621fceecb2c80946e634c2a35c9f19b75"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

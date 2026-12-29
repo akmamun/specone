@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-FIXES",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -180,6 +180,23 @@
       "move_index": 15,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-FIXES",
+      "command_sha256": "907486b3f8a6957644429ad49ff4499790f10ba0dd04ec751dae4f6fbbb7a46e",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5b62a126b0da559a7a1c012fd650cb80c8332066",
+      "dirty": false,
+      "duration_s": 34.691,
+      "started_at": "2026-12-29T11:16:40Z",
+      "output_tail": "python3 scripts/test_spec.py \"AUDIT-FIXES\"\n==== FAILED cli: tests.test_audit_fixes (exit 1) ====\n....F........................\n======================================================================\nFAIL: test_AUDIT_FIXES_AC04_no_text_before_a_form_uncovers_its_value (tests.test_audit_fixes.CodeFormsAC04Test.test_AUDIT_FIXES_AC04_no_text_before_a_form_uncovers_its_value)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 445, in test_AUDIT_FIXES_AC04_no_text_before_a_form_uncovers_its_value\n    self.fail(f\"{copy}: {text!r} gives {masked!r}\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: cli: \"let password: &str = 'it's a horse battery';\" gives \"let password: &str = 'it's a horse battery';\"\n\n----------------------------------------------------------------------\nRan 29 tests in 33.674s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 29 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 17,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -326,11 +343,20 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T11:16:39Z",
+      "by": "specone",
+      "note": "review fixes",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "e25ae3fc5d6b146dab280698003cf415571543f7",
-    "at": "2026-12-29T11:06:15Z"
+    "commit": "f71cf28621fceecb2c80946e634c2a35c9f19b75",
+    "at": "2026-12-29T11:15:13Z"
   },
   "last_sync": {
     "commit": "bf76b043ef5cf01f37e8531056c1daf19718dbe8",

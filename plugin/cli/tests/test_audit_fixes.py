@@ -418,6 +418,33 @@ class CodeFormsAC04Test(unittest.TestCase):
                     for word in ("horse", "battery", "rest", "Zm9v"):
                         self.assertNotIn(word, masked)
 
+    def test_AUDIT_FIXES_AC04_no_text_before_a_form_uncovers_its_value(self) -> None:
+        # Review F13 to F15: a pass may take a quote, a backslash or a name first.
+        before = (
+            "",
+            'echo "token:" $USER ',
+            'log("token:", user, ',
+            "'token': ' ",
+            '"password": " ',
+            "token = login(",
+            "token: getToken({",
+            'log("user:", token=f(',
+            "don't use a key=",
+        )
+        plain = (('password = "<v>"', ""), ('password="<v>"', ""))
+        for prefix in before:
+            for form, _want in CODE_FORMS + plain:
+                other = "it's a horse" if "'<v>" not in form else 'a "horse" too'
+                for value in (VALUE, "horse battery horse", other):
+                    text = prefix + form.replace("<v>", value)
+                    for copy, func in (
+                        ("cli", mask),
+                        ("action", _action_secrets().mask_secret_values),
+                    ):
+                        masked = func(text)
+                        if "horse" in masked or "hunter2" in masked:
+                            self.fail(f"{copy}: {text!r} gives {masked!r}")
+
     def test_AUDIT_FIXES_AC04_a_default_equal_to_the_name_keeps_the_name(self) -> None:
         for call in ("os.environ.get", "os.getenv"):
             self.assert_masked(
