@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "BENCH-DECOYS",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-29T14:24:15Z",
+    "hash": "843132d75af8ecaf4595b6e3b30c421487c4e1d6b6bda5d08ee427aa2ecdd743",
+    "ac_hashes": {
+      "BENCH-DECOYS-AC01": "d659e2f2751c3b6ae979789a2b78bff81292a82524802a7d0534f146a1788d54",
+      "BENCH-DECOYS-AC02": "259de278fdac05bbcd870fa6820d23ef25f319ce83975992f993169ded6ca8c9",
+      "BENCH-DECOYS-AC03": "9fe2108575cc0f98d4c7292e6e3e710fedeaab252ecfa34d458cc811c49430a2",
+      "BENCH-DECOYS-AC04": "b72328bc6b6745c95f1f1b9945aeabee1cd9d27e2c1d19225b4224a6e8730169"
+    },
+    "hash_version": 2,
+    "test_hash": "9940dc3430c6e8512e309a8d8aef96575c08f9937ad9b91d3c4559a40cfa5464",
+    "test_field_hashes": {
+      "test": "7b217294c7f2da86cde6e4cb64bbb90ecfa7df2bc3b008035f0af40b1989ab8d",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +43,15 @@
       "at": "2026-12-29T14:24:01Z",
       "by": "specone",
       "note": "spec review done, nine points added",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-29T14:24:15Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
