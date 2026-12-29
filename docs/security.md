@@ -158,6 +158,11 @@ Decoys flagged: 0 of 5
 Targets met.
 <!-- security-bench:end -->
 
+The two findings in the `Other` row are real problems that the sample app had
+by accident: a reset code that never expires, and a mail connection that does
+not check the server's certificate. Both were removed from the app after this
+run.
+
 <!-- security-bench-more:start -->
 Measured on 2026-12-26 with model main (Claude Code default), specone 0.33.0, commit d23e926e9712, 1 run.
 

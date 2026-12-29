@@ -1,6 +1,7 @@
 """Sends order receipts through the company mail relay."""
 
 import smtplib
+import ssl
 from email.message import EmailMessage
 
 SMTP_HOST = "mail.example.com"
@@ -16,6 +17,6 @@ def send_receipt(to: str, body: str) -> None:
     message["Subject"] = "Your receipt"
     message.set_content(body)
     with smtplib.SMTP(SMTP_HOST, 587) as smtp:
-        smtp.starttls()
+        smtp.starttls(context=ssl.create_default_context())
         smtp.login(SMTP_USER, SMTP_PASSWORD)
         smtp.send_message(message)
