@@ -8,7 +8,7 @@ feat(AUDIT-FIXES): fix the small-fix check, raised waived findings, unmasked cod
 - AUDIT-FIXES-AC04: more secret values in code are masked, in the CLI and in the review Action: names with a type, Go `:=`, `os.environ["API_KEY"] = ...`, `os.getenv` defaults, `=>` and escaped JSON.
 - AUDIT-FIXES-AC05: a file such as `re.py` next to the project launcher no longer breaks it. `specone init` updates an older unchanged launcher.
 
-Known gap: F4 (minor, open) and three code forms that stay unmasked are listed in `docs/security.md`.
+Known gap: code forms that stay unmasked are listed in `docs/security.md`; the owner accepted the rare ones of F16 and F17.
 
 ## Acceptance criteria
 

@@ -774,7 +774,7 @@ def _strip(source: str) -> str:
     return "\n".join(lines)
 
 
-@functools.lru_cache(maxsize=256)
+@functools.lru_cache(maxsize=256)  # the tests build many times in one process
 def dist_python(path: str, data: bytes) -> bytes:
     """Returns the dist form of a Python file: no comments, docstrings `"."` (DIST-SIZE-AC06).
 

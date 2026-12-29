@@ -28,10 +28,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import dist
+from dist_smoke import DROP_ENV  # the variables that point git or the CLI elsewhere
 
 CLI = Path("plugin/cli")
 # `module.Class.test` below plugin/cli: why it cannot run on the dist form.
-SKIP: dict[str, str] = {}
+SKIP: dict[str, str] = {
+    "tests.test_minor_cleanup.KnowledgeAC12Test.test_MINOR_CLEANUP_AC12_patterns_citation_current": (
+        "compares the text of source files with the hashes in the knowledge file"
+    ),
+}
 
 
 def make_copy(repo: Path, commit: str, copy: Path) -> None:
@@ -49,6 +54,7 @@ def make_copy(repo: Path, commit: str, copy: Path) -> None:
     forms = dist.python_forms(repo, entries, commit)
     dist.git(repo, "clone", "--quiet", "--shared", "--no-checkout", str(repo), str(copy))
     dist.git(copy, "checkout", "--quiet", "--detach", commit)
+    dist.git(copy, "remote", "remove", "origin")  # it is the maintainer's repository
     for path, data in forms.items():
         (copy / path).write_bytes(data)
 
@@ -81,11 +87,9 @@ def run(repo: Path) -> int:
         copy = Path(tmp).resolve() / "specone"
         make_copy(repo, commit, copy)
         leave_out(copy, SKIP)
-        # The tests must import the copy, never this checkout.
-        env = {name: value for name, value in os.environ.items() if name != "PYTHONPATH"}
         command = [sys.executable, "scripts/par_tests.py", CLI.as_posix()]
         done = subprocess.run(  # noqa: S603 (fixed argv, no shell)
-            command, cwd=copy, env=env, capture_output=True, text=True, check=False
+            command, cwd=copy, capture_output=True, text=True, check=False
         )
         print(done.stdout + done.stderr, end="")
     print(
@@ -112,6 +116,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="make dist-test", description=__doc__.splitlines()[0])
     parser.add_argument("--repo", default=".", help="a folder inside the specone repository")
     args = parser.parse_args(argv)
+    for name in DROP_ENV:  # git and the tests must use the copy, never this checkout
+        os.environ.pop(name, None)
     old = signal.signal(signal.SIGTERM, _term)
     try:
         return run(dist.repo_root(Path(args.repo)))

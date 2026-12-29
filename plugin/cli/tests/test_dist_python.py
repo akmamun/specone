@@ -224,11 +224,14 @@ class DistTestTargetTest(DistTestCase):
         commit_all(repo, "main")
         return repo
 
-    def run_it(self, repo: Path, skip: dict[str, str]) -> tuple[int, str]:
+    def run_it(self, repo: Path, skip: dict[str, str], git_dir: str = "") -> tuple[int, str]:
+        extra = {"PYTHONPATH": str(repo / "plugin" / "cli" / "src")}
+        if git_dir:
+            extra |= {"GIT_DIR": git_dir, "GIT_INDEX_FILE": f"{git_dir}/index"}
         module = dist_test_module()
         out = io.StringIO()
         with (
-            git_environment(PYTHONPATH=str(repo / "plugin" / "cli" / "src")),
+            git_environment(**extra),
             mock.patch.object(module, "SKIP", skip),
             contextlib.redirect_stdout(out),
             contextlib.redirect_stderr(out),
@@ -248,6 +251,16 @@ class DistTestTargetTest(DistTestCase):
         self.assertIn("test_source", out)
         self.assertEqual(git(repo, "status", "--porcelain", "--ignored"), before)
         self.assertEqual(len(git(repo, "worktree", "list").splitlines()), 1)
+
+    def test_DIST_SIZE_AC06_git_variables_of_the_caller_do_not_reach_the_copy(self) -> None:
+        # Review finding dist-test-inherits-git-env: a git hook sets GIT_DIR.
+        repo, other = self.small_repo(), self.small_repo()
+        skip = {"tests.test_a.ATest.test_source": "reads a docstring"}
+        code, out = self.run_it(repo, skip, git_dir=str(other / ".git"))
+        self.assertEqual(code, 0, out)
+        for folder in (repo, other):
+            self.assertNotEqual(git(folder, "rev-parse", "--abbrev-ref", "HEAD"), "HEAD")
+            self.assertEqual(git(folder, "status", "--porcelain"), "")
 
     def test_DIST_SIZE_AC06_a_left_out_test_that_is_gone_fails_the_run(self) -> None:
         for name in ("tests.test_a.ATest.test_gone", "tests.test_gone.ATest.test_a"):
