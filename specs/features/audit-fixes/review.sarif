@@ -15,6 +15,12 @@
               "id": "security/assign-mask-starts-at-closing-quote"
             },
             {
+              "id": "security/old-assign-mask-starts-at-closing-quote"
+            },
+            {
+              "id": "spec-compliance/uncommitted-doc-says-checked-the-same-way"
+            },
+            {
               "id": "task/dead-secret-name-check"
             }
           ]
@@ -23,7 +29,8 @@
       "results": [
         {
           "ruleId": "task/dead-secret-name-check",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The secret-name checks in _mask_assign and _mask_quoted_key can no longer be false, because both patterns now ask for a secret name themselves; the comment above still says the other pattern checks it."
           },
@@ -52,11 +59,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T03:24:31Z",
             "seen_commit": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T03:34:24Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.4",
+              "commit": "e914421b0f5045760ff6b84cff639a9b9bb6d200",
+              "at": "2026-12-29T03:34:24Z"
+            },
             "waiver": null,
             "task": "1.4",
             "baseline": {
@@ -66,7 +78,8 @@
         },
         {
           "ruleId": "security/assign-mask-starts-at-closing-quote",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A string that ends in a secret word and a colon, followed on the same line by a secret assignment, now leaves that secret readable; the old pattern masked it. The review Action has the same pattern."
           },
@@ -95,11 +108,16 @@
             "verified": false,
             "cwe": "CWE-200",
             "fix": "Run the old pattern first, then the wider one, in both copies.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T03:25:45Z",
             "seen_commit": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T03:33:06Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "e914421b0f5045760ff6b84cff639a9b9bb6d200",
+              "at": "2026-12-29T03:33:06Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "d1c01108cf14f0f1f0ab745c63d8333264d18ccf0123735f542604b1c18da75c"
@@ -108,7 +126,8 @@
         },
         {
           "ruleId": "security/assign-mask-backslash-end-leak",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "When a masked value ends in a literal backslash, the new pattern reads the closing quote as escaped and a second secret on the same line is no longer masked."
           },
@@ -137,14 +156,103 @@
             "verified": false,
             "cwe": "CWE-200",
             "fix": "The same change: the old pattern first.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T03:25:45Z",
             "seen_commit": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
+            "fixed_at": "2026-12-29T03:33:06Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "e914421b0f5045760ff6b84cff639a9b9bb6d200",
+              "at": "2026-12-29T03:33:06Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d1c01108cf14f0f1f0ab745c63d8333264d18ccf0123735f542604b1c18da75c"
+            }
+          }
+        },
+        {
+          "ruleId": "security/old-assign-mask-starts-at-closing-quote",
+          "level": "warning",
+          "message": {
+            "text": "When a string ends in a secret word and a colon, the older assignment pattern can take that string's closing quote as the start of a value, so the password after it on the same line stays readable. Older than this build."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 200
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "old-assign-mask-starts-at-closing-quote",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 200,
+            "ac": null,
+            "summary": "When a string ends in a secret word and a colon, the older assignment pattern can take that string's closing quote as the start of a value, so the password after it on the same line stays readable. Older than this build.",
+            "evidence": "Run on the version before this build and on this one: a log call with a string ending in token:, then a plain argument, then a password argument leaves the password readable in both (secrets.py:200; review copy :117).",
+            "verified": false,
+            "cwe": "CWE-200",
+            "fix": "Do not start a value at the closing quote of an open string on the line, in both copies.",
+            "status": "open",
+            "first_seen": "2026-12-29T03:33:06Z",
+            "seen_commit": "e914421b0f5045760ff6b84cff639a9b9bb6d200",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "d1c01108cf14f0f1f0ab745c63d8333264d18ccf0123735f542604b1c18da75c"
+              "file_sha256": "a2714784ea6809bcaafc441a15397dcc07b02a323e45c66280cff112cedb5ca6"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/uncommitted-doc-says-checked-the-same-way",
+          "level": "note",
+          "message": {
+            "text": "The fixcheck text says an untracked or git-ignored file and a failed git call are checked the same way, but the code and AC01 count them as changed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/cli-json.md"
+                },
+                "region": {
+                  "startLine": 797
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "uncommitted-doc-says-checked-the-same-way",
+            "file": "docs/cli-json.md",
+            "line": 797,
+            "ac": "AUDIT-FIXES-AC01",
+            "summary": "The fixcheck text says an untracked or git-ignored file and a failed git call are checked the same way, but the code and AC01 count them as changed.",
+            "evidence": "docs/cli-json.md:797-799 against findings.py:3377-3382, which returns changed for a file not in HEAD and for a failed git call.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T03:34:25Z",
+            "seen_commit": "e914421b0f5045760ff6b84cff639a9b9bb6d200",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "91b0f150048a329fa4dd9a12d4b07075beeb2c71c26fa5fe5ff3a8cb6b2b1690"
             }
           }
         }
@@ -152,19 +260,20 @@
       "properties": {
         "spec_id": "AUDIT-FIXES",
         "last_review": {
-          "commit": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
+          "commit": "e914421b0f5045760ff6b84cff639a9b9bb6d200",
           "spec_sha256": "16b7b8b8cf07a32123a2840487a97be0f10f8731b7837b560259f6d7310cd3f0",
           "ac_sha256": "0cbee3a7647628cf83b9da4ee61d8feec6a2df6d2ac90fca6a5dc9de4c4226fa",
-          "at": "2026-12-29T03:25:45Z",
+          "at": "2026-12-29T03:34:25Z",
           "lenses": {
-            "security": "6e59d760ae8d2741ac87877f5c404d66b9709e25"
+            "security": "e914421b0f5045760ff6b84cff639a9b9bb6d200",
+            "spec-compliance": "e914421b0f5045760ff6b84cff639a9b9bb6d200"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
             "1.2": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
             "1.3": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
-            "1.4": "6e59d760ae8d2741ac87877f5c404d66b9709e25"
+            "1.4": "e914421b0f5045760ff6b84cff639a9b9bb6d200"
           },
           "task_rounds": {
             "1.2": [
@@ -183,6 +292,10 @@
               {
                 "commit": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
                 "at": "2026-12-29T03:24:31Z"
+              },
+              {
+                "commit": "e914421b0f5045760ff6b84cff639a9b9bb6d200",
+                "at": "2026-12-29T03:34:24Z"
               }
             ]
           }
