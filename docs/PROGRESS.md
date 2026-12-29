@@ -16,7 +16,8 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   PR #165 and PR #166. The final audit has no open blocker or major.
   `make release-eval` passed (5 of 5, Go skipped). The benchmark found 12 of
   12 with 100% precision and 0 of 9 decoys flagged; 0 false alarms on the
-  clean app. Next: `make release-check`, push to PR #163, CI, merge and tag
+  clean app. `make release-check` passed on 029357242 (10 of 10 parts).
+  Next: push to PR #163, CI, merge and tag
   (all approved by the owner on 2026-12-29).
 - **Release:** v0.33.0 (2026-12-27, PR #161, tag on `754c66cf`; `dist` and
   `dist-v0.33.0` pushed by the release workflow; `make install-check` 8 of 8).
