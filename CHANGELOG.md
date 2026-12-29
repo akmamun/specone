@@ -268,13 +268,13 @@ The detailed log of how 0.1.0 was built is in
 
 ### Evals
 
-Built dist from 6adf97313213, 1 run per scenario, a failed scenario run once more, model main.
+Built dist from e87aea094ab4, 1 run per scenario, a failed scenario run once more, model main.
 
 | Scenario | Result | Agent calls | Previous result | Previous calls | Failed checks |
 |---|---|---|---|---|---|
-| init/01-confirm-stack | pass | 3 | pass | 3 | - |
+| init/01-confirm-stack | pass | 4 | pass | 3 | - |
 | spec/05-valid-draft | pass | 3 | pass | 3 | - |
-| spec-review/01-po-review | pass | 3 | pass | 4 | - |
+| spec-review/01-po-review | pass | 4 | pass | 4 | - |
 | fix/01-new-owning-spec | pass | 2 | pass | 2 | - |
 | secure/01-no-spec-needed | pass | 2 | pass | 3 | - |
 | build/13-go-quick-lane | skipped | 0 | skipped | 0 | - |

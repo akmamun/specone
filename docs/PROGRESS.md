@@ -9,16 +9,18 @@ paid evals are in [CONTRIBUTING.md](../CONTRIBUTING.md#maintainer-workflow-batch
 Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 [history up to 2026-12-11](archive/PROGRESS-history-2026-12.md).
 
-## Current state (2026-12-29)
+## Current state (2026-12-30)
 
-- **Batch v0.34: release commit made, not pushed** (details in the next
+- **Batch v0.34: on PR #163, release in progress** (details in the next
   section). All specs of the batch are `done` and merged into `track/integrate`, with
   PR #165 and PR #166. The final audit has no open blocker or major.
   `make release-eval` passed (5 of 5, Go skipped). The benchmark found 12 of
   12 with 100% precision and 0 of 9 decoys flagged; 0 false alarms on the
-  clean app. `make release-check` passed on 029357242 (10 of 10 parts).
-  Next: push to PR #163, CI, merge and tag
-  (all approved by the owner on 2026-12-29).
+  clean app. The release run is on PR #163: the first CI runs led to
+  a time limit in the guard (GUARD-CLOSE-AC04), one brace fix and longer time
+  limits for the slow Windows machine (TEST-HYGIENE-AC02).
+  Next: CI, `make release-check`, merge queue, tag v0.34.0, then the local
+  installs and the pilot PRs (all approved by the owner on 2026-12-29).
 - **Release:** v0.33.0 (2026-12-27, PR #161, tag on `754c66cf`; `dist` and
   `dist-v0.33.0` pushed by the release workflow; `make install-check` 8 of 8).
   Earlier releases: the [CHANGELOG](../CHANGELOG.md). Exceptions to "tags are
