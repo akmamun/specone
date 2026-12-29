@@ -611,8 +611,8 @@ def _notes_call(call: str, cwd: str) -> tuple[str, list[bool]]:
         if first is not None and first.raw and first.text == "tee":
             targets += [word for word in command.words[1:] if word.text not in TEE_OPTIONS]
     edits += [(w.start, w.end, PLAIN_NOTES) for w in targets if _notes_target(w, call)]
-    files = [w.text for w in targets if w.text != "/dev/null"]
-    if files and all(name.endswith(NOTES_ENDINGS) for name in files):
+    # Every target, `/dev/null` too: AC05 names no exception.
+    if targets and all(word.text.endswith(NOTES_ENDINGS) for word in targets):
         edits += [(c.start, c.end, "") for c in commands if _beside_notes(c)]
     out: list[str] = []
     copied = 0
