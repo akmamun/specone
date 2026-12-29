@@ -144,3 +144,4 @@ file is kept as today.
 
 - 2026-12-28: Created.
 - 2026-12-28: Done (full lane); change note changes/2026-12-28-codex-role-upgrade.md.
+- 2026-12-28: Owner accepted: an unreadable `.toml` in `.codex/agents` keeps every role file (fail closed), though AC02's keep list does not name it; tested; AC text unchanged.

@@ -111,3 +111,4 @@ A person must approve a spec's acceptance criteria (ACs) before any code is writ
 - 2026-12-23: CLI-APPROVE-AC01 amended: LEGACY-BASELINE covers specs whose only record is a baseline approval
 - 2026-12-23: CLI-APPROVE-AC01, CLI-APPROVE-AC02 amended: AC-HASH-FULL: AC01 records hash_version 2; AC02 a changed wrapped clause line of a version 2 approval makes it stale, and previous_hash_version is kept; Constraints name both hash rules
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-approve.md.
+- 2026-12-28: Amended by GUARD-HINT: CLI-APPROVE-AC06: when every ID is approved, the text ends with one more line, `Next: tell your agent "continue <IDs>"` (GUARD-HINT-AC04). AC text unchanged.

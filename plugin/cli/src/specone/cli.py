@@ -366,6 +366,22 @@ def read_free_text(args: argparse.Namespace) -> None:
             check_text(f"--{name.replace('_', '-')}", value, title=name == "title")
 
 
+def _continue_line(args: argparse.Namespace, result: Result) -> str:
+    """The `Next:` line after a successful top-level approve or waive (GUARD-HINT-AC04).
+
+    A `!` command starts no agent turn, so the owner must message the agent.
+    Only here, never in `Result.text`, which `specone owner` reuses with its
+    own single `Next:` line (OWNER-NEXT-AC02). `--pr` and `--baseline` add none.
+    """
+    approve = args.command == "approve" and args.pr is None and not args.baseline
+    waive = args.command == "findings" and args.findings_action == "waive"
+    if not (approve or waive):
+        return ""
+    entries = result.data.get("results") or [result.data]
+    ids = " ".join(str(entry["id"]) for entry in entries)
+    return f'\nNext: tell your agent "continue {ids}"'
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Runs the CLI.
 
@@ -427,6 +443,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         _report_error(f"internal error: {type(err).__name__}: {err}", want_json)
         return 1
     output = json.dumps(result.payload(), indent=2) if want_json else result.text
+    if not want_json and result.exit_code == 0:
+        output += _continue_line(args, result)
     if not output:  # JSON-CONTRACT-AC04: nothing to say prints nothing, not a bare newline
         return result.exit_code
     try:

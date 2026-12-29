@@ -1,0 +1,1206 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.34.0",
+          "rules": [
+            {
+              "id": "security/bang-form-process-substitution"
+            },
+            {
+              "id": "security/icase-backtick-before-ansi-c"
+            },
+            {
+              "id": "security/icase-decoded-name-in-rollback-part"
+            },
+            {
+              "id": "security/icase-name-built-from-variable"
+            },
+            {
+              "id": "security/icase-not-carried-into-nested-strings"
+            },
+            {
+              "id": "security/icase-powershell-backtick-split"
+            },
+            {
+              "id": "security/icase-powershell-unicode-escape"
+            },
+            {
+              "id": "security/ps-hash-after-other-operators"
+            },
+            {
+              "id": "security/ps-unclear-hash-block-close-exclusion"
+            },
+            {
+              "id": "security/ps-unclear-hash-escaped-block-open"
+            },
+            {
+              "id": "security/ps-unclear-hash-quoted-block-open"
+            },
+            {
+              "id": "spec-compliance/ac03-backtick-drop-in-bash"
+            },
+            {
+              "id": "spec-compliance/ac03-repeated-test-cases"
+            },
+            {
+              "id": "spec-compliance/ac03-test-docstring-stale"
+            },
+            {
+              "id": "spec-compliance/ac04-pr-baseline-audit-untested"
+            },
+            {
+              "id": "spec-compliance/ac05-code-block-hash-counts"
+            },
+            {
+              "id": "spec-compliance/ac05-quoted-block-open-hides-hash"
+            },
+            {
+              "id": "spec-compliance/ac05-stale-block-tests"
+            },
+            {
+              "id": "spec-compliance/code-point-check-duplicated"
+            },
+            {
+              "id": "spec-compliance/drift-minor-cleanup-ac09"
+            },
+            {
+              "id": "spec-compliance/icase-lost-in-quoted-substitution"
+            },
+            {
+              "id": "spec-compliance/named-before-index-mismatch"
+            },
+            {
+              "id": "spec-compliance/names-pathspecs-duplicates-decode"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/icase-lost-in-quoted-substitution",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A rollback inside a double-quoted $(...) is checked by a fresh _bash_writes call without the icase state, so `export GIT_ICASE_PATHSPECS=1; echo \"$(git checkout HEAD~1 -- SPECS)\"` is allowed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3010
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "icase-lost-in-quoted-substitution",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3010,
+            "ac": "GUARD-HINT-AC03",
+            "summary": "A rollback inside a double-quoted $(...) is checked by a fresh _bash_writes call without the icase state, so `export GIT_ICASE_PATHSPECS=1; echo \"$(git checkout HEAD~1 -- SPECS)\"` is allowed.",
+            "evidence": "guard.py:2973 `icase = False` is local to each _bash_writes call; the recursion at guard.py:3009-3010 passes no flag. Reproduced with the hook in a temp project: the command above is allowed.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T17:07:28Z",
+            "seen_commit": "1924c4405109e78108297dbd337b4a09c2600c34",
+            "fixed_at": "2026-12-28T17:13:58Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "7fd81bf20ef1a8646e1db9a716e0ea1e22897a67",
+              "at": "2026-12-28T17:13:58Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "808f2485c89679a006eee4ca6ad0ccbe71f9e24168ea00ca68f951cb071e1996"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac04-pr-baseline-audit-untested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "No test checks that `specone approve --pr`, `--baseline` and `specone audit waive` stay unchanged (no Next line)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_guard_hint.py"
+                },
+                "region": {
+                  "startLine": 135
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac04-pr-baseline-audit-untested",
+            "file": "plugin/cli/tests/test_guard_hint.py",
+            "line": 135,
+            "ac": "GUARD-HINT-AC04",
+            "summary": "No test checks that `specone approve --pr`, `--baseline` and `specone audit waive` stay unchanged (no Next line).",
+            "evidence": "AC04 last-but-one And names them; test_guard_hint.py tests only --json and failed calls; cli.py `_continue_line` branch `args.pr is None and not args.baseline` is untested on those paths.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T17:07:28Z",
+            "seen_commit": "1924c4405109e78108297dbd337b4a09c2600c34",
+            "fixed_at": "2026-12-28T17:13:58Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "7fd81bf20ef1a8646e1db9a716e0ea1e22897a67",
+              "at": "2026-12-28T17:13:58Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "a83245bb1c38d67a4ee2430dad2c2485a0dbb46b1e079770fe0b972d51c54e65"
+            }
+          }
+        },
+        {
+          "ruleId": "security/icase-not-carried-into-nested-strings",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The nested-string flag looks for PATHSPECS only in the raw call text; a name split with quotes or a backslash still sets the variable in bash (and the flat check sees it through shlex words) but never reaches a bash -c, eval or quoted $(...) rollback."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4663
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "security",
+            "severity": "major",
+            "slug": "icase-not-carried-into-nested-strings",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4663,
+            "ac": "GUARD-HINT-AC03",
+            "summary": "The nested-string flag looks for PATHSPECS only in the raw call text; a name split with quotes or a backslash still sets the variable in bash (and the flat check sees it through shlex words) but never reaches a bash -c, eval or quoted $(...) rollback.",
+            "evidence": "guard.py:4663 and :3016 test the raw text; guard.py:2985 tests decoded words. Reproduced with the hook: `export GIT_ICASE_PATH\"\"SPECS=1; bash -c \"git checkout HEAD~1 -- SPECS\"` and the same with `PATH\\SPECS` are allowed; the flat `export GIT_ICASE_PATH\"\"SPECS=1; git checkout HEAD~1 -- SPECS` is refused.",
+            "verified": false,
+            "cwe": "CWE-178",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T17:07:28Z",
+            "seen_commit": "8555f5704f94e018c0e1c21cc2beaf879aa7530a",
+            "fixed_at": "2026-12-29T00:36:57Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "bbafd6c5c6bd250280b5e122a7ab0b02af555e23",
+              "at": "2026-12-29T00:36:57Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c9f3ebf3a747f2d07e43cd8c8b0681ad3efa89d565454051264843847be0da9b"
+            }
+          }
+        },
+        {
+          "ruleId": "security/icase-name-built-from-variable",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "AC03 matches only the literal name, so a name built from a variable is not seen."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2995
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "icase-name-built-from-variable",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2995,
+            "ac": "GUARD-HINT-AC03",
+            "summary": "AC03 matches only the literal name, so a name built from a variable is not seen.",
+            "evidence": "guard.py:2995 and :3023 test only unexpanded words.",
+            "verified": false,
+            "cwe": "CWE-178",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T17:07:28Z",
+            "seen_commit": "5b014d9f4946f459945725075b7c6f9c6fa122b7",
+            "fixed_at": "2026-12-29T00:06:10Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "8555f5704f94e018c0e1c21cc2beaf879aa7530a",
+              "at": "2026-12-29T00:06:10Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d5d6837f7cf3199de12579fe3ae36a716d750f687d6318af4a1fcf3138308599"
+            }
+          }
+        },
+        {
+          "ruleId": "security/bang-form-process-substitution",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Process substitution is not in the owner's fixed operator list, so the `!` form is still offered for it; a proposal, not a defect against AC02."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3774
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "bang-form-process-substitution",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3774,
+            "ac": "GUARD-HINT-AC02",
+            "summary": "Process substitution is not in the owner's fixed operator list, so the `!` form is still offered for it; a proposal, not a defect against AC02.",
+            "evidence": "guard.py:3774-3775; spec.md Constraints keep the owner's list.",
+            "verified": false,
+            "cwe": "CWE-78",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T17:07:28Z",
+            "seen_commit": "5b014d9f4946f459945725075b7c6f9c6fa122b7",
+            "fixed_at": "2026-12-29T00:06:10Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "8555f5704f94e018c0e1c21cc2beaf879aa7530a",
+              "at": "2026-12-29T00:06:10Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d5d6837f7cf3199de12579fe3ae36a716d750f687d6318af4a1fcf3138308599"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ps-hash-after-other-operators",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Only `=#` gets the second comment reading; a `#` after another operator is read as code only (pre-existing)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4239
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "ps-hash-after-other-operators",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4239,
+            "ac": "GUARD-HINT-AC01",
+            "summary": "Only `=#` gets the second comment reading; a `#` after another operator is read as code only (pre-existing).",
+            "evidence": "guard.py:4239 and :4330.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T17:07:28Z",
+            "seen_commit": "5b014d9f4946f459945725075b7c6f9c6fa122b7",
+            "fixed_at": "2026-12-29T00:06:10Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "8555f5704f94e018c0e1c21cc2beaf879aa7530a",
+              "at": "2026-12-29T00:06:10Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d5d6837f7cf3199de12579fe3ae36a716d750f687d6318af4a1fcf3138308599"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/named-before-index-mismatch",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_named_before misjudges the order: outer.find(inner) takes the first copy of the nested text, and outer.upper() can change the string length, so a nested rollback after GIT_ICASE_PATHSPECS can be read as before it and allowed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2174
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "named-before-index-mismatch",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2174,
+            "ac": "GUARD-HINT-AC03",
+            "summary": "_named_before misjudges the order: outer.find(inner) takes the first copy of the nested text, and outer.upper() can change the string length, so a nested rollback after GIT_ICASE_PATHSPECS can be read as before it and allowed.",
+            "evidence": "guard.py:2174 `name, where = outer.upper().find(ICASE_NAME), outer.find(inner)`. Reproduced with the hook: `echo 'git checkout HEAD~1 -- SPECS'; export GIT_ICASE_PATHSPECS=1; bash -c \"git checkout HEAD~1 -- SPECS\"` is allowed.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T17:13:58Z",
+            "seen_commit": "7fd81bf20ef1a8646e1db9a716e0ea1e22897a67",
+            "fixed_at": "2026-12-28T17:20:03Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "5b014d9f4946f459945725075b7c6f9c6fa122b7",
+              "at": "2026-12-28T17:20:03Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2c60eadc9fba303ecf04035cce92120bc166edc17f09f0c03ad63ad9d7367322"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/drift-minor-cleanup-ac09",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The MINOR-CLEANUP-AC09 'Amended by GUARD-HINT' History line lists only the old operators; the code now also drops the `!` form for `<(` and `>(` (AC02)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3765
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "drift-minor-cleanup-ac09",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3765,
+            "ac": null,
+            "summary": "The MINOR-CLEANUP-AC09 'Amended by GUARD-HINT' History line lists only the old operators; the code now also drops the `!` form for `<(` and `>(` (AC02).",
+            "evidence": "guard.py:3765 adds `<(` and `>(`; specs/features/minor-cleanup/spec.md:349 lists `;`, `&&`, `||`, `|`, `&`, line break, backtick or `$(`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T00:06:10Z",
+            "seen_commit": "8555f5704f94e018c0e1c21cc2beaf879aa7530a",
+            "fixed_at": "2026-12-29T00:36:56Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "bbafd6c5c6bd250280b5e122a7ab0b02af555e23",
+              "at": "2026-12-29T00:36:56Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c9f3ebf3a747f2d07e43cd8c8b0681ad3efa89d565454051264843847be0da9b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac03-test-docstring-stale",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The AC03 test class docstring still uses the old AC03 title."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_guard_hint.py"
+                },
+                "region": {
+                  "startLine": 102
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "ac03-test-docstring-stale",
+            "file": "plugin/cli/tests/test_guard_hint.py",
+            "line": 102,
+            "ac": "GUARD-HINT-AC03",
+            "summary": "The AC03 test class docstring still uses the old AC03 title.",
+            "evidence": "test_guard_hint.py:102 vs spec.md AC03 title '`PATHSPECS` in the call refuses a rollback'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T00:06:10Z",
+            "seen_commit": "8555f5704f94e018c0e1c21cc2beaf879aa7530a",
+            "fixed_at": "2026-12-29T00:36:56Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "bbafd6c5c6bd250280b5e122a7ab0b02af555e23",
+              "at": "2026-12-29T00:36:56Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "548b8efec413213e5624304939ad70c065cc25aac5283fedf31cfffb25c327d1"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac03-repeated-test-cases",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The AC03 decoy case nearly repeats the new split-quote case, and the 40\u00d7\u00df case only guarded the removed _named_before helper."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_guard_hint.py"
+                },
+                "region": {
+                  "startLine": 155
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "ac03-repeated-test-cases",
+            "file": "plugin/cli/tests/test_guard_hint.py",
+            "line": 155,
+            "ac": "GUARD-HINT-AC03",
+            "summary": "The AC03 decoy case nearly repeats the new split-quote case, and the 40\u00d7\u00df case only guarded the removed _named_before helper.",
+            "evidence": "test_guard_hint.py:155-164 vs 139-140; spec Constraints 'no repeated cases'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T00:06:10Z",
+            "seen_commit": "8555f5704f94e018c0e1c21cc2beaf879aa7530a",
+            "fixed_at": "2026-12-29T00:36:56Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "bbafd6c5c6bd250280b5e122a7ab0b02af555e23",
+              "at": "2026-12-29T00:36:56Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "548b8efec413213e5624304939ad70c065cc25aac5283fedf31cfffb25c327d1"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ps-unclear-hash-block-close-exclusion",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_ps_unclear_hash skips every `#` followed by `>`, not only one that closes a `<#` block, so `+#>` with a quote after it hides a later runner as `+#` did; the spec's '`#>` does not count' wording needs an owner decision."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4240
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "ps-unclear-hash-block-close-exclusion",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4240,
+            "ac": "GUARD-HINT-AC05",
+            "summary": "_ps_unclear_hash skips every `#` followed by `>`, not only one that closes a `<#` block, so `+#>` with a quote after it hides a later runner as `+#` did; the spec's '`#>` does not count' wording needs an owner decision.",
+            "evidence": "guard.py:4239-4240. Reproduced with the hook: \"$x = 1 +#> '\\n0; iex ('spec'+'one approve X')\\n#'\" is allowed (assumes PowerShell reads a lone `#>` after an operator as a line comment; not run in pwsh).",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T00:06:10Z",
+            "seen_commit": "8555f5704f94e018c0e1c21cc2beaf879aa7530a",
+            "fixed_at": "2026-12-29T00:36:57Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "bbafd6c5c6bd250280b5e122a7ab0b02af555e23",
+              "at": "2026-12-29T00:36:57Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c9f3ebf3a747f2d07e43cd8c8b0681ad3efa89d565454051264843847be0da9b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac05-quoted-block-open-hides-hash",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_ps_unclear_hash treats a `<#` inside a quoted string as an open block and skips every later `#`, so a later `+#` no longer counts as unclear and a runner after it is read as text again (fail-open regression from round 4)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4247
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "spec-compliance",
+            "severity": "blocker",
+            "slug": "ac05-quoted-block-open-hides-hash",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4247,
+            "ac": "GUARD-HINT-AC05",
+            "summary": "_ps_unclear_hash treats a `<#` inside a quoted string as an open block and skips every later `#`, so a later `+#` no longer counts as unclear and a runner after it is read as text again (fail-open regression from round 4).",
+            "evidence": "guard.py:4244-4249 track `block` with no knowledge of quotes. Reproduced with the hook: \"$a = '<#'; $x = 1 +# '\\n0; iex ('spec'+'one approve X')\\n#'\" is allowed; without the `'<#'` it is refused.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T00:36:56Z",
+            "seen_commit": "bbafd6c5c6bd250280b5e122a7ab0b02af555e23",
+            "fixed_at": "2026-12-29T00:51:56Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
+              "at": "2026-12-29T00:51:56Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "7eec27ba3a0c77f23db98a7f701a759f606ae7208f666f87d830ee0c3d8afe1b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/names-pathspecs-duplicates-decode",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_names_pathspecs copies the decode steps of _names_specone instead of sharing one helper."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4381
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "names-pathspecs-duplicates-decode",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4381,
+            "ac": "GUARD-HINT-AC03",
+            "summary": "_names_pathspecs copies the decode steps of _names_specone instead of sharing one helper.",
+            "evidence": "guard.py:4381 vs guard.py:4375-4376 (same _ansi_c, DOLLAR_QUOTE, RAW_QUOTES pipeline).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T00:36:56Z",
+            "seen_commit": "bbafd6c5c6bd250280b5e122a7ab0b02af555e23",
+            "fixed_at": "2026-12-29T00:51:56Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
+              "at": "2026-12-29T00:51:56Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "7eec27ba3a0c77f23db98a7f701a759f606ae7208f666f87d830ee0c3d8afe1b"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ps-unclear-hash-quoted-block-open",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A `<#` inside a PowerShell quoted string opens a block in _ps_unclear_hash, so an unclear `+#` after it is skipped and a human-only runner hidden after it is read as text (fail open, regression)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4247
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "security",
+            "severity": "major",
+            "slug": "ps-unclear-hash-quoted-block-open",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4247,
+            "ac": "GUARD-HINT-AC05",
+            "summary": "A `<#` inside a PowerShell quoted string opens a block in _ps_unclear_hash, so an unclear `+#` after it is skipped and a human-only runner hidden after it is read as text (fail open, regression).",
+            "evidence": "guard.py:4244-4249 vs _ps_quoted (guard.py:4295-4321), which reads `'<#'` as string text. Reproduced with the hook: \"$a = '<#'; $x = 1 +# '\\n0; iex ('spec'+'one approve X')\\n#'\" is allowed.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T00:36:57Z",
+            "seen_commit": "bbafd6c5c6bd250280b5e122a7ab0b02af555e23",
+            "fixed_at": "2026-12-29T00:51:57Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
+              "at": "2026-12-29T00:51:57Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "7eec27ba3a0c77f23db98a7f701a759f606ae7208f666f87d830ee0c3d8afe1b"
+            }
+          }
+        },
+        {
+          "ruleId": "security/icase-powershell-backtick-split",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_names_pathspecs removes bash quotes and backslashes but not the PowerShell backtick escape, so a name split with a backtick in a PowerShell call does not turn on the nested iex rollback check; the spec defines 'decoded' only the bash way."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4381
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "icase-powershell-backtick-split",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4381,
+            "ac": "GUARD-HINT-AC03",
+            "summary": "_names_pathspecs removes bash quotes and backslashes but not the PowerShell backtick escape, so a name split with a backtick in a PowerShell call does not turn on the nested iex rollback check; the spec defines 'decoded' only the bash way.",
+            "evidence": "guard.py:4381 RAW_QUOTES has no backtick; used for PowerShell calls at guard.py:4680.",
+            "verified": false,
+            "cwe": "CWE-178",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T00:36:57Z",
+            "seen_commit": "bbafd6c5c6bd250280b5e122a7ab0b02af555e23",
+            "fixed_at": "2026-12-29T00:51:57Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
+              "at": "2026-12-29T00:51:57Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "7eec27ba3a0c77f23db98a7f701a759f606ae7208f666f87d830ee0c3d8afe1b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac05-code-block-hash-counts",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_ps_quoted marks the < of a real code <# block as True (comment text), so every code <# now counts as an unclear # and the block=True path and the F11 #> close skip are unreachable; AC05 says the # of <# does not count (over-refuses, fail closed)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4251
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "ac05-code-block-hash-counts",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4251,
+            "ac": "GUARD-HINT-AC05",
+            "summary": "_ps_quoted marks the < of a real code <# block as True (comment text), so every code <# now counts as an unclear # and the block=True path and the F11 #> close skip are unreachable; AC05 says the # of <# does not count (over-refuses, fail closed).",
+            "evidence": "_ps_quoted 4322-4325 sets True over _ps_skip comment runs; _ps_unclear_hash 4249-4252 returns index whenever quoted[index-1]; the allowed test '<# note #> Write-Output ok' has no runner.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T00:51:56Z",
+            "seen_commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
+            "fixed_at": "2026-12-29T01:11:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
+              "at": "2026-12-29T01:11:19Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0cfa8e0e1acf4c11ca4faade08596666f33969d23d9d2b4b0e2c9ca4e42104a5"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac03-backtick-drop-in-bash",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_names_pathspecs drops backticks for every tool; the spec limits the backtick rule to PowerShell calls and their nested iex strings (only adds refusals)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4393
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac03-backtick-drop-in-bash",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4393,
+            "ac": "GUARD-HINT-AC03",
+            "summary": "_names_pathspecs drops backticks for every tool; the spec limits the backtick rule to PowerShell calls and their nested iex strings (only adds refusals).",
+            "evidence": "guard.py:4393 forms include text.replace('`','') with no tool check; callers 3017 and 4692 pass Bash text.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T00:51:56Z",
+            "seen_commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
+            "fixed_at": "2026-12-29T01:11:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
+              "at": "2026-12-29T01:11:19Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0cfa8e0e1acf4c11ca4faade08596666f33969d23d9d2b4b0e2c9ca4e42104a5"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ps-unclear-hash-escaped-block-open",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The only case where quoted[<] is False is a backtick-escaped < in code; _ps_unclear_hash then opens a <# block that PowerShell and _ps_quoted do not see, hiding a later unclear # (e.g. +#), so a quoted runner is skipped (fail open, CWE-184)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4251
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F18",
+            "lens": "security",
+            "severity": "major",
+            "slug": "ps-unclear-hash-escaped-block-open",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4251,
+            "ac": "GUARD-HINT-AC05",
+            "summary": "The only case where quoted[<] is False is a backtick-escaped < in code; _ps_unclear_hash then opens a <# block that PowerShell and _ps_quoted do not see, hiding a later unclear # (e.g. +#), so a quoted runner is skipped (fail open, CWE-184).",
+            "evidence": "guard.py:4250-4253 block=True when quoted[index-1] is False; _ps_quoted 4296-4299 marks the escaped char as code and _ps_comment_start is False after <; _powershell_inner 4351 then skips the quoted runner.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T00:51:57Z",
+            "seen_commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
+            "fixed_at": "2026-12-29T01:11:20Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
+              "at": "2026-12-29T01:11:20Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0cfa8e0e1acf4c11ca4faade08596666f33969d23d9d2b4b0e2c9ca4e42104a5"
+            }
+          }
+        },
+        {
+          "ruleId": "security/icase-powershell-unicode-escape",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "PowerShell 7 `u{XX} escapes in double-quoted strings are not decoded, so a name spelled with one `u{} letter is not matched (CWE-184); scope is for the owner."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4393
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F19",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "icase-powershell-unicode-escape",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4393,
+            "ac": "GUARD-HINT-AC03",
+            "summary": "PowerShell 7 `u{XX} escapes in double-quoted strings are not decoded, so a name spelled with one `u{} letter is not matched (CWE-184); scope is for the owner.",
+            "evidence": "guard.py:4393 backtick removal leaves u{XX}, so no form contains PATHSPECS.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T00:51:57Z",
+            "seen_commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
+            "fixed_at": "2026-12-29T01:11:20Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
+              "at": "2026-12-29T01:11:20Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0cfa8e0e1acf4c11ca4faade08596666f33969d23d9d2b4b0e2c9ca4e42104a5"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/code-point-check-duplicated",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_code_point repeats the code-point range check ps_unescape already makes for the same PS_CODE_POINT escape."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4376
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F20",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "code-point-check-duplicated",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4376,
+            "ac": "GUARD-HINT-AC03",
+            "summary": "_code_point repeats the code-point range check ps_unescape already makes for the same PS_CODE_POINT escape.",
+            "evidence": "guard.py:4378-4381 vs guard.py:3135-3137 (point > sys.maxunicode / surrogate check written twice).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T01:11:19Z",
+            "seen_commit": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
+            "fixed_at": "2026-12-29T01:33:45Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "567f07834f1964b597daaee37c909d1aca0b09d0",
+              "at": "2026-12-29T01:33:45Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2602856152ea887eefe660a578447075935d774bc748e668e0f25687344b8522"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac05-stale-block-tests",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Two AC05 cases test the removed 'a <# inside a string opens no block' rule and now repeat the plain +# case (no repeated cases)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_guard_hint.py"
+                },
+                "region": {
+                  "startLine": 195
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F21",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac05-stale-block-tests",
+            "file": "plugin/cli/tests/test_guard_hint.py",
+            "line": 195,
+            "ac": "GUARD-HINT-AC05",
+            "summary": "Two AC05 cases test the removed 'a <# inside a string opens no block' rule and now repeat the plain +# case (no repeated cases).",
+            "evidence": "test_guard_hint.py:195-197 comment 'Review F12/F14: a <# inside a string opens no block' and the '<#'/\"<#\" cases.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T01:11:19Z",
+            "seen_commit": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
+            "fixed_at": "2026-12-29T01:33:45Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "567f07834f1964b597daaee37c909d1aca0b09d0",
+              "at": "2026-12-29T01:33:45Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "08f4de00651a219ab2f3b95eae8ac815f5a9a4ff053cd7ed12d2df386f33dcbc"
+            }
+          }
+        },
+        {
+          "ruleId": "security/icase-backtick-before-ansi-c",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The old _decoded(text) form was dropped; removing backticks before the ANSI-C decode turns bash $'\\c`' (NUL, ends the text) into a kept \\c, so GIT_ICASE_PATH$'\\c`'SPECS misses the cross-level icase check for a nested rollback (CWE-184)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4390
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F22",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "icase-backtick-before-ansi-c",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4390,
+            "ac": "GUARD-HINT-AC03",
+            "summary": "The old _decoded(text) form was dropped; removing backticks before the ANSI-C decode turns bash $'\\c`' (NUL, ends the text) into a kept \\c, so GIT_ICASE_PATH$'\\c`'SPECS misses the cross-level icase check for a nested rollback (CWE-184).",
+            "evidence": "guard.py:4390 decoded = _decoded(PS_CODE_ESCAPE.sub(...).replace('`','')); ANSI-C \\cx at 939 and NUL cut at 975; cross-level check at 4689.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T01:11:20Z",
+            "seen_commit": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
+            "fixed_at": "2026-12-29T01:33:55Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "567f07834f1964b597daaee37c909d1aca0b09d0",
+              "at": "2026-12-29T01:33:55Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2602856152ea887eefe660a578447075935d774bc748e668e0f25687344b8522"
+            }
+          }
+        },
+        {
+          "ruleId": "security/icase-decoded-name-in-rollback-part",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The decoded-text PATHSPECS check runs on a part only after that part is checked, so a split name in the rollback command itself is missed: env GIT_ICASE_PATH``SPECS=1 git checkout HEAD~1 -- SPECS is allowed while env sets GIT_ICASE_PATHSPECS (fail open, CWE-184; found by the spec sync, reproduced with hook_main)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3014
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F23",
+            "lens": "security",
+            "severity": "major",
+            "slug": "icase-decoded-name-in-rollback-part",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3014,
+            "ac": "GUARD-HINT-AC03",
+            "summary": "The decoded-text PATHSPECS check runs on a part only after that part is checked, so a split name in the rollback command itself is missed: env GIT_ICASE_PATH``SPECS=1 git checkout HEAD~1 -- SPECS is allowed while env sets GIT_ICASE_PATHSPECS (fail open, CWE-184; found by the spec sync, reproduced with hook_main).",
+            "evidence": "_bash_writes applies _names_pathspecs(part) after the segment loop (guard.py:3014); inside the part only shlex words are matched (2996); _segments splits at backticks. Repro: the env call returns no reason; GIT_ICASE_PATH\"\"SPECS=1 git ... is refused.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T03:12:20Z",
+            "seen_commit": "b6fcbe194c0be8be4c211c799d41dbe64c7f44e1",
+            "fixed_at": "2026-12-29T03:16:09Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "1f53953d63108494f7642426c8ba127edc3d11ec",
+              "at": "2026-12-29T03:16:09Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "be9d7f87ff30bc9e8f3c24da23e7e6cfd77f0487a5ae5d4fbaf933a3a8e463a8"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "GUARD-HINT",
+        "last_review": {
+          "commit": "1f53953d63108494f7642426c8ba127edc3d11ec",
+          "spec_sha256": "8b194568eac24071ec0dbc2b3ab11397d638fff441f9f44d7bb427e8bb6aa5aa",
+          "ac_sha256": "58e5536838d2a4681cd12526d295e3c194c3919ce27a1ff6d151b98826d941ec",
+          "at": "2026-12-29T03:16:09Z",
+          "lenses": {
+            "spec-compliance": "1f53953d63108494f7642426c8ba127edc3d11ec",
+            "security": "1f53953d63108494f7642426c8ba127edc3d11ec"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

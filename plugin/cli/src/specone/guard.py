@@ -2163,6 +2163,10 @@ SELF_PARTS = tuple(tuple(name.split("/")) for name in SELF_FILES)
 SELF_ONLY = "\1"  # marks a target that counts only for SELF_FILES (a move source)
 CHMOD = "\5"  # a `chmod` argument: only for SELF_FILES, never a shared hook file
 RESTORED = "\2"  # marks a path git restores from a revision (GUARD-SELF-AC03)
+# GUARD-HINT-AC03: this text, case-blind, before or in a rollback makes it case-blind;
+# anywhere in the call for a rollback in a nested string.
+ICASE_NAME = "PATHSPECS"
+ICASE_KEY = "\0icase"  # a nested string's input key: the text is in the call (GUARD-HINT-AC03)
 
 
 def _self_parts(path: str) -> bool:
@@ -2955,6 +2959,7 @@ def _bash_writes(
     depth: int = 0,
     targets: Callable[[list[str]], list[str]] = _write_targets,
     folder: Callable[[list[str]], str] | None = None,
+    icase: bool = False,
 ) -> str | None:
     """The file a Bash command writes that `match` picks, following `cd`.
 
@@ -2962,7 +2967,8 @@ def _bash_writes(
     project config (SECRET-LIST-AC06). A command over `MAX_COMMAND` counts
     when it holds one of `names`. `targets` reads the files a command writes
     by its arguments (`_powershell_writes` for PowerShell); `folder` reads a
-    folder change (`_ps_folder` for PowerShell, else `cd`/`pushd`).
+    folder change (`_ps_folder` for PowerShell, else `cd`/`pushd`). `icase`
+    is on when `PATHSPECS` is in an outer call (GUARD-HINT-AC03).
     """
     match = match or _proof_file
     cwd = cwd.replace("\\", "/")  # one form for links, `cd` and targets (GUARD-WINDOWS-AC02)
@@ -2970,11 +2976,18 @@ def _bash_writes(
         plain = command.replace("\\", "/").lower()  # any case (GUARD-GAPS-TWO-AC02)
         return next((name for name in names if name in plain), None)
     links: dict[str, str] = {}  # links this command makes: link path -> source
+    start = icase  # GUARD-HINT-AC03: `PATHSPECS` in an outer call
     for part in _parts(_ansi_c(command)):  # `$'...'` read as bash does (final audit)
+        # GUARD-HINT-AC03 (review F17, F19, F23): also decoded, in a comment and in a
+        # backtick substitution that `_segments` splits off (`PATH``SPECS`), and
+        # before this part's own rollback is read
+        icase = icase or _names_pathspecs(part)
         segments = _segments(part)
         if segments is None:  # bash may accept what shlex cannot split: keep its redirects
             segments = [([], RAW_REDIRECT.findall(part))]
         for split, split_writes in segments:
+            # GUARD-HINT-AC03: the rollback's own words count too (fail closed)
+            icase = icase or any(ICASE_NAME in w.upper() for w in split)
             # Bash reads `$"x"` as `x`; shlex keeps the `$` (as in `_human_only_words`).
             words = [w[1:] if w.startswith("$") and len(w) > 1 else w for w in split]
             writes = [w[1:] if w.startswith("$") and len(w) > 1 else w for w in split_writes]
@@ -2985,6 +2998,8 @@ def _bash_writes(
                 cwd = _join(cwd, moved) if cwd else moved
                 continue
             extra = more(words) if more else []
+            if icase:  # GUARD-HINT-AC03: a rollback is case-blind, refused unread (fail closed)
+                extra = [RESTORED + ":(icase)" + t[1:] if t[:1] == RESTORED else t for t in extra]
             for target in [*writes, *targets(words), *extra]:
                 found = match(target, cwd)
                 if found:
@@ -3002,7 +3017,9 @@ def _bash_writes(
                 links[made[0]] = made[1]
     if depth < MAX_NESTING:  # `"$(echo x > <file>)"`: bash runs it (final audit)
         for inner in quoted_substitutions(command):
-            found = _bash_writes(inner, cwd, match, names, more, depth + 1, targets, folder)
+            # GUARD-HINT-AC03 (review F3): anywhere, also once quotes are gone
+            on = start or icase or _names_pathspecs(command)
+            found = _bash_writes(inner, cwd, match, names, more, depth + 1, targets, folder, on)
             if found:
                 return found
     return None
@@ -3094,6 +3111,18 @@ def _ps_literal(char: str, quote: str) -> str:
     return char
 
 
+def _code_point(match: re.Match[str]) -> str:
+    """The character a ``u{hex}`` escape names; an invalid one stays as is (fail closed).
+
+    The one code-point range check, for `ps_unescape` and `_names_pathspecs`
+    (GUARD-HINT-AC03, review F20).
+    """
+    point = int(match.group(1), 16)
+    if point > sys.maxunicode or 0xD800 <= point <= 0xDFFF:
+        return match.group(0)
+    return chr(point)
+
+
 def ps_unescape(command: str) -> str:
     """A PowerShell command with its backtick escapes read as PowerShell reads them.
 
@@ -3117,9 +3146,9 @@ def ps_unescape(command: str) -> str:
                 i += 3
                 continue
             code = PS_CODE_POINT.match(command, i + 1)
-            point = int(code.group(1), 16) if code else -1
-            if code and point <= sys.maxunicode and not 0xD800 <= point <= 0xDFFF:
-                out.append(_ps_literal(chr(point), quote))
+            named = _code_point(code) if code else ""
+            if code and named != code.group(0):
+                out.append(_ps_literal(named, quote))
                 i = code.end()
                 continue
             plain = "" if following == "\n" else PS_ESCAPES.get(following, following)
@@ -3484,6 +3513,7 @@ def proof_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> st
         # A long command is read by name only (F7): the launcher folder and hook file
         # names count however a `cd` reached them.
         names = (*WRITE_GUARDED, *SELF_FILES, ".specone/bin", "specone.json")
+        icase = tool_input.get(ICASE_KEY) is True  # GUARD-HINT-AC03 (review F3)
         if tool == "PowerShell":  # review F11: the same restore, patch and move forms
             plain = powershell_command(command)
             found = _bash_writes(
@@ -3493,13 +3523,14 @@ def proof_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> st
                 more=lambda words: [*_powershell_targets(words), *_self_targets(words)],
                 targets=_powershell_writes,
                 folder=_ps_folder,
+                icase=icase,
             )
             found = found or _patch_write(plain, cwd)
             if found is None and len(command) <= MAX_COMMAND:
                 found = _dotnet_writes(command.replace("\\", "/"), cwd)  # GUARD-SHELL-AC03
             return found
         # GUARD-SELF-AC01, AC03: `chmod`, move sources, git restores and readable patches.
-        found = _bash_writes(command, cwd, names=names, more=_self_targets)
+        found = _bash_writes(command, cwd, names=names, more=_self_targets, icase=icase)
         return found or _patch_write(command, cwd)
     if tool not in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
         return None
@@ -3745,9 +3776,9 @@ def human_only_reason(name: str, command: str, host: str | None = None, cwd: str
         host in BANG_HOSTS
         and name in ("--force", GH_REVIEW, GH_API)
         and len(typed) <= MAX_SHOWN
-        and "\n" not in typed
-        and "\r" not in typed
-    ):  # MINOR-CLEANUP-AC09: the `!` form, never cut or broken
+        and not any(char in typed for char in BANG_BREAKS)
+        and not any(sub in typed for sub in ("$(", "<(", ">("))
+    ):  # MINOR-CLEANUP-AC09, GUARD-HINT-AC02: the `!` form only for one simple command
         return f"{head} {_host_ask(str(host), [typed])}"
     if name in SLASH_COMMANDS:  # OWNER-COMMANDS-AC04: the owner types the slash command
         return f"{head} Ask the owner to type {SLASH_COMMANDS[name]}, then check the result."
@@ -3763,6 +3794,9 @@ def human_only_reason(name: str, command: str, host: str | None = None, cwd: str
 # a line starting with `!` as a shell command (checked in their docs 2026-12-27).
 HOSTS = ("codex", "copilot", "gemini")
 BANG_HOSTS = ("codex", "copilot")
+# GUARD-HINT-AC02: characters that chain or substitute commands; a typed line
+# holding one gets the terminal form, not the `!` form.
+BANG_BREAKS = ";&|`\n\r"
 OWNER_CLI = ".specone/bin/specone"
 # The words that start each owner command, and the CLI words the owner types.
 OWNER_WORDS = {
@@ -4198,39 +4232,26 @@ def _ps_statement_end(command: str, start: int) -> int:
 PS_WORD_BREAKS = " \t\r\n;(){},|&"
 
 
-def _ps_name_start(command: str, end: int) -> int:
-    """Where the run of `$name` characters (letters, digits, `_`, `:`) that ends at `end` starts."""
-    start = end
-    while start > 0 and (command[start - 1].isalnum() or command[start - 1] in "_:"):
-        start -= 1
-    return start
-
-
 def _ps_comment_start(command: str, index: int) -> bool:
-    """Whether a `#` at `index` starts a comment: at a word break, or after an assignment `=`.
+    """Whether a `#` at `index` starts a comment: at a word break.
 
-    In `--opt=#x` the `#` is part of the word; in `$x =#` and `$x=#` it starts a
-    comment. A lone `=` starts one only after a `$name` word (MINOR-CLEANUP-AC02):
-    in `Write-Output =# x` or `${x} =# x` the text after it is code (fail closed).
+    A `#` right after `=` is read as code (GUARD-HINT-AC01): `--opt=#x` is one
+    word, and in `$x =# y` or `$x=# y` the text after it is code.
     """
-    before = command[index - 1 : index]
-    if before != "=":
-        return before in ("", *PS_WORD_BREAKS)
-    start = _ps_name_start(command, index - 1)
-    if start < index - 1:  # `$x=#`
-        return command[start - 1 : start] == "$"
-    if command[start - 1 : start] not in ("", *PS_WORD_BREAKS):
-        return False
-    end = start
-    while end > 0 and command[end - 1] in " \t":
-        end -= 1
-    if end == start:  # `=` right after a word break that is no space: no `$name` before it
-        return False
-    name = _ps_name_start(command, end)
-    return (
-        name < end
-        and command[name - 1 : name] == "$"
-        and command[name - 2 : name - 1] in ("", *PS_WORD_BREAKS)
+    return command[index - 1 : index] in ("", *PS_WORD_BREAKS)
+
+
+def _ps_unclear_hash(command: str) -> int:
+    """The index of the first `#` right after a character that is not a word break, else -1.
+
+    GUARD-HINT-AC05 (round 7, review F16, F18): PowerShell may start a comment
+    there (`$x = 1 +# '`) while the guard reads on. Every such `#` counts, also
+    the `#` of `<#` and `#>` and one inside a string or comment: no block tracking
+    (fail closed).
+    """
+    return next(
+        (i for i, char in enumerate(command) if char == "#" and not _ps_comment_start(command, i)),
+        -1,
     )
 
 
@@ -4242,7 +4263,8 @@ def _ps_skip(command: str, index: int) -> int:
     if command.startswith("<#", index):
         end = command.find("#>", index + 2)
         return len(command) if end < 0 else end + 2
-    if command[index] == "#" and _ps_comment_start(command, index):  # review F40, F41
+    # review F40, F41
+    if command[index] == "#" and _ps_comment_start(command, index):
         end = command.find("\n", index)
         return len(command) if end < 0 else end
     return index
@@ -4294,7 +4316,7 @@ def _ps_quoted(command: str) -> list[bool]:
             inside += [True, True]
             index += 2
             continue
-        elif (end := _ps_skip(command, index)) > index:  # a here-string or a comment is text
+        elif (end := _ps_skip(command, index)) > index:  # here-string, comment
             inside += [True] * (end - index)
             index = end
             continue
@@ -4319,8 +4341,11 @@ def _powershell_inner(command: str) -> list[str]:
     """The joined literal code `iex`, `&` and `powershell -Command` get (GUARD-SHELL-AC03)."""
     found: list[str] = []
     quoted = _ps_quoted(command)
+    # GUARD-HINT-AC01, AC05, fail closed: a runner after an unclear `#` (`=#`, `+#`,
+    # `'a'#`) is code, since PowerShell may read that `#` as a comment start.
+    unclear = _ps_unclear_hash(command)
     for match in PS_RUNNERS.finditer(command):
-        if quoted[match.start()]:
+        if quoted[match.start()] and not 0 <= unclear < match.start():
             continue  # spec sync: `&` or `iex` inside a quoted string is text
         rest = command[match.end() : _ps_statement_end(command, match.end())]
         joined = _ps_join(rest).strip()
@@ -4347,10 +4372,30 @@ def inner_commands(tool: str, command: str) -> list[tuple[str, str]]:
 DOLLAR_QUOTE = re.compile(r"\$(?=['\"])")
 
 
+def _decoded(text: str) -> str:
+    """The text once ANSI-C escapes, `$` before a quote and quotes are gone (review F13)."""
+    return RAW_QUOTES.sub("", DOLLAR_QUOTE.sub("", _ansi_c(text)))  # review F14: `spec$'o'ne`
+
+
 def _names_specone(text: str) -> bool:
     """Whether text names specone once quotes and backslashes are gone (review F14)."""
-    plain = DOLLAR_QUOTE.sub("", _ansi_c(text))  # review F14: `spec$'o'ne`
-    return "specone" in RAW_QUOTES.sub("", plain).lower()
+    return "specone" in _decoded(text).lower()
+
+
+PS_CODE_ESCAPE = re.compile("`" + PS_CODE_POINT.pattern)
+
+
+def _names_pathspecs(text: str) -> bool:
+    r"""Whether text names `PATHSPECS` as is or once decoded (GUARD-HINT-AC03, review F3).
+
+    Round 7 (review F17, F19), in every call: each `` `u{hex} `` becomes its
+    character, then every backtick goes, then `_decoded` (`$'...'`, quotes).
+    `_decoded(text)` with backticks kept is a form too, so bash `$'\c`'` still
+    ends the `$'...'` text (review F22); extra forms only add matches.
+    """
+    decoded = _decoded(PS_CODE_ESCAPE.sub(_code_point, text).replace("`", ""))
+    forms = (text, _decoded(text), decoded)
+    return any(ICASE_NAME in form.upper() for form in forms)
 
 
 DOTNET_WRITE = re.compile(
@@ -4646,7 +4691,10 @@ def _decide_nested(
             if any(text.strip() for _, text in inner[room:]):  # review F1, F11: fail closed
                 return _human_only_deny(command, host, where)(TOO_COMPLEX)
             for inner_tool, text in inner[:room]:
-                deeper.append((inner_tool, {"command": text}))
+                # GUARD-HINT-AC03: the text anywhere in the call reaches the nested string.
+                # review F3: also once quotes and backslashes are gone
+                icase = data.get(ICASE_KEY) is True or _names_pathspecs(command)
+                deeper.append((inner_tool, {"command": text, ICASE_KEY: icase}))
             seen += len(inner)
         level = deeper
         if not level:

@@ -168,6 +168,12 @@ The detailed log of how 0.1.0 was built is in
   case-blind matching, checks an approval body that curl or wget reads
   from a file inside the project, and treats `service-account*.json` and
   `*-service-account*.json` as secret files (GUARD-GAPS-THREE).
+- The guard reads PowerShell `=#` and any `#` not after a word break as
+  code, so a human-only command after `+#` is refused; it refuses a
+  proof-file rollback when `PATHSPECS` appears before it or in it, also
+  split or escaped; Codex and Copilot get the `!` hint only for one
+  simple command, and a successful approve or waive ends with
+  `Next: tell your agent "continue <IDs>"` (GUARD-HINT).
 
 ### Evals
 
