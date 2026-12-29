@@ -1093,13 +1093,19 @@ def skills_main(path: Path, *, check: bool) -> int:
 def releases_text(releases: Mapping[str, Sequence[Mapping[str, str]]]) -> str:
     """Writes the release hash list as JSON with one line per release.
 
-    The file ships in the dist, so it holds no indentation (DIST-SIZE-AC01).
+    The file ships in the dist, so it stays small (DIST-SIZE-AC01): no indentation,
+    and each hash is written once, in the `#` list; a release names its place there.
     """
+    place: dict[str, int] = {}
     skills = []
     for name in sorted(releases):
-        lines = (json.dumps(r, sort_keys=True, separators=(",", ":")) for r in releases[name])
+        lines = []
+        for release in releases[name]:
+            row = {file: place.setdefault(release[file], len(place)) for file in sorted(release)}
+            lines.append(json.dumps(row, separators=(",", ":")))
         skills.append(f"{json.dumps(name)}:[\n" + ",\n".join(lines) + "\n]")
-    return "{\n" + ",\n".join(skills) + "\n}\n"
+    table = '"#":[\n' + ",\n".join(json.dumps(value) for value in place) + "\n]"
+    return "{\n" + ",\n".join([table, *skills]) + "\n}\n"
 
 
 def releases_main(path: Path, *, check: bool) -> int:

@@ -589,7 +589,8 @@ def load_releases(path: Path) -> dict[str, list[ReleaseMap]]:
     Returns:
         Skill name to its per-release maps of relative POSIX path to SHA-256;
         `{}` when the file is missing, unreadable, not JSON or the wrong shape,
-        so no copy counts as untouched (SKILL-UPGRADE-AC02).
+        so no copy counts as untouched (SKILL-UPGRADE-AC02). A value may be a
+        number: its place in the `#` list, which holds each hash once.
     """
     try:
         data = json.loads(path.read_bytes().decode("utf-8"))
@@ -597,10 +598,18 @@ def load_releases(path: Path) -> dict[str, list[ReleaseMap]]:
         return {}
     if not isinstance(data, dict):
         return {}
+    table = data.pop("#", [])
+    if not isinstance(table, list):
+        return {}
+    numbered = dict(enumerate(table))
     for maps in data.values():
         if not isinstance(maps, list):
             return {}
         for release in maps:
+            if isinstance(release, dict):
+                for name, value in release.items():
+                    if type(value) is int:
+                        release[name] = numbered.get(value)
             if not isinstance(release, dict) or not all(
                 isinstance(v, str) for v in release.values()
             ):

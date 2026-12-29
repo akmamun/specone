@@ -29,6 +29,7 @@ from typing import Any
 from unittest import mock
 
 from specone import __version__
+from specone.tools import load_releases
 from tests.git_support import REPO, commit_all, copy_specone, git, git_env, path_env
 from tests.git_support import run as run_cmd
 from tests.support import POSIX_ONLY, rmtree_force
@@ -556,12 +557,12 @@ class SkillReleasesTest(DistTestCase):
             repo: The repository.
 
         Returns:
-            The parsed JSON.
+            The list as init reads it: skill name to its per-release hash maps.
         """
         path = repo / RELEASES
         self.assertTrue(path.is_file(), f"{RELEASES} was not written")
-        data: dict[str, Any] = json.loads(path.read_bytes().decode("utf-8"))
-        self.assertIsInstance(data, dict)
+        data: dict[str, Any] = dict(load_releases(path))
+        self.assertTrue(data)
         return data
 
     def past_head_tag(self, repo: Path) -> None:
@@ -635,8 +636,9 @@ class SkillReleasesTest(DistTestCase):
         before = path.read_bytes()
         # One line per release and no indentation: the file ships in the dist (DIST-SIZE).
         text = before.decode("utf-8")
-        shown = [n for maps in self.load(repo).values() for r in maps for n in r.values()]
-        self.assertEqual([h for h in re.findall(r"[0-9a-f]{64}", text)], shown)
+        # Each hash is written once, in the `#` list.
+        shown = {n for maps in self.load(repo).values() for r in maps for n in r.values()}
+        self.assertEqual(sorted(re.findall(r"[0-9a-f]{64}", text)), sorted(shown))
         releases = sum(len(maps) for maps in self.load(repo).values())
         self.assertEqual(sum(line.startswith('{"') for line in text.splitlines()), releases)
         self.assertNotIn("  ", text)
