@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SELF",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -1021,6 +1021,15 @@
       "by": "specone",
       "note": "green after fix round 2",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T10:19:19Z",
+      "by": "specone",
+      "note": "third round: clear copies by a strict allowlist",
+      "rework": true,
       "forced": false
     }
   ],

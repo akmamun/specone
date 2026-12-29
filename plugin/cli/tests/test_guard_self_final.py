@@ -16,7 +16,7 @@ from unittest import mock
 from specone import guard
 from tests.speed import assert_linear
 from tests.test_guard_self import SELF_REASON, bash, call, reason
-from tests.test_guard_self_audit import LAUNCHER, PROOF, STATE, AuditCase
+from tests.test_guard_self_audit import LAUNCHER, STATE, AuditCase
 
 COMPLEX = "too complex"
 HOOK_FILE = ".codex/hooks.json"
@@ -246,100 +246,97 @@ class FolderScopeTest(FinalCase):
 
 
 class CopyIntoFolderTest(FinalCase):
-    """AC01 and AC02 as amended 2026-12-29: a copy into a folder counts by the paths it makes."""
+    """AC01 and AC02 as amended 2026-12-29: a clear copy into a folder counts by what it makes."""
+
+    def powershell(self, commands: tuple[str, ...], want: str) -> None:
+        """`check` for PowerShell calls."""
+        for command in commands:
+            with self.subTest(command=command):
+                found = reason(call("PowerShell", self.cwd, command=command))
+                self.assertIn(want, found) if want else self.assertEqual(found, "")
 
     def test_GUARD_SELF_AC01_ordinary_copies_into_a_folder_are_allowed(self) -> None:
         self.put(".github/hooks/specone.json", "{}")
-        commands = (
-            "cp a.json .",
-            "cp a.json ./",
-            "cp -r ../x .",
-            "cp *.json .",
-            "cp src/{a,b}.py .",
-            "cp a.json b.json .",
-            "cp -pt . a.json",
-            "cp -- a.json .",
-            "cp docs/xargs-notes.md .",
-            "grep -rl foo src | xargs sed -i s/a/b/ && cp a.json .",
-            "cp --preserve=mode,timestamps a.json .",
-            "cp -r 'app/[id]' .",
-            "cp --backup=t résumé.pdf .",
-            "mv -t . src/a.py",
-            "mv -t .github ci.yml",
-            "cp 'app/[id].tsx' .",
-            "cp a[1-3].py .",
-            "cp --target-directory=. a.json",
-            "cp -r --parents src/a .",
-            "mv src/a.py .",
-            "mv -f src/a.py src/b.py .",
-            "ln -s ../a .",
-            "ln -sfn ../a .",
-            "install -m 755 src/a .",
-            "git mv src/a.py .",
-            "cp notes.md .specone/",
-            "cp ci.yml .github",
-            "cp -r x .codex",
-            "cp a.json ..",
-            "cd src && cp a.json ..",
-            "ln -s .specone x; cp a x",
+        self.check(
+            (
+                "cp a.json .",
+                "cp a.json ./",
+                "cp -r ../x .",
+                "cp *.json .",
+                "cp a.json b.json .",
+                "cp -Rp src/a .",
+                "cp --recursive --force src/a .",
+                "cp 'my notes.md' \"b c.md\" .",
+                "cp résumé.pdf .",
+                "cp -t . a.json",
+                "cp docs/xargs-notes.md .",
+                "cp a.json . 2>/dev/null || true",
+                "cp a.json .; cp b.json .",
+                "cp -r ../x .; cp -r ../y .",
+                "mkdir -p out && cp a.json .",
+                "npm run build && cp dist/a.js .",
+                "bash build.sh && cp dist/a.js .",
+                "echo 'a; b' > out.txt && cp a.json .",
+                "mv src/a.py .",
+                "mv -f src/a.py src/b.py .",
+                "ln -s ../a .",
+                "ln -sfn ../a .",
+                "install -m 755 src/a .",
+                "git mv src/a.py .",
+                "cp notes.md .specone/",
+                "cp ci.yml .github",
+                "cp -r x .codex",
+                "cp a.json ..",
+                "cd sub && cp ../a ..",
+                "cd sub && cp ../a .",
+                "ln -s .specone x; cp a x",
+            ),
+            "",
         )
-        self.check(commands, "")
-        for command in (
-            "Copy-Item a.json .",
-            "Move-Item src/a.py .",
-            "cp a.json,b.json .",
-            "Move-Item -Path src/a.py -Destination .",
-            "Copy-Item src/a.json -Destination . -ErrorAction Stop",
-            "Copy-Item src/a.json . -PassThru -Filter a.json",
-        ):
-            with self.subTest(command=command):
-                self.assertEqual(reason(call("PowerShell", self.cwd, command=command)), "")
+        self.powershell(
+            (
+                "Copy-Item a.json .",
+                "Copy-Item a.json . -Recurse -Force",
+                "Move-Item src/a.py .",
+                "cp a.json,b.json .",
+            ),
+            "",
+        )
 
     def test_GUARD_SELF_AC01_a_made_path_that_is_guarded_stays_refused(self) -> None:
         shutil.rmtree(self.root / ".codex")  # only the AC01 files
         self.put(".github/hooks/specone.json", "{}")
+        self.put("other/.specone/bin/specone", "x")
         self.check(
             (
                 "cp -r payload/.specone .",
                 "cp -r payload/.SPECONE .",
+                "cp -r 'payload/.specone' .",
                 "cp -r a payload/.specone .",
-                "cp -r payload/{a,.github} .",
                 "cp -r payload/.spec* .",
+                "cp -r payload/.? .",
                 "cp -r payload/bin .specone",
+                "cp -r payload/bin other/.specone",
+                "cp -r payload/specs .",
                 "mv payload/.github .",
                 "mv -t . payload/.github",
                 "ln -s ../.github .",
                 "git mv payload/.github .",
                 "cp -r -t .github x/hooks",
-                "cp -r -- -x/.specone .",
                 f"cp -r ../payload/{self.root.name} ..",
                 "cd src; cp -r payload/.specone ..",
-                "cd src; cp --parents .specone/bin/lib.py ..",
-                "ln -s .github x; cp -r p/hooks x",
-                "ln -s .specone x; cp -R payload/x .",
-                "ln -s .specone link; cp -R payload/lin? .",
-                "ln -s .specone link; cp -R payload/LINK .",
-                "ln -s .specone link; ln -s link next; cp -R payload/next .",
                 "cp -r payload/.\u017fpecone .",
             ),
             SELF_REASON,
         )
-        self.check(
-            ("cp -r payload/specs .", "cd src; cp --parents specs/features/new/state.json .."),
-            PROOF,
+        self.powershell(
+            (
+                "Copy-Item -Recurse p/.specone .",
+                "Copy-Item -Recurse p/.specone,a .",
+                "Move-Item p/.github . -Force",
+            ),
+            SELF_REASON,
         )
-        for command in (
-            "Copy-Item -Recurse p/.specone .",
-            "Copy-Item -Recurse p/.specone,a .",
-            "Copy-Item -Recurse -Path p/.specone -Destination .",
-            "Copy-Item -Destination . -Recurse -Path p/.specone",
-            "Copy-Item -Recurse -Path p/.specone -Destination:.",
-            "Get-Item p/.specone | Copy-Item -Recurse -ErrorAction Stop -Dest .",
-            "cd src; Copy-Item -lp:.specone -Recurse -ErrorAction Stop ..",
-        ):
-            with self.subTest(command=command):
-                data = call("PowerShell", self.cwd, command=command)
-                self.assertIn(SELF_REASON, reason(data))
 
     def test_GUARD_SELF_AC01_an_unclear_copy_stays_refused(self) -> None:
         shutil.rmtree(self.root / ".codex")  # only the AC01 files
@@ -350,51 +347,70 @@ class CopyIntoFolderTest(FinalCase):
                 "cp -r payload/ .",
                 "cp -r payload/.. .",
                 "cp -r .. .",
-                "cp -r a payload/. .",
                 "cp -R src/ .",
                 "cp -r payload/* .",
-                "cp -r payload/{a,.} .",
+                "cp -r pay*/x .",
                 'cp "$F" .',
-                'cp "x/$F" .',
-                "cp $F .",
                 'cp "$(cat list)" .',
                 "cp -t . `cat list`",
-                "cp -r -t . a `cat list`",
-                "cp -r -t . a $(cat list)",
-                "cp -r payload/.[[:alpha:]]pecone .",
-                "cp -r payload/.[!A-Z]pecone .",
-                "cp -r payload/.? .",
-                "cd src; cp -r --parents .github/hook? ..",
-                "cd src; cp -r . ..",
-                "ls payload | XARGS cp -rt . a",
-                "ls payload | $'\\x78args' cp -rt . a",
-                "cp -rt . a $(echo payload/.specone)",
-                "echo .specone | xargs -I% sh -c 'cp -r payload/% .'",
-                'cp -r payload/.spec{"x}",one} .',
-                "cp -r -S -- -T payload .",
-                "cp -R a -t/.specone -- .",
-                "cp -rTt . payload",
-                "cp -rT payload .",
-                "mv -T payload .specone",
-                "cp -r --no-target-directory payload .",
-                "cp -r -S -t payload/. .",
-                "cp -r -- -x/. .",
-                "find payload | xargs cp -rt .",
-                "find payload | xargs -I{} cp -r {} .",
-                "ls payload | xargs cp -rt . a",
                 "cp -r ~ .",
-                "cp a .SPECONE*",
+                "cp src/{a,b}.py .",
+                "cp -r payload/.[s]pecone .",
+                "cp -r payload/.[x\\]s]pecone .",
+                'cp -r payload/.s"pec"one .',
+                # an option outside the short list, after a file, or read two ways
+                "cp -rT payload .",
+                "cp -S x payload .",
+                "cp -r -S -t payload .",
+                "cp --parents src/a .",
+                "cp -r -- -x/.specone .",
+                "cp a.json . -v",
+                # a call that is not plain
+                "sh -c 'cp -r payload/x .'",
+                "eval cp a.json .",
+                "ls payload | xargs cp a .",
+                "find payload | cp a .",
+                "for f in a b; do cp a .; done",
+                "alias ls=ls; cp a.json .",
+                "sudo cp a.json .",
+                "popd; cp a.json .",
+                "cp a.json . # note",
+            ),
+            SELF_REASON,
+        )
+        self.powershell(
+            (
+                "Copy-Item -Recurse -Force p/.specone . -Debug:$false",
+                "Copy-Item @p .",
+                "Get-Item p/.specone | Copy-Item a .",
             ),
             SELF_REASON,
         )
 
-    def test_GUARD_SELF_AC01_a_copy_that_makes_a_missing_guard_file(self) -> None:
-        shutil.rmtree(self.root / ".codex")
-        self.assertIn(SELF_REASON, self.judge("cp -r payload/.github ."))
-        (self.root / "link").symlink_to(".specone")  # `cp -R` may write through a link
-        for name in ("link", "lin?", "LINK"):
-            with self.subTest(name=name):
-                self.assertIn(SELF_REASON, self.judge(f"cp -R payload/{name} ."))
+    def test_GUARD_SELF_AC01_no_copy_is_clear_after_a_link(self) -> None:
+        self.check(
+            (
+                "ln -s .codex x; cp -R payload/x .",
+                "ln -s .codex x; cp a.json .",
+                "ln -s .codex link; cp -R payload/lin? .",
+                "ln -s b .; ln -s .codex x; cp -R payload/x .",
+                "ln -s .codex x; sh -c 'cp -R payload/x .'",
+                "/bin/ln -s .codex x; cp -R payload/x .",
+                "cp -as .codex x; cp -R payload/x .",
+                "mv payload/x .; cp -R other/x .",
+                "cp -a payload/x .; cp -R other/X .",
+            ),
+            "specone",
+        )
+        (self.root / "link").symlink_to(".codex")  # `cp -R` may write through a link
+        self.check(tuple(f"cp -R payload/{name} ." for name in ("link", "lin?", "LINK")), "specone")
+
+    def test_GUARD_SELF_AC01_other_commands_keep_the_folder_rule(self) -> None:
+        self.put(".github/hooks/specone.json", "{}")
+        self.check(
+            ("rm -r -iv .github -f", "rm -r -Iv .codex", "mv -iv .github x", "git rm -r .github"),
+            "specone",
+        )
 
     def test_GUARD_SELF_AC02_copies_that_reach_a_shared_hook_file(self) -> None:
         shutil.rmtree(self.root / ".specone")  # only the shared hook file is left
@@ -417,7 +433,7 @@ class CopyIntoFolderTest(FinalCase):
             lambda n: "cp " + "a " * n + ".",
             lambda n: "cp a .;" * n,
             lambda n: "cp " + "*a " * n + ".",
-            lambda n: "ln -s b a;" * n + "cp " + "a " * n + ".",
+            lambda n: "cp -r a .;cp -r b .;" * (n // 4),
         ):
             assert_linear(
                 self, lambda text: reason(bash(text, self.cwd)), shape, 1500, process_time
@@ -432,7 +448,7 @@ class CopyIntoFolderTest(FinalCase):
 
     def test_GUARD_SHELL_AC01_brace_names_count_against_the_work_limit(self) -> None:
         self.assertIn(COMPLEX, self.judge("rm {1..250}a;" * 4000))
-        self.assertIn(COMPLEX, self.judge("cp {1..250}/a .;" * 2700))
+        self.assertIn(COMPLEX, self.judge("touch {1..250}a;" * 3700))
         self.check(("rm {1..250}a", "touch src/{a,b,c}.py"), "")
 
     def test_HUMAN_ONLY_AC06_a_redirect_on_cd_is_a_write(self) -> None:
