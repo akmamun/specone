@@ -32,12 +32,13 @@ never checks them.
 
 ## Requirements
 
-- When the repository path has a space, the system shall stop `make`
-  with a message that says to move it.
+- When the repository path has a space or a character that a shell can read
+  as code, the system shall stop `make` with a message that says to move it.
 - When a Node seed runs its tests, the system shall use a command that
   finds every test file on Node 22 and newer, through `sh` and `cmd.exe`.
 - When a release tag is pushed, the system shall stop the release unless
-  `os-tests (macos-latest)` passed on the tagged commit.
+  `os-tests (macos-latest)` passed on the tagged commit and that commit is on
+  the first-parent history of `main`.
 
 ## Acceptance criteria
 
@@ -48,11 +49,13 @@ never checks them.
 - **Then** `make` prints `the repository path has a space; move the
   repository to a path without spaces` and exits with a nonzero code
   before it runs any tool
-- **And** when the path has a character that a shell can read as code (a tab,
-  a line break or one of ``$ ` " ' \ ; & | < > ( ) * ? [ ] { } ! # ~ %``),
-  they stop the same way with `the repository path has a character that the
-  shell can read as code; move the repository`, and the path never becomes
-  shell text
+- **And** when the path has no space but a character that a shell can read
+  as code (a tab, a line break or one of ``$ ` " ' \ ; & | < > ( ) * ? [ ]
+  { } ! #``), they stop the same way with `the repository path has a
+  character that the shell can read as code; move the repository`
+- **And** every other target that puts the path in a shell command (such as
+  `make coverage` or `make lint`) stops the same way for both cases, so the
+  path never becomes shell text
 - **And** in any other path, also one with letters such as `é`, every target
   works as before
 
@@ -76,15 +79,18 @@ never checks them.
   stops with an error unless an `os-tests (macos-latest)` run that GitHub
   Actions made (app `github-actions`), from a check suite on `main`,
   finished with `success`
-- **And** a step after the checkout stops with an error unless `git rev-list
-  --first-parent origin/main` lists the tagged commit, so the head commit of
-  a merged pull request is never released
+- **And** a step after the checkout and before `make dist` stops with an error
+  unless `git rev-list --first-parent origin/main` lists the tagged commit,
+  also when `origin/main` cannot be read, so the head commit of a merged pull
+  request is never released
 - **And** the `publish` job's permissions add only `checks: read`; the
   other jobs still hold no token (RELEASE-GUARD-AC02)
 
 ## Constraints and non-goals
 
 - No new dependency and no new CI action.
+- AC03 is stricter than RELEASE-GUARD-AC01: that check accepts any commit
+  that `main` contains, `publish` only first-parent commits.
 - With no matching test file the command runs 0 tests and exits 0.
 - Not covered: making the tests themselves work in a path with a space.
   The kernel cannot run a `#!` line that holds a space.
