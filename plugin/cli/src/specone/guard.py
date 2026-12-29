@@ -551,7 +551,7 @@ def _notes_target(word: guard_text.Word, call: str) -> bool:
         return False  # a plain relative one is left to PLAIN_TARGET
     if not word.raw and call[word.start + 1 : word.end - 1] != path:
         return False  # not one whole quoted word
-    if not path or path.startswith(("~", "-")) or NOT_IN_TARGET.search(path):
+    if path in ("", "/dev/null") or path.startswith(("~", "-")) or NOT_IN_TARGET.search(path):
         return False
     hidden = any(part.startswith(".") for part in path.split("/"))
     return not (hidden or path.endswith("/") or _reader_name(path))
