@@ -181,17 +181,19 @@ SECRET_ESCAPED_RE = re.compile(
     r"(?P=q)(?:(?!(?P=q))[^\r\n]){8,}(?P=q)"
 )
 _MASK_CODE = r"\g<head>\g<q>***\g<q>"
-# Every assignment above and these: a default in `os.environ.get("API_KEY", "<v>")`,
-# Go's `const password string = "<v>"` and a type such as `str|None`. The value is
-# only looked at, so a match can start inside the value before it.
+# Every quoted form above but escaped JSON, and these: a default in
+# `os.environ.get("API_KEY", "<v>")`, Go's `const password string = "<v>"` and a type
+# such as `str|None`. The value is only looked at, so a match can start inside the
+# value before it.
 _ANY_TYPE = _TYPE.replace(r" \| ", r" ?\| ?")
 _CALL = r"(?:getenv|environ\.(?:get|setdefault))\([ \t]*"
-_LONG = r"(?:\\.|(?!(?P=q))[^\\\r\n]){8,}"
 SECRET_ANY_RE = re.compile(
-    rf"""(?:(?P<code>(?:{_NAME}[ \t]*(?::(?:[ \t]*{_ANY_TYPE})?[ \t]*)?=[ \t]*(?:os\.)?{_CALL}"""
+    rf"""(?:(?:{_NAME}[ \t]*(?::(?:[ \t]*{_ANY_TYPE})?[ \t]*)?=[ \t]*(?:os\.)?{_CALL}"""
     rf"""["'][\w.-]{{1,128}}|\b{_CALL}["']{_NAME})["'][ \t]*,[ \t]*"""
     rf"""|(?:\b(?:var|const)[ \t]+{_NAME}[ \t]+{_ANY_TYPE}|{_NAME}[ \t]*:(?:[ \t]*{_ANY_TYPE})?)"""
-    rf"""[ \t]*=[ \t]*)|{_NAME}["']?\s*[:=]\s*)(?=(?P<q>["'])(?P<value>{_LONG})(?P=q))"""
+    rf"""[ \t]*=[ \t]*|(?P<k>["']){_NAME}(?P=k)[ \t]*(?:=>|\][ \t]*=)[ \t]*"""
+    rf"""|{_NAME}["']?\s*[:=]\s*)"""
+    r"""(?=(?P<q>["'])(?P<value>(?:\\.|(?!(?P=q))[^\\\r\n]){8,})(?P=q))"""
 )
 # An XML element: `<password><v></password>`.
 SECRET_XML_RE = re.compile(r"<([\w.-]{1,128})>[^<\r\n]{8,}</\1>")
@@ -287,18 +289,15 @@ def _in_text(spans: list[_Span], masks: list[_Span]) -> list[_Span]:
 
 
 def _any_values(text: str) -> list[_Span]:
-    """The values the passes can miss (AUDIT-FIXES-AC04), found in the text as it is.
+    """Every quoted value given to a secret name, found in the text as it is (AC04).
 
-    That is each value of a code form of `SECRET_ANY_RE`, and each one whose
-    assignment starts inside another value (review F4): in `log("token:", user,
-    password="<v>")` the quote after `token:` reads as the start of a value.
+    A pass can take a quote or a name that the next value needs (review F4, F9): in
+    `log("token:", user, password="<v>")` the quote after `token:` reads as the start
+    of a value. Here no value hides the next one.
     """
-    spans: list[_Span] = []
-    end = 0
-    for match in SECRET_ANY_RE.finditer(text):
-        if match["code"] or match.start() < end:
-            spans.append(match.span("value"))
-        end = max(end, match.end("value"))
+    spans = [match.span("value") for match in SECRET_ANY_RE.finditer(text)]
+    for match in SECRET_ESCAPED_RE.finditer(text):
+        spans.append((match.end("head") + 2, match.end() - 2))
     return spans
 
 

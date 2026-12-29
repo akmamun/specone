@@ -2,8 +2,8 @@
 
 ## How we read git output as text
 
-- Use: `plugin/cli/src/specone/secrets.py:1507` (`git_text`: decoded, stripped; None when there is no root, git is missing, fails, times out or prints nothing)
-- Helper: add `or ""` where empty text is wanted; `-z` listings stay on raw `secrets.git`. Never start git another way: `_git_shield` (`plugin/cli/src/specone/secrets.py:1423`) turns off the programs the repository's own config names
+- Use: `plugin/cli/src/specone/secrets.py:1506` (`git_text`: decoded, stripped; None when there is no root, git is missing, fails, times out or prints nothing)
+- Helper: add `or ""` where empty text is wanted; `-z` listings stay on raw `secrets.git`. Never start git another way: `_git_shield` (`plugin/cli/src/specone/secrets.py:1422`) turns off the programs the repository's own config names
 - Paths: `plugin/cli/src/specone/secrets.py`
 
 ## How we pick a spec's base and diff
@@ -394,8 +394,8 @@
 
 ## How the two secret mask copies stay in step
 
-- Use: `plugin/cli/src/specone/secrets.py:394` (`_MASK_PASSES`; the review Action's `secrets.py` runs the same table)
-- Helper: a new pass goes in both tables (MINOR-CLEANUP-AC05 test), after `SECRET_ASSIGN_RE`; `SECRET_ASSIGN_WIDE_RE` stays last, so no pass uncovers a masked value. A new code form goes in `SECRET_ANY_RE`, added last by position. `windows_name` (`plugin/cli/src/specone/secrets.py:1049`) adds a second path check in both, never a replacement
+- Use: `plugin/cli/src/specone/secrets.py:393` (`_MASK_PASSES`; the review Action's `secrets.py` runs the same table)
+- Helper: a new pass goes in both tables (MINOR-CLEANUP-AC05 test), after `SECRET_ASSIGN_RE`; `SECRET_ASSIGN_WIDE_RE` stays last, so no pass uncovers a masked value. A new code form goes in `SECRET_ANY_RE`, added last by position. `windows_name` (`plugin/cli/src/specone/secrets.py:1048`) adds a second path check in both, never a replacement
 - Paths: `plugin/cli/src/specone/secrets.py`, `review/src/specone_review/secrets.py`
 
 ## How a maintainer script runs git in a temp project

@@ -197,6 +197,23 @@
       "move_index": 17,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-FIXES",
+      "command_sha256": "907486b3f8a6957644429ad49ff4499790f10ba0dd04ec751dae4f6fbbb7a46e",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7366b480dceaa8ba3633201894bdab9e884dd437",
+      "dirty": false,
+      "duration_s": 40.295,
+      "started_at": "2026-12-29T11:18:49Z",
+      "output_tail": "python3 scripts/test_spec.py \"AUDIT-FIXES\"\n==== FAILED cli: tests.test_audit_fixes (exit 1) ====\n....F........................\n======================================================================\nFAIL: test_AUDIT_FIXES_AC04_no_text_before_a_form_uncovers_its_value (tests.test_audit_fixes.CodeFormsAC04Test.test_AUDIT_FIXES_AC04_no_text_before_a_form_uncovers_its_value)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 446, in test_AUDIT_FIXES_AC04_no_text_before_a_form_uncovers_its_value\n    self.fail(f\"{copy}: {text!r} gives {masked!r}\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: cli: 'echo \"token:\"***\"password\\\\\": \\\\\"hunter2hunter2\\\\\"}' gives 'echo \"token:\"***\"password\\\\\": \\\\\"hunter2hunter2\\\\\"}'\n\n----------------------------------------------------------------------\nRan 29 tests in 39.403s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 29 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 17,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
