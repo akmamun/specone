@@ -1010,6 +1010,7 @@ RAW_AUDIT_WAIVE = re.compile(r"\baudit\s+waive\b")
 ALL_SLASH = f"`{SLASH['approve']}` or `{SLASH['waive']}`"
 OWNER_SUB = re.compile(r"\bowner\s+(approve|waive|accept)\b")
 VALUE_FLAGS = ("--root",)  # global flags that take a value (command.global_flags)
+GLOBAL_FLAGS = (*VALUE_FLAGS, "--json")  # the CLI flags that may stand before a command
 HELP_WORDS = ("-h", "--help")
 PROOF_FILES = ("state.json", "review.sarif")
 # WAIVER-STORE-AC05: the stored audit waivers; only the CLI writes them, anywhere in the tree.
@@ -1909,6 +1910,8 @@ def _command_index(
             return index
         if variable and fallback is None:
             fallback = index  # `sudo -u "$U" "$P"`: a value, unless no command word follows
+        if fallback == index - 1 and word.split("=", 1)[0] in GLOBAL_FLAGS:
+            return fallback  # `stdbuf -oL "$P" --json approve "$ID"`: the CLI's own flag follows
         if option:
             after_option = True
         elif not wrapped and word in KEYWORDS:

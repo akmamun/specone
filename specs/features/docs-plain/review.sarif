@@ -1404,12 +1404,12 @@
       "properties": {
         "spec_id": "DOCS-PLAIN",
         "last_review": {
-          "commit": "f491ad40a7acfdfd59c6eff4570d2f5b291bd104",
-          "spec_sha256": "aa6001498fd6f6937fb4e2dd99ecb1499ca3cb5db4af46be8fc6065f016b32f6",
+          "commit": "653887fafba72de7b4adbd92b3d19b9937415a5a",
+          "spec_sha256": "2dab20b37a476e4b08dc234b0e4b30aff1fe46f9de22a32663b3712348a05cc9",
           "ac_sha256": "c6cc008375cf0f8c0d831bf3c8b9d44f11bd44905ef2d7793d95a1968502b783",
-          "at": "2026-12-29T12:25:31Z",
+          "at": "2026-12-29T14:19:45Z",
           "lenses": {
-            "spec-compliance": "f491ad40a7acfdfd59c6eff4570d2f5b291bd104",
+            "spec-compliance": "653887fafba72de7b4adbd92b3d19b9937415a5a",
             "security": "f491ad40a7acfdfd59c6eff4570d2f5b291bd104"
           },
           "base_from": "last_review",

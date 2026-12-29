@@ -326,7 +326,7 @@ eyes and not as proof.
 
 ### Bench-proven classes
 
-Bench set 1 measured 11 classes and one dependency case on 2026-12-24 (see
+Bench set 1 measured 11 classes and one dependency case on 2026-12-29 (see
 [What the security check finds](#what-the-security-check-finds)). They
 are SQL injection, command injection, code injection with `eval`, path
 traversal, XSS, a broken access check, a hardcoded credential, SSRF, weak
