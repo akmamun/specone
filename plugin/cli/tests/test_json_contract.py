@@ -258,6 +258,7 @@ class CommandMatrixTests(Case):
             # REVIEW-COST-AC04: since = HEAD (set below); DEMO is not implementing.
             ("findings-fixcheck", ["findings", "fixcheck", SPEC, "--since"], ""),
             ("version", ["--version"], ""),  # INPUT-ROBUST-AC07
+            ("upgrade", ["upgrade", "--dry-run"], ""),  # UPGRADE-CMD: no network (stub below)
         ]
         spec = self.root / spec_rel(SPEC)
         ran: set[str] = set()
@@ -270,7 +271,8 @@ class CommandMatrixTests(Case):
                 git(self.root, "commit", "-qm", "c")
             if name == "findings-fixcheck":  # a real commit for `--since`
                 argv = [*argv, git(self.root, "rev-parse", "HEAD")]
-            with self.subTest(schema=name):
+            offline = mock.patch("specone.update.fetch_latest", return_value=(None, "network"))
+            with self.subTest(schema=name), offline:
                 _code, payload = self.cli(argv, stdin)
                 if name == "owner":  # prints the payload of the command it runs
                     self.assertEqual(check(payload, load_schema("owner-1")), [])

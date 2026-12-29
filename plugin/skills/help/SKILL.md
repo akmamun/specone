@@ -96,7 +96,7 @@ Never run `specone next` here, and write no `Next:` line.
    project launcher. Do not guess or substitute another command. If the CLI
    reports an unknown command, show the CLI error and supported choices.
    Preserve all existing command gates:
-   never run `approve`, `findings waive`, `audit waive` or `owner`
+   never run `approve`, `findings waive`, `audit waive`, `owner` or `upgrade`
    (human-only: show their `cli_command` to run in a terminal, never offer
    to run them), and never approve a pull request.
 5. **Last line.** End the reply with exactly this line:

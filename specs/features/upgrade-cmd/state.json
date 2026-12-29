@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "UPGRADE-CMD",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -27,7 +27,42 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "24516d738bb2f9eb68bcffd2d260ca3b05431df2",
+      "dirty": false,
+      "duration_s": 3.883,
+      "started_at": "2026-12-29T10:33:59Z",
+      "output_tail": "t_and_names_the_owner_form) (command='.specone/bin/specone --root . upgrade --json')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 534, in test_UPGRADE_CMD_AC05_guard_refuses_it_and_names_the_owner_form\n    self.assertTrue(refused, command)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : .specone/bin/specone --root . upgrade --json\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC05_guard_refuses_it_and_names_the_owner_form (tests.test_upgrade_cmd.PersonOnlyAC05Test.test_UPGRADE_CMD_AC05_guard_refuses_it_and_names_the_owner_form) (command='cd x && python3 -m specone upgrade')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 534, in test_UPGRADE_CMD_AC05_guard_refuses_it_and_names_the_owner_form\n    self.assertTrue(refused, command)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : cd x && python3 -m specone upgrade\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC05_guard_refuses_it_and_names_the_owner_form (tests.test_upgrade_cmd.PersonOnlyAC05Test.test_UPGRADE_CMD_AC05_guard_refuses_it_and_names_the_owner_form) (command=\"specone 'upgrade\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 534, in test_UPGRADE_CMD_AC05_guard_refuses_it_and_names_the_owner_form\n    self.assertTrue(refused, command)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : specone 'upgrade\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC05_guard_refuses_it_and_names_the_owner_form (tests.test_upgrade_cmd.PersonOnlyAC05Test.test_UPGRADE_CMD_AC05_guard_refuses_it_and_names_the_owner_form)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 541, in test_UPGRADE_CMD_AC05_guard_refuses_it_and_names_the_owner_form\n    self.assertIn(\"`! .specone/bin/specone upgrade`\", reason)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`! .specone/bin/specone upgrade`' not found in ''\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC04_plugin_and_submodule_work_there (tests.test_upgrade_cmd.WindowsAC04Test.test_UPGRADE_CMD_AC04_plugin_and_submodule_work_there)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 99, in setUp\n    self.mod = load()\n               ~~~~^^\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 66, in load\n    raise AssertionError(\"specone.self_upgrade missing\") from None\nAssertionError: specone.self_upgrade missing\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC04_uv_and_pipx_print_the_command (tests.test_upgrade_cmd.WindowsAC04Test.test_UPGRADE_CMD_AC04_uv_and_pipx_print_the_command)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 99, in setUp\n    self.mod = load()\n               ~~~~^^\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 66, in load\n    raise AssertionError(\"specone.self_upgrade missing\") from None\nAssertionError: specone.self_upgrade missing\n\n----------------------------------------------------------------------\nRan 27 tests in 1.901s\n\nFAILED (failures=33)\nFAILED: 1 of 1 modules failed (1 modules, 27 tests, 5 workers (load 13.8 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "24516d738bb2f9eb68bcffd2d260ca3b05431df2",
+      "dirty": true,
+      "duration_s": 45.769,
+      "started_at": "2026-12-29T10:51:36Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\nOK: 1 modules, 27 tests, 5 workers (load 25.5 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -71,6 +106,15 @@
       "at": "2026-12-29T10:33:57Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T10:52:23Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }

@@ -984,6 +984,7 @@ HUMAN_ONLY = {
     ("owner",): "owner",  # OWNER-COMMANDS-AC01: the owner skills' own command
     # STATE-MERGE: git runs the merge driver; an agent running it writes any state.json.
     ("state", "merge"): MERGE_DRIVER,
+    ("upgrade",): "upgrade",  # UPGRADE-CMD-AC05: it installs software
 }
 # OWNER-COMMANDS-AC04: the slash command a person types for each human-only command.
 SLASH_COMMANDS = {
@@ -1007,7 +1008,7 @@ OPERATOR = re.compile(r"<<<|<<|>>|\$\(|[()`<>]")
 REDIRECTS = ("<<<", "<<", ">>", "<", ">")
 WRITES = (">>", ">")
 SPECONE_WORD = re.compile(r"\bspecone\b", re.IGNORECASE)
-RAW_KEYWORD = re.compile(r"\b(approve|waive|accept|owner|state\s+merge)\b|--force(?![\w-])")
+RAW_KEYWORD = re.compile(r"\b(approve|waive|accept|owner|upgrade|state\s+merge)\b|--force(?![\w-])")
 RAW_QUOTES = re.compile(r"[\\\"']")
 RAW_VARIABLE = re.compile(r"\$(?:[A-Za-z_0-9@*]|\{[A-Za-z_0-9@*])")  # GUARD-GAPS-TWO-AC05
 RAW_HUMAN_WORD = re.compile(r"\b(approve|waive|accept|owner|state\s+merge)\b")
@@ -2033,7 +2034,8 @@ COMMAND_NAMES = frozenset(
     {
         "adopt", "amend", "approve", "audit", "branch", "context", "findings", "guard",
         "handoff", "init", "knowledge", "lane", "map", "metrics", "new", "next", "owner",
-        "pr", "stack", "state", "status", "superpowers", "testrun", "trace", "validate",
+        "pr", "stack", "state", "status", "superpowers", "testrun", "trace", "upgrade",
+        "validate",
     }
 )  # fmt: skip
 
@@ -4275,8 +4277,11 @@ def human_only_reason(name: str, command: str, host: str | None = None, cwd: str
         name = "audit waive"  # WAIVER-HUMAN-AC04: an unsplit line names the advisory form
     head = (
         f"specone: `{name}` is a human-only command (approve, findings waive, audit waive, "
-        "owner, --force, approving a pull request with gh); an agent never runs it."
+        "owner, upgrade, --force, approving a pull request with gh); an agent never runs it."
     )
+    if name == "upgrade":  # UPGRADE-CMD-AC05: no slash command
+        form = _host_ask(host or BANG_HOSTS[0], _owner_commands(name, command, cwd))
+        return f"{head} Show the owner the command on the `Next:` line. {form}"
     sub = OWNER_SUB.search(command) if name == "owner" else None
     if sub:  # OWNER-COMMANDS-AC04: `owner <x>` names only its own slash command
         name = sub.group(1) if sub.group(1) == "approve" else f"findings {sub.group(1)}"
@@ -4315,12 +4320,14 @@ OWNER_WORDS = {
     "findings waive": (("findings", "waive"), ("owner", "waive")),
     "findings accept": (("findings", "accept"), ("owner", "accept")),
     "audit waive": (("audit", "waive"),),
+    "upgrade": (("upgrade",),),
 }
 OWNER_TYPED = {
     "approve": ("approve",),
     "findings waive": ("findings", "waive"),
     "findings accept": ("findings", "waive"),  # WAIVE-ONE-AC07: the waive command
     "audit waive": ("audit", "waive"),
+    "upgrade": ("upgrade",),
 }
 MAX_SHOWN = 500
 
@@ -4355,7 +4362,7 @@ def _owner_args(owner: str, command: str) -> list[str]:
 
 def _owner_commands(name: str, command: str, cwd: str) -> list[str]:
     """The launcher commands the owner types for a refused call (OWNER-INPUT-AC06)."""
-    launcher = OWNER_CLI
+    launcher = "specone" if name == "upgrade" else OWNER_CLI
     # The hook process can run elsewhere. Use the host session's working
     # directory, and keep a lookup failure from suppressing the refusal.
     if cwd and os.path.isabs(cwd):

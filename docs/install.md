@@ -121,7 +121,7 @@ source, such as `#dist` again.
   release, never unreleased work.
 - Upgrade and uninstall: [Upgrade](#upgrade), [Remove](#remove).
 - **New releases:** `specone next` (and `/specone:status`)
-  names a newer release and its update command. Turn it off with
+  names a newer release; `specone upgrade` installs it. Turn it off with
   `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false` (off in CI).
 
 ## Codex in a linked worktree
@@ -190,6 +190,17 @@ git commit -m "chore: add specone"
   `git -c protocol.file.allow=always submodule update --init --depth 1`.
 
 ## Upgrade
+
+Run `specone upgrade` (in a project with the launcher:
+`.specone/bin/specone upgrade`). It finds out how specone was installed,
+shows the commands below, runs them and says what is left to do.
+`specone upgrade --dry-run` only shows them. Only a person runs it; an agent
+is refused. When it is not sure (a pinned plugin, an unknown install, a
+changed submodule, no answer from GitHub), it changes nothing and shows the
+commands. On Windows, run the uv or pipx command yourself: Windows cannot
+replace a program while it runs.
+
+By hand:
 
 - **Claude Code plugin:** `claude plugin marketplace update specone`, then
   `claude plugin update specone@specone`. Restart Claude Code, then update
@@ -475,12 +486,13 @@ works, its limits and other AI tools: [security](security.md#secret-files).
 
 ## Network use
 
-Four commands use the network. `specone audit` sends package names and
+Five commands use the network. `specone audit` sends package names and
 versions to OSV (osv.dev). It never sends packages from a private registry,
 those in `[audit] private_packages`, or Go modules matching `GOPRIVATE` (also read
 from `go env`) ([details](security.md#what-the-audit-checks)).
 `specone approve --pr` reads the spec pull request from GitHub through `gh`,
 with your login. `specone next` asks GitHub's releases API at most once a
-day and sends no project data. `specone pr`, only after your yes, pushes the
+day and sends no project data. `specone upgrade` asks it too, then starts
+`claude`, `uv`, `pipx` or `git`, which download the release. `specone pr`, only after your yes, pushes the
 spec branch and opens a pull request through `gh`. More:
 [SECURITY.md](https://github.com/visieai/specone/blob/main/SECURITY.md).

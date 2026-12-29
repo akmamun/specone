@@ -48,13 +48,15 @@ Next: /specone:fix Stripe key committed in code (src/pay.py:12)
   When the `go` tool is installed, the audit runs `go mod graph` offline
   to name the direct modules that pull in each `// indirect` one.
 - Each version is checked against OSV (osv.dev), a free public database
-  of known vulnerabilities. specone uses the network in four places.
+  of known vulnerabilities. specone uses the network in five places.
   `specone audit` asks OSV. `specone approve --pr` reads the pull request
   from GitHub through `gh`. `specone pr` pushes the spec branch with `git`
   and opens a pull request with the spec's `pr.md` through `gh`, but
   only after you say yes. `specone next` asks GitHub's releases API for the latest
   release, at most once a day. It sends no project data. Turn it off with
   `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false`; CI never asks.
+  `specone upgrade`, which only a person runs, asks the same API, then starts
+  `claude`, `uv`, `pipx` or `git` to download the release.
   The weekly audit workflow
   ([Install details](install.md#weekly-dependency-check)) runs
   `specone audit` in GitHub Actions.

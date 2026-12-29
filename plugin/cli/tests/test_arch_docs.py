@@ -506,7 +506,7 @@ class ProvidersAndMapTest(unittest.TestCase):
         groups = self.groups()
         self.assertEqual(sorted(groups), ["commands", "shared"])
         expected_commands = registering()
-        self.assertEqual(len(expected_commands), 21)
+        self.assertEqual(len(expected_commands), 22)
         self.assertEqual(sorted(groups["commands"]), sorted(expected_commands))
         others = set(modules(CLI_SRC)) - expected_commands - NOT_IN_MAP
         self.assertEqual(sorted(groups["shared"]), sorted(others))

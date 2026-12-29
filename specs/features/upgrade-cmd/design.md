@@ -54,7 +54,7 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests with fake tools and a stubbed fetch (covers: UPGRADE-CMD-AC01, UPGRADE-CMD-AC02, UPGRADE-CMD-AC03, UPGRADE-CMD-AC04, UPGRADE-CMD-AC05)
-- [ ] 1.2 `self_upgrade.py` (covers: UPGRADE-CMD-AC01, UPGRADE-CMD-AC02, UPGRADE-CMD-AC03, UPGRADE-CMD-AC04; reuse: find_program (plugin/cli/src/specone/secrets.py:1180))
-- [ ] 1.3 Guard entry (covers: UPGRADE-CMD-AC05; reuse: HUMAN_ONLY (plugin/cli/src/specone/guard.py:979))
-- [ ] 1.4 Schema, docs and the help skill (covers: UPGRADE-CMD-AC01, UPGRADE-CMD-AC03, UPGRADE-CMD-AC05; new pattern: one row and one schema file per command)
+- [x] 1.1 Write failing tests with fake tools and a stubbed fetch (covers: UPGRADE-CMD-AC01, UPGRADE-CMD-AC02, UPGRADE-CMD-AC03, UPGRADE-CMD-AC04, UPGRADE-CMD-AC05)
+- [x] 1.2 `self_upgrade.py` (covers: UPGRADE-CMD-AC01, UPGRADE-CMD-AC02, UPGRADE-CMD-AC03, UPGRADE-CMD-AC04; reuse: find_program (plugin/cli/src/specone/secrets.py:1180))
+- [x] 1.3 Guard entry (covers: UPGRADE-CMD-AC05; reuse: HUMAN_ONLY (plugin/cli/src/specone/guard.py:979))
+- [x] 1.4 Schema, docs and the help skill (covers: UPGRADE-CMD-AC01, UPGRADE-CMD-AC03, UPGRADE-CMD-AC05; new pattern: one row and one schema file per command)

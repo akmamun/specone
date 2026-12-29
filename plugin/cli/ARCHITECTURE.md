@@ -42,6 +42,7 @@ flowchart TD
     metrics
     owner
     pr
+    self_upgrade
     stack[stack/]
     state
     status
@@ -88,9 +89,10 @@ flowchart TD
 | `upgrade.py` | `migrate`: renames the names from before 0.6 (`po_review`, `po_finding`) in spec `state.json` and `metrics.json` files; used by `init` (writes) and `next` (detects) | CLI-INIT |
 | `owner.py` | `specone owner approve|waive`: the owner's words from stdin (the `/specone:approve` and `/specone:waive` skills; waive takes a reason type `false-positive|accepted-risk|wont-fix`; the removed `accept` action only answers with the removal message, WAIVE-ONE), split on whitespace, checked, then run through `approve`'s and `findings`' own parsers and run functions; on success the text adds `specone next`; `--exit-zero` (applied after any launcher hand-over, never passed to it) turns a refusal into exit 0 with `refused (exit <N>)`, the next step and `exit_code` | OWNER-COMMANDS, FLOW-TRIM |
 | `pr.py` | `specone pr <ID>`: for a `done` spec on its own branch (`branch.run` dry run names it; never the main branch), `git push -u origin <branch>`, then the open PR of the branch or `gh pr create` with pr.md's first line as title and the rest in a temporary body file; argument lists only, no `--force`; on any failure the error as it is and the commands to run by hand | FLOW-SHIP |
+| `self_upgrade.py` | `specone upgrade` (human-only): finds the install type (plugin, uv, pipx, submodule), plans fixed argument lists, refuses before any change when it is not sure, runs them with no shell and no input and stops at the first failure. Loads every module before the first command, which may replace specone's files | UPGRADE-CMD |
 | `update.py` | `check`: for `specone next` only, the latest release from GitHub (`https://api.github.com/repos/visieai/specone/releases/latest`, `User-Agent: specone/<version>`, no project data) at most once a day, 4 hours after a failure (cached in the user cache folder, 2-second timeout; a failure is silent until checks failed on 3 days, then one line a week names one of four fixed causes; off with `SPECONE_NO_UPDATE_CHECK`, `CI` or `[updates] check = false`) and the notice line that names `specone upgrade`; `fetch_latest` is the one request, also for `self_upgrade.py` | UPDATE-NOTICE |
 | `approval.py` | No command: the checks behind `specone approve <id> --pr <n>`. Reads the spec pull request through `gh` as untrusted data, checks that it changes a file in the spec's folder, the reviewer's write access, that the reviewer is not the author, the head commit and the AC hash, and returns the approver; each refusal is a `PrRefusedError` that `approve` reports in `refusals` | SPEC-PR-SYNC, APPROVE-PR |
-| `audit.py` | `specone audit`: OSV dependency check; `specone audit waive` stores one advisory waiver for 30 days (human-only). The check (`collect`, `lookup`, `advisory`, CVSS 3.x score, version key) and the `--sarif` security report through `findings` (no copy of its checks or mapping). One of the three network uses (the others are `specone approve --pr`, which calls GitHub through `gh` in `approval.py`, and the release check of `specone next` in `update.py`): `_http_fetch`, only `https://api.osv.dev/v1/...`, stdlib `urllib`, 30 s timeout, 16 MB body limit, `User-Agent: specone/<version>`, nothing sent but package names and versions; tests pass a fake transport | CLI-AUDIT |
+| `audit.py` | `specone audit`: OSV dependency check; `specone audit waive` stores one advisory waiver for 30 days (human-only). The check (`collect`, `lookup`, `advisory`, CVSS 3.x score, version key) and the `--sarif` security report through `findings` (no copy of its checks or mapping). One of the network uses (the others are `specone approve --pr`, which calls GitHub through `gh` in `approval.py`, the release check of `specone next` and `specone upgrade` in `update.py`, and the pushes of `pr.py`): `_http_fetch`, only `https://api.osv.dev/v1/...`, stdlib `urllib`, 30 s timeout, 16 MB body limit, `User-Agent: specone/<version>`, nothing sent but package names and versions; tests pass a fake transport | CLI-AUDIT |
 | `audit_checks.py` | No command: the deterministic checks of `specone audit` (`run_checks`): secret-named files by path from one `git ls-files -t` call (outside git, the folder walk), secret values in listed text files (`secrets.SECRET_VALUE_KINDS`, each format searched on its own for speed; 1 MB per file, 50 MB in all), text rules for `.github/workflows/*.yml` and unchecked ecosystems by file name. Imports only `secrets`; `audit` imports it and runs it while OSV answers | SECURITY-CHECKS |
 | `metrics.py` | `specone metrics add|record|summary`; `summary` gives medians per lane across `done` specs and writes nothing | CLI-METRICS, METRICS-BASELINE |
 | `findings.py` | `specone findings add|waive|list|scope|fixcheck|synced` (waive takes `--type false-positive|accepted-risk|wont-fix`; the hidden `accept` only answers with the removal message, WAIVE-ONE), `review.sarif` (with the `last_review` run property), `open_blockers` guard; `scope` picks the review base, lists changed and secret files and writes `.specone/state/<ID>.review.diff` without secret files (imports `context.changed_files` inside the function: `context` imports `findings`); `fixcheck` checks a small fix's proof order and size without changing a file; `synced` records a clean spec sync (`last_sync`), which `scope --full` reuses by `review_untouched` | CLI-FINDINGS, SKILL-REVIEW, EARLY-SYNC, REVIEW-COST |
@@ -129,6 +131,7 @@ Imports inside a function that point up the table:
 - `project.py` → `tools.py`
 - `shared_proof.py` → `workflow.py`
 - `stack/` → `init.py`
+- `self_upgrade.py` → `init.py`
 - `state.py` → `claims.py`, `state.py` → `context.py`, `state.py` → `findings.py`,
   `state.py` → `metrics.py`, `state.py` → `shared_proof.py`, `state.py` → `state_merge.py`,
   `state.py` → `validate.py`, `state.py` → `workflow.py`
@@ -533,7 +536,7 @@ contract) and each spec's design. The shared rules:
 - **Commands without a config**: `--version`, `init`, `next` (it answers
   with the init step), `stack detect` (used before init and by the mass
   runner), `audit`, `owner` (its run checks the config itself),
-  `superpowers hook`, `state merge` (git runs it) and `guard` (all
+  `superpowers hook`, `state merge` (git runs it), `upgrade` and `guard` (all
   `needs_config=False`).
 - **`testrun`**: runs the command in its own process group with an empty
   stdin, keeps only the last 64 KB of output in memory, kills the group at
