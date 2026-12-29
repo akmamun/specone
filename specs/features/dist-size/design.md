@@ -9,6 +9,9 @@ None.
 - `dist.py size`: split `build()` (scripts/dist.py:738) into `dist_entries(repo, commit)` (source_entries + stale check + README overrides + `_with_blobs`). `build` and `size` both use it, so the measured tree is exactly what `make dist` builds. `size` runs `make_tree` and then a new `tree_size(repo, treeish)` (`git ls-tree -r -l -z --full-tree`) to get files and bytes, with K = ceil(B/1024). It compares against `dist-v<pick>` only when `refs/tags/dist-v<prev>` resolves locally. No fetch. No commit, or stale skills: exit 1 with make dist's message.
 - Budget: `DIST_MAX_FILES = 185`, `DIST_MAX_KB = 2250` in dist.py.
 - AC03: `plugin/README.md` goes into DROP_FILES (dist.py:77); DIST_MARKDOWN (dist.py:88) becomes `{"README.md"}`.
+- AC06: `dist_python(path, data)` in dist.py removes the comments (`tokenize`) and puts `"."` in place of each function or class docstring (`ast`), then parses the source bytes and the new bytes and compares both trees with every line number. Any difference or read error is a `DistError` that names the file. `_checked_entries` returns these forms with the README forms, so `build` and `size` use one tree.
+- AC06 `dist-test`: `scripts/dist_test.py` makes a `git clone --shared` of the repository in a temporary folder at `HEAD`, writes the dist forms there and runs `scripts/par_tests.py plugin/cli`. `SKIP` maps each left-out test to its reason; the copy of its test file gets a `unittest.skip` line, so a test that is gone fails the run.
+- AC06 rejected: a minifier package (new dependency, moves lines); `python -OO` at run time (needs a flag in every launcher and saves no download); a `git worktree` for `dist-test` (writes into the maintainer's `.git`).
 - Rejected: measuring `build/dist/` on disk (writes files and moves the branch); a separate script (would duplicate the entry logic); fetching the tag (owner: no network).
 
 ## Files to change
@@ -16,6 +19,10 @@ None.
 | File | Change | ACs |
 |---|---|---|
 | scripts/dist.py | `size` action, constants, `dist_entries`, `tree_size`; drop plugin/README.md | DIST-SIZE-AC01, DIST-SIZE-AC03 |
+| scripts/dist.py | `dist_python` and its use in `_checked_entries` | DIST-SIZE-AC06 |
+| scripts/dist_test.py | New: `make dist-test` with the `SKIP` list | DIST-SIZE-AC06 |
+| scripts/release_check.py, Makefile, CONTRIBUTING.md | part and target `dist-test` | DIST-SIZE-AC06 |
+| plugin/cli/tests/test_dist_python.py | New: tests for AC06 | DIST-SIZE-AC06 |
 | scripts/release_check.py | part `dist-size` after releases-stale; "seven" becomes "eight" | DIST-SIZE-AC01 |
 | Makefile | release-check help text names the size part | DIST-SIZE-AC01 |
 | CONTRIBUTING.md | release-check paragraph names `dist-size` | DIST-SIZE-AC01 |
@@ -51,3 +58,6 @@ None.
 - [x] 2.3 Add part `dist-size` to parts(), plus docstrings, Makefile help and CONTRIBUTING (covers: DIST-SIZE-AC01; reuse: parts (scripts/release_check.py:45))
 - [x] 2.4 Change the submodule lines in docs/install.md (covers: DIST-SIZE-AC05; reuse: docs/install.md:87)
 - [x] 2.5 Add the Amended by DIST-SIZE History lines to the release-check and install-any-tool specs (covers: DIST-SIZE-AC01, DIST-SIZE-AC03; reuse: the amend line form (docs/spec-format.md:89))
+- [ ] 1.4 Write failing tests for AC06 in test_dist_python.py and add `dist-test` to the part list in test_release_check.py (covers: DIST-SIZE-AC06; reuse: DistTestCase, run_dist and run_size (plugin/cli/tests/test_dist.py:120))
+- [ ] 2.6 `dist_python` in the tree that `build` and `size` use (covers: DIST-SIZE-AC06; reuse: _checked_entries and _with_blobs (scripts/dist.py:770))
+- [ ] 2.7 `scripts/dist_test.py`, target `dist-test`, the release-check part, CONTRIBUTING and the RELEASE-CHECK History line (covers: DIST-SIZE-AC06; reuse: scripts/par_tests.py, parts (scripts/release_check.py:51))

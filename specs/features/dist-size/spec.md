@@ -4,7 +4,7 @@ title: A small install that stays small: a size budget, fewer shipped bytes, a s
 status: active
 owner: akmamun
 app: cli
-code: [scripts/dist.py, scripts/release_check.py, Makefile, docs/install.md, CONTRIBUTING.md]
+code: [scripts/dist.py, scripts/dist_test.py, scripts/release_check.py, Makefile, docs/install.md, CONTRIBUTING.md]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=DIST-SIZE
 depends_on: [RELEASE-CHECK, INSTALL-DIST]

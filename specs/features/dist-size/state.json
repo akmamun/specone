@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DIST-SIZE",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -418,6 +418,24 @@
       "at": "2026-12-29T11:43:17Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-29T11:45:54Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-29T11:45:54Z",
+      "by": "specone",
+      "note": "",
       "rework": false,
       "forced": false
     }
