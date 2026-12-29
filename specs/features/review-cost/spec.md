@@ -341,3 +341,4 @@ falls back to today's behavior when its inputs cannot be checked.
   task-lens finding, else null), and a task re-review gets only the open
   findings whose task is N; AC text unchanged.
 - 2026-12-29: Done (full lane); change note changes/2026-12-29-review-cost.md.
+- 2026-12-29: Amended by AUDIT-FIXES-AC01/AC02: REVIEW-COST-AC04: the red run may also use the app's `test_spec` or narrowed `test` that `specone testrun` runs for the spec (scope `spec` and the same `command_sha256`), an uncommitted change of `.specone/config.toml` or `spec.md` gives `run_command`, and the size check leaves out the spec folder's uncommitted `review.sarif`. A front matter `test` still does not count. AC text unchanged.

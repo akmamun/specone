@@ -330,3 +330,5 @@ these gaps, and keeps `specone init` able to write the files.
 - 2026-12-28: Done (full lane); change note changes/2026-12-28-guard-self.md.
 - 2026-12-28: Amended by MINOR-CLEANUP: GUARD-SELF-AC07: a launcher that is itself a symlink is not rewritten; init skips it with an `init_path_link` warning (MINOR-CLEANUP-AC06). AC text unchanged.
 - 2026-12-28: Amended by GUARD-GAPS-THREE: GUARD-SELF-AC03: a restore path from a revision that starts with `:` (git pathspec magic, such as `:/` or `:(top)specs`), or any restore path with `--icase-pathspecs` or `GIT_ICASE_PATHSPECS` set, is refused with the proof-file reason, whatever it selects (fail closed). AC text unchanged.
+- 2026-12-29: Amended by GUARD-PROSE-AC07: GUARD-SELF-AC01, GUARD-SELF-AC02: the write forms also include `touch` on one of these files; the folder clauses do not apply to `touch`, except on `.specone/bin/` itself. AC text unchanged.
+- 2026-12-29: Amended by AUDIT-FIXES-AC05: GUARD-SELF-AC07: the list of shipped launchers grows by the launcher that loads no module from its own folder. AC text unchanged.
