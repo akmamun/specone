@@ -61,3 +61,4 @@ from the project root (Windows `.specone/bin/specone.cmd`).
 - `specone superpowers`: adopt Superpowers plans as they are written.
 - `specone testrun`: run the tests and record the result.
 - `specone trace`: show which tests cover each acceptance criterion.
+- `specone upgrade`: update specone the way it was installed. Only a person runs it.

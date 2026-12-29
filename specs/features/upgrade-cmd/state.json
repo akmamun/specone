@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "UPGRADE-CMD",
-  "state": "approved",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -27,7 +27,161 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "24516d738bb2f9eb68bcffd2d260ca3b05431df2",
+      "dirty": false,
+      "duration_s": 3.883,
+      "started_at": "2026-12-29T10:33:59Z",
+      "output_tail": "t_and_names_the_owner_form) (command='.specone/bin/specone --root . upgrade --json')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 534, in test_UPGRADE_CMD_AC05_guard_refuses_it_and_names_the_owner_form\n    self.assertTrue(refused, command)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : .specone/bin/specone --root . upgrade --json\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC05_guard_refuses_it_and_names_the_owner_form (tests.test_upgrade_cmd.PersonOnlyAC05Test.test_UPGRADE_CMD_AC05_guard_refuses_it_and_names_the_owner_form) (command='cd x && python3 -m specone upgrade')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 534, in test_UPGRADE_CMD_AC05_guard_refuses_it_and_names_the_owner_form\n    self.assertTrue(refused, command)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : cd x && python3 -m specone upgrade\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC05_guard_refuses_it_and_names_the_owner_form (tests.test_upgrade_cmd.PersonOnlyAC05Test.test_UPGRADE_CMD_AC05_guard_refuses_it_and_names_the_owner_form) (command=\"specone 'upgrade\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 534, in test_UPGRADE_CMD_AC05_guard_refuses_it_and_names_the_owner_form\n    self.assertTrue(refused, command)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : specone 'upgrade\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC05_guard_refuses_it_and_names_the_owner_form (tests.test_upgrade_cmd.PersonOnlyAC05Test.test_UPGRADE_CMD_AC05_guard_refuses_it_and_names_the_owner_form)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 541, in test_UPGRADE_CMD_AC05_guard_refuses_it_and_names_the_owner_form\n    self.assertIn(\"`! .specone/bin/specone upgrade`\", reason)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`! .specone/bin/specone upgrade`' not found in ''\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC04_plugin_and_submodule_work_there (tests.test_upgrade_cmd.WindowsAC04Test.test_UPGRADE_CMD_AC04_plugin_and_submodule_work_there)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 99, in setUp\n    self.mod = load()\n               ~~~~^^\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 66, in load\n    raise AssertionError(\"specone.self_upgrade missing\") from None\nAssertionError: specone.self_upgrade missing\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC04_uv_and_pipx_print_the_command (tests.test_upgrade_cmd.WindowsAC04Test.test_UPGRADE_CMD_AC04_uv_and_pipx_print_the_command)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 99, in setUp\n    self.mod = load()\n               ~~~~^^\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 66, in load\n    raise AssertionError(\"specone.self_upgrade missing\") from None\nAssertionError: specone.self_upgrade missing\n\n----------------------------------------------------------------------\nRan 27 tests in 1.901s\n\nFAILED (failures=33)\nFAILED: 1 of 1 modules failed (1 modules, 27 tests, 5 workers (load 13.8 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "24516d738bb2f9eb68bcffd2d260ca3b05431df2",
+      "dirty": true,
+      "duration_s": 45.769,
+      "started_at": "2026-12-29T10:51:36Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\nOK: 1 modules, 27 tests, 5 workers (load 25.5 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
+      "dirty": true,
+      "duration_s": 51.103,
+      "started_at": "2026-12-29T11:18:04Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\nOK: 1 modules, 31 tests, 5 workers (load 9.9 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "39dd062900b809172e828cf31bb0a523c9aaf7be",
+      "dirty": true,
+      "duration_s": 49.23,
+      "started_at": "2026-12-29T11:20:24Z",
+      "output_tail": "lf.upgrade_json(\"--dry-run\")[0], 1)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC03_submodule_with_an_odd_path_is_unknown (tests.test_upgrade_cmd.NotSureAC03Test.test_UPGRADE_CMD_AC03_submodule_with_an_odd_path_is_unknown)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 432, in test_UPGRADE_CMD_AC03_submodule_with_an_odd_path_is_unknown\n    self.assertEqual((payload[\"install\"], payload[\"commands\"]), (\"unknown\", []))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: ('submodule', []) != ('unknown', [])\n\nFirst differing element 0:\n'submodule'\n'unknown'\n\n- ('submodule', [])\n+ ('unknown', [])\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC05_help_and_other_upgrades_go_on (tests.test_upgrade_cmd.PersonOnlyAC05Test.test_UPGRADE_CMD_AC05_help_and_other_upgrades_go_on) (command='\"$BREW\" upgrade')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 611, in test_UPGRADE_CMD_AC05_help_and_other_upgrades_go_on\n    self.assertEqual(denied(bash(command)), (False, \"\"))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: (True, 'specone: `upgrade` is a human-only[291 chars]lt.') != (False, '')\n\nFirst differing element 0:\nTrue\nFalse\n\n+ (False, '')\n- (True,\n-  'specone: `upgrade` is a human-only command (approve, findings waive, audit '\n-  'waive, owner, upgrade, --force, approving a pull request with gh); an agent '\n-  'never runs it. Show the owner the command on the `Next:` line. Ask the owner '\n-  'to type `! specone upgrade` in the prompt (in a terminal: `specone '\n-  'upgrade`), then check the result.')\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC05_help_and_other_upgrades_go_on (tests.test_upgrade_cmd.PersonOnlyAC05Test.test_UPGRADE_CMD_AC05_help_and_other_upgrades_go_on) (command='$ALEMBIC upgrade head')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 611, in test_UPGRADE_CMD_AC05_help_and_other_upgrades_go_on\n    self.assertEqual(denied(bash(command)), (False, \"\"))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: (True, 'specone: `upgrade` is a human-only[291 chars]lt.') != (False, '')\n\nFirst differing element 0:\nTrue\nFalse\n\n+ (False, '')\n- (True,\n-  'specone: `upgrade` is a human-only command (approve, findings waive, audit '\n-  'waive, owner, upgrade, --force, approving a pull request with gh); an agent '\n-  'never runs it. Show the owner the command on the `Next:` line. Ask the owner '\n-  'to type `! specone upgrade` in the prompt (in a terminal: `specone '\n-  'upgrade`), then check the result.')\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC05_the_cli_in_a_variable (tests.test_upgrade_cmd.PersonOnlyAC05Test.test_UPGRADE_CMD_AC05_the_cli_in_a_variable) (command=\"S=specone\\n$S upgrade 'x\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 616, in test_UPGRADE_CMD_AC05_the_cli_in_a_variable\n    self.assertTrue(denied(bash(command))[0])\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 31 tests in 48.272s\n\nFAILED (failures=7, errors=1)\nFAILED: 1 of 1 modules failed (1 modules, 31 tests, 5 workers (load 17.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "39dd062900b809172e828cf31bb0a523c9aaf7be",
+      "dirty": false,
+      "duration_s": 52.455,
+      "started_at": "2026-12-29T11:22:09Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\nOK: 1 modules, 31 tests, 5 workers (load 11.3 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+      "dirty": true,
+      "duration_s": 40.91,
+      "started_at": "2026-12-29T11:37:20Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\n==== FAILED cli: tests.test_upgrade_cmd (exit 1) ====\n...E.......F................FF..\n======================================================================\nERROR: test_UPGRADE_CMD_AC03_a_repository_supplies_no_tool (tests.test_upgrade_cmd.NotSureAC03Test.test_UPGRADE_CMD_AC03_a_repository_supplies_no_tool)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 506, in test_UPGRADE_CMD_AC03_a_repository_supplies_no_tool\n    self.mod._outside(Project(self.root, {}, False), os.environ[\"PATH\"]), str(self.tools)\n    ^^^^^^^^^^^^^^^^^\nAttributeError: module 'specone.self_upgrade' has no attribute '_outside'\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC03_submodule_that_is_not_ours_or_not_dist (tests.test_upgrade_cmd.NotSureAC03Test.test_UPGRADE_CMD_AC03_submodule_that_is_not_ours_or_not_dist)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 463, in test_UPGRADE_CMD_AC03_submodule_that_is_not_ours_or_not_dist\n    self.assertEqual(self.upgrade_json(\"--dry-run\")[0], 0)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC05_the_cli_in_a_variable (tests.test_upgrade_cmd.PersonOnlyAC05Test.test_UPGRADE_CMD_AC05_the_cli_in_a_variable) (command='P=$(command -v specone); \"$P\" upgrade')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 630, in test_UPGRADE_CMD_AC05_the_cli_in_a_variable\n    self.assertTrue(denied(bash(command))[0])\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC05_the_cli_in_a_variable (tests.test_upgrade_cmd.PersonOnlyAC05Test.test_UPGRADE_CMD_AC05_the_cli_in_a_variable) (command='for P in x/specone.cmd; do \"$P\" upgrade; done')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 630, in test_UPGRADE_CMD_AC05_the_cli_in_a_variable\n    self.assertTrue(denied(bash(command))[0])\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 31 tests in 40.210s\n\nFAILED (failures=3, errors=1)\nFAILED: 1 of 1 modules failed (1 modules, 31 tests, 5 workers (load 12.7 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+      "dirty": true,
+      "duration_s": 59.597,
+      "started_at": "2026-12-29T11:38:22Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\nOK: 1 modules, 31 tests, 5 workers (load 10.7 on 10 CPUs)\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7",
+      "dirty": true,
+      "duration_s": 60.618,
+      "started_at": "2026-12-29T11:55:20Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\n==== FAILED cli: tests.test_upgrade_cmd (exit 1) ====\n...........FF...................\n======================================================================\nFAIL: test_UPGRADE_CMD_AC03_submodule_that_is_not_ours_or_not_dist (tests.test_upgrade_cmd.NotSureAC03Test.test_UPGRADE_CMD_AC03_submodule_that_is_not_ours_or_not_dist) (key='***')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 461, in test_UPGRADE_CMD_AC03_submodule_that_is_not_ours_or_not_dist\n    self.refused(\"does not follow the `dist` branch\")\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 364, in refused\n    self.assertEqual(self.upgrade_json(\"--dry-run\")[0], 1)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC03_submodule_that_is_not_ours_or_not_dist (tests.test_upgrade_cmd.NotSureAC03Test.test_UPGRADE_CMD_AC03_submodule_that_is_not_ours_or_not_dist)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 467, in test_UPGRADE_CMD_AC03_submodule_that_is_not_ours_or_not_dist\n    self.assertEqual(self.upgrade_json(\"--dry-run\")[0], 0)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0\n\n----------------------------------------------------------------------\nRan 31 tests in 59.428s\n\nFAILED (failures=2)\nFAILED: 1 of 1 modules failed (1 modules, 31 tests, 5 workers (load 32.8 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7",
+      "dirty": true,
+      "duration_s": 100.994,
+      "started_at": "2026-12-29T11:59:50Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\nOK: 1 modules, 31 tests, 5 workers (load 35.2 on 10 CPUs)\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -55,6 +209,100 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-29T10:29:18Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-29T10:33:57Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T10:52:23Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T11:12:12Z",
+      "by": "specone",
+      "note": "review fixes",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T11:23:02Z",
+      "by": "specone",
+      "note": "review fixes, green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T11:37:19Z",
+      "by": "specone",
+      "note": "review fixes, round 2",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T11:39:23Z",
+      "by": "specone",
+      "note": "review fixes, round 2, green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T11:55:18Z",
+      "by": "specone",
+      "note": "review fixes, round 3",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T12:01:34Z",
+      "by": "specone",
+      "note": "review fixes, round 3, green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-29T12:03:16Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "f9d8c0e2ade565f2dbcadd416c335d3726a2d893",
+    "at": "2026-12-29T12:02:52Z"
+  }
 }

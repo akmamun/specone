@@ -1512,9 +1512,10 @@ class SkillUpgradeAC02Test(SkillUpgradeTestCase):
             "map not a map": json.dumps({"specone-alpha": [["SKILL.md"]]}),
             "hash not a string": json.dumps({"specone-alpha": [{"SKILL.md": 5}]}),
             "place not in the list": json.dumps(
-                {"#": ["0" * 64], "specone-alpha": [{"SKILL.md": -1}]}
+                {"#": ["A" * 43], "specone-alpha": [{"SKILL.md": -1}]}
             ),
             "place not a number": json.dumps({"#": [], "specone-alpha": [{"SKILL.md": True}]}),
+            "hash not base64": json.dumps({"#": ["*" * 43], "specone-alpha": [{"SKILL.md": 0}]}),
             "hash list not a list": json.dumps({"#": {}, "specone-alpha": [{"SKILL.md": 0}]}),
         }
         for name, text in bad.items():

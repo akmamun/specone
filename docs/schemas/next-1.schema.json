@@ -117,7 +117,7 @@
       "description": "The build step /specone:spec <ID> starts with (CLI-CONTEXT-AC06); null outside approved..verifying"
     },
     "update": {
-      "description": "UPDATE-NOTICE-AC03: a newer release, or null",
+      "description": "UPDATE-NOTICE-AC03: a newer release, the line for failed checks (AC05), or null",
       "oneOf": [
         {
           "type": "null"
@@ -133,6 +133,15 @@
             },
             "text": {
               "type": "string"
+            },
+            "check_failed": {
+              "enum": [
+                "certificate",
+                "network",
+                "github-limit",
+                "other"
+              ],
+              "description": "UPDATE-NOTICE-AC05: checks failed on 3 or more days; `latest` is then the running version"
             }
           },
           "required": [

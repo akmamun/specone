@@ -48,13 +48,15 @@ Next: /specone:fix Stripe key committed in code (src/pay.py:12)
   When the `go` tool is installed, the audit runs `go mod graph` offline
   to name the direct modules that pull in each `// indirect` one.
 - Each version is checked against OSV (osv.dev), a free public database
-  of known vulnerabilities. specone uses the network in four places.
+  of known vulnerabilities. specone uses the network in five places.
   `specone audit` asks OSV. `specone approve --pr` reads the pull request
   from GitHub through `gh`. `specone pr` pushes the spec branch with `git`
   and opens a pull request with the spec's `pr.md` through `gh`, but
   only after you say yes. `specone next` asks GitHub's releases API for the latest
-  release, at most once a day. It sends no project data. Turn it off with
+  release, at most once a day (4 hours after a failure). It sends no project data. Turn it off with
   `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false`; CI never asks.
+  `specone upgrade`, which only a person runs, asks the same API, then starts
+  `claude`, `uv`, `pipx` or `git` to download the release.
   The weekly audit workflow
   ([Install details](install.md#weekly-dependency-check)) runs
   `specone audit` in GitHub Actions.
@@ -435,9 +437,10 @@ which drop local changes, still work.
     is not checked, nor is a file that other programs or other curl options
     (`--data-urlencode`, `-F`, `--upload-file`) send. A shell variable that
     holds the CLI is caught when it is set in the same call or comes before
-    a human-only command (`"$P" approve`), but not through command
-    substitution (`$(command -v specone) approve`), a default value
-    (`${P:-specone}`) or a variable that holds `python3 -m specone`. In
+    a human-only command (`"$P" approve`). For `"$P" upgrade` the call must
+    also name `specone`. Not caught: command substitution
+    (`$(command -v specone) approve`), a default value (`${P:-specone}`) and
+    a variable that holds `python3 -m specone`. In
     Codex, Copilot CLI and Gemini CLI the hook checks only the tools each
     host's docs confirm. Codex: shell commands and `apply_patch`. Copilot
     CLI: `bash`. Gemini CLI: `run_shell_command`, `write_file`, `replace`,
@@ -713,8 +716,8 @@ These gaps remain. Each one has a control that holds when the tool does not.
   can look changed to specone; set that filter with `git config --global`.
 - These still use the repository's git config as it is: a submodule's own
   config, a partial clone that loads missing files, the checkouts you ask
-  for (`specone branch` and `clean_run`), the push of `specone pr`, and
-  `gh`. Read `.git/config` of a repository you did not clone yourself.
+  for (`specone branch` and `clean_run`), the push of `specone pr`, the
+  submodule update of `specone upgrade`, and `gh`. Read `.git/config` of a repository you did not clone yourself.
 - The guard does not read patch text piped to `git apply` or `patch` (from
   `echo`, `printf` or any other pipe); it reads heredocs, here-strings and
   patch files inside the project. The pull request diff of proof files is the control.

@@ -54,6 +54,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import base64
 import functools
 import hashlib
 import io
@@ -1188,11 +1189,17 @@ def skills_main(path: Path, *, check: bool) -> int:
     return 0
 
 
+def _short(digest: str) -> str:
+    """A hex SHA-256 in base64 without its `=`: 43 characters, not 64."""
+    return base64.b64encode(bytes.fromhex(digest)).decode("ascii").rstrip("=")
+
+
 def releases_text(releases: Mapping[str, Sequence[Mapping[str, str]]]) -> str:
     """Writes the release hash list as JSON with one line per release.
 
     The file ships in the dist, so it stays small (DIST-SIZE-AC01): no indentation,
-    and each hash is written once, in the `#` list; a release names its place there.
+    and each hash is written once, in base64, in the `#` list; a release names its place
+    there.
     """
     place: dict[str, int] = {}
     skills = []
@@ -1202,7 +1209,7 @@ def releases_text(releases: Mapping[str, Sequence[Mapping[str, str]]]) -> str:
             row = {file: place.setdefault(release[file], len(place)) for file in sorted(release)}
             lines.append(json.dumps(row, separators=(",", ":")))
         skills.append(f"{json.dumps(name)}:[\n" + ",\n".join(lines) + "\n]")
-    table = '"#":[\n' + ",\n".join(json.dumps(value) for value in place) + "\n]"
+    table = '"#":[\n' + ",\n".join(json.dumps(_short(value)) for value in place) + "\n]"
     return "{\n" + ",\n".join([table, *skills]) + "\n}\n"
 
 

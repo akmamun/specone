@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.upgrade/1",
+  "description": "specone upgrade [--dry-run]: update specone the way it was installed (UPGRADE-CMD). Exit 1 for `refused` and `failed`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "install",
+    "current",
+    "latest",
+    "commands",
+    "status",
+    "reason",
+    "left"
+  ],
+  "properties": {
+    "schema": {
+      "const": "specone.upgrade/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "install": {
+      "enum": ["plugin", "uv", "pipx", "submodule", "unknown"]
+    },
+    "current": {
+      "type": "string"
+    },
+    "latest": {
+      "type": ["string", "null"],
+      "description": "the latest release; null when GitHub gave no answer or its tag is not vX.Y.Z"
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "the commands of the plan; with `refused` the ones to run by hand; empty when nothing is to do or the install is unknown"
+    },
+    "status": {
+      "enum": ["upgraded", "newest", "dry_run", "refused", "failed"]
+    },
+    "reason": {
+      "type": ["string", "null"],
+      "description": "why nothing was changed, or the command that failed with its exit code and masked output"
+    },
+    "left": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "what is left to do; with `failed` the commands that did not run"
+    }
+  }
+}
