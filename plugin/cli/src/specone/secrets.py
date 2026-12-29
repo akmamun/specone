@@ -1315,6 +1315,7 @@ _LFS_FILTER = {
     "process": ("git-lfs filter-process", "git-lfs filter-process --skip"),
 }
 """What `git lfs install --local` writes; these run from a repository's own config too."""
+_LFS_COMMAND_RE = re.compile(r"\bgit\S*[- ]+lfs\b", re.IGNORECASE)
 _SHIELDS: dict[str, tuple[str, ...]] = {}
 """The `-c` settings per folder, for one command: cleared by `active`."""
 
@@ -1325,7 +1326,8 @@ def _git_shield(program: str, root: Path) -> tuple[str, ...] | None:
     A filter command goes back to the user's own value, or to none; then
     `required` goes off too, so git reads the file as it is. The config is
     read once per command and folder. None when it cannot be read, or when
-    a name holds `=`, which `-c` cannot carry: then no git may run.
+    `-c` cannot turn a filter off (a name with `=`, or a `process` next to
+    the user's `clean`): then no git may run.
     """
     if str(root) in _SHIELDS:
         return _SHIELDS[str(root)]
@@ -1344,18 +1346,23 @@ def _git_shield(program: str, root: Path) -> tuple[str, ...] | None:
                 users[key] = value
         elif own and section == "hook":
             settings[f"hook.{name}.enabled"] = "false"
-    # git-lfs starts the programs of `lfs.extension.<name>` itself.
+    # git-lfs starts the programs of `lfs.extension.<name>` itself, so no LFS filter runs.
     extension = any(own and key.startswith("lfs.extension.") for own, key, _value in entries)
     for key, (own, value) in filters.items():
         name, _dot, variable = key.rpartition(".")
         standard = name == "filter.lfs" and value in _LFS_FILTER[variable]
         safe = users.get(key, "") if own and not standard else value
-        if extension and "git-lfs" in safe:
+        if extension and (name == "filter.lfs" or _LFS_COMMAND_RE.search(safe)):
             safe = ""
+        elif own and variable == "process" and not safe and users.get(f"{name}.clean"):
+            return None  # git skips the user's `clean` once `process` is set, even empty
         if safe != value:
             settings[key] = safe
             if not safe:
                 settings[f"{name}.required"] = "false"
+    if extension:  # also a user filter this git does not list (before 2.26)
+        settings |= {f"filter.lfs.{variable}": "" for variable in _LFS_FILTER}
+        settings["filter.lfs.required"] = "false"
     if any("=" in key for key in settings):
         return None
     shield = tuple(part for key, value in settings.items() for part in ("-c", f"{key}={value}"))
@@ -1369,6 +1376,8 @@ def _git_config(program: str, root: Path) -> list[tuple[bool, str, str]] | None:
     Git before 2.26 has no `--show-scope`; then only the repository's own
     config is read. `git config --list` starts no program.
     """
+    if "GIT_CONFIG" in os.environ:  # only `git config` reads that file, so the list is wrong
+        return None
     listing = [program, "config", "--list", "-z", "--includes"]
     result = run_quietly([*listing, "--show-scope"], root)
     scoped = result is not None and result[0] == 0

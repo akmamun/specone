@@ -58,8 +58,8 @@ CHANGELOG `[Unreleased]` section lists each user-visible change.
 | DOCS-SITE-TIDY | done | merged (`track/v034-docs`) |
 | LOOP-SPEED | done | merged (`track/v034-speed`) |
 | FIX-BATCH-SIX | done | PR #165, merged (`track/v034-pr165`) |
-| SECRETS-HARDEN-TWO | spec_review (AC03, AC05 amended; owner approves) | PR #165, `track/v034-pr165` |
-| DEV-PORTABLE | spec_review (AC02 amended; owner approves) | PR #165, `track/v034-pr165` |
+| SECRETS-HARDEN-TWO | in review (AC03, AC05 amended) | PR #165, `track/v034-pr165` |
+| DEV-PORTABLE | in review (AC02 amended) | PR #165, `track/v034-pr165` |
 
 Integration: branch `track/integrate`, worktree `~/specone-wt/integrate`
 (the coordinator merges finished tracks here). Merged track worktrees can
@@ -121,7 +121,8 @@ be removed once nothing runs in them (`git worktree remove`, `git branch
   program that a repository's own git config names; submodule configs,
   partial clones and checkouts stay known gaps (SECRETS-HARDEN-TWO-AC05).
 - After the approvals: red and green runs, review and a full verify for both
-  specs. The next review of DEV-PORTABLE must close F8 (fixed, not waived).
+  specs. F8 of DEV-PORTABLE keeps its waiver record; the
+  double-quoted globs fixed it (named in the change note).
 
 ### Decisions made 2026-12-27
 

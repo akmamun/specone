@@ -645,6 +645,7 @@ class SecretsHardenTwoTest(unittest.TestCase):
             (f'{{"name": "{value}"}}', f'{{"name": "{value}"}}'),
             (f"{{'auth_token': '{value}'}}", "{'auth_token': '***'}"),
             ("Authorization: Bearer abcdefgh12345678xyz", "Authorization: Bearer ***"),  # AC02
+            ("sent Bearer abcdefgh12345678xyz", "sent Bearer ***"),
             ('f"Bearer {token}"', 'f"Bearer {token}"'),
             (f"{self.KEY_HEAD}\nMIIabcdefgh\n", f"{self.KEY_HEAD}\n***"),  # AC03
             (f"{self.KEY_HEAD}\nab\n", f"{self.KEY_HEAD}\n***"),

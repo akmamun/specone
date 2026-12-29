@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DEV-PORTABLE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -261,6 +261,23 @@
       "started_at": "2026-12-29T06:42:40Z",
       "output_tail": "python3 scripts/test_spec.py \"DEV-PORTABLE\"\nOK: 2 modules, 51 tests, 5 workers (load 14.3 on 10 CPUs)\n",
       "move_index": 33,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DEV-PORTABLE",
+      "command_sha256": "5d235bea049b1244cf7c5af91a1c77015079f8538e7256887121b98d128ffdf0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8a23ff321d67ccbd3615bc42f9a8242085375391",
+      "dirty": false,
+      "duration_s": 45.403,
+      "started_at": "2026-12-29T06:51:02Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEV-PORTABLE\"\nOK: 2 modules, 51 tests, 5 workers (load 10.0 on 10 CPUs)\n",
+      "move_index": 35,
       "collection_error": false,
       "scope": "spec"
     }
@@ -574,12 +591,40 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T06:51:00Z",
+      "by": "specone",
+      "note": "review fixes F10 F13 F15 (test and docs only)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T06:51:48Z",
+      "by": "specone",
+      "note": "review fixes F10 F13 F15: test and docs only",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-29T06:58:47Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "6fbbfdf2f7fe2b6fdf6b959b28ea34b0103d6033",
   "last_review": {
-    "commit": "4efe6b7b0ac8378aa6bfb27d68cc7a8766ca4e7b",
-    "at": "2026-12-28T08:56:01Z"
+    "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+    "at": "2026-12-29T06:53:27Z"
   },
   "previous_ac_hashes": {
     "DEV-PORTABLE-AC01": "a5c66835355ed4d446027a0f2e580ce592dcf5b9998b40e886aaba77673dbb8a",
@@ -588,9 +633,9 @@
   },
   "previous_hash_version": 2,
   "last_sync": {
-    "commit": "af0a8729b8fa2e70974070b88b5a8db456614b2d",
-    "ac_sha256": "30add831d23cee7035c71b69867acf226afb73fab606e6b1d658a9df53958b72",
-    "at": "2026-12-28T08:59:39Z"
+    "commit": "29ce17affbe67335e1562572b708356d1556a640",
+    "ac_sha256": "0a03cbcfcf501a0321e9a61c2b8c97ed57b5ad83063575a5fdba807353ed479c",
+    "at": "2026-12-29T06:58:47Z"
   },
   "knowledge": {
     "at": "2026-12-28T08:59:39Z",

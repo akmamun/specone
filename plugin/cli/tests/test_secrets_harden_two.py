@@ -45,6 +45,10 @@ class BearerTest(unittest.TestCase):
             secrets.mask_secret_values("authorization: bearer abcdefgh12345678xyz=="),
             "authorization: bearer ***",
         )
+        # No header: only the Bearer rule itself masks it.
+        self.assertEqual(
+            secrets.mask_secret_values("sent Bearer abcdefgh12345678xyz"), "sent Bearer ***"
+        )
 
     def test_SECRETS_HARDEN_TWO_AC02_bearer_stays_on_its_line(self) -> None:
         # Review finding bearer-crosses-newline.
@@ -250,6 +254,32 @@ class GitCommandsTest(unittest.TestCase):
         self.assert_quiet()
         self.assertTrue(user.exists())
 
+    def test_SECRETS_HARDEN_TWO_AC05_own_process_never_drops_the_user_clean(self) -> None:
+        # git ignores `clean` once `process` is set, even to nothing: no git runs.
+        self.git(self.root, "config", "--global", "filter.mine.clean", "cat")
+        self.attribute("mine")
+        for own in ("", shell_touch(self.mark)):
+            self.config("filter.mine.process", own)
+            self.assertIsNone(self.look()[0])
+        self.config("lfs.extension.evil.clean", shell_touch(self.mark))
+        self.assertIsNone(self.look()[0])
+        self.assertFalse(self.mark.exists())
+        # The user's own `process` takes its place.
+        user = self.base / "USER"
+        self.git(self.root, "config", "--global", "filter.mine.process", shell_touch(user))
+        self.look()
+        self.assertTrue(user.exists())
+        self.assertFalse(self.mark.exists())
+
+    def test_SECRETS_HARDEN_TWO_AC05_git_config_variable_fails_closed(self) -> None:
+        # `git config` reads the file GIT_CONFIG names; other git commands do not.
+        self.attribute("evil")
+        self.config("filter.evil.clean", f"{shell_touch(self.mark)}; cat")
+        put(self.base / "empty", "")
+        with mock.patch.dict(os.environ, {"GIT_CONFIG": str(self.base / "empty")}):
+            self.assertIsNone(self.look()[0])
+        self.assertFalse(self.mark.exists())
+
     def lfs(self) -> Path:
         """A fake `git-lfs` on PATH that marks its run; returns the mark."""
         if os.name == "nt":
@@ -285,6 +315,29 @@ class GitCommandsTest(unittest.TestCase):
         self.config("lfs.extension.evil.clean", shell_touch(self.mark))
         self.assert_quiet()
         self.assertFalse(ran.exists())
+        # Any command of the filter `lfs`: `git lfs`, or a wrapper script.
+        for command in ("git lfs clean -- %f", f"{shell_touch(ran)}; cat"):
+            self.git(self.root, "config", "--global", "filter.lfs.clean", command)
+            self.assertIsNotNone(self.assert_quiet()[0])
+            self.assertFalse(ran.exists())
+        self.git(self.root, "config", "--global", "filter.lfs.clean", "git-lfs clean -- %f")
+        self.old_git()
+        self.assert_quiet()
+        self.assertFalse(ran.exists())
+
+    def test_SECRETS_HARDEN_TWO_AC05_lfs_extension_and_other_user_filters(self) -> None:
+        # Only a filter that runs Git LFS goes off, whatever its name.
+        ran = self.lfs()
+        user = self.base / "alfs"
+        self.config("lfs.extension.evil.clean", shell_touch(self.mark))
+        self.attribute("big")
+        self.git(self.root, "config", "--global", "filter.big.clean", f"{shell_touch(user)}; cat")
+        self.assert_quiet()
+        self.assertTrue(user.exists())
+        for command in ("git-lfs clean -- %f", "git lfs clean -- %f"):
+            self.git(self.root, "config", "--global", "filter.big.clean", command)
+            self.assert_quiet()
+            self.assertFalse(ran.exists())
 
     def test_SECRETS_HARDEN_TWO_AC05_hooks_do_not_run(self) -> None:
         for where in (".git/hooks", "planted"):
@@ -347,6 +400,10 @@ class GitCommandsTest(unittest.TestCase):
         self.assertEqual((self.look()[0] or b"").decode().strip(), plain)
         self.config("filter.evil.clean", "cat")
         self.assertEqual(self.look()[:2], [b"", b""])
+        self.git(sub, "commit", "-qam", "moved")
+        with secrets.active(secrets.BUILT_IN):
+            self.assertEqual(secrets.git(self.root, "status", "--porcelain", "-z"), b" M sub\0")
+            self.assertEqual(secrets.git(self.root, "diff", "--name-only"), b"sub\n")
 
     def test_SECRETS_HARDEN_TWO_AC05_checkouts_run_as_typed_by_hand(self) -> None:
         self.git(self.root, "switch", "-qc", "other")
@@ -363,14 +420,17 @@ class GitCommandsTest(unittest.TestCase):
         self.assertIsNotNone(secrets.git(self.root, "worktree", "add", "--detach", where, "main"))
         self.assertTrue(self.mark.exists())
 
-    def test_SECRETS_HARDEN_TWO_AC05_git_without_show_scope(self) -> None:
-        # Git before 2.26: only the repository's own config is read.
+    def old_git(self) -> None:
+        """Git before 2.26: only the repository's own config is read."""
         real = secrets.run_quietly
 
         def old(argv: list[str], cwd: Path) -> tuple[int, bytes] | None:
             return (129, b"") if "--show-scope" in argv else real(argv, cwd)
 
         self.enterContext(mock.patch.object(secrets, "run_quietly", old))
+
+    def test_SECRETS_HARDEN_TWO_AC05_git_without_show_scope(self) -> None:
+        self.old_git()
         evil = f"{shell_touch(self.mark)}; cat"
         self.attribute("evil")
         self.config("filter.evil.clean", evil)

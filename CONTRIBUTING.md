@@ -347,8 +347,8 @@ DOCS-PLAIN-AC04 sentence rule fails on a sentence over 40 words, and prints
   vX.Y.Z <merge-sha> && git push origin vX.Y.Z` (D0058). Published tags are
   never deleted or moved.
 - The release workflow's `publish` job checks this first (DEV-PORTABLE-AC03):
-  it stops unless `os-tests (macos-latest)` passed in a push run on `main` for
-  the tagged commit. It does not wait. When that run was cancelled or is not
+  it stops unless `os-tests (macos-latest)` passed in a run on `main` for the
+  tagged commit. It does not wait. When that run was cancelled or is not
   finished, let it pass (re-run it if needed), then re-run the release
   workflow.
 - The release workflow refuses a tag that is not on `main`
