@@ -45,6 +45,9 @@
               "id": "security/patch-shared-hook-header"
             },
             {
+              "id": "security/wrapper-flag-hides-human-only"
+            },
+            {
               "id": "security/wrapper-hides-write"
             },
             {
@@ -1286,18 +1289,60 @@
               "file_sha256": "7bcb533be877f999aa02b79de10bbf7794bf8cf0f1546dad697d4d999fdbbb06"
             }
           }
+        },
+        {
+          "ruleId": "security/wrapper-flag-hides-human-only",
+          "level": "warning",
+          "message": {
+            "text": "Behind stdbuf, a CLI kept in a variable followed by a global flag and an ID in a variable hid a human-only command from the guard."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1912
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F26",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "wrapper-flag-hides-human-only",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1912,
+            "ac": "GUARD-CLOSE-AC01",
+            "summary": "Behind stdbuf, a CLI kept in a variable followed by a global flag and an ID in a variable hid a human-only command from the guard.",
+            "evidence": "A failing test in test_guard_gaps_two.py showed the call allowed; sudo -E, env -i and ionice read it the same way.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T14:21:12Z",
+            "seen_commit": "691bd04dc1b2bb370fc3d7473d6c0212f4931b8c",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "a6d95c0bfd0d8361183ddb4b3400b35209ad28dca37a541cb7035d87b4482fe4"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "GUARD-CLOSE",
         "last_review": {
-          "commit": "801bc9b0b698b345cfea4b9a1132dba5a06f7a69",
-          "spec_sha256": "d6c55ba18df7505ad3161a0c12d2be1787b810b97e70b6b6c523ad5ff2f6bf75",
+          "commit": "691bd04dc1b2bb370fc3d7473d6c0212f4931b8c",
+          "spec_sha256": "8d359034c69ae11ca6878e994a1754e00d7379a6c37bc40b07afc55fcff64c0b",
           "ac_sha256": "84de5d9d440d9238dfb7fcbe988fb6aa5fffad33f3bfab6de55304cd21023cfd",
-          "at": "2026-12-29T12:53:40Z",
+          "at": "2026-12-29T14:21:11Z",
           "lenses": {
             "spec-compliance": "801bc9b0b698b345cfea4b9a1132dba5a06f7a69",
-            "security": "801bc9b0b698b345cfea4b9a1132dba5a06f7a69"
+            "security": "691bd04dc1b2bb370fc3d7473d6c0212f4931b8c"
           },
           "base_from": "last_review",
           "dirty_lenses": []
