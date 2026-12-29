@@ -1,32 +1,9 @@
 {
   "schema_version": 1,
   "id": "GUARD-SELF",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-28T00:37:59Z",
-    "hash": "9fc6f42da972fa8b42a8d0023f922f4efd2308c0e5a2f38382489fa2cf0b0e32",
-    "ac_hashes": {
-      "GUARD-SELF-AC01": "07d5dab43dc0c2ad99bae7ee43089e93d36453e8ecb4a6bdff6923aaafee3bee",
-      "GUARD-SELF-AC02": "9ef92e814c14645fd2e3f3422bfee6620eed79e448f4f3999ee147f74bf53a5a",
-      "GUARD-SELF-AC03": "7460127b81143d39b1008c625c8a93bcef2310cedd5eda91598e40dae557f1c1",
-      "GUARD-SELF-AC04": "1f6b001e0b24c25f64202b9ff3b07b121f714430e54f1dfc8eed5fa17f0917e5",
-      "GUARD-SELF-AC05": "2763b8e304bb1c4d7094462a4d7f529a4ce48de8f1ac95a71e7829114cbf7ec0",
-      "GUARD-SELF-AC06": "d610022f44943ae5670cefcb368b43b4de980a4b9ae9ac1d156d2ef14679e679",
-      "GUARD-SELF-AC07": "5bf1f2d574773ee4b1eea3dfff70ca71e666247fe2169d70010397c0f61eb656"
-    },
-    "hash_version": 2,
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -813,6 +790,24 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-29T09:00:33Z",
+      "by": "specone",
+      "note": "AC01, AC02: a plain copy or move into a folder counts by the paths it makes there, so cp x . is allowed again (false refusal found before the v0.34 release)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-29T09:00:34Z",
+      "by": "specone",
+      "note": "AC01, AC02: a plain copy or move into a folder counts by the paths it makes there, so cp x . is allowed again (false refusal found before the v0.34 release)",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -821,7 +816,7 @@
   },
   "previous_ac_hashes": {
     "GUARD-SELF-AC01": "07d5dab43dc0c2ad99bae7ee43089e93d36453e8ecb4a6bdff6923aaafee3bee",
-    "GUARD-SELF-AC02": "b191aff129c82805328fdf1cfc053aa55edc550ae8dfa716d49960b6b69b1d7a",
+    "GUARD-SELF-AC02": "9ef92e814c14645fd2e3f3422bfee6620eed79e448f4f3999ee147f74bf53a5a",
     "GUARD-SELF-AC03": "7460127b81143d39b1008c625c8a93bcef2310cedd5eda91598e40dae557f1c1",
     "GUARD-SELF-AC04": "1f6b001e0b24c25f64202b9ff3b07b121f714430e54f1dfc8eed5fa17f0917e5",
     "GUARD-SELF-AC05": "2763b8e304bb1c4d7094462a4d7f529a4ce48de8f1ac95a71e7829114cbf7ec0",

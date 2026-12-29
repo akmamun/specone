@@ -79,6 +79,16 @@ these gaps, and keeps `specone init` able to write the files.
   a glob that matches one (`.specone`, `.github/hooks`, `.github`, `.`), is
   refused the same way; a test shows `mv .specone .x` and `rm -rf .specone`
   are refused
+- **And** when `cp`, `mv`, `ln`, `install` or `git mv` puts named files or
+  folders into a folder, only the paths it makes there count as its target
+  (`cp a.json .` writes `./a.json`), so an ordinary copy is allowed. It stays
+  refused when such a path is a guarded file or a folder that holds one; when
+  a source is `.` or `..`, or ends in `/`, `/.` or `/..`; and when a source
+  holds a variable, a command or a glob that can match such a name. A test
+  shows `cp a.json .`, `mv src/a.py .`, `cp -r ../x .` and `cp *.json .` are
+  allowed, and `cp -r payload/. .`, `cp -r payload/ .`,
+  `cp -r payload/.specone .`, `cp -r payload/* .`, `cp "$F" .` and
+  `cp -r -t .github x/hooks` are refused
 - **Then** the guard refuses it with a reason saying only `specone init`
   writes this file (naming the `.specone/bin/` folder rule), and the owner
   may run `specone init` to rewrite it
@@ -131,7 +141,10 @@ these gaps, and keeps `specone init` able to write the files.
   `/`, or `\` read as `/`. A test shows `rm -rf .gemini`, `mv .codex x`
   and `rm -rf ./.Gemini/` are refused, and `rm -rf .gemini` is allowed when
   the file lacks the specone hook (review F21). `chmod` on such a folder
-  is a known gap, as F28 (Constraints)
+  is a known gap, as F28 (Constraints). The rule of AC01 for a copy or move
+  into a folder holds here too: with a `.codex/hooks.json` that holds the
+  specone hook, `cp a.json .` is allowed and `cp -r payload/.codex .` and
+  `cp hooks.json .codex/` are refused
 - **And** otherwise a file without the specone hook is not checked
 
 ### GUARD-SELF-AC03: Proof files cannot be restored or patched from git
@@ -332,3 +345,4 @@ these gaps, and keeps `specone init` able to write the files.
 - 2026-12-28: Amended by GUARD-GAPS-THREE: GUARD-SELF-AC03: a restore path from a revision that starts with `:` (git pathspec magic, such as `:/` or `:(top)specs`), or any restore path with `--icase-pathspecs` or `GIT_ICASE_PATHSPECS` set, is refused with the proof-file reason, whatever it selects (fail closed). AC text unchanged.
 - 2026-12-29: Amended by GUARD-PROSE-AC07: GUARD-SELF-AC01, GUARD-SELF-AC02: the write forms also include `touch` on one of these files; the folder clauses do not apply to `touch`, except on `.specone/bin/` itself. AC text unchanged.
 - 2026-12-29: Amended by AUDIT-FIXES-AC05: GUARD-SELF-AC07: the list of shipped launchers grows by the launcher that loads no module from its own folder. AC text unchanged.
+- 2026-12-29: GUARD-SELF-AC01, GUARD-SELF-AC02 amended: AC01, AC02: a plain copy or move into a folder counts by the paths it makes there, so cp x . is allowed again (false refusal found before the v0.34 release)
