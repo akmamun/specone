@@ -146,6 +146,23 @@
       "move_index": 13,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-FIXES",
+      "command_sha256": "907486b3f8a6957644429ad49ff4499790f10ba0dd04ec751dae4f6fbbb7a46e",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b212f4c12db48ac09137c0bf967a261c64f04659",
+      "dirty": false,
+      "duration_s": 65.068,
+      "started_at": "2026-12-29T11:06:35Z",
+      "output_tail": "tswith(want.rstrip(\")\")), masked)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : const password string = \"***\"\n\n======================================================================\nFAIL: test_AUDIT_FIXES_AC04_a_value_with_spaces_is_masked_whole (tests.test_audit_fixes.CodeFormsAC04Test.test_AUDIT_FIXES_AC04_a_value_with_spaces_is_masked_whole) (copy='action', text='const password string = \"abc token=*** rest\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 417, in test_AUDIT_FIXES_AC04_a_value_with_spaces_is_masked_whole\n    self.assertTrue(masked.startswith(want.rstrip(\")\")), masked)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : const password string = \"***\"\n\n======================================================================\nFAIL: test_AUDIT_FIXES_AC04_a_value_with_spaces_is_masked_whole (tests.test_audit_fixes.CodeFormsAC04Test.test_AUDIT_FIXES_AC04_a_value_with_spaces_is_masked_whole) (copy='cli', text='x = os.environ.get(\"API_KEY\", \"Zm9vkeyYmFyZm9v=***\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 417, in test_AUDIT_FIXES_AC04_a_value_with_spaces_is_masked_whole\n    self.assertTrue(masked.startswith(want.rstrip(\")\")), masked)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : x = os.environ.get(\"API_KEY\", \"Zm9vkeyYmFyZm9v=***\n\n======================================================================\nFAIL: test_AUDIT_FIXES_AC04_a_value_with_spaces_is_masked_whole (tests.test_audit_fixes.CodeFormsAC04Test.test_AUDIT_FIXES_AC04_a_value_with_spaces_is_masked_whole) (copy='action', text='x = os.environ.get(\"API_KEY\", \"Zm9vkeyYmFyZm9v=***\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 417, in test_AUDIT_FIXES_AC04_a_value_with_spaces_is_masked_whole\n    self.assertTrue(masked.startswith(want.rstrip(\")\")), masked)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : x = os.environ.get(\"API_KEY\", \"Zm9vkeyYmFyZm9v=***\n\n======================================================================\nFAIL: test_AUDIT_FIXES_AC04_one_megabyte_of_near_matches_within_five_seconds (tests.test_audit_fixes.CodeFormsAC04Test.test_AUDIT_FIXES_AC04_one_megabyte_of_near_matches_within_five_seconds) (copy='cli', text=4)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 523, in test_AUDIT_FIXES_AC04_one_megabyte_of_near_matches_within_five_seconds\n    self.assertLess(time.process_time() - start, 5.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 11.814756 not less than 5.0\n\n======================================================================\nFAIL: test_AUDIT_FIXES_AC04_one_megabyte_of_near_matches_within_five_seconds (tests.test_audit_fixes.CodeFormsAC04Test.test_AUDIT_FIXES_AC04_one_megabyte_of_near_matches_within_five_seconds) (copy='action', text=4)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 523, in test_AUDIT_FIXES_AC04_one_megabyte_of_near_matches_within_five_seconds\n    self.assertLess(time.process_time() - start, 5.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 11.692777 not less than 5.0\n\n----------------------------------------------------------------------\nRan 28 tests in 64.164s\n\nFAILED (failures=14)\nFAILED: 1 of 1 modules failed (1 modules, 28 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 15,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
