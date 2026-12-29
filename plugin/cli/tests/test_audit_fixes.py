@@ -410,6 +410,17 @@ class CodeFormsAC04Test(unittest.TestCase):
             f"x: str = \"token: str = '{VALUE}'\"", "x: str = \"token: str = '***'\""
         )
 
+    def test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret(self) -> None:
+        # Review F2, F3: masked before AUDIT-FIXES; a closing quote read as an opening one.
+        for form in (
+            'ask(prompt="Enter token:", password="{}")',
+            'log("token:", user[\'id\'], password="{}")',
+            "{{ key_dir = 'C:\\certs\\', password = '{}' }}",
+        ):
+            for copy, func in (("cli", mask), ("action", _action_secrets().mask_secret_values)):
+                with self.subTest(copy=copy, form=form):
+                    self.assertNotIn(VALUE, func(form.format(VALUE)))
+
     def test_AUDIT_FIXES_AC04_one_megabyte_of_near_matches_within_five_seconds(self) -> None:
         near = (
             "password: str = 'x",

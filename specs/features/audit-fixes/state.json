@@ -44,6 +44,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-FIXES",
+      "command_sha256": "907486b3f8a6957644429ad49ff4499790f10ba0dd04ec751dae4f6fbbb7a46e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
+      "dirty": false,
+      "duration_s": 17.881,
+      "started_at": "2026-12-29T03:21:56Z",
+      "output_tail": "python3 scripts/test_spec.py \"AUDIT-FIXES\"\nOK: 1 modules, 23 tests, 3 workers\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -92,5 +109,9 @@
       "rework": false,
       "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
+    "at": "2026-12-29T03:25:45Z"
+  }
 }

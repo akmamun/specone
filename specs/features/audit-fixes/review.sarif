@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.34.0",
+          "rules": [
+            {
+              "id": "security/assign-mask-backslash-end-leak"
+            },
+            {
+              "id": "security/assign-mask-starts-at-closing-quote"
+            },
+            {
+              "id": "task/dead-secret-name-check"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/dead-secret-name-check",
+          "level": "note",
+          "message": {
+            "text": "The secret-name checks in _mask_assign and _mask_quoted_key can no longer be false, because both patterns now ask for a secret name themselves; the comment above still says the other pattern checks it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 275
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "dead-secret-name-check",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 275,
+            "ac": "AUDIT-FIXES-AC04",
+            "summary": "The secret-name checks in _mask_assign and _mask_quoted_key can no longer be false, because both patterns now ask for a secret name themselves; the comment above still says the other pattern checks it.",
+            "evidence": "plugin/cli/src/specone/secrets.py:203 _NAME has the look ahead and both patterns use it, so the early return at :275 and :291 is unreachable; the review Action copy has the same branches.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T03:24:31Z",
+            "seen_commit": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "1.4",
+            "baseline": {
+              "file_sha256": "d1c01108cf14f0f1f0ab745c63d8333264d18ccf0123735f542604b1c18da75c"
+            }
+          }
+        },
+        {
+          "ruleId": "security/assign-mask-starts-at-closing-quote",
+          "level": "error",
+          "message": {
+            "text": "A string that ends in a secret word and a colon, followed on the same line by a secret assignment, now leaves that secret readable; the old pattern masked it. The review Action has the same pattern."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 204
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "security",
+            "severity": "major",
+            "slug": "assign-mask-starts-at-closing-quote",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 204,
+            "ac": "AUDIT-FIXES-AC04",
+            "summary": "A string that ends in a secret word and a colon, followed on the same line by a secret assignment, now leaves that secret readable; the old pattern masked it. The review Action has the same pattern.",
+            "evidence": "Reproduced by running both versions: with a prompt that ends in token: and then a password argument, the new pattern takes the prompt's closing quote as an opening quote and stops at the quote that opens the secret (secrets.py:*** review copy :120-124).",
+            "verified": false,
+            "cwe": "CWE-200",
+            "fix": "Run the old pattern first, then the wider one, in both copies.",
+            "status": "open",
+            "first_seen": "2026-12-29T03:25:45Z",
+            "seen_commit": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d1c01108cf14f0f1f0ab745c63d8333264d18ccf0123735f542604b1c18da75c"
+            }
+          }
+        },
+        {
+          "ruleId": "security/assign-mask-backslash-end-leak",
+          "level": "warning",
+          "message": {
+            "text": "When a masked value ends in a literal backslash, the new pattern reads the closing quote as escaped and a second secret on the same line is no longer masked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 206
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "assign-mask-backslash-end-leak",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 206,
+            "ac": "AUDIT-FIXES-AC04",
+            "summary": "When a masked value ends in a literal backslash, the new pattern reads the closing quote as escaped and a second secret on the same line is no longer masked.",
+            "evidence": "Reproduced by running both versions on a TOML inline table with a key_dir path that ends in a backslash and then a password (secrets.py:206).",
+            "verified": false,
+            "cwe": "CWE-200",
+            "fix": "The same change: the old pattern first.",
+            "status": "open",
+            "first_seen": "2026-12-29T03:25:45Z",
+            "seen_commit": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d1c01108cf14f0f1f0ab745c63d8333264d18ccf0123735f542604b1c18da75c"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "AUDIT-FIXES",
+        "last_review": {
+          "commit": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
+          "spec_sha256": "16b7b8b8cf07a32123a2840487a97be0f10f8731b7837b560259f6d7310cd3f0",
+          "ac_sha256": "0cbee3a7647628cf83b9da4ee61d8feec6a2df6d2ac90fca6a5dc9de4c4226fa",
+          "at": "2026-12-29T03:25:45Z",
+          "lenses": {
+            "security": "6e59d760ae8d2741ac87877f5c404d66b9709e25"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "1.2": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
+            "1.3": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
+            "1.4": "6e59d760ae8d2741ac87877f5c404d66b9709e25"
+          },
+          "task_rounds": {
+            "1.2": [
+              {
+                "commit": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
+                "at": "2026-12-29T03:24:30Z"
+              }
+            ],
+            "1.3": [
+              {
+                "commit": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
+                "at": "2026-12-29T03:24:30Z"
+              }
+            ],
+            "1.4": [
+              {
+                "commit": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
+                "at": "2026-12-29T03:24:31Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
