@@ -1,9 +1,30 @@
 {
   "schema_version": 1,
   "id": "AUDIT-FIXES",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-29T10:24:55Z",
+    "hash": "f65411cc84964fd51f66a1a49e406a295e539db9ef564ed9fe43f6804cff5cc0",
+    "ac_hashes": {
+      "AUDIT-FIXES-AC01": "7490208723ff9aeddd67f69d5280df23ba76828828e323029006c0b72ad7404e",
+      "AUDIT-FIXES-AC02": "bab1e0c70a931611cd4d76364fbf19033db234d211c49034a27a6a8f845fb244",
+      "AUDIT-FIXES-AC03": "570f220c0cc8ca0e9151c5f0e48098fe18a73a4800550f7dec58d652a6a2a827",
+      "AUDIT-FIXES-AC04": "576be3b256d36d3155e7b319cbde820b2041cfa09c228936d0e12db8b165f7aa",
+      "AUDIT-FIXES-AC05": "22df83f107c04bbefc1de6063b8bba1af7d0166b19c864a318e6a5a557c41797"
+    },
+    "hash_version": 2,
+    "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -181,6 +202,15 @@
       "at": "2026-12-29T10:14:56Z",
       "by": "specone",
       "note": "v0.34: also mask the default in os.environ.get, a Go const with a type and a type such as str|None (known gaps in docs/security.md)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-29T10:24:55Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

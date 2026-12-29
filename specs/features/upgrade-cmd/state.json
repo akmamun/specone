@@ -1,9 +1,30 @@
 {
   "schema_version": 1,
   "id": "UPGRADE-CMD",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-29T10:24:56Z",
+    "hash": "21d9c6b2ddd8c30c4e34ec846507707d532819db0b991cc423d3a5cf6e23ef7d",
+    "ac_hashes": {
+      "UPGRADE-CMD-AC01": "a574ddf6170dd0a4d63d35ed0ef8a74c770d69a2a911e116c7f1737c4b2b44d3",
+      "UPGRADE-CMD-AC02": "64db50dd68b48efa48e641625139ba1b8c8017a4ee6270790152abf76aa01eae",
+      "UPGRADE-CMD-AC03": "a788e351a08edf7488199f08dadbc229e5306f256bcf81834669b69cbdda2c5d",
+      "UPGRADE-CMD-AC04": "f7ffc65e1d9a7af377d6bda391f93134c39477c09fa769103381f2b794dca597",
+      "UPGRADE-CMD-AC05": "2a5408787807188c9b191fa9abb5ea088abea3399a76c9981610e46174be17fb"
+    },
+    "hash_version": 2,
+    "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +44,15 @@
       "at": "2026-12-29T10:14:57Z",
       "by": "specone",
       "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-29T10:24:56Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
