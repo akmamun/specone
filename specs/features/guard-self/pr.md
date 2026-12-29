@@ -38,7 +38,7 @@ The last red and green runs of this round; earlier ones are in `state.json`.
 
 ## Review
 
-Review: 73 findings; by severity: blocker 2, major 38, minor 30, nit 3; by lens: security 47, spec-compliance 26; open 0, fixed 68, waived 5. Waived: false-positive 0, accepted-risk 5, wont-fix 0.
+Review: 73 findings; by severity: blocker 2, major 38, minor 30, nit 3; by lens: security 47, spec-compliance 26; open 0, fixed 68, waived 5. Waived: false-positive 0, accepted-risk 4, wont-fix 1.
 
 ## Waivers
 
@@ -46,6 +46,9 @@ Review: 73 findings; by severity: blocker 2, major 38, minor 30, nit 3; by lens:
 |---|---|---|---|---|
 | F27 | piped-patch-text-unchecked | accepted-risk | Known gaps by owner decision 2026-12-28, in the spec Constraints and docs/security.md | akmamun |
 | F28 | shared-hook-chmod-unreadable | accepted-risk | Known gaps by owner decision 2026-12-28, in the spec Constraints and docs/security.md | akmamun |
+| F71 | substitution-source-only-simple-form | accepted-risk | Documented known gaps, the pull request diff is the control | akmamun |
+| F72 | clear-while-cd-repeats | accepted-risk | Documented known gaps, the pull request diff is the control | akmamun |
+| F73 | clear-link-target-newly-refused | wont-fix | Rare false refusal, the owner can run the copy | akmamun |
 
 ## Change note
 

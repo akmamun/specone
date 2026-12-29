@@ -4,7 +4,7 @@ title: specone tells the user when a newer release is out
 status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/context.py, plugin/cli/src/specone/update.py]
+code: [plugin/cli/src/specone/context.py, plugin/cli/src/specone/update.py, docs/cli-json.md, docs/install.md, docs/schemas/next-1.schema.json, plugin/cli/ARCHITECTURE.md]
 tests: []
 depends_on: [CLI-CONTEXT, COMMAND-CONSISTENCY]
 last_reviewed: 2026-12-29
@@ -106,3 +106,4 @@ Users stay on an old specone because nothing tells them a new release exists. `s
 - 2026-12-26: Amended by SKILLS-STALE: UPDATE-NOTICE-AC03 amended: review fix F3: AC03 names where the update line goes when the skills_outdated line (SKILLS-STALE-AC01) is also shown; the code already does this
 - 2026-12-26: Done (full lane); change note changes/2026-12-26-update-notice.md.
 - 2026-12-29: UPDATE-NOTICE-AC01, UPDATE-NOTICE-AC02, UPDATE-NOTICE-AC03, UPDATE-NOTICE-AC04, UPDATE-NOTICE-AC05 amended: v0.34: a check that fails on 3 days is shown in one line with its cause (new AC05), a failed check is retried after 4 hours, and the notice names specone upgrade (UPGRADE-CMD)
+- 2026-12-29: Done (full lane); change note changes/2026-12-29-update-notice.md.

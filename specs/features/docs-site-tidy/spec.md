@@ -534,3 +534,4 @@ titled output blocks and an edit link. All of it uses MkDocs Material
 - 2026-12-29: DOCS-SITE-TIDY-AC07 amended: AC07: the Guide menu lists one page per task (build a feature, fix a bug, existing projects, review pull requests, project knowledge)
 - 2026-12-29: DOCS-SITE-TIDY-AC06 amended: AC06 and the first requirement name the task tables of the home page and the README (review F6)
 - 2026-12-29: The same amendment also changed DOCS-SITE-TIDY-AC05 (the README keeps the "What you can do" table) and the Constraints (the home page links the "Choose a task" pages).
+- 2026-12-29: Done (full lane); change note changes/2026-12-29-docs-site-tidy.md.

@@ -4,7 +4,7 @@ title: Fix the small-fix check, raised waived findings, unmasked code and the la
 status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/secrets.py, review/src/specone_review/secrets.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/templates/launcher.tmpl, docs/cli-json.md, docs/schemas/findings-fixcheck-1.schema.json, plugin/skills/implement/when-stuck.md, plugin/cli/src/specone/templates/skills/specone-implement/when-stuck.md, docs/security.md]
+code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/secrets.py, review/src/specone_review/secrets.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/templates/launcher.tmpl, docs/cli-json.md, docs/schemas/findings-fixcheck-1.schema.json, plugin/skills/implement/when-stuck.md, plugin/cli/src/specone/templates/skills/specone-implement/when-stuck.md, docs/security.md, CHANGELOG.md]
 tests: [plugin/cli/tests/]
 depends_on: [REVIEW-COST, RUN-SCOPE, PROOF-INPUTS, CLI-FINDINGS, FINDINGS-CLOSE, FINDING-SAME-AS, SECRET-MASK, GUARD-SELF]
 last_reviewed: 2026-12-29

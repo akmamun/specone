@@ -1,7 +1,7 @@
 ---
 id: GUARD-CLOSE
 title: Close the last open guard findings
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [docs/security.md, plugin/cli/src/specone/guard.py, plugin/cli/src/specone/guard_text.py]
@@ -299,3 +299,4 @@ these files stays the real control.
   "every argument" of `find` leaves out a pattern that `find` negates (`-not
   -path '*/.*/*'`), because it names what stays; and a release label is also
   read when `gh` or `release` is part of a longer word (fail closed).
+- 2026-12-29: Done (full lane); change note changes/2026-12-29-guard-close.md.

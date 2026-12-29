@@ -9,14 +9,14 @@ paid evals are in [CONTRIBUTING.md](../CONTRIBUTING.md#maintainer-workflow-batch
 Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 [history up to 2026-12-11](archive/PROGRESS-history-2026-12.md).
 
-## Current state (2026-12-28)
+## Current state (2026-12-29)
 
-- **Batch v0.34 ready to release** (details in the next section): all 14
-  specs `done` and merged into `track/integrate` (EVAL-REPLAY added
-  2026-12-28 after the release-eval reruns). Release commit `4cdfdae7`;
-  `make release-check` green on the final branch (check, mass, tool-check,
-  skills, dist 2,277 of 2,400 KB, CHANGELOG, release-eval 5 of 5 pass on the
-  release commit). Next: owner live checks, push, PR, merge, tag.
+- **Batch v0.34: release commit made, not pushed** (details in the next
+  section). All specs of the batch are `done` and merged into `track/integrate`, with
+  PR #165 and PR #166. The final audit has no open blocker or major. Next:
+  the owner's `make release-eval`, commit its table, `make release-check`,
+  push to PR #163 (approved by the owner on 2026-12-29), CI, then the owner
+  merges and tags.
 - **Release:** v0.33.0 (2026-12-27, PR #161, tag on `754c66cf`; `dist` and
   `dist-v0.33.0` pushed by the release workflow; `make install-check` 8 of 8).
   Earlier releases: the [CHANGELOG](../CHANGELOG.md). Exceptions to "tags are
@@ -35,12 +35,12 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   before the release push. Next: the owner picks the next batch.
 - **Batch:** v0.34 (see the next section).
 
-## v0.34 batch (built, 2026-12-27 to 2026-12-28)
+## v0.34 batch (built, 2026-12-27 to 2026-12-29)
 
 Phase: the stable 0.x line, one release (v0.34.0) for the whole batch.
 Theme: owner steps in every tool, Codex roles, guard and secret hardening
 from the v0.34 security audit, docs tidy and a faster agent loop. The
-CHANGELOG `[Unreleased]` section lists each user-visible change.
+CHANGELOG `[0.34.0]` section lists each user-visible change.
 
 ### Specs
 
@@ -58,16 +58,37 @@ CHANGELOG `[Unreleased]` section lists each user-visible change.
 | DOCS-SITE-TIDY | done | merged (`track/v034-docs`) |
 | LOOP-SPEED | done | merged (`track/v034-speed`) |
 | FIX-BATCH-SIX | done | PR #165, merged (`track/v034-pr165`) |
-| SECRETS-HARDEN-TWO | done | PR #165, `track/v034-pr165` |
-| DEV-PORTABLE | done | PR #165, `track/v034-pr165` |
+| SECRETS-HARDEN-TWO | done | PR #165, merged (`track/v034-pr165`) |
+| DEV-PORTABLE | done | PR #165, merged (`track/v034-pr165`) |
+| EVAL-REPLAY | done | merged (`track/v034-evalnext`) |
+| GUARD-GAPS-THREE | done | merged (`track/v035-guard-gaps`) |
+| SECRET-RULE-ONE | done | merged (`track/v035-secret-one`) |
+| MINOR-CLEANUP | done | merged (`track/v035-cleanup`) |
+| CODEX-ROLE-UPGRADE | done | merged (`track/v035-role-upgrade`) |
+| TEST-SPEC-EVALS | done | merged (`track/v035-test-spec-evals`) |
+| REVIEW-COST | done | merged (`track/v034-review-cost`) |
+| GUARD-HINT | done | merged (`track/v034-guard-hint`) |
+| AUDIT-FIXES | done | merged (`track/v034-audit-fixes`) |
+| GUARD-PROSE | done | merged (`track/v034-guard-prose`) |
+| GUARD-CLOSE | done | merged (`track/v034-guard-close`) |
+| UPGRADE-CMD, UPDATE-NOTICE | done | merged (`track/v034-extras`) |
+| DIST-SIZE, RELEASE-CHECK | done | merged (`track/v034-closing`) |
+| CI-CACHE | done | merged (`track/v034-relcheck`) |
+| DOCS-PLAIN | done | merged (`track/v034-docsreview`) |
 
-Integration: branch `track/integrate`, worktree `~/specone-wt/integrate`
-(the coordinator merges finished tracks here). Merged track worktrees can
-be removed once nothing runs in them (`git worktree remove`, `git branch
--d`): `owner-input`, `oi-guard`, `oi-mod`, `oi-skills`, `questions-once`,
-`codex-handoff`, `v034-fixes`, `v034-claims`, `v034-hosts`,
-`v034-secmask`, `v034-security`, `v034-gshell`, `v034-docs`,
-`v034-speed`, and `v034-polish` once merged.
+Integration: branch `track/integrate`, worktree `~/specone-wt/integrate`.
+After PR #163 is merged, remove the merged `v034-*` and `v035-*` worktrees and
+their branches (`git worktree remove`, `git branch -d`); keep
+`~/specone-wt/npx-skills`, which belongs to another session.
+
+### Repository audit (2026-12-28 to 2026-12-29)
+
+- Five auditors read the whole repository: 48 findings, 7 more from the
+  re-audit, no false positives. Fixed in AUDIT-FIXES, GUARD-PROSE and small
+  fix commits. The final audit on the merged version checked each finding
+  again: no blocker or major open.
+- Nothing was left open on purpose. Known limits are in `docs/security.md`
+  ("Known gaps").
 
 ### Security audit (2026-12-27)
 
@@ -93,31 +114,32 @@ be removed once nothing runs in them (`git worktree remove`, `git branch
   the review Action and the unmasked command of `specone pr`.
 - Built there after the owner's approval of 2026-12-29: RELEASE-CHECK-AC05
   (`make release-check` fails on an open finding) and DEV-PORTABLE-AC01 and
-  AC03 (review F12 and F11). Both wait for their recorded verify after the
-  merge of all tracks.
+  AC03 (review F12 and F11).
 - Waived by the owner on 2026-12-29: SECRET-MASK F3, MINOR-CLEANUP F4 and
   REVIEW-COST F16.
-- Still open: the guard items GUARD-PROSE F20, GUARD-GAPS-THREE F7 (an
-  inherited `GIT_ICASE_PATHSPECS`), MINOR-CLEANUP F5 (a shell word after an
-  option), audit N-5, N-6 and N-9 (guard track); AUDIT-FIXES F4 and audit
-  N-10 (masking forms, AUDIT-FIXES-AC04 proposal); OWNER-INPUT F4 (only the
-  write forms that the guard cannot read are left); and GUARD-SELF F16,
-  which the owner accepted without a waiver record.
-- DEV-PORTABLE F16 (nit) needs the owner: the macOS gate cannot see what
-  started a run without the permission `actions: read`, which AC03 does not
-  allow. Waive it or amend AC03.
+- Closed by GUARD-CLOSE and AUDIT-FIXES-AC04: GUARD-PROSE F20,
+  GUARD-GAPS-THREE F7, MINOR-CLEANUP F5, AUDIT-FIXES F4 and F12, audit N-5,
+  N-6, N-9 and N-10.
+- Waived later the same day: GUARD-SELF F71 to F73, OWNER-INPUT F4,
+  AUDIT-FIXES F16 and F17, DEV-PORTABLE F16.
 - A relative `PATH` entry in the Windows launcher stays: `cmd` gives only the
   first match, so skipping it would hide a real Python later on `PATH`. It
   needs an unsafe `PATH`, set by the user.
 
-### Left for later from PR #165 (proposals needed, frozen ACs)
+### Outcome of the points left from PR #165 (2026-12-29)
 
-- The guard failing open when a check crashes (SECRET-GUARD-AC03); the
-  security skill's deterministic work moving into `specone audit --json`;
-  dropping the Action's copy of the secret rules (REVIEW-HARDEN-AC01).
-- Also open from that review: the Action's `setup-python`
-  `update-environment`, OpenAI `max_completion_tokens` and bare URLs in
-  `inert`.
+- Fixed, AC texts unchanged: the review Action leaves the Python of the
+  user's job alone (ACTION-IO-AC01); OpenAI's own API gets the output cap as
+  `max_completion_tokens` (COST-NOISE-AC04); bare URLs, `#12` and `GH-12` in
+  model text are no longer links (REVIEW-PUBLISH-AC02).
+- Fixed: a path with a broken Unicode character no longer makes the guard
+  skip its secret check (SECRET-GUARD-AC03).
+- Recommended, waits for the owner: no change to these three. The guard
+  stays open when one of its checks crashes (SECRET-GUARD-AC03), because one
+  bug could block a whole session. The security skill keeps its counting
+  and ordering, because no wrong result is known. The Action keeps its copy
+  of the secret rules (REVIEW-HARDEN-AC08, D0011), because tests fail when
+  the copies differ.
 
 ### Decisions made 2026-12-29 (PR #165)
 
@@ -125,8 +147,13 @@ be removed once nothing runs in them (`git worktree remove`, `git branch
   double-quoted globs in the Node seeds (D0062); specone's git reads start no
   program that a repository's own git config names; submodule configs,
   partial clones and checkouts stay known gaps (SECRETS-HARDEN-TWO-AC05).
-- Both specs are done: approved, reviewed and verified. F8 of DEV-PORTABLE keeps its waiver record; the
-  double-quoted globs fixed it (named in the change note).
+- Both specs are done: approved, reviewed and verified. The owner accepted
+  the approvals and waivers that came with the pull request (FIX-BATCH-SIX,
+  DEV-PORTABLE F4). The double-quoted globs fixed F8.
+- The project launcher ignores files next to it, and the guard refuses
+  `touch` on it (owner: both).
+- After the tag, the backend and website pilots may be updated, one pull
+  request per repository; the owner merges them.
 
 ### Decisions made 2026-12-27
 
@@ -150,25 +177,25 @@ be removed once nothing runs in them (`git worktree remove`, `git branch
 
 - Dist size budget raised from 2,250 to 2,400 KB for the two guard specs
   ([dist-budget](proposals/2026-12-28-dist-budget.md)).
-- For v0.35, proposed: one source for the secret-rule block in the agents,
-  the `grep 'process.env\.'` false refusal and pathspec magic (`:/`) in
-  rollbacks ([env-regex-and-pathspec](proposals/2026-12-28-env-regex-and-pathspec.md)).
+- Built in this batch, first proposed for v0.35: SECRET-RULE-ONE and
+  GUARD-GAPS-THREE ([env-regex-and-pathspec](proposals/2026-12-28-env-regex-and-pathspec.md)).
+- The package ships without comments and docstrings (DIST-SIZE-AC06): about
+  1,900 KB of 2,400 KB. `make dist-test` runs the CLI tests on that form.
 
 ### Release steps (owner steps marked)
 
-1. Done: all 14 specs merged into `track/integrate`; delta batch review
-   doc fixes merged.
-2. Done: release commit (`make release VERSION=0.34.0`) and the owner's
-   paid `make release-eval` on it: 5 of 5 pass (Go skipped). Two stale eval
-   scenario parts from OWNER-INPUT were fixed first (`evals/secure/`).
-3. Done: `make release-check` green; Dependabot and CodeQL: 0 open alerts.
-4. **Owner live checks:** Codex `!` approve works; the Codex hook blocks
-   an agent's `approve`; `/specone:fix` alone reads the shared
-   `questions.md`; Codex lists the 7 specone roles.
-5. **Owner:** approve push, PR into `main` through the merge queue, tag
-   `v0.34.0` on the merge commit.
-6. **Owner, optional:** send the skills-directory rescan request.
-7. Update the backend and website pilots (worktree + HTTPS push PRs).
+1. Done: all specs of the batch, PR #165 and PR #166 merged into `track/integrate`;
+   final audit.
+2. Done: release commit (`make release VERSION=0.34.0`).
+3. **Owner:** `make release-eval` (paid); then commit the table and run
+   `make release-check`.
+4. Push to PR #163 (approved) and wait for CI and the merge queue checks.
+5. **Owner live checks:** Codex `!` approve works; the Codex hook blocks an
+   agent's `approve`; `/specone:fix` alone reads the shared `questions.md`;
+   Codex lists the 7 specone roles; the approve marker in Claude Code.
+6. **Owner:** merge PR #163, then tag `v0.34.0` on the merge commit.
+7. `make install-check`; pilot pull requests; remove the merged worktrees.
+8. **Owner, optional:** send the skills-directory rescan request.
 
 ## v0.33.0 batch (released 2026-12-27)
 
