@@ -235,6 +235,7 @@ class CheckAC03Test(RuleCase):
                 code, out = skills(root, "--check")
                 self.assertEqual(code, 1, out)
                 self.assertIn(rel, out)
+                self.assertIn("run make skills", out)
                 files = dist_module().worktree_files(root, ("plugin/skills", "plugin/agents"))
                 files[SOURCE] = (root / SOURCE).read_bytes()
                 self.assertEqual(rule_module().sync(files).drifted, [rel])
@@ -273,6 +274,8 @@ class RefuseAC04Test(RuleCase):
                 self.assertEqual(code, 1, out)
                 self.assertIn(name, out)
                 self.assertIn(reason, out)
+                named = "".join(line for line in out.splitlines() if reason in line)
+                self.assertNotIn("run make skills", named)  # review F2: it cannot fix this
                 self.assertEqual(hashes(root), before)
 
     def test_SECRET_RULE_ONE_AC04_bad_source_file_refuses(self) -> None:

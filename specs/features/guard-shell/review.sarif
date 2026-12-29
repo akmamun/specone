@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.33.0",
+          "version": "0.34.0",
           "rules": [
             {
               "id": "security/code-name-existence-checks-bare-name"
@@ -1679,7 +1679,8 @@
         },
         {
           "ruleId": "spec-compliance/code-name-whole-word-file-unnamed",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The code-name exemption is also skipped when a file named by the whole word or its `=` piece exists, a condition AC06 does not name."
           },
@@ -1708,11 +1709,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T00:54:38Z",
             "seen_commit": "0d734a34409a5d6062688d07503aa1d469691311",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:29Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:29Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f92eac0e604c55d4f28fca0e7038bd773d2910cb48ee8aa7bbeb1ef5e1b3a14d"
@@ -2057,7 +2063,8 @@
         },
         {
           "ruleId": "security/ps-comment-after-equals-in-argument-mode",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_ps_comment_start reads a `=#` that starts its own word as a comment, but in PowerShell argument mode that word is a plain argument, so text after it can be hidden from the guard."
           },
@@ -2086,11 +2093,16 @@
             "verified": false,
             "cwe": "CWE-436",
             "fix": "Treat a standalone =# as a comment only after a $name assignment target.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T01:18:49Z",
             "seen_commit": "0d734a34409a5d6062688d07503aa1d469691311",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:31Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f92eac0e604c55d4f28fca0e7038bd773d2910cb48ee8aa7bbeb1ef5e1b3a14d"
@@ -2147,7 +2159,8 @@
         },
         {
           "ruleId": "spec-compliance/shell-after-option-wrapped-not-reset",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_shell_after_option never clears `wrapped` after the wrapped program's word, so it refuses more than AC01 names."
           },
@@ -2176,11 +2189,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T01:27:01Z",
             "seen_commit": "0d734a34409a5d6062688d07503aa1d469691311",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:29Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:29Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f92eac0e604c55d4f28fca0e7038bd773d2910cb48ee8aa7bbeb1ef5e1b3a14d"
@@ -2191,13 +2209,13 @@
       "properties": {
         "spec_id": "GUARD-SHELL",
         "last_review": {
-          "commit": "0d734a34409a5d6062688d07503aa1d469691311",
-          "spec_sha256": "32a339de8576f166d6de736721d3f3941a90c10ab4877e413435ddd8f990979d",
+          "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+          "spec_sha256": "50867be554dbf315d82ee5574cd0d48d32a3b46648ce70d1b7e708b23336fe3e",
           "ac_sha256": "4bbaac18baff1b6d9cda449a6faff3cd578459a536afc8d70ba06114d63afc38",
-          "at": "2026-12-28T04:49:43Z",
+          "at": "2026-12-29T10:48:31Z",
           "lenses": {
-            "spec-compliance": "0d734a34409a5d6062688d07503aa1d469691311",
-            "security": "0d734a34409a5d6062688d07503aa1d469691311"
+            "spec-compliance": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+            "security": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98"
           },
           "base_from": "last_review",
           "dirty_lenses": []

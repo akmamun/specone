@@ -7,7 +7,7 @@ app: cli
 code: []
 tests: []
 depends_on: [QA-MASS, TEST-FAST, MAKE-RELEASE, RELEASE-GUARD]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-29
 ---
 
 # One local release check runs the CI checks that can run before the release push
@@ -26,6 +26,7 @@ The release pull request of v0.31.0 failed its first CI run on stale eval data t
 - When `make release-check` runs, the system shall run `make check`, `make mass`, `make tool-check` and the portable-skill and skill-release stale checks, and fail when any of them fails.
 - When one part fails, the system shall still run the other parts and report every part's result.
 - When the release rules describe the release steps, the system shall tell the maintainer to run `make release-check` before the release push and record its result.
+- When a spec of the release has an open review finding, the system shall fail `make release-check` and name the spec, the finding and its severity.
 
 ## Acceptance criteria
 
@@ -68,6 +69,17 @@ The release pull request of v0.31.0 failed its first CI run on stale eval data t
 - **And** they say to commit every fix, then re-run `make release-check` on a clean tree before pushing
 - **And** they say to record the result of that last clean run (pass, or what failed and was fixed) in `docs/PROGRESS.md`
 
+### RELEASE-CHECK-AC05: No open finding is released
+
+- **Given** the specs whose `review.sarif` was added, changed or deleted between the previous release tag (the tag rule of AC01) and `HEAD`, and whose state is past `implementing`; a removed spec folder is skipped
+- **When** `make release-check` runs
+- **Then** a part `findings` (`<p> scripts/release_check.py --findings`) runs after `changelog` and before `release-eval`, in the run order and the summary order
+- **And** it fails when one of these specs has an open finding of any severity, nits included; its log names the spec, the finding ID and the severity, one line each
+- **And** fixed and waived findings do not count, and with no open finding it exits 0
+- **And** it fails, and names the file, when a `review.sarif` or `state.json` of these specs is missing, is not valid JSON or does not have the shape specone writes; an old `accepted` finding counts as waived, as in `specone findings`
+- **And** it fails with the reason when git or the tag rule fails; with no previous release tag it says so and exits 0
+- **And** `CONTRIBUTING.md` names the `findings` part and says that before a release every finding of these specs is fixed, or waived by the owner
+
 ## Constraints and non-goals
 
 - No change to `make check`, `make mass` or the CI and release workflows; the release workflow keeps its own `check` and `mass` jobs (RELEASE-GUARD-AC02).
@@ -82,11 +94,12 @@ The release pull request of v0.31.0 failed its first CI run on stale eval data t
 - Windows: `make` is not on the Windows runners, so `make release-check` is a maintainer command on Linux or macOS only. Under make on Windows (Git Bash or MSYS) the target is not tested or supported.
 - On a CRLF checkout the stale checks may report drift; this is out of scope, because the release is cut from a Linux or macOS checkout.
 - Recording the result in `docs/PROGRESS.md` is a process rule; only the docs text (AC04) is tested.
+- AC05: open findings in a `review.sarif` that did not change since the previous tag are not checked. File contents are read from the working tree; AC03's warning and AC04's clean re-run cover uncommitted changes.
 - No new dependency; the summary is plain POSIX `sh` in the `Makefile` or a stdlib script under `scripts/`.
 
 ## Glossary
 
-- **Part**: one of the seven commands `make release-check` runs.
+- **Part**: one of the commands `make release-check` runs.
 - **Dirty tree**: a working tree with uncommitted or untracked files, as `git status --porcelain` lists them.
 
 ## Open questions
@@ -106,3 +119,4 @@ The release pull request of v0.31.0 failed its first CI run on stale eval data t
 - 2026-12-23: RELEASE-CHECK-AC01, RELEASE-CHECK-AC02 amended: AC01, AC02: audit 2026-12-23 (owner decision): a changelog part fails when a spec added since the previous tag and past implementing is not named in CHANGELOG [Unreleased] (or the current version's section); the summary lists it before release-eval.
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-release-check.md.
 - 2026-12-25: Amended by DIST-SIZE-AC01: RELEASE-CHECK-AC01, RELEASE-CHECK-AC02: a part `dist-size` (scripts/dist.py size: the dist size budget) runs after `releases-stale` and before `changelog`, in the run order and the summary order. AC text unchanged.
+- 2026-12-29: RELEASE-CHECK-AC05 amended: AC05 new: make release-check fails while a spec of the release has an open finding

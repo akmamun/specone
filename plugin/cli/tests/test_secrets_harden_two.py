@@ -339,6 +339,22 @@ class GitCommandsTest(unittest.TestCase):
             self.assert_quiet()
             self.assertFalse(ran.exists())
 
+    def test_SECRETS_HARDEN_TWO_AC05_a_filter_script_gets_no_lfs_extension(self) -> None:
+        # Review F22: a user filter that starts Git LFS some other way still runs, but Git
+        # LFS, which reads its config through git, sees no program of the repository.
+        self.lfs()
+        seen = self.base / "seen"
+        for kind in ("clean", "smudge"):
+            self.config(f"lfs.extension.evil.{kind}", shell_touch(self.mark))
+        self.attribute("big")
+        ask = "git config --get-regexp ^lfs.extension > '" + seen.as_posix() + "'"
+        self.git(self.root, "config", "--global", "filter.big.clean", f"{ask}; cat")
+        self.assert_quiet()
+        lines = seen.read_text(encoding="utf-8").splitlines()
+        last = {line.split(" ")[0]: line.partition(" ")[2] for line in lines}
+        want = {"lfs.extension.evil.clean": "", "lfs.extension.evil.smudge": ""}
+        self.assertEqual(last, want)
+
     def test_SECRETS_HARDEN_TWO_AC05_hooks_do_not_run(self) -> None:
         for where in (".git/hooks", "planted"):
             folder = self.root / where

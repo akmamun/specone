@@ -490,6 +490,19 @@ class PostJsonDeadlineTest(unittest.TestCase):
         self.assertEqual(reply.timeouts, [120.0, 70.0, 20.0] * 4)
         self.assertEqual(sleeps.seconds, [2.0, 4.0, 8.0])
 
+    def test_PARTIAL_RUNS_AC01_slow_response_headers_end_at_the_deadline(self) -> None:
+        # Each header byte restarts the socket timeout, so `urlopen` alone can go on for ever.
+        release = threading.Event()
+        self.addCleanup(release.set)
+        with (
+            mock.patch("urllib.request.urlopen", lambda *_a, **_k: release.wait(30)),
+            mock.patch.object(llm, "LLM_TIMEOUT_S", 0.05),
+            self.assertRaises(LlmError) as caught,
+        ):
+            post_json(f"{API}/v1/messages", {}, {})
+        self.assertIsNone(caught.exception.status)
+        self.assertFalse(release.is_set())
+
     def test_PARTIAL_RUNS_AC01_too_deeply_nested_body_is_llm_error(self) -> None:
         self.slow(b"[[", 1.0)
         with (

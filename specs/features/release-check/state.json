@@ -1,17 +1,18 @@
 {
   "schema_version": 1,
   "id": "RELEASE-CHECK",
-  "state": "done",
+  "state": "approved",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-23T09:41:12Z",
-    "hash": "28963b39ad26bc8e44ba4352f12872e9f29f77934ad027b30450f9c9c4f445f7",
+    "at": "2026-12-29T10:53:01Z",
+    "hash": "2a49ce113dfe1b6d60ad271d3fc8ff894b40a08d257a67e775f8c025e66f553d",
     "ac_hashes": {
       "RELEASE-CHECK-AC01": "6db7426b091e64d5894dd41c1df855b9668b60eb9ab0cfd4ac47701f7cf49009",
       "RELEASE-CHECK-AC02": "0f7fbff401877886599638a99ffa9f698d219f87a017fc6e8ff15184e2f80ba3",
       "RELEASE-CHECK-AC03": "9666a239966510c55eb50b5c6918386c03dda9708c7b6c714e1c4d27cd7147bd",
-      "RELEASE-CHECK-AC04": "88a13aaf8ba0dca657c0f22b8b6e314e36b8d30e40c64ae703f717f566e2c682"
+      "RELEASE-CHECK-AC04": "88a13aaf8ba0dca657c0f22b8b6e314e36b8d30e40c64ae703f717f566e2c682",
+      "RELEASE-CHECK-AC05": "72746ea27cd19e6d3951b6f804c65e42bdd8b4de1f953481cc82f7244d7cbccd"
     },
     "hash_version": 2,
     "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
@@ -399,6 +400,33 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-29T10:44:04Z",
+      "by": "specone",
+      "note": "AC05 new: make release-check fails while a spec of the release has an open finding",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-29T10:44:04Z",
+      "by": "specone",
+      "note": "AC05 new: make release-check fails while a spec of the release has an open finding",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-29T10:53:01Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -406,8 +434,8 @@
     "at": "2026-12-24T02:06:16Z"
   },
   "previous_ac_hashes": {
-    "RELEASE-CHECK-AC01": "34671feca08dd92e99235d32056a13283d19c32d8f5dd55f70cc8c2a437f11ab",
-    "RELEASE-CHECK-AC02": "e6b2c81736efbd4a3888ad3dc528854d9c3e7f061f099d3ced87b497579e96c3",
+    "RELEASE-CHECK-AC01": "6db7426b091e64d5894dd41c1df855b9668b60eb9ab0cfd4ac47701f7cf49009",
+    "RELEASE-CHECK-AC02": "0f7fbff401877886599638a99ffa9f698d219f87a017fc6e8ff15184e2f80ba3",
     "RELEASE-CHECK-AC03": "9666a239966510c55eb50b5c6918386c03dda9708c7b6c714e1c4d27cd7147bd",
     "RELEASE-CHECK-AC04": "88a13aaf8ba0dca657c0f22b8b6e314e36b8d30e40c64ae703f717f566e2c682"
   },
@@ -418,5 +446,6 @@
     "nothing_new": true,
     "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
     "move_index": 16
-  }
+  },
+  "previous_hash_version": 2
 }

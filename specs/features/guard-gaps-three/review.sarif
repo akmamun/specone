@@ -342,7 +342,7 @@
           "ruleId": "security/icase-pathspecs-export-bypass",
           "level": "warning",
           "message": {
-            "text": "Case-blind git pathspecs are only noticed when GIT_ICASE_PATHSPECS is a prefix word of the same command; an earlier export or inherited environment is missed."
+            "text": "An earlier export in the same call is now noticed, but a GIT_ICASE_PATHSPECS already set in the environment is not, so a rollback of a proof folder written in another letter case can pass."
           },
           "locations": [
             {
@@ -351,7 +351,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 2482
+                  "startLine": 3488
                 }
               }
             }
@@ -362,21 +362,21 @@
             "severity": "minor",
             "slug": "icase-pathspecs-export-bypass",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 2482,
+            "line": 3488,
             "ac": "GUARD-GAPS-THREE-AC02",
-            "summary": "Case-blind git pathspecs are only noticed when GIT_ICASE_PATHSPECS is a prefix word of the same command; an earlier export or inherited environment is missed.",
-            "evidence": "_self_targets checks only the words before the unwrapped command.",
+            "summary": "An earlier export in the same call is now noticed, but a GIT_ICASE_PATHSPECS already set in the environment is not, so a rollback of a proof folder written in another letter case can pass.",
+            "evidence": "guard.py:3488, 3496 and 3525 read the call's own text only; guard-hint/spec.md:262-264 documents it. Found by reading, not run.",
             "verified": false,
-            "cwe": "CWE-178",
+            "cwe": null,
             "fix": "Treat restore paths as case-blind whenever the call sets GIT_ICASE_PATHSPECS anywhere.",
             "status": "open",
             "first_seen": "2026-12-28T15:08:23Z",
-            "seen_commit": "09dde772e5227b5bdb02bcd9a5ba9b7f154dd0f9",
+            "seen_commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "caa633ad1e23b35d7ea8d5b0a52a687617a5283264d0fa0372b749b73326edbc"
+              "file_sha256": "581096b08018ce4a3ffd1af50b43584d0d6bf2bf6ac64481fb338dbca4944eee"
             }
           }
         },
@@ -478,7 +478,8 @@
         },
         {
           "ruleId": "spec-compliance/ac04-over-max-command-refusal-unspecified",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A curl/wget call longer than MAX_COMMAND that has a body-file mark is refused unread (fail closed), and AC04 does not describe this."
           },
@@ -507,11 +508,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T15:13:37Z",
             "seen_commit": "09dde772e5227b5bdb02bcd9a5ba9b7f154dd0f9",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:25Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:25Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "caa633ad1e23b35d7ea8d5b0a52a687617a5283264d0fa0372b749b73326edbc"
@@ -618,13 +624,13 @@
       "properties": {
         "spec_id": "GUARD-GAPS-THREE",
         "last_review": {
-          "commit": "09dde772e5227b5bdb02bcd9a5ba9b7f154dd0f9",
-          "spec_sha256": "1f58cf75fe7ba0509a95a97cdb30fd6546540153e64cfaa01946515a609eaeb7",
+          "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+          "spec_sha256": "16a0d6a7b7bcfc6bfdc7afb760a0ebda2d08001b2ed4e6afe1f2d7d246dc91b7",
           "ac_sha256": "b1f0206faa59c3594f6494f0d7375434c98a1247d95ed6daf51d31c6f6335c7e",
-          "at": "2026-12-28T16:17:58Z",
+          "at": "2026-12-29T10:48:27Z",
           "lenses": {
-            "spec-compliance": "09dde772e5227b5bdb02bcd9a5ba9b7f154dd0f9",
-            "security": "09dde772e5227b5bdb02bcd9a5ba9b7f154dd0f9"
+            "spec-compliance": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+            "security": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

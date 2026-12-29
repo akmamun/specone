@@ -284,14 +284,16 @@ def read_text(path: str | Path) -> tuple[str | None, int]:
 
 # ---------------------------------------------------------------- workflows
 
-_USES_RE = re.compile(r"""^\s*(?:-\s+)?uses:\s*(['"]?)([^\s'"#]+)\1\s*(?:#.*)?$""")
+_USES_RE = re.compile(
+    r"""^\s*(?:-\s+)?(?:uses|'uses'|"uses")\s*:\s*(['"]?)([^\s'"#]+)\1\s*(?:#.*)?$"""
+)
 # Read left to right, so `uses:` inside a quoted text or a comment never counts.
 _FLOW_RE = re.compile(
     r"""[{,]\s*(['"]?)uses\1\s*:\s*(['"]?)(?P<uses>[^\s'"#,{}\[\]]+)\2"""
     r"""|(?<=[\s{\[,:])(?:'[^']*'|"(?:[^"\\]|\\.)*")|(?<=\s)\#.*""",
 )
-_RUN_RE = re.compile(r"^(\s*(?:-\s+)?)run:(?:\s+(.*))?$")
-_REF_RE = re.compile(r"^\s*(?:-\s+)?ref:\s*(.*)$")
+_RUN_RE = re.compile(r"""^(\s*(?:-\s+)?)(?:run|'run'|"run")\s*:(?:\s+(.*))?$""")
+_REF_RE = re.compile(r"""^\s*(?:-\s+)?(?:ref|'ref'|"ref")\s*:\s*(.*)$""")
 _ITEM_RE = re.compile(r"^(\s*)-(?:\s|$)")
 _JOBS_RE = re.compile(r"^jobs:\s*(?:#.*)?$")
 _BLOCK_RE = re.compile(r"^[|>][0-9+-]*\s*(?:#.*)?$")

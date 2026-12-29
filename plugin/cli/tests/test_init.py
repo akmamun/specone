@@ -1211,10 +1211,18 @@ class LauncherTests(InitTestCase):
             self.assertIn(f"{LAUNCHER}.cmd", payload["created"])
             text = launcher.read_text(encoding="utf-8")
             self.assertIn('set "SPECONE_LAUNCHER=%~dp0specone"', text)
-            self.assertIn("where py >nul 2>nul", text)
-            self.assertIn('py -3 "%SPECONE_LAUNCHER%" %*', text)
-            self.assertIn("where python >nul 2>nul", text)
-            self.assertIn('python "%SPECONE_LAUNCHER%" %*', text)
+            # `py -3`, then `python`, each by its full path from PATH: a bare name or
+            # `where` would look in the current folder first (audit N-11).
+            order = [
+                "for %%I in (py.exe py.bat py.cmd)",
+                '"%SPECONE_PY%" -3 "%SPECONE_LAUNCHER%" %*',
+                "for %%I in (python.exe python.bat python.cmd)",
+                '"%SPECONE_PY%" "%SPECONE_LAUNCHER%" %*',
+            ]
+            places = [text.index(part) for part in order]
+            self.assertEqual(places, sorted(places))
+            self.assertEqual(text.count('set "SPECONE_PY=%%~$PATH:I"'), 2)
+            self.assertNotRegex(text, r"(?m)^\s*(where|py|python)\b")
 
     @POSIX_ONLY
     def test_CLI_INIT_AC05_launcher_mode_0755(self) -> None:

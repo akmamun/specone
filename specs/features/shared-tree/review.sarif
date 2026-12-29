@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.33.0",
+          "version": "0.34.0",
           "rules": [
             {
               "id": "security/specs-dir-root-record-match"
@@ -236,7 +236,8 @@
         },
         {
           "ruleId": "spec-compliance/left-out-redundant-specs-dir",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_left_out takes a specs_dir parameter while it also derives `specs` from spec.rel_path."
           },
@@ -265,11 +266,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T13:41:03Z",
             "seen_commit": "dda6eb8d8854a5015d612f717f765e4c68af0ebc",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:50Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:50Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "44793698ae4692e468b8a0a1155b16342a51043cdad4f00f3786c4f029683368"
@@ -422,7 +428,8 @@
         },
         {
           "ruleId": "spec-compliance/record-file-root-head-rule-undescribed",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "With specs_dir '.', _record_file treats a folder's files as record files only if HEAD holds that folder's spec.md; the spec does not describe this and _shared_file does not apply it."
           },
@@ -451,11 +458,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T13:46:37Z",
             "seen_commit": "dda6eb8d8854a5015d612f717f765e4c68af0ebc",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:50Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:50Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "70a8fe63c515c251ce99af7132eea580c686439f371d7ca0f720ac3fe4229980"
@@ -514,13 +526,13 @@
       "properties": {
         "spec_id": "SHARED-TREE",
         "last_review": {
-          "commit": "dda6eb8d8854a5015d612f717f765e4c68af0ebc",
-          "spec_sha256": "10b35093f700b25fd3f50ddeb4f28072ef3a9ca03a17735340b5cecdb988b53b",
+          "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+          "spec_sha256": "e5623aab4bdf84ac2736c8d4e948dbb56ac96ccd12f57840f6a345cd09b04ec3",
           "ac_sha256": "9ba07494fc25d7d35054f0abeae2af7e1c3232ae600ce2efb5886059c5574dda",
-          "at": "2026-12-27T15:43:28Z",
+          "at": "2026-12-29T10:48:50Z",
           "lenses": {
-            "spec-compliance": "dda6eb8d8854a5015d612f717f765e4c68af0ebc",
-            "security": "dda6eb8d8854a5015d612f717f765e4c68af0ebc"
+            "spec-compliance": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+            "security": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98"
           },
           "base_from": "last_review",
           "dirty_lenses": []

@@ -6,6 +6,8 @@ Follow it as if it were written there.
 Ask every question as `${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md` says: with the
 AskUserQuestion tool when it is present, else as lettered text.
 
+Here `${CLAUDE_PLUGIN_ROOT}` is `../..` from this file's folder.
+
 ## App items
 
 - Write each `app` item into `.specone/knowledge/apps/<app>/` (in `apps`

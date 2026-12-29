@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.33.0",
+          "version": "0.34.0",
           "rules": [
             {
               "id": "security/copilot-pascal-tools-unhooked"
@@ -737,7 +737,8 @@
         },
         {
           "ruleId": "spec-compliance/unused-has-guard-hook",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_has_guard_hook still has no caller on this branch (its docstring says GUARD-SELF's check reads it), so it is dead code here."
           },
@@ -766,11 +767,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:59:04Z",
             "seen_commit": "034b62af8b8123515475e1e1baf6d30790075b0f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:33Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:33Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "2c9780c25af96e7a7905e3951e93cd8537a6829c0a45351e783c637e59e603ec"
@@ -779,7 +785,8 @@
         },
         {
           "ruleId": "spec-compliance/constraints-miss-e2e-fixes-ac03",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Constraints 'Amends these approved ACs' names only OWNER-INPUT-AC06 and AC07, but the build also amended E2E-FIXES-AC03 (History line and a raised test limit), so the spec no longer lists every AC it amends."
           },
@@ -808,11 +815,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T16:59:47Z",
             "seen_commit": "034b62af8b8123515475e1e1baf6d30790075b0f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:33Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:33Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4a8284a312b870c267a850365600f18fc62949475797f2bd1baeceae7889b8dd"
@@ -821,7 +833,8 @@
         },
         {
           "ruleId": "spec-compliance/owner-input-history-misses-update",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The OWNER-INPUT 'Amended by HOST-FILE-TOOLS' History line does not mention the in-place update of an older specone hook entry (action update), which the amended HOST-FILE-TOOLS Constraints now list under the OWNER-INPUT-AC06 amendment."
           },
@@ -850,11 +863,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T16:59:47Z",
             "seen_commit": "034b62af8b8123515475e1e1baf6d30790075b0f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:33Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:33Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f9dc9d3538bb165e3cbc551f3af1a939f0674e2d427dbccf90551ae7c8845a56"
@@ -865,13 +883,13 @@
       "properties": {
         "spec_id": "HOST-FILE-TOOLS",
         "last_review": {
-          "commit": "034b62af8b8123515475e1e1baf6d30790075b0f",
-          "spec_sha256": "4a8284a312b870c267a850365600f18fc62949475797f2bd1baeceae7889b8dd",
+          "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+          "spec_sha256": "c87359f23db92c084b4511e39ada64dd47b6e506f126f65e1f5cd8554b1f6b39",
           "ac_sha256": "5a7a62a8f113c4b0fdc7ddcdf93747b3b780d12da32186bc3e7b6f48ae98b18b",
-          "at": "2026-12-27T16:59:47Z",
+          "at": "2026-12-29T10:48:35Z",
           "lenses": {
-            "spec-compliance": "034b62af8b8123515475e1e1baf6d30790075b0f",
-            "security": "034b62af8b8123515475e1e1baf6d30790075b0f"
+            "spec-compliance": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+            "security": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98"
           },
           "base_from": "last_review",
           "dirty_lenses": []

@@ -6,6 +6,8 @@ written there.
 Ask every question as `${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md` says: with the
 AskUserQuestion tool when it is present, else as lettered text.
 
+Here `${CLAUDE_PLUGIN_ROOT}` is `../..` from this file's folder.
+
 ## Test command
 
 When `app.test` is null and the spec's front matter sets no `test`, pick
