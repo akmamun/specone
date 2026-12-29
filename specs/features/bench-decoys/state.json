@@ -60,6 +60,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=BENCH-DECOYS",
+      "command_sha256": "a3e5d0873e54fa8729cfc447e32dcf8fa34e221b378768ced436b9144a155232",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f317c2de3bcccca92cade46b96982293cf84c09e",
+      "dirty": false,
+      "duration_s": 16.787,
+      "started_at": "2026-12-29T14:34:25Z",
+      "output_tail": "python3 scripts/test_spec.py \"BENCH-DECOYS\"\nOK: 2 modules, 63 tests, 5 workers (load 6.8 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
