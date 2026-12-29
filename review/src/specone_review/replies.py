@@ -101,7 +101,7 @@ def _object(text: str) -> dict[str, Any] | None:
     """Returns the reply as a JSON object, or None when it is not one."""
     try:
         data = loads(text)
-    except ValueError:
+    except (ValueError, RecursionError):  # nested too deeply, on older Pythons
         return None
     return cast(dict[str, Any], data) if isinstance(data, dict) else None
 

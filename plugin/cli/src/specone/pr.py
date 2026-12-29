@@ -19,7 +19,7 @@ from typing import Any
 from specone import branch
 from specone.command import Result, Subparsers, add_command
 from specone.project import Project
-from specone.secrets import find_program, git, git_text
+from specone.secrets import find_program, git, git_text, mask_secret_values, read_text_bounded
 from specone.state import find_spec, load_state
 
 SCHEMA = "specone.pr/1"
@@ -114,10 +114,11 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         )
     pr_rel = (PurePosixPath(spec.rel_path).parent / PR_FILE).as_posix()
     try:
-        text = (root / pr_rel).read_text(encoding="utf-8")
-    except OSError as err:
+        text = read_text_bounded(root / pr_rel).replace("\r\n", "\n")
+    except (OSError, UnicodeDecodeError) as err:
         return failed(f"cannot read {pr_rel}: {err}; nothing was pushed")
-    title, _sep, body = text.partition("\n")
+    # The pull request can be public: no secret value in it (SECRET-MASK-AC01).
+    title, _sep, body = str(mask_secret_values(text)).partition("\n")
     title = title.strip()
     data["commands"] = _manual(name, base, title, pr_rel)
     git_program = find_program("git")

@@ -413,8 +413,8 @@ class OpenAICompatibleClient:  # POST {base}/chat/completions; no count endpoint
 # A reply without the documented fields is LlmError(200, None), not retried. cli.build_llm
 # wraps the provider client in RetryingClient in mode both with an api-key.
 class RetryingClient:       # wraps a client: 3 retries at 2, 4, 8 s or retry-after if longer,
-                            # never over MAX_RETRY_AFTER_S = 300 s; 120 s timeout
-                            # (PARTIAL-RUNS-AC01); sleep is injected
+                            # never over MAX_RETRY_AFTER_S = 300 s; one 120 s deadline
+                            # per call (PARTIAL-RUNS-AC01); sleep is injected
 ```
 
 HTTPS uses `urllib.request` with the default `ssl` context; the key goes
