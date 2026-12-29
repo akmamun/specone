@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "UPGRADE-CMD",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -78,6 +78,40 @@
       "move_index": 7,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "39dd062900b809172e828cf31bb0a523c9aaf7be",
+      "dirty": true,
+      "duration_s": 49.23,
+      "started_at": "2026-12-29T11:20:24Z",
+      "output_tail": "lf.upgrade_json(\"--dry-run\")[0], 1)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC03_submodule_with_an_odd_path_is_unknown (tests.test_upgrade_cmd.NotSureAC03Test.test_UPGRADE_CMD_AC03_submodule_with_an_odd_path_is_unknown)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 432, in test_UPGRADE_CMD_AC03_submodule_with_an_odd_path_is_unknown\n    self.assertEqual((payload[\"install\"], payload[\"commands\"]), (\"unknown\", []))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: ('submodule', []) != ('unknown', [])\n\nFirst differing element 0:\n'submodule'\n'unknown'\n\n- ('submodule', [])\n+ ('unknown', [])\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC05_help_and_other_upgrades_go_on (tests.test_upgrade_cmd.PersonOnlyAC05Test.test_UPGRADE_CMD_AC05_help_and_other_upgrades_go_on) (command='\"$BREW\" upgrade')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 611, in test_UPGRADE_CMD_AC05_help_and_other_upgrades_go_on\n    self.assertEqual(denied(bash(command)), (False, \"\"))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: (True, 'specone: `upgrade` is a human-only[291 chars]lt.') != (False, '')\n\nFirst differing element 0:\nTrue\nFalse\n\n+ (False, '')\n- (True,\n-  'specone: `upgrade` is a human-only command (approve, findings waive, audit '\n-  'waive, owner, upgrade, --force, approving a pull request with gh); an agent '\n-  'never runs it. Show the owner the command on the `Next:` line. Ask the owner '\n-  'to type `! specone upgrade` in the prompt (in a terminal: `specone '\n-  'upgrade`), then check the result.')\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC05_help_and_other_upgrades_go_on (tests.test_upgrade_cmd.PersonOnlyAC05Test.test_UPGRADE_CMD_AC05_help_and_other_upgrades_go_on) (command='$ALEMBIC upgrade head')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 611, in test_UPGRADE_CMD_AC05_help_and_other_upgrades_go_on\n    self.assertEqual(denied(bash(command)), (False, \"\"))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: (True, 'specone: `upgrade` is a human-only[291 chars]lt.') != (False, '')\n\nFirst differing element 0:\nTrue\nFalse\n\n+ (False, '')\n- (True,\n-  'specone: `upgrade` is a human-only command (approve, findings waive, audit '\n-  'waive, owner, upgrade, --force, approving a pull request with gh); an agent '\n-  'never runs it. Show the owner the command on the `Next:` line. Ask the owner '\n-  'to type `! specone upgrade` in the prompt (in a terminal: `specone '\n-  'upgrade`), then check the result.')\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC05_the_cli_in_a_variable (tests.test_upgrade_cmd.PersonOnlyAC05Test.test_UPGRADE_CMD_AC05_the_cli_in_a_variable) (command=\"S=specone\\n$S upgrade 'x\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 616, in test_UPGRADE_CMD_AC05_the_cli_in_a_variable\n    self.assertTrue(denied(bash(command))[0])\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 31 tests in 48.272s\n\nFAILED (failures=7, errors=1)\nFAILED: 1 of 1 modules failed (1 modules, 31 tests, 5 workers (load 17.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "39dd062900b809172e828cf31bb0a523c9aaf7be",
+      "dirty": false,
+      "duration_s": 52.455,
+      "started_at": "2026-12-29T11:22:09Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\nOK: 1 modules, 31 tests, 5 workers (load 11.3 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -142,6 +176,15 @@
       "by": "specone",
       "note": "review fixes",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T11:23:02Z",
+      "by": "specone",
+      "note": "review fixes, green",
+      "rework": false,
       "forced": false
     }
   ],

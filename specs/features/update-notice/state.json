@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "UPDATE-NOTICE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -561,6 +561,40 @@
       "move_index": 48,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=UPDATE-NOTICE",
+      "command_sha256": "53e34681385ac498ce314c2b6017a3336b12244620242f228ebed08dad641f0c",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "39dd062900b809172e828cf31bb0a523c9aaf7be",
+      "dirty": true,
+      "duration_s": 59.73,
+      "started_at": "2026-12-29T11:19:23Z",
+      "output_tail": "ext:` line. Ask the owner '\n-  'to type `! specone upgrade` in the prompt (in a terminal: `specone '\n-  'upgrade`), then check the result.')\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC05_the_cli_in_a_variable (tests.test_upgrade_cmd.PersonOnlyAC05Test.test_UPGRADE_CMD_AC05_the_cli_in_a_variable) (command=\"S=specone\\n$S upgrade 'x\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 616, in test_UPGRADE_CMD_AC05_the_cli_in_a_variable\n    self.assertTrue(denied(bash(command))[0])\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 31 tests in 58.674s\n\nFAILED (failures=7, errors=1)\n==== FAILED cli: tests.test_update_notice_failures (exit 1) ====\nFE...........F.\n======================================================================\nERROR: test_UPDATE_NOTICE_AC01_huge_version_shows_no_notice (tests.test_update_notice_failures.BadValuesAC01Test.test_UPDATE_NOTICE_AC01_huge_version_shows_no_notice)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_update_notice_failures.py\", line 55, in test_UPDATE_NOTICE_AC01_huge_version_shows_no_notice\n    self.assertIsNone(update.check({}, self.root, NOON))\n                      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/src/specone/update.py\", line 286, in check\n    new, running = parse(cache.latest), parse(__version__)\n                   ~~~~~^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/src/specone/update.py\", line 65, in parse\n    return (int(match[1]), int(match[2]), int(match[3])) if match else None\n            ~~~^^^^^^^^^^\nValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit\n\n======================================================================\nFAIL: test_UPDATE_NOTICE_AC01_failed_write_leaves_no_file (tests.test_update_notice_failures.BadValuesAC01Test.test_UPDATE_NOTICE_AC01_failed_write_leaves_no_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_update_notice_failures.py\", line 63, in test_UPDATE_NOTICE_AC01_failed_write_leaves_no_file\n    self.assertEqual(list(update.cache_file().parent.iterdir()), [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [PosixPath('/private/var/folders/_1/rqznkf[65 chars]mp')] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\nPosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmplygmdg8f/specone/.latest-zgmjaa3l.tmp')\n\n- [PosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmplygmdg8f/specone/.latest-zgmjaa3l.tmp')]\n+ []\n\n======================================================================\nFAIL: test_UPDATE_NOTICE_AC04_project_copy_names_the_launcher (tests.test_update_notice_failures.HowAC04Test.test_UPDATE_NOTICE_AC04_project_copy_names_the_launcher)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_update_notice_failures.py\", line 231, in test_UPDATE_NOTICE_AC04_project_copy_names_the_launcher\n    self.assertEqual(self.how(where), \"`specone upgrade`\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`.specone/bin/specone upgrade`' != '`specone upgrade`'\n- `.specone/bin/specone upgrade`\n+ `specone upgrade`\n\n\n----------------------------------------------------------------------\nRan 15 tests in 0.599s\n\nFAILED (failures=2, errors=1)\nFAILED: 2 of 5 modules failed (5 modules, 87 tests, 5 workers (load 13.8 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 48,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPDATE-NOTICE",
+      "command_sha256": "53e34681385ac498ce314c2b6017a3336b12244620242f228ebed08dad641f0c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "39dd062900b809172e828cf31bb0a523c9aaf7be",
+      "dirty": false,
+      "duration_s": 53.137,
+      "started_at": "2026-12-29T11:21:15Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPDATE-NOTICE\"\nOK: 5 modules, 87 tests, 5 workers (load 12.8 on 10 CPUs)\n",
+      "move_index": 48,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -1000,6 +1034,15 @@
       "by": "specone",
       "note": "review fixes",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T11:22:09Z",
+      "by": "specone",
+      "note": "review fixes, green",
+      "rework": false,
       "forced": false
     }
   ],
