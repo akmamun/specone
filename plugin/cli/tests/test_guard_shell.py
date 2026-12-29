@@ -7,6 +7,7 @@ heredoc with `/bin/sh` as Claude Code does.
 
 from __future__ import annotations
 
+import functools
 import io
 import json
 import os
@@ -308,7 +309,8 @@ class DocsAndBoundAC07Test(unittest.TestCase):
         self.assertEqual(len(command(64_000)), 64_000)
         for tool in (bash, ps):  # each decision on its own
             with self.subTest(tool=tool.__name__):
-                assert_linear(self, lambda text, tool=tool: hook(tool(text)), command, 16_000)
+                judge = functools.partial(lambda make, text: hook(make(text)), tool)
+                assert_linear(self, judge, command, 16_000)
 
 
 class ReviewFixesTest(unittest.TestCase):

@@ -10,10 +10,12 @@ from __future__ import annotations
 
 import ast
 import contextlib
+import functools
 import gc
 import importlib.util
 import io
 import json
+import operator
 import os
 import re
 import subprocess
@@ -272,8 +274,9 @@ class SpeedHelperTest(unittest.TestCase):
     def test_TEST_HYGIENE_AC02_growth_and_10_s_floor_decide(self) -> None:
         for machine in (1, 30):  # a fast machine and one 30 times slower
             with self.subTest(machine=machine):
-                self.assertEqual(self.check(lambda n, m=machine: m * n * 1e-6), "")
-                self.assertIn("not less than 8", self.check(lambda n, m=machine: m * n * n * 1e-9))
+                self.assertEqual(self.check(functools.partial(operator.mul, machine * 1e-6)), "")
+                squared = functools.partial(lambda m, n: m * n * n * 1e-9, machine)
+                self.assertIn("not less than 8", self.check(squared))
         self.assertIn("not less than 10", self.check(lambda n: n * 3e-3))
 
 
