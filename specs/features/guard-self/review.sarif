@@ -48,6 +48,9 @@
               "id": "security/into-posix-class-glob"
             },
             {
+              "id": "security/into-powershell-destination-refused"
+            },
+            {
               "id": "security/into-powershell-pipeline-source"
             },
             {
@@ -58,6 +61,9 @@
             },
             {
               "id": "security/into-uncharged-brace-work"
+            },
+            {
+              "id": "security/into-uncharged-hook-file-read"
             },
             {
               "id": "security/into-unicode-case-fold"
@@ -109,6 +115,9 @@
             },
             {
               "id": "spec-compliance/ac04-target-test-vacuous-marker"
+            },
+            {
+              "id": "spec-compliance/clear-copy-forms-refused"
             },
             {
               "id": "spec-compliance/dot-copy-target-allowed"
@@ -163,6 +172,9 @@
             },
             {
               "id": "spec-compliance/xargs-name-case"
+            },
+            {
+              "id": "spec-compliance/xargs-word-refuses-ordinary-copy"
             }
           ]
         }
@@ -1862,7 +1874,8 @@
         },
         {
           "ruleId": "spec-compliance/unquoted-command-source-allowed",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A copy with an unquoted command substitution among its sources was allowed."
           },
@@ -1891,11 +1904,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T09:40:09Z",
             "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T09:46:05Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
+              "at": "2026-12-29T09:46:05Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
@@ -1904,7 +1922,8 @@
         },
         {
           "ruleId": "spec-compliance/glob-source-misses-guarded-name",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Bracket globs and .? that reach a guarded name or .. were allowed."
           },
@@ -1933,11 +1952,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T09:40:09Z",
             "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T09:46:05Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
+              "at": "2026-12-29T09:46:05Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
@@ -1946,7 +1970,8 @@
         },
         {
           "ruleId": "spec-compliance/mv-target-flag-ordinary-refused",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "mv -t . src/a.py was refused because the -t folder counted as a moved source."
           },
@@ -1975,11 +2000,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T09:40:09Z",
             "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T09:46:05Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
+              "at": "2026-12-29T09:46:05Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
@@ -1990,7 +2020,7 @@
           "ruleId": "spec-compliance/ps-destination-read-as-target-bundle",
           "level": "warning",
           "message": {
-            "text": "PowerShell -Destination was read as -t, so the folder rule was skipped."
+            "text": "PowerShell -Destination:. in the colon form still skips the folder rule."
           },
           "locations": [
             {
@@ -1999,7 +2029,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 2408
+                  "startLine": 2383
                 }
               }
             }
@@ -2010,27 +2040,28 @@
             "severity": "minor",
             "slug": "ps-destination-read-as-target-bundle",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 2408,
+            "line": 2383,
             "ac": "GUARD-SELF-AC01",
-            "summary": "PowerShell -Destination was read as -t, so the folder rule was skipped.",
-            "evidence": "Copy-Item -Recurse -Path p/.specone -Destination . (run)",
+            "summary": "PowerShell -Destination:. in the colon form still skips the folder rule.",
+            "evidence": "Copy-Item -Recurse -Path p/.specone -Destination:. (inferred)",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-29T09:40:09Z",
-            "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+            "seen_commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+              "file_sha256": "2efe3cd0cbdf9e5fc9647a06e83c88236ec09fc34fb40653195428b045a26dc2"
             }
           }
         },
         {
           "ruleId": "spec-compliance/xargs-name-case",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "XARGS in capitals hid the piped names."
           },
@@ -2059,11 +2090,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T09:40:09Z",
             "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T09:46:05Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
+              "at": "2026-12-29T09:46:05Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
@@ -2072,7 +2108,8 @@
         },
         {
           "ruleId": "security/into-split-substitution",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Same as unquoted-command-source-allowed."
           },
@@ -2101,11 +2138,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T09:40:10Z",
             "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T09:46:07Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
+              "at": "2026-12-29T09:46:07Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
@@ -2114,7 +2156,8 @@
         },
         {
           "ruleId": "security/into-xargs-placeholder-in-shell-string",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "An xargs placeholder inside a sh -c string was read as a file name."
           },
@@ -2143,11 +2186,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T09:40:10Z",
             "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T09:46:07Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
+              "at": "2026-12-29T09:46:07Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
@@ -2156,7 +2204,8 @@
         },
         {
           "ruleId": "security/into-posix-class-glob",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A POSIX class glob missed the guarded name."
           },
@@ -2185,11 +2234,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T09:40:10Z",
             "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T09:46:07Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
+              "at": "2026-12-29T09:46:07Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
@@ -2198,7 +2252,8 @@
         },
         {
           "ruleId": "security/into-quoted-brace",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A quoted brace mark hid the guarded name."
           },
@@ -2227,11 +2282,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T09:40:10Z",
             "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T09:46:07Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
+              "at": "2026-12-29T09:46:07Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
@@ -2240,7 +2300,8 @@
         },
         {
           "ruleId": "security/into-parents-new-proof-file",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "cp --parents could make a new proof file."
           },
@@ -2269,11 +2330,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T09:40:10Z",
             "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T09:46:07Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
+              "at": "2026-12-29T09:46:07Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
@@ -2282,7 +2348,8 @@
         },
         {
           "ruleId": "security/into-missing-guarded-file",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A folder copy could create a missing hook file or launcher."
           },
@@ -2311,11 +2378,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T09:40:10Z",
             "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T09:46:07Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
+              "at": "2026-12-29T09:46:07Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
@@ -2326,7 +2398,7 @@
           "ruleId": "security/into-made-name-is-link",
           "level": "error",
           "message": {
-            "text": "A made name that is a link to a guarded folder was not followed."
+            "text": "A glob, a chain of links or another letter case still passes the link check."
           },
           "locations": [
             {
@@ -2335,7 +2407,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 2536
+                  "startLine": 3500
                 }
               }
             }
@@ -2346,27 +2418,28 @@
             "severity": "major",
             "slug": "into-made-name-is-link",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 2536,
+            "line": 3500,
             "ac": "GUARD-SELF-AC01",
-            "summary": "A made name that is a link to a guarded folder was not followed.",
-            "evidence": "ln -s .specone x; cp -R payload/x . (inferred; my run of it was refused)",
+            "summary": "A glob, a chain of links or another letter case still passes the link check.",
+            "evidence": "ln -s .specone link; ln -s link next; cp -R payload/next . (inferred)",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-29T09:40:10Z",
-            "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+            "seen_commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+              "file_sha256": "2efe3cd0cbdf9e5fc9647a06e83c88236ec09fc34fb40653195428b045a26dc2"
             }
           }
         },
         {
           "ruleId": "security/into-powershell-pipeline-source",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A PowerShell flag value hid a source from the pipeline."
           },
@@ -2395,11 +2468,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T09:40:10Z",
             "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T09:46:07Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
+              "at": "2026-12-29T09:46:07Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
@@ -2408,7 +2486,8 @@
         },
         {
           "ruleId": "security/into-uncharged-brace-work",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Expanded names were not counted against the work limit."
           },
@@ -2437,11 +2516,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T09:40:10Z",
             "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T09:46:07Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
+              "at": "2026-12-29T09:46:07Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
@@ -2450,7 +2534,8 @@
         },
         {
           "ruleId": "security/into-dashdash-as-suffix-value",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "-S -- hid a later -T."
           },
@@ -2479,11 +2564,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T09:40:10Z",
             "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T09:46:07Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
+              "at": "2026-12-29T09:46:07Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
@@ -2492,7 +2582,8 @@
         },
         {
           "ruleId": "security/into-dropped-t-word",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A source starting with -t was dropped."
           },
@@ -2521,11 +2612,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T09:40:10Z",
             "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T09:46:07Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
+              "at": "2026-12-29T09:46:07Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
@@ -2534,7 +2630,8 @@
         },
         {
           "ruleId": "security/into-xargs-letter-case",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Same as xargs-name-case."
           },
@@ -2563,11 +2660,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T09:40:10Z",
             "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T09:46:07Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
+              "at": "2026-12-29T09:46:07Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
@@ -2576,7 +2678,8 @@
         },
         {
           "ruleId": "security/into-unicode-case-fold",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "lower() does not fold the long s."
           },
@@ -2605,14 +2708,187 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T09:40:10Z",
             "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+            "fixed_at": "2026-12-29T09:46:07Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
+              "at": "2026-12-29T09:46:07Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/xargs-word-refuses-ordinary-copy",
+          "level": "error",
+          "message": {
+            "text": "Any call that names xargs refuses every ordinary copy into the project root."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 5216
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F53",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "xargs-word-refuses-ordinary-copy",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 5216,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "Any call that names xargs refuses every ordinary copy into the project root.",
+            "evidence": "cp docs/xargs-notes.md . (inferred)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T09:46:05Z",
+            "seen_commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+              "file_sha256": "2efe3cd0cbdf9e5fc9647a06e83c88236ec09fc34fb40653195428b045a26dc2"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/clear-copy-forms-refused",
+          "level": "warning",
+          "message": {
+            "text": "A few clear copies are refused by the allowlist."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2363
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F54",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "clear-copy-forms-refused",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2363,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "A few clear copies are refused by the allowlist.",
+            "evidence": "cp --preserve=mode,timestamps a.json . ; cp -r 'app/[id]' . (inferred)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T09:46:05Z",
+            "seen_commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2efe3cd0cbdf9e5fc9647a06e83c88236ec09fc34fb40653195428b045a26dc2"
+            }
+          }
+        },
+        {
+          "ruleId": "security/into-uncharged-hook-file-read",
+          "level": "error",
+          "message": {
+            "text": "Each copy reads and parses the shared hook file again with no charge."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2490
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F55",
+            "lens": "security",
+            "severity": "major",
+            "slug": "into-uncharged-hook-file-read",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2490,
+            "ac": "GUARD-SELF-AC02",
+            "summary": "Each copy reads and parses the shared hook file again with no charge.",
+            "evidence": "cp a .; repeated with a hook file of a few MB (inferred, not timed)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T09:46:07Z",
+            "seen_commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2efe3cd0cbdf9e5fc9647a06e83c88236ec09fc34fb40653195428b045a26dc2"
+            }
+          }
+        },
+        {
+          "ruleId": "security/into-powershell-destination-refused",
+          "level": "error",
+          "message": {
+            "text": "Ordinary PowerShell copies with -Destination and -ErrorAction or -PassThru are refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2422
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F56",
+            "lens": "security",
+            "severity": "major",
+            "slug": "into-powershell-destination-refused",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2422,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "Ordinary PowerShell copies with -Destination and -ErrorAction or -PassThru are refused.",
+            "evidence": "Copy-Item src/a.json -Destination . -ErrorAction Stop (inferred)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T09:46:07Z",
+            "seen_commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2efe3cd0cbdf9e5fc9647a06e83c88236ec09fc34fb40653195428b045a26dc2"
             }
           }
         }
@@ -2620,16 +2896,19 @@
       "properties": {
         "spec_id": "GUARD-SELF",
         "last_review": {
-          "commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+          "commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
           "spec_sha256": "676b5a26802ed04a190b8e6e76cf911f3a65da71b035974eada3b30d6f202350",
           "ac_sha256": "fad07de0fbecea4ab77f4c7057f777f6709c7d78626775524ca2bee0bc84947c",
-          "at": "2026-12-29T09:40:10Z",
+          "at": "2026-12-29T09:46:06Z",
           "lenses": {
-            "spec-compliance": "5f0b5acb1c01debc108c8801727bca317039e58a",
-            "security": "5f0b5acb1c01debc108c8801727bca317039e58a"
+            "spec-compliance": "c565131266125724be50ac3f2031f7c4b0cb9506",
+            "security": "c565131266125724be50ac3f2031f7c4b0cb9506"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }

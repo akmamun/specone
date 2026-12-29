@@ -10,7 +10,9 @@ import json
 import shutil
 import unittest
 from pathlib import Path
+from unittest import mock
 
+from specone import guard
 from tests.speed import assert_linear
 from tests.test_guard_self import SELF_REASON, bash, call, reason
 from tests.test_guard_self_audit import LAUNCHER, PROOF, STATE, AuditCase
@@ -254,6 +256,10 @@ class CopyIntoFolderTest(FinalCase):
             "cp a.json b.json .",
             "cp -pt . a.json",
             "cp -- a.json .",
+            "cp docs/xargs-notes.md .",
+            "grep -rl foo src | xargs sed -i s/a/b/ && cp a.json .",
+            "cp --preserve=mode,timestamps a.json .",
+            "cp -r 'app/[id]' .",
             "cp --backup=t résumé.pdf .",
             "mv -t . src/a.py",
             "mv -t .github ci.yml",
@@ -280,6 +286,8 @@ class CopyIntoFolderTest(FinalCase):
             "Move-Item src/a.py .",
             "cp a.json,b.json .",
             "Move-Item -Path src/a.py -Destination .",
+            "Copy-Item src/a.json -Destination . -ErrorAction Stop",
+            "Copy-Item src/a.json . -PassThru -Filter a.json",
         ):
             with self.subTest(command=command):
                 self.assertEqual(reason(call("PowerShell", self.cwd, command=command)), "")
@@ -306,6 +314,9 @@ class CopyIntoFolderTest(FinalCase):
                 "cd src; cp --parents .specone/bin/lib.py ..",
                 "ln -s .github x; cp -r p/hooks x",
                 "ln -s .specone x; cp -R payload/x .",
+                "ln -s .specone link; cp -R payload/lin? .",
+                "ln -s .specone link; cp -R payload/LINK .",
+                "ln -s .specone link; ln -s link next; cp -R payload/next .",
                 "cp -r payload/.\u017fpecone .",
             ),
             SELF_REASON,
@@ -319,6 +330,7 @@ class CopyIntoFolderTest(FinalCase):
             "Copy-Item -Recurse p/.specone,a .",
             "Copy-Item -Recurse -Path p/.specone -Destination .",
             "Copy-Item -Destination . -Recurse -Path p/.specone",
+            "Copy-Item -Recurse -Path p/.specone -Destination:.",
             "Get-Item p/.specone | Copy-Item -Recurse -ErrorAction Stop -Dest .",
             "cd src; Copy-Item -lp:.specone -Recurse -ErrorAction Stop ..",
         ):
@@ -352,6 +364,7 @@ class CopyIntoFolderTest(FinalCase):
                 "cd src; cp -r --parents .github/hook? ..",
                 "cd src; cp -r . ..",
                 "ls payload | XARGS cp -rt . a",
+                "ls payload | $'\\x78args' cp -rt . a",
                 "cp -rt . a $(echo payload/.specone)",
                 "echo .specone | xargs -I% sh -c 'cp -r payload/% .'",
                 'cp -r payload/.spec{"x}",one} .',
@@ -375,8 +388,10 @@ class CopyIntoFolderTest(FinalCase):
     def test_GUARD_SELF_AC01_a_copy_that_makes_a_missing_guard_file(self) -> None:
         shutil.rmtree(self.root / ".codex")
         self.assertIn(SELF_REASON, self.judge("cp -r payload/.github ."))
-        (self.root / "x").symlink_to(".specone")  # `cp -R` may write through a link
-        self.assertIn(SELF_REASON, self.judge("cp -R payload/x ."))
+        (self.root / "link").symlink_to(".specone")  # `cp -R` may write through a link
+        for name in ("link", "lin?", "LINK"):
+            with self.subTest(name=name):
+                self.assertIn(SELF_REASON, self.judge(f"cp -R payload/{name} ."))
 
     def test_GUARD_SELF_AC02_copies_that_reach_a_shared_hook_file(self) -> None:
         shutil.rmtree(self.root / ".specone")  # only the shared hook file is left
@@ -404,6 +419,11 @@ class CopyIntoFolderTest(FinalCase):
             assert_linear(self, lambda text: reason(bash(text, self.cwd)), shape, 1500)
         names = " ".join(f"src/a{index}.py" for index in range(500))
         self.check((f"cp {names} .", f"mv {names} ."), "")
+
+    def test_GUARD_SHELL_AC01_a_shared_hook_file_is_read_once_per_call(self) -> None:
+        with mock.patch.object(guard, "_hook_events", wraps=guard._hook_events) as read:
+            self.check(("cp a .;" * 200,), "")
+        self.assertLessEqual(read.call_count, 2)
 
     def test_GUARD_SHELL_AC01_brace_names_count_against_the_work_limit(self) -> None:
         self.assertIn(COMPLEX, self.judge("rm {1..250}a;" * 4000))
