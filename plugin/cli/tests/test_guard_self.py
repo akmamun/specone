@@ -843,7 +843,7 @@ class OlderLauncherAC07Test(unittest.TestCase):
     def test_GUARD_SELF_AC07_every_shipped_template_is_rewritten(self) -> None:
         shipped = getattr(init_mod, "SHIPPED_LAUNCHERS", ())
         fixtures = sorted(LAUNCHERS.glob("*.tmpl"))
-        self.assertEqual(len(fixtures), 11)
+        self.assertEqual(len(fixtures), 12)
         for fixture in fixtures:
             text = fixture.read_text(encoding="utf-8")
             with self.subTest(fixture=fixture.name):
