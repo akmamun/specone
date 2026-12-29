@@ -36,6 +36,7 @@ import os
 import posixpath
 import re
 import shlex
+import signal
 import stat
 import sys
 import threading
@@ -749,7 +750,7 @@ def _brace_regex(text: str) -> str:
                 continue
             cuts.append(end - 1)
             items = [text[a + 1 : b] for a, b in itertools.pairwise(cuts)]
-            out.append("(?:" + "|".join(_brace_regex(item) for item in items) + ")")
+            out.append("(?:" + "|".join(dict.fromkeys(map(_brace_regex, items))) + ")")
             index = end
         elif char in "*?":
             out.append(".*" if char == "*" else ".")
@@ -761,6 +762,7 @@ def _brace_regex(text: str) -> str:
 
 
 MAX_BRACE_PART = 4096  # characters of one braced path part matched as a pattern
+MAX_BRACE_FREE = 4  # its stars and lists: a regex tries every split of a name over them
 FOLDER_SAMPLES = tuple(
     dict.fromkeys(
         p.strip("/").split("/")[0] for p in DENYLIST if "/" in p.strip("/") or p.endswith("/")
@@ -791,7 +793,9 @@ def _brace_hit(word: str, rules: SecretRules) -> str | None:
     for part in _brace_parts(word.strip("'\"").replace("\\", "/").lower()):
         if "{" not in part:
             continue
-        if len(part) > MAX_BRACE_PART:  # SECRET-GUARD-AC03: no regex; over-match instead
+        free = part.count("*") + part.count("{")
+        if len(part) > MAX_BRACE_PART or free > MAX_BRACE_FREE:
+            # SECRET-GUARD-AC03: no regex; over-match instead
             flat = part.translate(BRACE_MARKS)
             hit = next((s for s in samples if _in_order(s, flat)), None)
         else:
@@ -2457,7 +2461,7 @@ CLEAR = NAMED + "\6"  # the same for a clear copy: the folder, then a line per n
 # (GUARD-SELF-AC01); a `$`, backslash, backtick, comment or open brace is not.
 CALL_TOKEN = re.compile(
     r"""[ \t]+|(?P<end>&&|\|\||[;|\n()])|(?P<out>[12&]?>>?(?:&[12])?)"""
-    r"""|(?P<word>(?:[^\s'"\\$`(){}<>#;&|\u2018-\u201f]|\{[\w./+,@%=*?-]*,[\w./+,@%=*?-]*\}|'[^'\u2018-\u201f]*'"""
+    r"""|(?P<word>(?:[^\s'"\\$`(){}<>#;&|\u2018-\u201f]|\{[\w./+@%=*?-]*,[\w./+,@%=*?-]*\}|'[^'\u2018-\u201f]*'"""
     r"""|"[^"\\$`!\u2018-\u201f]*")+)"""
 )
 NO_OUTPUT = re.compile(r"(?<=\s)(?:[12&]?>>?[ ]?/dev/null|2>&1)(?=[\s;|&]|$)")
@@ -3529,7 +3533,7 @@ RUNNERS = frozenset(
     | {"npx", "nsenter", "numactl", "perf", "prlimit", "runuser", "script", "setarch", "setpriv"}
     | {"systemd-run", "taskset", "unbuffer", "valgrind"}
 )
-DURATION = re.compile(r"(?:\d+\.?\d*|\.\d+)[smhd]?")
+DURATION = re.compile(r"(?:\d+(?:\.\d*)?|\.\d+)[smhd]?")
 
 
 def _past_options(words: list[str], index: int, name: str) -> int | None:
@@ -4911,7 +4915,9 @@ STDIN_NAMES = ("-", "/dev/stdin", "/dev/fd/0", "/proc/self/fd/0")
 PS_RUNNERS = re.compile(
     r"(?i)(?<![\w-])(?:iex|invoke-expression)(?![\w-])"
     r"|(?<![\w&])&(?![&>])"
-    r"|(?<![\w-])(?:powershell|pwsh)(?:\.exe)?\s+(?:-\S+\s+)*?-(?:command|c)(?![\w-])"
+    r"|(?<![\w-])(?:powershell|pwsh)(?:\.exe)?\s+"
+    # an option that ends in another runner is that one's start, so this stays linear
+    r"(?:-(?!\S*(?<![\w-])(?:powershell|pwsh)(?:\.exe)?\s)\S+\s+)*?-(?:command|c)(?![\w-])"
 )
 PS_PIECE = re.compile(r"'(?:[^']|'')*'|\"(?:[^\"`]|`.)*\"|[+()]|[^'\"+()]+", re.DOTALL)
 PS_END = re.compile(r"[;|\n]")
@@ -5718,30 +5724,50 @@ def hook_main(stdin: IO[str], stdout: IO[str], host: str | None = None) -> int:
 def hook_process(stdin: IO[str], stdout: IO[str], host: str | None = None) -> int:
     """`hook_main` as the hook's own process, with a refusal before the hook's time limit.
 
-    Past that limit the call would go through. So a timer refuses it and ends the
-    process, whatever loop the check is in (GUARD-CLOSE-AC04).
+    Past that limit the call would go through. So an alarm refuses it and ends the
+    process, whatever loop the check is in (GUARD-CLOSE-AC04). The alarm signal also
+    stops one long regular expression; Windows has only a timer thread, which cannot.
     """
     try:
         text = io.StringIO(stdin.read())
     except ValueError:  # not UTF-8: a hook must never break the session (AC03)
         return 0
-    out, lock = io.StringIO(), threading.Lock()
+    answered: list[bool] = []
+    out, lock = io.StringIO(), threading.RLock()
 
-    def refuse() -> None:
+    def refuse(*_signal: object) -> None:
         with lock:  # held to the end of the process, so only one answer is written
+            if answered:
+                return
             found = deny(human_only_reason(TOO_COMPLEX, "", host, ""))
             stdout.write(json.dumps(host_deny(host, found) if host else found) + "\n")
             stdout.flush()
             os._exit(0)
 
+    stop = _start_alarm(refuse)
+    code = hook_main(text, out, host)
+    with lock:
+        answered.append(True)
+        stdout.write(out.getvalue())
+    stop()
+    return code
+
+
+def _start_alarm(refuse: Callable[..., None]) -> Callable[[], object]:
+    """Calls `refuse` after `MAX_HOOK_SECONDS`; returns what stops the alarm."""
+    if sys.platform != "win32" and threading.current_thread() is threading.main_thread():
+        before = signal.signal(signal.SIGALRM, refuse)
+        signal.setitimer(signal.ITIMER_REAL, MAX_HOOK_SECONDS)
+
+        def stop() -> None:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+            signal.signal(signal.SIGALRM, before)
+
+        return stop
     timer = threading.Timer(MAX_HOOK_SECONDS, refuse)
     timer.daemon = True
     timer.start()
-    code = hook_main(text, out, host)
-    with lock:
-        timer.cancel()
-        stdout.write(out.getvalue())
-    return code
+    return timer.cancel
 
 
 def _decision(payload: dict[str, Any], host: str | None, began: float) -> dict[str, Any] | None:
@@ -5828,8 +5854,8 @@ def host_payloads(host: str, payload: dict[str, Any]) -> list[dict[str, Any]]:
     return [{"tool_name": mapped, "tool_input": tool_input, "cwd": where}]
 
 
-APPLY_PATCH_FILE = re.compile(r"^\*\*\* (Add|Update|Delete) File: (.+?)\s*$")
-APPLY_PATCH_MOVE = re.compile(r"^\*\*\* Move to: (.+?)\s*$")
+APPLY_PATCH_FILE = re.compile(r"^\*\*\* (Add|Update|Delete) File: (.*\S)\s*$")
+APPLY_PATCH_MOVE = re.compile(r"^\*\*\* Move to: (.*\S)\s*$")
 TOML_TABLE = re.compile(r"^\s*\[\[?\s*([^\]]+?)\s*\]\]?\s*(?:#.*)?$")
 
 

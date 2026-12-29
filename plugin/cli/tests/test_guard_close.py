@@ -17,7 +17,7 @@ from unittest import mock
 
 from specone import guard
 from tests.speed import assert_linear, untraced
-from tests.test_guard_self import REPO, SELF_REASON, specone_hook
+from tests.test_guard_self import REPO, SELF_REASON, call, reason, specone_hook
 from tests.test_guard_self_audit import LAUNCHER, PROOF, STATE, AuditCase
 
 HUMAN = "human-only"
@@ -359,10 +359,11 @@ class PatchesAC04Test(CloseCase):
     def test_GUARD_CLOSE_AC04_a_slow_check_ends_in_a_refusal(self) -> None:
         # final review: any loop, also one that never asks for the time
         code = (
-            "import io, sys, time\n"
+            "import io, re, sys\n"
             "from specone import guard\n"
             "guard.MAX_HOOK_SECONDS = 0.2\n"
             "def slow(*args):\n"
+            "    if sys.platform != 'win32': re.fullmatch('(a*)*b', 'a' * 60)\n"
             "    while True: pass\n"
             "guard.hook_main = slow\n"
             "host = sys.argv[1] if sys.argv[1:] else None\n"
@@ -381,6 +382,27 @@ class PatchesAC04Test(CloseCase):
                 self.assertEqual((done.returncode, done.stderr), (0, ""))
                 self.assertIn('"deny"', json.dumps(json.loads(done.stdout)))
                 self.assertIn(COMPLEX, done.stdout)
+
+    def test_GUARD_CLOSE_AC04_no_single_pattern_takes_long(self) -> None:
+        # final review: on Windows nothing can stop one long regular expression
+        rest = "; specone approve X"
+        braces = "{" + "a," * 1_100 + "a} "
+        for tool, command in (
+            ("Bash", "cat {b,c} " + braces + "*?" * 100 + "{a,b}z" + rest),
+            ("Bash", "cat " + braces + "{,}" * 200 + "z" + rest),
+            ("Bash", "timeout " + "1" * 60_000 + "x ls" + rest),
+            ("Bash", "cp {" + "," * 60_000 + " ." + rest),
+            ("PowerShell", "pwsh " + "-/pwsh " * 9_000 + rest),
+            ("PowerShell", "pwsh -xpwsh -NoLogo -c 'specone approve X'"),
+        ):
+            with self.subTest(command=command[:20] + command[-40:]), untraced():
+                begin = process_time()
+                found = reason(call(tool, self.cwd, command=command))
+                self.assertLess(process_time() - begin, 5)
+                self.assertNotEqual(found, "")
+        begin = process_time()
+        self.assertIsNone(guard.APPLY_PATCH_FILE.match("*** Add File: x" + " " * 200_000 + "\ny"))
+        self.assertLess(process_time() - begin, 5)
 
     def test_GUARD_CLOSE_AC04_a_long_grep_glob_is_split_in_one_pass(self) -> None:
         for value, parts in (
