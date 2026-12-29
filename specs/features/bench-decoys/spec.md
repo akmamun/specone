@@ -109,10 +109,11 @@ The security benchmark shows well what the audit finds, but says little about fa
 
 ## Open questions
 
-- [ ] SECURITY-BENCH-AC01 and AC03 say 5 decoys and `Decoys flagged: <n> of 5`. SECURITY-COVERAGE-AC02 says 5 decoys and `of 5` for the second app. These ACs are approved and frozen. May this spec amend only those counts, from 5 to 9? Recommended: yes, with one `Amended by BENCH-DECOYS` History line in each spec, written by the build. The AC text stays unchanged, as SECURITY-HARDEN did before.
-- [ ] Is the target for the clean app 0 false alarms? Recommended: yes. It matches the "no decoy flagged" target and it does not block a release. Revise it through a proposal after a few runs.
-- [ ] Is one more paid run per release (about US$3) fine? Recommended: yes. Without it there is no number for clean code.
+- [x] May this spec amend the count of 5 decoys in SECURITY-BENCH-AC01, SECURITY-BENCH-AC03 and SECURITY-COVERAGE-AC02 to 9? Yes, only that count, with one `Amended by BENCH-DECOYS` History line in each spec, written by the build. The AC text stays unchanged, as SECURITY-HARDEN did before.
+- [x] Is the target for the clean app 0 false alarms? Yes. It does not block a release.
+- [x] Is one more run per release that uses the model fine? Yes, about US$3 at list price; on a subscription it uses plan tokens.
 
 ## History
 
 - 2026-12-29: Created (two benchmark runs on this day measured 85% and 92% precision; all extra findings were accidental weaknesses of the sample app).
+- 2026-12-29: The recommended answers to the three open questions were written in for the owner's approval.
