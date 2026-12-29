@@ -9,15 +9,31 @@ BIN ?= $(CURDIR)/$(VENV)/bin/
 
 .PHONY: help setup test test-spec evals lint format typecheck coverage check validate-specs no-space dist skills skill-releases release plugin-check mass bench tool-check release-check release-eval tool-live install-check security-bench security-bench-audit
 
-# DEV-PORTABLE-AC01: the tool paths and the tests' `#!` lines cannot hold a space.
-# `make` checks the path itself, so the path never becomes shell text.
+# DEV-PORTABLE-AC01: the tool paths and the tests' `#!` lines cannot hold a space, and a
+# character that the shell reads as code would run. `make` checks the path itself, so the
+# path never becomes shell text: a target whose commands hold it depends on `no-space`.
+# GNU Make 3.81 needs the variables: it cannot take these characters as function text.
 EMPTY :=
 SPACE := $(EMPTY) $(EMPTY)
+TAB := $(EMPTY)	$(EMPTY)
+define NEWLINE
+
+
+endef
+DOLLAR := $$
+HASH := \#
+OPEN := (
+CLOSE := )
+SEMICOLON := ;
+BACKSLASH := \$(EMPTY)
+SHELL_CODE = $(DOLLAR) $(HASH) $(OPEN) $(CLOSE) $(SEMICOLON) $(BACKSLASH) ` " ' & | < > * ? [ ] { } !
+in_path = $(if $(findstring $1,$(CURDIR)),yes)
+BAD_PATH = $(strip $(call in_path,$(TAB))$(call in_path,$(NEWLINE))$(foreach c,$(SHELL_CODE),$(call in_path,$c)))
 no-space:
-	@$(if $(findstring $(SPACE),$(CURDIR)),echo "the repository path has a space; move the repository to a path without spaces" >&2; exit 2,:)
+	@$(if $(findstring $(SPACE),$(CURDIR)),echo "the repository path has a space; move the repository to a path without spaces" >&2; exit 2,$(if $(BAD_PATH),echo "the repository path has a character that the shell can read as code; move the repository" >&2; exit 2,:))
 
 help:             ## List the make targets with one line each
-	@grep -E '^[a-z][a-z-]*:.*## ' $(firstword $(MAKEFILE_LIST)) | sed 's/:[^#]*## /\t/' | expand -t 22
+	@grep -E '^[a-z][a-z-]*:.*## ' Makefile | sed 's/:[^#]*## /\t/' | expand -t 22
 
 setup: no-space   ## Create .venv with the approved dev tools
 	$(PY) -m venv $(VENV)
@@ -43,7 +59,7 @@ RUFF_SCRIPTS := --config $(CLI)/pyproject.toml scripts
 # evals/ (eval tools, not shipped): CLI settings, errors only (E,F); seeds and fixtures are test data.
 RUFF_EVALS := --config $(CLI)/pyproject.toml --extend-exclude evals/seeds,evals/mass/fixtures evals
 
-lint:             ## Lint and check formatting
+lint: no-space    ## Lint and check formatting
 	$(BIN)ruff check $(CLI) $(REVIEW)
 	$(BIN)ruff format --check $(CLI) $(REVIEW)
 	$(BIN)ruff check $(RUFF_SCRIPTS)
@@ -52,7 +68,7 @@ lint:             ## Lint and check formatting
 	$(BIN)ruff format --check $(RUFF_EVALS)
 	$(PY) scripts/dup_check.py plugin/cli/src review/src scripts
 
-format:           ## Apply formatting
+format: no-space  ## Apply formatting
 	$(BIN)ruff format $(CLI) $(REVIEW)
 	$(BIN)ruff check --fix $(CLI) $(REVIEW)
 	$(BIN)ruff format $(RUFF_SCRIPTS)
@@ -60,7 +76,7 @@ format:           ## Apply formatting
 	$(BIN)ruff format $(RUFF_EVALS)
 	$(BIN)ruff check --fix --select E,F $(RUFF_EVALS)
 
-typecheck:        ## Strict type check
+typecheck: no-space ## Strict type check
 	cd $(CLI) && $(BIN)mypy
 	cd $(REVIEW) && $(BIN)mypy
 
@@ -80,7 +96,7 @@ REVIEW_DIR = $(notdir $(abspath $(REVIEW)))
 CLI_COV = COVERAGE_RCFILE=$(abspath $(CLI))/pyproject.toml COVERAGE_FILE="$$dir/$(CLI_DIR)/.coverage"
 REVIEW_COV = COVERAGE_FILE="$$dir/$(REVIEW_DIR)/.coverage"
 
-coverage:         ## Tests with branch coverage; a 90% floor in each pyproject.toml (D0025)
+coverage: no-space ## Tests with branch coverage; a 90% floor in each pyproject.toml (D0025)
 	@dir=$$(mktemp -d "$${TMPDIR:-/tmp}/specone-coverage.XXXXXX") || exit 1; \
 	trap 'rm -rf "$$dir"' EXIT; trap 'rm -rf "$$dir"; exit 130' INT; trap 'rm -rf "$$dir"; exit 143' TERM; \
 	mkdir "$$dir/$(CLI_DIR)" "$$dir/$(REVIEW_DIR)" && \
@@ -145,7 +161,7 @@ tool-check:       ## init + hand-written spec + validate for each AI tool (no mo
 
 # RELEASE-CHECK: before the release push, run every CI check that can run locally,
 # one after another; scripts/release_check.py prints failed logs and a summary.
-release-check:    ## check, mass, tool-check, the two stale checks, the dist size budget, the changelog and the eval table: make release-check
+release-check: no-space ## check, mass, tool-check, the two stale checks, the dist size budget, the changelog, the open findings and the eval table: make release-check
 	$(PY) scripts/release_check.py --bin "$(BIN)" --py "$(PY)"
 
 # RELEASE-EVAL: owner only, after the release commit (a live run costs money; no CI

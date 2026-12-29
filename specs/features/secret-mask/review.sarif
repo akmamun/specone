@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.33.0",
+          "version": "0.34.0",
           "rules": [
             {
               "id": "security/init-follows-inside-links"
@@ -141,7 +141,7 @@
           "ruleId": "security/open-key-blinds-review",
           "level": "warning",
           "message": {
-            "text": "A lone private-key BEGIN line with no END line hides everything after it in the hunk, so the model reviews a cut-off diff."
+            "text": "A lone private-key BEGIN line with no END line still hides everything after it in the hunk from the model; the review summary now says so, but the hidden lines are not reviewed."
           },
           "locations": [
             {
@@ -150,8 +150,18 @@
                   "uri": "review/src/specone_review/secrets.py"
                 },
                 "region": {
-                  "startLine": 122
+                  "startLine": 139
                 }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Hiding too much is the safe side",
+              "properties": {
+                "type": "accepted-risk"
               }
             }
           ],
@@ -161,21 +171,26 @@
             "severity": "minor",
             "slug": "open-key-blinds-review",
             "file": "review/src/specone_review/secrets.py",
-            "line": 122,
+            "line": 139,
             "ac": "SECRET-MASK-AC01",
-            "summary": "A lone private-key BEGIN line with no END line hides everything after it in the hunk, so the model reviews a cut-off diff.",
-            "evidence": "PRIVATE_KEY_OPEN_RE keeps the BEGIN line and replaces the rest with ***, as AC01 requires.",
+            "summary": "A lone private-key BEGIN line with no END line still hides everything after it in the hunk from the model; the review summary now says so, but the hidden lines are not reviewed.",
+            "evidence": "review secrets.py:139-141 and 214-216; the cut is flagged by has_open_key (:249-251), run.py:293 and summary.py:134-139",
             "verified": false,
-            "cwe": "CWE-693",
+            "cwe": null,
             "fix": "Limit the mask to the base64 lines after BEGIN, or flag the cut in the review; needs an AC change through a proposal.",
-            "status": "open",
+            "status": "waived",
             "first_seen": "2026-12-27T15:52:49Z",
-            "seen_commit": "414f337a67adfba5f4d3f52aa91feacafd62387d",
+            "seen_commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "Hiding too much is the safe side",
+              "type": "accepted-risk",
+              "at": "2026-12-29T10:53:02Z"
+            },
             "baseline": {
-              "file_sha256": "b35bb9963e34a2b3ebfa08d82de9a3db1249ee384204c5d63da30e623e495d66"
+              "file_sha256": "ad7de431c88354076fb5f813eba64b07cc1fa83471d0d525814997d547ba5201"
             }
           }
         },
@@ -277,7 +292,8 @@
         },
         {
           "ruleId": "security/init-follows-inside-links",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A planned init file that is a symlink to another file inside the project is not skipped and gets written through."
           },
@@ -306,11 +322,16 @@
             "verified": false,
             "cwe": "CWE-59",
             "fix": "Skip any planned file whose final part is a symlink, or open with O_NOFOLLOW.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:52:49Z",
             "seen_commit": "414f337a67adfba5f4d3f52aa91feacafd62387d",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:45Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:45Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "bcd543ff83eb4f82745a8bab1487b3ebe108113ac52a6f1aa92e9788bbf1391f"
@@ -415,7 +436,8 @@
         },
         {
           "ruleId": "spec-compliance/mask-passes-shape-differs",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The review Action's copy runs its masking passes from a `_MASK_PASSES` table and a loop, while the CLI original runs the same ordered passes inline in `_mask_text`; behavior is the same, but the copies are harder to compare by eye."
           },
@@ -444,11 +466,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Write both copies the same way (table and loop in both, or inline in both).",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T17:23:04Z",
             "seen_commit": "414f337a67adfba5f4d3f52aa91feacafd62387d",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:44Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:44Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b35bb9963e34a2b3ebfa08d82de9a3db1249ee384204c5d63da30e623e495d66"
@@ -459,13 +486,13 @@
       "properties": {
         "spec_id": "SECRET-MASK",
         "last_review": {
-          "commit": "414f337a67adfba5f4d3f52aa91feacafd62387d",
-          "spec_sha256": "81375c6a7222ebe402d2551370d79bc869c7c0d521afed639f8b153f39334adc",
+          "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+          "spec_sha256": "81c257c340fc06dabfe4cd2ae983ab2747a68ce88993e642e49558b04707fdc9",
           "ac_sha256": "b6feac34868948b54919a6cab2012b3bc5fcb1c5520c36c210fabf7192f5d8bf",
-          "at": "2026-12-27T17:23:04Z",
+          "at": "2026-12-29T10:48:45Z",
           "lenses": {
-            "security": "414f337a67adfba5f4d3f52aa91feacafd62387d",
-            "spec-compliance": "414f337a67adfba5f4d3f52aa91feacafd62387d"
+            "security": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+            "spec-compliance": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

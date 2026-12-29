@@ -706,9 +706,9 @@ These gaps remain. Each one has a control that holds when the tool does not.
 - When specone reads a repository with git, it starts no file monitor,
   filter, hook or signature program that the repository's own git config
   names. Your own filters and the standard Git LFS commands still run; Git LFS
-  is off when the repository sets an `lfs.extension.` program, unless your own
-  filter has another name than `lfs` and starts it through a script or as
-  `git -c ... lfs`. A
+  is off when the repository sets an `lfs.extension.` program. If a filter of
+  your own starts Git LFS through a script, Git LFS gets no program from the
+  repository. A
   file with another filter set only in the repository, such as git-crypt,
   can look changed to specone; set that filter with `git config --global`.
 - These still use the repository's git config as it is: a submodule's own
@@ -735,12 +735,6 @@ These gaps remain. Each one has a control that holds when the tool does not.
 - `chmod` on a folder that holds the launcher or `.github/hooks/specone.json`
   (such as `.github/hooks`) is allowed; only `chmod` on those
   files and on `.specone/bin/` is refused. `ls -ld` shows a changed mode.
-- When `specone pr` cannot open the pull request, it prints a command for you
-  to run by hand. That command holds the pull request text as written, with
-  no masking. Read the text before you run it.
-- The review Action stops waiting for a model reply after 120 seconds, but a
-  model server that sends its response headers very slowly can hold it longer.
-  Set `timeout-minutes` on the job as the control.
 - specone masks secret values by pattern: in saved text, such as test output,
   and in the diff that the review Action sends to the AI model. A plain
   password (not a known token format) can stay readable in forms such as the

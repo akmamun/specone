@@ -429,6 +429,37 @@ class PrCommandTests(unittest.TestCase):
         self.assertEqual(self.arg(create["argv"], "--title"), "Set password=***")
         self.assertEqual(create["body"].strip(), "Uses api_key=*** now")
 
+    def test_FLOW_SHIP_AC02_commands_by_hand_use_the_masked_text(self) -> None:
+        # FLOW-SHIP-AC02 with SECRET-MASK-AC01: the printed command sends no secret value.
+        value = "hunter2" * 2
+        self.write_pr_md(f"Set password={value}\n\nUses api_key={value} now\n")
+        code, out = self.run_pr(gh=False)
+        self.assertEqual(code, 1, out)
+        self.assertNotIn(value, out)
+        self.assertNotIn("specs/features/demo/pr.md", flat(out))
+        rel = ".specone/state/DEMO.pr.md"
+        self.assertIn(f"tail -n +2 {rel} | gh pr create", flat(out))
+        text = (self.root / rel).read_text(encoding="utf-8")
+        self.assertEqual(text, "Set password=***\n\nUses api_key=*** now\n")
+
+    def test_FLOW_SHIP_AC02_a_linked_state_folder_keeps_the_error(self) -> None:
+        # FLOW-SHIP-AC02: no masked copy can be written: the reason still prints,
+        # and no command that would send the unmasked text.
+        value = "hunter2" * 2
+        self.write_pr_md(f"Set password={value}\n\nUses it\n")
+        state = self.root / ".specone" / "state"
+        if state.exists():
+            shutil.rmtree(state)
+        outside = self.tmp / "outside-state"
+        outside.mkdir()
+        state.symlink_to(outside, target_is_directory=True)
+        code, out = self.run_pr(gh=False)
+        self.assertEqual(code, 1, out)
+        self.assertIn("cannot write the masked text for the pull request", flat(out))
+        self.assertNotIn("gh pr create", out)
+        self.assertNotIn(value, out)
+        self.assertEqual(list(outside.iterdir()), [])
+
 
 class ShipSkillTests(unittest.TestCase):
     """FLOW-SHIP-AC02: the spec and fix skills ask before `specone pr`."""

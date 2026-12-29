@@ -82,28 +82,33 @@ be removed once nothing runs in them (`git worktree remove`, `git branch
   including the guard's own-file gaps left after GUARD-SELF and Copilot
   CLI `edit`, `create` and `view` (no documented path field, not hooked).
 
-### Open minor findings to clean up (left open at done)
+### Open findings of v0.34 (closing pass, 2026-12-29)
 
-- OWNER-INPUT F3 (nit: `--force` and `gh` refusals with `--host` always
-  say to use a terminal), F4 (launcher gap, owner: docs only; closed by
-  GUARD-SELF), F6 (no test for the "not a real folder" half of AC06).
-- QUESTIONS-ONCE F1 (nit: link rewrite lives in `tools.py`, not `dist.py`).
-- CODEX-AGENTS F3 (nit: `GIT_*` env in `--codex-skills`), F7 (nit: hook
-  write check-then-open), F6 (OWNER-INPUT-AC06 drift; since amended,
-  confirm closed).
-- SHARED-TREE F5 (nit), F9 (owner: keep the `specs_dir = "."` HEAD rule or
-  describe it in the spec).
-- SYNC-AMEND F6 (nit: bullet order in reopen step 3).
-- HOST-FILE-TOOLS F15 (nit: `_has_guard_hook` unused), F16 (Constraints miss
-  the E2E-FIXES-AC03 amendment), F17 (nit: History line).
-- SECRET-MASK F3 (lone BEGIN line masks the rest of the hunk; needs an AC
-  change), F6 (nit: init writes through an in-project link), F9 (two masker
-  shapes, same output).
-- GUARD-SELF F16. F27 (piped patch text) and F28 (`chmod` on a shared hook
-  file) are waived by the owner as known gaps (Constraints and
-  `docs/security.md`).
-- GUARD-SHELL F33, F41, F43.
-- DOCS-SITE-TIDY F3.
+- Branch `track/v034-closing`. The fixed findings of the done specs are
+  closed by a fresh review of both lenses recorded with `specone findings
+  add`; `specone findings list <ID>` shows what is left.
+- Fixed there: SECRETS-HARDEN-TWO F22, SECRET-RULE-ONE F2,
+  SHARED-TREE F5 and F9 (the `specs_dir = "."` rule is in its History),
+  QUESTIONS-ONCE F1, audit PL-07, N-8 and N-11, the slow response headers of
+  the review Action and the unmasked command of `specone pr`.
+- Built there after the owner's approval of 2026-12-29: RELEASE-CHECK-AC05
+  (`make release-check` fails on an open finding) and DEV-PORTABLE-AC01 and
+  AC03 (review F12 and F11). Both wait for their recorded verify after the
+  merge of all tracks.
+- Waived by the owner on 2026-12-29: SECRET-MASK F3, MINOR-CLEANUP F4 and
+  REVIEW-COST F16.
+- Still open: the guard items GUARD-PROSE F20, GUARD-GAPS-THREE F7 (an
+  inherited `GIT_ICASE_PATHSPECS`), MINOR-CLEANUP F5 (a shell word after an
+  option), audit N-5, N-6 and N-9 (guard track); AUDIT-FIXES F4 and audit
+  N-10 (masking forms, AUDIT-FIXES-AC04 proposal); OWNER-INPUT F4 (only the
+  write forms that the guard cannot read are left); and GUARD-SELF F16,
+  which the owner accepted without a waiver record.
+- DEV-PORTABLE F16 (nit) needs the owner: the macOS gate cannot see what
+  started a run without the permission `actions: read`, which AC03 does not
+  allow. Waive it or amend AC03.
+- A relative `PATH` entry in the Windows launcher stays: `cmd` gives only the
+  first match, so skipping it would hide a real Python later on `PATH`. It
+  needs an unsafe `PATH`, set by the user.
 
 ### Left for later from PR #165 (proposals needed, frozen ACs)
 
@@ -120,8 +125,7 @@ be removed once nothing runs in them (`git worktree remove`, `git branch
   double-quoted globs in the Node seeds (D0062); specone's git reads start no
   program that a repository's own git config names; submodule configs,
   partial clones and checkouts stay known gaps (SECRETS-HARDEN-TWO-AC05).
-- Both specs are done: approved, reviewed and verified. Open for the owner:
-  F22 (SECRETS-HARDEN-TWO) and F11, F12 (DEV-PORTABLE). F8 of DEV-PORTABLE keeps its waiver record; the
+- Both specs are done: approved, reviewed and verified. F8 of DEV-PORTABLE keeps its waiver record; the
   double-quoted globs fixed it (named in the change note).
 
 ### Decisions made 2026-12-27

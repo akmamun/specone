@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.33.0",
+          "version": "0.34.0",
           "rules": [
             {
               "id": "security/readme-proof-claim-caveat-moved"
@@ -119,7 +119,8 @@
         },
         {
           "ruleId": "security/readme-proof-claim-caveat-moved",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The README's Why spec-driven bullet says the proof is checked by the CLI, not the AI, with no limit next to it; the caveat lives in docs/concepts.md per AC13."
           },
@@ -148,11 +149,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Optional note or link.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T17:24:29Z",
             "seen_commit": "a3e0a0c18fe9c729fe6fc8c26f25fb4b14b1ba16",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:23Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:23Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "2a22bd29bf1db9a869b55fb672526118794bf8e27beed367e826fc2b353c11ba"
@@ -163,13 +169,13 @@
       "properties": {
         "spec_id": "DOCS-SITE-TIDY",
         "last_review": {
-          "commit": "a3e0a0c18fe9c729fe6fc8c26f25fb4b14b1ba16",
-          "spec_sha256": "22b0ef46f0c3da17be54875e6429ec3a27431e0ad4364b2e4a32454722659f32",
+          "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+          "spec_sha256": "477940b4dcb5cc4a8db20cb8a77bea8b0b5f1c7c8133c86fca20460ca0e677bc",
           "ac_sha256": "efb7c2838d26248c8b545b32de3979cd73d2535929d41dc7693c0c22c08de459",
-          "at": "2026-12-28T00:30:22Z",
+          "at": "2026-12-29T10:48:23Z",
           "lenses": {
-            "spec-compliance": "a3e0a0c18fe9c729fe6fc8c26f25fb4b14b1ba16",
-            "security": "a3e0a0c18fe9c729fe6fc8c26f25fb4b14b1ba16"
+            "spec-compliance": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+            "security": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98"
           },
           "base_from": "last_review",
           "dirty_lenses": []

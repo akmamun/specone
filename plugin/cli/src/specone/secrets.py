@@ -1361,6 +1361,8 @@ def _git_shield(program: str, root: Path) -> tuple[str, ...] | None:
                 users[key] = value
         elif own and section == "hook":
             settings[f"hook.{name}.enabled"] = "false"
+        elif own and key.startswith("lfs.extension.") and variable in ("clean", "smudge"):
+            settings[key] = ""  # Git LFS started some other way, such as by a user's script
     # git-lfs starts the programs of `lfs.extension.<name>` itself, so no LFS filter runs.
     extension = any(own and key.startswith("lfs.extension.") for own, key, _value in entries)
     for key, (own, value) in filters.items():

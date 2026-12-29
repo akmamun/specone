@@ -8,8 +8,9 @@ forms; report security problems privately ([SECURITY.md](SECURITY.md)).
 ## Setup
 
 You need Python 3.11 or newer, git and make. Clone into a path without
-spaces: `make setup`, `make test` and `make check` stop in a path that has
-one. The Node test seeds need Node 22 or newer (CI uses Node 26, D0044 and
+spaces and without characters that a shell reads as code, such as `$`, `&`,
+`(` or a quote. `make setup`, `make test`, `make check` and the other targets
+that run a tool by its path stop in such a path. The Node test seeds need Node 22 or newer (CI uses Node 26, D0044 and
 D0062); without `node` those tests are skipped.
 
 ```sh
@@ -278,6 +279,9 @@ DOCS-PLAIN-AC04 sentence rule fails on a sentence over 40 words, and prints
     KB and the change since the previous `dist-v` tag;
   - the `changelog` part: every spec added since the previous tag and past
     implementing is named in `CHANGELOG.md`;
+  - the `findings` part: no open finding in a review that changed since the
+    previous tag. Before a release every finding of these specs is fixed, or
+    waived by the owner, nits included;
   - the `release-eval` part.
 
   The `release-eval` part fails when the eval table is missing, has an
@@ -350,8 +354,9 @@ DOCS-PLAIN-AC04 sentence rule fails on a sentence over 40 words, and prints
   it stops unless `os-tests (macos-latest)` passed in a run on `main` for the
   tagged commit. It does not wait. When that run was cancelled or is not
   finished, let it pass (re-run it if needed), then re-run the release
-  workflow. It checks the run's branch and commit, not what started the run,
-  so tag only the merge commit of the release pull request.
+  workflow. Tag only the merge commit of the release pull request: a later
+  step refuses a commit that `main` itself never pointed to, such as the head
+  commit of a merged pull request.
 - The release workflow refuses a tag that is not on `main`
   (`scripts/dist.py check-main`) and runs `make check` and `make mass`
   before it publishes anything. In the repository settings, the owner set

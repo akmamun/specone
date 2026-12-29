@@ -191,7 +191,7 @@
                   "uri": "plugin/cli/src/specone/secrets.py"
                 },
                 "region": {
-                  "startLine": 200
+                  "startLine": 202
                 }
               }
             }
@@ -202,21 +202,21 @@
             "severity": "minor",
             "slug": "old-assign-mask-starts-at-closing-quote",
             "file": "plugin/cli/src/specone/secrets.py",
-            "line": 200,
+            "line": 202,
             "ac": null,
             "summary": "When a string ends in a secret word and a colon, the older assignment pattern takes that string's closing quote as the start of a value, so the password after it on the same line stays readable. Older than this build.",
             "evidence": "SECRET_ASSIGN_RE (plugin/cli/src/specone/secrets.py:*** same in review/src/specone_review/secrets.py:*** accepts the closing quote after the colon as an opening quote and uses up the next name, so no later pass has a secret name before the real value. Listed under Known gaps in docs/security.md:653-654.",
             "verified": false,
-            "cwe": "CWE-200",
+            "cwe": null,
             "fix": "Do not start a value at the closing quote of a string that is open on the line, in both copies.",
             "status": "open",
             "first_seen": "2026-12-29T03:33:06Z",
-            "seen_commit": "d3f8059e5b7ee685b7ab28c9127eaa4893a17a06",
+            "seen_commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "8dfa414a60dd7a4581eebaef310858a59843d51ab321c57bde4c93dffd9cd597"
+              "file_sha256": "dc86771d65bf2cda2a729bb49330b42386a525c493d72df3cdbea3687434c0fc"
             }
           }
         },
@@ -318,7 +318,8 @@
         },
         {
           "ruleId": "spec-compliance/changelog-misses-audit-fixes",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "CHANGELOG.md never names AUDIT-FIXES, though the spec has user-visible changes; CONTRIBUTING.md asks for a line and make release-check would fail without it."
           },
@@ -347,11 +348,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Add lines that name AUDIT-FIXES to the 0.34.0 changelog text (Fixed and Security).",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T07:39:48Z",
             "seen_commit": "d3f8059e5b7ee685b7ab28c9127eaa4893a17a06",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:09Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:09Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "11126832a51a294584abadae98ceda0bfc8460254d17a0e88633735d77812159"
@@ -362,13 +368,13 @@
       "properties": {
         "spec_id": "AUDIT-FIXES",
         "last_review": {
-          "commit": "d3f8059e5b7ee685b7ab28c9127eaa4893a17a06",
+          "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
           "spec_sha256": "941ce6e9f0daf4f5b168fb68676f2743531d5f5eaf19a237fe221ee188ef5095",
           "ac_sha256": "0cbee3a7647628cf83b9da4ee61d8feec6a2df6d2ac90fca6a5dc9de4c4226fa",
-          "at": "2026-12-29T07:39:49Z",
+          "at": "2026-12-29T10:48:10Z",
           "lenses": {
-            "security": "d3f8059e5b7ee685b7ab28c9127eaa4893a17a06",
-            "spec-compliance": "d3f8059e5b7ee685b7ab28c9127eaa4893a17a06"
+            "security": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+            "spec-compliance": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

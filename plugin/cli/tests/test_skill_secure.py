@@ -1529,9 +1529,11 @@ class TransitiveSkillAC03Test(unittest.TestCase):
         self.assertTrue(transitive_part(both["plugin"]), "no transitive text in step 6")
         same = {
             # QUESTIONS-ONCE-AC01: the plugin names the rule file in code form; the
-            # copy links it as ../specone-spec/questions.md.
+            # copy links it as ../specone-spec/questions.md. Only a plugin part file
+            # says where that folder is (audit PL-07).
             label: text.replace("`/specone:security`", "`specone-security`")
             .replace("${CLAUDE_PLUGIN_ROOT}/skills/spec/", "../specone-spec/")
+            .replace("Here `${CLAUDE_PLUGIN_ROOT}` is `../..` from this file's folder. ", "")
             .replace(f"`{RULE}`", f"[{RULE}]({RULE})")
             for label, text in both.items()
         }

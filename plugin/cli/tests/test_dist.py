@@ -972,6 +972,7 @@ class ReleaseWorkflowTest(unittest.TestCase):
             "make mass",
             # DEV-PORTABLE-AC03: publish waits for the macOS run on main.
             "macOS tests passed on the tagged commit",
+            "Tag is a commit that main itself pointed to",
             "Release notes from CHANGELOG.md",
             "make dist",
             # DIST-SMOKE-AC03: the built tip is smoke-tested before anything is pushed.

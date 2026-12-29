@@ -7,6 +7,8 @@ also when the AskUserQuestion tool is present; ask any other question by
 `${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md`: the AskUserQuestion tool when it is present,
 else lettered text.
 
+Here `${CLAUDE_PLUGIN_ROOT}` is `../..` from this file's folder.
+
 ## The plan
 
 Show one numbered plan. List each eligible ID exactly once, with its shown

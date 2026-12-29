@@ -107,6 +107,14 @@ The detailed log of how 0.1.0 was built is in
   their test files with two double-quoted globs instead of a folder (D0062);
   the release workflow publishes only after `os-tests (macos-latest)` passed
   on `main` for the tagged commit (DEV-PORTABLE).
+- The release workflow also stops when `main` itself never pointed to the
+  tagged commit, such as the head commit of a merged pull request
+  (DEV-PORTABLE).
+- `make` stops with one message in a repository path that has a character
+  the shell can read as code, also for `make lint`, `format`, `typecheck`,
+  `coverage` and `release-check` (DEV-PORTABLE).
+- `make release-check` has a `findings` part: it fails while a spec of the
+  release has an open review finding, nits included (RELEASE-CHECK).
 - `make test-spec` also finds the eval tools' tests (`evals/*/tests`),
   `make check` runs the agent and A/B eval tests as a fifth job, `evals`,
   and the spec skill asks drafts of a guard or parser to name their
@@ -134,8 +142,11 @@ The detailed log of how 0.1.0 was built is in
 - Open minor review findings closed: a lone PowerShell `=#` no longer hides code, init skips file links, the review summary notes text cut at an open key line, and docs, skill and knowledge slips (MINOR-CLEANUP).
 - `specone pr` refuses a `pr.md` that is a link, too large or not UTF-8,
   and masks secret values in the pull request title and body (FLOW-SHIP).
-- The review Action gives the body of each model reply 120 seconds in total:
-  a reply that trickles in is retried like a timeout (PARTIAL-RUNS).
+  The commands it prints to run by hand use the masked text too.
+- The review Action gives each model reply 120 seconds in total, headers
+  included: a reply that trickles in is retried like a timeout (PARTIAL-RUNS).
+- `specone audit` also reads a quoted `"uses":`, `"run":` or `"ref":` key in
+  a workflow (SECURITY-CHECKS).
 - The small-fix check of `specone findings fixcheck` accepts the test run
   that `specone testrun` makes for the spec itself, and no longer counts the
   spec's own `review.sarif`. When a review reports a waived finding again
@@ -155,8 +166,13 @@ The detailed log of how 0.1.0 was built is in
   (SECRETS-HARDEN-TWO).
 - When specone reads a repository with git, it starts no file monitor,
   filter, hook or signature program that the repository's own git config
-  names. Your own filters and the standard Git LFS commands still run
+  names. Your own filters and the standard Git LFS commands still run, but
+  Git LFS gets no `lfs.extension.` program of the repository
   (SECRETS-HARDEN-TWO).
+- The Windows launcher starts Python by its full path from `PATH`, and no
+  longer looks for `py` or `python` in the current folder first (CLI-INIT).
+  An existing project keeps its `.specone/bin/specone.cmd`: delete it and run
+  `specone init` to get the new one.
 - The built-in secret list grows from 45 to 55 patterns, including
   `*.env`, `.dev.vars`, `local.settings.json`, Google application default
   credentials and `.codex/auth.json`; allow a harmless file with `!<path>`

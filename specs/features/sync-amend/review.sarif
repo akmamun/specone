@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.33.0",
+          "version": "0.34.0",
           "rules": [
             {
               "id": "security/copy-proof-skips-source-window"
@@ -272,7 +272,8 @@
         },
         {
           "ruleId": "spec-compliance/reopen-spec-sync-bullet-order",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The spec-sync bullet comes after the general `approved` to `verifying` bullet, so an agent reading top-down may take the plain amend path first."
           },
@@ -301,11 +302,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T14:07:44Z",
             "seen_commit": "44c92bbfe14061028204f55c583455683acd2eaf",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:51Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:51Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "ddb1f8184b800b65ef91838f95322c41ccb8908894a9def47909e69e50210c0a"
@@ -316,13 +322,13 @@
       "properties": {
         "spec_id": "SYNC-AMEND",
         "last_review": {
-          "commit": "44c92bbfe14061028204f55c583455683acd2eaf",
+          "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
           "spec_sha256": "78fb1ccffafc6b9c25874e079c48b3500e3e29effe52c3f095592b544e513a2d",
           "ac_sha256": "51af41b26a641e3869e3e15ae186d4f9cd018d5a27e18d48febea4dafa101aea",
-          "at": "2026-12-27T15:43:38Z",
+          "at": "2026-12-29T10:48:51Z",
           "lenses": {
-            "spec-compliance": "44c92bbfe14061028204f55c583455683acd2eaf",
-            "security": "44c92bbfe14061028204f55c583455683acd2eaf"
+            "spec-compliance": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+            "security": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98"
           },
           "base_from": "last_review",
           "dirty_lenses": []

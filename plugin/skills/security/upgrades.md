@@ -4,6 +4,8 @@ Read by `/specone:security` step 6 only for a row named here. Ask by
 `${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md`: the AskUserQuestion tool when it is present,
 else lettered text.
 
+Here `${CLAUDE_PLUGIN_ROOT}` is `../..` from this file's folder.
+
 ## No fixed version choices
 
 - On `replace`, load `specone:fix` (in other tools `specone-fix`; without a Skill

@@ -21,6 +21,11 @@ without running it). The script:
    Two parts follow (amended 2026-12-23): `release_check.py --changelog`,
    which names every spec added since the previous tag and past
    implementing that `CHANGELOG.md` does not name, and `release-eval`.
+   The `findings` part (amended 2026-12-29, AC05) runs between those two:
+   `release_check.py --findings` takes the spec folders whose `review.sarif`
+   changed since the same tag and reads both files of each with the CLI's
+   own loaders (`specone.state.load_state`, `specone.findings.load_findings`),
+   so an old `accepted` finding counts as waived in one place only.
    A part that cannot start counts as failed, with the error in its log.
 3. Prints the failed parts' logs in full, then one `<part>: ok|FAILED` line per
    part, then the dirty-tree warning or skip line last. Exits 1 when any
@@ -43,6 +48,7 @@ Ctrl-C and missing-tool cases; `check` already shows the sh pattern is long).
 | Makefile | `release-check` target calling the script | RELEASE-CHECK-AC01 |
 | CONTRIBUTING.md | release bullets: run, re-run clean, record in PROGRESS | RELEASE-CHECK-AC04 |
 | plugin/cli/tests/test_release_check.py | new tests | all |
+| scripts/release_check.py, Makefile (help text), CONTRIBUTING.md | the `findings` part | RELEASE-CHECK-AC05 |
 
 ## Stack check
 
@@ -60,3 +66,5 @@ None.
 - [x] 1.1 Write failing tests for RELEASE-CHECK-AC01..AC04 (covers: RELEASE-CHECK-AC01, RELEASE-CHECK-AC02, RELEASE-CHECK-AC03, RELEASE-CHECK-AC04)
 - [x] 1.2 `scripts/release_check.py` and the `release-check` Makefile target (covers: RELEASE-CHECK-AC01, RELEASE-CHECK-AC02, RELEASE-CHECK-AC03; reuse: per-run temp folder (scripts/par_tests.py:125))
 - [x] 1.3 CONTRIBUTING.md release bullets (covers: RELEASE-CHECK-AC04; new pattern: docs text only)
+- [x] 2.1 Write failing tests for RELEASE-CHECK-AC05 (covers: RELEASE-CHECK-AC05; reuse: plugin/cli/tests/test_release_check.py)
+- [x] 2.2 The `findings` part and its docs (covers: RELEASE-CHECK-AC05; reuse: scripts/release_check.py, plugin/cli/src/specone/findings.py)

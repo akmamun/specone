@@ -244,10 +244,9 @@ def _left_out(rel: str, spec: Spec, specs_dir: str) -> bool:
     project root; then only the spec's own folder is.
     """
     folder = spec.rel_path.rsplit("/", 1)[0] + "/"
-    specs = spec.rel_path.rsplit("/", 2)[0]  # `<specs_dir>/<folder>/spec.md`
     under_specs = specs_dir not in ("", ".") and rel.startswith(specs_dir.rstrip("/") + "/")
     return (
-        not_feature_file(rel, specs)
+        not_feature_file(rel)
         or under_specs
         or rel.startswith(folder)
         or is_secret(rel)

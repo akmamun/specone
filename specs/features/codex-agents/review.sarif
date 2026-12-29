@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.33.0",
+          "version": "0.34.0",
           "rules": [
             {
               "id": "security/codex-skills-git-env-override"
@@ -131,7 +131,8 @@
         },
         {
           "ruleId": "security/codex-skills-git-env-override",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The live-check helper runs git init with the full inherited environment, so GIT_* variables set by the caller can redirect or change the git step outside the temp project."
           },
@@ -160,11 +161,16 @@
             "verified": false,
             "cwe": "CWE-454",
             "fix": "Run git with an env that drops GIT_* variables (or sets GIT_DIR/GIT_WORK_TREE to the temp project explicitly).",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T11:10:24Z",
             "seen_commit": "e0b57add8606397be5f478170d8c5ae654f15d37",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:14Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:14Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "c2a1ad8dacd6c6687781d13ca761b61194a062f70818191bd7cf0d8f2843eba2"
@@ -269,7 +275,8 @@
         },
         {
           "ruleId": "spec-compliance/drift-owner-input-ac06",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "OWNER-INPUT-AC06 says init adds the hook and leaves the file alone with a warning only when the file is not valid JSON or its `hooks` value has the wrong type. The code now also skips the hook, with guard_hook_not_added, when the Copilot or Gemini hook folder is a link or not a real folder, which the AC does not describe."
           },
@@ -300,11 +307,16 @@
             "fix": null,
             "drift_ac": "OWNER-INPUT-AC06",
             "drift_ac_sha256": "892a131803e1055b8a8106d0a56ed8e163cb156a1606b691a7f854315eff5a0e",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T12:17:02Z",
             "seen_commit": "e0b57add8606397be5f478170d8c5ae654f15d37",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:13Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:13Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b87f04eea5dfe0823332734a8a8b72e58825191aed514ce3cc865e79d6936269"
@@ -313,7 +325,8 @@
         },
         {
           "ruleId": "security/hook-write-toctou-follows-link",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The symlink check comes before the open by path, so a link swapped in between them is followed on 'w' writes of guard hook and .codex update files."
           },
@@ -342,11 +355,16 @@
             "verified": false,
             "cwe": "CWE-367",
             "fix": "Open with os.open(path, O_WRONLY|O_CREAT|O_TRUNC|O_NOFOLLOW) for the hook and .codex writes.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T12:17:02Z",
             "seen_commit": "e0b57add8606397be5f478170d8c5ae654f15d37",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:14Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:14Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b87f04eea5dfe0823332734a8a8b72e58825191aed514ce3cc865e79d6936269"
@@ -357,13 +375,13 @@
       "properties": {
         "spec_id": "CODEX-AGENTS",
         "last_review": {
-          "commit": "758999a23eee74c1ccbc91ede1b3f5eae57289fa",
-          "spec_sha256": "ebd8c35c99969bdb2cdfb7d06be1a05f580a38585e2c6a6ecd981f59d97e9417",
+          "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+          "spec_sha256": "62f6865dc1e9b17386ef00f3069ba45d1d79ba936bd0e503f2a4a6c9ce9e0ec6",
           "ac_sha256": "9167523d665fcc6aef25ebbe78228f886229d6cd75b214e17c4f48bf08caf79d",
-          "at": "2026-12-27T12:30:49Z",
+          "at": "2026-12-29T10:48:14Z",
           "lenses": {
-            "spec-compliance": "758999a23eee74c1ccbc91ede1b3f5eae57289fa",
-            "security": "758999a23eee74c1ccbc91ede1b3f5eae57289fa"
+            "spec-compliance": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+            "security": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98"
           },
           "base_from": "last_review",
           "dirty_lenses": []

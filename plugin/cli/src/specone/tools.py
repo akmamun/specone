@@ -61,6 +61,8 @@ REFERENCES = "references"
 SKILL_FILE_RE = re.compile(rb"\$\{CLAUDE_PLUGIN_ROOT\}/skills/([A-Za-z0-9_-]+)/")
 # The plugin names that file in code form (a `${...}` target is no repo link);
 # the copy's relative path resolves, so it becomes a Markdown link there.
+# Claude Code fills the variable in SKILL.md only, so a part file says where that folder is.
+PART_NOTE = b"Here `${CLAUDE_PLUGIN_ROOT}` is `../..` from this file's folder.\n\n"
 SIBLING_CODE_RE = re.compile(rb"`(\.\./specone-[A-Za-z0-9_-]+/[A-Za-z0-9._-]+)`")
 # Tools whose docs say they also read `.claude/skills/` (research note section 5).
 READS_CLAUDE_SKILLS = ("cursor", "copilot", "cline", "opencode")
@@ -566,7 +568,7 @@ def render_portable(skill_dir: Path) -> dict[str, bytes]:
         files["SKILL.md"] = _sibling_links(body)
         for name in [n for n in own if n.endswith(".md") and n != "SKILL.md"]:
             # The skill's own parts read on demand name commands and files the same way.
-            part = _portable_commands(skill_dir.parent, files[name])
+            part = _portable_commands(skill_dir.parent, files[name].replace(PART_NOTE, b""))
             files[name] = _sibling_links(part)
     return dict(sorted(files.items()))
 
