@@ -640,10 +640,11 @@ These gaps remain. Each one has a control that holds when the tool does not.
 - `chmod` on a folder that holds the launcher or `.github/hooks/specone.json`
   (such as `.github/hooks`) is allowed; only `chmod` on those
   files and on `.specone/bin/` is refused. `ls -ld` shows a changed mode.
-- specone masks secret values in saved text, such as test output, by pattern.
-  A plain password (not a known token format) can stay readable in these
-  forms. Use made-up values in tests, and read the pull request diff of
-  `state.json` before you merge.
+- specone masks secret values by pattern: in saved text, such as test output,
+  and in the diff that the review Action sends to the AI model. A plain
+  password (not a known token format) can stay readable in forms such as the
+  ones below. Never put a real password in a test or a pull request; use
+  made-up values.
     - A default inside a call:
       `password = os.environ.get("DB_PASSWORD", "<value>")`.
     - A Go constant with a type: `const dbPassword string = "<value>"`.

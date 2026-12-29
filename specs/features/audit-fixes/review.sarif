@@ -15,6 +15,9 @@
               "id": "security/assign-mask-starts-at-closing-quote"
             },
             {
+              "id": "security/mask-gap-list-reads-complete"
+            },
+            {
               "id": "security/old-assign-mask-starts-at-closing-quote"
             },
             {
@@ -199,24 +202,25 @@
             "line": 200,
             "ac": null,
             "summary": "When a string ends in a secret word and a colon, the older assignment pattern can take that string's closing quote as the start of a value, so the password after it on the same line stays readable. Older than this build.",
-            "evidence": "Run on the version before this build and on this one: a log call with a string ending in token:, then a plain argument, then a password argument leaves the password readable in both (secrets.py:200; review copy :117).",
+            "evidence": "SECRET_ASSIGN_RE (secrets.py:*** review copy secrets.py:*** is unchanged: after the label it accepts the string's closing quote as the opening quote of a value and uses up the next name before the real value. Listed as a known gap in docs/security.md.",
             "verified": false,
             "cwe": "CWE-200",
             "fix": "Do not start a value at the closing quote of an open string on the line, in both copies.",
             "status": "open",
             "first_seen": "2026-12-29T03:33:06Z",
-            "seen_commit": "e914421b0f5045760ff6b84cff639a9b9bb6d200",
+            "seen_commit": "e749dbfc4cb8473840f881400e9616c0b3d74283",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "a2714784ea6809bcaafc441a15397dcc07b02a323e45c66280cff112cedb5ca6"
+              "file_sha256": "069593de9c377d0d8adce92bbb1356905a466968cef8d9ae4c877df532863826"
             }
           }
         },
         {
           "ruleId": "spec-compliance/uncommitted-doc-says-checked-the-same-way",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The fixcheck text says an untracked or git-ignored file and a failed git call are checked the same way, but the code and AC01 count them as changed."
           },
@@ -245,14 +249,61 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T03:34:25Z",
             "seen_commit": "e914421b0f5045760ff6b84cff639a9b9bb6d200",
+            "fixed_at": "2026-12-29T06:56:06Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e749dbfc4cb8473840f881400e9616c0b3d74283",
+              "at": "2026-12-29T06:56:06Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "91b0f150048a329fa4dd9a12d4b07075beeb2c71c26fa5fe5ff3a8cb6b2b1690"
+            }
+          }
+        },
+        {
+          "ruleId": "security/mask-gap-list-reads-complete",
+          "level": "warning",
+          "message": {
+            "text": "The new Known gaps bullet reads as if only four forms stay readable and only saved text is affected, but the spec leaves out more forms, and the review Action sends text masked by the same rules to an AI model."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/security.md"
+                },
+                "region": {
+                  "startLine": 643
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "mask-gap-list-reads-complete",
+            "file": "docs/security.md",
+            "line": 643,
+            "ac": null,
+            "summary": "The new Known gaps bullet reads as if only four forms stay readable and only saved text is affected, but the spec leaves out more forms, and the review Action sends text masked by the same rules to an AI model.",
+            "evidence": "docs/security.md:643-646 names four forms and gives the state.json diff as the control; spec.md:248-251 leaves out more forms, and review/src/specone_review/prompts.py:79 puts the masked diff hunk into the model request.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Text only: say 'in forms such as these' and add that the review Action masks a diff with the same rules before it sends it to the model.",
+            "status": "open",
+            "first_seen": "2026-12-29T06:56:07Z",
+            "seen_commit": "e749dbfc4cb8473840f881400e9616c0b3d74283",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "91b0f150048a329fa4dd9a12d4b07075beeb2c71c26fa5fe5ff3a8cb6b2b1690"
+              "file_sha256": "81fff00abbc52d47576e985cb7ef507795ca01e37df7b24357027a6034c5780e"
             }
           }
         }
@@ -260,13 +311,13 @@
       "properties": {
         "spec_id": "AUDIT-FIXES",
         "last_review": {
-          "commit": "e914421b0f5045760ff6b84cff639a9b9bb6d200",
+          "commit": "e749dbfc4cb8473840f881400e9616c0b3d74283",
           "spec_sha256": "16b7b8b8cf07a32123a2840487a97be0f10f8731b7837b560259f6d7310cd3f0",
           "ac_sha256": "0cbee3a7647628cf83b9da4ee61d8feec6a2df6d2ac90fca6a5dc9de4c4226fa",
-          "at": "2026-12-29T03:34:25Z",
+          "at": "2026-12-29T06:56:06Z",
           "lenses": {
-            "security": "e914421b0f5045760ff6b84cff639a9b9bb6d200",
-            "spec-compliance": "e914421b0f5045760ff6b84cff639a9b9bb6d200"
+            "security": "e749dbfc4cb8473840f881400e9616c0b3d74283",
+            "spec-compliance": "e749dbfc4cb8473840f881400e9616c0b3d74283"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
