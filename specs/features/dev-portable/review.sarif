@@ -924,13 +924,13 @@
       "properties": {
         "spec_id": "DEV-PORTABLE",
         "last_review": {
-          "commit": "6adf97313213cd373742ffe63a4d11a911fb48ce",
+          "commit": "b99bd1324de389447c094aec33e05a6af7cf3938",
           "spec_sha256": "a0f0712e352783298c3a80f025638aa0fb2b2d29949086bc9fa9e9b77a4f3136",
           "ac_sha256": "c64f762ba4542cdb2571a372de98390c2113a9d2fe827d2cd7b53a5b15a94367",
-          "at": "2026-12-29T15:11:07Z",
+          "at": "2026-12-29T15:21:01Z",
           "lenses": {
-            "spec-compliance": "6adf97313213cd373742ffe63a4d11a911fb48ce",
-            "security": "6adf97313213cd373742ffe63a4d11a911fb48ce"
+            "spec-compliance": "b99bd1324de389447c094aec33e05a6af7cf3938",
+            "security": "b99bd1324de389447c094aec33e05a6af7cf3938"
           },
           "base_from": "last_review",
           "dirty_lenses": []

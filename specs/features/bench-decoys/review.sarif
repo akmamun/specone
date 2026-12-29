@@ -14,15 +14,15 @@
       "properties": {
         "spec_id": "BENCH-DECOYS",
         "last_review": {
-          "commit": "6adf97313213cd373742ffe63a4d11a911fb48ce",
+          "commit": "b99bd1324de389447c094aec33e05a6af7cf3938",
           "spec_sha256": "11e44d70ec3dd5a820576f66f50545a6ea92c7b11b3231735c9b0df1d622bc55",
           "ac_sha256": "50b6b592235a00c47743354374044df1a2db1b71db7f31e8758cf78458e5f32d",
-          "at": "2026-12-29T15:11:19Z",
+          "at": "2026-12-29T15:21:32Z",
           "lenses": {
-            "spec-compliance": "6adf97313213cd373742ffe63a4d11a911fb48ce",
-            "security": "6adf97313213cd373742ffe63a4d11a911fb48ce"
+            "spec-compliance": "b99bd1324de389447c094aec33e05a6af7cf3938",
+            "security": "b99bd1324de389447c094aec33e05a6af7cf3938"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }

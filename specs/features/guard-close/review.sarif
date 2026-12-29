@@ -1342,13 +1342,13 @@
       "properties": {
         "spec_id": "GUARD-CLOSE",
         "last_review": {
-          "commit": "6adf97313213cd373742ffe63a4d11a911fb48ce",
+          "commit": "b99bd1324de389447c094aec33e05a6af7cf3938",
           "spec_sha256": "8d359034c69ae11ca6878e994a1754e00d7379a6c37bc40b07afc55fcff64c0b",
           "ac_sha256": "84de5d9d440d9238dfb7fcbe988fb6aa5fffad33f3bfab6de55304cd21023cfd",
-          "at": "2026-12-29T15:11:02Z",
+          "at": "2026-12-29T15:20:49Z",
           "lenses": {
-            "spec-compliance": "6adf97313213cd373742ffe63a4d11a911fb48ce",
-            "security": "6adf97313213cd373742ffe63a4d11a911fb48ce"
+            "spec-compliance": "b99bd1324de389447c094aec33e05a6af7cf3938",
+            "security": "b99bd1324de389447c094aec33e05a6af7cf3938"
           },
           "base_from": "last_review",
           "dirty_lenses": []

@@ -681,13 +681,13 @@
       "properties": {
         "spec_id": "UPDATE-NOTICE",
         "last_review": {
-          "commit": "6adf97313213cd373742ffe63a4d11a911fb48ce",
+          "commit": "b99bd1324de389447c094aec33e05a6af7cf3938",
           "spec_sha256": "ffb6e0e826de594247a042d57a0eb25af4c2f843071440fa875e15f854fa6c84",
           "ac_sha256": "0e980758fe50797cefe104a33386638ec80f60d5b145c90f56303cbfe4b1c205",
-          "at": "2026-12-29T15:11:12Z",
+          "at": "2026-12-29T15:21:12Z",
           "lenses": {
-            "spec-compliance": "6adf97313213cd373742ffe63a4d11a911fb48ce",
-            "security": "6adf97313213cd373742ffe63a4d11a911fb48ce"
+            "spec-compliance": "b99bd1324de389447c094aec33e05a6af7cf3938",
+            "security": "b99bd1324de389447c094aec33e05a6af7cf3938"
           },
           "base_from": "last_review",
           "dirty_lenses": []
