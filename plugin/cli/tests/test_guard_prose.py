@@ -318,6 +318,7 @@ class NotesAC05Test(ProseCase):
                     "wc --files0-from=notes.md",
                     "wc --files0-f notes.md",
                     "git add --pathspec-from-file=notes.md",
+                    'git add "\\\n--pathspec-from-file=notes.md"',
                     "ls | wc -l",
                     "ls & wc -l",
                 )
@@ -435,6 +436,12 @@ class UnclearAC06Test(ProseCase):
         "grep -r --include 0\\\n< /dev/null .env . .",
         "jq -nr '\".env\"' >&\u0663",
         "grep -v ^x/credentials",  # zsh may read `^` as a glob
+        # a word that the shell turns into an option
+        'grep .env "\\\n-e."',
+        'rg "-g\\\n" .env .',
+        'pytest -k .env "\\\n@args.txt"',
+        "mkdir ./-g; rg -g* .env .",
+        "rg -lg?x .env .",
         # text that git keeps in a file, and a program that may run it
         "git commit -m '// .env' && vitest run --config .git/COMMIT_EDITMSG",
         "git commit -m '.env' && yq .git/COMMIT_EDITMSG a.yml",

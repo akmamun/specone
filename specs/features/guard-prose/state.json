@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-PROSE",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -97,6 +97,23 @@
       "move_index": 7,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-PROSE",
+      "command_sha256": "318a9aa6c611c76ad94d933cb81efdfcdf6ac56811bcbe71efa594c90d8e1170",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "851afb846808eb37f0b277059c300daab929c161",
+      "dirty": true,
+      "duration_s": 5.146,
+      "started_at": "2026-12-29T05:22:23Z",
+      "output_tail": "he_verdict_it_had (tests.test_guard_prose.UnclearAC06Test.test_GUARD_PROSE_AC06_an_unclear_call_gets_the_verdict_it_had) (command='rg -lg?x .env .')\nDifferential: with and without the parser, each unclear call reads the same.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 458, in test_GUARD_PROSE_AC06_an_unclear_call_gets_the_verdict_it_had\n    self.assertIsNone(guard_text.without_text(command, self.cwd, 64_000))\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'rg -lg?x x .' is not None\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC06_an_unclear_call_stays_refused (tests.test_guard_prose.UnclearAC06Test.test_GUARD_PROSE_AC06_an_unclear_call_stays_refused) (command='grep .env \"\\\\\\n-e.\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 57, in refused\n    self.assertIn(REFUSED, reason(bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone blocks secret files' not found in ''\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC06_an_unclear_call_stays_refused (tests.test_guard_prose.UnclearAC06Test.test_GUARD_PROSE_AC06_an_unclear_call_stays_refused) (command='rg \"-g\\\\\\n\" .env .')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 57, in refused\n    self.assertIn(REFUSED, reason(bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone blocks secret files' not found in ''\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC06_an_unclear_call_stays_refused (tests.test_guard_prose.UnclearAC06Test.test_GUARD_PROSE_AC06_an_unclear_call_stays_refused) (command='pytest -k .env \"\\\\\\n@args.txt\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 57, in refused\n    self.assertIn(REFUSED, reason(bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone blocks secret files' not found in ''\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC06_an_unclear_call_stays_refused (tests.test_guard_prose.UnclearAC06Test.test_GUARD_PROSE_AC06_an_unclear_call_stays_refused) (command='mkdir ./-g; rg -g* .env .')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 57, in refused\n    self.assertIn(REFUSED, reason(bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone blocks secret files' not found in ''\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC06_an_unclear_call_stays_refused (tests.test_guard_prose.UnclearAC06Test.test_GUARD_PROSE_AC06_an_unclear_call_stays_refused) (command='rg -lg?x .env .')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 57, in refused\n    self.assertIn(REFUSED, reason(bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone blocks secret files' not found in ''\n\n----------------------------------------------------------------------\nRan 28 tests in 3.841s\n\nFAILED (failures=16)\nFAILED: 1 of 1 modules failed (1 modules, 28 tests, 5 workers (load 11.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -171,10 +188,19 @@
       "note": "round 1 fixed",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T05:22:17Z",
+      "by": "specone",
+      "note": "review fixes round 2: open findings but F5",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
-    "at": "2026-12-29T05:12:09Z"
+    "commit": "851afb846808eb37f0b277059c300daab929c161",
+    "at": "2026-12-29T05:22:16Z"
   }
 }

@@ -12,7 +12,13 @@
               "id": "security/commit-message-file-run-later"
             },
             {
+              "id": "security/double-quoted-line-continuation-hides-option"
+            },
+            {
               "id": "security/fd-number-line-continuation"
+            },
+            {
+              "id": "security/glob-after-short-value-option"
             },
             {
               "id": "security/heredoc-value-joined-delimiter"
@@ -33,7 +39,13 @@
               "id": "security/zsh-extended-glob-pattern"
             },
             {
+              "id": "spec-compliance/design-named-secret-line"
+            },
+            {
               "id": "spec-compliance/digit-target-skips-notes-ending"
+            },
+            {
+              "id": "spec-compliance/digits-regex-twice"
             },
             {
               "id": "spec-compliance/docs-heredoc-message-path"
@@ -53,7 +65,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/digit-target-skips-notes-ending",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A write target whose name is only digits (`cat > 1`, `tee 1`) is left out of the .md/.txt check, so `git add` beside it still makes the body prose."
           },
@@ -82,11 +95,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Skip a digit target only when the redirect mark is `>&`; add a refused row with a digit-named target.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T05:12:09Z",
             "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T05:22:15Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "851afb846808eb37f0b277059c300daab929c161",
+              "at": "2026-12-29T05:22:15Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "01626a400942c19347b6d59c0e469a595db0c3b9a62abb5de08af70cafe16036"
@@ -95,7 +113,8 @@
         },
         {
           "ruleId": "spec-compliance/yq-opens-substring",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A yq filter that holds `load`, `eval` or `system` anywhere, even inside a key name, makes the call unclear, so ordinary filters AC02 exempts stay refused."
           },
@@ -124,11 +143,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Match the operators as operators, not inside a key after a dot, and have the owner add the rule to the spec.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T05:12:09Z",
             "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T05:22:15Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "851afb846808eb37f0b277059c300daab929c161",
+              "at": "2026-12-29T05:22:15Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b1c84540453ccd8f33058204ada5480b2764a712bcdc6ebd07ae1f02fc64bf16"
@@ -139,7 +163,7 @@
           "ruleId": "spec-compliance/stricter-forms-not-in-spec",
           "level": "warning",
           "message": {
-            "text": "The code refuses several forms the ACs read as exempt, and only design.md and part of docs/security.md describe them, not the spec."
+            "text": "An unquoted search pattern with `^`, or with `#` inside the word, now makes the call unclear, but AC06's plain-text rule does not name these characters and neither docs/security.md nor design.md describes this form."
           },
           "locations": [
             {
@@ -148,7 +172,7 @@
                   "uri": "plugin/cli/src/specone/guard_text.py"
                 },
                 "region": {
-                  "startLine": 694
+                  "startLine": 27
                 }
               }
             }
@@ -159,27 +183,28 @@
             "severity": "minor",
             "slug": "stricter-forms-not-in-spec",
             "file": "plugin/cli/src/specone/guard_text.py",
-            "line": 694,
+            "line": 27,
             "ac": "GUARD-PROSE-AC01",
-            "summary": "The code refuses several forms the ACs read as exempt, and only design.md and part of docs/security.md describe them, not the spec.",
-            "evidence": "(1) guard_text.py:694 `rules.early and operands`: `grep src -e credentials` is unclear, though AC01 exempts a `-e` pattern with no rule on its place. (2) guard_text.py:607: a `$` or backtick in any word of an `npx` call makes it unclear, so `npx jest -t 'costs $5 credentials'` stays refused, though AC06 counts single-quoted text as plain (AC03). (3) guard_text.py:662: an unquoted operand that starts with a glob, as in `grep credentials *.py`, makes the call unclear. (4) guard_text.py:696: the heredoc value joined to a short flag (`git commit -m\"$(cat <<'EOF'...`) is refused. design.md line 13 lists 1 to 3; docs/security.md lines 515-516 list 1 and 3; 2 and 4 are in no user doc, and 4 is not in design.md either. All four fail closed.",
+            "summary": "An unquoted search pattern with `^`, or with `#` inside the word, now makes the call unclear, but AC06's plain-text rule does not name these characters and neither docs/security.md nor design.md describes this form.",
+            "evidence": "guard_text.py:27 `SOFT = \"*?[]~^#\"` marks the word soft, and guard_text.py:629 returns None for a soft first operand, so by reading the code `grep -rn ^credentials src` stays refused. AC06 says a word is plain when unquoted with no `$`, backtick, backslash, `~`, glob or brace character, and names `#` only where it starts a word. The reason (zsh may expand them) is only in the code comment and in the test row at plugin/cli/tests/test_guard_prose.py:437. The table at docs/security.md:511-527 has no row for it, and the 'Stricter than the AC list' item at specs/features/guard-prose/design.md:13 does not list it. The other forms of F3 that I checked in that design item now have docs rows (docs/security.md:515-526), except a heredoc other than AC04's value.",
             "verified": false,
             "cwe": null,
-            "fix": "Ask the owner to amend AC06 (or the Constraints) with these forms, and add 2 and 4 to the docs table.",
+            "fix": "Add a docs row (write `grep '^credentials' src` with single quotes) and name `^` and `#` in the design item.",
             "status": "open",
             "first_seen": "2026-12-29T05:12:09Z",
-            "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
+            "seen_commit": "851afb846808eb37f0b277059c300daab929c161",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "b1c84540453ccd8f33058204ada5480b2764a712bcdc6ebd07ae1f02fc64bf16"
+              "file_sha256": "5c360a78f779a7f83dd4af997c7d481cbdfbda7323eea53541f50891b38657ee"
             }
           }
         },
         {
           "ruleId": "spec-compliance/docs-heredoc-message-path",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The docs say a name written as a path in a heredoc still counts except for `specone findings add`, but in a heredoc commit or pull request message the whole text is exempt."
           },
@@ -208,11 +233,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Limit the path sentence to heredocs that `cat`, `tee` or the CLI read, and limit lines 506-507 to the first four places.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T05:12:09Z",
             "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T05:22:15Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "851afb846808eb37f0b277059c300daab929c161",
+              "at": "2026-12-29T05:22:15Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f14fbac955f6e43a561fa04391eca7222251040745de47e7b539c3f6abfbfb46"
@@ -223,7 +253,7 @@
           "ruleId": "spec-compliance/drift-e2e-fixes-ac01",
           "level": "warning",
           "message": {
-            "text": "E2E-FIXES-AC01 says a prose heredoc written by `cat` or `tee` to 'a plain relative name' 'is allowed', but the code now keeps the body checked when that name is `cat` or `tee` with any ending, such as `cat.md`."
+            "text": "E2E-FIXES-AC01 says a prose heredoc written by `cat` or `tee` to 'a plain relative name' 'is allowed', but the code keeps the body checked when that name is `cat` or `tee` with any ending, such as `cat.md`."
           },
           "locations": [
             {
@@ -232,7 +262,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 451
+                  "startLine": 453
                 }
               }
             }
@@ -243,29 +273,30 @@
             "severity": "minor",
             "slug": "drift-e2e-fixes-ac01",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 451,
+            "line": 453,
             "ac": null,
-            "summary": "E2E-FIXES-AC01 says a prose heredoc written by `cat` or `tee` to 'a plain relative name' 'is allowed', but the code now keeps the body checked when that name is `cat` or `tee` with any ending, such as `cat.md`.",
-            "evidence": "guard.py:451 `if _reader_name(target): return False` in `_plain_target` narrows the plain-name rule for every caller, so `cat > cat.md <<'EOF'` with 'Never commit credentials to the repo.' is refused (test_GUARD_PROSE_AC05_a_target_named_cat_or_tee_stays_refused). GUARD-PROSE-AC05 asks for this. The Amended by GUARD-PROSE line at specs/features/e2e-fixes/spec.md:364 and the GUARD-PROSE Constraints name only the wider forms, not this narrower one.",
+            "summary": "E2E-FIXES-AC01 says a prose heredoc written by `cat` or `tee` to 'a plain relative name' 'is allowed', but the code keeps the body checked when that name is `cat` or `tee` with any ending, such as `cat.md`.",
+            "evidence": "guard.py:453-454 `if _reader_name(target): return False` in `_plain_target`; test at plugin/cli/tests/test_guard_prose.py:288. GUARD-PROSE-AC05 asks for this. The Amended by line at specs/features/e2e-fixes/spec.md:364 names only the wider forms, not this narrower one. Left for the owner.",
             "verified": false,
             "cwe": null,
-            "fix": "The owner decides; naming the `cat`/`tee` target rule in the E2E-FIXES History line would settle it.",
+            "fix": null,
             "drift_ac": "E2E-FIXES-AC01",
             "drift_ac_sha256": "efc3023be34d314bc95658b15d8059dbd3d42213b04c5f2e797006e0a84e53de",
             "status": "open",
             "first_seen": "2026-12-29T05:12:09Z",
-            "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
+            "seen_commit": "851afb846808eb37f0b277059c300daab929c161",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "01626a400942c19347b6d59c0e469a595db0c3b9a62abb5de08af70cafe16036"
+              "file_sha256": "859b1ae0a857b3fc4c469b47e09bd10093c2021c7103564a780d61c164815a62"
             }
           }
         },
         {
           "ruleId": "security/redirect-target-line-continuation",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A backslash-newline followed by a blank after `<` gives the parser an empty redirect target, so the real target (a secret file) is taken as the search pattern and exempted."
           },
@@ -294,11 +325,16 @@
             "verified": false,
             "cwe": "CWE-436",
             "fix": "In split(), skip backslash-newline together with blanks before the target, or return None when a target word has no characters and no quotes. Failing closed on any backslash-newline next to a redirect is simplest. Add refused rows for both forms.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T05:12:09Z",
             "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T05:22:16Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "851afb846808eb37f0b277059c300daab929c161",
+              "at": "2026-12-29T05:22:16Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b1c84540453ccd8f33058204ada5480b2764a712bcdc6ebd07ae1f02fc64bf16"
@@ -307,7 +343,8 @@
         },
         {
           "ruleId": "security/unicode-digit-fd",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "`str.isdigit()` accepts non-ASCII digits, so the parser drops a word the shell keeps as the pattern, and the secret file operand is exempted in its place."
           },
@@ -336,11 +373,16 @@
             "verified": false,
             "cwe": "CWE-436",
             "fix": "Use an ASCII-only test (`text.isascii() and text.isdigit()`, or a `[0-9]` regex) at all four places, and add refused rows.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T05:12:09Z",
             "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T05:22:16Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "851afb846808eb37f0b277059c300daab929c161",
+              "at": "2026-12-29T05:22:16Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b1c84540453ccd8f33058204ada5480b2764a712bcdc6ebd07ae1f02fc64bf16"
@@ -349,7 +391,8 @@
         },
         {
           "ruleId": "security/fd-number-line-continuation",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A digit followed by backslash-newline and `<` is a file descriptor in bash but an ordinary word for the parser, which shifts every later word by one and exempts a file glob as the pattern."
           },
@@ -378,11 +421,16 @@
             "verified": false,
             "cwe": "CWE-436",
             "fix": "Return None when an all-digit word that is not raw is directly followed by `<` or `>` and contained a backslash-newline, or fail closed on any backslash-newline inside or at the end of a word.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T05:12:09Z",
             "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T05:22:16Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "851afb846808eb37f0b277059c300daab929c161",
+              "at": "2026-12-29T05:22:16Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b1c84540453ccd8f33058204ada5480b2764a712bcdc6ebd07ae1f02fc64bf16"
@@ -391,7 +439,8 @@
         },
         {
           "ruleId": "security/heredoc-value-joined-delimiter",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Bash 3.2 (macOS /bin/bash) removes backslash-newline inside `$(...)` even in a quoted heredoc, so two text lines can join into the delimiter, end the heredoc early and run the rest of the text."
           },
@@ -420,11 +469,16 @@
             "verified": false,
             "cwe": "CWE-436",
             "fix": "Return None in `_value_end` when a line of the text ends with a backslash. Add both forms to the refused table.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T05:12:09Z",
             "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T05:22:16Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "851afb846808eb37f0b277059c300daab929c161",
+              "at": "2026-12-29T05:22:16Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b1c84540453ccd8f33058204ada5480b2764a712bcdc6ebd07ae1f02fc64bf16"
@@ -433,7 +487,8 @@
         },
         {
           "ruleId": "security/zsh-extended-glob-pattern",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "`^` and `#` count as plain characters, but zsh with EXTENDED_GLOB expands them, so an exempt pattern can become several file names."
           },
@@ -462,11 +517,16 @@
             "verified": false,
             "cwe": "CWE-436",
             "fix": "Add `^` and `#` to SOFT and take them out of RUN, so an unquoted one makes the word not plain text.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T05:12:09Z",
             "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T05:22:16Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "851afb846808eb37f0b277059c300daab929c161",
+              "at": "2026-12-29T05:22:16Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b1c84540453ccd8f33058204ada5480b2764a712bcdc6ebd07ae1f02fc64bf16"
@@ -475,7 +535,8 @@
         },
         {
           "ruleId": "security/npx-windows-cmd-quoting",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The npx check covers `$` and backticks for `sh`, but on Windows older npm hands the words to cmd.exe, where a double quote in the selector ends the quoting and the rest runs as a command."
           },
@@ -504,11 +565,16 @@
             "verified": false,
             "cwe": "CWE-78",
             "fix": "For through_shell programs, also return None when a word holds a double quote, `%`, `^`, `&`, `|`, `<`, `>` or a line break; or allow only letters, digits, spaces and a few safe marks.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T05:12:09Z",
             "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T05:22:16Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "851afb846808eb37f0b277059c300daab929c161",
+              "at": "2026-12-29T05:22:16Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b1c84540453ccd8f33058204ada5480b2764a712bcdc6ebd07ae1f02fc64bf16"
@@ -517,7 +583,8 @@
         },
         {
           "ruleId": "security/commit-message-file-run-later",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A clear call is meant to write no file, but `git commit -m` stores the exempt text in `.git/COMMIT_EDITMSG`, which a later listed program in the same call can load as code."
           },
@@ -546,11 +613,16 @@
             "verified": false,
             "cwe": "CWE-94",
             "fix": "Return None when a `git commit` or `git tag` with an exempt text is followed by a test runner in the same call, or when any word names a path under `.git/`.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T05:12:09Z",
             "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T05:22:16Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "851afb846808eb37f0b277059c300daab929c161",
+              "at": "2026-12-29T05:22:16Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b1c84540453ccd8f33058204ada5480b2764a712bcdc6ebd07ae1f02fc64bf16"
@@ -559,7 +631,8 @@
         },
         {
           "ruleId": "security/launcher-check-per-command-io",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "In a call with a heredoc, `_cli_launcher` resolves links and the project root again for every simple command, so a long call of short absolute commands does thousands of file system lookups inside the hook."
           },
@@ -588,14 +661,187 @@
             "verified": false,
             "cwe": "CWE-400",
             "fix": "Compute the known launcher paths once per call, check first that the last path part is `specone` or `specone.cmd`, and add this shape to the speed test.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T05:12:09Z",
             "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
+            "fixed_at": "2026-12-29T05:22:16Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "851afb846808eb37f0b277059c300daab929c161",
+              "at": "2026-12-29T05:22:16Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "01626a400942c19347b6d59c0e469a595db0c3b9a62abb5de08af70cafe16036"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/design-named-secret-line",
+          "level": "note",
+          "message": {
+            "text": "The design cites `named_secret` at guard.py:769, but the function is at guard.py:885."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/guard-prose/design.md"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "design-named-secret-line",
+            "file": "specs/features/guard-prose/design.md",
+            "line": 10,
+            "ac": null,
+            "summary": "The design cites `named_secret` at guard.py:769, but the function is at guard.py:885.",
+            "evidence": "design.md:10 '`named_secret` (guard.py:769)'; guard.py:885 `def named_secret(`. This round updated the other three guard.py citations (636, 2614, 3027), and they are correct.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Change 769 to 885.",
+            "status": "open",
+            "first_seen": "2026-12-29T05:22:15Z",
+            "seen_commit": "851afb846808eb37f0b277059c300daab929c161",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "01626a400942c19347b6d59c0e469a595db0c3b9a62abb5de08af70cafe16036"
+              "file_sha256": "6acf727290c934f1b45572f10609e63029dfbf889b4c031de4061828b6aef5f0"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/digits-regex-twice",
+          "level": "note",
+          "message": {
+            "text": "`FD_NUMBER` in guard.py repeats the same regex as `DIGITS` in guard_text.py, a module guard.py already uses."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 444
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "digits-regex-twice",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 444,
+            "ac": null,
+            "summary": "`FD_NUMBER` in guard.py repeats the same regex as `DIGITS` in guard_text.py, a module guard.py already uses.",
+            "evidence": "plugin/cli/src/specone/guard.py:444 `FD_NUMBER = re.compile(r\"[0-9]+\")` and plugin/cli/src/specone/guard_text.py:29 `DIGITS = re.compile(r\"[0-9]+\")`. Both decide whether a `>&` target is a file descriptor (guard.py:610, guard_text.py:599). Reuse `guard_text.DIGITS`. Rated nit, not major, because it is a one-line constant and not a helper function.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Use `guard_text.DIGITS` at guard.py:610 and remove `FD_NUMBER`.",
+            "status": "open",
+            "first_seen": "2026-12-29T05:22:15Z",
+            "seen_commit": "851afb846808eb37f0b277059c300daab929c161",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "859b1ae0a857b3fc4c469b47e09bd10093c2021c7103564a780d61c164815a62"
+            }
+          }
+        },
+        {
+          "ruleId": "security/double-quoted-line-continuation-hides-option",
+          "level": "error",
+          "message": {
+            "text": "A word that starts with a backslash and line break inside double quotes is read as an operand, but the shell removes both characters and the program gets an option, so the exempt first operand is opened as a file."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard_text.py"
+                },
+                "region": {
+                  "startLine": 193
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "security",
+            "severity": "blocker",
+            "slug": "double-quoted-line-continuation-hides-option",
+            "file": "plugin/cli/src/specone/guard_text.py",
+            "line": 193,
+            "ac": "GUARD-PROSE-AC06",
+            "summary": "A word that starts with a backslash and line break inside double quotes is read as an operand, but the shell removes both characters and the program gets an option, so the exempt first operand is opened as a file.",
+            "evidence": "Call (<NL> is a real line break): `grep .env \"\\<NL>-e.\"`. Parser: _double_quoted (193-197) appends the backslash and line break to the text, so the word is `\\<NL>-e.` with soft=0. In _read (675-678) it does not start with `-`, and its first character is not in `*?[^`, so it becomes an operand. No `-e` is recorded, `.env` is plain (soft=-1) and is exempted as the first operand (627-636). The second check sees `grep x \"\\<NL>-e.\"`, which names no secret. Real shell: bash 3.2/5 and zsh delete backslash-newline in double quotes, so argv is `grep`, `.env`, `-e.`. grep permutes options, takes `.` as the pattern and prints the non-empty lines of .env. This is the `grep .env -e x` case AC01 says stays refused, and it was refused before this spec because `.env` was checked. The same cause affects: `rg .env \"\\<NL>-e.\"`; `rg \"-g\\<NL>\" .env .` (argv `-g`, `.env`, `.`); a pytest word `\"\\<NL>@args.txt\"` (line 619); and, for AC05, `git add \"\\<NL>--pathspec-from-file=notes.md\"` or `wc \"\\<NL>--files0-from=notes.md\"` beside notes, because known_options accepts them as operands and _notes_call then removes that command before the path-flag check. Not executed.",
+            "verified": false,
+            "cwe": "CWE-436",
+            "fix": "In _double_quoted return None when the backslash is followed by a line break (or ends the call), as _word already does at line 165. Add rows for grep, rg, pytest and the AC05 programs.",
+            "status": "open",
+            "first_seen": "2026-12-29T05:22:16Z",
+            "seen_commit": "851afb846808eb37f0b277059c300daab929c161",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5c360a78f779a7f83dd4af997c7d481cbdfbda7323eea53541f50891b38657ee"
+            }
+          }
+        },
+        {
+          "ruleId": "security/glob-after-short-value-option",
+          "level": "error",
+          "message": {
+            "text": "A glob right after a value-taking short option is accepted as its joined value, but the shell can expand it to the bare option, which then takes the exempt word as its value."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard_text.py"
+                },
+                "region": {
+                  "startLine": 705
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "security",
+            "severity": "blocker",
+            "slug": "glob-after-short-value-option",
+            "file": "plugin/cli/src/specone/guard_text.py",
+            "line": 705,
+            "ac": "GUARD-PROSE-AC06",
+            "summary": "A glob right after a value-taking short option is accepted as its joined value, but the shell can expand it to the bare option, which then takes the exempt word as its value.",
+            "evidence": "Call: `mkdir ./-g; rg -g* .env .` (in a folder with no other name that starts with `-g`). Parser: for `-g*`, _short returns value=2 and word.soft is also 2, so the test `0 <= word.soft < value` (705) is false and the word passes as `-g` with value `*`. `.env` is then the first operand and is exempted; `mkdir ./-g` is a listed program with a plain operand. The second check sees `mkdir ./-g; rg -g* x .`, which names no secret. Real shell: when the second command is expanded, bash and zsh turn `-g*` into the one matching name, `-g`, so argv is `rg`, `-g`, `.env`, `.`. ripgrep takes `.env` as the glob (an override glob also includes a hidden file) and `.` as the pattern, and prints the lines of .env. AC01 says `rg -g '.env*' password` stays refused, and this call was refused before the spec because `.env` was checked. Line 676 already refuses a leading `*` for the same reason. Not executed.",
+            "verified": false,
+            "cwe": "CWE-436",
+            "fix": "For a short option use `0 <= word.soft <= value`, so an expandable character directly after the letter makes the call unclear. Add `mkdir ./-g; rg -g* .env .` and `rg -lg* .env .` to the table.",
+            "status": "open",
+            "first_seen": "2026-12-29T05:22:16Z",
+            "seen_commit": "851afb846808eb37f0b277059c300daab929c161",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5c360a78f779a7f83dd4af997c7d481cbdfbda7323eea53541f50891b38657ee"
             }
           }
         }
@@ -603,15 +849,15 @@
       "properties": {
         "spec_id": "GUARD-PROSE",
         "last_review": {
-          "commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
+          "commit": "851afb846808eb37f0b277059c300daab929c161",
           "spec_sha256": "945cd75abee8102f573bbd63f0417317396600105ffb4b10f1ec288bdbd91cc2",
           "ac_sha256": "4df9c7245901aa49ba261da70476f7fa397f980dcc17e75e2da42af6e0a37cc0",
-          "at": "2026-12-29T05:12:09Z",
+          "at": "2026-12-29T05:22:16Z",
           "lenses": {
-            "spec-compliance": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
-            "security": "7cbaca66a5a8494a608cbb2bea967995999f70c7"
+            "spec-compliance": "851afb846808eb37f0b277059c300daab929c161",
+            "security": "851afb846808eb37f0b277059c300daab929c161"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }
