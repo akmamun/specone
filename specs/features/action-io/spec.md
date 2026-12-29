@@ -129,4 +129,4 @@ start without reading long docs.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-11: Review fix: AC03 records the accepted input values and numeric minima enforced by the current validator.
 - 2026-12-12: Done (full lane); change note changes/2026-12-12-action-io.md.
-- 2026-12-29: AC01: `setup-python` runs with `update-environment: false`, because its default changes `PATH` for every later step of the user's job; both run steps put the action's Python first on their own `PATH`, unset `PYTHONPATH` and `PYTHONHOME`, and stop when `specone` or `specone-review` is not next to that Python. AC text unchanged.
+- 2026-12-29: AC01: `setup-python` runs with `update-environment: false`, because its default changes `PATH` for every later step of the user's job; both run steps put the action's Python first on their own `PATH`, and unset `PYTHONPATH` and `PYTHONHOME`; the install step stops when `specone` or `specone-review` is not next to that Python. AC text unchanged.
