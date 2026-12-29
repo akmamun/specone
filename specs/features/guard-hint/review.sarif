@@ -21,13 +21,22 @@
               "id": "security/icase-powershell-backtick-split"
             },
             {
+              "id": "security/icase-powershell-unicode-escape"
+            },
+            {
               "id": "security/ps-hash-after-other-operators"
             },
             {
               "id": "security/ps-unclear-hash-block-close-exclusion"
             },
             {
+              "id": "security/ps-unclear-hash-escaped-block-open"
+            },
+            {
               "id": "security/ps-unclear-hash-quoted-block-open"
+            },
+            {
+              "id": "spec-compliance/ac03-backtick-drop-in-bash"
             },
             {
               "id": "spec-compliance/ac03-repeated-test-cases"
@@ -37,6 +46,9 @@
             },
             {
               "id": "spec-compliance/ac04-pr-baseline-audit-untested"
+            },
+            {
+              "id": "spec-compliance/ac05-code-block-hash-counts"
             },
             {
               "id": "spec-compliance/ac05-quoted-block-open-hides-hash"
@@ -587,7 +599,8 @@
         },
         {
           "ruleId": "spec-compliance/ac05-quoted-block-open-hides-hash",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_ps_unclear_hash treats a `<#` inside a quoted string as an open block and skips every later `#`, so a later `+#` no longer counts as unclear and a runner after it is read as text again (fail-open regression from round 4)."
           },
@@ -616,11 +629,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T00:36:56Z",
             "seen_commit": "bbafd6c5c6bd250280b5e122a7ab0b02af555e23",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T00:51:56Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
+              "at": "2026-12-29T00:51:56Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "7eec27ba3a0c77f23db98a7f701a759f606ae7208f666f87d830ee0c3d8afe1b"
@@ -629,7 +647,8 @@
         },
         {
           "ruleId": "spec-compliance/names-pathspecs-duplicates-decode",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_names_pathspecs copies the decode steps of _names_specone instead of sharing one helper."
           },
@@ -658,11 +677,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T00:36:56Z",
             "seen_commit": "bbafd6c5c6bd250280b5e122a7ab0b02af555e23",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T00:51:56Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
+              "at": "2026-12-29T00:51:56Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "7eec27ba3a0c77f23db98a7f701a759f606ae7208f666f87d830ee0c3d8afe1b"
@@ -671,7 +695,8 @@
         },
         {
           "ruleId": "security/ps-unclear-hash-quoted-block-open",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A `<#` inside a PowerShell quoted string opens a block in _ps_unclear_hash, so an unclear `+#` after it is skipped and a human-only runner hidden after it is read as text (fail open, regression)."
           },
@@ -700,11 +725,16 @@
             "verified": false,
             "cwe": "CWE-693",
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T00:36:57Z",
             "seen_commit": "bbafd6c5c6bd250280b5e122a7ab0b02af555e23",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T00:51:57Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
+              "at": "2026-12-29T00:51:57Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "7eec27ba3a0c77f23db98a7f701a759f606ae7208f666f87d830ee0c3d8afe1b"
@@ -713,7 +743,8 @@
         },
         {
           "ruleId": "security/icase-powershell-backtick-split",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_names_pathspecs removes bash quotes and backslashes but not the PowerShell backtick escape, so a name split with a backtick in a PowerShell call does not turn on the nested iex rollback check; the spec defines 'decoded' only the bash way."
           },
@@ -742,14 +773,187 @@
             "verified": false,
             "cwe": "CWE-178",
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T00:36:57Z",
             "seen_commit": "bbafd6c5c6bd250280b5e122a7ab0b02af555e23",
+            "fixed_at": "2026-12-29T00:51:57Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
+              "at": "2026-12-29T00:51:57Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "7eec27ba3a0c77f23db98a7f701a759f606ae7208f666f87d830ee0c3d8afe1b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac05-code-block-hash-counts",
+          "level": "error",
+          "message": {
+            "text": "_ps_quoted marks the < of a real code <# block as True (comment text), so every code <# now counts as an unclear # and the block=True path and the F11 #> close skip are unreachable; AC05 says the # of <# does not count (over-refuses, fail closed)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4251
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "ac05-code-block-hash-counts",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4251,
+            "ac": "GUARD-HINT-AC05",
+            "summary": "_ps_quoted marks the < of a real code <# block as True (comment text), so every code <# now counts as an unclear # and the block=True path and the F11 #> close skip are unreachable; AC05 says the # of <# does not count (over-refuses, fail closed).",
+            "evidence": "_ps_quoted 4322-4325 sets True over _ps_skip comment runs; _ps_unclear_hash 4249-4252 returns index whenever quoted[index-1]; the allowed test '<# note #> Write-Output ok' has no runner.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T00:51:56Z",
+            "seen_commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "7eec27ba3a0c77f23db98a7f701a759f606ae7208f666f87d830ee0c3d8afe1b"
+              "file_sha256": "0cfa8e0e1acf4c11ca4faade08596666f33969d23d9d2b4b0e2c9ca4e42104a5"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac03-backtick-drop-in-bash",
+          "level": "warning",
+          "message": {
+            "text": "_names_pathspecs drops backticks for every tool; the spec limits the backtick rule to PowerShell calls and their nested iex strings (only adds refusals)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4393
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac03-backtick-drop-in-bash",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4393,
+            "ac": "GUARD-HINT-AC03",
+            "summary": "_names_pathspecs drops backticks for every tool; the spec limits the backtick rule to PowerShell calls and their nested iex strings (only adds refusals).",
+            "evidence": "guard.py:4393 forms include text.replace('`','') with no tool check; callers 3017 and 4692 pass Bash text.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T00:51:56Z",
+            "seen_commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0cfa8e0e1acf4c11ca4faade08596666f33969d23d9d2b4b0e2c9ca4e42104a5"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ps-unclear-hash-escaped-block-open",
+          "level": "error",
+          "message": {
+            "text": "The only case where quoted[<] is False is a backtick-escaped < in code; _ps_unclear_hash then opens a <# block that PowerShell and _ps_quoted do not see, hiding a later unclear # (e.g. +#), so a quoted runner is skipped (fail open, CWE-184)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4251
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F18",
+            "lens": "security",
+            "severity": "major",
+            "slug": "ps-unclear-hash-escaped-block-open",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4251,
+            "ac": "GUARD-HINT-AC05",
+            "summary": "The only case where quoted[<] is False is a backtick-escaped < in code; _ps_unclear_hash then opens a <# block that PowerShell and _ps_quoted do not see, hiding a later unclear # (e.g. +#), so a quoted runner is skipped (fail open, CWE-184).",
+            "evidence": "guard.py:4250-4253 block=True when quoted[index-1] is False; _ps_quoted 4296-4299 marks the escaped char as code and _ps_comment_start is False after <; _powershell_inner 4351 then skips the quoted runner.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T00:51:57Z",
+            "seen_commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0cfa8e0e1acf4c11ca4faade08596666f33969d23d9d2b4b0e2c9ca4e42104a5"
+            }
+          }
+        },
+        {
+          "ruleId": "security/icase-powershell-unicode-escape",
+          "level": "warning",
+          "message": {
+            "text": "PowerShell 7 `u{XX} escapes in double-quoted strings are not decoded, so a name spelled with one `u{} letter is not matched (CWE-184); scope is for the owner."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4393
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F19",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "icase-powershell-unicode-escape",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4393,
+            "ac": "GUARD-HINT-AC03",
+            "summary": "PowerShell 7 `u{XX} escapes in double-quoted strings are not decoded, so a name spelled with one `u{} letter is not matched (CWE-184); scope is for the owner.",
+            "evidence": "guard.py:4393 backtick removal leaves u{XX}, so no form contains PATHSPECS.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T00:51:57Z",
+            "seen_commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0cfa8e0e1acf4c11ca4faade08596666f33969d23d9d2b4b0e2c9ca4e42104a5"
             }
           }
         }
@@ -757,13 +961,13 @@
       "properties": {
         "spec_id": "GUARD-HINT",
         "last_review": {
-          "commit": "bbafd6c5c6bd250280b5e122a7ab0b02af555e23",
-          "spec_sha256": "5eb02b5478a1554e9da965e8f1d67612cba65f8115f3c4877c72dee884bda80b",
-          "ac_sha256": "9897067a56c11698caf4a9e32aaaf5f964bebfef740a65f803f27c4b82b2c136",
-          "at": "2026-12-29T00:36:57Z",
+          "commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
+          "spec_sha256": "cfd73bc5d6f1e7d179b70eb74817c404a6f8e6426bd2fc2000e25fed8cf29507",
+          "ac_sha256": "7ee21e98ff9eda4513905373bf638154ee820bc2a0b714c29eee6960f7ef5d6f",
+          "at": "2026-12-29T00:51:57Z",
           "lenses": {
-            "spec-compliance": "bbafd6c5c6bd250280b5e122a7ab0b02af555e23",
-            "security": "bbafd6c5c6bd250280b5e122a7ab0b02af555e23"
+            "spec-compliance": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
+            "security": "b1706556b92c4f8685d965a4fd0b77c72a19db5a"
           },
           "base_from": "last_review",
           "dirty_lenses": []
