@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-PROSE",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -301,6 +301,23 @@
       "move_index": 22,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-PROSE",
+      "command_sha256": "318a9aa6c611c76ad94d933cb81efdfcdf6ac56811bcbe71efa594c90d8e1170",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a97733f9d24018215badde4fe97df3a54d30e35a",
+      "dirty": true,
+      "duration_s": 2.845,
+      "started_at": "2026-12-29T06:56:01Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-PROSE\"\n==== FAILED cli: tests.test_guard_prose (exit 1) ====\n...........F................\n======================================================================\nFAIL: test_GUARD_PROSE_AC05_absolute_and_quoted_targets (tests.test_guard_prose.NotesAC05Test.test_GUARD_PROSE_AC05_absolute_and_quoted_targets) (command='cat > \"/dev/null\" <<\\'EOF\\'\\nNever commit credentials to the repo.\\nEOF\\n')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 52, in allowed\n    self.assertEqual(reason(bash(command, self.cwd)), \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone blocks secret files: credentials [162 chars]ent.' != ''\n- specone blocks secret files: credentials matches the secret list (.env, keys, credentials). It is never read or changed by an agent; ask the user to handle it themselves, or do it yourself without the agent.\n\n\n----------------------------------------------------------------------\nRan 28 tests in 1.956s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 28 tests, 5 workers (load 9.0 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 24,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -512,11 +529,20 @@
       "note": "F21 fixed",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T06:55:58Z",
+      "by": "specone",
+      "note": "review fix F22: a quoted /dev/null target",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "56bdf531b07ec60e63f70d7e35e1de001ec0077c",
-    "at": "2026-12-29T06:53:10Z"
+    "commit": "a97733f9d24018215badde4fe97df3a54d30e35a",
+    "at": "2026-12-29T06:55:58Z"
   },
   "previous_ac_hashes": {
     "GUARD-PROSE-AC01": "8fc8981fe70dcc22216871a7b8b1ec4431d5bb2870aadb65b76a915b29a73c0b",

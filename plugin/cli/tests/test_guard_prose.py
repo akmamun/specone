@@ -271,6 +271,7 @@ class NotesAC05Test(ProseCase):
             notes(f"{TMP}/notes.md"),
             notes('"notes.md"'),
             notes("'/srv/my notes'"),
+            notes('"/dev/null"'),
             "tee \"/tmp/my notes.md\" <<'EOF'\nNever commit credentials to the repo.\nEOF",
         )
         self.refused(
