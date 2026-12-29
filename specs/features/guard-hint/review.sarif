@@ -992,7 +992,8 @@
         },
         {
           "ruleId": "spec-compliance/code-point-check-duplicated",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_code_point repeats the code-point range check ps_unescape already makes for the same PS_CODE_POINT escape."
           },
@@ -1021,11 +1022,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T01:11:19Z",
             "seen_commit": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T01:33:45Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "567f07834f1964b597daaee37c909d1aca0b09d0",
+              "at": "2026-12-29T01:33:45Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "2602856152ea887eefe660a578447075935d774bc748e668e0f25687344b8522"
@@ -1034,7 +1040,8 @@
         },
         {
           "ruleId": "spec-compliance/ac05-stale-block-tests",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Two AC05 cases test the removed 'a <# inside a string opens no block' rule and now repeat the plain +# case (no repeated cases)."
           },
@@ -1063,11 +1070,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T01:11:19Z",
             "seen_commit": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T01:33:45Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "567f07834f1964b597daaee37c909d1aca0b09d0",
+              "at": "2026-12-29T01:33:45Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "08f4de00651a219ab2f3b95eae8ac815f5a9a4ff053cd7ed12d2df386f33dcbc"
@@ -1076,7 +1088,8 @@
         },
         {
           "ruleId": "security/icase-backtick-before-ansi-c",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The old _decoded(text) form was dropped; removing backticks before the ANSI-C decode turns bash $'\\c`' (NUL, ends the text) into a kept \\c, so GIT_ICASE_PATH$'\\c`'SPECS misses the cross-level icase check for a nested rollback (CWE-184)."
           },
@@ -1105,11 +1118,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T01:11:20Z",
             "seen_commit": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T01:33:55Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "567f07834f1964b597daaee37c909d1aca0b09d0",
+              "at": "2026-12-29T01:33:55Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "2602856152ea887eefe660a578447075935d774bc748e668e0f25687344b8522"
@@ -1120,13 +1138,13 @@
       "properties": {
         "spec_id": "GUARD-HINT",
         "last_review": {
-          "commit": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
+          "commit": "567f07834f1964b597daaee37c909d1aca0b09d0",
           "spec_sha256": "f4dcfddf856ed776cbe7a23e512b15e17396b23822ccfd334dd10aa90b531230",
           "ac_sha256": "58e5536838d2a4681cd12526d295e3c194c3919ce27a1ff6d151b98826d941ec",
-          "at": "2026-12-29T01:11:20Z",
+          "at": "2026-12-29T01:33:55Z",
           "lenses": {
-            "spec-compliance": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
-            "security": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a"
+            "spec-compliance": "567f07834f1964b597daaee37c909d1aca0b09d0",
+            "security": "567f07834f1964b597daaee37c909d1aca0b09d0"
           },
           "base_from": "last_review",
           "dirty_lenses": []
