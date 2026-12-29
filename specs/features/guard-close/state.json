@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-CLOSE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -146,6 +146,23 @@
       "move_index": 9,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-CLOSE",
+      "command_sha256": "d99122713b6fe6449fe5d2c7be0882c6751b448052131919bdef1c33b73abbea",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d843a7a7c7216f9ce18e5c999bc008a5dbda2c5c",
+      "dirty": false,
+      "duration_s": 15.519,
+      "started_at": "2026-12-29T12:18:33Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-CLOSE\"\nOK: 1 modules, 33 tests, 5 workers (load 11.6 on 10 CPUs)\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -228,6 +245,15 @@
       "by": "specone",
       "note": "",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T12:18:49Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
       "forced": false
     }
   ],
