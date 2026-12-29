@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-SITE-TIDY",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -692,11 +692,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-29T12:44:34Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "77fce18f7487e8d2aed85ac10c9a90a906d883e8",
-    "at": "2026-12-29T12:43:57Z"
+    "commit": "20b16ffd24db0ff475980a009639edbee1ad91f4",
+    "at": "2026-12-29T12:44:34Z"
   },
   "last_sync": {
     "commit": "a3e0a0c18fe9c729fe6fc8c26f25fb4b14b1ba16",

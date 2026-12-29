@@ -632,7 +632,8 @@
         },
         {
           "ruleId": "spec-compliance/amended-by-lines-omit-task-table",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The Amended by DOCS-SITE-TIDY History lines of DOCS-SITE and DOCS-SITE-MORE give the old home page link list, without the pages of the Choose a task table."
           },
@@ -661,11 +662,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Name the Choose a task pages in the History of both specs.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T12:43:56Z",
             "seen_commit": "77fce18f7487e8d2aed85ac10c9a90a906d883e8",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:44:33Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "20b16ffd24db0ff475980a009639edbee1ad91f4",
+              "at": "2026-12-29T12:44:33Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "6c73e6e6cfbdaf023ae2f630622d0e629f94eea7f7b40b0184715c53a24b34eb"
@@ -674,7 +680,8 @@
         },
         {
           "ruleId": "spec-compliance/history-omits-ac05-amendment",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The History line for the task-table amendment does not name AC05, whose text also changed."
           },
@@ -703,11 +710,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Record the AC05 change in History too.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T12:43:56Z",
             "seen_commit": "77fce18f7487e8d2aed85ac10c9a90a906d883e8",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:44:33Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "20b16ffd24db0ff475980a009639edbee1ad91f4",
+              "at": "2026-12-29T12:44:33Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "a8da34640b62fbc41a1daa86e81b9083f8b498902fa89d1070484058eb6918da"
@@ -718,13 +730,13 @@
       "properties": {
         "spec_id": "DOCS-SITE-TIDY",
         "last_review": {
-          "commit": "77fce18f7487e8d2aed85ac10c9a90a906d883e8",
-          "spec_sha256": "a8da34640b62fbc41a1daa86e81b9083f8b498902fa89d1070484058eb6918da",
+          "commit": "20b16ffd24db0ff475980a009639edbee1ad91f4",
+          "spec_sha256": "b4d5a0dc300b9f83f189c311503856b64aeacc2e90f48de78acd23942d8a8ce1",
           "ac_sha256": "b6cd26bf2376469bef514224691fe352ec026edafe01d8e21c43ca65e1fa3321",
-          "at": "2026-12-29T12:43:57Z",
+          "at": "2026-12-29T12:44:34Z",
           "lenses": {
-            "spec-compliance": "77fce18f7487e8d2aed85ac10c9a90a906d883e8",
-            "security": "77fce18f7487e8d2aed85ac10c9a90a906d883e8"
+            "spec-compliance": "20b16ffd24db0ff475980a009639edbee1ad91f4",
+            "security": "20b16ffd24db0ff475980a009639edbee1ad91f4"
           },
           "base_from": "last_review",
           "dirty_lenses": []
