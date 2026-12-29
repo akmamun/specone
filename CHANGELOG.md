@@ -13,6 +13,11 @@ The detailed log of how 0.1.0 was built is in
 
 ### Added
 
+- `specone upgrade` updates specone the way it was installed: the Claude
+  Code plugin, uv, pipx or a git submodule. It prints the commands, runs
+  them and shows what is left to do; `--dry-run` only prints them. When it
+  is not sure, it changes nothing and shows the commands to run by hand.
+  Agents cannot run it (UPGRADE-CMD).
 - Owner steps work in Codex and other tools with a shell mode: copied
   `specone-*` skills show each owner command as `! <command>`, with a hint
   to copy only the line that starts with `!` (no space before it) or drop
@@ -53,6 +58,10 @@ The detailed log of how 0.1.0 was built is in
 
 ### Changed
 
+- When the update check has failed on 3 or more days, `specone next` says so
+  once a week, names the cause and links the fix. A failed check is tried
+  again after 4 hours. The update notice names `specone upgrade`
+  (UPDATE-NOTICE).
 - A task re-review after a fix reads only the fix commits and that task's
   open findings (`findings scope --task N --fixes`, which falls back to the
   whole task); one fresh implementer can write a small fix's failing test,
@@ -107,10 +116,23 @@ The detailed log of how 0.1.0 was built is in
   their test files with two double-quoted globs instead of a folder (D0062);
   the release workflow publishes only after `os-tests (macos-latest)` passed
   on `main` for the tagged commit (DEV-PORTABLE).
+- The release workflow also stops when `main` itself never pointed to the
+  tagged commit, such as the head commit of a merged pull request
+  (DEV-PORTABLE).
+- `make` stops with one message in a repository path that has a character
+  the shell can read as code, also for `make lint`, `format`, `typecheck`,
+  `coverage` and `release-check` (DEV-PORTABLE).
+- `make release-check` has a `findings` part: it fails while a spec of the
+  release has an open review finding, nits included (RELEASE-CHECK).
 - `make test-spec` also finds the eval tools' tests (`evals/*/tests`),
   `make check` runs the agent and A/B eval tests as a fifth job, `evals`,
   and the spec skill asks drafts of a guard or parser to name their
   fail-closed rules in the ACs (TEST-SPEC-EVALS).
+- An install downloads about 500 KB less: the `dist` branch ships the Python
+  files without comments and docstrings. The build proves that each file is
+  still the same program with the same line numbers. `make dist-test`, also a
+  part of `make release-check`, runs the CLI tests on the shipped files
+  (DIST-SIZE).
 
 ### Fixed
 
@@ -137,6 +159,14 @@ The detailed log of how 0.1.0 was built is in
   The commands it prints to run by hand use the masked text too.
 - The review Action gives each model reply 120 seconds in total, headers
   included: a reply that trickles in is retried like a timeout (PARTIAL-RUNS).
+- The review Action no longer changes the Python of your job: later steps
+  keep the version they had, and a `PYTHONPATH` of the job no longer reaches
+  the Action (ACTION-IO).
+- The review Action works with OpenAI's reasoning models: it sends the output
+  cap to `api.openai.com` as `max_completion_tokens`. Other OpenAI-compatible
+  endpoints still get `max_tokens` (COST-NOISE).
+- A bare URL, `#12` or `GH-12` in the review Action's model text is no longer
+  a link, so it leaves no backlink in another issue (REVIEW-PUBLISH).
 - `specone audit` also reads a quoted `"uses":`, `"run":` or `"ref":` key in
   a workflow (SECURITY-CHECKS).
 - The small-fix check of `specone findings fixcheck` accepts the test run
@@ -198,10 +228,11 @@ The detailed log of how 0.1.0 was built is in
   file is refused. `docs/security.md` lists what stays refused and what to
   write instead (GUARD-PROSE).
 - More secret values in code are masked, in the CLI and in the review
-  Action: names with a type, Go `:=`, `os.environ["API_KEY"] = ...`,
-  `os.getenv` defaults, `=>` and escaped JSON. A file next to the project
-  launcher, such as `re.py`, can no longer stop it or the guard hook that
-  runs it (AUDIT-FIXES).
+  Action: names with a type (also `str|None`), Go `:=` and `const` with a
+  type, `os.environ["API_KEY"] = ...`, `os.getenv` and `os.environ.get`
+  defaults, `=>` and escaped JSON. A file next to the project launcher,
+  such as `re.py`, can no longer stop it or the guard hook that runs it
+  (AUDIT-FIXES).
 - The guard refuses a proof-file rollback with every source flag git takes
   (`git restore -Ws <rev>`, `--sour=<rev>`), reads `chmod` and `patch`
   behind `sudo`, `env`, `time`, `command` and `nohup`, and refuses a very

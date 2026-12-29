@@ -1407,6 +1407,20 @@ class OpenAICompatibleClientTest(unittest.TestCase):
         )
         self.assertEqual(body["max_tokens"], 321)
 
+    def test_COST_NOISE_AC04_openai_own_api_gets_the_cap_its_models_accept(self) -> None:
+        # OpenAI's reasoning models refuse `max_tokens`; other endpoints may know only that.
+        for base, name in (
+            ("https://api.openai.com/v1", "max_completion_tokens"),
+            ("https://API.openai.com:443/v1/", "max_completion_tokens"),
+            ("https://api.openai.com.e.test/v1", "max_tokens"),
+            ("https://o.test/api.openai.com/v1", "max_tokens"),
+        ):
+            with self.subTest(base=base):
+                post = RecordingPost({"choices": [{"message": {"content": ""}}], "usage": {}})
+                OpenAICompatibleClient("sk", base, "m", post=post).complete(REQ)
+                caps = {key: value for key, value in post.calls[0][2].items() if "tokens" in key}
+                self.assertEqual(caps, {name: 321})
+
     def test_COST_NOISE_AC04_openai_count_is_utf8_bytes(self) -> None:
         # Since REVIEW-HARDEN-AC05 (D0056 item 5): UTF-8 bytes / 3, rounded up.
         client = OpenAICompatibleClient("sk", "https://o", "m", post=RecordingPost())

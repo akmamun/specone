@@ -117,6 +117,20 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      # DEV-PORTABLE-AC03: the head commit of a merged pull request is on main too, and
+      # a fork's own `main` branch can give it a macOS check run with no steps.
+      - name: Tag is a commit that main itself pointed to
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          if ! commits="$(git rev-list --first-parent refs/remotes/origin/main)"; then
+            echo "::error::cannot read origin/main, so the tagged commit $SHA cannot be checked"
+            exit 1
+          fi
+          if ! grep -qxF -e "$SHA" <<< "$commits"; then
+            echo "::error::$SHA is not on the first-parent history of main; tag the merge commit of the release pull request"
+            exit 1
+          fi
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"

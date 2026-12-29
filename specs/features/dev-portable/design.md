@@ -9,6 +9,12 @@ None.
 - AC01: a `no-space` target that `setup`, `test` and `check` depend on. It
   checks `$(CURDIR)` for a space in the shell and exits 2 with the message.
   `make -n` prints its recipe without running it, so dry runs still work.
+  Amended 2026-12-29: the check runs in `make` functions, never in the
+  shell. It also stops on a character that the shell can read as code. A
+  tab, a line break, `$`, `#`, `(`, `)`, `;` and a backslash come through
+  variables, which GNU Make 3.81 needs. `lint`, `format`, `typecheck`,
+  `coverage` and `release-check` depend on `no-space` too, because their
+  commands hold `$(BIN)` or `$(CURDIR)`.
 - AC02: the two Node seeds, the `09-green-retry-limit` scenario, the
   host-plan seed and `evals/README.md` use
   `node --test "src/todos/**/*.test.js" "src/todos/**/*_test.js"`: Node
@@ -28,12 +34,15 @@ None.
   suite. `publish` already holds a token; it adds `checks: read`. The
   other jobs stay tokenless (RELEASE-GUARD-AC02); INSTALL-ANY-TOOL-AC04's
   step list gets the new step.
+  Amended 2026-12-29: after its checkout, `publish` also lists the
+  first-parent commits of `refs/remotes/origin/main` and stops unless the
+  tagged commit is one of them, or when the list cannot be read.
 
 ## Files to change
 
 | File | Change | ACs |
 |---|---|---|
-| Makefile | `no-space` target | DEV-PORTABLE-AC01 |
+| Makefile | `no-space` target, shell characters, more targets that need it | DEV-PORTABLE-AC01 |
 | evals/seeds/node-test-script/package.json | test command | DEV-PORTABLE-AC02 |
 | evals/seeds/node-verify-scripts/package.json | test command | DEV-PORTABLE-AC02 |
 | evals/implement/09-green-retry-limit.toml | test command | DEV-PORTABLE-AC02 |
@@ -41,8 +50,9 @@ None.
 | evals/README.md | test command | DEV-PORTABLE-AC02 |
 | docs/decisions/0062-node-seeds-name-test-files.md | New: supersedes D0044 item 2 | DEV-PORTABLE-AC02 |
 | plugin/cli/tests/test_skill_implement.py, test_skill_verify.py, test_skill_review.py | the new command | DEV-PORTABLE-AC02 |
-| .github/workflows/release.yml | macOS gate as `publish`'s first step, `checks: read` | DEV-PORTABLE-AC03 |
-| plugin/cli/tests/test_dist.py | the new step in the step list | DEV-PORTABLE-AC03 |
+| .github/workflows/release.yml | macOS gate as `publish`'s first step, `checks: read`; first-parent step before `make dist` | DEV-PORTABLE-AC03 |
+| CONTRIBUTING.md | the path rule and the first-parent rule | DEV-PORTABLE-AC01, DEV-PORTABLE-AC03 |
+| plugin/cli/tests/test_dist.py | the new steps in the step list | DEV-PORTABLE-AC03 |
 | plugin/cli/tests/test_dev_portable.py | New: AC tests | DEV-PORTABLE-AC01, DEV-PORTABLE-AC02, DEV-PORTABLE-AC03 |
 
 ## Stack check
@@ -67,3 +77,9 @@ None.
 - [x] 2.1 `no-space` target (covers: DEV-PORTABLE-AC01; reuse: Makefile)
 - [x] 2.2 Node test command and D0062 (covers: DEV-PORTABLE-AC02; reuse: none)
 - [x] 2.3 Release macOS gate (covers: DEV-PORTABLE-AC03; reuse: release.yml preflight)
+
+### 3. Amendment of 2026-12-29
+
+- [x] 3.1 Write failing tests for AC01 and AC03 (covers: DEV-PORTABLE-AC01, DEV-PORTABLE-AC03; reuse: plugin/cli/tests/test_dev_portable.py)
+- [x] 3.2 Shell characters in `no-space`, more targets depend on it (covers: DEV-PORTABLE-AC01; reuse: Makefile)
+- [x] 3.3 First-parent step in `publish` (covers: DEV-PORTABLE-AC03; reuse: release.yml)

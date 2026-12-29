@@ -18,6 +18,12 @@
               "id": "security/gate-trusts-any-app-check-run"
             },
             {
+              "id": "security/macos-gate-ignores-run-event"
+            },
+            {
+              "id": "security/makefile-list-in-shell"
+            },
+            {
               "id": "spec-compliance/change-note-and-pr-text-stale-ac02"
             },
             {
@@ -564,7 +570,8 @@
         },
         {
           "ruleId": "security/gate-accepts-fork-main-pr-run",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The macOS gate checks only the suite's branch name, so a pull request run from a fork branch named main, where the macOS steps are skipped, could satisfy it if a maintainer tags that pull request's head commit."
           },
@@ -593,11 +600,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T06:49:40Z",
             "seen_commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:06:57Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "9731b7c389a929915aa5eef8c57d4cfa9953cb13",
+              "at": "2026-12-29T11:06:57Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "7137e2d342deb719fa215132898838d3015124762224e43dc74291f409506e8b"
@@ -606,7 +618,8 @@
         },
         {
           "ruleId": "security/curdir-expanded-in-shell",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The no-space check no longer pastes the folder path into shell text, but other recipes still do through BIN and CURDIR, so shell characters in a clone path without a space would still run."
           },
@@ -635,11 +648,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T06:49:40Z",
             "seen_commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:06:57Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "9731b7c389a929915aa5eef8c57d4cfa9953cb13",
+              "at": "2026-12-29T11:06:57Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "20fe4194637dbbc21bc5e5a36906554db4c9f12eb87cafce2bfbf744c1166563"
@@ -796,18 +814,123 @@
               "file_sha256": "9e1cf60b3b06863a86674c10b25775abec057237f89e4d5a8a0923704f9df1c7"
             }
           }
+        },
+        {
+          "ruleId": "security/macos-gate-ignores-run-event",
+          "level": "note",
+          "message": {
+            "text": "The macOS gate does not check what started the run, so a pull request from a fork branch named main that points to the merge queue's commit could give a real merge commit a passing check with its steps skipped."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/release.yml"
+                },
+                "region": {
+                  "startLine": 107
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Very rare, closing it needs more permissions for the release job",
+              "properties": {
+                "type": "accepted-risk"
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "macos-gate-ignores-run-event",
+            "file": ".github/workflows/release.yml",
+            "line": 107,
+            "ac": "DEV-PORTABLE-AC03",
+            "summary": "The macOS gate does not check what started the run, so a pull request from a fork branch named main that points to the merge queue's commit could give a real merge commit a passing check with its steps skipped.",
+            "evidence": "release.yml:106-107 checks app, status, conclusion and head_branch only; ci.yml:94 and 114-135 skip the macOS steps on pull_request. Inferred from GitHub's documented behavior, not tested.",
+            "verified": false,
+            "cwe": "CWE-345",
+            "fix": "Also require the workflow run's event to be push or workflow_dispatch; that needs actions: read, which AC03 does not allow.",
+            "status": "waived",
+            "first_seen": "2026-12-29T11:06:57Z",
+            "seen_commit": "3e9fd8277b654b7f6f2497f15403795a98d0b2de",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "Very rare, closing it needs more permissions for the release job",
+              "type": "accepted-risk",
+              "at": "2026-12-29T11:43:19Z"
+            },
+            "baseline": {
+              "file_sha256": "94dd9d05906896bb1b414aa55d5a0b4b0f02e9edcdf4cb0c8dff76b137d867f5"
+            }
+          }
+        },
+        {
+          "ruleId": "security/makefile-list-in-shell",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "`help` puts the Makefile's own path in a shell command without quotes, so `make -f <path>/Makefile help` would run command substitution in that path."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Makefile"
+                },
+                "region": {
+                  "startLine": 36
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "makefile-list-in-shell",
+            "file": "Makefile",
+            "line": 36,
+            "ac": "DEV-PORTABLE-AC01",
+            "summary": "`help` puts the Makefile's own path in a shell command without quotes, so `make -f <path>/Makefile help` would run command substitution in that path.",
+            "evidence": "Makefile:35-36 uses $(firstword $(MAKEFILE_LIST)); only an explicit -f path is affected. By reading, not run.",
+            "verified": false,
+            "cwe": "CWE-78",
+            "fix": "Use the fixed name Makefile.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:06:57Z",
+            "seen_commit": "9731b7c389a929915aa5eef8c57d4cfa9953cb13",
+            "fixed_at": "2026-12-29T11:14:41Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "3e9fd8277b654b7f6f2497f15403795a98d0b2de",
+              "at": "2026-12-29T11:14:41Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "3fac472491e54948ef4cbae9abb7758b02cf436e9c0dc773c6fe1a3a03e30d37"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "DEV-PORTABLE",
         "last_review": {
-          "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
-          "spec_sha256": "2e533fd28f444232593c3f747d7588098eae4cf688c84066f07faa5925af8a97",
-          "ac_sha256": "0a03cbcfcf501a0321e9a61c2b8c97ed57b5ad83063575a5fdba807353ed479c",
-          "at": "2026-12-29T10:48:18Z",
+          "commit": "3e9fd8277b654b7f6f2497f15403795a98d0b2de",
+          "spec_sha256": "a0f0712e352783298c3a80f025638aa0fb2b2d29949086bc9fa9e9b77a4f3136",
+          "ac_sha256": "c64f762ba4542cdb2571a372de98390c2113a9d2fe827d2cd7b53a5b15a94367",
+          "at": "2026-12-29T11:14:41Z",
           "lenses": {
-            "spec-compliance": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
-            "security": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98"
+            "spec-compliance": "3e9fd8277b654b7f6f2497f15403795a98d0b2de",
+            "security": "3e9fd8277b654b7f6f2497f15403795a98d0b2de"
           },
           "base_from": "last_review",
           "dirty_lenses": []

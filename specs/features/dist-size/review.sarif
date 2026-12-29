@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.32.0",
+          "version": "0.34.0",
           "rules": []
         }
       },
@@ -14,13 +14,13 @@
       "properties": {
         "spec_id": "DIST-SIZE",
         "last_review": {
-          "commit": "ec9eb59676a4893ca60b70d3a157d04dfa1d0d5d",
-          "spec_sha256": "7f1374ce6dd8bd689cc17aaf301a5c547fd91450ebc27366b745ec533019de21",
-          "ac_sha256": "a21d32a337b85044ec8d8ec5953639545217fb2f73769fa9348f30085ef1afe1",
-          "at": "2026-12-25T05:26:37Z",
+          "commit": "3782bed4316d3b482568968939b11cad76d8293a",
+          "spec_sha256": "0f17d134d35da78b82d78dcf0b324fd1615345aaa479b9175c9b0a3cf4a5b389",
+          "ac_sha256": "c62c049867e991fa0c8572cb607a92c0cd3587624c2425f22c5ce31e833b2a77",
+          "at": "2026-12-29T12:06:03Z",
           "lenses": {
-            "spec-compliance": "ec9eb59676a4893ca60b70d3a157d04dfa1d0d5d",
-            "security": "ec9eb59676a4893ca60b70d3a157d04dfa1d0d5d"
+            "spec-compliance": "3782bed4316d3b482568968939b11cad76d8293a",
+            "security": "3782bed4316d3b482568968939b11cad76d8293a"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

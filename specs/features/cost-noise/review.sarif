@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.34.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "COST-NOISE",
+        "last_review": {
+          "commit": "113bf893be4367630627622d48903ea72fa2bb94",
+          "spec_sha256": "85a7519892d98df489a6ec37961c810481d3a12db6c72713eda303f745900cc3",
+          "ac_sha256": "cc5f4cc721c70f348d4221d9c933749377158ecf79966222d4d0c31d40ec545f",
+          "at": "2026-12-29T11:32:10Z",
+          "lenses": {
+            "spec-compliance": "113bf893be4367630627622d48903ea72fa2bb94",
+            "security": "113bf893be4367630627622d48903ea72fa2bb94"
+          },
+          "base_from": null,
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

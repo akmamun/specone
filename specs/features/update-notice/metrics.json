@@ -2,7 +2,26 @@
   "schema": "specone.metrics/1",
   "schema_version": 1,
   "id": "UPDATE-NOTICE",
-  "entries": [],
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: 3 days in a row against 3 days with no success in between",
+      "step": null,
+      "at": "2026-12-29T10:14:50Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: a cache that cannot be written would show the line every day",
+      "step": null,
+      "at": "2026-12-29T10:14:51Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: two specs each left the install type rule to the other",
+      "step": null,
+      "at": "2026-12-29T10:14:51Z"
+    }
+  ],
   "summary": {
     "recorded_at": "2026-12-26T08:37:47Z",
     "questions": 0,

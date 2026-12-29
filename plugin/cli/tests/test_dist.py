@@ -638,7 +638,8 @@ class SkillReleasesTest(DistTestCase):
         text = before.decode("utf-8")
         # Each hash is written once, in the `#` list.
         shown = {n for maps in self.load(repo).values() for r in maps for n in r.values()}
-        self.assertEqual(sorted(re.findall(r"[0-9a-f]{64}", text)), sorted(shown))
+        self.assertEqual(re.findall(r"[0-9a-f]{64}", text), [])
+        self.assertEqual(len(re.findall(r'(?m)^"[A-Za-z0-9+/]{43}",?$', text)), len(shown))
         releases = sum(len(maps) for maps in self.load(repo).values())
         self.assertEqual(sum(line.startswith('{"') for line in text.splitlines()), releases)
         self.assertNotIn("  ", text)
@@ -972,6 +973,7 @@ class ReleaseWorkflowTest(unittest.TestCase):
             "make mass",
             # DEV-PORTABLE-AC03: publish waits for the macOS run on main.
             "macOS tests passed on the tagged commit",
+            "Tag is a commit that main itself pointed to",
             "Release notes from CHANGELOG.md",
             "make dist",
             # DIST-SMOKE-AC03: the built tip is smoke-tested before anything is pushed.

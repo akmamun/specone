@@ -1,17 +1,18 @@
 {
   "schema_version": 1,
   "id": "UPDATE-NOTICE",
-  "state": "done",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-26T01:06:31Z",
-    "hash": "49b176fbc73d725157941f56e336a32f0243404de9cae0b5ac7321a8b1fb1201",
+    "at": "2026-12-29T10:24:55Z",
+    "hash": "3f2f3734041d44107873275396d0a353c10348f23d687c10c40d4c72ca4e9073",
     "ac_hashes": {
-      "UPDATE-NOTICE-AC01": "b99a540d16ffff5b885573c7e01b7ee66e07aae3280537d0e50490db420cd677",
-      "UPDATE-NOTICE-AC02": "a6118dda9a7f0fd2737faf4ec0a54e9e0b99b70917fb9ccbabf4e112cd4a0786",
-      "UPDATE-NOTICE-AC03": "2feffe0d6a01276519b679303e78b8ca439b63da1824f1cf29c4c1d82237391a",
-      "UPDATE-NOTICE-AC04": "91e97aaa06b539628f3ccee3255d62cf9218c38f95cd34dafb35666c4f7204af"
+      "UPDATE-NOTICE-AC01": "3da1a0926dc07f2cf185e8bb283a0f69873b68858ca10c5db957e9ac58250157",
+      "UPDATE-NOTICE-AC02": "5f4d73344b15429a58c44c6a5fb9be7d39ba9102c6610689567b6336dc499517",
+      "UPDATE-NOTICE-AC03": "b0d02c77bf58f73a4e2f2bd09378630e4e86958c9884522534f93b85b2bd4781",
+      "UPDATE-NOTICE-AC04": "ef997f97095a205cff559aac72a08a0b8d326250066f0933a8ca7e56c60107b6",
+      "UPDATE-NOTICE-AC05": "81654805edfcca2840eb1be5a6025b40091dc4a853cd22d2d48685654864770d"
     },
     "hash_version": 2,
     "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
@@ -509,6 +510,91 @@
       "move_index": 40,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=UPDATE-NOTICE",
+      "command_sha256": "53e34681385ac498ce314c2b6017a3336b12244620242f228ebed08dad641f0c",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "36e43e14a526b6ff31aefe31363b938a375efd25",
+      "dirty": false,
+      "duration_s": 8.133,
+      "started_at": "2026-12-29T10:30:48Z",
+      "output_tail": "cone upgrade`\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`uv tool install --force \"git+https://gith[113 chars].md)' != '`specone upgrade`'\n- `uv tool install --force \"git+https://github.com/visieai/specone.git@v99.0.0#subdirectory=plugin/cli\"`, then `specone init` (pipx and `@dist`: docs/install.md)\n+ `specone upgrade`\n\n\n======================================================================\nFAIL: test_UPDATE_NOTICE_AC04_plugin_found_like_init_finds_it (tests.test_update_notice_failures.HowAC04Test.test_UPDATE_NOTICE_AC04_plugin_found_like_init_finds_it)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_update_notice_failures.py\", line 230, in test_UPDATE_NOTICE_AC04_plugin_found_like_init_finds_it\n    self.assertEqual(self.how(where), self.CLAUDE)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`cla[153 chars]it` (pinned `#dist-v...` install: `claude plug[94 chars]st`)' != '`cla[153 chars]it` (docs/install.md)'\n- `claude plugin marketplace update specone`, then `claude plugin update specone@specone` (`--scope project` for a project install), restart, then `/specone:init` (pinned `#dist-v...` install: `claude plugin marketplace remove specone`, then `/plugin install specone --marketplace visieai/specone#dist`)\n+ `claude plugin marketplace update specone`, then `claude plugin update specone@specone` (`--scope project` for a project install), restart, then `/specone:init` (docs/install.md)\n\n\n======================================================================\nFAIL: test_UPDATE_NOTICE_AC04_plugin_names_the_launcher_only_when_it_runs_it (tests.test_update_notice_failures.HowAC04Test.test_UPDATE_NOTICE_AC04_plugin_names_the_launcher_only_when_it_runs_it)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_update_notice_failures.py\", line 204, in test_UPDATE_NOTICE_AC04_plugin_names_the_launcher_only_when_it_runs_it\n    self.assertEqual(self.how(self.PLUGIN), self.CLAUDE)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`cla[153 chars]it` (pinned `#dist-v...` install: `claude plug[94 chars]st`)' != '`cla[153 chars]it` (docs/install.md)'\n- `claude plugin marketplace update specone`, then `claude plugin update specone@specone` (`--scope project` for a project install), restart, then `/specone:init` (pinned `#dist-v...` install: `claude plugin marketplace remove specone`, then `/plugin install specone --marketplace visieai/specone#dist`)\n+ `claude plugin marketplace update specone`, then `claude plugin update specone@specone` (`--scope project` for a project install), restart, then `/specone:init` (docs/install.md)\n\n\n======================================================================\nFAIL: test_UPDATE_NOTICE_AC04_project_copy_names_the_launcher (tests.test_update_notice_failures.HowAC04Test.test_UPDATE_NOTICE_AC04_project_copy_names_the_launcher)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_update_notice_failures.py\", line 213, in test_UPDATE_NOTICE_AC04_project_copy_names_the_launcher\n    self.assertEqual(self.how(where), \"`.specone/bin/specone upgrade`\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`uv tool install --force \"git+https://gith[113 chars].md)' != '`.specone/bin/specone upgrade`'\n- `uv tool install --force \"git+https://github.com/visieai/specone.git@v99.0.0#subdirectory=plugin/cli\"`, then `specone init` (pipx and `@dist`: docs/install.md)\n+ `.specone/bin/specone upgrade`\n\n\n----------------------------------------------------------------------\nRan 13 tests in 1.585s\n\nFAILED (failures=7, errors=24)\nFAILED: 2 of 4 modules failed (4 modules, 54 tests, 5 workers (load 17.6 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 46,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPDATE-NOTICE",
+      "command_sha256": "53e34681385ac498ce314c2b6017a3336b12244620242f228ebed08dad641f0c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "36e43e14a526b6ff31aefe31363b938a375efd25",
+      "dirty": true,
+      "duration_s": 3.09,
+      "started_at": "2026-12-29T10:32:03Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPDATE-NOTICE\"\nOK: 4 modules, 54 tests, 5 workers (load 22.1 on 10 CPUs)\n",
+      "move_index": 46,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPDATE-NOTICE",
+      "command_sha256": "53e34681385ac498ce314c2b6017a3336b12244620242f228ebed08dad641f0c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
+      "dirty": true,
+      "duration_s": 52.869,
+      "started_at": "2026-12-29T11:17:11Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPDATE-NOTICE\"\nOK: 5 modules, 87 tests, 5 workers (load 10.5 on 10 CPUs)\n",
+      "move_index": 48,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=UPDATE-NOTICE",
+      "command_sha256": "53e34681385ac498ce314c2b6017a3336b12244620242f228ebed08dad641f0c",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "39dd062900b809172e828cf31bb0a523c9aaf7be",
+      "dirty": true,
+      "duration_s": 59.73,
+      "started_at": "2026-12-29T11:19:23Z",
+      "output_tail": "ext:` line. Ask the owner '\n-  'to type `! specone upgrade` in the prompt (in a terminal: `specone '\n-  'upgrade`), then check the result.')\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC05_the_cli_in_a_variable (tests.test_upgrade_cmd.PersonOnlyAC05Test.test_UPGRADE_CMD_AC05_the_cli_in_a_variable) (command=\"S=specone\\n$S upgrade 'x\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 616, in test_UPGRADE_CMD_AC05_the_cli_in_a_variable\n    self.assertTrue(denied(bash(command))[0])\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 31 tests in 58.674s\n\nFAILED (failures=7, errors=1)\n==== FAILED cli: tests.test_update_notice_failures (exit 1) ====\nFE...........F.\n======================================================================\nERROR: test_UPDATE_NOTICE_AC01_huge_version_shows_no_notice (tests.test_update_notice_failures.BadValuesAC01Test.test_UPDATE_NOTICE_AC01_huge_version_shows_no_notice)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_update_notice_failures.py\", line 55, in test_UPDATE_NOTICE_AC01_huge_version_shows_no_notice\n    self.assertIsNone(update.check({}, self.root, NOON))\n                      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/src/specone/update.py\", line 286, in check\n    new, running = parse(cache.latest), parse(__version__)\n                   ~~~~~^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/src/specone/update.py\", line 65, in parse\n    return (int(match[1]), int(match[2]), int(match[3])) if match else None\n            ~~~^^^^^^^^^^\nValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit\n\n======================================================================\nFAIL: test_UPDATE_NOTICE_AC01_failed_write_leaves_no_file (tests.test_update_notice_failures.BadValuesAC01Test.test_UPDATE_NOTICE_AC01_failed_write_leaves_no_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_update_notice_failures.py\", line 63, in test_UPDATE_NOTICE_AC01_failed_write_leaves_no_file\n    self.assertEqual(list(update.cache_file().parent.iterdir()), [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [PosixPath('/private/var/folders/_1/rqznkf[65 chars]mp')] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\nPosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmplygmdg8f/specone/.latest-zgmjaa3l.tmp')\n\n- [PosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmplygmdg8f/specone/.latest-zgmjaa3l.tmp')]\n+ []\n\n======================================================================\nFAIL: test_UPDATE_NOTICE_AC04_project_copy_names_the_launcher (tests.test_update_notice_failures.HowAC04Test.test_UPDATE_NOTICE_AC04_project_copy_names_the_launcher)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_update_notice_failures.py\", line 231, in test_UPDATE_NOTICE_AC04_project_copy_names_the_launcher\n    self.assertEqual(self.how(where), \"`specone upgrade`\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`.specone/bin/specone upgrade`' != '`specone upgrade`'\n- `.specone/bin/specone upgrade`\n+ `specone upgrade`\n\n\n----------------------------------------------------------------------\nRan 15 tests in 0.599s\n\nFAILED (failures=2, errors=1)\nFAILED: 2 of 5 modules failed (5 modules, 87 tests, 5 workers (load 13.8 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 48,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPDATE-NOTICE",
+      "command_sha256": "53e34681385ac498ce314c2b6017a3336b12244620242f228ebed08dad641f0c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "39dd062900b809172e828cf31bb0a523c9aaf7be",
+      "dirty": false,
+      "duration_s": 53.137,
+      "started_at": "2026-12-29T11:21:15Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPDATE-NOTICE\"\nOK: 5 modules, 87 tests, 5 workers (load 12.8 on 10 CPUs)\n",
+      "move_index": 48,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -886,17 +972,98 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-29T10:14:54Z",
+      "by": "specone",
+      "note": "v0.34: a check that fails on 3 days is shown in one line with its cause (new AC05), a failed check is retried after 4 hours, and the notice names specone upgrade (UPGRADE-CMD)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-29T10:14:54Z",
+      "by": "specone",
+      "note": "v0.34: a check that fails on 3 days is shown in one line with its cause (new AC05), a failed check is retried after 4 hours, and the notice names specone upgrade (UPGRADE-CMD)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-29T10:24:55Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-29T10:29:18Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-29T10:30:46Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T10:32:07Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T11:12:11Z",
+      "by": "specone",
+      "note": "review fixes",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T11:22:09Z",
+      "by": "specone",
+      "note": "review fixes, green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-29T12:03:03Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
     "UPDATE-NOTICE-AC01": "b99a540d16ffff5b885573c7e01b7ee66e07aae3280537d0e50490db420cd677",
     "UPDATE-NOTICE-AC02": "a6118dda9a7f0fd2737faf4ec0a54e9e0b99b70917fb9ccbabf4e112cd4a0786",
-    "UPDATE-NOTICE-AC03": "e992624eade72c0b95eec6b1ddff9fefa659604665620be89c8423fc018860ce",
+    "UPDATE-NOTICE-AC03": "2feffe0d6a01276519b679303e78b8ca439b63da1824f1cf29c4c1d82237391a",
     "UPDATE-NOTICE-AC04": "91e97aaa06b539628f3ccee3255d62cf9218c38f95cd34dafb35666c4f7204af"
   },
   "last_review": {
-    "commit": "bc3c4e8da6142acdde6df164d56f9971328b335f",
-    "at": "2026-12-26T08:36:27Z"
+    "commit": "f9d8c0e2ade565f2dbcadd416c335d3726a2d893",
+    "at": "2026-12-29T12:02:45Z"
   },
   "knowledge": {
     "at": "2026-12-26T09:15:47Z",

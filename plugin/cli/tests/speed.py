@@ -2,6 +2,7 @@
 
 `assert_linear` and `assert_same_cost` compare two inputs on the same machine
 and keep only the 10 s floor of `test_human_only.py` as a fixed limit. They
+measure CPU time, so waiting for a busy processor does not count. They
 pause the trace function while they time: coverage's C tracer (the default
 before Python 3.14) makes the guard about 4 times slower and hides a quadratic
 regular expression behind the cost of traced Python lines.
@@ -44,7 +45,7 @@ def assert_same_cost(
     func: Callable[[Any], Any],
     small: object,
     large: object,
-    timer: Callable[[], float] = time.perf_counter,
+    timer: Callable[[], float] = time.process_time,
 ) -> None:
     """Fails when `func(large)` takes 10 s, or 8 times as long as `func(small)`.
 
@@ -75,7 +76,7 @@ def assert_linear(
     func: Callable[[Any], Any],
     shape: Callable[[int], object],
     n: int,
-    timer: Callable[[], float] = time.perf_counter,
+    timer: Callable[[], float] = time.process_time,
 ) -> None:
     """Fails when `func` is not linear in the size of its input (TEST-HYGIENE-AC02).
 

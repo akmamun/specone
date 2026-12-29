@@ -144,11 +144,13 @@ in Codex, Copilot CLI and Gemini CLI.
   and with or without spaces around the sign:
   - a type between the name and `=`: `password: str = "<v>"`,
     `const apiKey: string = "<v>"`, `token: Final[str] = "<v>"`,
-    `token: str | None = "<v>"`;
-  - Go: `password := "<v>"` and `var password string = "<v>"`;
+    `token: str | None = "<v>"`, `token: str|None = "<v>"`;
+  - Go: `password := "<v>"`, `var password string = "<v>"` and
+    `const password string = "<v>"`;
   - a quoted name in square brackets: `os.environ["API_KEY"] = "<v>"`;
   - a quoted name and a default: `os.environ.setdefault("API_KEY", "<v>")`,
-    `os.getenv("API_KEY", "<v>")`;
+    `os.getenv("API_KEY", "<v>")`, `os.environ.get("API_KEY", "<v>")`; only
+    the second argument is the value;
   - a quoted name with `=>`: `'password' => '<v>'`;
   - JSON with its quotes escaped once: `{\"password\": \"<v>\"}`
 - **And** the value may hold the other kind of quote or, outside the escaped
@@ -159,13 +161,19 @@ in Codex, Copilot CLI and Gemini CLI.
 - **And** these stay exactly as they are:
   - `password := os.Getenv("DB_PASSWORD")`, `password: str = None`,
     `password: str = get_password()` and `password: str = "short"`;
-  - `os.getenv("REGION", "northwest12")`;
+  - `os.getenv("REGION", "northwest12")` and
+    `os.environ.get("REGION", "northwest12")`;
+  - `os.environ.get("API_KEY")`, `os.environ.get("API_KEY", "short")` and
+    `config.get("API_KEY", "northwest12")`;
+  - `const port string = "northwest12"` and
+    `region: str|None = "northwest12"`;
   - `def login(password: str, name: str = "northwest12")`;
   - `port: int = "northwest12"`, `'title' => 'northwest12'` and
     `{\"name\": \"northwest12\"}`;
   - `token => "northwest12"` (an arrow function);
   - `os.environ["API_KEY"] == "northwest12"` (a comparison);
-  - `The password: see docs = "northwest12"` (prose);
+  - `The password: see docs = "northwest12"` and
+    `Keep const and password rules apart = "northwest12"` (prose);
   - `if token:` with `label = "northwest12"` on the next line
 - **And** SECRET-MASK-AC01's own tests pass unchanged
 
@@ -230,29 +238,39 @@ in Codex, Copilot CLI and Gemini CLI.
   at a severity F1's waiver covers. The owner has F2 fixed or waives it.
 - AC04, a type: at most one `&`; one word of letters, digits, `_` and `.`;
   then at most one `[...]` or `<...>` part of up to 64 characters with no quote
-  or line break; then at most one `?`; then at most one ` | None`, ` | null` or
-  ` | undefined`. Anything else is not a type, so text of several words before
+  or line break; then at most one `?`; then at most one `|` with `None`, `null`
+  or `undefined`, with or without one space on each side of the `|`. Anything
+  else is not a type, so text of several words before
   a `=` is not masked. One word cannot be told from a type, so
   `if token: label = "<v>"` on one line, and text such as
   `Cache key: region = "eu-central-1"`, are masked too. This is accepted as
   the safe side.
-- AC04, as today: the last pass masks any 8 or more characters without a
-  space after the `:`. So a type of 8 or more characters becomes `***`. With
+- AC04, as today: the pass for unquoted values masks any 8 or more characters
+  without a space after the `:`. So a type of 8 or more characters becomes
+  `***`. With
   no space around the `=`, the type, the sign and the quotes may go with the
   value: `password: str="<v>"` becomes `password: ***`, and `password:="<v>");`
-  becomes `password:***`. The name stays and the value is never left readable.
+  becomes `password:***`. `password: str|None = "<v>"` becomes
+  `password: *** = "***"`. The name stays and the value is never left readable.
 - AC04, a default: the name looked at is the quoted one, or the plain name on
   the same line that the call is assigned to, so `password = os.getenv("PW",
-  "<v>")` is masked too. As today, the last pass may mask the call's first
-  part with it.
-- AC04 not in scope: other calls (`config.set(...)`), a plain name with `=>`,
+  "<v>")` is masked too. As today, the pass for unquoted values may
+  mask the call's first part with it.
+- AC04, Go: `var` or `const`, the name, one type and `=` on one line. Text
+  such as `const token text = "northwest12"` looks the same and is masked too,
+  as with `var` today.
+- `docs/security.md` drops the three forms added on 2026-12-29
+  (`os.environ.get`, a Go `const` with a type, `str|None`) from its known gaps.
+- AC04 not in scope: a Go `const ( ... )` or `var ( ... )` group, a type with
+  two or more `|`, other calls (`config.set(...)`), a plain name with `=>`,
   Go's `password, err := ...`, JSON escaped more than once, backtick and
   triple-quoted strings, joined strings, values over several lines, and names
   such as `DB_PASS`, which SECRET-MASK left out by design.
 - AC05 replaces a longer list of commands that can create a file next to the
   launcher (release audit SEC-06, FA-07): with it such a file has no effect.
-  GUARD-PROSE-AC07 refuses `touch` there as well. `specone.cmd` stays as it
-  is; the launcher's Python part protects that path too.
+  GUARD-PROSE-AC07 refuses `touch` there as well. In `specone.cmd`
+  the launcher's Python part protects that path too; CLI-INIT-AC05 starts
+  Python there by its full path (see its History, 2026-12-29).
 - Masking stays one bounded pass per form: bounded names and types, no nested
   repeats. A test feeds 1 MB of near matches of the new forms, and masking
   ends within 5 seconds of CPU time.
@@ -298,3 +316,4 @@ in Codex, Copilot CLI and Gemini CLI.
   principle on 2026-12-29. The guard's false refusals and `touch` are in
   GUARD-PROSE.
 - 2026-12-29: Done (full lane); change note changes/2026-12-29-audit-fixes.md.
+- 2026-12-29: AUDIT-FIXES-AC04 amended: v0.34: also mask the default in os.environ.get, a Go const with a type and a type such as str|None (known gaps in docs/security.md)

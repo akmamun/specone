@@ -215,3 +215,4 @@ for forced moves (decision D0051, item 5).
 - 2026-12-28: Amended by MINOR-CLEANUP: HUMAN-ONLY-AC01: with `--host codex` or `--host copilot`, the refusal of `--force` or a `gh` approval names `! <command>` first and the terminal form in brackets (MINOR-CLEANUP-AC09). AC text unchanged.
 - 2026-12-29: Amended by GUARD-PROSE-AC07: HUMAN-ONLY-AC06: the write forms also include a file argument of `touch`. AC text unchanged.
 - 2026-12-29: Amended by GUARD-CLOSE: HUMAN-ONLY-AC06: the write forms also include the output options and arguments of `mkdir`, `mktemp`, `curl`, `wget`, `tar`, `unzip`, `sort` and `find` (GUARD-CLOSE-AC02). AC text unchanged.
+- 2026-12-29: Amended by UPGRADE-CMD: HUMAN-ONLY-AC01: `specone upgrade` is one more human-only command (UPGRADE-CMD-AC05). AC text unchanged.

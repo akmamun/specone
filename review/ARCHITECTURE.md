@@ -137,7 +137,8 @@ command such as `::warning` or `::stop-commands::` (FORK-SECURITY-AC06).
 `action.yml` passes each input as an environment variable
 `SPECONE_REVIEW_<NAME>` (upper case, `-` to `_`); PR title and body are never
 put in `${{ }}` inside `run` (FORK-SECURITY-AC07). The composite steps:
-`actions/setup-python` (SHA-pinned); the build backend from
+`actions/setup-python` (SHA-pinned, `update-environment: false`, so only
+these steps use its Python and the user's job keeps its own); the build backend from
 `review/build-requirements.txt` (setuptools, hash-pinned,
 `--require-hashes`); then `pip install --no-build-isolation --no-deps
 "$GITHUB_ACTION_PATH"` and the same for `"$GITHUB_ACTION_PATH/../plugin/cli"`
@@ -376,7 +377,8 @@ the action's own body (a file name, model text) never counts.
 `summary_markers(body)` every summary marker; callers that trust the
 result pass `trailing(body)`. Text from the pull request or the model is
 written with `summary.inert` (prose: HTML, markers, mentions, `[ ] ( ) !`
-and `#` escaped), `summary.code` (code spans: `<!--` and `-->` broken by a
+and `#` escaped, bare URLs, `#12` and `GH-12` broken by a
+zero-width space), `summary.code` (code spans: `<!--` and `-->` broken by a
 zero-width space) or `summary.code_safe` (code blocks: every `<`, the `>`
 of `-->` and `@name` broken). `escape(text)` turns `<!--`, `-->`
 into `&lt;!--`, `--&gt;` and `@name` into `@​name`.
@@ -397,7 +399,8 @@ class LlmReply: text: str; input_tokens: int; output_tokens: int; cached_input_t
                 cache_write_input_tokens: int = 0     # COST-NOISE-AC06
     # Client mapping: Anthropic input_tokens, cache_creation_input_tokens,
     # cache_read_input_tokens, output_tokens; OpenAI prompt_tokens - cached_tokens,
-    # 0, prompt_tokens_details.cached_tokens, completion_tokens.
+    # 0, prompt_tokens_details.cached_tokens, completion_tokens. The output cap goes to
+    # api.openai.com as max_completion_tokens, to other endpoints as max_tokens.
 class LlmError(Exception): status: int | None; retry_after: float | None
 
 class LlmClient(Protocol):

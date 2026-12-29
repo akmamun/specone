@@ -32,17 +32,19 @@ specone is at 0.x, and every documented part is stable
 - **No runtime dependencies.** The CLI and the review Action use only the
   Python standard library. Development tools follow a 14-day release-age
   rule ([engineering standards](docs/decisions/0013-engineering-standards.md)).
-- **Four network uses.** `specone audit` sends package names and versions
+- **Five network uses.** `specone audit` sends package names and versions
   to OSV (osv.dev) and nothing else; for Go the name is the module path,
   unless it matches `GOPRIVATE`; packages from a private registry are
   never sent ([details](docs/security.md#what-the-audit-checks)). `specone approve --pr` reads the spec pull
   request and its reviews from GitHub through `gh`, with your `gh` login.
   `specone next` asks GitHub's releases API
   (`https://api.github.com/repos/visieai/specone/releases/latest`) for the
-  latest release at most once a day; it sends no project data (only the
-  header `User-Agent: specone/<version>`) and stays silent on failure. Turn
-  it off with `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false`; it
-  is off in CI. `specone pr`, only after your yes, pushes the spec branch
+  latest release at most once a day (4 hours after a failure). It sends no
+  project data, only the header `User-Agent: specone/<version>`. It reports
+  a failure only after failing on 3 or more days. Turn it off with `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false`; it
+  is off in CI. `specone upgrade`, which only a person runs, asks the same
+  API, then starts `claude`, `uv`, `pipx` or `git` with fixed arguments to
+  download the release. `specone pr`, only after your yes, pushes the spec branch
   with `git` and opens a pull request with the spec's `pr.md` through `gh`.
   No other CLI command uses the network. The optional weekly
   audit workflow runs `specone audit` in GitHub Actions.
