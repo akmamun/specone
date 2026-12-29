@@ -762,6 +762,7 @@ These gaps remain. Each one has a control that holds when the tool does not.
     - a patch after a `cd` to a folder in a variable, or in a `bash -c` string
       after a `cd` outside it
     - a patch with `git --work-tree=<folder>`, `GIT_WORK_TREE` or `GIT_DIR`
+    - in bash, a patch after a `chdir` between two `cd` words
     - a quoted name with backslash escapes in a patch header
 - `chmod` on a folder that holds the launcher or `.github/hooks/specone.json`
   (such as `.github/hooks`) is allowed; only `chmod` on those
