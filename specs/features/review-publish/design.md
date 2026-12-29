@@ -208,9 +208,9 @@ FORK-PUBLISH takes its diff from GitHub `compare`, so the 422 fallback is
 the safety net there. The SARIF category rule (`automationDetails.id`
 prefix), the review, reply, resolve and code-scanning endpoints and the
 SARIF limits are re-read in GitHub's docs before tasks 1.6 and 1.11.
-Bare URLs in model text still autolink on GitHub; `inert` cannot stop that
-without mangling text (they are not Markdown link syntax, and the comment
-says it came from a model).
+GitHub also links bare URLs, `#12` and `GH-12` in model text;
+`inert` breaks them with a zero-width space, which does not show (amended
+2026-12-29).
 
 ## Interfaces
 

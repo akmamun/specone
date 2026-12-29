@@ -105,8 +105,12 @@ runs:
   steps:
     # Third-party actions are pinned to a full commit SHA (ACTION-IO-AC01).
     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      id: python
       with:
         python-version: "3.11"
+        # Later steps of the user's job keep their own Python; the two steps
+        # below put this one first on their own PATH.
+        update-environment: false
     - name: Install specone-review and specone
       shell: bash
       # Both from this action's checkout (D0038): GITHUB_ACTION_PATH is
@@ -114,14 +118,28 @@ runs:
       # the release tag pins both. Never the unowned `specone` name on PyPI.
       # The build backend comes hash-pinned first, and the builds skip pip's
       # build isolation, so nothing unpinned is fetched (D0013).
+      env:
+        SPECONE_PYTHON: ${{ steps.python.outputs.python-path }}
       run: |
+        : "${SPECONE_PYTHON:?the setup step gave no interpreter path}"
+        unset PYTHONPATH PYTHONHOME  # the job's own modules stay out of this step
+        bin="${SPECONE_PYTHON//\\//}"
+        bin="$(cd "${bin%/*}" && pwd)"
+        export PATH="$bin:$bin/Scripts:$PATH"  # Scripts: Windows
         python -P -m pip install --quiet --disable-pip-version-check --require-hashes --no-deps -r "$GITHUB_ACTION_PATH/build-requirements.txt"
         python -P -m pip install --quiet --disable-pip-version-check --no-build-isolation --no-deps "$GITHUB_ACTION_PATH"
         python -P -m pip install --quiet --disable-pip-version-check --no-build-isolation --no-deps "$GITHUB_ACTION_PATH/../plugin/cli"
+        for name in specone specone-review; do
+          if [ ! -x "$bin/$name" ] && [ ! -x "$bin/Scripts/$name.exe" ]; then
+            echo "::error::$name is not in the folder of the action's Python; unset PIP_USER, PIP_TARGET and PIP_PREFIX"
+            exit 1
+          fi
+        done
     - name: Review
       id: review
       shell: bash
       env:
+        SPECONE_PYTHON: ${{ steps.python.outputs.python-path }}
         SPECONE_REVIEW_API_KEY: ${{ inputs.api-key }}
         SPECONE_REVIEW_LLM_PROVIDER: ${{ inputs.llm-provider }}
         SPECONE_REVIEW_LLM_BASE_URL: ${{ inputs.llm-base-url }}
@@ -140,7 +158,13 @@ runs:
         SPECONE_REVIEW_MAX_INPUT_TOKENS: ${{ inputs.max-input-tokens }}
         SPECONE_REVIEW_MAX_FILES: ${{ inputs.max-files }}
         SPECONE_REVIEW_MAX_DIFF_LINES: ${{ inputs.max-diff-lines }}
-      run: specone-review
+      run: |
+        : "${SPECONE_PYTHON:?the setup step gave no interpreter path}"
+        unset PYTHONPATH PYTHONHOME  # the job's own modules stay out of this step
+        bin="${SPECONE_PYTHON//\\//}"
+        bin="$(cd "${bin%/*}" && pwd)"
+        export PATH="$bin:$bin/Scripts:$PATH"  # Scripts: Windows
+        specone-review
     # mode: analyze writes its artifact under RUNNER_TEMP, never the workspace
     # that holds the fork's files (FORK-SECURITY-AC02). always() uploads it
     # when the gate failed the step above; the runner's own artifact token is
