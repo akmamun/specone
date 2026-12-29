@@ -80,7 +80,7 @@ class StrictReadingsAC01Test(unittest.TestCase):
 
 
 class PowerShellEqualsAC02Test(unittest.TestCase):
-    """MINOR-CLEANUP-AC02: a lone `=#` is a comment only after a `$name`."""
+    """MINOR-CLEANUP-AC02: a lone `=#` is code (amended by GUARD-HINT-AC01)."""
 
     RUN = "iex ('spec'+'one approve X')"
 
@@ -95,15 +95,8 @@ class PowerShellEqualsAC02Test(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertIn(HUMAN, reason(ps(command)))
 
-    def test_MINOR_CLEANUP_AC02_assignments_stay_comments(self) -> None:
-        for command in (
-            f"$x =# note; {self.RUN}",
-            f"$x=# note; {self.RUN}",
-            f"$env:X =# note; {self.RUN}",
-            f"$a_1 =# note; {self.RUN}",
-        ):
-            with self.subTest(command=command):
-                self.assertEqual(reason(ps(command)), "")
+    def test_MINOR_CLEANUP_AC02_option_equals_hash_is_one_word(self) -> None:
+        # GUARD-HINT-AC01 amends this AC: `$x =# note` is no longer a comment.
         self.assertIn(HUMAN, reason(ps(f"Write-Output --opt=#x; {self.RUN}")))
 
 
