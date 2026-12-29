@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-SITE-TIDY",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -325,6 +325,23 @@
       "move_index": 33,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DOCS-SITE-TIDY",
+      "command_sha256": "2aa89161168b2adf7c4daa7234b5d23736388666914d1b8a7575545264afd374",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "dfaf44f35f96211609fcf4d6c7bf1f94cd9538b4",
+      "dirty": false,
+      "duration_s": 9.34,
+      "started_at": "2026-12-29T12:41:51Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-SITE-TIDY\"\nOK: 7 modules, 200 tests, 5 workers (load 30.6 on 10 CPUs)\n",
+      "move_index": 33,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -628,6 +645,15 @@
       "at": "2026-12-29T12:41:17Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T12:42:03Z",
+      "by": "specone",
+      "note": "task tables built",
       "rework": false,
       "forced": false
     }
