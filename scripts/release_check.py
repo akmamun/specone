@@ -2,11 +2,12 @@
 
 `release_check.py --bin BIN --py PY` (run by `make release-check`) first notes
 the dirty paths of the working tree (`git status --porcelain`, once), then
-runs nine parts one after another, each with its output in its own log file
+runs ten parts one after another, each with its output in its own log file
 in one new temp folder: `make check`, `make mass`, `make tool-check`, the
 portable-skill and skill-release stale checks of `scripts/dist.py`, the dist
 size budget (`scripts/dist.py size`: files and KB, and the change since the
-previous `dist-v` tag), the changelog check (`release_check.py --changelog`:
+previous `dist-v` tag), `make dist-test` (the CLI tests on the Python that
+ships, DIST-SIZE-AC06), the changelog check (`release_check.py --changelog`:
 every spec added since the previous release tag and past implementing is
 named in `CHANGELOG.md`'s
 `[Unreleased]` section or the section of `__version__`), the findings check
@@ -47,7 +48,7 @@ Part = tuple[str, list[str], "dict[str, str] | None"]
 
 
 def parts(bin_dir: str, py: str) -> list[Part]:
-    """Returns the nine parts in run order: (name, argv, extra environment or None).
+    """Returns the ten parts in run order: (name, argv, extra environment or None).
 
     Args:
         bin_dir: The dev tools folder `make check` gets as `BIN=`.
@@ -60,6 +61,7 @@ def parts(bin_dir: str, py: str) -> list[Part]:
         ("skills-stale", [py, "scripts/dist.py", "skills", "--check", "--repo", "."], DIST_ENV),
         ("releases-stale", [py, "scripts/dist.py", "releases", "--check", "--repo", "."], DIST_ENV),
         ("dist-size", [py, "scripts/dist.py", "size", "--repo", "."], DIST_ENV),
+        ("dist-test", ["make", "dist-test", f"PY={py}"], None),
         ("changelog", [py, "scripts/release_check.py", "--changelog"], None),
         ("findings", [py, "scripts/release_check.py", "--findings"], None),
         ("release-eval", [py, "scripts/release_eval.py", "--check"], None),

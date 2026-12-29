@@ -4,7 +4,7 @@
 - Date: 2026-12-29
 - Spec: `specs/features/audit-fixes/spec.md`
 - Commit range: a156a05a..HEAD (merge base with main; the branch also holds other v0.34 work)
-- Review: 7 findings; by severity: blocker 0, major 1, minor 4, nit 2; by lens: security 4, spec-compliance 2, task 1; open 2, fixed 5, waived 0.
+- Review: 17 findings; by severity: blocker 0, major 6, minor 7, nit 4; by lens: security 8, spec-compliance 8, task 1; open 0, fixed 15, waived 2.
 
 ## What changed
 
@@ -29,7 +29,7 @@
 - The first version of the wider mask could leave the next secret on the line readable (F2 major, F3 minor). The old pattern runs first again and the wide one last; a test covers it.
 - AC04 was amended on 2026-12-29 with the owner's approval: a default in `os.environ.get(...)`, Go `const <name> string =` and a type written `str|None` are masked too.
 - `docs/security.md` and `docs/cli-json.md` were corrected after review (F5, F6).
-- Waivers: none. Forced moves: none.
+- Waivers: F16 (nit) and F17 (minor), by the owner as accepted risk: rare code forms. Forced moves: none.
 
 ## Follow-ups
 

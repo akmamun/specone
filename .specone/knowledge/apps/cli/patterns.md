@@ -160,7 +160,7 @@
 ## How owner-only commands run
 
 - Use: `plugin/skills/approve/SKILL.md:19` (a `!` block runs `owner approve --exit-zero` with words in a quoted heredoc; end word `SPECONE_OWNER_WORDS_END_<32 hex>`, the same in approve and waive, GUARD-SHELL-AC05)
-- Helper: `owner_only` (`scripts/dist.py:512`) keeps such skills out of portable copies; `owner` runs `.specone/bin/specone` only if it equals init's text (`plugin/cli/src/specone/owner.py:397`), else runs itself
+- Helper: `owner_only` (`scripts/dist.py:520`) keeps such skills out of portable copies; `owner` runs `.specone/bin/specone` only if it equals init's text (`plugin/cli/src/specone/owner.py:397`), else runs itself
 - Paths: `plugin/skills/approve/SKILL.md`, `scripts/dist.py`, `plugin/cli/src/specone/owner.py`
 
 ## How we replace an installed folder and undo a failed swap

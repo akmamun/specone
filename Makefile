@@ -7,7 +7,7 @@ REVIEW := review
 # Where the dev tools live. CI installs them on PATH and runs `make ... BIN=`.
 BIN ?= $(CURDIR)/$(VENV)/bin/
 
-.PHONY: help setup test test-spec evals lint format typecheck coverage check validate-specs no-space dist skills skill-releases release plugin-check mass bench tool-check release-check release-eval tool-live install-check security-bench security-bench-audit
+.PHONY: help setup test test-spec evals lint format typecheck coverage check validate-specs no-space dist skills skill-releases release plugin-check mass bench tool-check release-check release-eval dist-test tool-live install-check security-bench security-bench-audit
 
 # DEV-PORTABLE-AC01: the tool paths and the tests' `#!` lines cannot hold a space, and a
 # character that the shell reads as code would run. `make` checks the path itself, so the
@@ -133,6 +133,9 @@ dist:             ## Build build/dist/ and the slim dist branch from HEAD (D0029
 	PYTHONPATH=$(CLI)/src $(PY) scripts/dist.py releases --check --repo .
 	PYTHONPATH=$(CLI)/src $(PY) scripts/dist.py build --repo .
 
+dist-test:        ## Run the CLI tests on the Python that dist ships, in a copy of the repo at HEAD: make dist-test
+	PYTHONPATH=$(CLI)/src $(PY) scripts/dist_test.py --repo .
+
 skills:           ## Regenerate the portable specone-* skills from plugin/skills (INSTALL-ANY-TOOL-AC06, D0028)
 	PYTHONPATH=$(CLI)/src $(PY) scripts/dist.py skills --repo .
 
@@ -161,7 +164,7 @@ tool-check:       ## init + hand-written spec + validate for each AI tool (no mo
 
 # RELEASE-CHECK: before the release push, run every CI check that can run locally,
 # one after another; scripts/release_check.py prints failed logs and a summary.
-release-check: no-space ## check, mass, tool-check, the two stale checks, the dist size budget, the changelog, the open findings and the eval table: make release-check
+release-check: no-space ## check, mass, tool-check, the two stale checks, the dist size budget, the CLI tests on the shipped Python, the changelog, the open findings and the eval table: make release-check
 	$(PY) scripts/release_check.py --bin "$(BIN)" --py "$(PY)"
 
 # RELEASE-EVAL: owner only, after the release commit (a live run costs money; no CI
