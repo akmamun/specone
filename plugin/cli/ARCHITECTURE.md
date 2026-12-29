@@ -272,8 +272,7 @@ def walk_files(root: Path) -> Iterator[Path]
     # Secret names and non-regular files (lstat) are always dropped; yields
     # absolute paths. Never opens a file.
 def git(root: Path, *args: str) -> bytes | None   # the one git runner; None on failure
-def own_checkout_filter(root: Path) -> bool       # `git` refuses switch and worktree add
-def run_quietly(argv, cwd, *, env=None) -> tuple[int, bytes] | None  # raw pipes, 60 s
+def run_quietly(argv: list[str], cwd: Path) -> tuple[int, bytes] | None  # raw pipes, 60 s
 def is_regular_file(path: Path) -> bool           # lstat; never opens
 def read_bounded(path: Path, limit: int) -> bytes # O_NOFOLLOW|O_NONBLOCK, regular files only
 def read_text_bounded(path: Path, limit: int = 1_000_000) -> str  # UTF-8; OSError if larger
@@ -281,10 +280,11 @@ def read_text_bounded(path: Path, limit: int = 1_000_000) -> str  # UTF-8; OSErr
 
 Every read of a file specone does not write itself goes through
 `read_bounded` (no symlink, FIFO or secret name). Every git call goes
-through `git` or `run_quietly`. `git` starts no program from the
-repository's own config (SECRETS-HARDEN-TWO-AC05): fixed `-c` settings, plus
-`-c` settings built from one `git config --list --show-scope` read per
-command and folder.
+through `git` or `run_quietly`. A read through `git` starts no
+filter, hook, file monitor or signature program from the repository's own
+config (SECRETS-HARDEN-TWO-AC05): fixed `-c` settings, plus `-c` settings
+built from one config read per command and folder. `switch` and `worktree
+add` run as typed by hand.
 
 `secret_match` is the one matcher (SECRET-LIST): a name pattern matches the
 file name, a path pattern the path's last parts, a folder pattern any

@@ -2,8 +2,8 @@
 
 ## How we read git output as text
 
-- Use: `plugin/cli/src/specone/secrets.py:1506` (`git_text`: decoded, stripped; None when there is no root, git is missing, fails, times out or prints nothing)
-- Helper: add `or ""` where empty text is wanted; `-z` listings stay on raw `secrets.git`. Never start git another way: `_git_shield` (`plugin/cli/src/specone/secrets.py:1342`) turns off the programs the repository's own config names
+- Use: `plugin/cli/src/specone/secrets.py:1367` (`git_text`: decoded, stripped; None when there is no root, git is missing, fails, times out or prints nothing)
+- Helper: add `or ""` where empty text is wanted; `-z` listings stay on raw `secrets.git`. Never start git another way: `_git_shield` (`plugin/cli/src/specone/secrets.py:1291`) turns off the programs the repository's own config names
 - Paths: `plugin/cli/src/specone/secrets.py`
 
 ## How we pick a spec's base and diff

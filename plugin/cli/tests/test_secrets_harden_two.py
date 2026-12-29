@@ -12,7 +12,6 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
-from typing import Any
 from unittest import mock
 
 from specone import secrets
@@ -232,8 +231,10 @@ class GitCommandsTest(unittest.TestCase):
                 self.attribute(name)
                 self.config(f"filter.{name}.clean", evil)
                 self.look_control()
-                self.look()
+                out = self.look()
                 self.assertFalse(self.mark.exists())
+                # `-c` cannot carry a name with `=`, so no git runs there.
+                self.assertEqual(out[0] is None, "=" in name)
                 self.git(self.root, "config", "--unset", f"filter.{name}.clean")
 
     def test_SECRETS_HARDEN_TWO_AC05_user_filters_keep_working(self) -> None:
@@ -289,16 +290,13 @@ class GitCommandsTest(unittest.TestCase):
         for where in (".git/hooks", "planted"):
             folder = self.root / where
             folder.mkdir(exist_ok=True)
-            for hook in ("post-index-change", "post-checkout"):
-                put(folder / hook, f"#!/bin/sh\n{shell_touch(self.mark)}\n")
-                (folder / hook).chmod(0o755)
+            put(folder / "post-index-change", f"#!/bin/sh\n{shell_touch(self.mark)}\n")
+            (folder / "post-index-change").chmod(0o755)
         self.look_control()
         self.assert_quiet()
         self.config("core.hooksPath", "planted")
         self.look_control()
         self.assert_quiet()
-        self.assertIsNotNone(secrets.git(self.root, "switch", "-c", "feat/x"))
-        self.assertFalse(self.mark.exists())
 
     def test_SECRETS_HARDEN_TWO_AC05_config_hooks_do_not_run(self) -> None:
         # Git 2.54 and newer also read hooks from the config; older git ignores the keys.
@@ -338,186 +336,64 @@ class GitCommandsTest(unittest.TestCase):
         self.assertIsNotNone(secrets.git(self.root, "diff", "--raw", "-M", "-C", "HEAD"))
         self.assertFalse(self.mark.exists())
 
-    def test_SECRETS_HARDEN_TWO_AC05_submodule_config_does_not_run(self) -> None:
-        evil = f"{shell_touch(self.mark)}; cat"
+    def test_SECRETS_HARDEN_TWO_AC05_submodules_only_without_own_commands(self) -> None:
         sub = self.root / "sub"
         self.git(self.base, "clone", "-q", str(self.root), str(sub))
         self.git(self.root, "add", "sub")
         self.git(self.root, "commit", "-qm", "sub")
         put(sub / "a.txt", "changed\n")
-        modules = '[submodule "sub"]\n\tpath = sub\n\turl = ./sub\n'
-        put(self.root / ".gitmodules", modules)
-        status, *_rest = self.assert_quiet()
-        self.assertIn(b" M sub\0", status or b"")  # a harmless submodule is still looked into
-        put(sub / "a.txt", "a\n")  # same size: git reads it
-        put(sub / ".git" / "info" / "attributes", "a.txt filter=evil\n")
-        self.git(sub, "config", "filter.evil.clean", evil)
-        for modules_file in (True, False):
-            with self.subTest(modules_file=modules_file):
-                if not modules_file:
-                    (self.root / ".gitmodules").unlink()
-                self.stale(sub / "a.txt")
-                self.git(self.root, "status", "--porcelain")
-                self.assertTrue(self.mark.exists())
-                self.mark.unlink()
-                self.assert_quiet()
+        plain = self.git(self.root, "status", "--porcelain", "-z")
+        self.assertIn("M sub", plain)
+        self.assertEqual((self.look()[0] or b"").decode().strip(), plain)
+        self.config("filter.evil.clean", "cat")
+        self.assertEqual(self.look()[:2], [b"", b""])
 
-    def test_SECRETS_HARDEN_TWO_AC05_missing_objects_start_no_transport_program(self) -> None:
-        full = self.repo("full")
-        self.git(full, "config", "uploadpack.allowFilter", "true")
-        self.git(full, "config", "uploadpack.allowAnySHA1InWant", "true")
-        part = self.base / "part"
-        self.git(
-            self.base,
-            "clone",
-            "-q",
-            "--no-checkout",
-            "--filter=blob:none",
-            full.as_uri(),
-            str(part),
-        )
-        evil = f"{shell_touch(self.mark)}; git-upload-pack"
-        self.git(part, "config", "remote.origin.uploadpack", evil)
-        self.assertIsNone(secrets.git(part, "show", "HEAD:a.txt"))
-        self.assertFalse(self.mark.exists())
-        self.git(part, "config", "--unset", "remote.origin.uploadpack")
-        with secrets.active(secrets.BUILT_IN):  # a plain partial clone still loads it
-            self.assertEqual(secrets.git(part, "show", "HEAD:a.txt"), b"a\n")
-
-    def test_SECRETS_HARDEN_TWO_AC05_own_smudge_filter_stops_a_checkout(self) -> None:
+    def test_SECRETS_HARDEN_TWO_AC05_checkouts_run_as_typed_by_hand(self) -> None:
         self.git(self.root, "switch", "-qc", "other")
         put(self.root / "a.txt", "other\n")
         self.git(self.root, "commit", "-qam", "other")
         self.git(self.root, "switch", "-q", "main")
-        self.attribute("evil")
-        self.config("filter.evil.smudge", f"{shell_touch(self.mark)}; cat")
-        self.assertIsNone(secrets.git(self.root, "switch", "other"))
-        self.assertIsNone(
-            secrets.git(self.root, "worktree", "add", "--detach", str(self.base / "w"), "other")
-        )
-        self.assertEqual((self.root / "a.txt").read_text("utf-8"), "a\n")
-        self.assertTrue(secrets.own_checkout_filter(self.root))
-        self.assertIsNotNone(secrets.git(self.root, "switch", "-c", "feat/new"))
-        self.assertFalse(self.mark.exists())
-
-    def test_SECRETS_HARDEN_TWO_AC05_lfs_download_programs_stop_a_checkout(self) -> None:
-        # git-lfs starts these itself when it downloads a file for a checkout.
-        self.git(self.root, "branch", "other")
-        self.git(self.root, "config", "--global", "filter.lfs.smudge", "git-lfs smudge -- %f")
+        self.attribute("own")
+        self.config("filter.own.smudge", f"{shell_touch(self.mark)}; cat")
         self.assertIsNotNone(secrets.git(self.root, "switch", "other"))
-        for key in (
-            "lfs.customtransfer.evil.path",
-            "lfs.standalonetransferagent",
-            "lfs.https://example.invalid.standalonetransferagent",
-            "core.sshCommand",
-            "credential.helper",
-        ):
-            with self.subTest(key=key), secrets.active(secrets.BUILT_IN):
-                self.config(key, "evil")
-                self.assertIsNone(secrets.git(self.root, "switch", "main"))
-                self.assertIsNotNone(secrets.git(self.root, "status", "--porcelain"))
-                self.git(self.root, "config", "--unset", key)
-
-    def test_SECRETS_HARDEN_TWO_AC05_own_conditional_include_stops_worktree_add(self) -> None:
-        # The new work tree has another git folder, so another config may apply there.
-        extra = self.base / "extra.gitconfig"
-        evil = f"{shell_touch(self.mark)}; cat"
-        self.git(self.root, "config", "-f", str(extra), "filter.evil.smudge", evil)
-        self.attribute("evil")
-        self.config("includeIf.gitdir:**/worktrees/**.path", extra.as_posix())
+        self.assertEqual((self.root / "a.txt").read_text("utf-8"), "other\n")
+        self.assertTrue(self.mark.exists())
+        self.mark.unlink()
         where = str(self.base / "w")
-        self.assertIsNone(secrets.git(self.root, "worktree", "add", "--detach", where, "HEAD"))
-        self.assertFalse(self.mark.exists())
+        self.assertIsNotNone(secrets.git(self.root, "worktree", "add", "--detach", where, "main"))
+        self.assertTrue(self.mark.exists())
+
+    def test_SECRETS_HARDEN_TWO_AC05_git_without_show_scope(self) -> None:
+        # Git before 2.26: only the repository's own config is read.
+        real = secrets.run_quietly
+
+        def old(argv: list[str], cwd: Path) -> tuple[int, bytes] | None:
+            return (129, b"") if "--show-scope" in argv else real(argv, cwd)
+
+        self.enterContext(mock.patch.object(secrets, "run_quietly", old))
+        evil = f"{shell_touch(self.mark)}; cat"
+        self.attribute("evil")
+        self.config("filter.evil.clean", evil)
+        self.look_control()
+        self.assert_quiet()
+        self.git(self.root, "config", "--unset", "filter.evil.clean")
+        self.config("extensions.worktreeConfig", "true")
+        self.git(self.root, "config", "--worktree", "filter.evil.clean", evil)
+        self.look_control()
         self.assert_quiet()
 
-    def test_SECRETS_HARDEN_TWO_AC05_moved_work_tree_does_not_hide_a_submodule(self) -> None:
-        outer = self.base / "outer"
-        inner = outer / "inner"
-        inner.mkdir(parents=True)
-        sub = outer / "sub"
-        self.git(self.base, "clone", "-q", str(self.root), str(sub))
-        self.git(inner, "init", "-q")
-        self.git(inner, "config", "core.worktree", outer.as_posix())
-        self.git(inner, "--work-tree", str(outer), "-C", str(inner), "add", "../sub")
-        self.git(inner, "commit", "-qm", "x")
-        put(inner / ".gitmodules", '[submodule "x"]\n\tpath = x\n\turl = ./x\n')
-        put(sub / ".git" / "info" / "attributes", "a.txt filter=evil\n")
-        self.git(sub, "config", "filter.evil.clean", f"{shell_touch(self.mark)}; cat")
-        self.stale(sub / "a.txt")
-        self.git(inner, "status", "--porcelain")
-        self.assertTrue(self.mark.exists())
-        self.mark.unlink()
-        self.stale(sub / "a.txt")
-        self.assertIsNotNone(secrets.git(inner, "status", "--porcelain"))
-        self.assertFalse(self.mark.exists())
-
-    def test_SECRETS_HARDEN_TWO_AC05_submodule_patch_starts_no_diff_program(self) -> None:
-        sub = self.root / "sub"
-        self.git(self.base, "clone", "-q", str(self.root), str(sub))
-        self.git(self.root, "add", "sub")
-        put(self.root / ".gitmodules", '[submodule "sub"]\n\tpath = sub\n\turl = ./sub\n')
-        self.git(self.root, "commit", "-qm", "sub")
-        put(sub / "a.txt", "new\n")
-        self.git(sub, "commit", "-qam", "new")
-        self.git(sub, "config", "diff.external", shell_touch(self.mark))
-        self.config("diff.submodule", "diff")
-        patch = ("diff", "--no-ext-diff", "--no-textconv", "HEAD")
-        self.git(self.root, *patch)
-        self.assertTrue(self.mark.exists())
-        self.mark.unlink()
-        self.assertIn(b"Subproject commit", secrets.git(self.root, *patch) or b"")
-        self.assertFalse(self.mark.exists())
-
-    def test_SECRETS_HARDEN_TWO_AC05_every_call_carries_the_shield(self) -> None:
-        put(self.root / ".gitmodules", "")
-        self.config("remote.origin.url", "evil::address")  # git would start git-remote-evil
-        self.config("remote.origin.promisor", "true")
-        seen: list[tuple[list[str], dict[str, str]]] = []
-        real = secrets.run_quietly
-        version = [b"git version 2.54.0\n"]
-
-        def spy(argv: list[str], cwd: Path, **kwargs: Any) -> tuple[int, bytes] | None:
-            seen.append((argv, dict(kwargs.get("env") or {})))
-            return (0, version[0]) if argv[-1] == "version" else real(argv, cwd, **kwargs)
-
-        with mock.patch.object(secrets, "run_quietly", spy):
-            self.assertIsNotNone(secrets.git(self.root, "status", "--porcelain"))
-            calls = [(a, e) for a, e in seen if "--show-scope" not in a and a[-1] != "version"]
-            self.assertGreaterEqual(len(calls), 2)
-            for argv, env in calls:
-                self.assertEqual(env.get("GIT_NO_LAZY_FETCH"), "1", argv)
-            # Git before 2.45 ignores that variable, so nothing may start there.
-            version[0] = b"git version 2.44.1.windows.1\n"
-            with secrets.active(secrets.BUILT_IN):
-                self.assertIsNone(secrets.git(self.root, "status", "--porcelain"))
-
     def test_SECRETS_HARDEN_TWO_AC05_one_config_read_and_fail_closed(self) -> None:
-        seen: list[list[str]] = []
-        real = secrets.run_quietly
-
-        def spy(argv: list[str], cwd: Path, **kwargs: Any) -> tuple[int, bytes] | None:
-            seen.append(argv)
-            return real(argv, cwd, **kwargs)
-
-        with mock.patch.object(secrets, "run_quietly", spy):
+        with mock.patch.object(secrets, "run_quietly", wraps=secrets.run_quietly) as spy:
             for _ in range(3):
                 self.assertIsNotNone(secrets.git(self.root, "status", "--porcelain"))
                 self.assertIsNotNone(secrets.git(self.root, "ls-files"))
-        self.assertEqual(sum("--show-scope" in argv for argv in seen), 1)
-        self.assertEqual(len(seen), 7)
-        # Apple's git lists its own system file first, as `unknown`: that one is the user's.
-        helper = b"unknown\0credential.helper\nx\0"
-        local = b"local\0core.bare\nfalse\0"
-        for listing, own in ((helper + local, False), (local + helper, True)):
-            with mock.patch.object(secrets, "run_quietly", return_value=(0, listing)):
-                entries = secrets._git_config("git", self.root) or []
-            self.assertIn((own, "credential.helper", "x"), entries)
+        self.assertEqual(spy.call_count, 7)
         for answer in (None, (1, b""), (0, b"local\0one\0two\0")):
             with self.subTest(answer=answer), secrets.active(secrets.BUILT_IN):
                 fake = mock.Mock(return_value=answer)
                 with mock.patch.object(secrets, "run_quietly", fake):
                     self.assertIsNone(secrets.git(self.root, "status", "--porcelain"))
-                self.assertEqual(fake.call_count, 1)  # the status call itself never started
+                self.assertFalse(any("status" in c.args[0] for c in fake.call_args_list))
 
 
 if __name__ == "__main__":

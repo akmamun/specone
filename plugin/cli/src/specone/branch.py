@@ -18,7 +18,7 @@ from specone import secrets
 from specone.claims import Claims
 from specone.command import Result, SpeconeError, Subparsers, add_command
 from specone.project import Project
-from specone.secrets import COMMIT_RE, git, git_text, own_checkout_filter
+from specone.secrets import COMMIT_RE, git, git_text
 from specone.state import StateData, find_spec, load_state, update_state
 
 SCHEMA = "specone.branch/1"
@@ -281,12 +281,6 @@ def run(args: argparse.Namespace, project: Project) -> Result:
                 raise SpeconeError(
                     f"git could not switch to {name}: it is checked out in another worktree, "
                     f"{holder}; work there, or remove that worktree and run "
-                    f"`specone branch {spec_id}` again"
-                )
-            if action == "switch" and own_checkout_filter(root):  # SECRETS-HARDEN-TWO-AC05
-                raise SpeconeError(
-                    f"this repository's own git config sets or changes a filter command, "
-                    f"which specone does not run; run `git switch {name}` yourself, then "
                     f"`specone branch {spec_id}` again"
                 )
             raise SpeconeError(

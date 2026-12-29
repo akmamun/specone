@@ -4,8 +4,8 @@ title: Close the secret-masking, Windows path and git config gaps
 status: active
 owner: TanmoyShome
 app: cli
-code: [plugin/cli/src/specone/secrets.py, plugin/cli/src/specone/branch.py, plugin/cli/src/specone/guard.py, review/src/specone_review/secrets.py]
-tests: [plugin/cli/tests/test_secrets_harden_two.py, plugin/cli/tests/test_fix_batch_four.py, plugin/cli/tests/test_guard_shell.py, review/tests/test_review_secrets.py]
+code: [plugin/cli/src/specone/secrets.py, plugin/cli/src/specone/guard.py, review/src/specone_review/secrets.py]
+tests: [plugin/cli/tests/test_secrets_harden_two.py, plugin/cli/tests/test_guard_shell.py, review/tests/test_review_secrets.py]
 depends_on: [CLI-FINDINGS, SECRET-LIST, SECRET-GUARD, REVIEW-HARDEN, SECRET-MASK]
 last_reviewed: 2026-12-28
 ---
@@ -44,9 +44,9 @@ runs code on any `specone` command. This spec closes all four.
   shall mask everything after the BEGIN line.
 - When a path's part ends in dots or spaces or has an NTFS stream suffix,
   the system shall check the part without them.
-- When specone runs git through its shared runner, the system shall start
-  no program that the repository's own git config names, as
-  SECRETS-HARDEN-TWO-AC05 lists.
+- When specone reads a repository with git, the system shall start no file
+  monitor, filter, hook or signature program that the repository's own git
+  config names.
 
 ## Acceptance criteria
 
@@ -94,46 +94,26 @@ runs code on any `specone` command. This spec closes all four.
 - **And** the CLI and the Action give the same answer for every path in
   the REVIEW-HARDEN-AC08 cross-check
 
-### SECRETS-HARDEN-TWO-AC05: A repository's own git config starts no program
+### SECRETS-HARDEN-TWO-AC05: Reading a repository starts no program its git config names
 
 - **Given** a git repository whose own config (local, worktree, or a file
-  one of them includes) names programs, and the user's own config (system,
-  global or command line)
-- **When** specone runs git through its shared git runner (as
-  `walk_files`, `git_text` and `specone branch` do)
-- **Then** none of these from the repository starts: the `core.fsmonitor`
-  command, a `filter.<name>.clean`, `smudge` or `process` command (whatever
-  characters the name has), a hook (`.git/hooks`, `core.hooksPath` or
-  `hook.<name>.command`), and the signature program of `log.showSignature`
-- **And** a filter command from the user's own config still runs, also when
-  the repository's config replaces it; so do, in the repository's own config,
-  exactly the commands `git lfs install` writes for the filter `lfs`. But
-  when the repository's own config has an `lfs.extension.` key, no `git-lfs`
-  filter command runs, the user's own included
-- **And** `git status` and `git diff` look inside submodules only when a
-  `.gitmodules` file exists, git's top folder is the one that holds `.git`,
-  and every checked-out submodule's config can be read, is at most 5 levels
-  deep and names no filter, config hook or transport program to turn off;
-  else they report a submodule only when its commit changed
-- **And** when the repository's own config names a transport program
-  (`core.sshCommand`, `core.askPass`, `credential.helper`,
-  `remote.<name>.uploadpack` or `vcs`, a `protocol.` key, or a
-  `<helper>::` URL), git loads no missing object of a partial clone; with
-  Git older than 2.45, which cannot turn this off, no git call starts in
-  such a partial clone
-- **And** `git switch` to an existing branch and `git worktree add` do not
-  start when a `smudge` or `process` filter is turned off with no user
-  command in its place, or when a `git-lfs` one is set and the repository's
-  own config names a transport program or an LFS transfer program
-  (`lfs.customtransfer.`, `standalonetransferagent`), whether or not a file
-  uses the filter; `specone branch` then says why and names the command to
-  run by hand. `git worktree add` also does not start when that config has
-  an `includeIf`
-- **And** specone reads the config once per command and folder, and again
-  after a `git switch`; when it cannot read it, the git call fails as it
-  does without git
-- **And** in a repository with none of these settings, and no submodule
-  without a `.gitmodules` file, git gives the same output as before
+  one of them includes) names programs
+- **When** specone reads it through its shared git runner (`status`, `diff`,
+  `ls-files`, `log` and every other call but `switch` and `worktree add`)
+- **Then** no `core.fsmonitor` command, `filter.<name>` command (`clean`,
+  `smudge`, `process`), hook or `log.showSignature` program from the
+  repository starts, and git gives the same output as before when the
+  repository names no filter or `hook.<name>` command
+- **And** the user's own filters (system, global or command line) still run,
+  and so do exactly the commands `git lfs install` writes for the filter
+  `lfs` in the repository's config, unless that config names an
+  `lfs.extension.` program
+- **And** when a filter or `hook.<name>` command is turned off, `status` and
+  `diff` report a submodule only when its commit changed
+- **And** specone reads the config once per command and folder; when it
+  cannot, or cannot turn a filter off (a name with `=`), the call fails as
+  it does without git
+- **And** `git switch` and `git worktree add` run as if typed by hand
 
 ## Constraints and non-goals
 
@@ -147,24 +127,22 @@ runs code on any `specone` command. This spec closes all four.
   the same. On Linux and macOS this adds false positives only for names
   that end in a dot or space or hold a `:`, which are rare.
 - Diff programs (`diff.external`, `diff.<driver>.command` and `textconv`)
-  do not start: specone's diffs use `--name-only`, `--raw` or
-  `--no-ext-diff --no-textconv`, and `diff.submodule` is always `short`, so
-  git writes no patch from inside a submodule. Tests plant them. Merge drivers, editors,
-  pagers and aliases never start in these calls either.
+  need no setting: specone's diffs use `--name-only`, `--raw` or
+  `--no-ext-diff --no-textconv`. A test plants them.
 - A turned-off filter is not `required` either, so git reads the file as it
-  is instead of failing. Such a file looks changed to specone once git reads
-  its content again. To keep such a filter (git-crypt, for one), put its
-  commands in the user's own config: `git config --global filter.<name>...`.
-- Hooks from a hooks folder are off in every shared runner call, the user's
-  own too, because `core.hooksPath` is one setting. So `specone branch` runs
-  no `post-checkout` hook.
-- Git older than 2.26 cannot say which file a setting comes from, so
-  specone treats it like a missing git.
+  is. Such a file looks changed to specone once git reads its content again.
+  To keep the filter (git-crypt, for one), put it in the user's own config.
+- Hooks from a hooks folder are off in every read, the user's own too,
+  because `core.hooksPath` is one setting.
+- Git before 2.26 cannot say which file a setting comes from. There specone
+  reads only the repository's own config, so a user filter that the
+  repository replaces is off instead of restored.
+- Known gaps, listed in `docs/security.md`: a submodule's own config, the
+  transport programs of a partial clone, the checkouts the user asks for
+  (`specone branch`, `clean_run`), the push of `specone pr`, and `gh`.
 - Not covered: removing the Action's copy of the rules (a separate
-  proposal); the review Action's git calls, which read commits in a checkout
-  whose `.git/config` the pull request cannot write; and the push of
-  `specone pr` and the `gh` calls, which use the repository's and the user's
-  hooks and transport programs on purpose, after the user's yes.
+  proposal), and the review Action's git calls, which read commits in a
+  checkout whose `.git/config` the pull request cannot write.
 
 ## Glossary
 
@@ -174,18 +152,15 @@ runs code on any `specone` command. This spec closes all four.
 - **Submodule**: a git repository checked out inside another one.
 - **Partial clone**: a clone that loads some file contents only when needed.
 - **Transport program**: a program git starts to talk to another repository.
-- **Shared git runner**: the function `git` in the CLI's secrets module; all
-  commands call git through it.
+- **Shared git runner**: the function `git` in the CLI's secrets module.
 
 ## Open questions
 
 ## Spec review
 
-- 2026-12-29 (amend): AC05: LFS transfer programs, conditional includes, a
-  moved work tree, `diff.submodule`, the submodule listing and Git older than
-  2.45 are covered now, each with a planted test; the fail-closed rules are
-  named; the user's LFS filter clause and the Requirement are exact; Glossary
-  added. AC03: the line-break case is named.
+- 2026-12-29 (amend): AC05 covers reads only (owner's choice): submodule
+  configs, partial clones and checkouts the user asks for are known gaps.
+  Glossary added. AC03: the line-break case is named.
 
 ## History
 

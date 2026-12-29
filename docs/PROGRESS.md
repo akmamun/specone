@@ -117,8 +117,9 @@ be removed once nothing runs in them (`git worktree remove`, `git branch
 ### Decisions made 2026-12-29 (PR #165)
 
 - Merged with a merge commit. Our private key rule stays (SECRET-MASK-AC01);
-  double-quoted globs in the Node seeds (D0062); specone's git calls start no
-  program that a repository's own git config names (SECRETS-HARDEN-TWO-AC05).
+  double-quoted globs in the Node seeds (D0062); specone's git reads start no
+  program that a repository's own git config names; submodule configs,
+  partial clones and checkouts stay known gaps (SECRETS-HARDEN-TWO-AC05).
 - After the approvals: red and green runs, review and a full verify for both
   specs. The next review of DEV-PORTABLE must close F8 (fixed, not waived).
 

@@ -548,18 +548,6 @@ class MidBuildAC06Test(_BranchProject):
         self.assertEqual((code, dry["action"]), (0, "switch"), dry)
         self.assert_switched(root, base, tip)
 
-    def test_SECRETS_HARDEN_TWO_AC05_branch_names_the_turned_off_filter(self) -> None:
-        root, _base, tip = self.built()
-        git(root, "switch", "-q", "main")
-        git(root, "config", "filter.own.smudge", "cat")
-        code, out = self.branch(root)
-        self.assertEqual(code, 1, out)
-        self.assertIn("own git config sets or changes a filter command", out["error"])
-        self.assertIn(f"run `git switch {SPEC_BRANCH}` yourself", out["error"])
-        self.assertEqual(self.current(root), "main")
-        self.assertFalse((root / "src.py").exists())
-        self.assertEqual(git(root, "rev-parse", SPEC_BRANCH), tip)
-
     def test_FIX_BATCH_FOUR_AC06_merged_branch_is_recreated(self) -> None:
         # FIX-BATCH-FOUR-AC06: once merged into main, the branch is recreated from the
         # current commit and branch_base is recorded (CLI-WORKFLOW-AC09).

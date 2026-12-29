@@ -26,28 +26,24 @@ the two keep matching.
   forms in the Action's `is_secret`; both names in `_plain_name`).
   specone's own-file exemption reads the parts as written (review finding
   windows-name-replaces-raw-name).
-- AC05: `_git` adds `GIT_FIXED` (file monitor, hooks folder and signature
-  check off) to every call. `_git_shield` reads `git config --list -z
-  --show-scope` once per command and folder and `_build_shield` turns it into
-  `-c` settings: a filter command that is the repository's own goes back to
-  the user's value or to empty (with `required` off). A key that holds `=`
-  uses `--config-env`, since `-c` ends the key at the first `=`.
-  A partial clone on Git before 2.45 with an own transport program gets no
-  git call at all. `_submodules_plain` checks the submodules' own configs the same way, only
-  when `.gitmodules` exists. `specone pr`'s `git push` stays as it is
-  (FLOW-SHIP-AC02 checks its argv).
+- AC05: `_git` adds `GIT_READ` (file monitor, hooks folder and signature
+  check off) to every read. `_git_shield` reads `git config --list -z
+  --show-scope` once per command and folder and turns each filter command
+  and `hook.<name>` of the repository's own into a `-c` setting: the user's
+  value, or empty with `required` off. Git before 2.26 falls back to
+  `--local` and `--worktree`. With such a setting, `status` and `diff` get
+  `--ignore-submodules=dirty`. `switch` and `worktree add` get none of this.
 
 Rejected: OS-specific path rules (the CLI and the Action must agree); a
-fixed `-c` list for filters (the names are free text); `GIT_ATTR_SOURCE`
-(it also drops line-ending rules and leaves `.git/info/attributes`);
-`GIT_CONFIG_COUNT` (Git before 2.31 ignores it without an error).
+fixed `-c` list for filters (the names are free text); reading each
+submodule's config, stopping partial-clone transport programs and refusing
+checkouts (too large; known gaps).
 
 ## Files to change
 
 | File | Change | ACs |
 |---|---|---|
 | plugin/cli/src/specone/guard.py | code names in their Windows form | SECRETS-HARDEN-TWO-AC04 |
-| plugin/cli/src/specone/branch.py | the reason when a checkout filter is off | SECRETS-HARDEN-TWO-AC05 |
 | plugin/cli/src/specone/secrets.py | JSON keys, Bearer, cut-off key, Windows names, git shield | SECRETS-HARDEN-TWO-AC01, SECRETS-HARDEN-TWO-AC02, SECRETS-HARDEN-TWO-AC03, SECRETS-HARDEN-TWO-AC04, SECRETS-HARDEN-TWO-AC05 |
 | review/src/specone_review/secrets.py | the same masking and Windows names | SECRETS-HARDEN-TWO-AC01, SECRETS-HARDEN-TWO-AC02, SECRETS-HARDEN-TWO-AC03, SECRETS-HARDEN-TWO-AC04 |
 | plugin/cli/tests/test_secrets_harden_two.py | New: CLI tests | SECRETS-HARDEN-TWO-AC01, SECRETS-HARDEN-TWO-AC02, SECRETS-HARDEN-TWO-AC03, SECRETS-HARDEN-TWO-AC04, SECRETS-HARDEN-TWO-AC05 |
@@ -58,7 +54,7 @@ fixed `-c` list for filters (the names are free text); `GIT_ATTR_SOURCE`
 | Library or API | Version in use | How it was verified |
 |---|---|---|
 | Python stdlib `re`, `subprocess` | python >=3.11 | stack.md |
-| git `-c`, `--config-env`, `config --show-scope` | git 2.54 local | each planted command reproduced in a scratch repo, 2026-12-29 |
+| git `-c`, `config --show-scope` | git 2.54 local | each planted command reproduced in a scratch repo, 2026-12-29 |
 
 ## New dependencies
 

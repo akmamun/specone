@@ -621,14 +621,15 @@ These gaps remain. Each one has a control that holds when the tool does not.
   target ([what specone trusts](https://github.com/visieai/specone/blob/main/SECURITY.md#what-specone-trusts)).
 - The prompt suggestion for owner commands still needs the owner to accept it;
   read the suggested command before you press Enter.
-- specone's git calls start no program that a repository's own git config
-  names: file monitor, filters, hooks and signature programs are off. The
-  exact Git LFS commands and your own (global) filters still run. A file
-  with another filter set only in the repository, such as git-crypt, can
-  look changed to specone; set that filter with `git config --global` to
-  keep it. `git push` in `specone pr`, `gh` and
-  the git commands you type use the config as it is: read `.git/config` of
-  a repository you did not clone yourself.
+- When specone reads a repository with git, it starts no file monitor,
+  filter, hook or signature program that the repository's own git config
+  names. Your own filters and the standard Git LFS commands still run. A
+  file with another filter set only in the repository, such as git-crypt,
+  can look changed to specone; set that filter with `git config --global`.
+- These still use the repository's git config as it is: a submodule's own
+  config, a partial clone that loads missing files, the checkouts you ask
+  for (`specone branch` and `clean_run`), the push of `specone pr`, and
+  `gh`. Read `.git/config` of a repository you did not clone yourself.
 - The guard does not read patch text piped to `git apply` or `patch` (from
   `echo`, `printf` or any other pipe); it reads heredocs, here-strings and
   patch files inside the project. The pull request diff of proof files is the control.
