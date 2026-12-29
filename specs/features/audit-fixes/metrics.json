@@ -4,7 +4,7 @@
   "id": "AUDIT-FIXES",
   "entries": [],
   "summary": {
-    "recorded_at": "2026-12-29T07:35:29Z",
+    "recorded_at": "2026-12-29T07:39:49Z",
     "questions": 0,
     "spec_findings": 0,
     "tokens": null,
@@ -12,16 +12,16 @@
       "by_severity": {
         "blocker": 0,
         "major": 1,
-        "minor": 3,
+        "minor": 4,
         "nit": 2
       },
       "by_lens": {
         "task": 1,
         "security": 4,
-        "spec-compliance": 1
+        "spec-compliance": 2
       },
       "by_status": {
-        "open": 1,
+        "open": 2,
         "fixed": 5,
         "waived": 0
       },

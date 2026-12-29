@@ -4,7 +4,7 @@
 - Date: 2026-12-29
 - Spec: `specs/features/audit-fixes/spec.md`
 - Commit range: a156a05a..HEAD (merge base with main; the branch also holds other v0.34 work)
-- Review: 6 findings; by severity: blocker 0, major 1, minor 3, nit 2; by lens: security 4, spec-compliance 1, task 1; open 1, fixed 5, waived 0.
+- Review: 7 findings; by severity: blocker 0, major 1, minor 4, nit 2; by lens: security 4, spec-compliance 2, task 1; open 2, fixed 5, waived 0.
 
 ## What changed
 
@@ -34,3 +34,4 @@
 ## Follow-ups
 
 - F4 (minor) stays open: in `log("token:", user, password="<value>")` the older mask pattern takes the closing quote after `token:` as the start of a value, so the password stays readable. It was so before this change. It is listed under Known gaps in `docs/security.md`.
+- F7 (minor) is recorded as open: the changelog did not name this spec yet. The commit right after the done commit adds the 0.34.0 lines, because the done commit leaves `CHANGELOG.md` out.

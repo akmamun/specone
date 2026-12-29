@@ -32,7 +32,7 @@ Known gap: F4 (minor, open) and three code forms that stay unmasked are listed i
 
 ## Review
 
-Review: 6 findings; by severity: blocker 0, major 1, minor 3, nit 2; by lens: security 4, spec-compliance 1, task 1; open 1, fixed 5, waived 0.
+Review: 7 findings; by severity: blocker 0, major 1, minor 4, nit 2; by lens: security 4, spec-compliance 2, task 1; open 2, fixed 5, waived 0.
 
 ## Waivers
 
