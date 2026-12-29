@@ -8,7 +8,9 @@ names parents. Skill and doc checks match meaning on whitespace-joined text.
 
 from __future__ import annotations
 
+import functools
 import json
+import operator
 import re
 import unittest
 from pathlib import Path
@@ -610,7 +612,7 @@ class BrokenAC04(LockCase):
 
         for unit in ('"\\', opener + "q"):
             with self.subTest(start=unit):
-                assert_linear(self, read, lambda n, unit=unit: unit * n, 16_000)
+                assert_linear(self, read, functools.partial(operator.mul, unit), 16_000)
 
     def test_MORE_LOCKFILES_AC04_crlf_and_minor_lock_version(self) -> None:
         def detect(crlf: bool) -> dict[str, Any]:
