@@ -267,7 +267,8 @@
         },
         {
           "ruleId": "security/mask-gap-list-reads-complete",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The new Known gaps bullet reads as if only four forms stay readable and only saved text is affected, but the spec leaves out more forms, and the review Action sends text masked by the same rules to an AI model."
           },
@@ -296,11 +297,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Text only: say 'in forms such as these' and add that the review Action masks a diff with the same rules before it sends it to the model.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T06:56:07Z",
             "seen_commit": "e749dbfc4cb8473840f881400e9616c0b3d74283",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T06:56:23Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "e8b07d17e0bded2edec9b44184821bbdcdf5854f",
+              "at": "2026-12-29T06:56:23Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "81fff00abbc52d47576e985cb7ef507795ca01e37df7b24357027a6034c5780e"
@@ -311,12 +317,12 @@
       "properties": {
         "spec_id": "AUDIT-FIXES",
         "last_review": {
-          "commit": "e749dbfc4cb8473840f881400e9616c0b3d74283",
+          "commit": "e8b07d17e0bded2edec9b44184821bbdcdf5854f",
           "spec_sha256": "16b7b8b8cf07a32123a2840487a97be0f10f8731b7837b560259f6d7310cd3f0",
           "ac_sha256": "0cbee3a7647628cf83b9da4ee61d8feec6a2df6d2ac90fca6a5dc9de4c4226fa",
-          "at": "2026-12-29T06:56:06Z",
+          "at": "2026-12-29T06:56:23Z",
           "lenses": {
-            "security": "e749dbfc4cb8473840f881400e9616c0b3d74283",
+            "security": "e8b07d17e0bded2edec9b44184821bbdcdf5854f",
             "spec-compliance": "e749dbfc4cb8473840f881400e9616c0b3d74283"
           },
           "base_from": "last_review",
