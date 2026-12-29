@@ -8,8 +8,8 @@
 
 ## How we pick a spec's base and diff
 
-- Use: `plugin/cli/src/specone/branch.py:104` (`branch_start`: a valid recorded `branch_base`, else the merge base with `main`/`master`, or `origin/<name>` when the local one is a strict ancestor; refs are only read, never fetched)
-- Helper: lane count, review scope, task commits and `map --fill` call `branch_start`; `findings scope` (`plugin/cli/src/specone/findings.py:2215`) adds `--base`, last review, `--full`; agents never diff by hand
+- Use: `plugin/cli/src/specone/branch.py:104` (`branch_start`: recorded `branch_base`, else the merge base with `main`/`master` or a newer `origin/<name>`; never fetches)
+- Helper: lane count, review scope, task commits and `map --fill` use it; `findings scope` (`_base`, `plugin/cli/src/specone/findings.py:2207`) adds `--base`, last review, `--full`, `--task N [--fixes]`
 - Paths: `plugin/cli/src/specone/branch.py`, `plugin/cli/src/specone/findings.py`
 
 ## How we find a spec's own commits and their files
@@ -363,8 +363,8 @@
 ## How a test stays portable to Windows
 
 <!-- source: plugin/cli/tests/test_agent_loop_lock.py:58, updated: 2026-12-27 -->
-- Use: `plugin/cli/tests/test_agent_loop_lock.py:58` (a multi-line program goes to a file, run as `python <file>`, since `cmd.exe` cannot carry a multi-line `python -c`)
-- Helper: a fake home sets both `HOME` and `USERPROFILE` (`plugin/cli/tests/test_install_check.py:164`); release an in-process lock in `addCleanup` before the temp folder goes (`plugin/cli/tests/test_clean_run.py:338`)
+- Use: `plugin/cli/tests/test_agent_loop_lock.py:58` (write a multi-line program to a file; `cmd.exe` cannot carry a multi-line `python -c`)
+- Helper: a fake home sets `HOME` and `USERPROFILE` (`plugin/cli/tests/test_install_check.py:164`); free a lock in `addCleanup` first (`plugin/cli/tests/test_clean_run.py:338`)
 - Paths: `plugin/cli/tests/test_agent_loop_lock.py`, `plugin/cli/tests/test_install_check.py`, `plugin/cli/tests/test_clean_run.py`
 
 ## How a test drives a red or green run
@@ -377,15 +377,15 @@
 ## How skills share one file across a skill tree
 
 <!-- source: plugin/cli/src/specone/tools.py:574, updated: 2026-12-27 -->
-- Use: `plugin/cli/src/specone/tools.py:574` (`_sibling_links`: `SKILL_FILE_RE` turns `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/<f>` into `../specone-<skill>/<f>`; `SIBLING_CODE_RE` makes a code-span mention a Markdown link)
-- Helper: keep one copy (`plugin/skills/spec/questions.md`) and name it in code form, never as a `]( ... )` link; init writes the `specone-*` copies side by side
+- Use: `plugin/cli/src/specone/tools.py:574` (`_sibling_links` rewrites `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/<f>` to `../specone-<skill>/<f>`)
+- Helper: keep one copy (`plugin/skills/spec/questions.md`), named in code form, never as a link
 - Paths: `plugin/cli/src/specone/tools.py`, `plugin/skills/spec/questions.md`, `plugin/cli/tests/test_questions_once.py`
 
 ## How init plans and writes Codex roles
 
 <!-- source: plugin/cli/src/specone/codex_agents.py:187, updated: 2026-12-28 -->
-- Use: `plugin/cli/src/specone/codex_agents.py:187` (`plan`: seven `.codex/agents/specone-<role>.toml` from `references/<role>.md`; a hash in `SHIPPED_ROLES` is `update` via `rewrite_if_shipped` (no-follow); else `not_added`)
-- Helper: `unsafe_directory` (`plugin/cli/src/specone/codex_agents.py:170`) is the one real-folder check, also for hooks; `apply_plan` (`plugin/cli/src/specone/init.py:2008`) checks again
+- Use: `plugin/cli/src/specone/codex_agents.py:187` (`plan`: a file whose hash is in `SHIPPED_ROLES` is rewritten (no-follow), else `not_added`)
+- Helper: `unsafe_directory` (`plugin/cli/src/specone/codex_agents.py:170`) is the one real-folder check; `apply_plan` (`plugin/cli/src/specone/init.py:2008`) checks again
 - Paths: `plugin/cli/src/specone/codex_agents.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_codex_agents.py`
 
 ## How the guard hooks into Codex, Copilot CLI and Gemini CLI

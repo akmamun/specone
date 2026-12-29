@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-COST",
-  "state": "implementing",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -284,6 +284,57 @@
       "move_index": 21,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-COST",
+      "command_sha256": "cfb9b296a998e8faadec15ea3e6e01bef61a74c1f5854597affdbc0ef9655796",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3f68300b71f54a50e9ce66dadb89dcd162800f60",
+      "dirty": false,
+      "duration_s": 12.355,
+      "started_at": "2026-12-28T18:03:37Z",
+      "output_tail": "python3 scripts/test_spec.py \"REVIEW-COST\"\nOK: 3 modules, 49 tests, 3 workers\n",
+      "move_index": 22,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": null,
+      "timed_out": true,
+      "matched": false,
+      "commit": "3f68300b71f54a50e9ce66dadb89dcd162800f60",
+      "dirty": false,
+      "duration_s": 1897.421,
+      "started_at": "2026-12-28T18:03:58Z",
+      "output_tail": "",
+      "move_index": 24,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3f68300b71f54a50e9ce66dadb89dcd162800f60",
+      "dirty": false,
+      "duration_s": 1612.781,
+      "started_at": "2026-12-29T00:04:58Z",
+      "output_tail": "rc/specone_review/run.py                     451     12    112      7    96%   189, 201, 491, 564->576, 648, 745->743, 1048-1054, 1131\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/secrets.py                 246     34    106     14    84%   170, 178, 264-266, 268-270, 275, 277-291, 293-295, 326->318, 338, 354, 396-397, 413, 415-416, 472->470, 474->470, 526\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5474    251   1516    129    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-cost/spec.md: warning forced_move: REVIEW-COST: forced move reviewing -> implementing at 2026-12-28T16:39:24Z by akmamun: Owner: round 4 to add the task field so AC03 re-reviews get only task N findings\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 9 warning(s) in 256 spec(s)\n== evals ==\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/par_tests.py evals/agent evals/ab\nOK: 3 modules, 76 tests, 3 workers\n",
+      "move_index": 24,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -487,11 +538,52 @@
       "note": "Owner: keep fixing; verify round 3 was a timeout under load, not a test failure",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T18:03:50Z",
+      "by": "specone",
+      "note": "verify fix check, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-28T18:03:51Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-29T00:37:05Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "0bc6f69945c9ea71851cd9350546288cd13a6214",
   "last_review": {
     "commit": "80cbe425bd348cf8b449eb3dd84f0a6f5ca8c637",
     "at": "2026-12-28T17:14:18Z"
+  },
+  "last_sync": {
+    "commit": "3f68300b71f54a50e9ce66dadb89dcd162800f60",
+    "ac_sha256": "83e088f435dc66ced6038a18aa7a9f3b0bf54f690c99385e165e724c6a9bfef9",
+    "at": "2026-12-29T00:33:09Z"
+  },
+  "knowledge": {
+    "at": "2026-12-29T00:36:57Z",
+    "by": "specone",
+    "summary": "added patterns/review-cost.md: How a fix review narrows and still fails closed\nreplaced architecture.md: _major_guard source line 1047\nreplaced patterns.md: How we pick a spec's base and diff (names --task N [--fixes], shorter)\nshortened patterns.md and patterns/codex-role-upgrade.md entries to stay within the 8,000-token pattern budget",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 24
   }
 }

@@ -1,13 +1,13 @@
 ---
 id: REVIEW-COST
 title: Cheaper review-fix loop with the same proof
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/findings.py, docs/cli-json.md, docs/schemas/findings-scope-1.schema.json, docs/schemas/findings-fixcheck-1.schema.json, plugin/skills/implement/full-lane.md, plugin/skills/implement/when-stuck.md, plugin/agents/implementer.md, plugin/agents/reviewer-spec-compliance.md]
+code: [plugin/cli/src/specone/findings.py, docs/cli-json.md, docs/schemas/findings-scope-1.schema.json, docs/schemas/findings-fixcheck-1.schema.json, plugin/skills/implement/full-lane.md, plugin/skills/implement/when-stuck.md, plugin/agents/implementer.md, plugin/agents/reviewer-spec-compliance.md, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/codex_agents.py, plugin/cli/src/specone/templates/skills/specone-implement/full-lane.md, plugin/cli/src/specone/templates/skills/specone-implement/references/implementer.md, plugin/cli/src/specone/templates/skills/specone-implement/when-stuck.md, plugin/cli/src/specone/templates/skills/specone-review/references/reviewer-spec-compliance.md, plugin/cli/src/specone/templates/skills/specone-verify/references/reviewer-spec-compliance.md]
 tests: [plugin/cli/tests/]
 depends_on: [CLI-FINDINGS, REVIEW-LOOP, SKILL-IMPLEMENT, SKILL-REVIEW, SKILL-TRIM, SECURITY-HARDEN, FINDINGS-CLOSE]
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-29
 ---
 
 # Cheaper review-fix loop with the same proof
@@ -340,3 +340,4 @@ falls back to today's behavior when its inputs cannot be checked.
   item of `findings scope` has a `task` field (the plan task of a
   task-lens finding, else null), and a task re-review gets only the open
   findings whose task is N; AC text unchanged.
+- 2026-12-29: Done (full lane); change note changes/2026-12-29-review-cost.md.
