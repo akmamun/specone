@@ -34,7 +34,7 @@ CLI = Path("plugin/cli")
 # `module.Class.test` in plugin/cli/tests: why it cannot run on the dist form.
 SKIP: dict[str, str] = {
     "test_minor_cleanup.KnowledgeAC12Test.test_MINOR_CLEANUP_AC12_patterns_citation_current": (
-        "compares the text of source files with the hashes in the knowledge file"
+        "checks that knowledge files cite the right lines, some of them docstrings"
     ),
     "test_remove_unused.DeadGuardFunctionAC01Test."
     "test_REMOVE_UNUSED_AC01_green_missing_note_docstring_stands_alone": (
