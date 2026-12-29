@@ -730,12 +730,12 @@
       "properties": {
         "spec_id": "DOCS-SITE-TIDY",
         "last_review": {
-          "commit": "20b16ffd24db0ff475980a009639edbee1ad91f4",
-          "spec_sha256": "b4d5a0dc300b9f83f189c311503856b64aeacc2e90f48de78acd23942d8a8ce1",
+          "commit": "653887fafba72de7b4adbd92b3d19b9937415a5a",
+          "spec_sha256": "3821ae6b2cec3e9e38aa51164f24d2f2a7222f076efeaa4aa5f4e3ffa270b884",
           "ac_sha256": "b6cd26bf2376469bef514224691fe352ec026edafe01d8e21c43ca65e1fa3321",
-          "at": "2026-12-29T12:44:34Z",
+          "at": "2026-12-29T14:19:44Z",
           "lenses": {
-            "spec-compliance": "20b16ffd24db0ff475980a009639edbee1ad91f4",
+            "spec-compliance": "653887fafba72de7b4adbd92b3d19b9937415a5a",
             "security": "20b16ffd24db0ff475980a009639edbee1ad91f4"
           },
           "base_from": "last_review",

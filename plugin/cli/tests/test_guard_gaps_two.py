@@ -225,6 +225,13 @@ class VariableCliTest(unittest.TestCase):
             'sudo -u "$U" "$P" approve A': "approve",
             'timeout -s "$SIG" 5 "$P" approve A': "approve",
             'sudo -E "$P" approve A': "approve",
+            # a global flag right after the variable, the spec ID in a variable too
+            'stdbuf -oL "$P" --json approve "$ID"': "approve",
+            'stdbuf -oL "$P" --root . --json approve "$ID"': "approve",
+            'stdbuf -oL "$P" --root=. approve "$ID"': "approve",
+            'sudo -E "$P" --json approve "$ID"': "approve",
+            'env -i "$P" --json findings waive "$ID" F1': "findings waive",
+            'ionice -c3 "$P" --root "$D" approve "$ID"': "approve",
         }
         for command, name in cases.items():
             got = reason(bash(command))
@@ -252,6 +259,10 @@ class VariableCliTest(unittest.TestCase):
             'P=plugin/cli/src/specone/; "$P" map',
             'P=specone "$P" map',
             'x="$("$P" map)"; P=specone',
+            'stdbuf -oL "$TOOL" --json list "$ID"',
+            'sudo -E "$P" --json next "$ID"',
+            'sudo -u "$U" git log --json "$ID"',
+            'env -i "$NPM" --root "$D" install',
         ):
             self.assertEqual(reason(bash(command)), "", command)
 
