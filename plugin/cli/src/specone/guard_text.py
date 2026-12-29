@@ -164,7 +164,7 @@ def _word(call: str, start: int) -> Word | None:
             if at >= 0 and soft < 0:
                 soft = length + at
         elif call[index] == "\\":
-            if call[index + 1 : index + 2] in ("", "\n"):
+            if call[index + 1 : index + 2] in ("", "\n", *"$`(){}"):
                 return None
             text, index, raw = call[index + 1], index + 2, False
             soft = length if soft < 0 else soft
@@ -193,8 +193,8 @@ def _double_quoted(call: str, index: int) -> tuple[str, int, int] | None:
         elif call[index] == '"':
             return "".join(parts), soft, index + 1
         elif call[index] == "\\":
-            if call[index + 1 : index + 2] in ("", "\n"):
-                return None  # the shell takes both out: an option could start after them
+            if call[index + 1 : index + 2] in ("", "\n", "$", "`"):
+                return None  # the shell takes a line break out: an option could start there
             soft = length if soft < 0 else soft
             parts.append(call[index : index + 2])
             length += len(parts[-1])
@@ -251,7 +251,7 @@ class Rules:
     numbers: bool = False  # `-5` is an option
     groups: bool = True  # `-ab` is `-a -b`
     joined: bool = True  # `-kVALUE` is `-k VALUE`
-    stops: bool = False  # no option after the first operand
+    stops: bool = False  # an option after an operand is unclear (git stops with an error)
     early: bool = False  # a text option after an operand is unclear (some versions stop there)
     message: bool = False  # a text option may have AC04's heredoc value
     language: str = ""  # `jq` or `yq`: the first operand is a program that may load a file
@@ -676,7 +676,7 @@ def _read(words: list[Word], rules: Rules) -> Read | None:
         word = words[index]
         text = word.text
         index += 1
-        if ended or (rules.stops and operands) or not text.startswith("-") or text == "-":
+        if ended or not text.startswith("-") or text == "-":
             if word.heredoc or (not ended and word.soft == 0 and text[0] in "*?[^"):
                 return None  # `*` may become a file name that starts with `-`
             operands.append(word)
@@ -686,6 +686,8 @@ def _read(words: list[Word], rules: Rules) -> Read | None:
                 return None
             ended = True
             continue
+        if rules.stops and operands:
+            return None
         if rules.numbers and word.raw and DIGITS.fullmatch(text, 1):
             continue
         found = _long(text, rules) if text.startswith("--") else _short(text, rules)
