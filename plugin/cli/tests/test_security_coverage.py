@@ -465,7 +465,7 @@ class CoverageDocAC03(unittest.TestCase):
 
     def test_SECURITY_COVERAGE_AC03_bench_proven_classes(self) -> None:
         # SECURITY-COVERAGE-AC03: the 11 classes and the dependency case of set 1 with its
-        # date; set 2 (16 classes) not measured yet.
+        # date; set 2 (16 classes) with its date, now that the owner has run it.
         text = subsection("Bench-proven classes")
         for pattern in (
             r"11 classes",
@@ -482,7 +482,7 @@ class CoverageDocAC03(unittest.TestCase):
             r"unsafe deserialization",
             r"dependency",
             r"20\d\d-\d\d-\d\d",
-            r"bench set 2[^.]*16 classes[^.]*not measured yet",
+            r"bench set 2 measured 16 more classes on\s+20\d\d-\d\d-\d\d",
         ):
             self.assertRegex(text, re.compile(pattern, re.I))
 
