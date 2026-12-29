@@ -1,9 +1,30 @@
 {
   "schema_version": 1,
   "id": "SECRETS-HARDEN-TWO",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-29T06:40:46Z",
+    "hash": "8ab89db960097a2de27404a8b94e9c74d78fb1d04629733e24a112f15df34a8b",
+    "ac_hashes": {
+      "SECRETS-HARDEN-TWO-AC01": "1c567c519cfcbc1ebc1ef25ee9f0256ee7a1ec0c30dbb733d809144218b23e05",
+      "SECRETS-HARDEN-TWO-AC02": "ab5be5df0930b9ab3030d45d4015035a3c247cc69e59665fa21cc33b154f21b1",
+      "SECRETS-HARDEN-TWO-AC03": "381caac05946a6ea9d93245545a6d9037790e8d0353f0bebcd61568672b2dc4f",
+      "SECRETS-HARDEN-TWO-AC04": "277a65954a0c6b577968418dbf82ff0decca5938dac147b7e9f51ae72b6761d0",
+      "SECRETS-HARDEN-TWO-AC05": "7799a04f8237bd30e1e0170486c2ddb38d04c027c521bbc2838e6b3b8685930e"
+    },
+    "hash_version": 2,
+    "test_hash": "e1bc4a979f1c7f89c497a41b3463e637f958f72393fd5216cde3a370f907bf5c",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "b2f53c57b6edeef505b923cbaa73641b90b14b2347d70eefa1bc103bc8dda4a8"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -419,6 +440,15 @@
       "at": "2026-12-29T02:03:00Z",
       "by": "specone",
       "note": "Owner decisions 2026-12-29 (merge of PR 165): AC03 follows SECRET-MASK-AC01 (the BEGIN line stays, everything after it is masked); AC05 covers every program a repository's own git config names (filters, hooks, signature and transport programs, submodules), not only core.fsmonitor.",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-29T06:40:46Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

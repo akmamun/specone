@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "DEV-PORTABLE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-29T06:40:47Z",
+    "hash": "5cf7cd993a9dc96ed8263932d2000c9e968cb63d668bbae5cd701050ef1ea4be",
+    "ac_hashes": {
+      "DEV-PORTABLE-AC01": "a5c66835355ed4d446027a0f2e580ce592dcf5b9998b40e886aaba77673dbb8a",
+      "DEV-PORTABLE-AC02": "5b2734c88677e63cae82b728e355614e2ee51255cb2116d6674a65a4fe640939",
+      "DEV-PORTABLE-AC03": "3dae251f7699371f12c46a31730ac9543df117bcbece59eb9ec2022cd286e933"
+    },
+    "hash_version": 2,
+    "test_hash": "2d53cf100170e831244f18053876495f44362d5a99db07d7fcff32eac224fa58",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "03ab908724ba0f330af9949bd78ff3c7265b71c89529c41d3702bc42520b6f0b"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -482,6 +501,15 @@
       "at": "2026-12-29T02:03:01Z",
       "by": "specone",
       "note": "Owner decision 2026-12-29 (merge of PR 165): AC02 uses double-quoted globs, which also work under cmd.exe on Windows (review finding F8; its waiver does not stand), and the reason in the Purpose and D0062 is corrected.",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-29T06:40:47Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
