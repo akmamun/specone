@@ -377,9 +377,8 @@ the action's own body (a file name, model text) never counts.
 `summary_markers(body)` every summary marker; callers that trust the
 result pass `trailing(body)`. Text from the pull request or the model is
 written with `summary.inert` (prose: HTML, markers, mentions, `[ ] ( ) !`
-and `#` escaped, bare URLs, `#12`, `GH-12` and commit SHAs broken by a
-zero-width space),
-`summary.code` (code spans: `<!--` and `-->` broken by a
+and `#` escaped, bare URLs, `#12` and `GH-12` broken by a
+zero-width space), `summary.code` (code spans: `<!--` and `-->` broken by a
 zero-width space) or `summary.code_safe` (code blocks: every `<`, the `>`
 of `-->` and `@name` broken). `escape(text)` turns `<!--`, `-->`
 into `&lt;!--`, `--&gt;` and `@name` into `@​name`.

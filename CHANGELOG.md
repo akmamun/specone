@@ -151,8 +151,8 @@ The detailed log of how 0.1.0 was built is in
 - The review Action works with OpenAI's reasoning models: it sends the output
   cap to `api.openai.com` as `max_completion_tokens`. Other OpenAI-compatible
   endpoints still get `max_tokens` (COST-NOISE).
-- A bare URL, `#12`, `GH-12` or a commit SHA in the review Action's model text
-  is no longer a link, so it leaves no backlink in another issue (REVIEW-PUBLISH).
+- A bare URL, `#12` or `GH-12` in the review Action's model text is no longer
+  a link, so it leaves no backlink in another issue (REVIEW-PUBLISH).
 - `specone audit` also reads a quoted `"uses":`, `"run":` or `"ref":` key in
   a workflow (SECURITY-CHECKS).
 - The small-fix check of `specone findings fixcheck` accepts the test run

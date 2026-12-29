@@ -57,11 +57,9 @@ def no_specs(specs_path: str) -> str:
 _MARKDOWN_PUNCT_RE = re.compile(r"([\[\]()!#])")
 _ZWSP = "\u200b"
 # What GitHub links without any Markdown: a bare URL, `#12` and `GH-12` (each to an issue
-# leaves a backlink there) and a commit SHA. A zero-width space after the match breaks it.
-_AUTOLINK_RE = re.compile(
-    r"(?i)(?:https?|ftp|mailto|xmpp)(?=:)|www(?=\.)|gh(?=-\d)|#(?=\d)"
-    r"|\b[0-9a-f]{6}(?=[0-9a-f]{1,34}\b)"
-)
+# leaves a backlink there). A zero-width space after the match breaks it. A commit SHA
+# stays: it links only to a commit of the same repository and notifies nobody.
+_AUTOLINK_RE = re.compile(r"(?i)(?:https?|ftp|mailto|xmpp)(?=:)|www(?=\.)|gh(?=-\d)|#(?=\d)")
 
 
 def inert(text: str) -> str:
@@ -71,8 +69,8 @@ def inert(text: str) -> str:
     broken (`markers.escape`), and Markdown link and image syntax
     (`[ ] ( ) !`) and `#` get a backslash, so the text cannot form a live
     link, an image, an issue backlink, a marker or a mention
-    (REVIEW-PUBLISH-AC02). A bare URL, `#12`, `GH-12` and
-    a commit SHA get a zero-width space.
+    (REVIEW-PUBLISH-AC02). A bare URL, `#12` and `GH-12`
+    get a zero-width space; a commit SHA still links to that commit.
 
     Args:
         text: Untrusted text.

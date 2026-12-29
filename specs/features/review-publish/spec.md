@@ -113,4 +113,4 @@ its own comments instead of posting duplicates.
 - 2026-12-01: Changed by owner-accepted recommendation (docs/proposals/2026-12-01-e2e-review-followups.md item 2): AC04 and AC06, a reused run whose summary text and SARIF equal the last run's sends neither.
 - 2026-12-02: Moved from the fspec-review repo into this repo as `review/` ([D0038](../../../docs/decisions/0038-review-is-free-and-in-specone.md)); front matter paths now start with `review/`; "decision 000N" here means [`docs/decisions/review/`](../../../docs/decisions/review/). ACs unchanged.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
-- 2026-12-29: AC02: in model text a bare URL, `#12`, `GH-12` and a commit SHA are broken by a zero-width space, because GitHub links them and an issue link leaves a backlink there. Evidence stays as it is in its code block. AC text unchanged.
+- 2026-12-29: AC02: in model text a bare URL, `#12` and `GH-12` are broken by a zero-width space, because GitHub links them and an issue link leaves a backlink there. Evidence stays as it is in its code block. AC text unchanged.
