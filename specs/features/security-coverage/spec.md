@@ -220,3 +220,4 @@ only).
   rule IDs `pr-target-checkout` and `template-injection`). The decoys are made
   safe and the slugs widened, as AC02 already requires.
 - 2026-12-26: Done (full lane); change note changes/2026-12-26-security-coverage-2.md.
+- 2026-12-29: Amended by BENCH-DECOYS: the decoy count in AC02 is 9 instead of 5, in the seed and in the printed line. The AC text stays as approved.

@@ -37,7 +37,7 @@ None.
 
 ## Tasks
 
-1. [ ] Decoys and their reasons in both sample apps (BENCH-DECOYS-AC01).
-2. [ ] The clean app and its ground truth (BENCH-DECOYS-AC02).
-3. [ ] Clean scoring, the strict run and scenario 03 (BENCH-DECOYS-AC03).
-4. [ ] The rule in CONTRIBUTING.md and the notes in docs/security.md (BENCH-DECOYS-AC04).
+1. [x] Decoys and their reasons in both sample apps (BENCH-DECOYS-AC01).
+2. [x] The clean app and its ground truth (BENCH-DECOYS-AC02).
+3. [x] Clean scoring, the strict run and scenario 03 (BENCH-DECOYS-AC03).
+4. [x] The rule in CONTRIBUTING.md and the notes in docs/security.md (BENCH-DECOYS-AC04).

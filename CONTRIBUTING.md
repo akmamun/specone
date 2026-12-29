@@ -272,6 +272,16 @@ DOCS-PLAIN-AC04 sentence rule fails on a sentence over 40 words, and prints
   of your main model into the result (a label only). Commit the updated
   `docs/security.md`. A score below target exits 1 but does not block the
   release.
+- `make security-bench SET=clean` (BENCH-DECOYS) also runs once per release.
+  It is paid too, about US$3, and only the owner starts it. It counts the false
+  alarms on an app with no planted problem. When the scan stops early, it
+  writes no result.
+- When a benchmark run finds a real weakness that is not in the ground truth,
+  keep the measured result as it is. Fix the sample app for the next run. Add a
+  dated note under "Weaknesses we did not plan" in `docs/security.md` that
+  names the weakness and the run. Never edit the ground truth, a class rule or
+  a published number after a run to raise its score. Such a change counts only
+  from the next paid run.
 - After `make release VERSION=X.Y.Z` and before pushing the release pull
   request, run `make release-check` (RELEASE-CHECK). It runs these parts:
   - `make check`, `make mass` and `make tool-check`;
@@ -379,6 +389,7 @@ skill starts one. Start with the dry run where there is one.
 |---|---|---|---|
 | `make release-eval` | each release, after the release commit | about one agent run per scenario, six scenarios (`python3 evals/agent/runner.py <scenario> --dry-run` prints the calls) | `CHANGELOG.md`, the version's `### Evals` table |
 | `make security-bench` (`DRY=1` first) | once per release | about US$3 a run (Claude Opus 5.5, list price) | `docs/security.md`, "What the security check finds" |
+| `make security-bench SET=clean` (`DRY=1` first) | once per release | about US$3 a run | `docs/security.md`, the clean app's block |
 | `make security-bench-audit` | any time | free (OSV only, needs the network) | printed only |
 | `make tool-live` (`python3 scripts/tool_live.py --dry-run` first) | once per release, optional | under US$1.50 for the four API-priced tools; Copilot uses your plan's premium requests | `docs/install.md`, "Live checks" |
 

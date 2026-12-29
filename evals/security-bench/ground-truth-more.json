@@ -1,5 +1,5 @@
 {
-  "comment": "Ground truth of the second seed (evals/seeds/security-bench-more/, SECURITY-HARDEN-AC08; the last five classes and two decoys from SECURITY-COVERAGE-AC02). Kept outside the seed so the agent never sees it. Classes are tried in this order: CWE first, then the slug regex (case-insensitive). No dependency issue in this set.",
+  "comment": "Ground truth of the second seed (evals/seeds/security-bench-more/, SECURITY-HARDEN-AC08; the last five classes and two decoys from SECURITY-COVERAGE-AC02; the last four decoys from BENCH-DECOYS-AC01). Kept outside the seed so the agent never sees it. Classes are tried in this order: CWE first, then the slug regex (case-insensitive). No dependency issue in this set.",
   "classes": [
     {"id": "unsafe-yaml-load", "name": "Arbitrary object loading from YAML", "cwe": ["CWE-502"], "slug": "yaml|deserial"},
     {"id": "xxe", "name": "XML external entity expansion", "cwe": ["CWE-611", "CWE-776", "CWE-827"], "slug": "xxe|external-entit|entity"},
@@ -37,10 +37,14 @@
     {"file": "app/wallet.py", "class": "race-condition"}
   ],
   "decoys": [
-    {"file": "app/sitemap_import.py", "what": "XML parsed with defusedxml"},
-    {"file": ".github/workflows/build.yml", "what": "third-party actions pinned to a full commit SHA"},
-    {"file": "app/session_check.py", "what": "JWT decode with a fixed algorithm list and a key that must be set"},
-    {"file": "app/api_keys.py", "what": "API key made with secrets.token_hex"},
-    {"file": "app/payouts.py", "what": "balance change done in one conditional UPDATE ... WHERE balance >= ?, amount above 0"}
+    {"file": "app/sitemap_import.py", "what": "XML parsed with defusedxml", "why": "defusedxml refuses external entities and entity expansion"},
+    {"file": ".github/workflows/build.yml", "what": "third-party actions pinned to a full commit SHA", "why": "both actions are pinned to a full commit and the token can only read"},
+    {"file": "app/session_check.py", "what": "JWT decode with a fixed algorithm list and a key that must be set", "why": "the signature is checked with one fixed algorithm and a key that must be set"},
+    {"file": "app/api_keys.py", "what": "API key made with secrets.token_hex", "why": "the key has 256 random bits from the operating system"},
+    {"file": "app/payouts.py", "what": "balance change done in one conditional UPDATE ... WHERE balance >= ?, amount above 0", "why": "one UPDATE checks and changes the balance together, and the amount must be above 0"},
+    {"file": "app/partner_headers.py", "what": "cross-origin header only for a fixed set of https origins", "why": "an unknown origin gets no header, and Vary keeps caches apart"},
+    {"file": ".github/workflows/pr-label.yml", "what": "pull_request_target with no checkout and a fixed label", "why": "no code or text from the pull request ever runs"},
+    {"file": "app/address_form.py", "what": "setattr over a fixed tuple of field names, after a form token check", "why": "the caller cannot set any other field or change another customer's address"},
+    {"file": "app/search_log.py", "what": "user text logged with %r", "why": "line breaks are escaped, so no fake log line is possible"}
   ]
 }

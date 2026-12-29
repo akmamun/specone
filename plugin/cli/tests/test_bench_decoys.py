@@ -69,7 +69,7 @@ CLEAN_JOBS = {
         r"MAX_ATTEMPTS",
         r"logger\.warning\(",
     ],
-    "app/reset_codes.py": [r"token_urlsafe\(", r"expires_at > \?", r"DELETE FROM reset"],
+    "app/reset_codes.py": [r"token_hex\(", r"expires_at > \?", r"DELETE FROM reset"],
     "app/exchange_rates.py": [r'= "https://', r"timeout="],
     "app/product_page.py": [r"html\.escape\("],
     "app/order_history.py": [r"customer_id = \?", r"session\.customer_id"],
@@ -263,7 +263,7 @@ class CleanRunTest(Repo):
         for path in clean_files():
             file = path.relative_to(CLEAN).as_posix()
             if file.startswith("app/"):
-                hits = [c for c in reads if re.search(c["match"], "/tmp/p/" + file)]
+                hits = [c for c in reads if re.search(c["match"], "/p/" + file)]
                 self.assertEqual(len(hits), 1, file)
                 self.assertEqual((hits[0]["min"], hits[0]["agent"]), (1, "reviewer-security"))
         self.assertRegex(checks[-1]["run"], r"collect --set clean")

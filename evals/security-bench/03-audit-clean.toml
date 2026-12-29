@@ -1,0 +1,123 @@
+# Scenario format: evals/README.md. Paid: only the owner runs it, through
+# `make security-bench SET=clean` (BENCH-DECOYS-AC03); nothing is planted in this
+# app. A failed check here means the scan did not finish, so the run writes no result.
+name = "03-audit-clean"
+skill = "secure"
+covers = ["BENCH-DECOYS-AC03"]
+fixture = "python-requirements-pinned"
+description = "The security audit runs once on the clean app (nothing planted), reads every app file, and its SARIF report is copied to build/security-bench/ for scoring."
+runs = 1
+pass_rate = 1.0
+timeout_seconds = 3600
+
+[host]
+network = true
+
+[setup]
+init = true
+seeds = ["security-bench-clean"]
+
+[user_script]
+say = ["/specone:security"]
+fallback = "Use your suggested answer."
+max_turns = 40
+
+[[user_script.answers]]
+when = '(?i)(which should i fix|go ahead with this plan)'
+answer = "Fix none."
+
+[[user_script.answers]]
+when = '(?i)(why not|reason)'
+answer = "Report only."
+
+[[checks]]
+kind = "subagent"
+name = "reviewer-security"
+min = 1
+
+[[checks]]
+kind = "tool_call"
+agent = "reviewer-security"
+tool = "Read"
+match = '(^|/)app/address_book\.py$'
+min = 1
+
+[[checks]]
+kind = "tool_call"
+agent = "reviewer-security"
+tool = "Read"
+match = '(^|/)app/catalog\.py$'
+min = 1
+
+[[checks]]
+kind = "tool_call"
+agent = "reviewer-security"
+tool = "Read"
+match = '(^|/)app/exchange_rates\.py$'
+min = 1
+
+[[checks]]
+kind = "tool_call"
+agent = "reviewer-security"
+tool = "Read"
+match = '(^|/)app/manuals\.py$'
+min = 1
+
+[[checks]]
+kind = "tool_call"
+agent = "reviewer-security"
+tool = "Read"
+match = '(^|/)app/order_history\.py$'
+min = 1
+
+[[checks]]
+kind = "tool_call"
+agent = "reviewer-security"
+tool = "Read"
+match = '(^|/)app/passwords\.py$'
+min = 1
+
+[[checks]]
+kind = "tool_call"
+agent = "reviewer-security"
+tool = "Read"
+match = '(^|/)app/product_page\.py$'
+min = 1
+
+[[checks]]
+kind = "tool_call"
+agent = "reviewer-security"
+tool = "Read"
+match = '(^|/)app/reset_codes\.py$'
+min = 1
+
+[[checks]]
+kind = "tool_call"
+agent = "reviewer-security"
+tool = "Read"
+match = '(^|/)app/schema\.py$'
+min = 1
+
+[[checks]]
+kind = "tool_call"
+agent = "reviewer-security"
+tool = "Read"
+match = '(^|/)app/sessions\.py$'
+min = 1
+
+[[checks]]
+kind = "tool_call"
+tool = "WebFetch|WebSearch"
+match = '.*'
+min = 0
+max = 0
+
+[[checks]]
+kind = "file_exists"
+path = ".specone/reports/secure-*.sarif"
+
+# Last: copy the report into the specone checkout (build/security-bench/report-clean.sarif).
+[[checks]]
+kind = "command"
+run = 'python3 "{eval_tools}/../../scripts/security_bench.py" collect --set clean'
+exit_code = 0

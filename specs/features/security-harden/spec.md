@@ -450,3 +450,4 @@ security updates, and CodeQL default setup.
 - 2026-12-28: Amended by SECRET-RULE-ONE-AC02, SECRET-RULE-ONE-AC03: SECURITY-HARDEN-AC04: the skill blocks and agent lines are written by `make skills` from `scripts/blocks/secret-files.md` and checked byte for byte. AC text unchanged.
 - 2026-12-28: Amended by GUARD-GAPS-THREE: SECURITY-HARDEN-AC03, SECURITY-HARDEN-AC04: the list grows from 53 patterns to 55 (`service-account*.json`, `*-service-account*.json`) and init writes 108 built-in deny rules; the printed copies name the 55. AC text unchanged.
 - 2026-12-28: Amended by REVIEW-COST-AC07: SECURITY-HARDEN-AC04: the route skill size is measured with the secret-file list at a fixed 837 bytes per skill (SKILL-TRIM-AC01). AC text unchanged.
+- 2026-12-29: Amended by BENCH-DECOYS: the decoy count in AC08 is 9 instead of 5, in the seed and in the printed line. The AC text stays as approved.

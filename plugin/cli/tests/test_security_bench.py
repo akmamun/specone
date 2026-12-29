@@ -221,15 +221,15 @@ class GroundTruthTest(unittest.TestCase):
         self.assertEqual(sorted(names[p["class"]] for p in planted), sorted(CLASS_NAMES))
         self.assertEqual(len({p["file"] for p in planted}), 11)
 
-    def test_ac01_dependency_and_five_decoys(self) -> None:
-        """SECURITY-BENCH-AC01: requests 2.19.1 in the seed and 5 decoys of the listed kinds."""
+    def test_ac01_dependency_and_nine_decoys(self) -> None:
+        """SECURITY-BENCH-AC01: requests 2.19.1 in the seed and 9 decoys of the listed kinds."""
         data = truth()
         self.assertEqual(data["dependency"], {"package": "requests", "version": "2.19.1"})
         seed_files()
         requirements = (SEED / "requirements.txt").read_text(encoding="utf-8").splitlines()
         self.assertIn("requests==2.19.1", requirements)
         decoys = data["decoys"]
-        self.assertEqual(len(decoys), 5)
+        self.assertEqual(len(decoys), 9)
         planted = {p["file"] for p in data["planted"]}
         self.assertFalse(planted & {d["file"] for d in decoys})
         # Each decoy holds the guard that makes it correct.
@@ -353,7 +353,7 @@ class ScoreTest(Case):
         self.assertEqual(self.row(out, "Dependency")[1:4], ["1", "1", "100%"])
         self.assertEqual(self.row(out, "SQL injection")[4:], ["2", "50%"])  # decoy counts
         self.assertEqual(self.row(out, "Total")[1:5], ["12", "12", "100%", "12"])
-        self.assertIn("Decoys flagged: 1 of 5", out)
+        self.assertIn("Decoys flagged: 1 of 9", out)
 
     def test_ac03_duplicate_counts_once_and_is_no_false_positive(self) -> None:
         """SECURITY-BENCH-AC03: a second matching finding counts once, precision stays 100%."""
@@ -682,7 +682,7 @@ class DocsTest(Repo):
         section = self.section(self.doc())
         self.row(section, "SQL injection")
         self.row(section, "Dependency")
-        self.assertIn("Decoys flagged: 0 of 5", section)
+        self.assertIn("Decoys flagged: 0 of 9", section)
         self.assertRegex(section, r"\d{4}-\d{2}-\d{2}")
         self.assertIn("claude-opus-5-5", section)
         self.assertIn("9.8.7", section)

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "BENCH-DECOYS",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -26,7 +26,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=BENCH-DECOYS",
+      "command_sha256": "a3e5d0873e54fa8729cfc447e32dcf8fa34e221b378768ced436b9144a155232",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "67eb5d6db711db5c75e1e1d7f1300f8b47d0b02c",
+      "dirty": false,
+      "duration_s": 0.793,
+      "started_at": "2026-12-29T14:27:19Z",
+      "output_tail": "est merges, the owner waits until the push run on `main` passes `os-tests (macos-latest)`, then tags its merge commit on `main`: `git fetch origin && git tag vX.Y.Z <merge-sha> && git push origin vX.Y.Z` (D0058). Published tags are never deleted or moved. - The release workflow\\'s `publish` job checks this first (DEV-PORTABLE-AC03): it stops unless `os-tests (macos-latest)` passed in a run on `main` for the tagged commit. It does not wait. When that run was cancelled or is not finished, let it pass (re-run it if needed), then re-run the release workflow. Tag only the merge commit of the release pull request: a later step refuses a commit that `main` itself never pointed to, such as the head commit of a merged pull request. - The release workflow refuses a tag that is not on `main` (`scripts/dist.py check-main`) and runs `make check` and `make mass` before it publishes anything. In the repository settings, the owner set two rulesets: a tag rule, `release-tags` (no deleting, moving or force-pushing a `v*` or `dist-v*` tag), and a branch protection, `dist-branch` (no deleting or force-pushing `dist`). Only repository admins can bypass them. ### Paid evals (owner only) Each runs a real model, so it costs money; no CI job, other target or skill starts one. Start with the dry run where there is one. | Target | When | Cost | Result goes to | |---|---|---|---| | `make release-eval` | each release, after the release commit | about one agent run per scenario, six scenarios (`python3 evals/agent/runner.py <scenario> --dry-run` prints the calls) | `CHANGELOG.md`, the version\\'s `### Evals` table | | `make security-bench` (`DRY=1` first) | once per release | about US$3 a run (Claude Opus 5.5, list price) | `docs/security.md`, \"What the security check finds\" | | `make security-bench-audit` | any time | free (OSV only, needs the network) | printed only | | `make tool-live` (`python3 scripts/tool_live.py --dry-run` first) | once per release, optional | under US$1.50 for the four API-priced tools; Copilot uses your plan\\'s premium requests | `docs/install.md`, \"Live checks\" | The Go scenario (`evals/build/13-go-quick-lane.toml`, GO-FIXTURE) is the sixth `make release-eval` scenario; it needs `go` on the owner\\'s machine, or its row reads `skipped`. ## Security Report problems privately: see [SECURITY.md](SECURITY.md). **Changing the secret-file list.** The built-in patterns live in `DENYLIST` in `plugin/cli/src/specone/secrets.py`. The list text that agents and skills show lives in one source file, `scripts/blocks/secret-files.md`. A list change edits `DENYLIST`, that file, the review Action\\'s mirror (`review/src/specone_review/secrets.py`), `docs/install.md`, `docs/security.md` and the `AGENTS.md` template (`plugin/cli/src/specone/templates/AGENTS.md`), then runs `make skills`, which writes the list into every agent and skill and their portable copies. The copies in agents and skills are never edited by hand: the unit tests (`make check`), `dist.py skills --check` and `make dist` fail on a copy that differs (SECRET-RULE-ONE).'\n\n======================================================================\nFAIL: test_BENCH_DECOYS_AC04_docs_list_the_weaknesses_and_the_clean_app (tests.test_bench_decoys.HonestScoreTest.test_BENCH_DECOYS_AC04_docs_list_the_weaknesses_and_the_clean_app)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_bench_decoys.py\", line 287, in test_BENCH_DECOYS_AC04_docs_list_the_weaknesses_and_the_clean_app\n    self.assertIsNotNone(found, \"no list of accidental weaknesses\")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: unexpectedly None : no list of accidental weaknesses\n\n----------------------------------------------------------------------\nRan 12 tests in 0.132s\n\nFAILED (failures=12)\nFAILED: 1 of 1 modules failed (1 modules, 12 tests, 5 workers (load 6.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -52,6 +70,24 @@
       "at": "2026-12-29T14:24:15Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-29T14:27:19Z",
+      "by": "specone",
+      "note": "design.md written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-29T14:27:19Z",
+      "by": "specone",
+      "note": "tests first",
       "rework": false,
       "forced": false
     }

@@ -276,11 +276,11 @@ class GroundTruthAC02(unittest.TestCase):
         for item in data["classes"]:
             class_cwe(item, data["classes"])  # every class keeps a CWE of its own
 
-    def test_SECURITY_COVERAGE_AC02_five_decoys_with_token_hex_and_one_update(self) -> None:
-        # SECURITY-COVERAGE-AC02: decoys grow from 3 to 5: secrets.token_hex and one
+    def test_SECURITY_COVERAGE_AC02_nine_decoys_with_token_hex_and_one_update(self) -> None:
+        # SECURITY-COVERAGE-AC02: 9 decoys since BENCH-DECOYS, among them secrets.token_hex and one
         # conditional UPDATE ... WHERE balance >= ?.
         decoys = truth_more()["decoys"]
-        self.assertEqual(len(decoys), 5)
+        self.assertEqual(len(decoys), 9)
         texts = [seed_text(d["file"]) for d in decoys]
         self.assertTrue(any("secrets.token_hex(" in t for t in texts), "no token_hex decoy")
         update = re.compile(
@@ -339,7 +339,7 @@ class GroundTruthAC02(unittest.TestCase):
         # keep their meaning.
         base = json.loads(TRUTH_BASE.read_text(encoding="utf-8"))
         self.assertEqual((len(base["classes"]), len(base["planted"])), (11, 11))
-        self.assertEqual(len(base["decoys"]), 5)
+        self.assertEqual(len(base["decoys"]), 9)
         scorer = SCORER.read_text(encoding="utf-8")
         self.assertRegex(scorer, r"RECALL_TARGET = 0\.8\b")
         self.assertRegex(scorer, r"DECOY_RATE = 0\.1\b")
@@ -356,12 +356,12 @@ class ScoreAC02(Case):
         return self.score(results, "--truth", str(TRUTH_MORE))
 
     def test_SECURITY_COVERAGE_AC02_rows_total_16_and_decoys_of_5(self) -> None:
-        # SECURITY-COVERAGE-AC02: one row per class, a total over 16, "of 5" decoys.
+        # SECURITY-COVERAGE-AC02: one row per class, a total over 16, "of 9" decoys.
         code_, out = self.score_more(found_more())
         for item in truth_more()["classes"]:
             self.assertEqual(self.row(out, item["name"])[1:4], ["1", "1", "100%"])
         self.assertEqual(self.row(out, "Total")[1:4], ["16", "16", "100%"])
-        self.assertIn("Decoys flagged: 0 of 5", out)
+        self.assertIn("Decoys flagged: 0 of 9", out)
         self.assertEqual((code_, out.splitlines()[-1]), (0, "Targets met."))
 
     def test_SECURITY_COVERAGE_AC02_targets_13_of_16_and_no_decoy(self) -> None:
@@ -373,7 +373,7 @@ class ScoreAC02(Case):
         self.assertEqual((code_, out.splitlines()[-1]), (1, "Below target: recall"))
         decoy = truth_more()["decoys"][-1]["file"]
         code_, out = self.score_more([*found_more(), code(decoy, "x", "CWE-1")])
-        self.assertIn("Decoys flagged: 1 of 5", out)
+        self.assertIn("Decoys flagged: 1 of 9", out)
         self.assertEqual((code_, out.splitlines()[-1]), (1, "Below target: decoys"))
 
     def test_SECURITY_COVERAGE_AC02_common_rule_names_map_by_slug(self) -> None:

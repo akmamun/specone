@@ -125,11 +125,16 @@ one per class. The classes are SQL injection, command injection, code
 injection with `eval`, path traversal, XSS, a broken access check, a
 hardcoded credential, SSRF, weak password hashing, a weak random token and
 unsafe deserialization. The app also has one known-vulnerable dependency
-(`requests` 2.19.1) and 5 decoys that look risky but are correct. A scorer
+(`requests` 2.19.1) and 9 decoys that look risky but are correct. A scorer
 (`scripts/security_bench.py`) matches the check's report to a separate
 ground-truth list by file and class. Recall is the share of the 12 planted
 issues found. Precision is the share of findings that match a planted
 issue. A decoy with any finding counts as flagged.
+
+A second app covers 16 more classes and has 9 decoys of its own. A third,
+small app is the clean app: it has no planted problem, so every code finding
+there counts as a false alarm. Runs before 2026-12-29 used 5 decoys per app,
+and so do the two tables below until their next run.
 
 <!-- security-bench:start -->
 Measured on 2026-12-29 with model main (Claude Code default), specone 0.34.0, commit ee999fe9b1fd, 1 run.
@@ -157,12 +162,6 @@ Decoys flagged: 0 of 5
 
 Targets met.
 <!-- security-bench:end -->
-
-The finding in the `Other` row is a real problem that the sample app had by
-accident: its container runs as root. An earlier run on the same day found two
-more, a reset code that never expires and a mail connection that does not check
-the server's certificate; it measured 85% precision. All three are now removed
-from the app.
 
 <!-- security-bench-more:start -->
 Measured on 2026-12-26 with model main (Claude Code default), specone 0.33.0, commit d23e926e9712, 1 run.
@@ -195,15 +194,43 @@ Decoys flagged: 0 of 5
 Targets met.
 <!-- security-bench-more:end -->
 
+The clean app:
+
+<!-- security-bench-clean:start -->
+Not measured yet: the owner runs make security-bench SET=clean.
+<!-- security-bench-clean:end -->
+
+### Weaknesses we did not plan
+
+Sometimes a run finds a real weakness that got into a sample app by accident.
+It counts against the score of that run: it lowers the precision, or it raises
+the number of false alarms. We keep the measured number, fix the app for the
+next run and note it here.
+
+- 2026-12-26: two decoys of the second app, found by a run. The session check
+  fell back to an empty signing key, and the payout took a negative amount.
+  The table above is from the next run, after both were fixed.
+- 2026-12-29: two in the first app, found by a run with 85% precision. A reset
+  code did not expire, and a mail connection did not check the server's
+  certificate.
+- 2026-12-29: one more in the first app, found by the next run with 92%
+  precision. Its container ran as root.
+- 2026-12-29: two in the second app, found by reading the code and not by a
+  run. Its container ran as root, and the wallet took a negative amount.
+
+### Targets and limits
+
 Initial targets: recall of at least 80% of the 12 planted issues (at least
-10 found), and at most 1 flagged decoy per 10 decoys. With 5 decoys, that
-means none flagged. A score below target is shown and exits 1, but it does
+10 found), and at most 1 flagged decoy per 10 decoys. With 9 decoys, that
+means none flagged. The clean app should give no false alarm. A score below target is shown and exits 1, but it does
 not block a release. These are first targets, and measured runs will revise
 them.
 
 Known limits:
 
-- One small Python app; no claim about other languages or large codebases.
+- One small Python app per table; no claim about other languages or large codebases.
+- The clean app is one small app with one run. It gives no general rate of
+  false alarms.
 - One run per release. The model is not deterministic, so one run is noisy.
 - Matching is by file and class, not by line.
 - Only the classes in the two tables above are measured.
@@ -211,7 +238,8 @@ Known limits:
 - Dependency precision is not scored: an advisory for another pinned
   package is real OSV data, listed as `not planted`.
 
-How it runs: the owner runs `make security-bench` once per release. It is
+How it runs: the owner runs `make security-bench` and
+`make security-bench SET=clean` once per release. Each run is
 paid: about US$3 per run (an estimate; range US$2 to US$5) with Claude
 Opus 5.5 at list price. `make security-bench DRY=1` prints the plan and the
 cost without starting anything. `make security-bench-audit` scores only the

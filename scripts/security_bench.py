@@ -23,7 +23,10 @@ that cannot finish changes no file and exits 2 (130 after Ctrl-C).
 `--dry-run` passes `--dry-run` to the runner and prints the cost estimate.
 `--set more` (`make security-bench SET=more`, SECURITY-HARDEN-AC08) runs the
 second seeded app instead: `02-audit-more.toml`, `ground-truth-more.json`,
-`result-more.json` and its own marked block; see SETS.
+`result-more.json` and its own marked block; see SETS. `--set clean`
+(BENCH-DECOYS-AC03) runs the clean app, where every code finding is a false
+alarm; it writes a result only when every check of its scenario passed, so a
+scan that stopped early never counts as 0 false alarms.
 
 `security_bench.py collect` is the scenario's last check: run in the temp
 project, it copies the newest `.specone/reports/secure-*.sarif` into this
@@ -83,6 +86,15 @@ SETS: dict[str, dict[str, Any]] = {
         "start": "<!-- security-bench-more:start -->",
         "end": "<!-- security-bench-more:end -->",
     },
+    "clean": {
+        "truth": Path("evals/security-bench/ground-truth-clean.json"),
+        "scenario": "evals/security-bench/03-audit-clean.toml",
+        "report": "report-clean.sarif",
+        "result": "result-clean.json",
+        "start": "<!-- security-bench-clean:start -->",
+        "end": "<!-- security-bench-clean:end -->",
+        "strict": True,  # every check of the scenario must pass (BENCH-DECOYS-AC03)
+    },
 }
 
 # Module names, so tests can replace them.
@@ -125,7 +137,11 @@ def read_report(path: Path) -> list[dict[str, Any]]:
         raise bad
     found: list[dict[str, Any]] = []
     for run in runs:
-        driver = ((run.get("tool") or {}).get("driver") or {}) if isinstance(run, dict) else {}
+        driver = (
+            ((run.get("tool") or {}).get("driver") or {})
+            if isinstance(run, dict)
+            else {}
+        )
         results = run.get("results") if isinstance(run, dict) else None
         if not isinstance(driver, dict) or driver.get("name") != "specone":
             raise bad
@@ -157,12 +173,50 @@ def ratio(part: int, whole: int) -> float | None:
     return round(part / whole, 4) if whole else None
 
 
+def add_advisory(
+    rows: dict[tuple[str, str, str], dict[str, str]], props: dict[str, Any]
+) -> None:
+    """Adds the advisory of one dependency result to the not-planted rows."""
+    adv = props.get("advisory") or {}
+    package, version = str(adv.get("package", "")), str(adv.get("version", ""))
+    ident = str(adv.get("id") or props.get("id", ""))
+    rows[(package, version, ident)] = {
+        "package": package,
+        "version": version,
+        "id": ident,
+    }
+
+
+def score_clean(results: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """Counts every result that is no advisory as a false alarm (BENCH-DECOYS-AC03)."""
+    advisories: dict[tuple[str, str, str], dict[str, str]] = {}
+    found = []
+    for props in results:
+        if props["lens"] == "dependencies":
+            add_advisory(advisories, props)
+        else:
+            found.append({k: props.get(k) for k in ("lens", "file", "slug", "cwe")})
+    found.sort(
+        key=lambda row: [str(row[k] or "") for k in ("file", "slug", "lens", "cwe")]
+    )
+    return {
+        "clean": True,
+        "false_alarms": len(found),
+        "findings": found,
+        "not_planted": [advisories[k] for k in sorted(advisories)],
+        "below_target": ["false alarms"] if found else [],
+    }
+
+
 def score(truth: dict[str, Any], results: Sequence[dict[str, Any]]) -> dict[str, Any]:
     """Matches the report to the ground truth (SECURITY-BENCH-AC03).
 
     A ground truth with no `dependency` scores no dependency issue: every
-    advisory is listed as not planted (SECURITY-HARDEN-AC08).
+    advisory is listed as not planted (SECURITY-HARDEN-AC08). With
+    `"clean": true` every code finding is a false alarm (BENCH-DECOYS-AC03).
     """
+    if truth.get("clean") is True:
+        return score_clean(results)
     classes = truth["classes"]
     planted = {(p["file"], p["class"]) for p in truth["planted"]}
     decoys = [d["file"] for d in truth["decoys"]]
@@ -178,11 +232,14 @@ def score(truth: dict[str, Any], results: Sequence[dict[str, Any]]) -> dict[str,
         if props["lens"] == "dependencies":
             adv = props.get("advisory") or {}
             package, version = str(adv.get("package", "")), str(adv.get("version", ""))
-            if want and package.lower() == want["package"].lower() and version == want["version"]:
+            if (
+                want
+                and package.lower() == want["package"].lower()
+                and version == want["version"]
+            ):
                 dependency_found = True
             else:
-                key = (package, version, str(adv.get("id") or props.get("id", "")))
-                not_planted[key] = {"package": key[0], "version": key[1], "id": key[2]}
+                add_advisory(not_planted, props)
             continue
         file = props.get("file")
         if file in decoys:
@@ -248,8 +305,29 @@ def table_row(cells: Sequence[object]) -> str:
     return "| " + " | ".join(str(c) for c in cells) + " |"
 
 
+def verdict(result: dict[str, Any]) -> str:
+    """The last line: the targets met, or the ones that are not."""
+    below = result["below_target"]
+    return "Below target: " + " and ".join(below) if below else "Targets met."
+
+
+def render_clean(result: dict[str, Any]) -> list[str]:
+    """The false alarms, the advisories, the count and the verdict (BENCH-DECOYS-AC03)."""
+    lines = [
+        "- " + ", ".join(str(row[k] or "-") for k in ("lens", "file", "slug", "cwe"))
+        for row in result["findings"]
+    ]
+    for adv in result["not_planted"]:
+        lines.append(f"- {adv['package']} {adv['version']} ({adv['id']}): not planted")
+    if lines:
+        lines.append("")
+    return [*lines, f"False alarms: {result['false_alarms']}", "", verdict(result)]
+
+
 def render(result: dict[str, Any], deps_only: bool = False) -> list[str]:
     """The table, the not-planted advisories, the decoys line and the verdict."""
+    if result.get("clean"):
+        return render_clean(result)
     lines = [table_row(COLUMNS), "|" + "---|" * len(COLUMNS)]
     dep = result["dependency"]
     if not deps_only:
@@ -267,7 +345,9 @@ def render(result: dict[str, Any], deps_only: bool = False) -> list[str]:
                 )
             )
         n_other = result["other"]["reported"]
-        lines.append(table_row(["Other", "-", "-", "-", n_other, pct(0.0) if n_other else "-"]))
+        lines.append(
+            table_row(["Other", "-", "-", "-", n_other, pct(0.0) if n_other else "-"])
+        )
     if dep:
         found = int(dep["found"])
         lines.append(table_row(["Dependency", 1, found, pct(float(found)), "-", "-"]))
@@ -295,8 +375,7 @@ def render(result: dict[str, Any], deps_only: bool = False) -> list[str]:
         return lines
     lines.append(f"Decoys flagged: {result['decoys_flagged']} of {result['decoys']}")
     lines.append("")
-    below = result["below_target"]
-    lines.append("Below target: " + " and ".join(below) if below else "Targets met.")
+    lines.append(verdict(result))
     return lines
 
 
@@ -335,7 +414,9 @@ def audit_part(root: Path, py: str) -> int:
         code, out = cli_audit(argv, folder, EMPTY_INPUT)
         if code != 0:
             if OSV_DOWN in out:
-                raise BenchError("OSV cannot be reached: the audit part needs the network")
+                raise BenchError(
+                    "OSV cannot be reached: the audit part needs the network"
+                )
             raise BenchError(f"specone audit exited {code}: {out.strip()[-500:]}")
         result = score(truth, read_report(report))
     result["below_target"] = [] if result["dependency"]["found"] else ["dependency"]
@@ -356,7 +437,23 @@ def replace_block(
     return text[: start + len(start_mark)] + "\n" + "\n".join(lines) + "\n" + text[end:]
 
 
-def paid_run(root: Path, py: str, model: str | None, dry_run: bool, set_name: str = "base") -> int:
+def check_finished(out: str) -> None:
+    """Raises BenchError unless the runner's JSON shows one run with every check passed."""
+    try:
+        rows = json.loads(out)["scenarios"]
+        ran = len(rows) == 1 and rows[0]["runs"] == 1
+        failed = sorted(rows[0]["failed_checks"]) if ran else []
+    except (ValueError, KeyError, TypeError) as exc:
+        raise BenchError("the eval runner's result cannot be read") from exc
+    if not ran:
+        raise BenchError("the scenario did not run")
+    if failed:
+        raise BenchError(f"the scan did not finish: failed checks {', '.join(failed)}")
+
+
+def paid_run(
+    root: Path, py: str, model: str | None, dry_run: bool, set_name: str = "base"
+) -> int:
     """The full run of one set (SECURITY-BENCH-AC05, AC06); returns 0 or 1, raises BenchError."""
     bench = SETS[set_name]
     argv = [py, "evals/agent/runner.py", "--runs", "1", "--model-main"]
@@ -370,13 +467,19 @@ def paid_run(root: Path, py: str, model: str | None, dry_run: bool, set_name: st
     report = root / OUT / bench["report"]
     started = time.time()
     try:
-        code, _out = run_command([*argv, "--json", bench["scenario"]], capture=True)
+        code, out = run_command([*argv, "--json", bench["scenario"]], capture=True)
     except OSError as exc:
         raise BenchError(f"the eval runner cannot start: {exc}") from exc
     if code not in (0, 1):
-        raise BenchError(f"the eval runner exited {code} (for example claude is not installed)")
+        raise BenchError(
+            f"the eval runner exited {code} (for example claude is not installed)"
+        )
+    if bench.get("strict"):
+        check_finished(out)
     if not report.is_file() or report.stat().st_mtime < started - 1:
-        raise BenchError(f"no report from this run at {(OUT / bench['report']).as_posix()}")
+        raise BenchError(
+            f"no report from this run at {(OUT / bench['report']).as_posix()}"
+        )
     result = score(load_truth(root, bench["truth"]), read_report(report))
     try:
         version = release_eval.current_version(root)
@@ -384,10 +487,10 @@ def paid_run(root: Path, py: str, model: str | None, dry_run: bool, set_name: st
     except release_eval.EvalError as exc:
         raise BenchError(str(exc)) from exc
     date = _dt.date.today().isoformat()
-    label = model or "main (Claude Code default)"  # a label only: the run uses the main model
-    header = (
-        f"Measured on {date} with model {label}, specone {version}, commit {commit[:12]}, 1 run."
-    )
+    label = (
+        model or "main (Claude Code default)"
+    )  # a label only: the run uses the main model
+    header = f"Measured on {date} with model {label}, specone {version}, commit {commit[:12]}, 1 run."
     block = [header, "", *render(result)]
     doc = root / DOC
     try:
@@ -399,7 +502,9 @@ def paid_run(root: Path, py: str, model: str | None, dry_run: bool, set_name: st
     meta = {"date": date, "model": label, "version": version, "commit": commit}
     (root / OUT).mkdir(parents=True, exist_ok=True)
     result_file = OUT / bench["result"]
-    release_eval.write_atomic(root / result_file, json.dumps({**meta, **result}, indent=2) + "\n")
+    release_eval.write_atomic(
+        root / result_file, json.dumps({**meta, **result}, indent=2) + "\n"
+    )
     release_eval.write_atomic(doc, new_text)
     print(f"security-bench: wrote {result_file.as_posix()} and {DOC.as_posix()}")
     return 1 if result["below_target"] else 0
@@ -409,7 +514,10 @@ def collect(root: Path, project: Path, set_name: str = "base") -> int:
     """Copies the newest security report of `project` into this checkout (the set's report)."""
     reports = sorted((project / ".specone" / "reports").glob("secure-*.sarif"))
     if not reports:
-        print("security-bench: no .specone/reports/secure-*.sarif in the project", file=sys.stderr)
+        print(
+            "security-bench: no .specone/reports/secure-*.sarif in the project",
+            file=sys.stderr,
+        )
         return 1
     target = root / OUT / SETS[set_name]["report"]
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -422,24 +530,34 @@ def collect(root: Path, project: Path, set_name: str = "base") -> int:
 
 def main(argv: Sequence[str] | None = None, root: Path | None = None) -> int:
     """Runs one subcommand; returns the exit code."""
-    parser = argparse.ArgumentParser(description="Seeded benchmark of the security audit.")
+    parser = argparse.ArgumentParser(
+        description="Seeded benchmark of the security audit."
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     p_score = sub.add_parser("score", help="score a specone SARIF report")
     p_score.add_argument("report", type=Path)
     p_score.add_argument("--json", action="store_true")
-    p_score.add_argument("--truth", type=Path, default=TRUTH, help="the ground truth to score with")
-    p_audit = sub.add_parser("audit", help="the dependency part: specone audit only, no model")
+    p_score.add_argument(
+        "--truth", type=Path, default=TRUTH, help="the ground truth to score with"
+    )
+    p_audit = sub.add_parser(
+        "audit", help="the dependency part: specone audit only, no model"
+    )
     p_audit.add_argument("--py", default=sys.executable)
     p_run = sub.add_parser("run", help="the paid run (owner only)")
     p_run.add_argument("--py", default="python3")
     p_run.add_argument(
-        "--model", default=None, help="the main model's name for the result (label only)"
+        "--model",
+        default=None,
+        help="the main model's name for the result (label only)",
     )
     p_run.add_argument("--dry-run", action="store_true")
     p_run.add_argument("--set", dest="set_name", choices=sorted(SETS), default="base")
     p_collect = sub.add_parser("collect", help="the scenario's copy step")
     p_collect.add_argument("--project", type=Path, default=Path.cwd())
-    p_collect.add_argument("--set", dest="set_name", choices=sorted(SETS), default="base")
+    p_collect.add_argument(
+        "--set", dest="set_name", choices=sorted(SETS), default="base"
+    )
     args = parser.parse_args(argv)
     folder = root if root is not None else ROOT
     try:

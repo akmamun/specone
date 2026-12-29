@@ -186,7 +186,8 @@ install-check:    ## Every documented install path on fresh temporary HOMEs; one
 # SECURITY-BENCH: owner only (a live run costs money; no CI job, other target or skill
 # runs it) and uses the main model. DRY=1 prints the plan and the cost; MODEL=<name>
 # names that main model in the result (a label only). SET=more runs the second seeded
-# app (SECURITY-HARDEN-AC08); no SET or SET=base runs the first.
+# app (SECURITY-HARDEN-AC08), SET=clean the app with nothing planted
+# (BENCH-DECOYS-AC03); no SET or SET=base runs the first.
 security-bench:   ## Security audit once on the seeded app; recall and precision into docs/security.md (owner)
 	$(PY) scripts/security_bench.py run --py "$(PY)" $(if $(MODEL),--model "$(MODEL)") $(if $(DRY),--dry-run) $(if $(SET),--set "$(SET)")
 
