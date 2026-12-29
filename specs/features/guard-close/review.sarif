@@ -1145,7 +1145,8 @@
         },
         {
           "ruleId": "spec-compliance/chdir-loses-refusal-in-bash",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "chdir is read as a folder change, but bash has no chdir, so a write after `chdir <folder>;` runs in the old folder and is no longer refused."
           },
@@ -1174,11 +1175,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T12:24:12Z",
             "seen_commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:53:40Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "801bc9b0b698b345cfea4b9a1132dba5a06f7a69",
+              "at": "2026-12-29T12:53:40Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "7bcb533be877f999aa02b79de10bbf7794bf8cf0f1546dad697d4d999fdbbb06"
@@ -1187,7 +1193,8 @@
         },
         {
           "ruleId": "spec-compliance/remote-name-regex-quadratic",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "REMOTE_NAME takes quadratic time on a long word of O letters, so one curl call can outlast the hook's 10 s limit."
           },
@@ -1216,11 +1223,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T12:24:12Z",
             "seen_commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:53:40Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "801bc9b0b698b345cfea4b9a1132dba5a06f7a69",
+              "at": "2026-12-29T12:53:40Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "7bcb533be877f999aa02b79de10bbf7794bf8cf0f1546dad697d4d999fdbbb06"
@@ -1229,7 +1241,8 @@
         },
         {
           "ruleId": "security/chdir-loses-refusal-in-bash",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "chdir is read as a folder change, but bash has no chdir, so a write after `chdir <folder>;` runs in the old folder and is no longer refused."
           },
@@ -1258,11 +1271,16 @@
             "verified": false,
             "cwe": "CWE-436",
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T12:24:15Z",
             "seen_commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:53:41Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "801bc9b0b698b345cfea4b9a1132dba5a06f7a69",
+              "at": "2026-12-29T12:53:41Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "7bcb533be877f999aa02b79de10bbf7794bf8cf0f1546dad697d4d999fdbbb06"
@@ -1273,13 +1291,13 @@
       "properties": {
         "spec_id": "GUARD-CLOSE",
         "last_review": {
-          "commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
+          "commit": "801bc9b0b698b345cfea4b9a1132dba5a06f7a69",
           "spec_sha256": "d6c55ba18df7505ad3161a0c12d2be1787b810b97e70b6b6c523ad5ff2f6bf75",
           "ac_sha256": "84de5d9d440d9238dfb7fcbe988fb6aa5fffad33f3bfab6de55304cd21023cfd",
-          "at": "2026-12-29T12:24:14Z",
+          "at": "2026-12-29T12:53:40Z",
           "lenses": {
-            "spec-compliance": "811ff2ed661ff688fcf763c5703d4d2608829e62",
-            "security": "811ff2ed661ff688fcf763c5703d4d2608829e62"
+            "spec-compliance": "801bc9b0b698b345cfea4b9a1132dba5a06f7a69",
+            "security": "801bc9b0b698b345cfea4b9a1132dba5a06f7a69"
           },
           "base_from": "last_review",
           "dirty_lenses": []

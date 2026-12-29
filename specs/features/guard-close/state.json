@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-CLOSE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -341,10 +341,19 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-29T12:53:42Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
-    "at": "2026-12-29T12:24:14Z"
+    "commit": "801bc9b0b698b345cfea4b9a1132dba5a06f7a69",
+    "at": "2026-12-29T12:53:40Z"
   }
 }
