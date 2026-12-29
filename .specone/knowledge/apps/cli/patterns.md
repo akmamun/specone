@@ -2,8 +2,8 @@
 
 ## How we read git output as text
 
-- Use: `plugin/cli/src/specone/secrets.py:1407` (`git_text`: decoded, stripped; None when there is no root, git is missing, fails, times out or prints nothing)
-- Helper: add `or ""` where empty text is wanted; `-z` listings stay on raw `secrets.git`. Never start git another way: `_git_shield` (`plugin/cli/src/specone/secrets.py:1323`) turns off the programs the repository's own config names
+- Use: `plugin/cli/src/specone/secrets.py:1422` (`git_text`: decoded, stripped; None when there is no root, git is missing, fails, times out or prints nothing)
+- Helper: add `or ""` where empty text is wanted; `-z` listings stay on raw `secrets.git`. Never start git another way: `_git_shield` (`plugin/cli/src/specone/secrets.py:1338`) turns off the programs the repository's own config names
 - Paths: `plugin/cli/src/specone/secrets.py`
 
 ## How we pick a spec's base and diff
@@ -134,15 +134,15 @@
 
 ## How the guard finds human-only commands
 
-<!-- source: plugin/cli/src/specone/guard.py:2146, updated: 2026-12-29 -->
-- Use: `plugin/cli/src/specone/guard.py:980` (`HUMAN_ONLY`; a new human-only command needs an entry)
+<!-- source: plugin/cli/src/specone/guard.py:2147, updated: 2026-12-29 -->
+- Use: `plugin/cli/src/specone/guard.py:981` (`HUMAN_ONLY`; a new human-only command needs an entry)
 - Helper: `_human_only` reads the parts once, in order; `_CliNames` tracks the CLI kept in a shell variable, as a view, never copied. Keep `_raw_human_only` and `_gh_review_approves` linear (CWE-407); the CLI sets `allow_abbrev` off
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/cli.py`
 
 ## How the guard tells prose heredocs from commands
 
-<!-- source: plugin/cli/src/specone/guard.py:635, updated: 2026-12-29 -->
-- Use: `plugin/cli/src/specone/guard.py:635` (`_text_heredocs` drops a body only when every command is a `_text_reader`; `_notes_call` first rewrites wider forms to plain ones)
+<!-- source: plugin/cli/src/specone/guard.py:636, updated: 2026-12-29 -->
+- Use: `plugin/cli/src/specone/guard.py:636` (`_text_heredocs` drops a body only when every command is a `_text_reader`; `_notes_call` first rewrites wider forms to plain ones)
 - Helper: a path named in a dropped body still counts, except for `specone findings add`. Add a reader only with a bypass test
 - Paths: `plugin/cli/src/specone/guard.py`
 
@@ -153,7 +153,7 @@
 
 ## How the guard reads word forms and drive paths
 
-- Use: `plugin/cli/src/specone/guard.py:1197` (`_expand_words` with one budget per command; past it a specone command is too complex)
+- Use: `plugin/cli/src/specone/guard.py:1198` (`_expand_words` with one budget per command; past it a specone command is too complex)
 - Helper: limits `MAX_BRACE_WORDS`, `MAX_BRACE_STEPS`, `MAX_BRACE_MARKS`; `_ansi_c` decodes `$'...'`; `_cli_name` matches any case and `.exe`/`.cmd`; drive paths via `_absolute`, never `posixpath.isabs`
 - Paths: `plugin/cli/src/specone/guard.py`
 
@@ -226,7 +226,7 @@
 ## How we search for secret values fast
 
 - Use: `plugin/cli/src/specone/audit_checks.py:206` (`find_values`: each `secrets.SECRET_VALUE_KINDS` pattern searched on its own, leftmost non-overlapping)
-- Helper: add a new secret format to `SECRET_VALUE_KINDS` (`plugin/cli/src/specone/secrets.py:172`) only; never run the joined regex over whole files (19 s here)
+- Helper: add a new secret format to `SECRET_VALUE_KINDS` (`plugin/cli/src/specone/secrets.py:173`) only; never run the joined regex over whole files (19 s here)
 - Paths: `plugin/cli/src/specone/audit_checks.py`, `plugin/cli/src/specone/secrets.py`, `plugin/cli/tests/test_audit_safe_install.py`, `plugin/cli/tests/test_more_lockfiles.py`
 
 ## How we add a security problem class
@@ -375,8 +375,8 @@
 
 ## How the guard hooks into Codex, Copilot CLI and Gemini CLI
 
-<!-- source: plugin/cli/src/specone/guard.py:4932, updated: 2026-12-29 -->
-- Use: `plugin/cli/src/specone/guard.py:4932` (`host_payloads` maps via `HOST_SHELLS` to Claude Code payloads, one per `apply_patch` path; `host_deny` writes the deny form)
+<!-- source: plugin/cli/src/specone/guard.py:5033, updated: 2026-12-29 -->
+- Use: `plugin/cli/src/specone/guard.py:5033` (`host_payloads` maps via `HOST_SHELLS` to Claude Code payloads, one per `apply_patch` path; `host_deny` writes the deny form)
 - Helper: `guard_hook_file` (`plugin/cli/src/specone/init.py:1205`) adds or updates one entry (`GUARD_HOOK_MATCHERS`, fail-open). A new tool needs `HOST_SHELLS`, a matcher, documented fields
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_host_file_tools.py`
 
@@ -394,8 +394,8 @@
 
 ## How the two secret mask copies stay in step
 
-- Use: `plugin/cli/src/specone/secrets.py:319` (`_MASK_PASSES`; the review Action's `secrets.py` runs the same table)
-- Helper: a new pass goes in both tables (MINOR-CLEANUP-AC05 test), after `SECRET_ASSIGN_RE`; `SECRET_ASSIGN_WIDE_RE` stays last, so no pass uncovers a masked value. `windows_name` (`plugin/cli/src/specone/secrets.py:949`) adds a second path check in both, never a replacement
+- Use: `plugin/cli/src/specone/secrets.py:320` (`_MASK_PASSES`; the review Action's `secrets.py` runs the same table)
+- Helper: a new pass goes in both tables (MINOR-CLEANUP-AC05 test), after `SECRET_ASSIGN_RE`; `SECRET_ASSIGN_WIDE_RE` stays last, so no pass uncovers a masked value. `windows_name` (`plugin/cli/src/specone/secrets.py:964`) adds a second path check in both, never a replacement
 - Paths: `plugin/cli/src/specone/secrets.py`, `review/src/specone_review/secrets.py`
 
 ## How a maintainer script runs git in a temp project
