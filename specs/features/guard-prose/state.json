@@ -1,9 +1,32 @@
 {
   "schema_version": 1,
   "id": "GUARD-PROSE",
-  "state": "spec_review",
+  "state": "verifying",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-29T06:40:45Z",
+    "hash": "dfc94eb9c25f9bd1b4e233171ebc135d92e9387aa9554b62e8eaa435745afec5",
+    "ac_hashes": {
+      "GUARD-PROSE-AC01": "8fc8981fe70dcc22216871a7b8b1ec4431d5bb2870aadb65b76a915b29a73c0b",
+      "GUARD-PROSE-AC02": "2b8206f6f2959f2fbe869168e573356dab264a4bd457b373e4ebf6fb2c1d5ad2",
+      "GUARD-PROSE-AC03": "2198fedff8cfaa6fded6d17ca1f43aba190bb9ed12d906ca29e0be3607b497b5",
+      "GUARD-PROSE-AC04": "f21992d320f94b4da5c779aa613133f8b8e1bb1125789a017ad010713f02d0c5",
+      "GUARD-PROSE-AC05": "b5f9891461acebfbcc4bf347510a87936cac96fa75074fdc745dc8302e2d2283",
+      "GUARD-PROSE-AC06": "e08f7efd97037059c3e7ce5b6119867bb6e6f4a9885f95d13356af3880df35a2",
+      "GUARD-PROSE-AC07": "56c88c026151afde206e1b25fea56a8e9b983ae49336efcca69af3bba1e979ae"
+    },
+    "hash_version": 2,
+    "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -159,6 +182,23 @@
       "move_index": 13,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "cf0d4127edc737bedf83656f81d1b90ebf3bf886",
+      "duration_s": 884.816,
+      "started_at": "2026-12-29T05:42:48Z",
+      "output_tail": "---------------------------------------\nTOTAL                                        5514    251   1532    130    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/audit-fixes/spec.md:65: warning untested_ac: AUDIT-FIXES-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains AUDIT-FIXES-AC01.\nspecs/features/audit-fixes/spec.md:89: warning untested_ac: AUDIT-FIXES-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains AUDIT-FIXES-AC02.\nspecs/features/audit-fixes/spec.md:102: warning untested_ac: AUDIT-FIXES-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains AUDIT-FIXES-AC03.\nspecs/features/audit-fixes/spec.md:136: warning untested_ac: AUDIT-FIXES-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains AUDIT-FIXES-AC04.\nspecs/features/audit-fixes/spec.md:172: warning untested_ac: AUDIT-FIXES-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains AUDIT-FIXES-AC05.\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-cost/spec.md: warning forced_move: REVIEW-COST: forced move reviewing -> implementing at 2026-12-28T16:39:24Z by akmamun: Owner: round 4 to add the task field so AC03 re-reviews get only task N findings\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 14 warning(s) in 259 spec(s)\n== evals ==\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/par_tests.py evals/agent evals/ab\nOK: 3 modules, 76 tests, 3 workers\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 17,
+      "proven_by": "GUARD-PROSE"
     }
   ],
   "history": [
@@ -295,6 +335,25 @@
       "by": "specone",
       "note": "AC06: the guard may refuse more unclear calls than listed; the build is stricter in rare forms (spec sync)",
       "rework": true,
+      "forced": false,
+      "amend_source": "GUARD-PROSE"
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-29T06:40:45Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "verifying",
+      "at": "2026-12-29T06:40:45Z",
+      "by": "akmamun",
+      "note": "amend proof from GUARD-PROSE",
+      "rework": false,
       "forced": false,
       "amend_source": "GUARD-PROSE"
     }
