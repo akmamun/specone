@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DEV-PORTABLE",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -670,6 +670,24 @@
       "at": "2026-12-29T10:53:02Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-29T10:54:45Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-29T10:55:40Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }

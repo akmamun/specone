@@ -7,6 +7,7 @@ AC04: the release rules in CONTRIBUTING.md name the check.
 RELEASE-EVAL-AC05 adds release-eval, the last part.
 AC01 (amended 2026-12-23): the changelog part runs after releases-stale.
 DIST-SIZE-AC01 adds dist-size, after releases-stale and before changelog.
+AC05: the findings part, after changelog, fails while a spec of the release has an open finding.
 """
 
 from __future__ import annotations
@@ -35,6 +36,7 @@ NAMES = [
     "releases-stale",
     "dist-size",
     "changelog",
+    "findings",
     "release-eval",
 ]
 SUMMARY = re.compile(rf"^({'|'.join(NAMES)}): (ok|FAILED)$")
@@ -159,7 +161,8 @@ class PartsAndOrder(unittest.TestCase):
         self.assertEqual(got[4][1], ["/p", "scripts/dist.py", "releases", "--check", "--repo", "."])
         self.assertEqual(got[5][1], ["/p", "scripts/dist.py", "size", "--repo", "."])
         self.assertEqual(got[6][1], ["/p", "scripts/release_check.py", "--changelog"])
-        self.assertEqual(got[7][1], ["/p", "scripts/release_eval.py", "--check"])
+        self.assertEqual(got[7][1], ["/p", "scripts/release_check.py", "--findings"])
+        self.assertEqual(got[8][1], ["/p", "scripts/release_eval.py", "--check"])
         for part in got[3:6]:
             self.assertEqual((part[2] or {}).get("PYTHONPATH"), "plugin/cli/src")
         for part in [*got[:3], *got[6:]]:
@@ -285,6 +288,134 @@ class ChangelogPart(unittest.TestCase):
             with self.subTest(section=bool(section)):
                 proc = self.changelog(self.repo(unreleased, section))
                 self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+
+def sarif(*findings: tuple[str, str, str]) -> str:
+    """A review.sarif with (id, severity, status) findings, in the shape specone writes."""
+    results = [
+        {
+            "properties": {
+                "id": found,
+                "severity": severity,
+                "status": status,
+                "lens": "security",
+                "slug": f"slug-{found.lower()}",
+                "summary": "s",
+            }
+        }
+        for found, severity, status in findings
+    ]
+    return json.dumps({"version": "2.1.0", "runs": [{"results": results}]})
+
+
+@unittest.skipUnless(shutil.which("git"), "git not installed")
+class FindingsPart(unittest.TestCase):
+    """RELEASE-CHECK-AC05: no open finding of a spec of the release is released."""
+
+    OPEN = (("F1", "nit", "open"),)
+
+    def setUp(self) -> None:
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        git_run(self.root, "init", "-q")
+        write(self.root, "plugin/cli/src/specone/__init__.py", '__version__ = "0.1.0"\n')
+        for folder in ("same", "gone", "stripped", "touched"):
+            self.spec(folder, "done", sarif(*self.OPEN))
+        self.commit()
+        git_run(self.root, "tag", "v0.1.0")
+        write(self.root, "plugin/cli/src/specone/__init__.py", '__version__ = "0.2.0"\n')
+
+    def spec(self, folder: str, state: str, review: str | None) -> None:
+        base = f"specs/features/{folder}"
+        write(self.root, f"{base}/spec.md", f"---\nid: {folder.upper()}\n---\n")
+        data = {"schema_version": 1, "id": folder.upper(), "state": state}
+        write(self.root, f"{base}/state.json", json.dumps(data))
+        if review is not None:
+            write(self.root, f"{base}/review.sarif", review)
+
+    def commit(self) -> None:
+        git_run(self.root, "add", "-A")
+        git_run(self.root, "commit", "-q", "--allow-empty", "-m", "c")
+
+    def findings(self) -> subprocess.CompletedProcess[str]:
+        self.commit()
+        return subprocess.run(
+            [sys.executable, str(SCRIPT), "--findings"],
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+            timeout=TIMEOUT,
+            check=False,
+        )
+
+    def test_RELEASE_CHECK_AC05_open_findings_of_changed_reviews_are_named(self) -> None:
+        self.spec("new-one", "verifying", sarif(("F2", "minor", "open"), ("F3", "nit", "open")))
+        self.spec("touched", "done", sarif(*self.OPEN, ("F4", "major", "fixed")))
+        self.spec("wip", "implementing", sarif(*self.OPEN))
+        shutil.rmtree(self.root / "specs/features/gone")
+        proc = self.findings()
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        named = [line for line in lines(proc) if re.search(r"\bF\d+\b", line)]
+        self.assertEqual(len(named), 3, proc.stdout)
+        want = (("NEW-ONE", "F2", "minor"), ("NEW-ONE", "F3", "nit"), ("TOUCHED", "F1", "nit"))
+        for line, words in zip(named, want, strict=True):
+            for word in words:
+                self.assertIn(word, line)
+        for spec_id in ("SAME", "WIP", "GONE"):
+            self.assertNotIn(spec_id, proc.stdout)
+
+    def test_RELEASE_CHECK_AC05_fixed_waived_and_accepted_do_not_count(self) -> None:
+        closed = [("F1", "blocker", "fixed"), ("F2", "minor", "waived"), ("F3", "nit", "accepted")]
+        self.spec("new-one", "done", sarif(*closed))
+        proc = self.findings()
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+    def test_RELEASE_CHECK_AC05_a_missing_or_bad_file_fails_and_is_named(self) -> None:
+        state = "specs/features/touched/state.json"
+        review = "specs/features/touched/review.sarif"
+        good = sarif(("F1", "nit", "fixed"))
+        cases: list[tuple[str, str | None]] = [
+            (state, None),
+            (state, "{"),
+            (state, "[]"),
+            (state, "{}"),
+            (state, '{"schema_version": 1, "id": "TOUCHED"}'),
+            (state, '{"schema_version": 1, "id": "TOUCHED", "state": "finished"}'),
+            (state, '{"schema_version": 1, "id": "TOUCHED", "state": ["done"]}'),
+            (review, None),
+            (review, "{"),
+            (review, "[]"),
+            (review, '{"runs": []}'),
+            (review, '{"runs": [{"results": [{"properties": {"id": "F1"}}]}]}'),
+        ]
+        for rel, text in cases:
+            with self.subTest(file=rel, text=text):
+                self.spec("touched", "done", good)
+                if text is None:
+                    (self.root / rel).unlink()
+                else:
+                    write(self.root, rel, text)
+                proc = self.findings()
+                self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+                self.assertIn(rel, proc.stdout)
+                self.assertNotIn("Traceback", proc.stderr)
+
+    def test_RELEASE_CHECK_AC05_a_failing_git_or_tag_rule_fails_with_the_reason(self) -> None:
+        write(self.root, "plugin/cli/src/specone/__init__.py", '__version__ = "next"\n')
+        proc = self.findings()
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        self.assertIn("'next' is not X.Y.Z", proc.stdout)
+
+    def test_RELEASE_CHECK_AC05_without_an_earlier_tag_it_says_so_and_passes(self) -> None:
+        git_run(self.root, "tag", "-d", "v0.1.0")
+        proc = self.findings()
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("no previous v* release tag", proc.stdout)
+
+    def test_RELEASE_CHECK_AC05_contributing_names_the_part_and_the_rule(self) -> None:
+        text = " ".join(CONTRIBUTING.read_text(encoding="utf-8").split())
+        self.assertIn("`findings` part", text)
+        rule = text[text.index("`findings` part") :][:400]
+        self.assertIn("fixed, or waived by the owner", rule)
 
 
 class FailuresNeverHide(unittest.TestCase):

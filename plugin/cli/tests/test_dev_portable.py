@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -18,9 +19,25 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 MESSAGE = "the repository path has a space; move the repository to a path without spaces"
+SHELL_MESSAGE = (
+    "the repository path has a character that the shell can read as code; move the repository"
+)
+SHELL_CHARACTERS = "\t\n$`\"'\\;&|<>()*?[]{}!#"
+# Every target whose commands hold the path ($(BIN), $(CURDIR) or $(abspath ...)).
+PATH_TARGETS = (
+    "setup",
+    "test",
+    "check",
+    "lint",
+    "format",
+    "typecheck",
+    "coverage",
+    "release-check",
+)
 NODE_TEST = 'node --test "src/todos/**/*.test.js" "src/todos/**/*_test.js"'
 RELEASE = REPO / ".github" / "workflows" / "release.yml"
 GATE_STEP = "- name: macOS tests passed on the tagged commit"
+LINE_STEP = "- name: Tag is a commit that main itself pointed to"
 
 
 def make(folder: Path, *args: str) -> subprocess.CompletedProcess[str]:
@@ -53,16 +70,52 @@ class SpacePathTest(unittest.TestCase):
         self.assertNotIn(MESSAGE, done.stderr)
 
     @unittest.skipIf(os.name == "nt", 'a Windows folder name cannot hold "')
-    def test_DEV_PORTABLE_AC01_the_path_never_runs_as_shell_text(self) -> None:
+    def test_DEV_PORTABLE_AC01_a_shell_character_in_the_path_stops_make(self) -> None:
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        for name in ('q";touch${IFS}ran;"', "q`touch${IFS}ran`", "q'x"):
-            for folder, code in ((root / name, 0), (root / f"{name} y", 2)):
-                with self.subTest(folder=folder.name):
-                    folder.mkdir()
-                    done = make(folder, "no-space")
-                    self.assertEqual(done.returncode, code, done.stderr)
-                    self.assertEqual(MESSAGE in done.stderr, code == 2)
+        for index, char in enumerate(SHELL_CHARACTERS):
+            with self.subTest(char=char):
+                folder = root / f"{index}a{char}b"
+                folder.mkdir()
+                done = make(folder, "test")
+                self.assertNotEqual(done.returncode, 0)
+                self.assertIn(SHELL_MESSAGE, done.stderr)
+                self.assertNotIn(MESSAGE, done.stderr)
+                self.assertNotIn("par_tests", done.stdout + done.stderr)
+
+    @unittest.skipIf(os.name == "nt", 'a Windows folder name cannot hold "')
+    def test_DEV_PORTABLE_AC01_no_target_runs_the_path_as_shell_text(self) -> None:
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for name, message in (("q`touch${IFS}ran`", SHELL_MESSAGE), ("q`touch ran`", MESSAGE)):
+            folder = root / name
+            folder.mkdir()
+            for target in PATH_TARGETS:
+                with self.subTest(folder=name, target=target):
+                    done = make(folder, target)
+                    self.assertNotEqual(done.returncode, 0)
+                    self.assertIn(message, done.stderr)
                     self.assertEqual([f.name for f in folder.iterdir()], ["Makefile"])
+
+    def test_DEV_PORTABLE_AC01_every_target_with_the_path_checks_it_first(self) -> None:
+        # Asked of make itself: a rule added later that uses the path is caught here.
+        text = (REPO / "Makefile").read_text(encoding="utf-8")
+        targets = re.findall(r"^([a-z][a-z-]*):", text, re.MULTILINE)
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory())) / "marked-folder"
+        folder.mkdir()
+        found = set()
+        for target in targets:
+            done = make(folder, "-n", "SPEC=X", target)
+            commands = [line for line in done.stdout.splitlines() if "make[" not in line]
+            if "marked-folder" in "\n".join(commands).replace(f"-C {folder}", ""):
+                found.add(target)
+        self.assertLessEqual({"lint", "coverage", "check"}, found)
+        self.assertLessEqual(found, set(PATH_TARGETS))
+
+    def test_DEV_PORTABLE_AC01_letters_outside_ascii_are_fine(self) -> None:
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory())) / "caf\u00e9,a+b@c=d~e%f"
+        folder.mkdir()
+        done = make(folder, "no-space")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(done.stderr, "")
 
 
 class NodeSeedTest(unittest.TestCase):
@@ -118,10 +171,10 @@ class NodeSeedTest(unittest.TestCase):
                 self.assertNotEqual(done.returncode, 0)
 
 
-def gate_script() -> str:
-    """The run script of the release gate step, from release.yml."""
+def gate_script(step: str = GATE_STEP) -> str:
+    """The run script of a named release step, from release.yml."""
     lines = RELEASE.read_text(encoding="utf-8").splitlines()
-    start = next(i for i, line in enumerate(lines) if line.strip() == GATE_STEP)
+    start = next(i for i, line in enumerate(lines) if line.strip() == step)
     run = next(i for i in range(start, len(lines)) if lines[i].strip() == "run: |")
     indent = len(lines[run + 1]) - len(lines[run + 1].lstrip())
     body = []
@@ -201,6 +254,51 @@ class ReleaseGateTest(unittest.TestCase):
         others = text[: text.index("\n  publish:")]
         self.assertNotIn(GATE_STEP, others)
         self.assertNotIn("checks: read", others)
+
+    def test_DEV_PORTABLE_AC03_first_parent_step_stands_before_make_dist(self) -> None:
+        text = RELEASE.read_text(encoding="utf-8")
+        publish = text[text.index("\n  publish:") :]
+        self.assertIn(LINE_STEP, publish)
+        step = publish.index(LINE_STEP)
+        self.assertLess(publish.index("- uses: actions/checkout@"), step)
+        self.assertLess(step, publish.index("- name: make dist"))
+
+    def test_DEV_PORTABLE_AC03_only_a_first_parent_commit_of_main_is_released(self) -> None:
+        self.assertIn(LINE_STEP, RELEASE.read_text(encoding="utf-8"))
+        repo = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        who = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+
+        def git(*args: str) -> str:
+            argv = ["git", *who, *args]
+            done = subprocess.run(argv, cwd=repo, check=True, capture_output=True, text=True)
+            return done.stdout.strip()
+
+        def step(sha: str) -> subprocess.CompletedProcess[str]:
+            return subprocess.run(
+                ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", gate_script(LINE_STEP)],
+                cwd=repo,
+                env={**os.environ, "SHA": sha},
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+        git("init", "-q", "-b", "main")
+        git("commit", "-q", "--allow-empty", "-m", "one")
+        git("checkout", "-q", "-b", "pr")
+        git("commit", "-q", "--allow-empty", "-m", "head")
+        git("checkout", "-q", "main")
+        git("merge", "-q", "--no-ff", "-m", "merge", "pr")
+        with self.subTest("origin/main cannot be read"):
+            done = step(git("rev-parse", "main"))
+            self.assertNotEqual(done.returncode, 0)
+            self.assertIn("::error::", done.stdout)
+        git("update-ref", "refs/remotes/origin/main", "main")
+        for ref, passes in (("main", True), ("main^", True), ("pr", False)):
+            with self.subTest(ref=ref):
+                done = step(git("rev-parse", ref))
+                self.assertEqual(done.returncode == 0, passes, done.stdout + done.stderr)
+                self.assertEqual("::error::" in done.stdout, not passes)
 
 
 if __name__ == "__main__":
