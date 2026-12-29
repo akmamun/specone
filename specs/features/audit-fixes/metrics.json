@@ -2,7 +2,20 @@
   "schema": "specone.metrics/1",
   "schema_version": 1,
   "id": "AUDIT-FIXES",
-  "entries": [],
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "readability: the pass for unquoted values was called the last pass",
+      "step": null,
+      "at": "2026-12-29T10:14:49Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: SECRET-MASK had no History line for the new forms",
+      "step": null,
+      "at": "2026-12-29T10:14:50Z"
+    }
+  ],
   "summary": {
     "recorded_at": "2026-12-29T07:39:49Z",
     "questions": 0,
