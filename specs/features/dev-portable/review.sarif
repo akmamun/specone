@@ -833,6 +833,16 @@
               }
             }
           ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Very rare, closing it needs more permissions for the release job",
+              "properties": {
+                "type": "accepted-risk"
+              }
+            }
+          ],
           "properties": {
             "id": "F16",
             "lens": "security",
@@ -846,12 +856,17 @@
             "verified": false,
             "cwe": "CWE-345",
             "fix": "Also require the workflow run's event to be push or workflow_dispatch; that needs actions: read, which AC03 does not allow.",
-            "status": "open",
+            "status": "waived",
             "first_seen": "2026-12-29T11:06:57Z",
             "seen_commit": "3e9fd8277b654b7f6f2497f15403795a98d0b2de",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "Very rare, closing it needs more permissions for the release job",
+              "type": "accepted-risk",
+              "at": "2026-12-29T11:43:19Z"
+            },
             "baseline": {
               "file_sha256": "94dd9d05906896bb1b414aa55d5a0b4b0f02e9edcdf4cb0c8dff76b137d867f5"
             }

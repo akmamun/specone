@@ -796,6 +796,16 @@
               }
             }
           ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Rare forms, older versions have the same gap or it hides too much",
+              "properties": {
+                "type": "accepted-risk"
+              }
+            }
+          ],
           "properties": {
             "id": "F16",
             "lens": "spec-compliance",
@@ -809,12 +819,17 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "waived",
             "first_seen": "2026-12-29T11:15:13Z",
             "seen_commit": "89c2508c6896d55671de28bf75de47719d1097ba",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "Rare forms, older versions have the same gap or it hides too much",
+              "type": "accepted-risk",
+              "at": "2026-12-29T11:43:18Z"
+            },
             "baseline": {
               "file_sha256": "91ad3b87aa4485ea230a5a843d21cf94f4ae08ddbd8ddc23caadefb0f0334ef3"
             }
@@ -838,6 +853,16 @@
               }
             }
           ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Rare forms, older versions have the same gap or it hides too much",
+              "properties": {
+                "type": "accepted-risk"
+              }
+            }
+          ],
           "properties": {
             "id": "F17",
             "lens": "security",
@@ -851,12 +876,17 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "waived",
             "first_seen": "2026-12-29T11:24:02Z",
             "seen_commit": "89c2508c6896d55671de28bf75de47719d1097ba",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "Rare forms, older versions have the same gap or it hides too much",
+              "type": "accepted-risk",
+              "at": "2026-12-29T11:43:18Z"
+            },
             "baseline": {
               "file_sha256": "91ad3b87aa4485ea230a5a843d21cf94f4ae08ddbd8ddc23caadefb0f0334ef3"
             }
