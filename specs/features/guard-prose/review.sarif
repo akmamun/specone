@@ -39,6 +39,9 @@
               "id": "security/zsh-extended-glob-pattern"
             },
             {
+              "id": "security/zsh-numeric-glob-read-as-redirects"
+            },
+            {
               "id": "spec-compliance/design-named-secret-line"
             },
             {
@@ -52,6 +55,9 @@
             },
             {
               "id": "spec-compliance/drift-e2e-fixes-ac01"
+            },
+            {
+              "id": "spec-compliance/escaped-short-value-unclear"
             },
             {
               "id": "spec-compliance/stricter-forms-not-in-spec"
@@ -161,7 +167,8 @@
         },
         {
           "ruleId": "spec-compliance/stricter-forms-not-in-spec",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "An unquoted search pattern with `^`, or with `#` inside the word, now makes the call unclear, but AC06's plain-text rule does not name these characters and neither docs/security.md nor design.md describes this form."
           },
@@ -190,11 +197,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Add a docs row (write `grep '^credentials' src` with single quotes) and name `^` and `#` in the design item.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T05:12:09Z",
             "seen_commit": "851afb846808eb37f0b277059c300daab929c161",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T05:36:01Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "45084646bac647e8785c03c9ce721c2740237d1a",
+              "at": "2026-12-29T05:36:01Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "5c360a78f779a7f83dd4af997c7d481cbdfbda7323eea53541f50891b38657ee"
@@ -262,7 +274,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 453
+                  "startLine": 452
                 }
               }
             }
@@ -273,10 +285,10 @@
             "severity": "minor",
             "slug": "drift-e2e-fixes-ac01",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 453,
+            "line": 452,
             "ac": null,
             "summary": "E2E-FIXES-AC01 says a prose heredoc written by `cat` or `tee` to 'a plain relative name' 'is allowed', but the code keeps the body checked when that name is `cat` or `tee` with any ending, such as `cat.md`.",
-            "evidence": "guard.py:453-454 `if _reader_name(target): return False` in `_plain_target`; test at plugin/cli/tests/test_guard_prose.py:288. GUARD-PROSE-AC05 asks for this. The Amended by line at specs/features/e2e-fixes/spec.md:364 names only the wider forms, not this narrower one. Left for the owner.",
+            "evidence": "guard.py:452-453 `if _reader_name(target): return False` in `_plain_target`; the test is at plugin/cli/tests/test_guard_prose.py:288. GUARD-PROSE-AC05 asks for this. The Amended by line at specs/features/e2e-fixes/spec.md:364 names only the wider forms, not this narrower one. Left for the owner.",
             "verified": false,
             "cwe": null,
             "fix": null,
@@ -284,12 +296,12 @@
             "drift_ac_sha256": "efc3023be34d314bc95658b15d8059dbd3d42213b04c5f2e797006e0a84e53de",
             "status": "open",
             "first_seen": "2026-12-29T05:12:09Z",
-            "seen_commit": "851afb846808eb37f0b277059c300daab929c161",
+            "seen_commit": "45084646bac647e8785c03c9ce721c2740237d1a",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "859b1ae0a857b3fc4c469b47e09bd10093c2021c7103564a780d61c164815a62"
+              "file_sha256": "d0fe4b85e28597463ed1d156a78529e17249e026eca63072a089d1909ee53bfb"
             }
           }
         },
@@ -679,7 +691,8 @@
         },
         {
           "ruleId": "spec-compliance/design-named-secret-line",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The design cites `named_secret` at guard.py:769, but the function is at guard.py:885."
           },
@@ -708,11 +721,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Change 769 to 885.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T05:22:15Z",
             "seen_commit": "851afb846808eb37f0b277059c300daab929c161",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T05:36:01Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "45084646bac647e8785c03c9ce721c2740237d1a",
+              "at": "2026-12-29T05:36:01Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "6acf727290c934f1b45572f10609e63029dfbf889b4c031de4061828b6aef5f0"
@@ -721,7 +739,8 @@
         },
         {
           "ruleId": "spec-compliance/digits-regex-twice",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "`FD_NUMBER` in guard.py repeats the same regex as `DIGITS` in guard_text.py, a module guard.py already uses."
           },
@@ -750,11 +769,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Use `guard_text.DIGITS` at guard.py:610 and remove `FD_NUMBER`.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T05:22:15Z",
             "seen_commit": "851afb846808eb37f0b277059c300daab929c161",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T05:36:01Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "45084646bac647e8785c03c9ce721c2740237d1a",
+              "at": "2026-12-29T05:36:01Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "859b1ae0a857b3fc4c469b47e09bd10093c2021c7103564a780d61c164815a62"
@@ -763,7 +787,8 @@
         },
         {
           "ruleId": "security/double-quoted-line-continuation-hides-option",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A word that starts with a backslash and line break inside double quotes is read as an operand, but the shell removes both characters and the program gets an option, so the exempt first operand is opened as a file."
           },
@@ -792,11 +817,16 @@
             "verified": false,
             "cwe": "CWE-436",
             "fix": "In _double_quoted return None when the backslash is followed by a line break (or ends the call), as _word already does at line 165. Add rows for grep, rg, pytest and the AC05 programs.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T05:22:16Z",
             "seen_commit": "851afb846808eb37f0b277059c300daab929c161",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T05:36:02Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "45084646bac647e8785c03c9ce721c2740237d1a",
+              "at": "2026-12-29T05:36:02Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "5c360a78f779a7f83dd4af997c7d481cbdfbda7323eea53541f50891b38657ee"
@@ -805,7 +835,8 @@
         },
         {
           "ruleId": "security/glob-after-short-value-option",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A glob right after a value-taking short option is accepted as its joined value, but the shell can expand it to the bare option, which then takes the exempt word as its value."
           },
@@ -834,14 +865,103 @@
             "verified": false,
             "cwe": "CWE-436",
             "fix": "For a short option use `0 <= word.soft <= value`, so an expandable character directly after the letter makes the call unclear. Add `mkdir ./-g; rg -g* .env .` and `rg -lg* .env .` to the table.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T05:22:16Z",
             "seen_commit": "851afb846808eb37f0b277059c300daab929c161",
+            "fixed_at": "2026-12-29T05:36:02Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "45084646bac647e8785c03c9ce721c2740237d1a",
+              "at": "2026-12-29T05:36:02Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5c360a78f779a7f83dd4af997c7d481cbdfbda7323eea53541f50891b38657ee"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/escaped-short-value-unclear",
+          "level": "warning",
+          "message": {
+            "text": "The new short-option rule also makes a call unclear when the joined value has only a backslash escape, so `grep -n credentials src/a.py | cut -d\\: -f1` is now refused, and no AC condition, design item or docs row describes this."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard_text.py"
+                },
+                "region": {
+                  "startLine": 707
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F18",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "escaped-short-value-unclear",
+            "file": "plugin/cli/src/specone/guard_text.py",
+            "line": 707,
+            "ac": "GUARD-PROSE-AC06",
+            "summary": "The new short-option rule also makes a call unclear when the joined value has only a backslash escape, so `grep -n credentials src/a.py | cut -d\\: -f1` is now refused, and no AC condition, design item or docs row describes this.",
+            "evidence": "guard_text.py:707 `if word.soft >= 0 and (word.soft < value or not text.startswith(\"--\")): return None`. By reading: `_word` sets `soft` for a backslash too (guard_text.py:164-168), so `-d\\:` gives text `-d:` with soft 2 and value 2. The old test `0 <= word.soft < value` passed it; the new one returns None. The rule's stated reason, '`-g*` may become `-g`' (guard_text.py:708), does not apply to an escaped character, because the shell never expands it. AC06's plain-text rule is about the exempt word, and its list of conditions for a clear call has none on a backslash in another option's value. design.md:13 names only 'a short option with one [glob]', and docs/security.md:519 shows only a glob. The error is on the safe side (more is refused).",
+            "verified": false,
+            "cwe": null,
+            "fix": "Either make this rule fire only for an expandable character (glob, `^`, `~`), or name the backslash case in design.md and docs/security.md (write `cut -d':' -f1`).",
+            "status": "open",
+            "first_seen": "2026-12-29T05:36:01Z",
+            "seen_commit": "45084646bac647e8785c03c9ce721c2740237d1a",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "5c360a78f779a7f83dd4af997c7d481cbdfbda7323eea53541f50891b38657ee"
+              "file_sha256": "483d0b55f9e28c2899ea8535764ebb36b441641e664aa9c0ce8562e272599bd9"
+            }
+          }
+        },
+        {
+          "ruleId": "security/zsh-numeric-glob-read-as-redirects",
+          "level": "error",
+          "message": {
+            "text": "In zsh an unquoted `<->` or `<1-5>` is a numeric glob inside a word, but the parser reads it as an input and an output redirect, so the real first operand is missed and the secret file after it is exempted as the search pattern."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard_text.py"
+                },
+                "region": {
+                  "startLine": 87
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F19",
+            "lens": "security",
+            "severity": "blocker",
+            "slug": "zsh-numeric-glob-read-as-redirects",
+            "file": "plugin/cli/src/specone/guard_text.py",
+            "line": 87,
+            "ac": "GUARD-PROSE-AC06",
+            "summary": "In zsh an unquoted `<->` or `<1-5>` is a numeric glob inside a word, but the parser reads it as an input and an output redirect, so the real first operand is missed and the secret file after it is exempted as the search pattern.",
+            "evidence": "Call: `mkdir -p 1/dev/null; grep -v <->/dev/null .env`. Guard: at `<`, REDIRECT (line 32, used at line 87) matches `<` with target `-`; `_word` stops at `>` (line 171); the next pass reads `>` with target `/dev/null`. `_no_write` (lines 598-602) accepts both. The words left are `grep -v .env`, so `_text_words` (lines 629-638) exempts `.env` as the first operand, and `named_secret` (guard.py:900-903) checks `grep -v <->/dev/null x` and allows the call. `mkdir -p` is a listed program. zsh (by its documented `<x-y>` glob, not run here): `<->/dev/null` is one word that expands to `1/dev/null`, so grep takes that as the pattern and opens `.env`; with `-v` it prints every line that does not match. `<1-5>/dev/null` works the same way. `SOFT` (line 27) does not cover this form, and a search of the CLI's Python files, tests included, finds no numeric glob case.",
+            "verified": false,
+            "cwe": "CWE-436",
+            "fix": "In `split`, return None when an unquoted `<` starts a match of `<[0-9]*-[0-9]*>`. Check at both REDIRECT.match places (lines 87 and 112), so `x<->` and `2<1-5>` are covered too. Add UNCLEAR rows for `grep -v <->/dev/null .env` and `grep -v <1-5>/dev/null .env`, and add a folder such as `1/dev/null` to the zsh fuzz folder.",
+            "status": "open",
+            "first_seen": "2026-12-29T05:36:02Z",
+            "seen_commit": "45084646bac647e8785c03c9ce721c2740237d1a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "483d0b55f9e28c2899ea8535764ebb36b441641e664aa9c0ce8562e272599bd9"
             }
           }
         }
@@ -849,13 +969,13 @@
       "properties": {
         "spec_id": "GUARD-PROSE",
         "last_review": {
-          "commit": "851afb846808eb37f0b277059c300daab929c161",
+          "commit": "45084646bac647e8785c03c9ce721c2740237d1a",
           "spec_sha256": "945cd75abee8102f573bbd63f0417317396600105ffb4b10f1ec288bdbd91cc2",
           "ac_sha256": "4df9c7245901aa49ba261da70476f7fa397f980dcc17e75e2da42af6e0a37cc0",
-          "at": "2026-12-29T05:22:16Z",
+          "at": "2026-12-29T05:36:02Z",
           "lenses": {
-            "spec-compliance": "851afb846808eb37f0b277059c300daab929c161",
-            "security": "851afb846808eb37f0b277059c300daab929c161"
+            "spec-compliance": "45084646bac647e8785c03c9ce721c2740237d1a",
+            "security": "45084646bac647e8785c03c9ce721c2740237d1a"
           },
           "base_from": "last_review",
           "dirty_lenses": []

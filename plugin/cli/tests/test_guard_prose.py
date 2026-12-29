@@ -443,6 +443,8 @@ class UnclearAC06Test(ProseCase):
         "mkdir ./-g; rg -g* .env .",
         "rg -lg?x .env .",
         "grep .env ,#-e.",  # zsh: no comma or more, then `-e.`
+        "grep -v <->/dev/null .env",  # zsh: a glob for a number
+        "grep -v x<1-5>/dev/null .env",
         # text that git keeps in a file, and a program that may run it
         "git commit -m '// .env' && vitest run --config .git/COMMIT_EDITMSG",
         "git commit -m '.env' && yq .git/COMMIT_EDITMSG a.yml",
