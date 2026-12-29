@@ -241,6 +241,9 @@ class VariableCliTest(unittest.TestCase):
             'stdbuf -oL "$P" -- approve "$ID"': "approve",
             'stdbuf -oL "$P" -- findings --root "$D" waive "$ID" F1': "findings waive",
             'sudo -E specone --json findings --root "$D" waive "$ID" F1': "findings waive",
+            'stdbuf -oL "$P" -- $"approve" A': "approve",
+            'sudo -E specone $"approve" A': "approve",
+            'sudo -u "$U" -E "$P" $"findings" --json $"waive" A F1': "findings waive",
         }
         for command, name in cases.items():
             got = reason(bash(command))

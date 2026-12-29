@@ -2131,12 +2131,16 @@ def _human_only_words(words: list[str], named: bool = True) -> str | None:
     if command is not None and force_from(command) is not None and help_from(command) is None:
         return "--force"  # only the specone command's own `--force` (FIX-BATCH-FOUR-AC07)
     starts = _cli_starts(words)
+    named_starts = list(starts)
     known = set(starts)
     variables = [start for start in variables if start not in known]
     for start in variables:  # also after a CLI word that was an option value (review F11)
         bisect.insort(starts, start)
-    for position, start in enumerate(starts):
-        end = starts[position + 1] - 1 if position + 1 < len(starts) else len(words)
+    for start in starts:
+        # Only a literal CLI word ends the scan: an expansion may be the command itself
+        # (`$"waive"`), and it counts as one of the two words, so this stays linear.
+        after = bisect.bisect_right(named_starts, start)
+        end = named_starts[after] - 1 if after < len(named_starts) else len(words)
         names = _command_words(words, start, end)
         if forces and names and names[0][1] in _command_names():
             # GUARD-GAPS-AC01: `specone <command> ... --force` after any prefix, unless
