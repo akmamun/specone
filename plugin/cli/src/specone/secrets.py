@@ -508,14 +508,18 @@ def active(rules: SecretRules) -> Iterator[SecretRules]:
         The rules.
     """
     _ACTIVE.append(rules)
-    _FOLDER_REAL.clear()
-    _MATCHES.clear()
+    _clear_caches()
     try:
         yield rules
     finally:
         _ACTIVE.pop()
-        _FOLDER_REAL.clear()
-        _MATCHES.clear()
+        _clear_caches()
+
+
+def _clear_caches() -> None:
+    """Forgets what one command cached about files and git config."""
+    for cache in (_FOLDER_REAL, _MATCHES, _SHIELDS, _PLAIN_SUBMODULES):
+        cache.clear()
 
 
 def current_rules() -> SecretRules:
@@ -911,7 +915,7 @@ def _specone_file(low: list[str], specs_dir: str) -> bool:
     return low[-1] in PROTECTED_NAMES and low[: len(folder)] == folder and len(low) > len(folder)
 
 
-def _windows_name(part: str) -> str:
+def windows_name(part: str) -> str:
     """A path part as Windows opens it (SECRETS-HARDEN-TWO-AC04).
 
     The part up to its first `:` (an NTFS stream such as `::$DATA`), without
@@ -931,7 +935,7 @@ def _plain_name(text: str) -> bool:
     if _FOLDER_RE.search(low):
         return False
     name = low.replace("\\", "/").rsplit("/", 1)[-1]
-    for form in {name, _windows_name(name)}:  # both: the Windows form only adds (AC04)
+    for form in {name, windows_name(name)}:  # both: the Windows form only adds (AC04)
         if form in ("", ".", "..") or form in _PATH_ENDS or _name_hit(form):
             return False
     return True
@@ -985,7 +989,7 @@ def _secret_match(path: str | os.PathLike[str], rules: SecretRules, allow: bool)
         and _specone_file([p.lower() for p in parts], rules.specs_dir)
     )
     hit = _parts_match(parts, inside, own, rules, allow)
-    windows = [_windows_name(part) for part in parts]
+    windows = [windows_name(part) for part in parts]
     if hit is None and windows != parts:
         hit = _parts_match(windows, inside, own, rules, allow)
     return hit
@@ -1246,16 +1250,257 @@ def git(root: Path, *args: str) -> bytes | None:
 
 
 def _git(root: Path, *args: str) -> bytes | None:
-    """Runs git once (see `git`)."""
+    """Runs git once (see `git`), with no command from the repository's own config (AC05)."""
     program = find_program("git")
     if program is None:
         return None
-    # core.fsmonitor=false: a repository's config never runs a command (SECRETS-HARDEN-TWO-AC05).
-    argv = [program, "-c", "core.quotepath=off", "-c", "core.fsmonitor=false", *args]
-    result = run_quietly(argv, root)
+    shield = _git_shield(program, root)
+    if shield is None:
+        return None  # the config cannot be read, so nothing may run
+    at = next((i for i, arg in enumerate(args) if not arg.startswith("-")), len(args))
+    verb, rest = args[at : at + 1], args[at + 1 :]
+    extra: tuple[str, ...] = ()
+    if verb in (("status",), ("diff",)):
+        if not _submodules_plain(program, root):
+            extra = ("--ignore-submodules=dirty",)
+    elif verb == ("switch",):
+        extra = ("--quiet", "--no-recurse-submodules")  # else it runs git in submodules
+    adds = verb == ("worktree",) and rest[:1] == ("add",)
+    if shield.checkout_off and (adds or (verb == ("switch",) and not {"-c", "-C"} & set(rest))):
+        return None  # files written without their filter would be wrong
+    if shield.includes and adds:
+        return None  # an `includeIf "gitdir:..."` may add a filter in the new work tree only
+    argv = [program, *GIT_FIXED, *shield.args, *args[:at], *verb, *extra, *rest]
+    result = run_quietly(argv, root, env=shield.env)
+    if verb == ("switch",):
+        _SHIELDS.clear()  # `includeIf "onbranch:..."` may read other config now
+        _PLAIN_SUBMODULES.clear()
     if result is None or result[0] != 0:
         return None
     return result[1]
+
+
+# Every git call (SECRETS-HARDEN-TWO-AC05): no file monitor, no hook from a hooks
+# folder, no signature check and no patch from inside a submodule (that git reads the
+# submodule's `diff.external`): each can start a program the repository names.
+GIT_FIXED: tuple[str, ...] = (
+    "-c", "core.quotepath=off", "-c", "core.fsmonitor=false",
+    "-c", "core.hooksPath=/dev/null", "-c", "log.showSignature=false",
+    "-c", "diff.submodule=short",
+)  # fmt: skip
+_USER_SCOPES = frozenset({"system", "global", "command"})
+"""`git config --show-scope` scopes that are the user's; any other is the repository's own."""
+_LFS_FILTER = {
+    "clean": ("git-lfs clean -- %f",),
+    "smudge": ("git-lfs smudge -- %f", "git-lfs smudge --skip -- %f"),
+    "process": ("git-lfs filter-process", "git-lfs filter-process --skip"),
+}
+"""What `git lfs install --local` writes; these run from a repository's own config too."""
+_TRANSPORT_RE = re.compile(
+    r"core\.(?:sshcommand|askpass|gitproxy|alternaterefscommand)|gc\.recentobjectshook"
+    r"|credential\.(?:.*\.)?helper|remote\..*\.(?:uploadpack|receivepack|vcs)|protocol\..*",
+    re.DOTALL,
+)
+"""Keys that name a program git may start to load a missing object of a partial clone."""
+_REMOTE_HELPER_RE = re.compile(r"remote\..*\.(?:push)?url|url\..*\.(?:push)?insteadof", re.DOTALL)
+"""Keys that can hold a `<helper>::<address>` URL, which starts `git-remote-<helper>`."""
+_LFS_TRANSFER_RE = re.compile(
+    r"lfs\.(?:customtransfer\..*|(?:.*\.)?standalonetransferagent)", re.DOTALL
+)
+"""Keys that name a program git-lfs may start to download a file."""
+_NO_LAZY_FETCH_GIT = (2, 45)
+"""The first git that reads GIT_NO_LAZY_FETCH."""
+_MAX_SUBMODULE_DEPTH = 5
+
+
+@dataclass(frozen=True)
+class _Shield:
+    """What one repository's own config makes each git call carry (SECRETS-HARDEN-TWO-AC05)."""
+
+    args: tuple[str, ...] = ()
+    env: Mapping[str, str] | None = None
+    checkout_off: bool = False  # a filter that writes files is off or could start a program
+    includes: bool = False  # the config has a conditional include
+
+
+_SHIELDS: dict[str, _Shield] = {}
+_PLAIN_SUBMODULES: dict[str, bool] = {}
+"""Per folder, for one command: cleared by `active`."""
+
+
+def own_checkout_filter(root: Path) -> bool:
+    """Whether the repository's own config has a checkout filter specone does not run.
+
+    True as well when Git LFS would start a program that config names. `git`
+    then refuses `switch` to an existing branch and `worktree add`.
+    """
+    program = find_program("git")
+    shield = _git_shield(program, root) if program else None
+    return shield is not None and shield.checkout_off
+
+
+def _git_shield(program: str, root: Path) -> _Shield | None:
+    """The shield of the repository around `root`, read once; None when it cannot be read."""
+    key = str(root)
+    if key not in _SHIELDS:
+        entries = _git_config(program, root)
+        if entries is None:
+            return None
+        shield = _build_shield(entries)
+        if (
+            shield.env
+            and "GIT_NO_LAZY_FETCH" in shield.env
+            and _partial_on_old_git(program, entries)
+        ):
+            return None  # nothing else stops git from starting the program
+        _SHIELDS[key] = shield
+    return _SHIELDS[key]
+
+
+def _partial_on_old_git(program: str, entries: list[tuple[bool, str, str]]) -> bool:
+    """Whether this is a partial clone and git is too old for GIT_NO_LAZY_FETCH."""
+    if not any(k == "extensions.partialclone" or k.endswith(".promisor") for _o, k, _v in entries):
+        return False
+    result = run_quietly([program, "version"], Path(os.path.dirname(program)))
+    found = re.search(rb"(\d+)\.(\d+)", result[1]) if result else None
+    return found is None or (int(found[1]), int(found[2])) < _NO_LAZY_FETCH_GIT
+
+
+def _git_config(program: str, root: Path) -> list[tuple[bool, str, str]] | None:
+    """Reads git's config, included files too: (the repository's own, key, value) in order.
+
+    `git config --list` starts no program from the config. None when it
+    fails (also before Git 2.26, which has no `--show-scope`).
+    """
+    result = run_quietly([program, *GIT_FIXED, "config", "--list", "-z", "--show-scope"], root)
+    if result is None or result[0] != 0:
+        return None
+    try:
+        parts = [os.fsdecode(raw) for raw in result[1].split(b"\0")]
+    except UnicodeDecodeError:  # Windows cannot pass such a name back to git
+        return None
+    if len(parts) % 2 == 0 or parts[-1]:
+        return None
+    entries = []
+    vendor = True
+    for scope, item in zip(parts[0:-1:2], parts[1::2], strict=True):
+        key, _sep, value = item.partition("\n")
+        # Apple's git lists its own system file first, with the scope `unknown`.
+        vendor = vendor and scope in {*_USER_SCOPES, "unknown"}
+        entries.append((not vendor and scope not in _USER_SCOPES, key, value))
+    return entries
+
+
+def _build_shield(entries: list[tuple[bool, str, str]]) -> _Shield:
+    """Turns off each command the repository's own config sets (SECRETS-HARDEN-TWO-AC05).
+
+    A filter command goes back to the user's own value, or to none. Then
+    `required` goes off too, so git reads the file as it is instead of failing.
+    """
+    filters: dict[tuple[str, str], tuple[bool, str]] = {}
+    users: dict[tuple[str, str], str] = {}
+    hooks: set[str] = set()
+    lfs_extension = lfs_transfer = transport = includes = False
+    for own, key, value in entries:
+        section, _dot, rest = key.partition(".")
+        name, dot, variable = rest.rpartition(".")
+        if section == "filter" and dot and variable in _LFS_FILTER:
+            filters[name, variable] = (own, value)
+            if not own:
+                users[name, variable] = value
+        elif own and section == "hook" and dot:
+            hooks.add(name)
+        elif own and key.startswith("lfs.extension."):
+            lfs_extension = True
+        elif own and _LFS_TRANSFER_RE.fullmatch(key):
+            lfs_transfer = True
+        elif own and (
+            _TRANSPORT_RE.fullmatch(key)
+            or (_REMOTE_HELPER_RE.fullmatch(key) and "::" in key + value)
+        ):
+            transport = True
+        elif own and section == "includeif":
+            includes = True
+    settings: list[tuple[str, str]] = []
+    checkout_off = False
+    for (name, variable), (own, value) in filters.items():
+        safe = value
+        if own and not (name == "lfs" and value in _LFS_FILTER[variable]):
+            safe = users.get((name, variable), "")
+        if lfs_extension and "git-lfs" in safe:
+            safe = ""  # git-lfs would run the extension's command itself
+        if "git-lfs" in safe and variable != "clean" and (lfs_transfer or transport):
+            checkout_off = True  # a download would start the program
+        if safe == value:
+            continue
+        settings.append((f"filter.{name}.{variable}", safe))
+        if not safe:
+            settings.append((f"filter.{name}.required", "false"))
+            checkout_off = checkout_off or variable != "clean"
+    settings += [(f"hook.{name}.enabled", "false") for name in sorted(hooks)]
+    args: list[str] = []
+    env: dict[str, str] = {}
+    for key, value in settings:
+        if "=" in key:  # `-c` would end the key at its first `=`
+            variable = f"SPECONE_GIT_VALUE_{len(env)}"
+            env[variable] = value
+            args.append(f"--config-env={key}={variable}")
+        else:
+            args += ["-c", f"{key}={value}"]
+    if transport:
+        env["GIT_NO_LAZY_FETCH"] = "1"
+    return _Shield(tuple(args), env or None, checkout_off, includes)
+
+
+def _submodules_plain(program: str, root: Path) -> bool:
+    """Whether git may look into the submodules: none has a command in its own config.
+
+    `git status` and `git diff` start git in each submodule, which reads that
+    submodule's own config. False (do not look) without a `.gitmodules` file.
+    """
+    key = str(root)
+    if key not in _PLAIN_SUBMODULES:
+        folder = Path(os.path.abspath(root))
+        top = next((f for f in (folder, *folder.parents) if os.path.lexists(f / ".git")), None)
+        _PLAIN_SUBMODULES[key] = (
+            top is not None
+            and os.path.lexists(top / ".gitmodules")
+            and _links_plain(program, top, _MAX_SUBMODULE_DEPTH)
+        )
+    return _PLAIN_SUBMODULES[key]
+
+
+def _links_plain(program: str, top: Path, depth: int) -> bool:
+    """`_submodules_plain` for the submodules in the index of one work tree."""
+    shield = _git_shield(program, top)
+    if shield is None:
+        return False
+    git_argv = [program, *GIT_FIXED, *shield.args]
+    # `core.worktree` can point elsewhere; then this folder does not list every submodule.
+    shown = run_quietly([*git_argv, "rev-parse", "--show-toplevel"], top, env=shield.env)
+    listed = run_quietly([*git_argv, "ls-files", "-s", "-z"], top, env=shield.env)
+    if shown is None or shown[0] != 0 or listed is None or listed[0] != 0:
+        return False
+    try:
+        if not os.path.samefile(shown[1].decode("utf-8").rstrip("\r\n"), top):
+            return False
+    except (OSError, ValueError):
+        return False
+    for row in listed[1].split(b"\0"):
+        if not row.startswith(b"160000 "):
+            continue
+        try:
+            folder = top / os.fsdecode(row.partition(b"\t")[2])
+        except UnicodeDecodeError:
+            return False
+        if not os.path.lexists(folder / ".git"):
+            continue  # not checked out: git does not look into it
+        inner = _git_shield(program, folder)
+        if depth == 0 or inner is None or inner.args or inner.env:
+            return False
+        if not _links_plain(program, folder, depth - 1):
+            return False
+    return True
 
 
 def git_text(root: Path | None, *args: str) -> str | None:
@@ -1282,7 +1527,9 @@ def _drain(fd: int, chunks: list[bytes] | None) -> None:
             chunks.append(data)
 
 
-def run_quietly(argv: list[str], cwd: Path) -> tuple[int, bytes] | None:
+def run_quietly(
+    argv: list[str], cwd: Path, *, env: Mapping[str, str] | None = None
+) -> tuple[int, bytes] | None:
     """Runs a program and returns its exit code and stdout.
 
     Uses raw pipes read with `os.read` and no `open` call at all (not even
@@ -1295,6 +1542,7 @@ def run_quietly(argv: list[str], cwd: Path) -> tuple[int, bytes] | None:
     Args:
         argv: The program (an absolute path) and its arguments.
         cwd: The folder to run in.
+        env: Variables to add to this process's environment.
 
     Returns:
         `(exit code, stdout)`, or None when the program cannot start (also
@@ -1309,7 +1557,12 @@ def run_quietly(argv: list[str], cwd: Path) -> tuple[int, bytes] | None:
     os.close(in_write)
     try:
         process = subprocess.Popen(  # noqa: S603 - fixed argv, no shell
-            argv, cwd=cwd, stdin=in_read, stdout=out_write, stderr=err_write
+            argv,
+            cwd=cwd,
+            env=None if env is None else {**os.environ, **env},
+            stdin=in_read,
+            stdout=out_write,
+            stderr=err_write,
         )
     except (OSError, ValueError):  # ValueError: a NUL byte in an argument (FIX-BATCH-THREE-AC06)
         for fd in (in_read, out_read, out_write, err_read, err_write):

@@ -45,7 +45,7 @@ from typing import IO, Any
 from specone import secrets
 from specone.command import Result, Subparsers, add_command
 from specone.owner import ADVISORY_USAGE, SLASH, USAGES
-from specone.secrets import DENYLIST, SecretRules
+from specone.secrets import DENYLIST, SecretRules, windows_name
 
 # SECURITY-HARDEN-AC01: tools whose `command` runs the Bash checks.
 COMMAND_TOOLS = ("Bash", "Monitor", "PowerShell")
@@ -754,11 +754,12 @@ def _code_name_word(word: str, cwd: str, rules: SecretRules, dots: bool = True) 
         bare = plain[: len(plain) - len(piece)] + stem
         parts = stem.split()
         name = parts[-1] if parts else ""
-        if name not in CODE_NAMES or any(  # review F31: the whole word or piece as a file
-            os.path.lexists(_full(path, cwd)) for path in (name, piece, plain, stem, bare)
+        code = windows_name(name)  # `process.env.` ends a sentence (SECRETS-HARDEN-TWO-AC04)
+        if code not in CODE_NAMES or any(  # review F31: the whole word or piece as a file
+            os.path.lexists(_full(path, cwd)) for path in (code, name, piece, plain, stem, bare)
         ):
             continue
-        if _entry_names(_full(name, cwd), rules):
+        if any(_entry_names(_full(path, cwd), rules) for path in {code, name}):
             continue  # a `[secrets] files` entry names it
         rest = bare[: len(bare) - len(name)] + "x"
         if secret_name(rest, cwd, rules) is None:

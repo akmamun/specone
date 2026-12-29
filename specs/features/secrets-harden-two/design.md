@@ -15,33 +15,40 @@ the two keep matching.
 - AC02: a masking-only `BEARER_RE` (`(?i)\b(bearer[ \t]+)[A-Za-z0-9._~+/-]{16,}=*`),
   applied in `mask_secret_values` after the value patterns. It is not in
   `SECRET_VALUE_KINDS`, so `specone audit` kinds and schema stay the same.
-- AC03: a masking-only `CUT_KEY_RE`: the BEGIN line, then key data runs
-  split by whitespace or a `\n`/`\r` escape (a key inside a JSON string),
-  applied after the value patterns (a full block is already masked). A
-  lookahead asks for at least 8 key data characters in total. The
-  separators share no character with the runs, so matching stays linear.
-  The `private-key` audit kind is unchanged: `audit_checks` splits it at
-  `.*?` for its fast search.
-- AC04: `_windows_name(part)`: the part up to the first `:`, without
+- AC03: SECRET-MASK's `PRIVATE_KEY_OPEN_RE` (the BEGIN line stays, the rest
+  goes). PR #165's own `CUT_KEY_RE` went at the merge: it kept key data
+  behind header lines, log prefixes and `-` lines. `BEARER_RE` is a row of
+  `_MASK_PASSES` in both copies.
+- AC04: `windows_name(part)`: the part up to the first `:`, without
   trailing dots and spaces; the part itself when that leaves nothing. It is
   a second check, never a replacement: a path is secret when its parts as
   written or their Windows form match (`_parts_match` in the CLI; both
   forms in the Action's `is_secret`; both names in `_plain_name`).
   specone's own-file exemption reads the parts as written (review finding
   windows-name-replaces-raw-name).
-- AC05: `_git` adds `-c core.fsmonitor=false`. `specone pr`'s other git
-  calls go through `_git`; its `git push` reads no work tree, so it never
-  runs fsmonitor and stays as it is (FLOW-SHIP-AC02 checks its argv).
+- AC05: `_git` adds `GIT_FIXED` (file monitor, hooks folder and signature
+  check off) to every call. `_git_shield` reads `git config --list -z
+  --show-scope` once per command and folder and `_build_shield` turns it into
+  `-c` settings: a filter command that is the repository's own goes back to
+  the user's value or to empty (with `required` off). A key that holds `=`
+  uses `--config-env`, since `-c` ends the key at the first `=`.
+  A partial clone on Git before 2.45 with an own transport program gets no
+  git call at all. `_submodules_plain` checks the submodules' own configs the same way, only
+  when `.gitmodules` exists. `specone pr`'s `git push` stays as it is
+  (FLOW-SHIP-AC02 checks its argv).
 
-Rejected: OS-specific path rules (the CLI and the Action must agree);
-turning off `core.hooksPath` (read commands run no hooks; `git push` runs
-the user's own hooks on purpose).
+Rejected: OS-specific path rules (the CLI and the Action must agree); a
+fixed `-c` list for filters (the names are free text); `GIT_ATTR_SOURCE`
+(it also drops line-ending rules and leaves `.git/info/attributes`);
+`GIT_CONFIG_COUNT` (Git before 2.31 ignores it without an error).
 
 ## Files to change
 
 | File | Change | ACs |
 |---|---|---|
-| plugin/cli/src/specone/secrets.py | JSON keys, Bearer, cut-off key, Windows names, fsmonitor | SECRETS-HARDEN-TWO-AC01, SECRETS-HARDEN-TWO-AC02, SECRETS-HARDEN-TWO-AC03, SECRETS-HARDEN-TWO-AC04, SECRETS-HARDEN-TWO-AC05 |
+| plugin/cli/src/specone/guard.py | code names in their Windows form | SECRETS-HARDEN-TWO-AC04 |
+| plugin/cli/src/specone/branch.py | the reason when a checkout filter is off | SECRETS-HARDEN-TWO-AC05 |
+| plugin/cli/src/specone/secrets.py | JSON keys, Bearer, cut-off key, Windows names, git shield | SECRETS-HARDEN-TWO-AC01, SECRETS-HARDEN-TWO-AC02, SECRETS-HARDEN-TWO-AC03, SECRETS-HARDEN-TWO-AC04, SECRETS-HARDEN-TWO-AC05 |
 | review/src/specone_review/secrets.py | the same masking and Windows names | SECRETS-HARDEN-TWO-AC01, SECRETS-HARDEN-TWO-AC02, SECRETS-HARDEN-TWO-AC03, SECRETS-HARDEN-TWO-AC04 |
 | plugin/cli/tests/test_secrets_harden_two.py | New: CLI tests | SECRETS-HARDEN-TWO-AC01, SECRETS-HARDEN-TWO-AC02, SECRETS-HARDEN-TWO-AC03, SECRETS-HARDEN-TWO-AC04, SECRETS-HARDEN-TWO-AC05 |
 | review/tests/test_review_secrets.py | Action tests and CLI cross-check | SECRETS-HARDEN-TWO-AC01, SECRETS-HARDEN-TWO-AC02, SECRETS-HARDEN-TWO-AC03, SECRETS-HARDEN-TWO-AC04 |
@@ -51,7 +58,7 @@ the user's own hooks on purpose).
 | Library or API | Version in use | How it was verified |
 |---|---|---|
 | Python stdlib `re`, `subprocess` | python >=3.11 | stack.md |
-| git `-c core.fsmonitor=false` | git 2.54 local | reproduced in a scratch repo, 2026-12-28 |
+| git `-c`, `--config-env`, `config --show-scope` | git 2.54 local | each planted command reproduced in a scratch repo, 2026-12-29 |
 
 ## New dependencies
 

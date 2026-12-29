@@ -645,14 +645,14 @@ class SecretsHardenTwoTest(unittest.TestCase):
             (f"{{'auth_token': '{value}'}}", "{'auth_token': '***'}"),
             ("Authorization: Bearer abcdefgh12345678xyz", "Authorization: Bearer ***"),  # AC02
             ('f"Bearer {token}"', 'f"Bearer {token}"'),
-            (f"{self.KEY_HEAD}\nMIIabcdefgh\n", "***\n"),  # AC03
-            (f"{self.KEY_HEAD}\nMIIE\nabcdefghijklmnop\n", "***\n"),
-            (f"{self.KEY_HEAD}\nab\n", f"{self.KEY_HEAD}\nab\n"),
+            (f"{self.KEY_HEAD}\nMIIabcdefgh\n", f"{self.KEY_HEAD}\n***"),  # AC03
+            (f"{self.KEY_HEAD}\nab\n", f"{self.KEY_HEAD}\n***"),
+            (f"{self.KEY_HEAD}\nProc-Type: 4\n\nMIIE\n", f"{self.KEY_HEAD}\n***"),
+            (f"-{self.KEY_HEAD}\n-MIIabcdefgh\n-QUJD\n", f"-{self.KEY_HEAD}\n***"),
             # review finding action-test-lacks-json-escape-case
-            (f'{{"k": "{self.KEY_HEAD}\\nMIIEvQIB\\nab"}}', '{"k": "***"}'),
-            (f"{self.KEY_HEAD}\nMIIEvQI\n", f"{self.KEY_HEAD}\nMIIEvQI\n"),
+            (f'{{"k": "{self.KEY_HEAD}\\nMIIEvQIB\\nab"}}', f'{{"k": "{self.KEY_HEAD}***'),
+            (f"x {self.KEY_HEAD}", f"x {self.KEY_HEAD}"),
             ("the bearer\nauthenticationmechanisms", "the bearer\nauthenticationmechanisms"),
-            (f'HEAD = "{self.KEY_HEAD}"', f'HEAD = "{self.KEY_HEAD}"'),
         ]
 
     def test_SECRETS_HARDEN_TWO_AC01_action_masks_like_the_cli(self) -> None:

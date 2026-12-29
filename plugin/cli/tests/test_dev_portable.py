@@ -18,7 +18,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 MESSAGE = "the repository path has a space; move the repository to a path without spaces"
-NODE_TEST = "node --test 'src/todos/**/*.test.js' 'src/todos/**/*_test.js'"
+NODE_TEST = 'node --test "src/todos/**/*.test.js" "src/todos/**/*_test.js"'
 RELEASE = REPO / ".github" / "workflows" / "release.yml"
 GATE_STEP = "- name: macOS tests passed on the tagged commit"
 
@@ -61,48 +61,49 @@ class NodeSeedTest(unittest.TestCase):
             )
             with self.subTest(seed=seed):
                 self.assertEqual(package["scripts"]["test"], NODE_TEST)
+        plan = "todo-important-host-plan/specs/001-todo-important/plan.md"
+        self.assertIn(f"`{NODE_TEST}`", (REPO / "evals" / "seeds" / plan).read_text("utf-8"))
         scenario = REPO / "evals" / "implement" / "09-green-retry-limit.toml"
         commands = tomllib.loads(scenario.read_text("utf-8"))["setup"]["commands"]
-        self.assertIn(f'npm pkg set scripts.test="{NODE_TEST} && exit 1"', " ".join(commands))
+        self.assertIn(f"npm pkg set scripts.test='{NODE_TEST} && exit 1'", " ".join(commands))
 
-    @unittest.skipIf(shutil.which("node") is None, "node not installed")
-    def run_seed(self, name: str, body: str) -> int:
+    def run_seed(self, files: dict[str, str]) -> subprocess.CompletedProcess[str]:
+        """Runs the command as npm does: through cmd.exe on Windows, sh elsewhere."""
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        (root / "src" / "todos").mkdir(parents=True)
-        test = f"require('node:test')('t', () => {{ {body} }});\n"
-        (root / "src" / "todos" / name).write_text(test, encoding="utf-8")
-        done = subprocess.run(
-            ["sh", "-c", NODE_TEST], cwd=root, capture_output=True, text=True, check=False
+        for name, body in files.items():
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f"require('node:test')('t', () => {{ {body} }});\n", "utf-8")
+        return subprocess.run(  # noqa: S602 - a fixed command, run as npm runs it
+            NODE_TEST,
+            shell=True,
+            cwd=root,
+            capture_output=True,
+            encoding="utf-8",
+            check=False,
         )
-        return done.returncode
 
     @unittest.skipIf(shutil.which("node") is None, "node not installed")
-    def test_DEV_PORTABLE_AC02_command_runs_the_seed_tests(self) -> None:
-        for name in ("important_test.js", "important.test.js"):
-            with self.subTest(name=name):
-                self.assertEqual(self.run_seed(name, ""), 0)
-
-    @unittest.skipIf(shutil.which("node") is None, "node not installed")
-    def test_DEV_PORTABLE_AC02_other_tests_do_not_run(self) -> None:
-        # A failing test outside src/todos/ (the seed's TypeScript test) is not run.
-        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        (root / "src" / "lib").mkdir(parents=True)
-        (root / "src" / "lib" / "price.test.js").write_text("throw new Error('x');\n", "utf-8")
-        (root / "src" / "todos").mkdir()
-        ok = "require('node:test')('t', () => {});\n"
-        (root / "src" / "todos" / "a").mkdir()
-        (root / "src" / "todos" / "a" / "deep_test.js").write_text(ok, encoding="utf-8")
-        done = subprocess.run(
-            ["sh", "-c", NODE_TEST], cwd=root, capture_output=True, text=True, check=False
+    def test_DEV_PORTABLE_AC02_command_runs_both_styles_and_no_other_test(self) -> None:
+        # The count matters: with no matching file Node runs 0 tests and exits 0.
+        red = "throw new Error('red');"
+        done = self.run_seed(
+            {
+                "src/todos/important_test.js": "",
+                "src/todos/a/deep.test.js": "",
+                "src/lib/price.test.js": red,
+            }
         )
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertRegex(done.stdout, r"(?m)^\S+ pass 2$")
 
     @unittest.skipIf(shutil.which("node") is None, "node not installed")
     def test_DEV_PORTABLE_AC02_failing_test_in_either_style_fails(self) -> None:
         # Review finding glob-skips-dot-test-files: a red test is never skipped.
         for name in ("important_test.js", "important.test.js"):
             with self.subTest(name=name):
-                self.assertNotEqual(self.run_seed(name, "throw new Error('red');"), 0)
+                done = self.run_seed({f"src/todos/{name}": "throw new Error('red');"})
+                self.assertNotEqual(done.returncode, 0)
 
 
 def gate_script() -> str:

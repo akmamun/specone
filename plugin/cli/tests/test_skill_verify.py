@@ -957,7 +957,7 @@ class ScenarioTest(unittest.TestCase):
         self.assertEqual(
             {k: package["scripts"][k] for k in ("test", "lint", "typecheck")},
             {
-                "test": "node --test 'src/todos/**/*.test.js' 'src/todos/**/*_test.js'",
+                "test": 'node --test "src/todos/**/*.test.js" "src/todos/**/*_test.js"',
                 "lint": "node scripts/lint-todos.mjs",
                 "typecheck": "node --check src/todos/important.js",
             },

@@ -89,10 +89,10 @@ class OlderCase(CloseCase):
 
         real = secrets.run_quietly
 
-        def fake(argv: list[str], cwd: Path) -> tuple[int, bytes] | None:
+        def fake(argv: list[str], cwd: Path, **kwargs: Any) -> tuple[int, bytes] | None:
             if matches(argv):
                 return result
-            return real(argv, cwd)
+            return real(argv, cwd, **kwargs)
 
         return mock.patch.object(secrets, "run_quietly", side_effect=fake)
 

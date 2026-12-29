@@ -16,9 +16,9 @@
 - A spec with no `state.json` and no specone-only file is `legacy` (skipped by `next`); with specone-only files it is lost state (`review spec`) (LEGACY-SPECS). <!-- source: plugin/cli/src/specone/state.py:442, updated: 2026-12-18 -->
 - `specone audit` sets `upgrade_major` per row: first number differs, or both 0 and second differs; null when not comparable. SARIF is unchanged (AUDIT-MAJOR). <!-- source: plugin/cli/src/specone/audit.py:1636, updated: 2026-12-19 -->
 - `make coverage` runs both test suites in one `par_tests.py --coverage` queue (a `COVERAGE_FILE` per worker), then the `guard.py` 90% floor (D0025). <!-- source: scripts/par_tests.py:178, updated: 2026-12-25 -->
-- `make lint` and `make format` also cover `evals/`; mypy does not. <!-- source: Makefile:28, updated: 2026-12-12 -->
+- `make lint` and `make format` also cover `evals/`; mypy does not. <!-- source: Makefile:43, updated: 2026-12-29 -->
 - One version everywhere: tests fail when a `VERSION_PLACES` file or a `vX.Y.Z` tag in `DOC_FILES` differs from `__version__`. <!-- source: scripts/release.py:25, updated: 2026-12-12 -->
-- Portable `specone-*` skills under `templates/skills/` are generated: edit `plugin/skills/`, `plugin/agents/` or `plugin/templates/`, then run `make skills`. <!-- source: Makefile:85, updated: 2026-12-12 -->
+- Portable `specone-*` skills under `templates/skills/` are generated: edit `plugin/skills/`, `plugin/agents/` or `plugin/templates/`, then run `make skills`. <!-- source: Makefile:117, updated: 2026-12-29 -->
 - So is their secret-file list: edit `scripts/blocks/secret-files.md` and `DENYLIST` (SECRET-RULE-ONE). <!-- source: plugin/cli/src/specone/secrets.py:32, updated: 2026-12-28 -->
 - A portable copy ships an agent or template in `references/` only when `SKILL.md` names its `${CLAUDE_PLUGIN_ROOT}/` path (`PLUGIN_FILE_RE`) (SKILL-WORDING-AC01). <!-- source: plugin/cli/src/specone/tools.py:56, updated: 2026-12-12 -->
 - A full-lane implementer `blocked` on an outside `file` returns `replan`; a repeat goes to the user (D0027). <!-- source: plugin/skills/implement/when-stuck.md:47, updated: 2026-12-12 -->

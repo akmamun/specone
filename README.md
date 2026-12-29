@@ -109,7 +109,7 @@ list in `[secrets] files`. It is not a sandbox
 
 ## Requirements
 
-- Python 3.11 or newer, and git. No other Python packages
+- Python 3.11 or newer, and git 2.26 or newer. No other Python packages
   ([fix an old Python](docs/troubleshooting.md#specone-needs-python-311-or-newer)).
 - Claude Code 2.1.275 or later for the plugin (2.1.287 or later for the
   `Next:` prompt suggestion); uv or pipx for the CLI.

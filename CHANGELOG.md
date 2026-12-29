@@ -138,8 +138,10 @@ The detailed log of how 0.1.0 was built is in
 - The secret-file check catches the Windows forms that open a secret file:
   an NTFS stream (`.env::$DATA`) and trailing dots or spaces (`server.pem.`)
   (SECRETS-HARDEN-TWO).
-- specone's git calls turn off `core.fsmonitor`, so a repository's own git
-  config cannot start a program that way (SECRETS-HARDEN-TWO).
+- specone's git calls start no program that a repository's own git config
+  names: `core.fsmonitor`, filters, hooks and signature programs are off,
+  in submodules too. Your own filters and the standard Git LFS commands
+  still run. specone now needs git 2.26 or newer (SECRETS-HARDEN-TWO).
 - The built-in secret list grows from 45 to 55 patterns, including
   `*.env`, `.dev.vars`, `local.settings.json`, Google application default
   credentials and `.codex/auth.json`; allow a harmless file with `!<path>`

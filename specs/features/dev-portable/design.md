@@ -11,8 +11,9 @@ None.
   `make -n` prints its recipe without running it, so dry runs still work.
 - AC02: the two Node seeds, the `09-green-retry-limit` scenario, the
   host-plan seed and `evals/README.md` use
-  `node --test 'src/todos/**/*.test.js' 'src/todos/**/*_test.js'`: Node
-  expands the quoted globs, so both naming styles run, in subfolders too,
+  `node --test "src/todos/**/*.test.js" "src/todos/**/*_test.js"`: Node
+  expands the quoted globs (double quotes, because `cmd.exe` keeps single
+  quotes and Node then runs 0 tests and exits 0, review finding F8), so both naming styles run, in subfolders too,
   and nothing outside `src/todos/` (one `*_test.js` glob skipped
   `*.test.js` and passed with no tests, review finding
   glob-skips-dot-test-files; plain `node --test` also ran the seed's
@@ -49,7 +50,7 @@ None.
 | Library or API | Version in use | How it was verified |
 |---|---|---|
 | GitHub REST `commits/{sha}/check-runs`, `check-suites/{id}` | REST v3 | `head_branch` on check suites; `checks: read` covers both |
-| Node `--test` with a glob | Node 26.4 local | run in a scratch folder, 2026-12-28 |
+| Node `--test` with a glob | Node 26.4 and 26.15.1 local | run in a scratch folder, 2026-12-28 and 2026-12-29 |
 
 ## New dependencies
 
