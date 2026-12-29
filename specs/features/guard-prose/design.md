@@ -43,7 +43,7 @@ None.
 ## Tasks
 
 - [x] 1.1 Write failing table tests for every AC, all refused examples, the differential and the speed test (covers: GUARD-PROSE-AC01, GUARD-PROSE-AC02, GUARD-PROSE-AC03, GUARD-PROSE-AC04, GUARD-PROSE-AC05, GUARD-PROSE-AC06, GUARD-PROSE-AC07)
-- [ ] 1.2 `guard_text.py` and the second check in `named_secret` (covers: GUARD-PROSE-AC01, GUARD-PROSE-AC02, GUARD-PROSE-AC03, GUARD-PROSE-AC04, GUARD-PROSE-AC06; new pattern: a parser that proves or gives None)
-- [ ] 1.3 The wider heredoc forms (covers: GUARD-PROSE-AC05; reuse: `_text_heredocs` (plugin/cli/src/specone/guard.py:530))
-- [ ] 1.4 `touch` as a write form (covers: GUARD-PROSE-AC07; reuse: `_self_targets` (plugin/cli/src/specone/guard.py:2478))
-- [ ] 1.5 `docs/security.md`, `ARCHITECTURE.md` and the moved citations (covers: GUARD-PROSE-AC06, GUARD-PROSE-AC07; new pattern: docs only)
+- [x] 1.2 `guard_text.py` and the second check in `named_secret` (covers: GUARD-PROSE-AC01, GUARD-PROSE-AC02, GUARD-PROSE-AC03, GUARD-PROSE-AC04, GUARD-PROSE-AC06; new pattern: a parser that proves or gives None)
+- [x] 1.3 The wider heredoc forms (covers: GUARD-PROSE-AC05; reuse: `_text_heredocs` (plugin/cli/src/specone/guard.py:530))
+- [x] 1.4 `touch` as a write form (covers: GUARD-PROSE-AC07; reuse: `_self_targets` (plugin/cli/src/specone/guard.py:2478))
+- [x] 1.5 `docs/security.md`, `ARCHITECTURE.md` and the moved citations (covers: GUARD-PROSE-AC06, GUARD-PROSE-AC07; new pattern: docs only)

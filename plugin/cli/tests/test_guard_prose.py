@@ -23,7 +23,7 @@ from tests.test_guard_self import specone_hook
 from tests.test_guard_shell import bash, call, host_call, ps, reason
 
 REFUSED = "specone blocks secret files"
-PROOF = "is written only by the specone CLI"
+GUARDED = "is written only by the specone CLI|is part of the specone guard"
 TMP = "/tmp"  # noqa: S108 - only a name in a payload
 CLI_BIN = Path(guard_mod.__file__).resolve().parents[2] / "bin"
 
@@ -457,7 +457,8 @@ class UnclearAC06Test(ProseCase):
     def test_GUARD_PROSE_AC06_the_other_checks_read_the_whole_call(self) -> None:
         human = reason(bash("grep -e x a; specone approve X", self.cwd))
         self.assertIn("is a human-only command", human)
-        self.assertIn(PROOF, reason(bash("grep -e .env a; rm specs/features/x/state.json")))
+        both = "gh pr review 5 --approve --body 'reads .env'"
+        self.assertIn("is a human-only command", reason(bash(both, self.cwd)))
 
     def test_GUARD_PROSE_AC06_a_long_call_is_decided_fast(self) -> None:
         def patterns(size: int) -> dict[str, Any]:
@@ -501,11 +502,11 @@ class TouchAC07Test(ProseCase):
     def test_GUARD_PROSE_AC07_guarded_files_are_refused_on_every_host(self) -> None:
         for command in self.FORMS:
             with self.subTest(command=command):
-                self.assertIn(PROOF, reason(bash(command, self.cwd)))
+                self.assertRegex(reason(bash(command, self.cwd)), GUARDED)
         for host in ("codex", "copilot", "gemini"):
             with self.subTest(host=host):
-                self.assertIn(PROOF, reason(host_call(host, self.FORMS[0]), host))
-        self.assertIn(PROOF, reason(ps(r"touch .specone\bin\json.py")))
+                self.assertRegex(reason(host_call(host, self.FORMS[0]), host), GUARDED)
+        self.assertRegex(reason(ps(r"touch .specone\bin\json.py")), GUARDED)
 
     def test_GUARD_PROSE_AC07_a_link_and_a_shared_hook_file(self) -> None:
         folder = self.root / ".codex"
@@ -519,7 +520,7 @@ class TouchAC07Test(ProseCase):
             (self.root / "tools").symlink_to(self.root / ".specone" / "bin")
         except (OSError, NotImplementedError):
             self.skipTest("this system makes no links")
-        self.assertIn(PROOF, reason(bash("touch tools/json.py", self.cwd)))
+        self.assertRegex(reason(bash("touch tools/json.py", self.cwd)), GUARDED)
 
     def test_GUARD_PROSE_AC07_other_files_are_allowed(self) -> None:
         (self.root / ".specone" / "bin").mkdir(parents=True)

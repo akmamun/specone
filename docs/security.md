@@ -365,7 +365,7 @@ listed below; in any other tool there is no hook, so that diff is the only
 check. In review, look at who waived what, and why.
 
 The guard also checks its own files. It refuses an agent's write, move,
-removal or `chmod` of the launcher `.specone/bin/specone` (and
+removal, `touch` or `chmod` of the launcher `.specone/bin/specone` (and
 `.specone/bin/specone.cmd`, or any other file in `.specone/bin/`, where
 Python would load a module before the launcher's own) or the Copilot CLI
 hook file `.github/hooks/specone.json`. Only `specone init` writes them. In
@@ -480,6 +480,51 @@ sandbox. In Claude Code, list the files under `sandbox.filesystem.denyRead` in
   `secrets_entry_ignored`. Init keeps your other settings and never removes
   a rule. A deny rule has no exceptions, so init warns
   (`secret_allow_denied`) when one still refuses an allowed file.
+
+### Words the hook reads as text
+
+The hook checks every word of a Bash command, because almost any word can be
+a file name. In these five places it reads a word such as `credentials` or
+`.env` as text, and allows it:
+
+| Place | Allowed example |
+|---|---|
+| The search pattern of `grep`, `egrep`, `rg` and `git grep`, and of `git log --grep`, `-S` and `-G` | `grep -rn credentials src` |
+| The filter of `jq` and `yq` | `jq '.credentials' config.json` |
+| The test name you select with `pytest -k`, or with `-t` in `jest` and `vitest` | `pytest -k credentials` |
+| The message of `git commit` and `git tag`, and the title and text of `gh pr`, `gh issue` and `gh release` | `git commit -m 'chore: ignore .env'` |
+| The text of a heredoc that `cat` or `tee` writes to a plain path, or that the specone CLI reads | `cat > /tmp/notes.md <<'EOF'` |
+
+A message may also be a heredoc in the form Claude Code writes:
+`"$(cat <<'EOF'`, the text, `EOF` and `)"`. In a heredoc, a name written as
+a path (`config/.env`) still counts, except in a report for
+`specone findings add`.
+
+Every other word of the command is checked as before. So `grep x .env`,
+`git commit -F .env` and `grep x < .env` are refused.
+
+The hook reads a word as text only when it knows each program and each option
+in the command, and when no program in it writes a file or runs another one.
+Otherwise it checks every word. These commands stay refused when they hold a
+secret-like word, even when they are harmless. Write them another way:
+
+| Refused | Write instead |
+|---|---|
+| `grep -rn credentials src > out.txt` | Run the search without `> out.txt`. |
+| `cd src && grep -rn credentials .` | `grep -rn credentials src` |
+| `grep credentials *.py` | `grep credentials ./*.py`: a file name that starts with `-` would be an option. |
+| `grep src -e credentials` | `grep -e credentials src`: put the pattern first. |
+| `grep --context 3 credentials src` | `grep -C 3 credentials src` |
+| `grep "credentials$" src` | `grep 'credentials$' src`: use single quotes. |
+| `npx jest credentials` | `npx jest -t credentials`: a bare name picks files. |
+| `gh pr create --body "$(cat <<'EOF' ...)" --title 'x'` | Put `--title 'x'` before `--body`. |
+| A heredoc message with a `)` before a `"`, a `$` or a backtick | Take out the `)`, or put the text in a file and use `-F <file>`. |
+| `cat > notes.md <<'EOF' ...` followed by `git commit` or `sh` | Run the second command on its own. |
+
+PowerShell commands, a string handed to a shell (`bash -c "..."`) and the
+Grep and Glob tools get no such reading.
+
+### Limits
 
 This is not airtight: a script that opens the file itself, or a search over
 a whole folder, is not caught. Claude Code's sandbox narrows what a command

@@ -42,7 +42,7 @@ from collections.abc import Callable, Container, Iterable
 from pathlib import Path
 from typing import IO, Any
 
-from specone import secrets
+from specone import guard_text, secrets
 from specone.command import Result, Subparsers, add_command
 from specone.owner import ADVISORY_USAGE, SLASH, USAGES
 from specone.secrets import DENYLIST, SecretRules
@@ -357,15 +357,17 @@ def shell_words(command: str) -> list[str]:
     return [w for w in words if w and not SHELL_SPLIT.fullmatch(w)]
 
 
-def _bash_secret_words(command: str, rules: SecretRules, depth: int = 0) -> list[str]:
+def _bash_secret_words(
+    command: str, rules: SecretRules, depth: int = 0, notes: str | None = None
+) -> list[str]:
     """The words a Bash command can open a file by, as bash reads them (SECRET-GUARD-AC02).
 
     Each `$'...'` is decoded, the `$` of `$"..."` dropped and each brace list
     expanded (`.{a,b}`). Past the brace limits, or in a very long command, a
     braced word is matched as a pattern instead: the secret sample it can
-    make is added as a word.
+    make is added as a word. `notes` is the one of `_text_heredocs`.
     """
-    plain, named = _text_heredocs(command)
+    plain, named = _text_heredocs(command, notes)
     text = _ansi_c(plain)
     words = [*shell_words(text), *named]
     words += [word[1:] for word in words if word.startswith("$") and len(word) > 1]
@@ -433,13 +435,26 @@ GIT_PLAIN_FLAGS = (
 
 
 CHANGES_PROGRAM = ("--config", "--exec-path")
+# GUARD-PROSE-AC05: what a call that writes notes may hold more.
+READER_NAMES = ("cat", "tee")  # a file of this name could run later in the same call
+NOTES_ENDINGS = (".md", ".txt")
+JOINS_NOTES = ("", "&&", ";", "\n")  # what may stand before and after a program beside notes
+NOT_IN_TARGET = re.compile(r"[$`\\*?\[\]{}\x00-\x1f\x7f]")
+PLAIN_NOTES = "notes.md"  # stands for an accepted target
 
 
 def _plain_target(target: str) -> bool:
     """Whether a write target is a plain relative name, stdout or `/dev/null`."""
     if target in ("-", "/dev/null") or FD_TARGET.fullmatch(target):
         return True
+    if _reader_name(target):
+        return False
     return bool(PLAIN_TARGET.fullmatch(target)) and "/." not in target
+
+
+def _reader_name(target: str) -> bool:
+    """Whether a file is named `cat` or `tee`, in any case and with any ending (GUARD-PROSE)."""
+    return posixpath.basename(target).lower().split(".", 1)[0] in READER_NAMES
 
 
 def _path_flag(word: str) -> bool:
@@ -527,7 +542,90 @@ def _writes_file(piece: str) -> bool:
     )
 
 
-def _text_heredocs(command: str) -> tuple[str, list[str]]:
+def _notes_target(word: guard_text.Word, call: str) -> bool:
+    """Whether a write target is one GUARD-PROSE-AC05 adds: absolute, in quotes, or both."""
+    path = word.text
+    if word.raw and not _absolute(path):
+        return False  # a plain relative one is left to PLAIN_TARGET
+    if not word.raw and call[word.start + 1 : word.end - 1] != path:
+        return False  # not one whole quoted word
+    if not path or path.startswith(("~", "-")) or NOT_IN_TARGET.search(path):
+        return False
+    hidden = any(part.startswith(".") for part in path.split("/"))
+    return not (hidden or path.endswith("/") or _reader_name(path))
+
+
+def _cli_launcher(path: str, cwd: str) -> bool:
+    """Whether a path is the project's launcher or this CLI's own (GUARD-PROSE-AC05).
+
+    Its real path must be one of these files, and the path itself no link.
+    """
+    full = _full(path, cwd)
+    if "/" not in path or not _absolute(full):
+        return False
+    real = _realpath(full)
+    if real is None or _is_link(full) or not os.path.isfile(real):
+        return False
+    folders = [(Path(__file__).resolve().parents[2] / "bin").as_posix()]
+    root = _realpath(_project_root(cwd)) if cwd else None
+    if root:
+        folders.append(f"{root}/.specone/bin")
+    known = [f"{folder}/{name}" for folder in folders for name in ("specone", "specone.cmd")]
+    return os.path.normcase(real) in map(os.path.normcase, known)
+
+
+def _notes_call(call: str, cwd: str) -> tuple[str, list[bool]]:
+    """A heredoc call with GUARD-PROSE-AC05's new forms written as the plain ones.
+
+    An accepted write target becomes `notes.md`, a launcher path `specone`,
+    and `mkdir`, `wc`, `ls` and `git add` go where they may stand beside
+    notes. `_text_heredocs` then judges the result by its own rules. The
+    second value tells for each heredoc whether `specone findings add` itself
+    reads it. A call that cannot be read for sure comes back as it is.
+    """
+    commands = guard_text.split(call)
+    if commands is None:
+        return call, []
+    edits: list[tuple[int, int, str]] = []
+    targets: list[guard_text.Word] = []
+    reports: list[bool] = []
+    for command in commands:
+        first = command.words[0] if command.words else None
+        cli = first is not None and first.raw and first.text == "specone"
+        if first is not None and first.soft < 0 and _cli_launcher(first.text, cwd):
+            edits.append((first.start, first.end, "specone"))
+            cli = True
+        adds = [word.text for word in command.words[1:3] if word.raw] == ["findings", "add"]
+        for mark, word in command.redirects:
+            if mark in ("<<", "<<-"):
+                reports.append(cli and adds)
+            elif ">" in mark:
+                targets.append(word)
+        if first is not None and first.raw and first.text == "tee":
+            targets += [word for word in command.words[1:] if not word.text.startswith("-")]
+    edits += [(w.start, w.end, PLAIN_NOTES) for w in targets if _notes_target(w, call)]
+    files = [w.text for w in targets if w.text != "/dev/null" and not w.text.isdigit()]
+    if files and all(name.endswith(NOTES_ENDINGS) for name in files):
+        edits += [(c.start, c.end, "") for c in commands if _beside_notes(c)]
+    out: list[str] = []
+    copied = 0
+    for start, end, text in sorted(edits):
+        out += (call[copied:start], text)
+        copied = end
+    return "".join([*out, call[copied:]]), reports
+
+
+def _beside_notes(command: guard_text.Command) -> bool:
+    """Whether a simple command is one that may stand beside notes, with no pipe and no write."""
+    return (
+        guard_text.known_options(command, guard_text.BESIDE_NOTES)
+        and command.before in JOINS_NOTES
+        and command.after in JOINS_NOTES
+        and all(mark == "<" for mark, _ in command.redirects)
+    )
+
+
+def _text_heredocs(command: str, notes: str | None = None) -> tuple[str, list[str]]:
     """The command without its prose heredoc bodies, and the extra words to check.
 
     The extra words are the paths a prose body names, or, for a checked body,
@@ -542,6 +640,10 @@ def _text_heredocs(command: str) -> tuple[str, list[str]]:
     the CLI could run that file (task review F4). A body counts as prose only
     when the call has no CR, its delimiter is a plain word and an exact line
     closed it (gap audit). Any other body, and the command line, stay whole.
+
+    `notes` is the working folder of a Bash call the agent makes itself. It
+    turns on GUARD-PROSE-AC05's wider forms (`_notes_call`); a body that
+    `specone findings add` reads then names no file at all.
     """
     if "<<" not in command or len(command) > MAX_COMMAND:
         return command, []
@@ -551,6 +653,9 @@ def _text_heredocs(command: str) -> tuple[str, list[str]]:
     checked = [w for _, _, a, b, _ in docs for w in re.split(r"[\s'\"]+", command[a:b]) if w]
     if "\r" in command or not all(exact for *_, exact in docs):  # gap audit: bash ends a
         return command, checked  # body only at an exact line; a trimmed compare is unsafe
+    reports: list[bool] = []
+    if notes is not None:
+        text, reports = _notes_call(text, notes)
     if NOT_PLAIN.search(text):
         return command, checked
     pieces = [piece for piece in PIPE_PIECES.split(text.replace("\\\n", " ")) if piece.strip()]
@@ -563,8 +668,11 @@ def _text_heredocs(command: str) -> tuple[str, list[str]]:
     kept: list[str] = []
     named: list[str] = []
     copied = 0
-    for _, _, body_start, body_end, _ in docs:
-        named += PATH_NAME.findall(command[body_start:body_end])
+    if len(reports) != len(docs):
+        reports = [False] * len(docs)
+    for (_, _, body_start, body_end, _), report in zip(docs, reports, strict=True):
+        if not report:
+            named += PATH_NAME.findall(command[body_start:body_end])
         kept.append(command[copied:body_start])
         copied = body_end
     kept.append(command[copied:])
@@ -773,12 +881,32 @@ def named_secret(
 
     A file tool's path is also checked after following links, so a link with
     a harmless name that points at a secret file is refused too.
+
+    A Bash call that names one is read once more without its text words, when
+    the call is clear (GUARD-PROSE-AC06). A nested string (it has ICASE_KEY)
+    and a PowerShell call are not.
     """
     rules = _rules(rules)
+    command = tool_input.get("command")
+    direct = tool in COMMAND_TOOLS and tool != "PowerShell" and ICASE_KEY not in tool_input
+    found = _named_secret(tool, tool_input, cwd, rules, cwd if direct else None)
+    if found and direct and isinstance(command, str):
+        rest = guard_text.without_text(command, cwd, MAX_COMMAND)
+        if rest is not None:
+            return _named_secret(tool, {"command": rest}, cwd, rules, cwd)
+    return found
+
+
+def _named_secret(
+    tool: str, tool_input: dict[str, Any], cwd: str, rules: SecretRules, notes: str | None
+) -> str | None:
+    """`named_secret` with every word as it is; `notes` is the one of `_text_heredocs`."""
     values: Iterable[tuple[Any, bool, bool]]
     if tool in COMMAND_TOOLS:
         command = tool_input.get("command")
-        words = _bash_secret_words(command, rules) if isinstance(command, str) else []
+        words: list[str] = []
+        if isinstance(command, str):
+            words = _bash_secret_words(command, rules, notes=notes)
         if tool == "PowerShell" and isinstance(command, str):
             # The backtick escapes as PowerShell reads them (GUARD-WINDOWS review F8),
             # and a backslash as a separator, never an escape (review F11), so
@@ -2480,7 +2608,7 @@ def _self_targets(words: list[str]) -> list[str]:
 
     `chmod`'s file arguments are marked CHMOD and the sources of `mv` and
     `git mv` SELF_ONLY; `git checkout`/`git restore` paths from a revision are marked
-    RESTORED.
+    RESTORED. The files `touch` makes or changes count as written (GUARD-PROSE-AC07).
     """
     command = _unwrap(words)
     icase = any(  # GUARD-GAPS-THREE-AC02: case-blind pathspecs set before the command,
@@ -2495,6 +2623,8 @@ def _self_targets(words: list[str]) -> list[str]:
         return [CHMOD + word for word in words[1:]]
     if tool == "mv" or tool in PS_MOVES or tool in PS_RENAMES:  # every word: `mv -t` (F12)
         return [SELF_ONLY + word for word in words[1:]]
+    if tool == "touch":  # not in `_write_targets`: the `[secrets]` config check reads that too
+        return _touch_targets(words[1:])
     if tool == "git":
         found = _git_restore_targets(words[1:], icase)
         rest = list(itertools.dropwhile(lambda w: w != "mv", words[1:]))
@@ -2860,9 +2990,35 @@ def _truncate_targets(args: list[str]) -> list[str]:
     return files
 
 
-# Tools `_write_targets` reads; a wrapper word is skipped up to the first of them.
+# A group of `touch` options that ends in one with a value (GNU and BSD), and that value.
+TOUCH_VALUE = re.compile(r"-[^-rtdA]*[rtdA](.*)", re.DOTALL)
+
+
+def _touch_targets(args: list[str]) -> list[str]:
+    """The files `touch` makes or changes, not the one `-r` only reads (GUARD-PROSE-AC07).
+
+    From the first file on every word counts: BSD `touch` reads no option there.
+    """
+    skip = False
+    for index, word in enumerate(args):
+        if skip:
+            skip = False
+        elif word == "--":
+            return args[index + 1 :]
+        elif not word.startswith("-") or word == "-":
+            return args[index:]
+        elif word.startswith("--"):  # the value of any other option counts as a file
+            skip = "--reference".startswith(word)
+        else:
+            value = TOUCH_VALUE.fullmatch(word)
+            skip = value is not None and not value.group(1)
+    return []
+
+
+# Tools the write checks read; a wrapper word is skipped up to the first of them.
 WRITE_TOOLS = frozenset(
     {"tee", "rm", "cp", "mv", "install", "dd", "truncate", "ln", "rsync", "git", "sed", "perl"}
+    | {"touch"}
 )
 
 
