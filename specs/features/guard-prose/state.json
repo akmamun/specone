@@ -1,34 +1,11 @@
 {
   "schema_version": 1,
   "id": "GUARD-PROSE",
-  "state": "blocked",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-29T04:40:19Z",
-    "hash": "cb3f7b542fa45e0bc6a6d31980aef2476e236d4456e1dd068c8230df5d3d010d",
-    "ac_hashes": {
-      "GUARD-PROSE-AC01": "8fc8981fe70dcc22216871a7b8b1ec4431d5bb2870aadb65b76a915b29a73c0b",
-      "GUARD-PROSE-AC02": "2b8206f6f2959f2fbe869168e573356dab264a4bd457b373e4ebf6fb2c1d5ad2",
-      "GUARD-PROSE-AC03": "2198fedff8cfaa6fded6d17ca1f43aba190bb9ed12d906ca29e0be3607b497b5",
-      "GUARD-PROSE-AC04": "f21992d320f94b4da5c779aa613133f8b8e1bb1125789a017ad010713f02d0c5",
-      "GUARD-PROSE-AC05": "b5f9891461acebfbcc4bf347510a87936cac96fa75074fdc745dc8302e2d2283",
-      "GUARD-PROSE-AC06": "a6dc68cfd3d57fab40d1c4ead283ab88fa17d87ab294f359700a7edad89608a1",
-      "GUARD-PROSE-AC07": "56c88c026151afde206e1b25fea56a8e9b983ae49336efcca69af3bba1e979ae"
-    },
-    "hash_version": 2,
-    "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
-  "blocked_from": "verifying",
-  "question": "Spec sync, one decision: the build refuses more than AC01 to AC07 list, each time so that no file can be opened by a shell or program quirk, and every example in the ACs has its verdict. Change the spec (AC06 gets one clause: the guard may treat a call as unclear in further cases when a shell or a program version could read a word in another way; docs/security.md lists them) or change the code to the letter of the ACs? Recommended: change the spec.",
+  "approval": null,
+  "blocked_from": null,
+  "question": null,
   "runs": [
     {
       "phase": "red",
@@ -310,10 +287,30 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "blocked",
+      "to": "spec_review",
+      "at": "2026-12-29T05:58:50Z",
+      "by": "specone",
+      "note": "AC06: the guard may refuse more unclear calls than listed; the build is stricter in rare forms (spec sync)",
+      "rework": true,
+      "forced": false,
+      "amend_source": "GUARD-PROSE"
     }
   ],
   "last_review": {
     "commit": "77f422053cf5c20721ad2a5fb5d7b596c5e29a03",
     "at": "2026-12-29T05:42:42Z"
-  }
+  },
+  "previous_ac_hashes": {
+    "GUARD-PROSE-AC01": "8fc8981fe70dcc22216871a7b8b1ec4431d5bb2870aadb65b76a915b29a73c0b",
+    "GUARD-PROSE-AC02": "2b8206f6f2959f2fbe869168e573356dab264a4bd457b373e4ebf6fb2c1d5ad2",
+    "GUARD-PROSE-AC03": "2198fedff8cfaa6fded6d17ca1f43aba190bb9ed12d906ca29e0be3607b497b5",
+    "GUARD-PROSE-AC04": "f21992d320f94b4da5c779aa613133f8b8e1bb1125789a017ad010713f02d0c5",
+    "GUARD-PROSE-AC05": "b5f9891461acebfbcc4bf347510a87936cac96fa75074fdc745dc8302e2d2283",
+    "GUARD-PROSE-AC06": "a6dc68cfd3d57fab40d1c4ead283ab88fa17d87ab294f359700a7edad89608a1",
+    "GUARD-PROSE-AC07": "56c88c026151afde206e1b25fea56a8e9b983ae49336efcca69af3bba1e979ae"
+  },
+  "previous_hash_version": 2
 }

@@ -278,6 +278,11 @@ The guard reads options as the program does:
   `sudo grep credentials src`, `bash -c "cat .env"`,
   `npx -c 'cat .env' jest`, `grep --unknown credentials src` and
   `git -c alias.log=x log -S credentials`
+- **And** the guard may treat more calls as unclear than this list, and check
+  more bodies than AC05 lists, when a shell or a version of a program could
+  read a word in another way than the guard; this only ever refuses more, every
+  example in AC01 to AC05 keeps its verdict, and `docs/security.md` lists the
+  common cases
 - **And** a PowerShell call, a string handed to a shell (`bash -c "..."`) and
   the Grep and Glob tools are checked as today
 
@@ -414,3 +419,4 @@ The guard reads options as the program does:
 - 2026-12-29: Created from the v0.34.0 release audit (SEC-01, SEC-02, SEC-03,
   SEC-06, PL-06) and its re-audit; the owner approved the narrow forms in
   principle on 2026-12-29.
+- 2026-12-29: Amended by GUARD-PROSE: GUARD-PROSE-AC06 amended: AC06: the guard may refuse more unclear calls than listed; the build is stricter in rare forms (spec sync)
