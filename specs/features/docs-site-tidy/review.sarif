@@ -12,10 +12,16 @@
               "id": "security/budget-cap-overstated"
             },
             {
+              "id": "security/llm-data-list-omits-spec-text"
+            },
+            {
               "id": "security/readme-proof-claim-caveat-moved"
             },
             {
               "id": "security/review-page-omits-llm-data-sharing"
+            },
+            {
+              "id": "security/secret-masking-stated-as-absolute"
             },
             {
               "id": "spec-compliance/ac06-edit-sentence-check-weakened"
@@ -188,7 +194,8 @@
         },
         {
           "ruleId": "spec-compliance/ac06-edit-sentence-check-weakened",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The narrowed AC06 check matches only three fixed phrases, so a differently worded sentence about editing docs/ in a pull request now passes."
           },
@@ -217,11 +224,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Remove Markdown links from the text, then keep the old assertNotIn check.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T12:21:13Z",
             "seen_commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:23:39Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
+              "at": "2026-12-29T12:23:39Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "586e948bf62eb0771c326cf9efaf0f68f5d0298623cb78e670d773be66bca4db"
@@ -230,7 +242,8 @@
         },
         {
           "ruleId": "spec-compliance/from-state-command-second-home",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The new page writes out the --from-state implementing command, which AC14 says is only in docs/install.md#ci."
           },
@@ -259,11 +272,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Describe the need in words and link install.md#ci.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T12:21:13Z",
             "seen_commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:23:39Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
+              "at": "2026-12-29T12:23:39Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "be6ffe6c59261d30370ba75278c8805211d02a9506cf1bd4b276c4f242904185"
@@ -297,24 +315,25 @@
             "line": 30,
             "ac": null,
             "summary": "The README section \"What you can do\" and the home page table \"Choose a task\" are not described in the spec; no AC requires them.",
-            "evidence": "README.md:30-39 and docs/index.md:33-45 are new. The Requirements list the README parts and AC06 lists the home page parts; neither names a task table.",
+            "evidence": "README.md:30-39 and docs/index.md:33-45. The first requirement (spec.md:53-57) lists the README parts and AC06 (spec.md:241-248) the home page parts; neither names a task table.",
             "verified": false,
             "cwe": null,
-            "fix": "Add both tables to the spec with the owner's approval, or remove them.",
+            "fix": "The owner amends the spec to describe both tables, or they are removed.",
             "status": "open",
             "first_seen": "2026-12-29T12:21:13Z",
-            "seen_commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
+            "seen_commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "35c40dec359c5ec144e370a92b372ba011b7b58b03a817a5727cf1055f66e83c"
+              "file_sha256": "f3b5a877a3c702ab348fdb7e4df21d77eb6d6d8acbdef16ac368de3a0833d363"
             }
           }
         },
         {
           "ruleId": "spec-compliance/readme-review-row-command",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The README row \"Review pull requests\" gives specone init --pr-check, which adds a spec and test check, not a review."
           },
@@ -343,11 +362,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Name the row \"Check pull requests\".",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T12:21:13Z",
             "seen_commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:23:39Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
+              "at": "2026-12-29T12:23:39Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "35c40dec359c5ec144e370a92b372ba011b7b58b03a817a5727cf1055f66e83c"
@@ -356,7 +380,8 @@
         },
         {
           "ruleId": "spec-compliance/docs-readme-menu-names",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Three pages in docs/README.md have names that differ from the menu, although design.md says this file uses the menu names."
           },
@@ -385,11 +410,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Use the menu labels for these three links.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T12:21:13Z",
             "seen_commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:23:39Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
+              "at": "2026-12-29T12:23:39Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "710513bb6cccdade76ea67eca8671dc116ac79e83fab5a224c0cf36f7c42a49f"
@@ -398,7 +428,8 @@
         },
         {
           "ruleId": "security/review-page-omits-llm-data-sharing",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The page never says that the review Action sends pull request code to the LLM provider."
           },
@@ -427,11 +458,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Say what is sent and link review/README.md#what-the-model-sees.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T12:21:14Z",
             "seen_commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:23:41Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
+              "at": "2026-12-29T12:23:41Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "be6ffe6c59261d30370ba75278c8805211d02a9506cf1bd4b276c4f242904185"
@@ -440,7 +476,8 @@
         },
         {
           "ruleId": "security/budget-cap-overstated",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "budget-usd is shown as a hard cap, but an OpenAI-compatible run may pass it by one call, and only max-input-tokens limits a model with no known price."
           },
@@ -469,14 +506,103 @@
             "verified": false,
             "cwe": null,
             "fix": "Say both limits.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T12:21:14Z",
             "seen_commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
+            "fixed_at": "2026-12-29T12:23:41Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
+              "at": "2026-12-29T12:23:41Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "be6ffe6c59261d30370ba75278c8805211d02a9506cf1bd4b276c4f242904185"
+            }
+          }
+        },
+        {
+          "ruleId": "security/llm-data-list-omits-spec-text",
+          "level": "warning",
+          "message": {
+            "text": "The list of what goes to the LLM provider leaves out the rest of the spec text, which every request also carries."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/review-pull-requests.md"
+                },
+                "region": {
+                  "startLine": 53
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "llm-data-list-omits-spec-text",
+            "file": "docs/review-pull-requests.md",
+            "line": 53,
+            "ac": null,
+            "summary": "The list of what goes to the LLM provider leaves out the rest of the spec text, which every request also carries.",
+            "evidence": "review/src/specone_review/prompts.py:42-50 and 65-73 add spec.md without its AC section to every request; review/README.md:100-101 has the same gap.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Name the spec in both lists.",
+            "status": "open",
+            "first_seen": "2026-12-29T12:23:41Z",
+            "seen_commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "be6ffe6c59261d30370ba75278c8805211d02a9506cf1bd4b276c4f242904185"
+              "file_sha256": "81da66b869ded8e5827ac4da7d5029f69a5b3da24a5a05ed7ed1e79f5fad34b6"
+            }
+          }
+        },
+        {
+          "ruleId": "security/secret-masking-stated-as-absolute",
+          "level": "note",
+          "message": {
+            "text": "\"Secret values are masked\" reads as a guarantee, but masking works by known patterns and names."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/review-pull-requests.md"
+                },
+                "region": {
+                  "startLine": 54
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "secret-masking-stated-as-absolute",
+            "file": "docs/review-pull-requests.md",
+            "line": 54,
+            "ac": null,
+            "summary": "\"Secret values are masked\" reads as a guarantee, but masking works by known patterns and names.",
+            "evidence": "review/src/specone_review/secrets.py:327-338 lists what is masked.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Say that values that look like secrets are masked.",
+            "status": "open",
+            "first_seen": "2026-12-29T12:23:41Z",
+            "seen_commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "81da66b869ded8e5827ac4da7d5029f69a5b3da24a5a05ed7ed1e79f5fad34b6"
             }
           }
         }
@@ -484,13 +610,13 @@
       "properties": {
         "spec_id": "DOCS-SITE-TIDY",
         "last_review": {
-          "commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
+          "commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
           "spec_sha256": "4c97575539e2364a684fd012cca0f7956d21e41b453a9a4b631f582425b84294",
           "ac_sha256": "54fa319eb0465acca174d6b59c98eff0d5322503af3920422694c5f9789d76f5",
-          "at": "2026-12-29T12:21:14Z",
+          "at": "2026-12-29T12:23:41Z",
           "lenses": {
-            "spec-compliance": "737b4ae4861bc53a77f168a762e03ba3f726abae",
-            "security": "737b4ae4861bc53a77f168a762e03ba3f726abae"
+            "spec-compliance": "b4b43d452a418c26185c95b4014203e6a9593fcc",
+            "security": "b4b43d452a418c26185c95b4014203e6a9593fcc"
           },
           "base_from": "last_review",
           "dirty_lenses": []

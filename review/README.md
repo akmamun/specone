@@ -97,10 +97,11 @@ variable is not needed either.
 
 ## What the model sees
 
-A request to your LLM provider holds one AC's text, its spec's changed
-hunks, the linked test files and the stack summary. Files whose name is on
-specone's secret denylist (such as `.env` or `*.pem`) are left out. Secret
-values such as keys, tokens and passwords become `***`.
+A request to your LLM provider holds the spec's text, one AC, the spec's
+changed hunks, the linked test files and the stack summary. Files whose name
+is on specone's secret denylist (such as `.env` or `*.pem`) are left out.
+Values that look like secrets, such as keys, tokens and passwords, become
+`***`.
 
 ## Cost
 

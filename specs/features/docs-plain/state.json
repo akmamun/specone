@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-PLAIN",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -972,11 +972,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T12:23:57Z",
+      "by": "specone",
+      "note": "review fixes F27",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
-    "at": "2026-12-29T12:21:16Z"
+    "commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
+    "at": "2026-12-29T12:23:45Z"
   },
   "last_sync": {
     "commit": "75456dc538699870307b1d86ee293434bfaa5955",

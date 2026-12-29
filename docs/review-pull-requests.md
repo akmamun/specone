@@ -50,9 +50,9 @@ The review Action is free and runs in your own GitHub Actions with your own
 LLM key. It says which ACs the change touches, whether they are tested, and
 where the code and the spec disagree.
 
-It sends the AC text, the spec's changed code, the linked tests and a summary
-of your stack to your LLM provider. Secret files are left out and secret values
-are masked
+It sends the spec with its ACs, the spec's changed code, the linked tests and a
+summary of your stack to your LLM provider. Files with secret names are left
+out, and values that look like secrets are masked
 ([what the model sees](https://github.com/visieai/specone/blob/main/review/README.md#what-the-model-sees)).
 
 1. In your repository settings, add the secret `SPECONE_REVIEW_API_KEY` and

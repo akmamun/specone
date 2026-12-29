@@ -51,6 +51,9 @@
               "id": "spec-compliance/repeated-facts-row-baseline-wording"
             },
             {
+              "id": "spec-compliance/review-llm-data-list-incomplete"
+            },
+            {
               "id": "spec-compliance/sentence-rule-drops-angle-lines"
             },
             {
@@ -1255,7 +1258,8 @@
         },
         {
           "ruleId": "spec-compliance/knowledge-size-limit-each-file",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "\"Each file has a limit of about 1,500 tokens\" is not true for pattern files, which this page also describes."
           },
@@ -1284,11 +1288,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Say each file except the pattern files.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T12:21:16Z",
             "seen_commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:23:43Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
+              "at": "2026-12-29T12:23:43Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "a1b486faf1485316e97d2b6db5aa2e17679180ce5e653ca842710928b57fe1e7"
@@ -1297,7 +1306,8 @@
         },
         {
           "ruleId": "spec-compliance/launcher-sentence-repeated",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The same launcher paragraph is written out on three new pages, although docs/commands.md already holds this fact."
           },
@@ -1326,14 +1336,61 @@
             "verified": false,
             "cwe": null,
             "fix": "Keep the text in commands.md and link it.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T12:21:16Z",
             "seen_commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
+            "fixed_at": "2026-12-29T12:23:43Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
+              "at": "2026-12-29T12:23:43Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "46b25207c4b1da213d5a617f223284f81018a9d68a9dd60ed14c77be7f949763"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/review-llm-data-list-incomplete",
+          "level": "warning",
+          "message": {
+            "text": "The list of what the review Action sends to the LLM provider leaves out the rest of the spec, which is also sent."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/review-pull-requests.md"
+                },
+                "region": {
+                  "startLine": 53
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F27",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "review-llm-data-list-incomplete",
+            "file": "docs/review-pull-requests.md",
+            "line": 53,
+            "ac": "DOCS-PLAIN-AC05",
+            "summary": "The list of what the review Action sends to the LLM provider leaves out the rest of the spec, which is also sent.",
+            "evidence": "review/src/specone_review/prompts.py:42-50 and 70 add spec.md without its AC sections to every request.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Name the spec in the list, also in review/README.md:100.",
+            "status": "open",
+            "first_seen": "2026-12-29T12:23:43Z",
+            "seen_commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "46b25207c4b1da213d5a617f223284f81018a9d68a9dd60ed14c77be7f949763"
+              "file_sha256": "81da66b869ded8e5827ac4da7d5029f69a5b3da24a5a05ed7ed1e79f5fad34b6"
             }
           }
         }
@@ -1341,13 +1398,13 @@
       "properties": {
         "spec_id": "DOCS-PLAIN",
         "last_review": {
-          "commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
+          "commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
           "spec_sha256": "aa6001498fd6f6937fb4e2dd99ecb1499ca3cb5db4af46be8fc6065f016b32f6",
           "ac_sha256": "c6cc008375cf0f8c0d831bf3c8b9d44f11bd44905ef2d7793d95a1968502b783",
-          "at": "2026-12-29T12:21:16Z",
+          "at": "2026-12-29T12:23:45Z",
           "lenses": {
-            "spec-compliance": "737b4ae4861bc53a77f168a762e03ba3f726abae",
-            "security": "737b4ae4861bc53a77f168a762e03ba3f726abae"
+            "spec-compliance": "b4b43d452a418c26185c95b4014203e6a9593fcc",
+            "security": "b4b43d452a418c26185c95b4014203e6a9593fcc"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
