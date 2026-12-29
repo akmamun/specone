@@ -23,7 +23,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/ac05-git-failure-untested",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The test named for a failing git or tag rule makes only the tag rule fail; no test makes a git call fail."
           },
@@ -52,11 +53,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:06:55Z",
             "seen_commit": "9731b7c389a929915aa5eef8c57d4cfa9953cb13",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:14:39Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "3e9fd8277b654b7f6f2497f15403795a98d0b2de",
+              "at": "2026-12-29T11:14:39Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "485941a5e153a4facac88edea4e075a7f31fb71a98ebb436c65aa5338cfd437c"
@@ -65,7 +71,8 @@
         },
         {
           "ruleId": "spec-compliance/unused-stripped-fixture",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "FindingsPart.setUp creates a spec folder `stripped` that no test uses."
           },
@@ -94,11 +101,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:06:55Z",
             "seen_commit": "9731b7c389a929915aa5eef8c57d4cfa9953cb13",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:14:39Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "3e9fd8277b654b7f6f2497f15403795a98d0b2de",
+              "at": "2026-12-29T11:14:39Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "485941a5e153a4facac88edea4e075a7f31fb71a98ebb436c65aa5338cfd437c"
@@ -107,7 +119,8 @@
         },
         {
           "ruleId": "security/waived-without-record-passes",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A finding stored as waived with no waiver record (who, why) passes the findings part, so a hand edit of one word hides an open finding."
           },
@@ -136,11 +149,16 @@
             "verified": false,
             "cwe": "CWE-345",
             "fix": "Fail and name the file when a waived finding has no waiver with by and reason.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:06:55Z",
             "seen_commit": "9731b7c389a929915aa5eef8c57d4cfa9953cb13",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:14:39Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "3e9fd8277b654b7f6f2497f15403795a98d0b2de",
+              "at": "2026-12-29T11:14:39Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f993266fb6abd955aa9219751db8c404fb7d6eeda5e607df0536b0695bd84132"
@@ -151,13 +169,13 @@
       "properties": {
         "spec_id": "RELEASE-CHECK",
         "last_review": {
-          "commit": "9731b7c389a929915aa5eef8c57d4cfa9953cb13",
+          "commit": "3e9fd8277b654b7f6f2497f15403795a98d0b2de",
           "spec_sha256": "4a7ed8094d599fafdcbc2b3acedbdc6eebe4853d4773ea65cde3fd30ca8caaa1",
           "ac_sha256": "a9b7fa28d1f0e65df74c36338337c641c8812aa840dba8a6362f3a4ae256d768",
-          "at": "2026-12-29T11:06:55Z",
+          "at": "2026-12-29T11:14:39Z",
           "lenses": {
-            "spec-compliance": "9731b7c389a929915aa5eef8c57d4cfa9953cb13",
-            "security": "9731b7c389a929915aa5eef8c57d4cfa9953cb13"
+            "spec-compliance": "3e9fd8277b654b7f6f2497f15403795a98d0b2de",
+            "security": "3e9fd8277b654b7f6f2497f15403795a98d0b2de"
           },
           "base_from": "last_review",
           "dirty_lenses": []

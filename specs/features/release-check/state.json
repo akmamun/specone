@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "RELEASE-CHECK",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -311,6 +311,23 @@
       "move_index": 24,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-CHECK",
+      "command_sha256": "318d56fe65d49d28f0b48809dc00e1199ac13b0a0c03fd8b0031994c57977abb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3e9fd8277b654b7f6f2497f15403795a98d0b2de",
+      "dirty": false,
+      "duration_s": 14.739,
+      "started_at": "2026-12-29T11:12:29Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-CHECK\"\nOK: 1 modules, 22 tests, 5 workers (load 23.1 on 10 CPUs)\n",
+      "move_index": 24,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -531,11 +548,29 @@
       "note": "review round 1: test and code nits",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T11:12:44Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-29T11:14:41Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "9731b7c389a929915aa5eef8c57d4cfa9953cb13",
-    "at": "2026-12-29T11:06:55Z"
+    "commit": "3e9fd8277b654b7f6f2497f15403795a98d0b2de",
+    "at": "2026-12-29T11:14:39Z"
   },
   "previous_ac_hashes": {
     "RELEASE-CHECK-AC01": "6db7426b091e64d5894dd41c1df855b9668b60eb9ab0cfd4ac47701f7cf49009",

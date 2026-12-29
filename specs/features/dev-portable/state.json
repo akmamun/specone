@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DEV-PORTABLE",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -362,6 +362,23 @@
       "duration_s": 65.792,
       "started_at": "2026-12-29T11:11:13Z",
       "output_tail": "python3 scripts/test_spec.py \"DEV-PORTABLE\"\n==== FAILED cli: tests.test_dev_portable (exit 1) ====\n..........F....\n======================================================================\nFAIL: test_DEV_PORTABLE_AC01_help_never_runs_a_named_makefile_path (tests.test_dev_portable.SpacePathTest.test_DEV_PORTABLE_AC01_help_never_runs_a_named_makefile_path)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 111, in test_DEV_PORTABLE_AC01_help_never_runs_a_named_makefile_path\n    self.assertIn(\"release-check\", done.stdout)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'release-check' not found in ''\n\n----------------------------------------------------------------------\nRan 15 tests in 10.006s\n\nFAILED (failures=1)\nFAILED: 1 of 2 modules failed (2 modules, 58 tests, 5 workers (load 29.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 45,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DEV-PORTABLE",
+      "command_sha256": "5d235bea049b1244cf7c5af91a1c77015079f8538e7256887121b98d128ffdf0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3e9fd8277b654b7f6f2497f15403795a98d0b2de",
+      "dirty": false,
+      "duration_s": 41.616,
+      "started_at": "2026-12-29T11:12:45Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEV-PORTABLE\"\nOK: 2 modules, 58 tests, 5 workers (load 18.8 on 10 CPUs)\n",
       "move_index": 45,
       "collection_error": false,
       "scope": "spec"
@@ -776,12 +793,30 @@
       "note": "review round 1: test and code nits",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T11:13:27Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-29T11:14:41Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "6fbbfdf2f7fe2b6fdf6b959b28ea34b0103d6033",
   "last_review": {
-    "commit": "9731b7c389a929915aa5eef8c57d4cfa9953cb13",
-    "at": "2026-12-29T11:06:57Z"
+    "commit": "3e9fd8277b654b7f6f2497f15403795a98d0b2de",
+    "at": "2026-12-29T11:14:41Z"
   },
   "previous_ac_hashes": {
     "DEV-PORTABLE-AC01": "a5c66835355ed4d446027a0f2e580ce592dcf5b9998b40e886aaba77673dbb8a",

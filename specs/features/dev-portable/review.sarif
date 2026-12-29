@@ -848,18 +848,19 @@
             "fix": "Also require the workflow run's event to be push or workflow_dispatch; that needs actions: read, which AC03 does not allow.",
             "status": "open",
             "first_seen": "2026-12-29T11:06:57Z",
-            "seen_commit": "9731b7c389a929915aa5eef8c57d4cfa9953cb13",
+            "seen_commit": "3e9fd8277b654b7f6f2497f15403795a98d0b2de",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "2ac342e8555939ca2e0cd86c638915386a3ca0628242b4d9261783a5e8336339"
+              "file_sha256": "94dd9d05906896bb1b414aa55d5a0b4b0f02e9edcdf4cb0c8dff76b137d867f5"
             }
           }
         },
         {
           "ruleId": "security/makefile-list-in-shell",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "`help` puts the Makefile's own path in a shell command without quotes, so `make -f <path>/Makefile help` would run command substitution in that path."
           },
@@ -888,11 +889,16 @@
             "verified": false,
             "cwe": "CWE-78",
             "fix": "Use the fixed name Makefile.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:06:57Z",
             "seen_commit": "9731b7c389a929915aa5eef8c57d4cfa9953cb13",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:14:41Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "3e9fd8277b654b7f6f2497f15403795a98d0b2de",
+              "at": "2026-12-29T11:14:41Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "3fac472491e54948ef4cbae9abb7758b02cf436e9c0dc773c6fe1a3a03e30d37"
@@ -903,13 +909,13 @@
       "properties": {
         "spec_id": "DEV-PORTABLE",
         "last_review": {
-          "commit": "9731b7c389a929915aa5eef8c57d4cfa9953cb13",
+          "commit": "3e9fd8277b654b7f6f2497f15403795a98d0b2de",
           "spec_sha256": "a0f0712e352783298c3a80f025638aa0fb2b2d29949086bc9fa9e9b77a4f3136",
           "ac_sha256": "c64f762ba4542cdb2571a372de98390c2113a9d2fe827d2cd7b53a5b15a94367",
-          "at": "2026-12-29T11:06:57Z",
+          "at": "2026-12-29T11:14:41Z",
           "lenses": {
-            "spec-compliance": "9731b7c389a929915aa5eef8c57d4cfa9953cb13",
-            "security": "9731b7c389a929915aa5eef8c57d4cfa9953cb13"
+            "spec-compliance": "3e9fd8277b654b7f6f2497f15403795a98d0b2de",
+            "security": "3e9fd8277b654b7f6f2497f15403795a98d0b2de"
           },
           "base_from": "last_review",
           "dirty_lenses": []
