@@ -4,7 +4,7 @@
 - Date: 2026-12-29
 - Spec: `specs/features/guard-self/spec.md`
 - Commit range: f825bfab..HEAD (merge base with `origin/main`; the branch also holds the other v0.34 work)
-- Review: 73 findings; by severity: blocker 2, major 38, minor 30, nit 3; by lens: security 47, spec-compliance 26; open 0, fixed 68, waived 5. Waived: false-positive 0, accepted-risk 5, wont-fix 0.
+- Review: 73 findings; by severity: blocker 2, major 38, minor 30, nit 3; by lens: security 47, spec-compliance 26; open 0, fixed 68, waived 5. Waived: false-positive 0, accepted-risk 4, wont-fix 1.
 
 ## What changed
 
@@ -31,7 +31,7 @@ This note covers the change after the earlier note `2026-12-28-guard-self.md`.
 - Approval: akmamun approved the amended AC01 and AC02 on 2026-12-29 (09:11Z).
 - The review took four rounds. The first two rounds closed single holes, but each review found new ones. Round 3 changed to a strict list of clear copies: most other forms are refused.
 - Forced move by akmamun, 2026-12-29: reviewing to implementing, "Owner: round 4, close F66 to F68 and allow ordinary copies again".
-- Following a patch into another folder was built and taken out again, because its cost grew with the square of the input. `docs/security.md` names the gap.
+- Following a patch into another folder was built and taken out again, because its cost grew with the square of the input. GUARD-CLOSE-AC04 now reads such patches with a work limit.
 - Waivers from 2026-12-28 stay: F27 (piped patch text is not read) and F28 (`chmod` on a shared hook file), accepted risk by akmamun, "Known gaps by owner decision 2026-12-28, in the spec Constraints and docs/security.md".
 - Test runs: the red and green runs of this round are in `state.json`; verify: see `state.json` (not run when this text was written).
 

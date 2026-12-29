@@ -4,7 +4,7 @@ title: A small install that stays small: a size budget, fewer shipped bytes, a s
 status: active
 owner: akmamun
 app: cli
-code: [scripts/dist.py, scripts/dist_test.py, scripts/release_check.py, Makefile, docs/install.md, CONTRIBUTING.md]
+code: [scripts/dist.py, scripts/dist_test.py, scripts/release_check.py, Makefile, docs/install.md, CONTRIBUTING.md, CHANGELOG.md, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/templates/skill-releases.json, plugin/cli/src/specone/tools.py]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=DIST-SIZE
 depends_on: [RELEASE-CHECK, INSTALL-DIST]
@@ -282,3 +282,4 @@ one commit per branch tip, not one commit in all); and this spec's tests.
 - 2026-12-25: Amended by SUBMODULE-SLIM-AC01: DIST-SIZE-AC05: docs/install.md now shows teammates a shallow clone of dist plus git submodule update --init --depth 1 instead of git clone --recursive, which still works but fetches one commit of every branch tip. The teammate part of the outcome row and the third scenario now point to SUBMODULE-SLIM (only `dist`, about 0.7 MB). AC text unchanged.
 - 2026-12-28: Amended by owner decision 2026-12-28 (docs/proposals/2026-12-28-dist-budget.md): `DIST_MAX_KB` is 2400 KB (was 2250), for the v0.34 guard code; AC text unchanged otherwise.
 - 2026-12-29: DIST-SIZE-AC06 amended: AC06 new: dist ships Python without comments and docstrings, proven to be the same program (about 507 KB less)
+- 2026-12-29: Done (full lane); change note changes/2026-12-29-dist-size.md.

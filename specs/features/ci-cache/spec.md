@@ -68,3 +68,4 @@ CI-FAST turned on the pip cache, but CI then no longer ran on `main`, so every c
 - 2026-12-25: Amended by CI-QUEUE-LINUX: CI-CACHE-AC01 amended: CI-QUEUE-LINUX (owner-approved): ci.yml also runs on a push to main, for the real macOS tests.
 - 2026-12-26: Done (quick lane), amended AC01 (CI-QUEUE-LINUX); change note changes/2026-12-26-ci-cache.md.
 - 2026-12-29: CI-CACHE-AC01, CI-CACHE-AC02 amended: AC01, AC02: no macOS entry in cache-warm; ci.yml's own macOS run on main saves that cache, and the extra job took its runner
+- 2026-12-29: Done (quick lane); change note changes/2026-12-29-ci-cache.md.
