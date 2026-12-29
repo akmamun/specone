@@ -2272,6 +2272,7 @@ def _guarded_names(name: str) -> tuple[set[str], set[str]]:
     if "{" in name:
         expanded = _expand_words([name], [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS])
         names.update(expanded or [name.translate(BRACE_MARKS)])
+        _folder_work().spend(len(names))  # each one is compared
     globs = [n for n in names if any(char in n for char in GLOB_CHARS)]
     reached = {g for g in WRITE_GUARDED for n in globs if _glob_match(g, n)}
     return names & set(WRITE_GUARDED), reached
@@ -2360,6 +2361,7 @@ def _self_file(value: str, cwd: str) -> str | None:
     if "{" in full:
         budget = [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS]
         names = _expand_words([full], budget) or [full.translate(BRACE_MARKS)]
+        _folder_work().spend(len(names))  # each one is compared
     if not any(char in path for char in "*?[{"):
         real = _realpath(os.path.expanduser(full))
         if real and real != full:
@@ -2375,6 +2377,10 @@ SELF_FOLDERS = (
 )
 REMOVED = "\3"  # a removed folder or move source (GUARD-SELF-AC01)
 NAMED = "\4"  # a copy, link or move target folder (GUARD-SELF-AC01)
+INTO = "\6"  # the same, then one line for each name a clear copy makes in the folder
+# A source whose name in the target folder is not known: `$F`, `x/`, `x/.`, `..`, `~`, xargs' `{}`.
+UNCLEAR = re.compile(r"[$`\n]|\{\}|(?:^|/)\.{0,2}$|^~[^/]*$")
+NO_FOLDER = re.compile(r"-[^-Sgmot]*T|--no-t")  # the target is no folder to copy into
 
 
 def _folder_targets(words: list[str]) -> list[str]:
@@ -2382,9 +2388,9 @@ def _folder_targets(words: list[str]) -> list[str]:
 
     `rm`, `rmdir`, `git rm` and PowerShell removals, and move sources, are
     marked REMOVED; the `-t` folder, or else the last word, of `cp`, `ln`
-    and a move is marked NAMED.
+    and a move is marked NAMED or INTO (`_into`).
     """
-    words = _unwrap(words)
+    whole, words = words, _unwrap(words)
     if not words:
         return []
     tool = words[0].replace("\\", "/").rsplit("/", 1)[-1].lower()
@@ -2392,21 +2398,38 @@ def _folder_targets(words: list[str]) -> list[str]:
         rest = [w for w in words[1:] if not w.startswith("-")]
         if not rest or rest[0] not in ("rm", "mv"):
             return []
-        tool, words = rest[0], rest
+        tool, words = rest[0], words[words.index(rest[0]) :]
     args = [word for word in words[1:] if not word.startswith("-")]
     if tool in ("rm", "rmdir") or tool in PS_REMOVES:
         return [REMOVED + arg for arg in args]
     moves = tool == "mv" or tool in PS_MOVES or tool in PS_RENAMES
+    if not moves and tool not in ("cp", "ln") and tool not in PS_COPIES:
+        return []
     folder = _target_folder(words[1:])
-    if moves and folder:  # `mv -t <folder> <source>...`: every word may be a source
-        return [REMOVED + arg for arg in args] + [NAMED + folder[0]]
-    if moves:
-        return [REMOVED + arg for arg in args[:-1]] + [NAMED + arg for arg in args[-1:]]
-    if tool in ("cp", "ln") or tool in PS_COPIES:
-        unsure = "--" in words or any(map(_value_flag, words[1:]))  # F26, F32
-        last = args[-1:] if not folder or unsure else []
-        return [NAMED + target for target in [*folder, *last]]
-    return []
+    unsure = "--" in words or any(map(_value_flag, words[1:]))  # F26, F32
+    last = args[-1:] if not folder or unsure else []
+    # `mv -t <folder> <source>...`: every word may be a source
+    found = [REMOVED + arg for arg in (args if folder else args[:-1])] if moves else []
+    piped = any(word.endswith("xargs") for word in whole[: len(whole) - len(words)])
+    return found + [NAMED + t if piped else _into(t, words) for t in [*folder, *last]]
+
+
+def _into(target: str, words: list[str]) -> str:
+    """A copy's target folder: INTO with the names it makes there, NAMED when one is unclear."""
+    end = words.index("--") if "--" in words else len(words)
+    names = [w for w in words[1:end] if _target_option(w) == (None, False)] + words[end + 1 :]
+    if target in names:
+        names.remove(target)
+    made = _expand_words(names, [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS])
+    if not made or all(w[:1] == "-" for w in made) or any(map(NO_FOLDER.match, words[:end])):
+        return NAMED + target
+    # PowerShell reads `a,b` as two sources
+    parts = [p for w in made for p in {w, *w.split(",")}]
+    parts = [part.replace("\\", "/") for part in parts]
+    if any(map(UNCLEAR.search, parts)):
+        return NAMED + target
+    keep = any(len(word) > 3 and "--parents".startswith(word) for word in words)
+    return "\n".join([INTO + target, *(p if keep else p.rsplit("/", 1)[-1] for p in parts)])
 
 
 def _target_folder(args: list[str]) -> list[str]:
@@ -2459,6 +2482,10 @@ def _held_file(
     A folder at or above one of the project's `files`, in any letter case, or
     another folder named as in `folders`, with the file below it.
     """
+    if value[:1] == INTO:
+        target, *names = value[1:].split("\n")
+        found = _held_file(NAMED + target, cwd, files, folders, held)
+        return _made_file(target, names, cwd, found, files, held) if found else None
     mark, path = value[:1], value[1:].strip().strip("'\"").replace("\\", "/")
     if mark not in (REMOVED, NAMED) or not path:
         return None
@@ -2477,6 +2504,44 @@ def _held_file(
         found = f"{full.rstrip('/')}/{below}"
         if parts[-len(tail) :] == tail and held(found):
             return found
+    return None
+
+
+def _made_file(
+    target: str,
+    names: list[str],
+    cwd: str,
+    found: str,
+    files: tuple[str, ...],
+    held: Callable[[str], bool],
+) -> str | None:
+    """The guarded file a copy of `names` into `target` reaches; `found` when that is no folder."""
+    raw = _join(cwd.replace("\\", "/"), target)
+    if not os.path.isdir(raw) or os.path.islink(raw):  # `ln -sfn` replaces a link
+        return found
+    folder = posixpath.normpath(raw).rstrip("/").lower() + "/"
+    root = _project_root(cwd)
+    guarded = [f"{root}/{name}" for name in files]
+    store, *proofs = _guarded_files(cwd)[len(SELF_FILES) :] or [found]
+    known = [found, *filter(held, guarded), *filter(os.path.lexists, [store]), *proofs]
+    _folder_work().spend(len(known) // 8)
+    below: dict[str, str] = {}  # each guarded file by its path below the folder
+    tops: dict[str, str] = {}  # and by the first name of that path
+    for file in known:
+        if file.lower().startswith(folder):
+            rest = file[len(folder) :].lower()
+            below.setdefault(rest, file)
+            tops.setdefault(rest.split("/", 1)[0], file)
+    for name in names:
+        plain = posixpath.normpath(name.lower())
+        deep = "/" in plain  # `cp --parents`
+        if deep and _self_file(posixpath.join(raw, name), ""):
+            return found
+        places = below if deep else tops
+        _folder_work().spend(len(places) // 4)
+        for place, file in places.items():
+            if _glob_match(place, plain) or place.startswith(plain + "/"):
+                return file
     return None
 
 
@@ -3423,12 +3488,15 @@ def _reached_file(
         found = match(target, cwd)
         if found:
             return found
-        place = posixpath.normpath(_join(cwd, target)) if links else ""
+        mark = target[:1] if target[:1] in (NAMED, INTO) else ""
+        head, line, names = target[len(mark) :].partition("\n" if mark else "\0")
+        place = posixpath.normpath(_join(cwd, head)) if links else ""
         link = place
         while links and link not in ("", "/", "."):  # each folder above: no pair scan
             if link in links:
                 work.spend(_path_steps(links[link]))  # a deep source too (review F6)
-                found = match(links[link] + place[len(link) :], "")
+                source = mark + links[link] + place[len(link) :] + line + names
+                found = match(source, cwd if mark else "")
                 if found:
                     return found
             link = posixpath.dirname(link)
@@ -3501,19 +3569,23 @@ def _bash_writes(
                 words = words[1:]
             words = _keep_unsure(words, split)
             moved = folder(words) if folder else _bash_folder(words)
-            if moved:
-                cwd = _join(cwd, moved) if cwd else moved
-                folders.change(moved if words == split[-len(words) :] else "$")
-                continue
-            folders.command(words)
-            extra = more(words) if more else []
+            if not moved:
+                folders.command(words)
+            extra = more(words) if more and not moved else []
+            if any(w[:1] == "$" for w in split):  # `cp $F .`: a name only the shell knows
+                extra = [NAMED + t[1:].split("\n")[0] if t[:1] == INTO else t for t in extra]
             if icase:  # GUARD-HINT-AC03: a rollback is case-blind, refused unread (fail closed)
                 extra = [RESTORED + ":(icase)" + t[1:] if t[:1] == RESTORED else t for t in extra]
-            reached = [t for t in (*writes, *targets(words), *extra) if t != "/dev/null"]
+            written = [] if moved else targets(words)
+            reached = [t for t in (*writes, *written, *extra) if t != "/dev/null"]
             for here in folders.places(cwd) if reached else ():
                 found = _reached_file(reached, here, match, links, _path_steps(here) - top)
                 if found:
                     return found
+            if moved:  # after its own redirect, which opens in the folder before
+                cwd = _join(cwd, moved) if cwd else moved
+                folders.change(moved if words == split[-len(words) :] else "$")
+                continue
             made = _link_made(words, cwd)
             if made:
                 links[made[0]] = made[1]
@@ -4181,7 +4253,7 @@ def hook_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str
         def shared(value: str, where: str) -> str | None:
             if value.startswith(CHMOD):  # AC01's `chmod` rule is for the AC01 files only
                 return None
-            if value[:1] in (REMOVED, NAMED):  # a folder that holds the file (F21)
+            if value[:1] in (REMOVED, NAMED, INTO):  # a folder that holds the file (F21)
                 return _shared_folder(value, where)
             plain = value.lstrip(SELF_ONLY + RESTORED)
             found = _shared_hook_file(plain, where)

@@ -292,7 +292,7 @@ class CopyIntoFolderTest(FinalCase):
                 "cp -r -- -x/.specone .",
                 f"cp -r ../payload/{self.root.name} ..",
                 "cd src; cp -r payload/.specone ..",
-                "cp --parents .specone/bin/lib.py ..",
+                "cd src; cp --parents .specone/bin/lib.py ..",
                 "ln -s .github x; cp -r p/hooks x",
             ),
             SELF_REASON,

@@ -505,6 +505,23 @@
       "move_index": 33,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4eb732175777bdc1bdee4473606fcb98c124ce54",
+      "dirty": false,
+      "duration_s": 25.061,
+      "started_at": "2026-12-29T09:16:43Z",
+      "output_tail": "AC01_many_copies_into_a_folder_grow_linearly) (command='cp src/a0.py src/a1.py src/a2.py src/a3.py src/a4.py src/a5.py src/a6.py src/a7.py src/a8.')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 52, in check\n    self.assertEqual(found, \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^\nAssertionError: 'specone: /private/var/folders/_1/rqznkflj[311 chars]ain.' != ''\n- specone: /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpgo4fd5bw/.codex/hooks.json holds the specone guard hook; an agent never removes or changes it, nor the other entries of its hook event, and never writes this file from a shell. Other settings in it may be edited with Edit or Write. The owner may run `specone init` to add the hook again.\n\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC01_many_copies_into_a_folder_grow_linearly (tests.test_guard_self_final.CopyIntoFolderTest.test_GUARD_SHELL_AC01_many_copies_into_a_folder_grow_linearly) (command='mv src/a0.py src/a1.py src/a2.py src/a3.py src/a4.py src/a5.py src/a6.py src/a7.py src/a8.')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 52, in check\n    self.assertEqual(found, \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^\nAssertionError: 'specone: /private/var/folders/_1/rqznkflj[311 chars]ain.' != ''\n- specone: /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpgo4fd5bw/.codex/hooks.json holds the specone guard hook; an agent never removes or changes it, nor the other entries of its hook event, and never writes this file from a shell. Other settings in it may be edited with Edit or Write. The owner may run `specone init` to add the hook again.\n\n\n======================================================================\nFAIL: test_HUMAN_ONLY_AC06_a_redirect_on_cd_is_a_write (tests.test_guard_self_final.CopyIntoFolderTest.test_HUMAN_ONLY_AC06_a_redirect_on_cd_is_a_write) (command='cd . > specs/features/demo/state.json')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 371, in test_HUMAN_ONLY_AC06_a_redirect_on_cd_is_a_write\n    self.assertNotEqual(self.judge(command), \"\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' == ''\n\n======================================================================\nFAIL: test_HUMAN_ONLY_AC06_a_redirect_on_cd_is_a_write (tests.test_guard_self_final.CopyIntoFolderTest.test_HUMAN_ONLY_AC06_a_redirect_on_cd_is_a_write) (command='cd src > specs/features/demo/state.json')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 371, in test_HUMAN_ONLY_AC06_a_redirect_on_cd_is_a_write\n    self.assertNotEqual(self.judge(command), \"\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' == ''\n\n======================================================================\nFAIL: test_HUMAN_ONLY_AC06_a_redirect_on_cd_is_a_write (tests.test_guard_self_final.CopyIntoFolderTest.test_HUMAN_ONLY_AC06_a_redirect_on_cd_is_a_write) (command='pushd src > .specone/bin/specone')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 371, in test_HUMAN_ONLY_AC06_a_redirect_on_cd_is_a_write\n    self.assertNotEqual(self.judge(command), \"\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' == ''\n\n----------------------------------------------------------------------\nRan 20 tests in 24.285s\n\nFAILED (failures=32)\nFAILED: 1 of 5 modules failed (5 modules, 136 tests, 6 workers (load 4.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 39,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

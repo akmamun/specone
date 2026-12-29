@@ -374,7 +374,10 @@ settings, an agent may edit other keys and remove your own hook entries. It
 may not change the specone hook, add or change an entry in the specone
 hook's event, or write the file from a shell. It may not remove, move or
 copy over a folder that holds one of these files (such as `.specone`,
-`.github`, `.codex` or `.gemini`). These git forms that bring back an old
+`.github`, `.codex` or `.gemini`). A plain copy or move into such a folder
+(`cp a.json .`) is allowed when the names it makes there are clear and none
+of them is or holds a guarded file. A source such as `"$F"`, `dir/`,
+`dir/.` or `dir/*`, or names from `xargs`, is refused. These git forms that bring back an old
 proof file or guard file are refused: `git checkout <rev> --` with a path
 (also without `--`), `git restore --source` with a revision, and a readable
 patch (`git apply`, `git am`, `patch`) whose header names one of these
