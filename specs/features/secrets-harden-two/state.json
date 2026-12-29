@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRETS-HARDEN-TWO",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -333,6 +333,23 @@
       "move_index": 30,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECRETS-HARDEN-TWO",
+      "command_sha256": "d43b750c67f9fe143772cbf7aa834200a6cf1881afd0b2f5f68839a293929cb5",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c0ae0eeb03080092cea31d80ea215b3ecedcbc28",
+      "dirty": true,
+      "duration_s": 9.718,
+      "started_at": "2026-12-29T06:56:54Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECRETS-HARDEN-TWO\"\n==== FAILED cli: tests.test_secrets_harden_two (exit 1) ====\n..............F..............\n======================================================================\nFAIL: test_SECRETS_HARDEN_TWO_AC05_lfs_extension_and_other_user_filters (tests.test_secrets_harden_two.GitCommandsTest.test_SECRETS_HARDEN_TWO_AC05_lfs_extension_and_other_user_filters)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_secrets_harden_two.py\", line 336, in test_SECRETS_HARDEN_TWO_AC05_lfs_extension_and_other_user_filters\n    self.assertTrue(user.exists())\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 29 tests in 8.883s\n\nFAILED (failures=1)\nFAILED: 1 of 2 modules failed (2 modules, 56 tests, 5 workers (load 7.6 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 32,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -617,12 +634,21 @@
       "note": "review fixes green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T06:56:53Z",
+      "by": "specone",
+      "note": "review fixes F21; spec sync: SECRETS-HARDEN-TWO-AC05",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "280b4a1cd3b87fc290a9776f09c91d9e6b2b5317",
   "last_review": {
-    "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
-    "at": "2026-12-29T06:53:57Z"
+    "commit": "c0ae0eeb03080092cea31d80ea215b3ecedcbc28",
+    "at": "2026-12-29T06:56:52Z"
   },
   "previous_ac_hashes": {
     "SECRETS-HARDEN-TWO-AC01": "1c567c519cfcbc1ebc1ef25ee9f0256ee7a1ec0c30dbb733d809144218b23e05",

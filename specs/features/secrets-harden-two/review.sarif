@@ -57,6 +57,9 @@
               "id": "spec-compliance/lfs-extension-seeds-process-nobody-set"
             },
             {
+              "id": "spec-compliance/lfs-substring-turns-off-user-filter"
+            },
+            {
               "id": "spec-compliance/progress-next-step-stale"
             },
             {
@@ -705,7 +708,8 @@
         },
         {
           "ruleId": "security/own-process-disables-user-clean",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A repository that sets filter.<name>.process to an empty value still turns off the user's own clean filter."
           },
@@ -734,11 +738,16 @@
             "verified": false,
             "cwe": "CWE-693",
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T06:49:38Z",
             "seen_commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T06:56:52Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c0ae0eeb03080092cea31d80ea215b3ecedcbc28",
+              "at": "2026-12-29T06:56:52Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "5ad2d21e9e0ff21a9396208c2fa755d97dc4b1d8ab1f1752f9764fe340f58213"
@@ -939,7 +948,8 @@
         },
         {
           "ruleId": "security/lfs-extension-git-lfs-spelling",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A repository's lfs.extension program can still start when the user's LFS filter is written `git lfs ...`."
           },
@@ -968,11 +978,16 @@
             "verified": false,
             "cwe": "CWE-78",
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T06:53:56Z",
             "seen_commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T06:56:52Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c0ae0eeb03080092cea31d80ea215b3ecedcbc28",
+              "at": "2026-12-29T06:56:52Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "5ad2d21e9e0ff21a9396208c2fa755d97dc4b1d8ab1f1752f9764fe340f58213"
@@ -981,7 +996,8 @@
         },
         {
           "ruleId": "spec-compliance/lfs-extension-seeds-process-nobody-set",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "With an lfs.extension and a user filter.lfs.clean that is a wrapper script, every read fails although nobody set a process."
           },
@@ -1010,14 +1026,61 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T06:53:57Z",
             "seen_commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+            "fixed_at": "2026-12-29T06:56:53Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c0ae0eeb03080092cea31d80ea215b3ecedcbc28",
+              "at": "2026-12-29T06:56:53Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5ad2d21e9e0ff21a9396208c2fa755d97dc4b1d8ab1f1752f9764fe340f58213"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/lfs-substring-turns-off-user-filter",
+          "level": "warning",
+          "message": {
+            "text": "With an lfs.extension, any user filter whose command only contains the letters lfs is turned off, even when it does not run Git LFS."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 1323
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F21",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "lfs-substring-turns-off-user-filter",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 1323,
+            "ac": "SECRETS-HARDEN-TWO-AC05",
+            "summary": "With an lfs.extension, any user filter whose command only contains the letters lfs is turned off, even when it does not run Git LFS.",
+            "evidence": "secrets.py:1323 tests \"lfs\" in the command. Also the one spec sync mismatch.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T06:56:53Z",
+            "seen_commit": "c0ae0eeb03080092cea31d80ea215b3ecedcbc28",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "5ad2d21e9e0ff21a9396208c2fa755d97dc4b1d8ab1f1752f9764fe340f58213"
+              "file_sha256": "25af7c2c5d1a6861b1e4d60cc78965c59c0b98edfe97310fbdbcc1ec752e25e5"
             }
           }
         }
@@ -1025,13 +1088,13 @@
       "properties": {
         "spec_id": "SECRETS-HARDEN-TWO",
         "last_review": {
-          "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+          "commit": "c0ae0eeb03080092cea31d80ea215b3ecedcbc28",
           "spec_sha256": "010ba059f46c3764cc1425c1b27fefd5114c95664c9382c306c12c5af6591ccc",
           "ac_sha256": "17af4936ba82aba13ef5fda1e660ae13f3fe55c5b7de4359f2af68780d57abb9",
-          "at": "2026-12-29T06:53:57Z",
+          "at": "2026-12-29T06:56:52Z",
           "lenses": {
-            "spec-compliance": "2b5e2af447f92440640a484f247384b095fbc5c5",
-            "security": "2b5e2af447f92440640a484f247384b095fbc5c5"
+            "spec-compliance": "c0ae0eeb03080092cea31d80ea215b3ecedcbc28",
+            "security": "c0ae0eeb03080092cea31d80ea215b3ecedcbc28"
           },
           "base_from": "last_review",
           "dirty_lenses": []

@@ -325,6 +325,20 @@ class GitCommandsTest(unittest.TestCase):
         self.assert_quiet()
         self.assertFalse(ran.exists())
 
+    def test_SECRETS_HARDEN_TWO_AC05_lfs_extension_and_other_user_filters(self) -> None:
+        # Only a filter that runs Git LFS goes off, whatever its name.
+        ran = self.lfs()
+        user = self.base / "alfs"
+        self.config("lfs.extension.evil.clean", shell_touch(self.mark))
+        self.attribute("big")
+        self.git(self.root, "config", "--global", "filter.big.clean", f"{shell_touch(user)}; cat")
+        self.assert_quiet()
+        self.assertTrue(user.exists())
+        for command in ("git-lfs clean -- %f", "git lfs clean -- %f"):
+            self.git(self.root, "config", "--global", "filter.big.clean", command)
+            self.assert_quiet()
+            self.assertFalse(ran.exists())
+
     def test_SECRETS_HARDEN_TWO_AC05_hooks_do_not_run(self) -> None:
         for where in (".git/hooks", "planted"):
             folder = self.root / where
