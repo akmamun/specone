@@ -137,6 +137,13 @@ def _full(path: str, cwd: str) -> str:
     return posixpath.join(cwd.replace("\\", "/"), path)
 
 
+def _home(path: str) -> str:
+    """`expanduser`, or the path as given when Python cannot read it (SECRET-GUARD-AC03)."""
+    with contextlib.suppress(OSError, ValueError):
+        return os.path.expanduser(path)
+    return path
+
+
 def _realpath(path: str, cwd: str = "") -> str | None:
     """A path with links followed, or None when it cannot be resolved.
 
@@ -817,7 +824,7 @@ def _resolved(words: list[str], cwd: str) -> list[str]:
         path = word.strip().strip("'\"")
         if not path or "\0" in path or any(char in path for char in GLOB_CHARS):
             continue
-        full = os.path.expanduser(_full(path, cwd))
+        full = _home(_full(path, cwd))
         try:
             real = os.path.realpath(full)
         except (OSError, ValueError):
@@ -2299,7 +2306,7 @@ def _proof_file(value: str, cwd: str) -> str | None:
         return found
     if _proof_name(path, cwd):
         return path
-    raw = os.path.expanduser(_full(path, cwd))
+    raw = _home(_full(path, cwd))
     full = posixpath.normpath(raw)
     if not _absolute(full) or any(char in path for char in "*?[{"):
         return None
@@ -2367,7 +2374,7 @@ def _self_file(value: str, cwd: str) -> str | None:
         names = _expand_words([full], budget) or [full.translate(BRACE_MARKS)]
         _folder_work().spend(len(names))  # each brace name is compared
     if not any(char in path for char in "*?[{"):
-        real = _realpath(os.path.expanduser(full))
+        real = _realpath(_home(full))
         if real and real != full:
             names.append(real.replace("\\", "/"))
     return full if any(_self_parts(name) for name in names) else None
@@ -3140,7 +3147,9 @@ def _project_base(cwd: str) -> str:
 
 def _project_real(name: str, cwd: str) -> str:
     """The real path a file name a command gives stands for, from `cwd`."""
-    return os.path.realpath(os.path.join(cwd, os.path.expanduser(name)))
+    with contextlib.suppress(OSError, ValueError):
+        return os.path.realpath(os.path.join(cwd, _home(name)))
+    return ""  # no file: `_read_project_file` gives None
 
 
 def _read_project_file(real: str, base: str, limit: int) -> tuple[str, int] | None:
@@ -4306,7 +4315,7 @@ def _other_config(path: str, cwd: str) -> SecretRules:
     Read as the hook reads its own: a regular file (no link) of at most
     1 MB that is valid TOML; otherwise the rules carry no text.
     """
-    full = posixpath.normpath(os.path.expanduser(_full(path.replace("\\", "/"), cwd)))
+    full = posixpath.normpath(_home(_full(path.replace("\\", "/"), cwd)))
     root = posixpath.dirname(posixpath.dirname(full))
     return secrets.load_rules(root) if _absolute(root) else secrets.BUILT_IN
 
@@ -4438,7 +4447,7 @@ def _shared_hook_file(value: str, cwd: str) -> str | None:
         return None
     full = posixpath.normpath(_join(cwd.replace("\\", "/"), path) if cwd else path)
     names = [full]
-    real = _realpath(os.path.expanduser(full))
+    real = _realpath(_home(full))
     if real and real != full:
         names.append(real.replace("\\", "/"))
     for name in names:

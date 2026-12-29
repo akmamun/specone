@@ -78,6 +78,23 @@
       "move_index": 7,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-CLOSE",
+      "command_sha256": "d99122713b6fe6449fe5d2c7be0882c6751b448052131919bdef1c33b73abbea",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "478bfab7707e6ac490809a9562a169a7dc413272",
+      "dirty": true,
+      "duration_s": 415.585,
+      "started_at": "2026-12-29T11:28:11Z",
+      "output_tail": "/` the launcher could load, or its hook file); only `specone init` writes this file, so an agent never writes, moves or removes it. If it must change, the owner may run `specone init` to rewrite it.\n\n\n======================================================================\nFAIL: test_GUARD_CLOSE_AC02_everyday_calls_stay_allowed (tests.test_guard_close.WritersAC02Test.test_GUARD_CLOSE_AC02_everyday_calls_stay_allowed) (command=\"find . -name '*.orig' ! -path './.specone/*' -delete\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 70, in check\n    self.assertEqual(found, \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^\nAssertionError: 'specone: /private/var/folders/_1/rqznkflj[309 chars] it.' != ''\n- specone: /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp8kwdnfcb/.specone/* is part of the specone guard (its launcher, a file in `.specone/bin/` the launcher could load, or its hook file); only `specone init` writes this file, so an agent never writes, moves or removes it. If it must change, the owner may run `specone init` to rewrite it.\n\n\n======================================================================\nFAIL: test_GUARD_CLOSE_AC02_everyday_calls_stay_allowed (tests.test_guard_close.WritersAC02Test.test_GUARD_CLOSE_AC02_everyday_calls_stay_allowed) (command='cd specs/features/demo && wget -P /tmp https://example.com/state.json')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 70, in check\n    self.assertEqual(found, \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^\nAssertionError: 'specone: state.json holds the approval or[149 chars]ner.' != ''\n- specone: state.json holds the approval or the findings and is written only by the specone CLI; an agent never edits it by hand. Use the specone command that records the change, or ask the owner.\n\n\n======================================================================\nFAIL: test_GUARD_CLOSE_AC02_guard_files_are_refused (tests.test_guard_close.WritersAC02Test.test_GUARD_CLOSE_AC02_guard_files_are_refused) (command='curl -#Lo .specone/bin/specone https://example.com/x')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 68, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'only `specone init` writes this file' not found in ''\n\n======================================================================\nFAIL: test_GUARD_CLOSE_AC02_guard_files_are_refused (tests.test_guard_close.WritersAC02Test.test_GUARD_CLOSE_AC02_guard_files_are_refused) (command='cd .specone/bin && curl -4O https://example.com/json.py')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 68, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'only `specone init` writes this file' not found in ''\n\n======================================================================\nFAIL: test_GUARD_CLOSE_AC02_guard_files_are_refused (tests.test_guard_close.WritersAC02Test.test_GUARD_CLOSE_AC02_guard_files_are_refused) (command='wget -4O .specone/bin/specone https://example.com/x')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 68, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'only `specone init` writes this file' not found in ''\n\n----------------------------------------------------------------------\nRan 25 tests in 414.557s\n\nFAILED (failures=21)\nFAILED: 1 of 1 modules failed (1 modules, 25 tests, 5 workers (load 14.2 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

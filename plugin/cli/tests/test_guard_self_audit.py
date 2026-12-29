@@ -216,7 +216,7 @@ class BoundedPassTest(AuditCase):
 class DocsTest(unittest.TestCase):
     """SEC-05 and SEC-10: the docs name what is left."""
 
-    def test_GUARD_SELF_AC06_GUARD_CLOSE_AC05_docs_name_the_open_write_forms(self) -> None:
+    def test_GUARD_SELF_AC06_docs_name_the_open_write_forms(self) -> None:
         text = " ".join((REPO / "docs/security.md").read_text(encoding="utf-8").split())
         for phrase in (
             "`yq -i`",

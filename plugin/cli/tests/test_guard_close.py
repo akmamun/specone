@@ -392,5 +392,17 @@ class ReadingsAC05Test(CloseCase):
             self.assertIn(name, gaps)
 
 
+class OddPathWordsTest(CloseCase):
+    """SECRET-GUARD-AC03: a word that is no path never hides the other words."""
+
+    def test_SECRET_GUARD_AC03_a_word_python_cannot_read_skips_no_check(self) -> None:
+        for word in ("~a\ud800/c", "a\ud800/c", "~a\0/c", "a\0b"):
+            with self.subTest(word=ascii(word)):
+                self.assertIn(BLOCKED, self.judge(f"cat {word} .env"))
+                self.assertIn(PROOF, self.judge(f"rm {word} {STATE}"))
+                self.assertIn(PROOF, self.judge(f"git apply {word} bad.patch"))
+                self.assertEqual(self.judge(f"cat {word} src/a.py"), "")
+
+
 if __name__ == "__main__":
     unittest.main()
