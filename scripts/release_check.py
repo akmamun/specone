@@ -206,9 +206,10 @@ def open_findings(root: Path, folder: Path) -> list[str]:
         stored = findings.load_findings(spec.Spec(path, rel, folder.name, None, None, {}, []))
         if not json.loads((root / review).read_text(encoding="utf-8"))["runs"]:
             raise ValueError(f"{review.as_posix()}: has no review run")
-        for f in stored:  # `accepted` ones were read as waivers with a reason
-            if f["status"] == "waived" and not (f.get("waiver") or {}).get("reason"):
-                raise ValueError(f"{review.as_posix()}: {f['id']} is waived without a reason")
+        for f in stored:  # `accepted` ones were read as waivers
+            waiver = f.get("waiver") or {}
+            if f["status"] == "waived" and not (waiver.get("by") and waiver.get("reason")):
+                raise ValueError(f"{review.as_posix()}: {f['id']} is waived without who or why")
     except findings.SpeconeError as exc:
         raise ValueError(str(exc)) from exc
     return [f"{raw['id']} {f['id']} {f['severity']}" for f in stored if f["status"] == "open"]

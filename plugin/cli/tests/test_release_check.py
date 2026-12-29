@@ -290,6 +290,13 @@ class ChangelogPart(unittest.TestCase):
                 self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
 
+# The record specone stores with a closed status; an old version wrote `accepted`.
+RECORDS = {
+    "waived": {"waiver": {"by": "po", "reason": "r"}},
+    "accepted": {"acceptance": {"by": "po", "at": "2026-01-01T00:00:00Z"}},
+}
+
+
 def sarif(*findings: tuple[str, str, str]) -> str:
     """A review.sarif with (id, severity, status) findings, in the shape specone writes."""
     results = [
@@ -301,7 +308,7 @@ def sarif(*findings: tuple[str, str, str]) -> str:
                 "lens": "security",
                 "slug": f"slug-{found.lower()}",
                 "summary": "s",
-                **({"waiver": {"by": "po", "reason": "r"}} if status == "waived" else {}),
+                **RECORDS.get(status, {}),
             }
         }
         for found, severity, status in findings
@@ -391,6 +398,9 @@ class FindingsPart(unittest.TestCase):
             (review, "[]"),
             (review, '{"runs": []}'),
             (review, sarif(("F1", "nit", "waived")).replace('"waiver"', '"other"')),
+            (review, sarif(("F1", "nit", "waived")).replace('"by"', '"other"')),
+            (review, sarif(("F1", "nit", "waived")).replace('"reason"', '"other"')),
+            (review, sarif(("F1", "nit", "accepted")).replace('"acceptance"', '"other"')),
             (review, '{"runs": [{"results": [{"properties": {"id": "F1"}}]}]}'),
         ]
         for rel, text in cases:
