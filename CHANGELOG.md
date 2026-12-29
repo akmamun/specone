@@ -131,6 +131,10 @@ The detailed log of how 0.1.0 was built is in
   and masks secret values in the pull request title and body (FLOW-SHIP).
 - The review Action gives each model call 120 seconds in total: a reply that
   trickles in is retried like a timeout (PARTIAL-RUNS).
+- The small-fix check of `specone findings fixcheck` accepts the test run
+  that `specone testrun` makes for the spec itself, and no longer counts the
+  spec's own `review.sarif`. When a review reports a waived finding again
+  with a higher severity, it opens a new finding (AUDIT-FIXES).
 
 ### Security
 
@@ -174,6 +178,11 @@ The detailed log of how 0.1.0 was built is in
   split or escaped; Codex and Copilot get the `!` hint only for one
   simple command, and a successful approve or waive ends with
   `Next: tell your agent "continue <IDs>"` (GUARD-HINT).
+- More secret values in code are masked, in the CLI and in the review
+  Action: names with a type, Go `:=`, `os.environ["API_KEY"] = ...`,
+  `os.getenv` defaults, `=>` and escaped JSON. A file next to the project
+  launcher, such as `re.py`, can no longer stop it or the guard hook that
+  runs it (AUDIT-FIXES).
 
 ### Evals
 
