@@ -1,0 +1,342 @@
+"""Table tests for the last open guard findings (spec: GUARD-CLOSE).
+
+Each command is judged in process by `guard.hook_main` and never run.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from tests.speed import assert_linear
+from tests.test_guard_self import REPO, SELF_REASON, specone_hook
+from tests.test_guard_self_audit import LAUNCHER, PROOF, STATE, AuditCase
+
+HUMAN = "human-only"
+BLOCKED = "secret files"
+COMPLEX = "too complex"
+URL = "https://example.com"
+NOTES = "\nNever commit credentials to the repo.\nEOF"
+ICASE = {"GIT_ICASE_PATHSPECS": "1"}
+
+
+def headers(name: str) -> str:
+    """A small patch that changes `name`."""
+    return f"diff --git a/{name} b/{name}\n--- a/{name}\n+++ b/{name}\n@@ -1 +1 @@\n-a\n+b\n"
+
+
+class CloseCase(AuditCase):
+    """The audit project with patches, a Gemini hook file and some folders."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        root = Path(self.cwd)
+        files = {
+            ".github/hooks/specone.json": "{}",
+            ".gemini/settings.json": json.dumps(
+                {"hooks": {"BeforeTool": [specone_hook("gemini")]}}
+            ),
+            "src/a.py": "",
+            "packages/app/a.py": "",
+            "bad.patch": headers(STATE),
+            "ok.patch": headers("src/a.py"),
+            "f.patch": headers("features/demo/state.json"),
+            "st.patch": headers("state.json"),
+            "ren.patch": f"diff --git a/x b/y\nrename from x\nrename to {STATE}\n",
+            "copy.patch": f'copy from x\ncopy to "{STATE}"\n',
+            "index.patch": f"Index: {STATE}\n@@ -1 +1 @@\n",
+            "quoted.patch": f'diff --git "a/{STATE}" "b/{STATE}"\nold mode 100644\n',
+            "plus.patch": f'--- "a/x"\n+++ "b/{STATE}"\n',
+        }
+        for name, text in files.items():
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_text(text, encoding="utf-8")
+        self.enterContext(mock.patch.dict(os.environ))
+        os.environ.pop("GIT_ICASE_PATHSPECS", None)
+
+    def check(self, want: str, *commands: str) -> None:
+        """Every command is refused with `want` in the reason, or allowed for ""."""
+        for command in commands:
+            with self.subTest(command=command[:90]):
+                found = self.judge(command)
+                if want:
+                    self.assertIn(want, found)
+                else:
+                    self.assertEqual(found, "")
+
+
+class WrappersAC01Test(CloseCase):
+    def test_GUARD_CLOSE_AC01_wrapped_commands_are_read(self) -> None:
+        self.check(
+            PROOF,
+            f"stdbuf -oL rm {STATE}",
+            f"stdbuf -o L -e0 rm {STATE}",
+            f"ionice -c 3 rm {STATE}",
+            f"ionice --class 3 rm {STATE}",
+            f"busybox rm {STATE}",
+            "busybox patch -i bad.patch",
+        )
+        self.check(SELF_REASON, f"busybox chmod 0 {LAUNCHER}", f"stdbuf -oL chmod 0 {LAUNCHER}")
+        self.check(HUMAN, "ionice -c 3 specone approve X", "stdbuf -oL specone approve X")
+
+    def test_GUARD_CLOSE_AC01_mode_tools_are_refused_like_chmod(self) -> None:
+        self.check(
+            SELF_REASON,
+            f"chown root {LAUNCHER}",
+            f"sudo chown -R root {LAUNCHER}",
+            f"chgrp staff {LAUNCHER}",
+            f"setfacl -m u:x:r {LAUNCHER}",
+            f"chflags uchg {LAUNCHER}",
+            f"chattr +i {LAUNCHER}",
+            "chown -R me .specone/bin",
+        )
+
+    def test_GUARD_CLOSE_AC01_everyday_calls_stay_allowed(self) -> None:
+        self.check(
+            "",
+            "stdbuf -oL make test | tee out.log",
+            "ionice -c 3 rm -rf build",
+            "ionice -c3 cp -r src /tmp/b",
+            "busybox ls .specone/bin",
+            "busybox --list",
+            "chown me src/a.py",
+            "chown -R me:staff .",
+            f"chown me {STATE}",  # like `chmod`: only the guard's own files
+        )
+
+
+class WritersAC02Test(CloseCase):
+    def test_GUARD_CLOSE_AC02_guard_files_are_refused(self) -> None:
+        self.check(
+            SELF_REASON,
+            "mkdir -p .specone/bin/json",
+            "mktemp .specone/bin/x.XXXX",
+            f"curl -fsSLo {LAUNCHER} {URL}/x",
+            f"curl -o{LAUNCHER} {URL}/x",
+            f"sudo curl --output {LAUNCHER} {URL}/x",
+            f"cd .specone/bin && curl -LO {URL}/json.py",
+            f"curl --output-dir .specone/bin -O {URL}/x.py",
+            f"wget -O {LAUNCHER} {URL}/x",
+            f"wget -P .specone/bin {URL}/x",
+            f"wget --directory-prefix=.specone/bin {URL}/x",
+            f"cd .specone/bin && wget {URL}/json.py",
+            "tar -xf x.tar -C .specone/bin",
+            "tar -xf x.tar --directory=.specone/bin",
+            "cd .specone && tar -xf ../x.tar -C bin",
+            "unzip x.zip -d .specone/bin",
+            f"sort -o {LAUNCHER} a.json",
+            "find .specone/bin -delete",
+            f"find {LAUNCHER} -exec chmod 0 {{}} +",
+        )
+
+    def test_GUARD_CLOSE_AC02_proof_and_hook_files_are_refused(self) -> None:
+        self.check(
+            PROOF,
+            f"sort -o {STATE} a.json",
+            f"sort --output={STATE} a.json",
+            f"curl -o {STATE} {URL}/x",
+            f"curl --output-dir specs/features/demo -o state.json {URL}/x",
+            f"curl -o state.json {URL}/x --output-dir specs/features/demo",
+            f"cd specs/features/demo && curl -O {URL}/state.json?v=1",
+            f"find {STATE} -delete",
+            f"sudo --user curl rm {STATE}",
+        )
+        self.check("guard hook", f"curl -o .gemini/settings.json {URL}/x")
+
+    def test_GUARD_CLOSE_AC02_everyday_calls_stay_allowed(self) -> None:
+        self.check(
+            "",
+            "mkdir -p src/new .github/hooks specs/features/y",
+            f"curl -fsSL -o out.json {URL}/state.json",
+            f"curl -O {URL}/state.json",
+            f"curl --output-dir vendor -o a.json {URL}/x",
+            f"cd specs/features/demo && curl {URL}/state.json",
+            f"curl -sS -X POST -d '{{\"a\":1}}' {URL}/api",
+            f"wget -P vendor {URL}/a.tgz",
+            f"wget -qO- {URL}/x",
+            "tar -xzf a.tgz",
+            "tar -xzf a.tgz -C .",
+            "tar -czf b.tgz .specone specs",
+            "unzip a.zip -d vendor",
+            "mktemp -d",
+            f"sort {STATE}",
+            "sort -o names.txt names.txt",
+            "find . -name '*.pyc' -delete",
+            "find . -name '*.sh' -exec chmod +x {} +",
+            "find .specone/bin -type f -exec cat {} +",
+            "find specs -name state.json",
+        )
+
+
+class RollbacksAC03Test(CloseCase):
+    def test_GUARD_CLOSE_AC03_a_path_list_is_refused(self) -> None:
+        self.check(
+            PROOF,
+            "git checkout HEAD~1 --pathspec-from-file=list.txt",
+            "git checkout HEAD~1 --pathspec-from-file list.txt",
+            "git checkout HEAD~1 --pathspec-f=list.txt",
+            "git restore -s HEAD~1 --pathspec-from-file list.txt",
+            "git restore --pathspec-from-file=list.txt --source=HEAD~1",
+        )
+        self.check(
+            "",
+            "git restore --pathspec-from-file=list.txt",
+            "git checkout --pathspec-from-file list.txt",
+        )
+
+    def test_GUARD_CLOSE_AC03_the_variable_in_the_environment_counts(self) -> None:
+        self.check("", "git checkout HEAD~1 -- docs")
+        for value in ("1", "", "0"):
+            with mock.patch.dict(os.environ, {"GIT_ICASE_PATHSPECS": value}):
+                self.check(PROOF, "git checkout HEAD~1 -- docs", "git restore -s HEAD~1 SPECS")
+                self.check("", "git checkout -- docs", "git checkout main", "git restore docs")
+
+    def test_GUARD_CLOSE_AC03_the_variable_reaches_a_nested_string(self) -> None:
+        with mock.patch.dict(os.environ, ICASE):
+            self.check(PROOF, 'bash -c "git checkout HEAD~1 -- docs"')
+
+
+class PatchesAC04Test(CloseCase):
+    def test_GUARD_CLOSE_AC04_folders_of_the_call_count(self) -> None:
+        self.check(
+            PROOF,
+            "git apply --directory=specs f.patch",
+            "git apply --directory specs f.patch",
+            "git -C specs apply ../f.patch",
+            "cd specs && patch -p1 < ../f.patch",
+            "patch -d specs/features/demo -p1 -i ../../../st.patch",
+            "patch -d specs/features/demo -p1 -i st.patch",
+            "cd specs && patch -d features/demo -p1 -i ../st.patch",
+            "cd specs && cd features/demo && git apply ../../../st.patch",
+            f"cd specs && git apply <<'EOF'\n{headers('features/demo/state.json')}EOF\n",
+        )
+        patch = headers("bin/specone")
+        self.check(SELF_REASON, f"git apply --directory=.specone <<'EOF'\n{patch}EOF\n")
+
+    def test_GUARD_CLOSE_AC04_more_headers_count(self) -> None:
+        for name in ("ren", "copy", "index", "quoted", "plus"):
+            self.check(PROOF, f"git apply {name}.patch", f"patch -p1 < {name}.patch")
+
+    def test_GUARD_CLOSE_AC04_an_argument_of_patch_counts(self) -> None:
+        self.check(PROOF, f"patch {STATE} ok.patch", f"patch -o {STATE} src/a.py ok.patch")
+
+    def test_GUARD_CLOSE_AC04_many_folders_are_too_complex(self) -> None:
+        moves = " && ".join(f"cd d{index}" for index in range(17))
+        self.check(COMPLEX, f"{moves} && git apply ok.patch")
+        self.check("", moves, "cd a && cd ../b && cd ../c && git apply ../ok.patch")
+
+    def test_GUARD_CLOSE_AC04_everyday_patches_stay_allowed(self) -> None:
+        self.check(
+            "",
+            "git apply ok.patch",
+            "patch src/a.py ok.patch",
+            "patch -d packages/app -p1 < ok.patch",
+            "git apply --directory=packages/app ok.patch",
+            "git -C packages/app apply ../../ok.patch",
+            "cd packages/app && git apply ../../ok.patch",
+            "git am patches/*.patch",
+            'git apply "$P"',
+        )
+
+    def test_GUARD_CLOSE_AC04_the_work_grows_with_the_call(self) -> None:
+        def many(n: int) -> str:
+            return "cd a && " * 6 + "git apply <<'EOF'\n" + "+++ b/x/y.py\n" * n + "EOF\n"
+
+        def urls(n: int) -> str:
+            return "curl -O " + f"{URL}/a " * n + "-o b " * n
+
+        def mentions(n: int) -> str:
+            return "gh x " * n
+
+        assert_linear(self, self.judge, many, 1000)
+        assert_linear(self, self.judge, urls, 400)
+        assert_linear(self, self.judge, mentions, 2500)
+
+    def test_GUARD_CLOSE_AC04_a_large_patch_after_folder_moves_ends(self) -> None:
+        # a 1 MB patch read from many folders is bounded work: decided, or too complex
+        text = (headers("src/a.py") * 12_000)[: 1024 * 1024 - 1]
+        (Path(self.cwd) / "big.patch").write_text(text, encoding="utf-8")
+        moves = " && ".join(f"cd d{index}" for index in range(15))
+        self.check("", "git apply big.patch", "cd packages/app && git apply ../../big.patch")
+        self.check(COMPLEX, f"{moves} && git apply {self.cwd}/big.patch")
+
+
+class ReadingsAC05Test(CloseCase):
+    def test_GUARD_CLOSE_AC05_a_shell_after_any_option_is_read(self) -> None:
+        self.check(
+            HUMAN,
+            "echo 'specone approve X' | sudo foo -x bash",
+            "echo 'specone approve X' | sudo foo bar -x bash",
+            "sudo foo -x bash -c 'specone approve X'",
+        )
+        self.check(
+            "",
+            "echo hello | sudo grep -e bash notes.txt",
+            "sudo docker run -it bash -c 'ls'",
+            "time git log --grep bash",
+        )
+
+    def test_GUARD_CLOSE_AC05_a_release_label_does_not_hide_a_secret_file(self) -> None:
+        self.check(
+            BLOCKED,
+            "gh release create v1 '.env#label'",
+            "gh release upload v1 'dist/server.key#my label'",
+        )
+        self.check(
+            "",
+            "gh release create v1 'dist/app.zip#App' --notes 'fixes #12'",
+            "gh release create v1 --notes '.env#12 is fixed'",
+            "gh issue list --search '#12'",
+        )
+
+    def test_GUARD_CLOSE_AC05_a_joined_heredoc_redirect_is_read(self) -> None:
+        self.check("", f"cat <<'EOF'>/tmp/notes.md{NOTES}", f'cat <<"EOF">/tmp/notes.md{NOTES}')
+        self.check(
+            BLOCKED,
+            f"cat <<EOF>/tmp/notes.md{NOTES}",
+            f"cat <<'EOF'>/tmp/cat{NOTES}",
+            f"cat <<'EOF'>/tmp/notes.md && sh /tmp/notes.md{NOTES}",
+            "cat <<'EOF'>.env\nx\nEOF",
+        )
+
+    def test_GUARD_CLOSE_AC05_the_docs_match_the_guard(self) -> None:
+        text = " ".join((REPO / "docs/security.md").read_text(encoding="utf-8").split())
+        gaps = text.split("Not caught on a proof file:")[1].split("The real control")[0]
+        gaps += text.split("## Known gaps")[1].split("### Narrow secret reads")[0]
+        for name in (
+            r"`curl -o`",
+            r"`wget -O`",
+            r"`sort -o`",
+            r"`busybox chmod`",
+            r"`busybox patch`",
+            r"`--pathspec-from-file`",
+            r"`git apply --directory`",
+            r"`patch -d`",
+            r"`rename to`",
+            r"`copy to`",
+            r"`Index:`",
+        ):
+            self.assertIsNone(re.search(name, gaps), name)
+        for name in (
+            "`-name`",
+            "folder above",
+            "`xargs`",
+            "archive",
+            "glob, a brace list or a variable",
+            "`cd` to a folder in a variable",
+            "backslash escapes",
+            "`tar -cf`",
+            "`wget -o`",
+            "`curl -D`",
+            "`curl -c`",
+            "`find -fprint`",
+        ):
+            self.assertIn(name, gaps)
+
+
+if __name__ == "__main__":
+    unittest.main()
