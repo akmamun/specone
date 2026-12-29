@@ -4233,7 +4233,9 @@ def _ps_unclear_hash(command: str) -> int:
     GUARD-HINT-AC05: PowerShell may start a comment there (`$x = 1 +# '`) while
     the guard reads on; the `#` of `<#`, a `#` inside an open `<#` block and the
     `#>` that closes it do not count. Any other `#>` counts (review F11: fail closed).
+    A `<#` inside a quoted string opens no block (review F12, F14: fail closed).
     """
+    quoted: list[bool] = []
     block = False  # whether a `<#` block is open
     line = False  # whether a `#` line comment is open: a `<#` there opens no block
     for index, char in enumerate(command):
@@ -4245,6 +4247,9 @@ def _ps_unclear_hash(command: str) -> int:
             block = command[index + 1 : index + 2] != ">"
             continue
         if command[index - 1 : index] == "<" and not line:
+            quoted = quoted or _ps_quoted(command)
+            if quoted[index - 1]:
+                return index  # review F12, F14: `'<#'` is text, so this `#` is unclear
             block = True
             continue
         if not _ps_comment_start(command, index):
@@ -4370,16 +4375,23 @@ def inner_commands(tool: str, command: str) -> list[tuple[str, str]]:
 DOLLAR_QUOTE = re.compile(r"\$(?=['\"])")
 
 
+def _decoded(text: str) -> str:
+    """The text once ANSI-C escapes, `$` before a quote and quotes are gone (review F13)."""
+    return RAW_QUOTES.sub("", DOLLAR_QUOTE.sub("", _ansi_c(text)))  # review F14: `spec$'o'ne`
+
+
 def _names_specone(text: str) -> bool:
     """Whether text names specone once quotes and backslashes are gone (review F14)."""
-    plain = DOLLAR_QUOTE.sub("", _ansi_c(text))  # review F14: `spec$'o'ne`
-    return "specone" in RAW_QUOTES.sub("", plain).lower()
+    return "specone" in _decoded(text).lower()
 
 
 def _names_pathspecs(text: str) -> bool:
-    """Whether text names `PATHSPECS` as is or once quotes are gone (GUARD-HINT-AC03, review F3)."""
-    plain = RAW_QUOTES.sub("", DOLLAR_QUOTE.sub("", _ansi_c(text)))
-    return ICASE_NAME in text.upper() or ICASE_NAME in plain.upper()
+    """Whether text names `PATHSPECS` as is or once decoded (GUARD-HINT-AC03, review F3).
+
+    Review F15: also with every PowerShell backtick gone (`PA`THSPECS`); this only adds matches.
+    """
+    forms = (text, _decoded(text), text.replace("`", ""), _decoded(text.replace("`", "")))
+    return any(ICASE_NAME in form.upper() for form in forms)
 
 
 DOTNET_WRITE = re.compile(

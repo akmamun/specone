@@ -231,6 +231,23 @@
       "move_index": 20,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-HINT",
+      "command_sha256": "d6f08bac645155271f14eb282c9967a19b473035e87cfee68b6e1622372170e7",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2e9ce073299dee35944e1684e918451521a16de8",
+      "dirty": false,
+      "duration_s": 5.916,
+      "started_at": "2026-12-29T00:47:04Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-HINT\"\n==== FAILED cli: tests.test_guard_hint (exit 1) ====\n............FF.....FF...\n======================================================================\nFAIL: test_GUARD_HINT_AC03_name_earlier_reaches_nested_strings (tests.test_guard_hint.IcaseEarlierAC03Test.test_GUARD_HINT_AC03_name_earlier_reaches_nested_strings) (tool='PowerShell', command=\"$env:GIT_ICASE_PATH`SPECS='1'; iex 'git checkout HEAD~1 -- SPECS'\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_hint.py\", line 167, in test_GUARD_HINT_AC03_name_earlier_reaches_nested_strings\n    self.assertIn(gaps.PROOF, got)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in ''\n\n======================================================================\nFAIL: test_GUARD_HINT_AC03_name_earlier_reaches_nested_strings (tests.test_guard_hint.IcaseEarlierAC03Test.test_GUARD_HINT_AC03_name_earlier_reaches_nested_strings) (tool='PowerShell', command=\"$env:GIT_ICASE_PA`THSPECS='1'; iex 'git checkout HEAD~1 -- SPECS'\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_hint.py\", line 167, in test_GUARD_HINT_AC03_name_earlier_reaches_nested_strings\n    self.assertIn(gaps.PROOF, got)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in ''\n\n======================================================================\nFAIL: test_GUARD_HINT_AC05_runner_after_unclear_hash_refused (tests.test_guard_hint.PowerShellUnclearHashAC05Test.test_GUARD_HINT_AC05_runner_after_unclear_hash_refused) (command=\"$a = '<#'; $x = 1 +# '\\n0; iex ('spec'+'one approve X')\\n#'\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_hint.py\", line 192, in test_GUARD_HINT_AC05_runner_after_unclear_hash_refused\n    self.assertIn(HUMAN, reason(ps(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_HINT_AC05_runner_after_unclear_hash_refused (tests.test_guard_hint.PowerShellUnclearHashAC05Test.test_GUARD_HINT_AC05_runner_after_unclear_hash_refused) (command='$a = \"<#\"; $x = 1 +# \\'\\n0; iex (\\'spec\\'+\\'one approve X\\')\\n#\\'')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_hint.py\", line 192, in test_GUARD_HINT_AC05_runner_after_unclear_hash_refused\n    self.assertIn(HUMAN, reason(ps(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n----------------------------------------------------------------------\nRan 22 tests in 2.516s\n\nFAILED (failures=4)\nFAILED: 1 of 2 modules failed (2 modules, 48 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 24,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
