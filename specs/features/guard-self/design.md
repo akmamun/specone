@@ -75,7 +75,7 @@ None.
 - [x] 2.9 Folders that hold a shared hook file; value flags before `-t` (covers: GUARD-SELF-AC01, GUARD-SELF-AC02; reuse: _self_folder (plugin/cli/src/specone/guard.py:2190))
 - [x] 2.8 init rewrites older shipped launchers, warns `launcher_kept`; docs and History lines (covers: GUARD-SELF-AC07; reuse: _launcher_file (plugin/cli/src/specone/init.py:1503))
 - [x] 1.5 Write failing tests for a copy or move into a folder (covers: GUARD-SELF-AC01, GUARD-SELF-AC02; reuse: FinalCase (plugin/cli/tests/test_guard_self_final.py:26))
-- [x] 2.10 A clear copy into a folder counts by the paths it makes there (covers: GUARD-SELF-AC01, GUARD-SELF-AC02; reuse: _held_file (plugin/cli/src/specone/guard.py:2622))
+- [x] 2.10 A clear copy into a folder counts by the paths it makes there (covers: GUARD-SELF-AC01, GUARD-SELF-AC02; reuse: _held_file (plugin/cli/src/specone/guard.py:2623))
 
 ## Auto-replans
 

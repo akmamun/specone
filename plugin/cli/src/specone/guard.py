@@ -2533,7 +2533,8 @@ def _clear_names(tool: str, args: list[str], shell: bool) -> list[str]:
             plain = CLEAR_SOURCE.fullmatch(part)
             names.append(_made_name(part.rsplit("/", 1)[-1]) if plain else "")
     _folder_work().spend(len(names))
-    clear = all(names) and len(set(names)) == len(names)  # `cp -R a/x b/x .` makes `x` twice
+    exact = [name for name in names if not set(GLOB_CHARS) & set(name)]
+    clear = all(names) and len(set(exact)) == len(exact)  # `cp -R a/x b/x .` makes `x` twice
     return names if clear and not set("*?[{") & set(args[-1]) else []
 
 
