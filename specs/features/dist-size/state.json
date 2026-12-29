@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DIST-SIZE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -495,6 +495,15 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-29T12:06:06Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "0b061d2396ab94b0c614d3056ffd316e00f8377d",
@@ -505,8 +514,8 @@
   },
   "previous_hash_version": 2,
   "last_review": {
-    "commit": "ec9eb59676a4893ca60b70d3a157d04dfa1d0d5d",
-    "at": "2026-12-25T05:26:37Z"
+    "commit": "3782bed4316d3b482568968939b11cad76d8293a",
+    "at": "2026-12-29T12:06:03Z"
   },
   "knowledge": {
     "at": "2026-12-25T05:35:15Z",

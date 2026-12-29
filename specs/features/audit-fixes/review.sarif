@@ -594,7 +594,8 @@
         },
         {
           "ruleId": "spec-compliance/change-note-says-forms-not-masked",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The change note of the first round still says that the three new forms are not masked and that F4 stays open."
           },
@@ -623,11 +624,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:06:15Z",
             "seen_commit": "89c2508c6896d55671de28bf75de47719d1097ba",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:06:04Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "3782bed4316d3b482568968939b11cad76d8293a",
+              "at": "2026-12-29T12:06:04Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "239e087eb7d027994a000c87188c63bc4354fc9bd807892ae0aaa5b4f436f1a9"
@@ -896,13 +902,13 @@
       "properties": {
         "spec_id": "AUDIT-FIXES",
         "last_review": {
-          "commit": "89c2508c6896d55671de28bf75de47719d1097ba",
-          "spec_sha256": "0ee70edf3f28119d41887b38dc176d502faff87454042273ed77455935d0f37f",
+          "commit": "3782bed4316d3b482568968939b11cad76d8293a",
+          "spec_sha256": "428496e805184211beef7988f75009d1c4adcd900e888226b664e5597868fc2e",
           "ac_sha256": "6a76b802875a9416821421654309647cc04b99eb8f24757e23d8aedbed6b47d3",
-          "at": "2026-12-29T11:24:02Z",
+          "at": "2026-12-29T12:06:05Z",
           "lenses": {
-            "security": "89c2508c6896d55671de28bf75de47719d1097ba",
-            "spec-compliance": "89c2508c6896d55671de28bf75de47719d1097ba"
+            "security": "3782bed4316d3b482568968939b11cad76d8293a",
+            "spec-compliance": "3782bed4316d3b482568968939b11cad76d8293a"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
