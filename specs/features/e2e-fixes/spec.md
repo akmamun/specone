@@ -361,3 +361,4 @@ the run; `new DEMO-ONE --app nosuchapp` exited 0 and wrote `app: nosuchapp`.
   text unchanged.
 - 2026-12-25: Done (full lane); change note changes/2026-12-25-e2e-fixes.md.
 - 2026-12-27: Amended by HOST-FILE-TOOLS: E2E-FIXES-AC03: a re-run that keeps a host guard hook with a launcher not in git also prints the one `guard_hook_local` warning line (HOST-FILE-TOOLS-AC05). AC text unchanged.
+- 2026-12-29: Amended by GUARD-PROSE-AC04/AC05: E2E-FIXES-AC01: "every word still counts" in a body outside the Given limits no longer holds for the heredoc value `"$(cat <<'EOF' ...)"` of a commit or pull request text (AC04) and for a body that AC05 reads as prose (AC05): the write target may be absolute or quoted, `mkdir`, `wc`, `ls` and `git add` may be in the call though they are no readers, the launcher path, also in quotes, counts as `specone`, and in a body that `specone findings add` reads no secret name counts. AC text unchanged.
