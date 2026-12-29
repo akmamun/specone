@@ -42,7 +42,7 @@ None.
 ## Tasks
 
 - [x] 1.1 Write failing tests for AC01 to AC05 (covers: AUDIT-FIXES-AC01, AUDIT-FIXES-AC02, AUDIT-FIXES-AC03, AUDIT-FIXES-AC04, AUDIT-FIXES-AC05)
-- [ ] 1.2 Red-run command and size check of `fixcheck`, docs, schema, skill text (covers: AUDIT-FIXES-AC01, AUDIT-FIXES-AC02; reuse: spec_scoped_test (plugin/cli/src/specone/workflow.py:498), narrowed_test (plugin/cli/src/specone/workflow.py:2703), same_command (plugin/cli/src/specone/workflow.py:529))
-- [ ] 1.3 Matching order of reports and `same_as` (covers: AUDIT-FIXES-AC03; reuse: _key (plugin/cli/src/specone/findings.py:602))
-- [ ] 1.4 New masking forms in both copies (covers: AUDIT-FIXES-AC04; reuse: _MASK_PASSES (plugin/cli/src/specone/secrets.py:282))
-- [ ] 1.5 Launcher without its own folder, hash and test copy (covers: AUDIT-FIXES-AC05; reuse: _shipped_launcher (plugin/cli/src/specone/init.py:1558))
+- [x] 1.2 Red-run command and size check of `fixcheck`, docs, schema, skill text (covers: AUDIT-FIXES-AC01, AUDIT-FIXES-AC02; reuse: spec_scoped_test (plugin/cli/src/specone/workflow.py:498), narrowed_test (plugin/cli/src/specone/workflow.py:2703), same_command (plugin/cli/src/specone/workflow.py:529))
+- [x] 1.3 Matching order of reports and `same_as` (covers: AUDIT-FIXES-AC03; reuse: _key (plugin/cli/src/specone/findings.py:602))
+- [x] 1.4 New masking forms in both copies (covers: AUDIT-FIXES-AC04; reuse: _MASK_PASSES (plugin/cli/src/specone/secrets.py:282))
+- [x] 1.5 Launcher without its own folder, hash and test copy (covers: AUDIT-FIXES-AC05; reuse: _shipped_launcher (plugin/cli/src/specone/init.py:1558))

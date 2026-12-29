@@ -129,6 +129,7 @@ SHIPPED_LAUNCHERS = frozenset(
         "f70f7c04be9e3a296f1996cfd6ae88cf896dc829d22e8e27c0dfbf389d0d9147",
         "ddc846fafa5a611170135c14cbf3b61ec545cd4bdb3bfa6fd6eded7f616556a5",
         "92d62650d385b09dd3a8b6f5a0656073969e3b3d079a5cc687f883431ca2729d",
+        "cf73bfd81cb83f6446f26a45edbba1cb93bdf13a3e3a970c64bf99ff24045755",
     }
 )
 GITMODULES_PATH_RE = re.compile(r'^\s*path\s*=\s*("?)(.+?)\1\s*$', re.MULTILINE)

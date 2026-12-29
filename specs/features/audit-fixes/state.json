@@ -27,7 +27,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-FIXES",
+      "command_sha256": "907486b3f8a6957644429ad49ff4499790f10ba0dd04ec751dae4f6fbbb7a46e",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a0f2f836c49bc06ed778f824826026f24225d879",
+      "dirty": false,
+      "duration_s": 14.612,
+      "started_at": "2026-12-29T02:07:05Z",
+      "output_tail": " line 86, in git\n    raise AssertionError(f\"git {' '.join(args)} failed: {proc.stdout}{proc.stderr}\")\nAssertionError: git commit -q -m test(DEMO): failing test for F1 failed: On branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   specs/features/demo/state.json\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n\n\n======================================================================\nFAIL: test_AUDIT_FIXES_AC01_untracked_config_or_failed_git_fails_every_run (tests.test_audit_fixes.RedRunAC01Test.test_AUDIT_FIXES_AC01_untracked_config_or_failed_git_fails_every_run) (ignored=False)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 174, in test_AUDIT_FIXES_AC01_untracked_config_or_failed_git_fails_every_run\n    self.good_proof()\n    ~~~~~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 343, in good_proof\n    commit = self.make_test_commit()\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 329, in make_test_commit\n    return self.commit(message, files or {\"tests/test_fix.py\": f\"# {AC1}\\n\"})\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 62, in commit\n    git(self.root, \"commit\", \"-q\", \"-m\", message)\n    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/git_support.py\", line 86, in git\n    raise AssertionError(f\"git {' '.join(args)} failed: {proc.stdout}{proc.stderr}\")\nAssertionError: git commit -q -m test(DEMO): failing test for F1 failed: On branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   specs/features/demo/state.json\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\t.specone/\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n\n\n======================================================================\nFAIL: test_AUDIT_FIXES_AC01_untracked_config_or_failed_git_fails_every_run (tests.test_audit_fixes.RedRunAC01Test.test_AUDIT_FIXES_AC01_untracked_config_or_failed_git_fails_every_run) (ignored=True)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 174, in test_AUDIT_FIXES_AC01_untracked_config_or_failed_git_fails_every_run\n    self.good_proof()\n    ~~~~~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 343, in good_proof\n    commit = self.make_test_commit()\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 329, in make_test_commit\n    return self.commit(message, files or {\"tests/test_fix.py\": f\"# {AC1}\\n\"})\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 62, in commit\n    git(self.root, \"commit\", \"-q\", \"-m\", message)\n    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/git_support.py\", line 86, in git\n    raise AssertionError(f\"git {' '.join(args)} failed: {proc.stdout}{proc.stderr}\")\nAssertionError: git commit -q -m test(DEMO): failing test for F1 failed: On branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   specs/features/demo/state.json\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n\n\n----------------------------------------------------------------------\nRan 23 tests in 13.148s\n\nFAILED (failures=99)\nFAILED: 1 of 1 modules failed (1 modules, 23 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,

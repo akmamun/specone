@@ -122,8 +122,8 @@ skipped without a message.
   - With `proof_ok` false, undo the agent's commit and changes (never the
     user's paths). Run today's fix: a fresh test-writer, the red run, then
     a fresh implementer.
-  - Every undo keeps the spec folder's `state.json` and `metrics.json`, so
-    recorded runs stay. For example, run `git reset --soft <since>`, then
+  - Every undo keeps the spec folder's `state.json`, `metrics.json` and
+    `review.sarif`, so recorded runs and findings stay. For example, run `git reset --soft <since>`, then
     restore only the agent's other paths. Never touch the user's paths.
   - When the small-fix implementer returns `blocked`, still run fixcheck
     and act on its result as above. Ask no question for it. A test that

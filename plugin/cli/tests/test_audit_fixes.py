@@ -122,6 +122,7 @@ class RedRunAC01Test(RealRunCase):
                 else:
                     code, payload = self.fixcheck()
                     self.assertEqual(self.assert_failed(payload, code), ["run_command"])
+                self.reset()
 
     def test_AUDIT_FIXES_AC01_uncommitted_config_or_spec_fails_every_run(self) -> None:
         def edit(rel: str) -> None:
@@ -162,6 +163,7 @@ class RedRunAC01Test(RealRunCase):
                     code, payload = self.fixcheck()
                 self.assertIn("run_command", self.assert_failed(payload, code))
                 self.reset()
+        config = (self.root / CONFIG_FILE).read_bytes()
         for ignored in (False, True):
             with self.subTest(ignored=ignored):
                 git(self.root, "rm", "-q", "--cached", "--ignore-unmatch", CONFIG_FILE)
@@ -174,6 +176,9 @@ class RedRunAC01Test(RealRunCase):
                 self.good_proof()
                 code, payload = self.fixcheck()
                 self.assertIn("run_command", self.assert_failed(payload, code))
+                self.reset()  # removes the untracked config
+                (self.root / CONFIG_FILE).parent.mkdir(exist_ok=True)
+                (self.root / CONFIG_FILE).write_bytes(config)
 
 
 class OwnSarifAC02Test(RealRunCase):
@@ -188,6 +193,7 @@ class OwnSarifAC02Test(RealRunCase):
             path.unlink()
 
     def test_AUDIT_FIXES_AC02_own_sarif_untracked_or_tracked_is_left_out(self) -> None:
+        self.base(f'test = "{TEST_CMD}"')
         self.add_review()
         lines = len((self.root / SARIF).read_text(encoding="utf-8").splitlines())
         self.assertGreater(lines, 40)  # over the fix's line limit on its own
@@ -446,7 +452,7 @@ class LauncherAC05Test(unittest.TestCase):
         make_project(root, {f".specone/bin/{n}.py": "" for n in ("re", "json", "glob")})
         env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE_", "SPECONE_"))}
         env.update(CLAUDE_CONFIG_DIR=str(root / "none"), PYTHONDONTWRITEBYTECODE="1")
-        target = None
+        target = "specone"
         if mode == "relative":
             (root / "tools").mkdir()
             start = f"import runpy\nrunpy.run_path({str(REAL_CLI)!r}, run_name='__main__')\n"
