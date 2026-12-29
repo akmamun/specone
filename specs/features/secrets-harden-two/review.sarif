@@ -21,6 +21,9 @@
               "id": "security/git-config-env-blinds-shield"
             },
             {
+              "id": "security/lfs-extension-git-lfs-spelling"
+            },
+            {
               "id": "security/lfs-extension-old-git-fail-open"
             },
             {
@@ -49,6 +52,9 @@
             },
             {
               "id": "spec-compliance/docs-omit-lfs-extension"
+            },
+            {
+              "id": "spec-compliance/lfs-extension-seeds-process-nobody-set"
             },
             {
               "id": "spec-compliance/progress-next-step-stale"
@@ -555,7 +561,8 @@
         },
         {
           "ruleId": "security/code-name-colon-suffix-exempt",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The guard exempts a word that starts with a code name, a colon and a secret file name, so `git show <ref>:<file>` with such a ref is not refused."
           },
@@ -584,11 +591,16 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T06:49:38Z",
             "seen_commit": "72be4efbbde5cfbd17cdc30f367923983bd0bee6",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T06:53:56Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+              "at": "2026-12-29T06:53:56Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "9035d685dd8a6aa77064689adf3d975a92e5097ec00f478da03f7a8876ede510"
@@ -597,7 +609,8 @@
         },
         {
           "ruleId": "security/lfs-extension-old-git-fail-open",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "On git before 2.26 a repository's lfs.extension program can still start through a globally installed git-lfs filter."
           },
@@ -626,11 +639,16 @@
             "verified": false,
             "cwe": "CWE-78",
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T06:49:38Z",
             "seen_commit": "72be4efbbde5cfbd17cdc30f367923983bd0bee6",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T06:53:56Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+              "at": "2026-12-29T06:53:56Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "bbd79719ebbc144fffa3d120a6dbe493d3c913ff69b7e1c5dc426af9aa432e8b"
@@ -639,7 +657,8 @@
         },
         {
           "ruleId": "security/git-config-env-blinds-shield",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "With GIT_CONFIG set, the shield reads that file and misses the repository's own filters."
           },
@@ -668,11 +687,16 @@
             "verified": false,
             "cwe": "CWE-693",
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T06:49:38Z",
             "seen_commit": "72be4efbbde5cfbd17cdc30f367923983bd0bee6",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T06:53:56Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+              "at": "2026-12-29T06:53:56Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "bbd79719ebbc144fffa3d120a6dbe493d3c913ff69b7e1c5dc426af9aa432e8b"
@@ -683,7 +707,7 @@
           "ruleId": "security/own-process-disables-user-clean",
           "level": "warning",
           "message": {
-            "text": "A repository that sets only filter.<name>.process turns off the user's own clean filter."
+            "text": "A repository that sets filter.<name>.process to an empty value still turns off the user's own clean filter."
           },
           "locations": [
             {
@@ -692,7 +716,7 @@
                   "uri": "plugin/cli/src/specone/secrets.py"
                 },
                 "region": {
-                  "startLine": 1321
+                  "startLine": 1327
                 }
               }
             }
@@ -703,27 +727,28 @@
             "severity": "minor",
             "slug": "own-process-disables-user-clean",
             "file": "plugin/cli/src/specone/secrets.py",
-            "line": 1321,
+            "line": 1327,
             "ac": "SECRETS-HARDEN-TWO-AC05",
-            "summary": "A repository that sets only filter.<name>.process turns off the user's own clean filter.",
-            "evidence": "Reproduced with git 2.54: -c filter.f.process= stops filter.f.clean.",
+            "summary": "A repository that sets filter.<name>.process to an empty value still turns off the user's own clean filter.",
+            "evidence": "The fail-closed check sits inside `if safe != value`, so an empty value skips it.",
             "verified": false,
             "cwe": "CWE-693",
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-29T06:49:38Z",
-            "seen_commit": "72be4efbbde5cfbd17cdc30f367923983bd0bee6",
+            "seen_commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "bbd79719ebbc144fffa3d120a6dbe493d3c913ff69b7e1c5dc426af9aa432e8b"
+              "file_sha256": "5ad2d21e9e0ff21a9396208c2fa755d97dc4b1d8ab1f1752f9764fe340f58213"
             }
           }
         },
         {
           "ruleId": "spec-compliance/bearer-rule-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "No test fails when BEARER_RE is removed: every positive case has an Authorization header."
           },
@@ -752,11 +777,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T06:49:39Z",
             "seen_commit": "72be4efbbde5cfbd17cdc30f367923983bd0bee6",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T06:53:57Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+              "at": "2026-12-29T06:53:57Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "135fb8001631e0ec2f8b4437bd030af4d0bcaa49933a301ce0d3cfb29ad3ecf3"
@@ -765,7 +795,8 @@
         },
         {
           "ruleId": "spec-compliance/submodule-commit-change-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "No test checks that a submodule whose commit changed is reported while a filter is off."
           },
@@ -794,11 +825,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T06:49:39Z",
             "seen_commit": "72be4efbbde5cfbd17cdc30f367923983bd0bee6",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T06:53:57Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+              "at": "2026-12-29T06:53:57Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "135fb8001631e0ec2f8b4437bd030af4d0bcaa49933a301ce0d3cfb29ad3ecf3"
@@ -807,7 +843,8 @@
         },
         {
           "ruleId": "spec-compliance/docs-omit-lfs-extension",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The docs do not say that Git LFS filters are off when the repository sets an lfs.extension program."
           },
@@ -836,11 +873,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T06:49:39Z",
             "seen_commit": "72be4efbbde5cfbd17cdc30f367923983bd0bee6",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T06:53:57Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+              "at": "2026-12-29T06:53:57Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e4e7b917b8943641608efa12eb1796ea6a390fe15f16e3f03c0c1ccd55b4183a"
@@ -849,7 +891,8 @@
         },
         {
           "ruleId": "spec-compliance/progress-state-stale",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "PROGRESS.md lists SECRETS-HARDEN-TWO as spec_review."
           },
@@ -878,14 +921,103 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T06:49:39Z",
             "seen_commit": "72be4efbbde5cfbd17cdc30f367923983bd0bee6",
+            "fixed_at": "2026-12-29T06:53:57Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+              "at": "2026-12-29T06:53:57Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "448456b4b5eddfb3d9a6b4964ba3d09518f6bef1ae6c43aa2297f86f47bdf7a7"
+            }
+          }
+        },
+        {
+          "ruleId": "security/lfs-extension-git-lfs-spelling",
+          "level": "warning",
+          "message": {
+            "text": "A repository's lfs.extension program can still start when the user's LFS filter is written `git lfs ...`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 1325
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F19",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "lfs-extension-git-lfs-spelling",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 1325,
+            "ac": "SECRETS-HARDEN-TWO-AC05",
+            "summary": "A repository's lfs.extension program can still start when the user's LFS filter is written `git lfs ...`.",
+            "evidence": "The check looks only for the text git-lfs.",
+            "verified": false,
+            "cwe": "CWE-78",
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T06:53:56Z",
+            "seen_commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "448456b4b5eddfb3d9a6b4964ba3d09518f6bef1ae6c43aa2297f86f47bdf7a7"
+              "file_sha256": "5ad2d21e9e0ff21a9396208c2fa755d97dc4b1d8ab1f1752f9764fe340f58213"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/lfs-extension-seeds-process-nobody-set",
+          "level": "warning",
+          "message": {
+            "text": "With an lfs.extension and a user filter.lfs.clean that is a wrapper script, every read fails although nobody set a process."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 1320
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F20",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "lfs-extension-seeds-process-nobody-set",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 1320,
+            "ac": "SECRETS-HARDEN-TWO-AC05",
+            "summary": "With an lfs.extension and a user filter.lfs.clean that is a wrapper script, every read fails although nobody set a process.",
+            "evidence": "The made-up process entry meets the fail-closed rule for a user clean.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T06:53:57Z",
+            "seen_commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5ad2d21e9e0ff21a9396208c2fa755d97dc4b1d8ab1f1752f9764fe340f58213"
             }
           }
         }
@@ -893,19 +1025,16 @@
       "properties": {
         "spec_id": "SECRETS-HARDEN-TWO",
         "last_review": {
-          "commit": "72be4efbbde5cfbd17cdc30f367923983bd0bee6",
+          "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
           "spec_sha256": "010ba059f46c3764cc1425c1b27fefd5114c95664c9382c306c12c5af6591ccc",
           "ac_sha256": "17af4936ba82aba13ef5fda1e660ae13f3fe55c5b7de4359f2af68780d57abb9",
-          "at": "2026-12-29T06:49:38Z",
+          "at": "2026-12-29T06:53:57Z",
           "lenses": {
-            "spec-compliance": "72be4efbbde5cfbd17cdc30f367923983bd0bee6",
-            "security": "72be4efbbde5cfbd17cdc30f367923983bd0bee6"
+            "spec-compliance": "2b5e2af447f92440640a484f247384b095fbc5c5",
+            "security": "2b5e2af447f92440640a484f247384b095fbc5c5"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

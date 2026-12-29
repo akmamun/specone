@@ -258,8 +258,9 @@ class GitCommandsTest(unittest.TestCase):
         # git ignores `clean` once `process` is set, even to nothing: no git runs.
         self.git(self.root, "config", "--global", "filter.mine.clean", "cat")
         self.attribute("mine")
-        self.config("filter.mine.process", shell_touch(self.mark))
-        self.assertIsNone(self.look()[0])
+        for own in ("", shell_touch(self.mark)):
+            self.config("filter.mine.process", own)
+            self.assertIsNone(self.look()[0])
         self.config("lfs.extension.evil.clean", shell_touch(self.mark))
         self.assertIsNone(self.look()[0])
         self.assertFalse(self.mark.exists())
@@ -314,6 +315,12 @@ class GitCommandsTest(unittest.TestCase):
         self.config("lfs.extension.evil.clean", shell_touch(self.mark))
         self.assert_quiet()
         self.assertFalse(ran.exists())
+        # Any command of the filter `lfs`: `git lfs`, or a wrapper script.
+        for command in ("git lfs clean -- %f", f"{shell_touch(ran)}; cat"):
+            self.git(self.root, "config", "--global", "filter.lfs.clean", command)
+            self.assertIsNotNone(self.assert_quiet()[0])
+            self.assertFalse(ran.exists())
+        self.git(self.root, "config", "--global", "filter.lfs.clean", "git-lfs clean -- %f")
         self.old_git()
         self.assert_quiet()
         self.assertFalse(ran.exists())
