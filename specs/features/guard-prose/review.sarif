@@ -996,7 +996,7 @@
           "ruleId": "spec-compliance/glued-heredoc-redirect-refused",
           "level": "warning",
           "message": {
-            "text": "A redirect target directly followed by another redirect (`cat > /tmp/notes.md<<'EOF'`) makes the call unreadable for `split`, so the heredoc body stays checked although AC05 allows that target."
+            "text": "A redirect glued to the heredoc delimiter, such as `cat <<'EOF'>/tmp/notes.md`, makes `split` return None, so an absolute or quoted target that AC05 allows keeps its body checked."
           },
           "locations": [
             {
@@ -1018,14 +1018,14 @@
             "file": "plugin/cli/src/specone/guard_text.py",
             "line": 125,
             "ac": "GUARD-PROSE-AC05",
-            "summary": "A redirect target directly followed by another redirect (`cat > /tmp/notes.md<<'EOF'`) makes the call unreadable for `split`, so the heredoc body stays checked although AC05 allows that target.",
-            "evidence": "guard_text.py:125-126: `if call[index : index + 1] in (\"<\", \">\"): return None  # `<1-5>` is a glob in zsh`; _notes_call then returns the call unchanged (guard.py:592-594). Unchanged since the last review. The caller says the owner accepted it under AC06's clause.",
+            "summary": "A redirect glued to the heredoc delimiter, such as `cat <<'EOF'>/tmp/notes.md`, makes `split` return None, so an absolute or quoted target that AC05 allows keeps its body checked.",
+            "evidence": "guard_text.py:125-126: `if call[index : index + 1] in (\"<\", \">\"): return None  # `<1-5>` is a glob in zsh`. `_notes_call` (guard.py:592-594) then returns the call unchanged. Unchanged since the last review; the owner accepted it under AC06's clause that the guard may check more bodies than AC05 lists.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-29T05:42:41Z",
-            "seen_commit": "a97733f9d24018215badde4fe97df3a54d30e35a",
+            "seen_commit": "c1a03cbbc1b142fd838317ce03446efc3791057a",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -1084,7 +1084,8 @@
         },
         {
           "ruleId": "spec-compliance/quoted-dev-null-target-refused",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A `/dev/null` redirect target in quotes (`cat > \"/dev/null\" <<'EOF'`) now keeps the body checked, although AC05 lets an absolute write target be in single or double quotes."
           },
@@ -1113,11 +1114,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T06:55:57Z",
             "seen_commit": "a97733f9d24018215badde4fe97df3a54d30e35a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T06:58:56Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c1a03cbbc1b142fd838317ce03446efc3791057a",
+              "at": "2026-12-29T06:58:56Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f54561a09d741fbf6ba3cc9ee0a4179cd0581d50f53737259d72dc5601910c0f"
@@ -1128,13 +1134,13 @@
       "properties": {
         "spec_id": "GUARD-PROSE",
         "last_review": {
-          "commit": "a97733f9d24018215badde4fe97df3a54d30e35a",
+          "commit": "c1a03cbbc1b142fd838317ce03446efc3791057a",
           "spec_sha256": "34489dbfc840a3b2d92c33f1d8999b0f58f58dfcebcaca682b10f8b8c051b2f6",
           "ac_sha256": "f8d36780a2c6b4fdaf6a41aec48becd4297fd3d91992f1025571a647013ed3dc",
-          "at": "2026-12-29T06:55:58Z",
+          "at": "2026-12-29T06:58:58Z",
           "lenses": {
-            "spec-compliance": "a97733f9d24018215badde4fe97df3a54d30e35a",
-            "security": "a97733f9d24018215badde4fe97df3a54d30e35a"
+            "spec-compliance": "c1a03cbbc1b142fd838317ce03446efc3791057a",
+            "security": "c1a03cbbc1b142fd838317ce03446efc3791057a"
           },
           "base_from": "last_review",
           "dirty_lenses": []
