@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DEV-PORTABLE",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -280,6 +280,23 @@
       "move_index": 35,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "b4c006b91ee376592bb7cd51de5e25e27b47147f",
+      "duration_s": 1385.231,
+      "started_at": "2026-12-29T06:58:56Z",
+      "output_tail": "168\nsrc/specone_review/run.py                     451     12    112      7    96%   189, 201, 491, 564->576, 648, 745->743, 1048-1054, 1131\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/secrets.py                 252     33    106     13    85%   183, 270-272, 274-276, 281, 283-297, 299-301, 332->324, 344, 360, 402-403, 419, 421-422, 478->476, 480->476, 537\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             138      5     38      4    95%   79->82, 110, 223-224, 226, 231\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5520    250   1532    129    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-cost/spec.md: warning forced_move: REVIEW-COST: forced move reviewing -> implementing at 2026-12-28T16:39:24Z by akmamun: Owner: round 4 to add the task field so AC03 re-reviews get only task N findings\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 9 warning(s) in 260 spec(s)\n== evals ==\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/par_tests.py evals/agent evals/ab\nOK: 3 modules, 76 tests, 3 workers\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 37,
+      "proven_by": "SECRETS-HARDEN-TWO"
     }
   ],
   "history": [
@@ -619,12 +636,21 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-29T07:26:05Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "6fbbfdf2f7fe2b6fdf6b959b28ea34b0103d6033",
   "last_review": {
-    "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
-    "at": "2026-12-29T06:53:27Z"
+    "commit": "002bc166e2491b7e814af8e9222498083a55da3a",
+    "at": "2026-12-29T07:26:01Z"
   },
   "previous_ac_hashes": {
     "DEV-PORTABLE-AC01": "a5c66835355ed4d446027a0f2e580ce592dcf5b9998b40e886aaba77673dbb8a",
@@ -638,11 +664,11 @@
     "at": "2026-12-29T06:58:47Z"
   },
   "knowledge": {
-    "at": "2026-12-28T08:59:39Z",
+    "at": "2026-12-29T07:24:02Z",
     "by": "specone",
-    "summary": "added integrations.md: macOS release gate in the publish job (DEV-PORTABLE-AC03)\nreplaced architecture.md: make lint cite Makefile:36\nreplaced architecture.md: make skills cite Makefile:110\nreplaced patterns.md: check_jobs cite Makefile:97\nreplaced patterns.md: os-tests helper names the release publish gate",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 27
+    "summary": null,
+    "nothing_new": true,
+    "reason": "The git runner and mask table pattern entries still match the code; the rest is covered by approved ACs and D0062.",
+    "move_index": 37
   }
 }

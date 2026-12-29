@@ -589,13 +589,13 @@
             "line": 107,
             "ac": "DEV-PORTABLE-AC03",
             "summary": "The macOS gate checks only the suite's branch name, so a pull request run from a fork branch named main, where the macOS steps are skipped, could satisfy it if a maintainer tags that pull request's head commit.",
-            "evidence": "release.yml:106-107 never checks the event or head repository. Lowered from minor by the round 2 reviewer: it needs a mistaken maintainer tag on code already on main. GitHub's head_branch for a fork is inferred, not tested.",
+            "evidence": "release.yml:106-107 never checks the event or head repository. It needs a mistaken maintainer tag. GitHub's head_branch for a fork is inferred, not tested.",
             "verified": false,
             "cwe": "CWE-863",
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-29T06:49:40Z",
-            "seen_commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+            "seen_commit": "002bc166e2491b7e814af8e9222498083a55da3a",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -637,7 +637,7 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-29T06:49:40Z",
-            "seen_commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+            "seen_commit": "002bc166e2491b7e814af8e9222498083a55da3a",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -696,7 +696,8 @@
         },
         {
           "ruleId": "spec-compliance/change-note-and-pr-text-stale-ac02",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The change note and pr.md still describe AC02 before the 2026-12-29 amendment."
           },
@@ -725,14 +726,26 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T06:49:42Z",
             "seen_commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T07:26:02Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "002bc166e2491b7e814af8e9222498083a55da3a",
+              "at": "2026-12-29T07:26:02Z",
+              "claim": true
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "3577b451b45073e97f2ad04a3879ee9e9b0a3b6c8583faaac8b913e25ea8e71f"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "002bc166e2491b7e814af8e9222498083a55da3a",
+              "evidence": "changes/2026-12-29-dev-portable.md:11-13 and pr.md:6,38,42 describe the amended AC02 and the F8 fix.",
+              "at": "2026-12-29T07:26:01Z"
             }
           }
         },
@@ -788,13 +801,13 @@
       "properties": {
         "spec_id": "DEV-PORTABLE",
         "last_review": {
-          "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
-          "spec_sha256": "787f98f4575fd3ca3dd49f1d3a0e678bdc0409ad812256930da327567a50bf2d",
+          "commit": "002bc166e2491b7e814af8e9222498083a55da3a",
+          "spec_sha256": "2e533fd28f444232593c3f747d7588098eae4cf688c84066f07faa5925af8a97",
           "ac_sha256": "0a03cbcfcf501a0321e9a61c2b8c97ed57b5ad83063575a5fdba807353ed479c",
-          "at": "2026-12-29T06:53:27Z",
+          "at": "2026-12-29T07:26:01Z",
           "lenses": {
-            "spec-compliance": "2b5e2af447f92440640a484f247384b095fbc5c5",
-            "security": "2b5e2af447f92440640a484f247384b095fbc5c5"
+            "spec-compliance": "002bc166e2491b7e814af8e9222498083a55da3a",
+            "security": "002bc166e2491b7e814af8e9222498083a55da3a"
           },
           "base_from": "last_review",
           "dirty_lenses": []
