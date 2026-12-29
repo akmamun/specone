@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-HINT",
-  "state": "verifying",
+  "state": "done",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -770,6 +770,15 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-29T03:29:36Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -788,5 +797,13 @@
     "commit": "7e9ab6b248523f1a1914814019bf0ed7b09122e7",
     "ac_sha256": "58e5536838d2a4681cd12526d295e3c194c3919ce27a1ff6d151b98826d941ec",
     "at": "2026-12-29T03:25:53Z"
+  },
+  "knowledge": {
+    "at": "2026-12-29T03:28:48Z",
+    "by": "specone",
+    "summary": "patterns/guard-hint.md: added \"How the guard fails closed on unclear text\" (unclear PowerShell # and PATHSPECS decoded forms)\npatterns.md: replaced moved guard.py citations (_human_only, _text_heredocs, _expand_words, shell_words, host_payloads); dropped test files from Paths lines to stay within the patterns budget\narchitecture.md: replaced moved guard.py citations (_decide_nested, powershell_command)\npatterns/guard-gaps-three.md: replaced moved guard.py citations (patch file, body file, _read_project_file)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 35
   }
 }

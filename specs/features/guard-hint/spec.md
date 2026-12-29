@@ -1,13 +1,13 @@
 ---
 id: GUARD-HINT
 title: Fail closed on PowerShell `=#`, chained `!` hints and an earlier `PATHSPECS`; tell the owner to message the agent
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [plugin/cli/src/specone/cli.py, plugin/cli/src/specone/guard.py]
 tests: []
 depends_on: [MINOR-CLEANUP, GUARD-GAPS-THREE, CLI-APPROVE, OWNER-NEXT]
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-29
 ---
 
 # Fail closed on PowerShell `=#`, chained `!` hints and an earlier `PATHSPECS`; tell the owner to message the agent
@@ -437,3 +437,4 @@ line. After this spec, any runner after such a `#` is read as code.
 - 2026-12-29: GUARD-HINT-AC03, GUARD-HINT-AC05 amended: Owner decision, round 5 (review F3, F11): the AC03 nested check also reads the decoded text (quotes, backslashes and $'...' removed); AC05 skips only a #> that closes an open <# block.
 - 2026-12-29: GUARD-HINT-AC03 amended: Owner decision, round 6 (review F15): AC03's decoded text also removes PowerShell backtick escapes in a PowerShell call and its nested iex strings (fail closed).
 - 2026-12-29: GUARD-HINT-AC03, GUARD-HINT-AC05 amended: Owner decision, round 7 (review F16-F19): AC05 drops the <#/#> exceptions (every # not right after a word break is unclear, also the # of <# and #>; no block tracking; the over-refusal after a real <# ... #> comment is accepted); AC03's decoded text drops backticks in every call and decodes PowerShell `u{hex} escapes (fail closed).
+- 2026-12-29: Done (quick lane); change note changes/2026-12-29-guard-hint.md.
