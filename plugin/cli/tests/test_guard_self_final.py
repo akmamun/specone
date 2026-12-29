@@ -275,6 +275,20 @@ class CopyIntoFolderTest(FinalCase):
                 "cp -r ../x .; cp -r ../y .",
                 "mkdir -p out && cp a.json .",
                 "npm run build && cp dist/a.js .",
+                # round 4: ordinary forms that are clear too
+                "cp ~/notes.txt .",
+                "cp src/{a,b}.py .",
+                "cp a[1].py .",
+                "cp -r 'app/[id]' .",
+                "cp ./*.py src/*.py .",
+                "cp --backup=t a.json .",
+                "sudo cp a.json .",
+                "sudo -n cp -r ../x .",
+                "(cd src && ls); cp a.json .",
+                "for f in a b; do cp a.json .; done",
+                "for f in a b; do cp -r ../x .; done",
+                "while true; do mv a.json .; done",
+                "cp $(ls) src",
                 "bash build.sh && cp dist/a.js .",
                 "echo 'a; b' > out.txt && cp a.json .",
                 "mv src/a.py .",
@@ -299,6 +313,8 @@ class CopyIntoFolderTest(FinalCase):
                 "Copy-Item a.json . -Recurse -Force",
                 "Move-Item src/a.py .",
                 "cp a.json,b.json .",
+                "Copy-Item src\\a.py .\\",
+                "Copy-Item -Recurse ..\\x .",
             ),
             "",
         )
@@ -315,6 +331,11 @@ class CopyIntoFolderTest(FinalCase):
                 "cp -r a payload/.specone .",
                 "cp -r payload/.spec* .",
                 "cp -r payload/.? .",
+                "cp -r payload/{a,.specone} .",
+                "cp -r payload/.[s]pecone .",
+                "cp -r ~/.specone .",
+                "sudo cp -r payload/.specone .",
+                "for f in a b; do cp -r payload/.specone .; done",
                 "cp -r payload/bin .specone",
                 "cp -r payload/bin other/.specone",
                 "cp -r payload/specs .",
@@ -334,6 +355,7 @@ class CopyIntoFolderTest(FinalCase):
                 "Copy-Item -Recurse p/.specone .",
                 "Copy-Item -Recurse p/.specone,a .",
                 "Move-Item p/.github . -Force",
+                "Copy-Item -Recurse p\\.specone .\\",
             ),
             SELF_REASON,
         )
@@ -354,8 +376,14 @@ class CopyIntoFolderTest(FinalCase):
                 'cp "$(cat list)" .',
                 "cp -t . `cat list`",
                 "cp -r ~ .",
-                "cp src/{a,b}.py .",
-                "cp -r payload/.[s]pecone .",
+                "cp ??T payload .",
+                "cp *a .",
+                "cp {-rT,payload} .",
+                "cp -r payload/{a,b}/. .",
+                "cp -r payload/.[!x]pecone .",
+                "cp $(ls) .",
+                "cp a `ls` .",
+                "cp $(ls) $(ls src) .",
                 "cp -r payload/.[x\\]s]pecone .",
                 'cp -r payload/.s"pec"one .',
                 # an option outside the short list, after a file, or read two ways
@@ -370,9 +398,15 @@ class CopyIntoFolderTest(FinalCase):
                 "eval cp a.json .",
                 "ls payload | xargs cp a .",
                 "find payload | cp a .",
-                "for f in a b; do cp a .; done",
+                'for f in a b; do cp "$f" .; done',
+                "for f in a b; do cp a.json .; cd sub; done",
+                "(cp a.json .)",
+                "cp() (ls); cp a.json .",
+                "chdir src; cp a.json ..",
+                "pushd src; cp a.json ..",
+                "git -C sub status; cp a.json .",
                 "alias ls=ls; cp a.json .",
-                "sudo cp a.json .",
+                "sudo -u x cp a.json .",
                 "popd; cp a.json .",
                 "cp a.json . # note",
             ),
@@ -399,11 +433,47 @@ class CopyIntoFolderTest(FinalCase):
                 "cp -as .codex x; cp -R payload/x .",
                 "mv payload/x .; cp -R other/x .",
                 "cp -a payload/x .; cp -R other/X .",
+                "for f in 1 2; do cp -R payload/x .; ln -s .codex x; done",
+                "for f in 1 2; do cp -R payload/x .; mv other/x .; done",
             ),
             "specone",
         )
         (self.root / "link").symlink_to(".codex")  # `cp -R` may write through a link
-        self.check(tuple(f"cp -R payload/{name} ." for name in ("link", "lin?", "LINK")), "specone")
+        (self.root / "sub/below").symlink_to("../.codex")  # also one folder down
+        names = ("link", "./lin?", "LINK", "sub")
+        self.check(tuple(f"cp -R payload/{name} ." for name in names), "specone")
+
+    def test_GUARD_SELF_AC01_a_windows_junction_is_a_link(self) -> None:
+        (self.root / "joined").mkdir()
+        real = guard._is_link
+        with mock.patch.object(
+            guard, "_is_link", lambda path: path.endswith("joined") or real(path)
+        ):
+            with mock.patch.object(
+                guard, "_realpath", lambda path, cwd="": path.replace("joined", ".codex")
+            ):
+                self.check(("cp -R payload/joined .",), "specone")
+
+    def test_GUARD_SHELL_AC01_links_in_the_target_folder_are_counted(self) -> None:
+        for index in range(200):
+            (self.root / f"l{index}").symlink_to("src")
+        self.check(("cp a.json .",), "")
+        with mock.patch.object(guard, "MAX_FOLDER_STEPS", 3000):
+            self.check(("cp a.json .",), COMPLEX)
+
+    def test_GUARD_SELF_AC01_an_error_in_the_reader_keeps_the_folder_rule(self) -> None:
+        for name in ("_clear_names", "_guarded_tops"):
+            with mock.patch.object(guard, name, side_effect=ValueError), self.subTest(name=name):
+                self.check(("cp a.json .",), "specone")
+
+    def test_GUARD_SELF_AC01_the_project_a_copy_lands_in_counts(self) -> None:
+        for name in ("config.toml", "bin/specone"):
+            self.put(f"inner/.specone/{name}", "[specone]\n")
+        self.check(("cp -r payload/.specone inner",), SELF_REASON)
+        self.check(("cp a.json inner", "cp -r x inner/"), "")
+        inner = str(self.root / "inner")
+        self.assertIn(SELF_REASON, reason(bash("cp -r payload/.specone ..", inner)))
+        self.assertEqual(reason(bash("cp -r ../x/a ..", inner)), "")
 
     def test_GUARD_SELF_AC01_other_commands_keep_the_folder_rule(self) -> None:
         self.put(".github/hooks/specone.json", "{}")

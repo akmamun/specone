@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SELF",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -1074,6 +1074,15 @@
       "note": "green, strict allowlist",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T10:34:31Z",
+      "by": "akmamun",
+      "note": "Owner: round 4, close F66 to F68 and allow ordinary copies again",
+      "rework": true,
+      "forced": true
     }
   ],
   "last_review": {
