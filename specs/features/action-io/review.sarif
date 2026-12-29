@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.19.0",
+          "version": "0.34.0",
           "rules": [
             {
               "id": "security/windows-drive-path-escape"
@@ -20,7 +20,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/windows-drive-path-escape",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "specs-path accepts Windows drive-qualified paths such as C:/outside, which are absolute on Windows and can escape the repository despite passing the POSIX-only check."
           },
@@ -59,7 +60,6 @@
               "at": "2026-12-11T18:44:21Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "9f420828c910136f547cf4fa5988b9e0f9a45385be5742cb0d49454dbbc94323"
             }
@@ -67,7 +67,8 @@
         },
         {
           "ruleId": "security/windows-drive-path-escape",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "specs-path accepts Windows drive-qualified paths such as C:/outside, which are absolute on Windows and can escape the repository despite passing the POSIX-only check."
           },
@@ -106,7 +107,6 @@
               "at": "2026-12-11T18:44:21Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "9f420828c910136f547cf4fa5988b9e0f9a45385be5742cb0d49454dbbc94323"
             }
@@ -116,18 +116,16 @@
       "properties": {
         "spec_id": "ACTION-IO",
         "last_review": {
-          "commit": "2c79279636292804f24753601cb4364782765ead",
-          "spec_sha256": "5387dd13860467faf2c06b80d0bf86f23b02ca6117092ff9c230fba94a5169ab",
+          "commit": "113bf893be4367630627622d48903ea72fa2bb94",
+          "spec_sha256": "67cd0b5625aeb4c343c118ada21aedb7ca8b3a31f923ba7c5bd77c43935a9e50",
           "ac_sha256": "57e3a05e513889f4d62e7216ab64dadaa6703e9a4c81e522573f7812495facd9",
-          "at": "2026-12-11T18:49:09Z",
+          "at": "2026-12-29T11:32:07Z",
           "lenses": {
-            "spec-compliance": "2c79279636292804f24753601cb4364782765ead",
-            "security": "2c79279636292804f24753601cb4364782765ead"
+            "spec-compliance": "113bf893be4367630627622d48903ea72fa2bb94",
+            "security": "113bf893be4367630627622d48903ea72fa2bb94"
           },
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "base_from": "last_review",
+          "dirty_lenses": []
         }
       }
     }
