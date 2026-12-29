@@ -180,6 +180,23 @@
       "move_index": 11,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-CLOSE",
+      "command_sha256": "d99122713b6fe6449fe5d2c7be0882c6751b448052131919bdef1c33b73abbea",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "e2b325711990d1ab2604375a57d2fc94bf0211c3",
+      "dirty": false,
+      "duration_s": 18.238,
+      "started_at": "2026-12-29T12:47:43Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-CLOSE\"\n==== FAILED cli: tests.test_guard_close (exit 1) ====\n.F................................\n======================================================================\nFAIL: test_GUARD_CLOSE_AC02_a_long_option_word_is_linear (tests.test_guard_close.PatchesAC04Test.test_GUARD_CLOSE_AC02_a_long_option_word_is_linear)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 381, in test_GUARD_CLOSE_AC02_a_long_option_word_is_linear\n    assert_linear(self, self.judge, lambda n, end=end: f\"curl -{'O' * n}{end}\", 8_000)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/speed.py\", line 93, in assert_linear\n    assert_same_cost(case, func, shape(n), shape(SIZE_FACTOR * n), timer)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/speed.py\", line 71, in assert_same_cost\n    case.assertLess(large_s / small_s, RATIO_LIMIT, f\"{large_s:.4f} s, small {small_s:.4f} s\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 8.316727831779412 not less than 8 : 0.3354 s, small 0.0403 s\n\n----------------------------------------------------------------------\nRan 34 tests in 17.344s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 34 tests, 5 workers (load 13.0 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
