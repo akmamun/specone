@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "UPGRADE-CMD",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -298,6 +298,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-29T12:32:09Z",
+      "by": "specone",
+      "note": "final audit: a tool folder that belongs to another tool is not our install",
+      "rework": true,
       "forced": false
     }
   ],

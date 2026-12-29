@@ -161,8 +161,10 @@ class UpgradeCase(unittest.TestCase):
         self.answer(f"claude {PLUGINS}", out=json.dumps([{"id": "other@x"}, *listed]))
         self.answer(f"claude {MARKETS}", out=json.dumps([found | market]))
 
-    def venv(self, marker: str, revision: str | None, url: str = REPO_GIT) -> None:
-        prefix = self.home / "envs" / "specone"
+    def venv(
+        self, marker: str, revision: str | None, url: str = REPO_GIT, name: str = "specone"
+    ) -> None:
+        prefix = self.home / "envs" / name
         site = prefix / "lib" / "site-packages"
         self.runs_from(site / "specone")
         (prefix / marker).write_text("", encoding="utf-8")
@@ -419,6 +421,14 @@ class NotSureAC03Test(UpgradeCase):
                     self.setUp()
                     self.venv(marker, revision, url)
                     self.assertIn("v99.0.0", self.refused()["commands"][0])
+
+    def test_UPGRADE_CMD_AC03_specone_inside_another_tools_folder_is_unknown(self) -> None:
+        # `uv tool install other --with specone` or `pipx inject other specone`
+        for marker in ("uv-receipt.toml", "pipx_metadata.json"):
+            with self.subTest(marker=marker):
+                self.setUp()
+                self.venv(marker, "v0.34.0", name="other")
+                self.assertEqual(self.refused()["install"], "unknown")
 
     def test_UPGRADE_CMD_AC03_unknown_installs(self) -> None:
         self.runs_from(self.tmp / "checkout" / "plugin" / "cli" / "src" / "specone")
