@@ -82,7 +82,9 @@ The detailed log of how 0.1.0 was built is in
   table that fits a phone (DOCS-SITE-TIDY).
 - The docs site has one page for each task: build a feature, fix a bug, use
   specone in an existing project, review pull requests and project
-  knowledge. The home page and a short README table lead to them.
+  knowledge. The Guide menu, the home page and a short README table lead to
+  them; the guide is now "How it works" in the menu (DOCS-SITE-TIDY,
+  DOCS-PLAIN).
 - A faster agent loop: lint and typecheck run before the green run, the
   knowledge pattern budget is checked when knowledge is written, a review
   fix that adds behavior asks once, and a fix that changes no behavior runs
