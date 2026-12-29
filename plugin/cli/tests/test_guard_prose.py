@@ -445,6 +445,12 @@ class UnclearAC06Test(ProseCase):
         "grep .env ,#-e.",  # zsh: no comma or more, then `-e.`
         "grep -v <->/dev/null .env",  # zsh: a glob for a number
         "grep -v x<1-5>/dev/null .env",
+        # an option after the pattern of `git grep`, and escaped shell characters
+        "git grep .env -e x",
+        "git grep credentials src -Oless",
+        r"grep credentials src/\$x",
+        r"grep credentials a\(b\)",
+        'echo "\\$HOME"; grep credentials src',
         # text that git keeps in a file, and a program that may run it
         "git commit -m '// .env' && vitest run --config .git/COMMIT_EDITMSG",
         "git commit -m '.env' && yq .git/COMMIT_EDITMSG a.yml",
