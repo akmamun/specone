@@ -80,6 +80,6 @@ None.
 
 ### 3. Amendment of 2026-12-29
 
-- [ ] 3.1 Write failing tests for AC01 and AC03 (covers: DEV-PORTABLE-AC01, DEV-PORTABLE-AC03; reuse: plugin/cli/tests/test_dev_portable.py)
-- [ ] 3.2 Shell characters in `no-space`, more targets depend on it (covers: DEV-PORTABLE-AC01; reuse: Makefile)
-- [ ] 3.3 First-parent step in `publish` (covers: DEV-PORTABLE-AC03; reuse: release.yml)
+- [x] 3.1 Write failing tests for AC01 and AC03 (covers: DEV-PORTABLE-AC01, DEV-PORTABLE-AC03; reuse: plugin/cli/tests/test_dev_portable.py)
+- [x] 3.2 Shell characters in `no-space`, more targets depend on it (covers: DEV-PORTABLE-AC01; reuse: Makefile)
+- [x] 3.3 First-parent step in `publish` (covers: DEV-PORTABLE-AC03; reuse: release.yml)

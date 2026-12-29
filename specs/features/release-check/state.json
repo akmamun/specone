@@ -243,6 +243,23 @@
       "dirty": false,
       "move_index": 16,
       "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-CHECK",
+      "command_sha256": "318d56fe65d49d28f0b48809dc00e1199ac13b0a0c03fd8b0031994c57977abb",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "764d7248861687709713176a7f2a1c7293806a80",
+      "dirty": false,
+      "duration_s": 19.489,
+      "started_at": "2026-12-29T10:56:30Z",
+      "output_tail": "/security.md` and the `AGENTS.md` template (`plugin/cli/src/specone/templates/AGENTS.md`), then runs `make skills`, which writes the list into every agent and skill and their portable copies. The copies in agents and skills are never edited by hand: the unit tests (`make check`), `dist.py skills --check` and `make dist` fail on a copy that differs (SECRET-RULE-ONE).'\n\n======================================================================\nFAIL: test_RELEASE_CHECK_AC05_fixed_waived_and_accepted_do_not_count (tests.test_release_check.FindingsPart.test_RELEASE_CHECK_AC05_fixed_waived_and_accepted_do_not_count)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_check.py\", line 370, in test_RELEASE_CHECK_AC05_fixed_waived_and_accepted_do_not_count\n    self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : usage: release_check.py [-h] [--bin BIN] [--py PY] [--changelog]\nrelease_check.py: error: unrecognized arguments: --findings\n\n\n======================================================================\nFAIL: test_RELEASE_CHECK_AC05_open_findings_of_changed_reviews_are_named (tests.test_release_check.FindingsPart.test_RELEASE_CHECK_AC05_open_findings_of_changed_reviews_are_named)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_check.py\", line 356, in test_RELEASE_CHECK_AC05_open_findings_of_changed_reviews_are_named\n    self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 1 : usage: release_check.py [-h] [--bin BIN] [--py PY] [--changelog]\nrelease_check.py: error: unrecognized arguments: --findings\n\n\n======================================================================\nFAIL: test_RELEASE_CHECK_AC05_without_an_earlier_tag_it_says_so_and_passes (tests.test_release_check.FindingsPart.test_RELEASE_CHECK_AC05_without_an_earlier_tag_it_says_so_and_passes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_check.py\", line 411, in test_RELEASE_CHECK_AC05_without_an_earlier_tag_it_says_so_and_passes\n    self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : usage: release_check.py [-h] [--bin BIN] [--py PY] [--changelog]\nrelease_check.py: error: unrecognized arguments: --findings\n\n\n======================================================================\nFAIL: test_RELEASE_CHECK_AC01_parts_have_the_ci_commands_in_order (tests.test_release_check.PartsAndOrder.test_RELEASE_CHECK_AC01_parts_have_the_ci_commands_in_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_check.py\", line 156, in test_RELEASE_CHECK_AC01_parts_have_the_ci_commands_in_order\n    self.assertEqual([part[0] for part in got], NAMES)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['che[51 chars]s-stale', 'dist-size', 'changelog', 'release-eval'] != ['che[51 chars]s-stale', 'dist-size', 'changelog', 'findings', 'release-eval']\n\nFirst differing element 7:\n'release-eval'\n'findings'\n\nSecond list contains 1 additional elements.\nFirst extra element 8:\n'release-eval'\n\n  ['check',\n   'mass',\n   'tool-check',\n   'skills-stale',\n   'releases-stale',\n   'dist-size',\n   'changelog',\n+  'findings',\n   'release-eval']\n\n----------------------------------------------------------------------\nRan 22 tests in 18.168s\n\nFAILED (failures=18)\nFAILED: 1 of 1 modules failed (1 modules, 22 tests, 5 workers (load 28.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 22,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

@@ -66,5 +66,5 @@ None.
 - [x] 1.1 Write failing tests for RELEASE-CHECK-AC01..AC04 (covers: RELEASE-CHECK-AC01, RELEASE-CHECK-AC02, RELEASE-CHECK-AC03, RELEASE-CHECK-AC04)
 - [x] 1.2 `scripts/release_check.py` and the `release-check` Makefile target (covers: RELEASE-CHECK-AC01, RELEASE-CHECK-AC02, RELEASE-CHECK-AC03; reuse: per-run temp folder (scripts/par_tests.py:125))
 - [x] 1.3 CONTRIBUTING.md release bullets (covers: RELEASE-CHECK-AC04; new pattern: docs text only)
-- [ ] 2.1 Write failing tests for RELEASE-CHECK-AC05 (covers: RELEASE-CHECK-AC05; reuse: plugin/cli/tests/test_release_check.py)
-- [ ] 2.2 The `findings` part and its docs (covers: RELEASE-CHECK-AC05; reuse: scripts/release_check.py, plugin/cli/src/specone/findings.py)
+- [x] 2.1 Write failing tests for RELEASE-CHECK-AC05 (covers: RELEASE-CHECK-AC05; reuse: plugin/cli/tests/test_release_check.py)
+- [x] 2.2 The `findings` part and its docs (covers: RELEASE-CHECK-AC05; reuse: scripts/release_check.py, plugin/cli/src/specone/findings.py)

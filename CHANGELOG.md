@@ -102,6 +102,14 @@ The detailed log of how 0.1.0 was built is in
   their test files with two double-quoted globs instead of a folder (D0062);
   the release workflow publishes only after `os-tests (macos-latest)` passed
   on `main` for the tagged commit (DEV-PORTABLE).
+- The release workflow also stops when `main` itself never pointed to the
+  tagged commit, such as the head commit of a merged pull request
+  (DEV-PORTABLE).
+- `make` stops with one message in a repository path that has a character
+  the shell can read as code, also for `make lint`, `format`, `typecheck`,
+  `coverage` and `release-check` (DEV-PORTABLE).
+- `make release-check` has a `findings` part: it fails while a spec of the
+  release has an open review finding, nits included (RELEASE-CHECK).
 - `make test-spec` also finds the eval tools' tests (`evals/*/tests`),
   `make check` runs the agent and A/B eval tests as a fifth job, `evals`,
   and the spec skill asks drafts of a guard or parser to name their
