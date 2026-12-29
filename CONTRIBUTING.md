@@ -350,7 +350,8 @@ DOCS-PLAIN-AC04 sentence rule fails on a sentence over 40 words, and prints
   it stops unless `os-tests (macos-latest)` passed in a run on `main` for the
   tagged commit. It does not wait. When that run was cancelled or is not
   finished, let it pass (re-run it if needed), then re-run the release
-  workflow.
+  workflow. It checks the run's branch and commit, not what started the run,
+  so tag only the merge commit of the release pull request.
 - The release workflow refuses a tag that is not on `main`
   (`scripts/dist.py check-main`) and runs `make check` and `make mass`
   before it publishes anything. In the repository settings, the owner set
