@@ -61,6 +61,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-FIXES",
+      "command_sha256": "907486b3f8a6957644429ad49ff4499790f10ba0dd04ec751dae4f6fbbb7a46e",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3746c45b81561b276c92f0db7a49defe913eece6",
+      "dirty": false,
+      "duration_s": 15.883,
+      "started_at": "2026-12-29T03:25:46Z",
+      "output_tail": "unter2\")'\n\n======================================================================\nFAIL: test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret (tests.test_audit_fixes.CodeFormsAC04Test.test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret) (copy='action', form='ask(prompt=\"Enter token:\"***\"{}\")')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 422, in test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret\n    self.assertNotIn(VALUE, func(form.format(VALUE)))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'hunter2hunter2' unexpectedly found in 'ask(prompt=\"Enter token:\"***\"hunter2hunter2\")'\n\n======================================================================\nFAIL: test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret (tests.test_audit_fixes.CodeFormsAC04Test.test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret) (copy='cli', form='log(\"token:\"***\"{}\")')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 422, in test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret\n    self.assertNotIn(VALUE, func(form.format(VALUE)))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'hunter2hunter2' unexpectedly found in 'log(\"token:\"***\"hunter2hunter2\")'\n\n======================================================================\nFAIL: test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret (tests.test_audit_fixes.CodeFormsAC04Test.test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret) (copy='action', form='log(\"token:\"***\"{}\")')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 422, in test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret\n    self.assertNotIn(VALUE, func(form.format(VALUE)))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'hunter2hunter2' unexpectedly found in 'log(\"token:\"***\"hunter2hunter2\")'\n\n======================================================================\nFAIL: test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret (tests.test_audit_fixes.CodeFormsAC04Test.test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret) (copy='cli', form=\"{{ key_dir = '***', password = '{}' }}\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 422, in test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret\n    self.assertNotIn(VALUE, func(form.format(VALUE)))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'hunter2hunter2' unexpectedly found in \"{ key_dir = '***'hunter2hunter2' }\"\n\n======================================================================\nFAIL: test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret (tests.test_audit_fixes.CodeFormsAC04Test.test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret) (copy='action', form=\"{{ key_dir = '***', password = '{}' }}\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 422, in test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret\n    self.assertNotIn(VALUE, func(form.format(VALUE)))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'hunter2hunter2' unexpectedly found in \"{ key_dir = '***'hunter2hunter2' }\"\n\n----------------------------------------------------------------------\nRan 24 tests in 15.180s\n\nFAILED (failures=6)\nFAILED: 1 of 1 modules failed (1 modules, 24 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

@@ -114,11 +114,15 @@ SECRET_VALUE_RE = re.compile(
 # A quoted value of 8+ characters assigned to a name whose name has key,
 # secret, token or password in it; the name stays, the value becomes `***`.
 # The separator may start with the name's closing quote: `"api_key": "..."`.
-# The value may hold the other quote or an escaped one. The pattern itself asks
-# for a secret name, in a bounded look ahead, so a harmless name never takes a
-# secret assignment inside its value (AUDIT-FIXES-AC04).
-_NAME = r"(?<![\w.-])(?=[\w.-]{0,128}?(?i:key|secret|token|password))[\w.-]{1,128}"
 SECRET_ASSIGN_RE = re.compile(
+    r"""(?<![\w.-])([\w.-]{1,128})(["']?\s*[:=]\s*)(["'])[^"'\r\n]{8,}\3"""
+)
+# The same with a value that holds the other quote or an escaped one. It runs last,
+# so it never hides the start of a value that an older pattern masks. This and the
+# AUDIT-FIXES-AC04 patterns below ask for a secret name themselves, in a bounded
+# look ahead, so a harmless name never takes a secret assignment inside its value.
+_NAME = r"(?<![\w.-])(?=[\w.-]{0,128}?(?i:key|secret|token|password))[\w.-]{1,128}"
+SECRET_ASSIGN_WIDE_RE = re.compile(
     rf"""({_NAME})(["']?\s*[:=]\s*)(["'])"""
     r"""(?:(?:\\.|(?!\3)[^\\\r\n]){8,}|(?:(?!\3)[^\r\n]){8,})\3"""
 )
@@ -199,14 +203,6 @@ def _mask_unquoted(match: re.Match[str]) -> str:
     return f"{name}{sep}***"
 
 
-def _mask_quoted_key(match: re.Match[str]) -> str:
-    """Masks one quoted key's value when its name looks secret (SECRET-MASK-AC01)."""
-    quote, name, sep, value_quote = match.groups()
-    if not _SECRET_NAME_RE.search(name):
-        return match.group(0)
-    return f"{quote}{name}{quote}{sep}{value_quote}***{value_quote}"
-
-
 def _mask_xml(match: re.Match[str]) -> str:
     """Masks one XML element's text when its name looks secret (SECRET-MASK-AC01)."""
     name = match.group(1)
@@ -239,13 +235,14 @@ _MASK_PASSES: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], str] | str]
     (AUTH_HEADER_RE, r"\1***"),
     (BEARER_RE, r"\1***"),
     (URL_PASSWORD_RE, r"\1***"),
-    (SECRET_QUOTED_KEY_RE, _mask_quoted_key),
+    (SECRET_QUOTED_KEY_RE, r"\1\2\1\3\4***\4"),
     (SECRET_XML_RE, _mask_xml),
+    (SECRET_ASSIGN_RE, _mask_assign),
     (SECRET_TYPED_RE, _MASK_CODE),
     (SECRET_DEFAULT_RE, _MASK_CODE),
     (SECRET_ESCAPED_RE, _MASK_CODE),
-    (SECRET_ASSIGN_RE, _mask_assign),
     (SECRET_UNQUOTED_RE, _mask_unquoted),
+    (SECRET_ASSIGN_WIDE_RE, r"\1\2\3***\3"),
 )
 
 
