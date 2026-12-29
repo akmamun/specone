@@ -3669,6 +3669,16 @@
               }
             }
           ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Documented known gaps, the pull request diff is the control",
+              "properties": {
+                "type": "accepted-risk"
+              }
+            }
+          ],
           "properties": {
             "id": "F71",
             "lens": "spec-compliance",
@@ -3682,12 +3692,17 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "waived",
             "first_seen": "2026-12-29T11:04:39Z",
             "seen_commit": "f708ee6450a8da4e84918aa82caa53242686b44b",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "Documented known gaps, the pull request diff is the control",
+              "type": "accepted-risk",
+              "at": "2026-12-29T11:09:15Z"
+            },
             "baseline": {
               "file_sha256": "701b4d377119fa42506928f7527dd7b3f056e322a12323943f456d147db98984"
             }
@@ -3711,6 +3726,16 @@
               }
             }
           ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Documented known gaps, the pull request diff is the control",
+              "properties": {
+                "type": "accepted-risk"
+              }
+            }
+          ],
           "properties": {
             "id": "F72",
             "lens": "security",
@@ -3724,12 +3749,17 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "waived",
             "first_seen": "2026-12-29T11:04:40Z",
             "seen_commit": "f708ee6450a8da4e84918aa82caa53242686b44b",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "Documented known gaps, the pull request diff is the control",
+              "type": "accepted-risk",
+              "at": "2026-12-29T11:09:15Z"
+            },
             "baseline": {
               "file_sha256": "701b4d377119fa42506928f7527dd7b3f056e322a12323943f456d147db98984"
             }
@@ -3753,6 +3783,16 @@
               }
             }
           ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Rare false refusal, the owner can run the copy",
+              "properties": {
+                "type": "wont-fix"
+              }
+            }
+          ],
           "properties": {
             "id": "F73",
             "lens": "security",
@@ -3766,12 +3806,17 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "waived",
             "first_seen": "2026-12-29T11:04:40Z",
             "seen_commit": "f708ee6450a8da4e84918aa82caa53242686b44b",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "Rare false refusal, the owner can run the copy",
+              "type": "wont-fix",
+              "at": "2026-12-29T11:09:16Z"
+            },
             "baseline": {
               "file_sha256": "701b4d377119fa42506928f7527dd7b3f056e322a12323943f456d147db98984"
             }
