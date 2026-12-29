@@ -243,7 +243,7 @@ class FolderScopeTest(FinalCase):
 class CopyIntoFolderTest(FinalCase):
     """AC01 and AC02 as amended 2026-12-29: a copy into a folder counts by the paths it makes."""
 
-    def test_GUARD_SELF_AC01_AC02_ordinary_copies_into_a_folder_are_allowed(self) -> None:
+    def test_GUARD_SELF_AC01_ordinary_copies_into_a_folder_are_allowed(self) -> None:
         self.put(".github/hooks/specone.json", "{}")
         commands = (
             "cp a.json .",

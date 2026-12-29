@@ -522,6 +522,23 @@
       "move_index": 39,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "133c694cbac7fdce191f426ecd5b836126f01b19",
+      "dirty": false,
+      "duration_s": 21.49,
+      "started_at": "2026-12-29T09:24:29Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SELF\"\nOK: 5 modules, 136 tests, 5 workers (load 9.2 on 10 CPUs)\n",
+      "move_index": 39,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
