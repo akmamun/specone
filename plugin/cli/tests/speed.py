@@ -20,6 +20,10 @@ from typing import Any
 
 from tests.timing import MIN_TIME, RATIO_LIMIT, RUNS, SIZE_FACTOR
 
+# The CPU clock of Windows moves in steps of 1/64 s, so a short call reads 0 or one step.
+CLOCK_NEEDS = 0.1 if sys.platform == "win32" else 0.0
+MAX_CALLS = 1000
+
 
 @contextmanager
 def untraced() -> Iterator[None]:
@@ -33,11 +37,17 @@ def untraced() -> Iterator[None]:
 
 
 def _seconds(func: Callable[[Any], Any], arg: object, timer: Callable[[], float]) -> float:
-    """Times one untraced call of `func`."""
+    """Times one untraced call of `func`; a very short one is the mean of many calls."""
     with untraced():
         begin = timer()
-        func(arg)
-        return max(timer() - begin, MIN_TIME)
+        calls, spent = 0, 0.0
+        while calls < MAX_CALLS:
+            func(arg)
+            calls += 1
+            spent = timer() - begin
+            if spent >= CLOCK_NEEDS:
+                break
+        return max(spent / calls, MIN_TIME)
 
 
 def assert_same_cost(
