@@ -1,6 +1,6 @@
 ## How the guard reads a file a command names
 
-- Use: `plugin/cli/src/specone/guard.py:2737` (patch file); `plugin/cli/src/specone/guard.py:4847` (curl/wget body file)
+- Use: `plugin/cli/src/specone/guard.py:2750` (patch file); `plugin/cli/src/specone/guard.py:4860` (curl/wget body file)
 - Helper: `_read_project_file` in `plugin/cli/src/specone/guard.py` (project, regular file, size cap; None = fail open); one `BodyBudget` per hook call (1 MB)
 - Paths: `plugin/cli/src/specone/guard.py`
-<!-- source: plugin/cli/src/specone/guard.py:2754, updated: 2026-12-29 -->
+<!-- source: plugin/cli/src/specone/guard.py:2770, updated: 2026-12-29 -->

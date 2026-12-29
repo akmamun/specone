@@ -2545,6 +2545,19 @@ def _restored_guarded(value: str, cwd: str) -> str | None:
 GIT_CHECKOUT_VALUES = ("-b", "-B", "--orphan", "--conflict", "--pathspec-from-file")
 
 
+def _git_folder(args: list[str]) -> tuple[str, int]:
+    """The folder git's `-C` options give, and the index of its subcommand."""
+    folders: list[str] = []
+    index = 0
+    while index < len(args) and args[index].startswith("-"):
+        if args[index] in GIT_VALUE_FLAGS and index + 1 < len(args):
+            if args[index] == "-C":
+                folders.append(args[index + 1])
+            index += 1
+        index += 1
+    return posixpath.join("", *folders), index
+
+
 def _git_restore_targets(args: list[str], icase: bool = False) -> list[str]:
     """Paths `git checkout <rev> [--] <path>` or `git restore --source <rev>` restores.
 
@@ -2554,15 +2567,8 @@ def _git_restore_targets(args: list[str], icase: bool = False) -> list[str]:
     (`--icase-pathspecs` or `icase`) adds `:(icase)`, so both are refused
     (GUARD-GAPS-THREE-AC02).
     """
-    where = ""
-    index = 0
-    while index < len(args) and args[index].startswith("-"):
-        icase = icase or args[index] == "--icase-pathspecs"
-        if args[index] in GIT_VALUE_FLAGS and index + 1 < len(args):
-            if args[index] == "-C":
-                where = posixpath.join(where, args[index + 1])
-            index += 1
-        index += 1
+    where, index = _git_folder(args)
+    icase = icase or "--icase-pathspecs" in args[:index]
     sub, rest = (args[index], args[index + 1 :]) if index < len(args) else ("", [])
     if sub == "checkout":
         paths = _checkout_paths(rest)
@@ -2667,6 +2673,8 @@ PATCH_WORD = re.compile(r"\b(?:patch|apply|am)\b")
 PATCH_INPUT = re.compile(r"(?<![<\d])<\s*['\"]?([^\s'\";&|<>()]+)")
 MAX_PATCH = 1024 * 1024  # bytes of a named patch file the guard reads (GUARD-SELF-AC03)
 
+MAX_PATCHES = 8 * MAX_PATCH  # bytes of all patch files one hook call names (review F7)
+
 
 def _patch_header_hit(text: str, root: str) -> str | None:
     """The first guarded file a patch header names (`diff --git`, `---`, `+++`)."""
@@ -2720,7 +2728,8 @@ def _patch_write(command: str, cwd: str) -> str | None:
         return None
     tools: list[tuple[str, list[str]]] = []
     for part in _parts(command):
-        for words, _ in _segments(part) or []:
+        for split, _ in _segments(part) or []:
+            words = list(itertools.dropwhile(KEYWORDS.__contains__, split))
             if _patch_tool(words):
                 tools.append((part, _patch_files(words)))
     if not tools:
@@ -2732,12 +2741,19 @@ def _patch_write(command: str, cwd: str) -> str | None:
     if found or not cwd or not _absolute(cwd):
         return found
     base = _project_base(cwd)
-    for part, files in tools:
-        for name in [*files, *PATCH_INPUT.findall(part)]:
-            read = _read_project_file(_project_real(name, cwd), base, MAX_PATCH)
-            found = _patch_header_hit(read[0], root) if read else None
-            if found:
-                return found
+    names = [name for part, files in tools for name in [*files, *PATCH_INPUT.findall(part)]]
+    work = _folder_work()  # shared by every nested command string
+    for real in dict.fromkeys(_project_real(name, cwd) for name in dict.fromkeys(names)):
+        if real in work.patches:
+            continue
+        work.patches.add(real)
+        read = _read_project_file(real, base, MAX_PATCH)
+        found = _patch_header_hit(read[0], root) if read else None
+        if found:
+            return found
+        work.patch_left -= read[1] if read else 0
+        if work.patch_left < 0:  # one bounded pass (review F7): fail closed
+            raise TooComplexError
     return None
 
 
@@ -2987,14 +3003,7 @@ def _copy_reading(
 
 def _git_mv_targets(args: list[str]) -> list[str]:
     """The files `git [-C dir] mv` writes, or [] for another git command (GUARD-GAPS-TWO-AC03)."""
-    where = ""
-    index = 0
-    while index < len(args) and args[index].startswith("-"):
-        if args[index] in GIT_VALUE_FLAGS and index + 1 < len(args):
-            if args[index] == "-C":
-                where = posixpath.join(where, args[index + 1])
-            index += 1
-        index += 1
+    where, index = _git_folder(args)
     if args[index : index + 1] != ["mv"]:
         return []
     return [posixpath.join(where, target) for target in _copy_targets(args[index + 1 :])]
@@ -3145,7 +3154,7 @@ def _link_made(words: list[str], cwd: str) -> tuple[str, str] | None:
     return link, posixpath.normpath(_join(base, source))
 
 
-# Folder changes below the call's folder, summed over every write target of one hook
+# Folder depth of each target below the call's folder, summed over every write target of one hook
 # call (GUARD-SHELL constraint: one bounded pass). A long run of `cd a; cp b c;` makes
 # each path longer than the last; past this sum the call is too complex.
 MAX_FOLDER_STEPS = 500_000
@@ -3157,11 +3166,13 @@ class TooComplexError(Exception):
 
 @dataclasses.dataclass
 class FolderWork:
-    """The folder work every write check of one hook call shares."""
+    """The folder and patch file work every write check of one hook call shares."""
 
     left: int = dataclasses.field(default_factory=lambda: MAX_FOLDER_STEPS)
     projects: dict[Path, Path | None] = dataclasses.field(default_factory=dict)
     guarded: dict[str, list[str]] = dataclasses.field(default_factory=dict)  # by project root
+    patches: set[str] = dataclasses.field(default_factory=set)  # patch files read, no hit
+    patch_left: int = dataclasses.field(default_factory=lambda: MAX_PATCHES)
 
     def spend(self, steps: int) -> None:
         """Counts `steps` folders; raises `TooComplexError` past the bound."""
@@ -3241,7 +3252,7 @@ def _bash_writes(
             reached = [*writes, *targets(words), *extra]
             below = _path_steps(cwd) - top if reached else 0
             for target in reached:
-                work.spend(below)
+                work.spend(below + _path_steps(target))  # a deep target costs as much (review F1)
                 found = match(target, cwd)
                 if found:
                     return found
@@ -3249,6 +3260,7 @@ def _bash_writes(
                 link = place
                 while links and link not in ("", "/", "."):  # each folder above: no pair scan
                     if link in links:
+                        work.spend(_path_steps(links[link]))  # a deep source too (review F6)
                         found = match(links[link] + place[len(link) :], "")
                         if found:
                             return found
@@ -3582,9 +3594,10 @@ def _config_changes(words: list[str]) -> list[str]:
     if tool in CONFIG_CHANGERS:
         return [HOLDS + arg for arg in args]
     if tool == "git" and any(word in GIT_RESTORES for word in words[1:]):
-        # `git -C <dir> restore config.toml`: a path is taken from that folder too.
-        folders = [words[i + 1] for i in range(1, len(words) - 1) if words[i] == "-C"]
-        return [HOLDS + a for a in (*args, *(posixpath.join(f, a) for f in folders for a in args))]
+        # `git -C <dir> restore config.toml`: a path is taken from that folder too, each
+        # `-C` from the one before it (one join, not one per folder: audit review F2).
+        where = _git_folder(words[1:])[0]
+        return [HOLDS + a for a in (*args, *(posixpath.join(where, a) for a in args if where))]
     return []
 
 

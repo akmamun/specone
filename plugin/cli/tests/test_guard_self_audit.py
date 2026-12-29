@@ -91,6 +91,17 @@ class WrappersTest(AuditCase):
                 with self.subTest(command=form.format(plain)):
                     self.assertIn(SELF_REASON, self.judge(form.format(plain)))
 
+    def test_GUARD_SELF_AC03_patch_after_a_shell_keyword(self) -> None:
+        # review F4
+        (Path(self.cwd) / "fix.diff").write_text(PATCH, encoding="utf-8")
+        for command in (
+            "if true; then patch -p1 -i fix.diff; fi",
+            "{ sudo patch -p1 -i fix.diff; }",
+            "! git apply fix.diff",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(SELF_REASON, self.judge(command))
+
     def test_GUARD_SELF_AC01_a_user_named_like_a_tool_hides_no_write(self) -> None:
         for name in ("chmod", "patch"):
             with self.subTest(name=name):
@@ -134,6 +145,34 @@ class BoundedPassTest(AuditCase):
             self.assertEqual(self.judge(strings), "")
             self.assertIn("too complex", reason(call("PowerShell", self.cwd, command=script)))
 
+    def test_GUARD_SHELL_AC01_deep_targets_count_too(self) -> None:
+        # review F1: the depth of the target itself, with no folder change.
+        names = " ".join(f"n{i}" for i in range(200))
+        deep = "a/" * 200
+        for command in (
+            f"cp {names} {deep}a",
+            f"ln -s x y; cp {names} {deep}a",
+            f"git -C {deep}a checkout HEAD~1 {names}",
+            f"ln -s {deep}a y; cp {names} y",  # review F6: a deep link source
+        ):
+            with (
+                self.subTest(command=command[:20]),
+                mock.patch.object(guard_mod, "MAX_FOLDER_STEPS", 30_000),
+            ):
+                self.assertIn("too complex", self.judge(command))
+
+    def test_GUARD_SHELL_AC01_many_git_folders_are_linear(self) -> None:
+        # review F2: the `-C` folders are joined once, never paired with every word.
+        words = ["git", *["-C", "x"] * 300, "restore", "a"]
+        self.assertLessEqual(len(guard_mod._config_changes(words)), 2 * len(words))
+        for config in (
+            "git -C .specone -C . restore config.toml",
+            "git -C sub -C ../.specone rm --ignore-unmatch -- -C config.toml",  # review F8
+            "git -C sub -C ../.specone --namespace -C restore config.toml",
+        ):
+            with self.subTest(command=config):
+                self.assertIn("[secrets]", self.judge(config))
+
     def test_GUARD_SHELL_AC01_ordinary_long_scripts_stay_allowed(self) -> None:
         for step in (
             "cd x && cp a b && cd ../..\n",
@@ -154,6 +193,19 @@ class BoundedPassTest(AuditCase):
     def quoted(start: str, count: int) -> str:
         """`count` double-quoted substitutions after `start`."""
         return start + 'ls "a$(b)" ' * count
+
+    def test_GUARD_SELF_AC03_patch_files_are_read_once_within_a_budget(self) -> None:
+        # review F7: a repeated name is one read; many large files are too complex.
+        for index in range(4):
+            (Path(self.cwd) / f"big{index}.txt").write_text("x" * 600, encoding="utf-8")
+        real = guard_mod._read_project_file
+        with mock.patch.object(guard_mod, "_read_project_file", side_effect=real) as read:
+            self.assertEqual(self.judge("git apply " + "big0.txt " * 50), "")
+        self.assertEqual(read.call_count, 1)
+        with mock.patch.object(guard_mod, "MAX_PATCHES", 2000, create=True):
+            self.assertEqual(self.judge("git apply big0.txt big1.txt"), "")
+            many = "git apply big0.txt big1.txt big2.txt big3.txt"
+            self.assertIn("too complex", self.judge(many))
 
     def test_GUARD_SELF_AC03_many_restored_paths_walk_the_specs_once(self) -> None:
         with mock.patch.object(Path, "rglob", autospec=True, side_effect=Path.rglob) as walk:
