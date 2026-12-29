@@ -41,10 +41,15 @@ LINE_STEP = "- name: Tag is a commit that main itself pointed to"
 
 
 def make(folder: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    """Runs make in a folder with a copy of the repository Makefile."""
+    """Runs make in a folder with a copy of the repository Makefile.
+
+    Settings of an outer `make check BIN=...` (CI, release-check) are left out.
+    """
     shutil.copy(REPO / "Makefile", folder / "Makefile")
+    outer = ("MAKEFLAGS", "MFLAGS", "MAKEOVERRIDES", "MAKELEVEL", "BIN", "PY")
+    env = {name: value for name, value in os.environ.items() if name not in outer}
     return subprocess.run(
-        ["make", "-C", str(folder), *args], capture_output=True, text=True, check=False
+        ["make", "-C", str(folder), *args], capture_output=True, text=True, check=False, env=env
     )
 
 
