@@ -129,6 +129,12 @@ class IcaseEarlierAC03Test(gaps.TempProject):
             ("PowerShell", "Set-Item env:git_icase_pathspecs 1; git checkout HEAD~1 -- SPECS"),
             # Review F15: a PowerShell backtick is dropped and the next letter kept.
             ("PowerShell", "$env:GIT_ICASE_PATH`SPECS='1'; git checkout HEAD~1 -- SPECS"),
+            # Review F17/F19: every backtick is removed; `u{hex} decodes first.
+            ("Bash", "export GIT_ICASE_PATH``SPECS=1 && git checkout HEAD~1 -- SPECS"),
+            (
+                "PowerShell",
+                'Set-Item "env:GIT_ICASE_PATH`u{53}PECS" 1; git checkout HEAD~1 -- SPECS',
+            ),
         ):
             with self.subTest(tool=tool, command=command):
                 got = gaps.reason(gaps.call(tool, self.cwd, command=command))
@@ -182,8 +188,10 @@ class PowerShellUnclearHashAC05Test(unittest.TestCase):
         for command in (
             *(f"$x = 1 {op}# '\n0; {RUN}\n#'" for op in "+-*"),
             f"$x = 1 +# '\nWrite-Output a#'\n'; {RUN}",
-            # Review F11: a `#>` with no open `<#` block counts as an unclear `#`.
+            # Review F11/F16/F18: the `#` of `<#` and `#>` is unclear, also in a real block.
             f"$x = 1 +#> '\n0; {RUN}\n#'",
+            f'<# note #> $s = "0; {RUN}"',
+            f"$a = 1 `<# b; $x = 1 +# '\n0; {RUN}\n#'",
             # Review F12/F14: a `<#` inside a string opens no block.
             "$a = '<#'; $x = 1 +# '\n0; iex ('spec'+'one approve X')\n#'",
             "$a = \"<#\"; $x = 1 +# '\n0; iex ('spec'+'one approve X')\n#'",
@@ -193,6 +201,7 @@ class PowerShellUnclearHashAC05Test(unittest.TestCase):
 
     def test_GUARD_HINT_AC05_plain_hash_lines_allowed(self) -> None:
         for command in (
+            "$x = 1 # iex x",
             "Write-Output a#b",
             "$x = 1 +# note",
             "$x = 1 # 'note",
