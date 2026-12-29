@@ -10,8 +10,11 @@ BIN ?= $(CURDIR)/$(VENV)/bin/
 .PHONY: help setup test test-spec evals lint format typecheck coverage check validate-specs no-space dist skills skill-releases release plugin-check mass bench tool-check release-check release-eval tool-live install-check security-bench security-bench-audit
 
 # DEV-PORTABLE-AC01: the tool paths and the tests' `#!` lines cannot hold a space.
+# `make` checks the path itself, so the path never becomes shell text.
+EMPTY :=
+SPACE := $(EMPTY) $(EMPTY)
 no-space:
-	@case "$(CURDIR)" in *" "*) echo "the repository path has a space; move the repository to a path without spaces" >&2; exit 2;; esac
+	@$(if $(findstring $(SPACE),$(CURDIR)),echo "the repository path has a space; move the repository to a path without spaces" >&2; exit 2,:)
 
 help:             ## List the make targets with one line each
 	@grep -E '^[a-z][a-z-]*:.*## ' $(firstword $(MAKEFILE_LIST)) | sed 's/:[^#]*## /\t/' | expand -t 22

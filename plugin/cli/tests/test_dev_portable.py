@@ -52,6 +52,18 @@ class SpacePathTest(unittest.TestCase):
         self.assertIn("scripts/par_tests.py", done.stdout)
         self.assertNotIn(MESSAGE, done.stderr)
 
+    @unittest.skipIf(os.name == "nt", 'a Windows folder name cannot hold "')
+    def test_DEV_PORTABLE_AC01_the_path_never_runs_as_shell_text(self) -> None:
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for name in ('q";touch${IFS}ran;"', "q`touch${IFS}ran`", "q'x"):
+            for folder, code in ((root / name, 0), (root / f"{name} y", 2)):
+                with self.subTest(folder=folder.name):
+                    folder.mkdir()
+                    done = make(folder, "no-space")
+                    self.assertEqual(done.returncode, code, done.stderr)
+                    self.assertEqual(MESSAGE in done.stderr, code == 2)
+                    self.assertEqual([f.name for f in folder.iterdir()], ["Makefile"])
+
 
 class NodeSeedTest(unittest.TestCase):
     def test_DEV_PORTABLE_AC02_seeds_and_scenario_name_the_test_files(self) -> None:
