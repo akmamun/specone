@@ -230,7 +230,8 @@
         },
         {
           "ruleId": "spec-compliance/shell-after-option-stops-at-program",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "After a wrapper with no option of its own, a shell word after an option of the wrapped program is not read as a shell, though AC01 and docs/security.md say it is."
           },
@@ -259,11 +260,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T10:48:37Z",
             "seen_commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:24:24Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "2acfd03956f13e482d583da144683594868a23d1",
+              "at": "2026-12-29T12:24:24Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "581096b08018ce4a3ffd1af50b43584d0d6bf2bf6ac64481fb338dbca4944eee"
@@ -274,13 +280,13 @@
       "properties": {
         "spec_id": "MINOR-CLEANUP",
         "last_review": {
-          "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+          "commit": "2acfd03956f13e482d583da144683594868a23d1",
           "spec_sha256": "18c0fe51fdde8490649784f24242e2cea0d7e6643e154bf9eea6a1c6cf61da3e",
           "ac_sha256": "f1a161a54a2aae8b7985e53d75cd3876d1f02a307e371561952a4bc41a1e5e59",
-          "at": "2026-12-29T10:48:38Z",
+          "at": "2026-12-29T12:24:27Z",
           "lenses": {
-            "security": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
-            "spec-compliance": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98"
+            "security": "2acfd03956f13e482d583da144683594868a23d1",
+            "spec-compliance": "2acfd03956f13e482d583da144683594868a23d1"
           },
           "base_from": "last_review",
           "dirty_lenses": []
