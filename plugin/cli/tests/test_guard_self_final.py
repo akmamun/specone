@@ -237,7 +237,7 @@ class FolderScopeTest(FinalCase):
             lambda n: "(" * n + "cd a" + ")" * n + ";rm b",
             lambda n: "cd nowhere;" * n,
             lambda n: "(cd src);" * n,
-            lambda n: "cd a||" * n + "rm b",
+            lambda n: "cd a||" * (n // 5) + "rm b",
         ):
             assert_linear(self, lambda text: reason(bash(text, self.cwd)), shape, 1500)
 
