@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-HINT",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -367,6 +367,23 @@
       "move_index": 31,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-HINT",
+      "command_sha256": "d6f08bac645155271f14eb282c9967a19b473035e87cfee68b6e1622372170e7",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "79acb130bf9012c60c5cd2ba67b0deaec7adde3a",
+      "dirty": false,
+      "duration_s": 5.27,
+      "started_at": "2026-12-29T01:52:47Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-HINT\"\nOK: 2 modules, 48 tests, 3 workers\n",
+      "move_index": 32,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -657,6 +674,16 @@
       "note": "review fixes: spec sync mismatch, drop the redundant icase wiring in hook_file_write (no AC needs it; proof_file_write refuses first)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-29T01:53:22Z",
+      "by": "specone",
+      "note": "spec sync fix, no behavior change: removed the redundant icase pass-through in hook_file_write; proof_file_write refuses the same rollbacks first",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "previous_ac_hashes": {
@@ -668,7 +695,7 @@
   },
   "previous_hash_version": 2,
   "last_review": {
-    "commit": "567f07834f1964b597daaee37c909d1aca0b09d0",
-    "at": "2026-12-29T01:33:55Z"
+    "commit": "79acb130bf9012c60c5cd2ba67b0deaec7adde3a",
+    "at": "2026-12-29T01:54:41Z"
   }
 }

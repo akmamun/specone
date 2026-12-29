@@ -1138,13 +1138,13 @@
       "properties": {
         "spec_id": "GUARD-HINT",
         "last_review": {
-          "commit": "567f07834f1964b597daaee37c909d1aca0b09d0",
+          "commit": "79acb130bf9012c60c5cd2ba67b0deaec7adde3a",
           "spec_sha256": "f4dcfddf856ed776cbe7a23e512b15e17396b23822ccfd334dd10aa90b531230",
           "ac_sha256": "58e5536838d2a4681cd12526d295e3c194c3919ce27a1ff6d151b98826d941ec",
-          "at": "2026-12-29T01:33:55Z",
+          "at": "2026-12-29T01:54:41Z",
           "lenses": {
             "spec-compliance": "567f07834f1964b597daaee37c909d1aca0b09d0",
-            "security": "567f07834f1964b597daaee37c909d1aca0b09d0"
+            "security": "79acb130bf9012c60c5cd2ba67b0deaec7adde3a"
           },
           "base_from": "last_review",
           "dirty_lenses": []
