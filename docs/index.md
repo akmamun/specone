@@ -30,5 +30,19 @@ code:
 Every install option: [Install](install.md). Every skill and CLI command:
 [Commands](commands.md).
 
+## Choose a task
+
+| I want to | Page |
+|---|---|
+| Build a feature, step by step | [Build a feature](build-a-feature.md) |
+| Fix a bug and keep it fixed | [Fix a bug](fix-a-bug.md) |
+| Add specone to a project I have | [Existing projects](existing-project.md) |
+| Find security problems | [Security check](security.md#run-the-security-check) |
+| Check each PR on GitHub | [Review PRs](review-pull-requests.md) |
+| Let another person approve | [Team workflow](guide.md#in-a-team-someone-else-approves-the-spec-engineers-build) |
+| Teach agents my project's rules | [Project knowledge](knowledge.md) |
+| Change a setting | [All settings](guide.md#optional-settings) |
+| Upgrade specone | [Upgrade](install.md#upgrade) |
+
 For an overview of what specone is and why it exists, read the
 [README on GitHub](https://github.com/visieai/specone#readme).

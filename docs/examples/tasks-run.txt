@@ -1,0 +1,44 @@
+# Free specone CLI runs (no AI model, no network), recorded 2026-12-29 with
+# version 0.34.0, for the task pages of the docs site.
+# Run 1: a new git repo with pyproject.toml, app.py and one unittest test.
+# The spec CSVEXPORT was written by hand with two ACs, and one test names
+# the first AC.
+# Run 2: a new git repo with two apps, api (FastAPI) and web (React).
+# "exit" lines show the exit code. The rest is the real terminal output.
+
+## Run 1
+
+$ specone validate --require-tests
+specs/features/csvexport/spec.md:25: error untested_ac: CSVEXPORT-AC02 has no test that mentions it
+  hint: Add a test whose name or comment contains CSVEXPORT-AC02.
+1 error(s), 0 warning(s) in 1 spec(s)
+exit 1
+
+$ specone trace CSVEXPORT
+CSVEXPORT: 1/2 tested (specs/features/csvexport/spec.md)
+  CSVEXPORT-AC01 Rows become CSV lines: tests/test_app.py:9
+  CSVEXPORT-AC02 An empty report has only the header: no tests
+1/2 acceptance criteria tested
+
+$ specone map app.py
+app.py  CSVEXPORT
+
+$ specone status
+ID         STATE  LANE  TESTED  WAITING FOR
+CSVEXPORT  draft  full  1/2     none
+
+## Run 2
+
+$ specone stack detect
+api (api): python backend-api
+  runtime: python >=3.12 (pyproject.toml)
+  frameworks: fastapi 0.121.0
+  1 dependency
+  test: python3 -m unittest
+web (web): node frontend-web
+  runtime: unknown
+  package manager: npm
+  frameworks: react 19.2.0
+  1 dependency
+  test: npm test
+warning: runtime_missing: no node version found for web; pin it in .nvmrc

@@ -3,6 +3,12 @@
 One page on the specone way: what to do, what the agent does, and why it
 works. Install first: [README](https://github.com/visieai/specone/blob/main/README.md#quick-start).
 
+For the steps of one task, go to its own page:
+[build a feature](build-a-feature.md), [fix a bug](fix-a-bug.md),
+[existing projects](existing-project.md),
+[review pull requests](review-pull-requests.md) or
+[project knowledge](knowledge.md).
+
 ## The idea
 
 An AI agent writes code fast, but "done" from an agent is a claim, not a
@@ -325,36 +331,16 @@ review of each pull request.
 
 ### Weekly dependency check
 
-`specone init --audit-schedule` (or yes when setup asks) writes
-`.github/workflows/specone-audit.yml`. Every Monday, and from the "Run
-workflow" button, it runs `specone audit` and keeps one open issue labeled
-`specone-audit` with the advisories; with none, it closes that issue. It
-needs only the job's `GITHUB_TOKEN` (`contents: read`, `issues: write`).
-Setup asks once in a GitHub project; a no is saved as
-`[audit] schedule = false` (`specone init --no-audit-schedule`). It is free
-in public repositories and uses Actions minutes in private ones. GitHub
-pauses scheduled workflows in a public repository after 60 days without
-activity; re-enable it on the repository's Actions tab. To update the
-workflow after upgrading specone, delete the file and run
-`specone init --audit-schedule` again. A Go project with private modules
-must add `GOPRIVATE: <patterns>` to the `env` of the workflow's "Check
-dependencies" step; else the private module paths are sent to OSV.
+`specone init --audit-schedule` adds a workflow that checks your dependencies
+every Monday and keeps one open issue with the advisories. Details, and what
+to set for private Go modules:
+[weekly dependency check](review-pull-requests.md#weekly-dependency-check).
 
 ### Pull request check
 
-`specone init --pr-check` (or yes when setup asks, in the same batch as the
-weekly check) writes `.github/workflows/specone-check.yml`. On each pull
-request, and from the "Run workflow" button, it runs
-`specone validate --require-tests` and fails the job when that fails. It
-needs only `contents: read`. A no is saved as `[ci] pr_check = false`
-(`specone init --no-pr-check`). An existing file is never changed; to
-update it, delete it and run `specone init --pr-check` again.
-
-Setup prints the `git add ...` command for the files it wrote (its `commit`
-field); specone commits nothing itself. After a spec is done, the spec and
-fix skills ask "Push `<branch>` and open a PR?". Only on your yes they run
-`specone pr <ID>`. It pushes the spec's branch and opens the PR with `gh`.
-Without `gh` it prints the commands to run by hand.
+`specone init --pr-check` adds a workflow that fails a pull request with a
+broken spec or an untested AC. Details:
+[pull request check](review-pull-requests.md#pull-request-check).
 
 ## Already using another spec tool?
 
@@ -364,8 +350,5 @@ have no test. See [install.md](install.md#spec-kit-and-superpowers).
 
 ## Working across Git worktrees
 
-Use `specone next ID` or `specone status` to see the build folder, branch,
-tool and last activity. A stalled build may still be running. Check with
-the owner before using `specone handoff ID --takeover --by Codex`.
-This records the previous owner in local history and writes a handoff note.
-Warnings allow work to continue. Separate clones do not share this history.
+Use one worktree for each spec, and `specone handoff` to take over a stalled
+build. Steps: [work on several features at once](build-a-feature.md#work-on-several-features-at-once).

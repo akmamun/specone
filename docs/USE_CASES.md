@@ -32,7 +32,8 @@ dependency upgrades.
 
 **Command:** `/specone:init` sets it up again or changes settings.
 
-**More:** [the guide](guide.md#what-the-agent-does)
+**More:** [existing projects](existing-project.md) and [what the agent
+does](guide.md#what-the-agent-does)
 
 ## 2. Add a feature, safely
 
@@ -55,7 +56,7 @@ notes by tag."
 **Command:** `/specone:spec <idea>`; `/specone:spec <ID>` resumes a stopped
 run.
 
-**More:** [what you do](guide.md#what-you-do)
+**More:** [build a feature](build-a-feature.md)
 
 ## 3. Check my existing spec workflow's output
 
@@ -94,7 +95,7 @@ after it was used."
 
 **Command:** `/specone:fix <problem>`
 
-**More:** [the guide](guide.md#what-you-do)
+**More:** [fix a bug](fix-a-bug.md) and [what you do](guide.md#what-you-do)
 
 ## 5. Check my project's security, code and dependencies
 
@@ -123,7 +124,9 @@ ship?"
 
 **Steps:**
 
-1. Add `specone validate --require-tests --from-state implementing` to CI.
+1. Run `specone init --pr-check`, which writes the workflow. Or add
+   `specone validate --require-tests --from-state implementing` to your own
+   CI job, which allows draft specs.
 2. With Spec Kit or Superpowers, run `specone adopt --check` first, so a
    source change that was never adopted fails the check.
 3. The check fails when a spec is malformed, an AC has no test, a test
@@ -131,9 +134,10 @@ ship?"
    re-approval, or adopted files changed without `specone adopt`.
 4. It is done when the CI check is green.
 
-**Command:** `specone validate --require-tests --from-state implementing`
+**Command:** `specone init --pr-check`
 
-**More:** [CI setup](install.md#ci)
+**More:** [pull request check](review-pull-requests.md#pull-request-check) and
+[CI setup](install.md#ci)
 
 ## 7. Review each pull request against the specs
 
@@ -153,7 +157,8 @@ request in GitHub Actions.
 
 **Command:** none to type; the Action runs on each pull request.
 
-**More:** [the review Action's README](https://github.com/visieai/specone/blob/main/review/README.md)
+**More:** [review pull requests](review-pull-requests.md) and
+[the review Action's README](https://github.com/visieai/specone/blob/main/review/README.md)
 
 ## 8. See status
 
@@ -169,7 +174,8 @@ request in GitHub Actions.
 
 **Command:** `/specone:status`, or `specone status` in a terminal.
 
-**More:** [states](concepts.md#states)
+**More:** [read the status table](build-a-feature.md#see-where-you-are) and
+[states](concepts.md#states)
 
 ## 9. Approve in a team
 

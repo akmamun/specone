@@ -14,20 +14,29 @@
 
 Spec-driven development with built-in verification for AI coding agents.
 
-You approve a short spec. Your AI coding agent builds it, and the CLI
-checks that every acceptance criterion has a test that failed first and
-passes now.
+You approve a short spec. Your AI agent builds it. The CLI checks that every
+acceptance criterion has a test that failed first and passes now.
 
 **Why:** AI agents write code fast, but nothing checks that it does what
 you asked. specone checks it by code and asks you only for decisions ([why spec-driven](#why-spec-driven)).
 
-**Agents:** Claude Code (native plugin, the verified path), plus Codex,
-Copilot, Cursor and seven more ([what works where](#supported-ai-tools)).
+**Agents:** Claude Code (plugin), plus Codex, Copilot, Cursor and seven more ([what works where](#supported-ai-tools)).
 
 **Status:** version 0.34.0, see [Versions](#versions).
 
 **Contents:** [Quick start](#quick-start) · [Example](#example-one-feature-from-idea-to-pull-request) · [Commands](#commands) ·
-[Security check](#security-check) · [CI checks](#check-every-pull-request) · [Security and privacy](#security-and-privacy) · [Learn more](#learn-more)
+[Security](#security-check) · [CI](#check-every-pull-request) · [Learn more](#learn-more)
+
+## What you can do
+
+| Task | Command |
+|---|---|
+| [Build a feature](docs/build-a-feature.md) | `/specone:spec <idea>` |
+| [Fix a bug](docs/fix-a-bug.md) | `/specone:fix <problem>` |
+| [Check security](docs/security.md#run-the-security-check) | `/specone:security` |
+| [Review pull requests](docs/review-pull-requests.md) | `specone init --pr-check` |
+| [See status](docs/build-a-feature.md#see-where-you-are) | `/specone:status` |
+| [Upgrade](docs/install.md#upgrade) | `specone upgrade` |
 
 ## Quick start
 
@@ -119,8 +128,8 @@ list in `[secrets] files`. It is not a sandbox
 - Python 3.11 or newer, and git. No other Python packages
   ([fix an old Python](docs/troubleshooting.md#specone-needs-python-311-or-newer)).
 - Claude Code 2.1.275 or later for the plugin (2.1.287 or later for the
-  `Next:` prompt suggestion); uv or pipx for the CLI.
-- macOS, Linux or Windows. More: [docs/install.md](docs/install.md).
+  `Next:` prompt suggestion).
+- macOS, Linux or Windows ([install](docs/install.md)).
 
 ## Commands
 
@@ -133,27 +142,26 @@ list in `[secrets] files`. It is not a sandbox
 | Other AI tools (Cursor, Copilot, ...) | ask for the skill `specone-<name>` | "use the skill specone-fix: the total is wrong" |
 | A terminal or CI | `specone <command>` | `specone validate --require-tests` |
 
-Main skills, in Codex form: `$specone-spec`, `$specone-fix`,
+In Codex: `$specone-spec`, `$specone-fix`,
 `$specone-status`, `$specone-help`, `$specone-security` and `$specone-init`.
 `specone --help` lists every command in three groups: **you use** (`init`,
 `status`, `validate`, `audit`), **you decide** (`approve`) and
 **used by the skills** (the rest, `next` too). `specone approve <ID>` takes
-your git name; use `--by "<name>"` to approve under another name. All:
-[docs/commands.md](docs/commands.md).
+your git name; use `--by "<name>"` to approve under another name
+([all commands](docs/commands.md)).
 
 ## Security check
 
 `/specone:security [folder]` in Claude Code, `$specone-security` in Codex, or ask for the skill `specone-security` in other tools.
 It checks the whole project or one folder; the dependency check is always project-wide.
-An AI review (read-only by tool limits in Claude Code and by instruction in Codex) finds code issues, and your packages are checked against OSV ([details and a sample report](docs/security.md#run-the-security-check)).
+An AI review (read-only by tool limits in Claude Code and by instruction in Codex) finds code issues, and your packages are checked against OSV ([details](docs/security.md#run-the-security-check)).
 - **What it does not check:** secrets in git history (use GitHub secret scanning or gitleaks), IaC and container misconfiguration, DAST, SBOM and license checks, and a security review in the review Action. See [what specone checks and what it does not](docs/security.md#what-specone-checks-and-what-it-does-not).
 
 ## Supported AI tools
 
 Claude Code is the verified path: its plugin adds the guard hook and the
-owner's slash commands, such as `/specone:approve`. Other tools get the same
-skills and `AGENTS.md` rules with `specone init --tools <names>`. [Every tool, its
-skills folder and status](docs/install.md#supported-ai-tools).
+owner's slash commands. Other tools get the same skills and `AGENTS.md`
+rules with `specone init --tools <names>`. [Every tool](docs/install.md#supported-ai-tools).
 
 ## Why spec-driven
 
@@ -166,20 +174,18 @@ skills folder and status](docs/install.md#supported-ai-tools).
 ## How specone fits with other spec tools
 
 GitHub Spec Kit, Kiro and OpenSpec help you write specs and plans. specone
-adds checks by code. The CLI refuses to mark a spec done without its
-proof, and the pull request diff shows a changed proof file. It also works
-alongside Spec Kit and Superpowers ([docs/install.md](docs/install.md)).
-[Detailed comparison](docs/comparison.md).
+adds checks: the CLI refuses to mark a spec done without its proof, and the
+pull request diff shows a changed proof file. It works alongside Spec Kit and Superpowers ([setup](docs/install.md#spec-kit-and-superpowers)).
+[Comparison](docs/comparison.md).
 
 ## Check every pull request
 
-- **In CI:** `specone init --pr-check` adds a pull request check
-  ([CI](docs/install.md#ci), [details](docs/install.md#pull-request-check)).
-- **Free review:** the review Action checks each pull request against your
-  ACs, with your own LLM API key ([setup](review/README.md)).
-- **Weekly:** `specone init --audit-schedule` adds a weekly `specone audit`
-  workflow. GitHub pauses it after 60 days without activity in a public
-  repository ([details](docs/install.md#weekly-dependency-check)).
+- **In CI:** `specone init --pr-check` adds a check ([CI](docs/install.md#ci), [details](docs/install.md#pull-request-check)).
+- **Free review:** the review Action checks the change against your ACs,
+  with your LLM API key ([setup](review/README.md)).
+- **Weekly:** `specone init --audit-schedule` adds a dependency check. GitHub
+  pauses it in public repositories after 60 days without activity
+  ([details](docs/install.md#weekly-dependency-check)).
 
 ## Security and privacy
 
@@ -194,15 +200,14 @@ OSV, and the review Action sends the diff to your LLM provider. Details:
 
 ## Versions
 
-Releases follow semantic versioning; v0.34.0 is the latest stable.
-Nothing stable breaks without notice one release ahead
+v0.34.0 is the latest stable. Nothing stable breaks without notice one
+release ahead
 ([what is stable](docs/contract.md)).
 
 ## Learn more
 
-- [Docs site](https://visieai.github.io/specone/), with search · [Guide](docs/guide.md) ·
+- [Docs site](https://visieai.github.io/specone/) · [Guide](docs/guide.md) ·
   [Team workflow](docs/guide.md#in-a-team-someone-else-approves-the-spec-engineers-build) ·
   [Troubleshooting](docs/troubleshooting.md) · [All docs](docs/README.md) · [Changelog](CHANGELOG.md)
-- Questions and bugs: [GitHub issues](https://github.com/visieai/specone/issues). Report security
-  problems privately: [SECURITY.md](SECURITY.md). Contributions welcome: [CONTRIBUTING.md](CONTRIBUTING.md).
-  License: [MIT](LICENSE).
+- Questions: [GitHub issues](https://github.com/visieai/specone/issues) · Private security
+  reports: [SECURITY.md](SECURITY.md) · [Contributing](CONTRIBUTING.md) · License: [MIT](LICENSE)

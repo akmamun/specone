@@ -108,6 +108,9 @@ Then the agent asks before it pushes and opens the pull request.
 
 ## Next steps
 
+- [Build a feature](build-a-feature.md): each step in detail, and how to
+  change an approved spec.
+- [Fix a bug](fix-a-bug.md): from a report to a tested fix.
 - [Concepts](concepts.md): the words specone uses.
 - [Use cases](USE_CASES.md): the jobs specone does.
 - [Commands](commands.md): every skill and CLI command.

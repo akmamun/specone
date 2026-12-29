@@ -80,6 +80,9 @@ The detailed log of how 0.1.0 was built is in
   specone is, how to install it and the first command, with a short
   "Get started" menu, previous and next links, callout boxes and a tools
   table that fits a phone (DOCS-SITE-TIDY).
+- The docs site has one page for each task: build a feature, fix a bug, use
+  specone in an existing project, review pull requests and project
+  knowledge. The home page and a short README table lead to them.
 - A faster agent loop: lint and typecheck run before the green run, the
   knowledge pattern budget is checked when knowledge is written, a review
   fix that adds behavior asks once, and a fix that changes no behavior runs

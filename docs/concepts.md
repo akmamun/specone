@@ -96,6 +96,7 @@ Knowledge is what specone knows about your project: the stack, conventions,
 patterns and lessons. It lives in `.specone/knowledge/`. Each fact cites a
 real file and line. Versions come only from your own files. Agents read the
 parts they need. Details:
+[project knowledge](knowledge.md) and
 [rules that keep agents honest](guide.md#rules-that-keep-agents-honest).
 
 ## The review Action
