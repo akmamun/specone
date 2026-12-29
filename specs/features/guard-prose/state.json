@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-PROSE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -275,10 +275,19 @@
       "note": "round 3 fixed",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-29T05:42:43Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "45084646bac647e8785c03c9ce721c2740237d1a",
-    "at": "2026-12-29T05:36:02Z"
+    "commit": "77f422053cf5c20721ad2a5fb5d7b596c5e29a03",
+    "at": "2026-12-29T05:42:42Z"
   }
 }

@@ -60,6 +60,9 @@
               "id": "spec-compliance/escaped-short-value-unclear"
             },
             {
+              "id": "spec-compliance/glued-heredoc-redirect-refused"
+            },
+            {
               "id": "spec-compliance/stricter-forms-not-in-spec"
             },
             {
@@ -265,7 +268,7 @@
           "ruleId": "spec-compliance/drift-e2e-fixes-ac01",
           "level": "warning",
           "message": {
-            "text": "E2E-FIXES-AC01 says a prose heredoc written by `cat` or `tee` to 'a plain relative name' 'is allowed', but the code keeps the body checked when that name is `cat` or `tee` with any ending, such as `cat.md`."
+            "text": "E2E-FIXES-AC01 allows a prose body when no write target is 'other than a plain relative name', but the code now also refuses a plain relative target named `cat` or `tee` with any ending, such as `cat.md`."
           },
           "locations": [
             {
@@ -287,8 +290,8 @@
             "file": "plugin/cli/src/specone/guard.py",
             "line": 452,
             "ac": null,
-            "summary": "E2E-FIXES-AC01 says a prose heredoc written by `cat` or `tee` to 'a plain relative name' 'is allowed', but the code keeps the body checked when that name is `cat` or `tee` with any ending, such as `cat.md`.",
-            "evidence": "guard.py:452-453 `if _reader_name(target): return False` in `_plain_target`; the test is at plugin/cli/tests/test_guard_prose.py:288. GUARD-PROSE-AC05 asks for this. The Amended by line at specs/features/e2e-fixes/spec.md:364 names only the wider forms, not this narrower one. Left for the owner.",
+            "summary": "E2E-FIXES-AC01 allows a prose body when no write target is 'other than a plain relative name', but the code now also refuses a plain relative target named `cat` or `tee` with any ending, such as `cat.md`.",
+            "evidence": "guard.py:452-453 `if _reader_name(target): return False` runs before the PLAIN_TARGET test, and guard.py:457-459 matches the name before the first dot in any letter case. The AC text (specs/features/e2e-fixes/spec.md:115-124) has no such exception, and the GUARD-PROSE History line there (line 364) lists the wider forms but not this narrowing. GUARD-PROSE-AC05 requires the behavior (guard-prose/spec.md:191-192), so the owner decides on the amendment.",
             "verified": false,
             "cwe": null,
             "fix": null,
@@ -296,7 +299,7 @@
             "drift_ac_sha256": "efc3023be34d314bc95658b15d8059dbd3d42213b04c5f2e797006e0a84e53de",
             "status": "open",
             "first_seen": "2026-12-29T05:12:09Z",
-            "seen_commit": "45084646bac647e8785c03c9ce721c2740237d1a",
+            "seen_commit": "77f422053cf5c20721ad2a5fb5d7b596c5e29a03",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -883,7 +886,8 @@
         },
         {
           "ruleId": "spec-compliance/escaped-short-value-unclear",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The new short-option rule also makes a call unclear when the joined value has only a backslash escape, so `grep -n credentials src/a.py | cut -d\\: -f1` is now refused, and no AC condition, design item or docs row describes this."
           },
@@ -912,11 +916,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Either make this rule fire only for an expandable character (glob, `^`, `~`), or name the backslash case in design.md and docs/security.md (write `cut -d':' -f1`).",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T05:36:01Z",
             "seen_commit": "45084646bac647e8785c03c9ce721c2740237d1a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T05:42:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "77f422053cf5c20721ad2a5fb5d7b596c5e29a03",
+              "at": "2026-12-29T05:42:41Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "483d0b55f9e28c2899ea8535764ebb36b441641e664aa9c0ce8562e272599bd9"
@@ -925,7 +934,8 @@
         },
         {
           "ruleId": "security/zsh-numeric-glob-read-as-redirects",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "In zsh an unquoted `<->` or `<1-5>` is a numeric glob inside a word, but the parser reads it as an input and an output redirect, so the real first operand is missed and the secret file after it is exempted as the search pattern."
           },
@@ -954,14 +964,61 @@
             "verified": false,
             "cwe": "CWE-436",
             "fix": "In `split`, return None when an unquoted `<` starts a match of `<[0-9]*-[0-9]*>`. Check at both REDIRECT.match places (lines 87 and 112), so `x<->` and `2<1-5>` are covered too. Add UNCLEAR rows for `grep -v <->/dev/null .env` and `grep -v <1-5>/dev/null .env`, and add a folder such as `1/dev/null` to the zsh fuzz folder.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T05:36:02Z",
             "seen_commit": "45084646bac647e8785c03c9ce721c2740237d1a",
+            "fixed_at": "2026-12-29T05:42:42Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "77f422053cf5c20721ad2a5fb5d7b596c5e29a03",
+              "at": "2026-12-29T05:42:42Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "483d0b55f9e28c2899ea8535764ebb36b441641e664aa9c0ce8562e272599bd9"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/glued-heredoc-redirect-refused",
+          "level": "warning",
+          "message": {
+            "text": "The new check in `split` also makes AC05's heredoc reading give up when a redirect directly follows the delimiter, so `cat <<'EOF'>/tmp/notes.md` with a prose body that says 'credentials' is now refused although it meets AC05."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard_text.py"
+                },
+                "region": {
+                  "startLine": 125
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F20",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "glued-heredoc-redirect-refused",
+            "file": "plugin/cli/src/specone/guard_text.py",
+            "line": 125,
+            "ac": "GUARD-PROSE-AC05",
+            "summary": "The new check in `split` also makes AC05's heredoc reading give up when a redirect directly follows the delimiter, so `cat <<'EOF'>/tmp/notes.md` with a prose body that says 'credentials' is now refused although it meets AC05.",
+            "evidence": "Found by reading the code, not by running it. For `<<`, the target word `'EOF'` ends right before `>`, so guard_text.py:125-126 returns None. `_notes_call` then returns the call unchanged (guard.py:592-594), so `/tmp/notes.md` is not rewritten to `notes.md`, `_plain_target` rejects it (guard.py:454, PLAIN_TARGET at 412 needs a relative name), and `_text_heredocs` checks every body word (guard.py:669-670). Before this diff `split` went on to read `>` as the next redirect, and the target was accepted. The same applies to `specone findings add <ID> <<'EOF'>/dev/null` with a `config/.env` path in the report: `reports` is empty, so the path counts. AC05: 'the write target of `cat` or `tee` may also be an absolute path'. design.md:13 lists the rule only as an AC06 strictness, docs/security.md does not list it, and no test covers the glued form. The zsh glob risk `<1-5>` starts from a `<` mark, not from `<<`.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Apply the check only when the mark is not `<<` or `<<-`, with one allowed test row for the glued form; or describe the limit for AC05 in design.md and docs/security.md.",
+            "status": "open",
+            "first_seen": "2026-12-29T05:42:41Z",
+            "seen_commit": "77f422053cf5c20721ad2a5fb5d7b596c5e29a03",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "483d0b55f9e28c2899ea8535764ebb36b441641e664aa9c0ce8562e272599bd9"
+              "file_sha256": "6f294a27a9d2c922934059522d8ac055680c36cd40e4beee9502a748327fcac3"
             }
           }
         }
@@ -969,13 +1026,13 @@
       "properties": {
         "spec_id": "GUARD-PROSE",
         "last_review": {
-          "commit": "45084646bac647e8785c03c9ce721c2740237d1a",
+          "commit": "77f422053cf5c20721ad2a5fb5d7b596c5e29a03",
           "spec_sha256": "945cd75abee8102f573bbd63f0417317396600105ffb4b10f1ec288bdbd91cc2",
           "ac_sha256": "4df9c7245901aa49ba261da70476f7fa397f980dcc17e75e2da42af6e0a37cc0",
-          "at": "2026-12-29T05:36:02Z",
+          "at": "2026-12-29T05:42:42Z",
           "lenses": {
-            "spec-compliance": "45084646bac647e8785c03c9ce721c2740237d1a",
-            "security": "45084646bac647e8785c03c9ce721c2740237d1a"
+            "spec-compliance": "77f422053cf5c20721ad2a5fb5d7b596c5e29a03",
+            "security": "77f422053cf5c20721ad2a5fb5d7b596c5e29a03"
           },
           "base_from": "last_review",
           "dirty_lenses": []
