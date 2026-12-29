@@ -117,6 +117,15 @@ SECRET_VALUE_RE = re.compile(
 SECRET_ASSIGN_RE = re.compile(
     r"""(?<![\w.-])([\w.-]{1,128})(["']?\s*[:=]\s*)(["'])[^"'\r\n]{8,}\3"""
 )
+# The same with a value that holds the other quote or an escaped one. It runs last,
+# so it never hides the start of a value that an older pattern masks. This and the
+# AUDIT-FIXES-AC04 patterns below ask for a secret name themselves, in a bounded
+# look ahead, so a harmless name never takes a secret assignment inside its value.
+_NAME = r"(?<![\w.-])(?=[\w.-]{0,128}?(?i:key|secret|token|password))[\w.-]{1,128}"
+SECRET_ASSIGN_WIDE_RE = re.compile(
+    rf"""({_NAME})(["']?\s*[:=]\s*)(["'])"""
+    r"""(?:(?:\\.|(?!\3)[^\\\r\n]){8,}|(?:(?!\3)[^\r\n]){8,})\3"""
+)
 _SECRET_NAME_RE = re.compile(r"(?i)key|secret|token|password")
 # An unquoted value of 8+ characters up to the next whitespace.
 SECRET_UNQUOTED_RE = re.compile(r"""(?<![\w.-])([\w.-]{1,128})(\s*[:=][ \t]*)([^\s"'*]\S{7,})""")
@@ -140,11 +149,37 @@ URL_PASSWORD_RE = re.compile(
     r"(?i)(\b[a-z][a-z0-9+.-]{0,31}://[^\s:/@]{0,256}:)[^\s/]{1,1024}?"
     r"(?=@[^\s@/]{0,256}(?:[/\s?#]|$))"
 )
-# A quoted name: `"password": "<v>"`, `'api_key': '<v>'`; the value may hold the
-# other quote or an escaped quote.
+# A quoted name: `"password": "<v>"`, `'api_key': '<v>'`, `'password' => '<v>'`
+# or `["API_KEY"] = "<v>"` (AUDIT-FIXES-AC04); the value may hold the other
+# quote or an escaped quote.
 SECRET_QUOTED_KEY_RE = re.compile(
-    r"""(["'])([\w.-]{1,128})\1([ \t]*[:=][ \t]*)(["'])(?:\\.|(?!\4)[^\\\r\n]){8,}\4"""
+    rf"""(["'])({_NAME})\1([ \t]*(?:=>|[:=]|\][ \t]*=)[ \t]*)"""
+    r"""(["'])(?:\\.|(?!\4)[^\\\r\n]){8,}\4"""
 )
+# AUDIT-FIXES-AC04: code assignments on one line, `head` before the value and `q`
+# its quote. A type is one word, one bracket part, `?` and ` | None`, all bounded.
+_TYPE = (
+    r"""&?[\w.]{1,128}(?:\[[^"'\r\n]{0,64}\]|<[^"'\r\n]{0,64}>)?\??"""
+    r"(?: \| (?:None|null|undefined))?"
+)
+_VALUE = r"""(?P<q>["'])(?:\\.|(?!(?P=q))[^\\\r\n]){8,}(?P=q)"""
+# `password: str = "<v>"`, `password := "<v>"`, `var password string = "<v>"`.
+SECRET_TYPED_RE = re.compile(
+    rf"(?P<head>(?:\bvar[ \t]+{_NAME}[ \t]+{_TYPE}|{_NAME}[ \t]*:(?:[ \t]*{_TYPE})?)[ \t]*=[ \t]*)"
+    rf"{_VALUE}"
+)
+# `getenv("API_KEY", "<v>")`, `environ.setdefault(...)`, or a secret name given either call.
+SECRET_DEFAULT_RE = re.compile(
+    rf"""(?P<head>(?:{_NAME}[ \t]*(?::(?:[ \t]*{_TYPE})?[ \t]*)?=[ \t]*(?:os\.)?"""
+    r"""(?:getenv|environ\.setdefault)\([ \t]*["'][\w.-]{1,128}|"""
+    rf"""\b(?:getenv|environ\.setdefault)\([ \t]*["']{_NAME})["'][ \t]*,[ \t]*){_VALUE}"""
+)
+# JSON with its quotes escaped once: `{\"password\": \"<v>\"}`.
+SECRET_ESCAPED_RE = re.compile(
+    rf"""(?P<head>(?P<q>\\["']){_NAME}(?P=q)[ \t]*:[ \t]*)"""
+    r"(?P=q)(?:(?!(?P=q))[^\r\n]){8,}(?P=q)"
+)
+_MASK_CODE = r"\g<head>\g<q>***\g<q>"
 # An XML element: `<password><v></password>`.
 SECRET_XML_RE = re.compile(r"<([\w.-]{1,128})>[^<\r\n]{8,}</\1>")
 # Environment variables whose values are never masked, whatever their names.
@@ -166,14 +201,6 @@ def _mask_unquoted(match: re.Match[str]) -> str:
     if not _SECRET_NAME_RE.search(name):
         return match.group(0)
     return f"{name}{sep}***"
-
-
-def _mask_quoted_key(match: re.Match[str]) -> str:
-    """Masks one quoted key's value when its name looks secret (SECRET-MASK-AC01)."""
-    quote, name, sep, value_quote = match.groups()
-    if not _SECRET_NAME_RE.search(name):
-        return match.group(0)
-    return f"{quote}{name}{quote}{sep}{value_quote}***{value_quote}"
 
 
 def _mask_xml(match: re.Match[str]) -> str:
@@ -208,10 +235,14 @@ _MASK_PASSES: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], str] | str]
     (AUTH_HEADER_RE, r"\1***"),
     (BEARER_RE, r"\1***"),
     (URL_PASSWORD_RE, r"\1***"),
-    (SECRET_QUOTED_KEY_RE, _mask_quoted_key),
+    (SECRET_QUOTED_KEY_RE, r"\1\2\1\3\4***\4"),
     (SECRET_XML_RE, _mask_xml),
     (SECRET_ASSIGN_RE, _mask_assign),
+    (SECRET_TYPED_RE, _MASK_CODE),
+    (SECRET_DEFAULT_RE, _MASK_CODE),
+    (SECRET_ESCAPED_RE, _MASK_CODE),
     (SECRET_UNQUOTED_RE, _mask_unquoted),
+    (SECRET_ASSIGN_WIDE_RE, r"\1\2\3***\3"),
 )
 
 

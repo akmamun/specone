@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-FIXES",
-  "state": "approved",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -27,7 +27,93 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-FIXES",
+      "command_sha256": "907486b3f8a6957644429ad49ff4499790f10ba0dd04ec751dae4f6fbbb7a46e",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a0f2f836c49bc06ed778f824826026f24225d879",
+      "dirty": false,
+      "duration_s": 14.612,
+      "started_at": "2026-12-29T02:07:05Z",
+      "output_tail": " line 86, in git\n    raise AssertionError(f\"git {' '.join(args)} failed: {proc.stdout}{proc.stderr}\")\nAssertionError: git commit -q -m test(DEMO): failing test for F1 failed: On branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   specs/features/demo/state.json\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n\n\n======================================================================\nFAIL: test_AUDIT_FIXES_AC01_untracked_config_or_failed_git_fails_every_run (tests.test_audit_fixes.RedRunAC01Test.test_AUDIT_FIXES_AC01_untracked_config_or_failed_git_fails_every_run) (ignored=False)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 174, in test_AUDIT_FIXES_AC01_untracked_config_or_failed_git_fails_every_run\n    self.good_proof()\n    ~~~~~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 343, in good_proof\n    commit = self.make_test_commit()\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 329, in make_test_commit\n    return self.commit(message, files or {\"tests/test_fix.py\": f\"# {AC1}\\n\"})\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 62, in commit\n    git(self.root, \"commit\", \"-q\", \"-m\", message)\n    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/git_support.py\", line 86, in git\n    raise AssertionError(f\"git {' '.join(args)} failed: {proc.stdout}{proc.stderr}\")\nAssertionError: git commit -q -m test(DEMO): failing test for F1 failed: On branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   specs/features/demo/state.json\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\t.specone/\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n\n\n======================================================================\nFAIL: test_AUDIT_FIXES_AC01_untracked_config_or_failed_git_fails_every_run (tests.test_audit_fixes.RedRunAC01Test.test_AUDIT_FIXES_AC01_untracked_config_or_failed_git_fails_every_run) (ignored=True)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 174, in test_AUDIT_FIXES_AC01_untracked_config_or_failed_git_fails_every_run\n    self.good_proof()\n    ~~~~~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 343, in good_proof\n    commit = self.make_test_commit()\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 329, in make_test_commit\n    return self.commit(message, files or {\"tests/test_fix.py\": f\"# {AC1}\\n\"})\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_review_cost.py\", line 62, in commit\n    git(self.root, \"commit\", \"-q\", \"-m\", message)\n    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/git_support.py\", line 86, in git\n    raise AssertionError(f\"git {' '.join(args)} failed: {proc.stdout}{proc.stderr}\")\nAssertionError: git commit -q -m test(DEMO): failing test for F1 failed: On branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   specs/features/demo/state.json\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n\n\n----------------------------------------------------------------------\nRan 23 tests in 13.148s\n\nFAILED (failures=99)\nFAILED: 1 of 1 modules failed (1 modules, 23 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-FIXES",
+      "command_sha256": "907486b3f8a6957644429ad49ff4499790f10ba0dd04ec751dae4f6fbbb7a46e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
+      "dirty": false,
+      "duration_s": 17.881,
+      "started_at": "2026-12-29T03:21:56Z",
+      "output_tail": "python3 scripts/test_spec.py \"AUDIT-FIXES\"\nOK: 1 modules, 23 tests, 3 workers\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-FIXES",
+      "command_sha256": "907486b3f8a6957644429ad49ff4499790f10ba0dd04ec751dae4f6fbbb7a46e",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3746c45b81561b276c92f0db7a49defe913eece6",
+      "dirty": false,
+      "duration_s": 15.883,
+      "started_at": "2026-12-29T03:25:46Z",
+      "output_tail": "unter2\")'\n\n======================================================================\nFAIL: test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret (tests.test_audit_fixes.CodeFormsAC04Test.test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret) (copy='action', form='ask(prompt=\"Enter token:\"***\"{}\")')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 422, in test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret\n    self.assertNotIn(VALUE, func(form.format(VALUE)))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'hunter2hunter2' unexpectedly found in 'ask(prompt=\"Enter token:\"***\"hunter2hunter2\")'\n\n======================================================================\nFAIL: test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret (tests.test_audit_fixes.CodeFormsAC04Test.test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret) (copy='cli', form='log(\"token:\"***\"{}\")')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 422, in test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret\n    self.assertNotIn(VALUE, func(form.format(VALUE)))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'hunter2hunter2' unexpectedly found in 'log(\"token:\"***\"hunter2hunter2\")'\n\n======================================================================\nFAIL: test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret (tests.test_audit_fixes.CodeFormsAC04Test.test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret) (copy='action', form='log(\"token:\"***\"{}\")')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 422, in test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret\n    self.assertNotIn(VALUE, func(form.format(VALUE)))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'hunter2hunter2' unexpectedly found in 'log(\"token:\"***\"hunter2hunter2\")'\n\n======================================================================\nFAIL: test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret (tests.test_audit_fixes.CodeFormsAC04Test.test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret) (copy='cli', form=\"{{ key_dir = '***', password = '{}' }}\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 422, in test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret\n    self.assertNotIn(VALUE, func(form.format(VALUE)))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'hunter2hunter2' unexpectedly found in \"{ key_dir = '***'hunter2hunter2' }\"\n\n======================================================================\nFAIL: test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret (tests.test_audit_fixes.CodeFormsAC04Test.test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret) (copy='action', form=\"{{ key_dir = '***', password = '{}' }}\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 422, in test_CLI_FINDINGS_AC04_a_wider_value_never_uncovers_the_next_secret\n    self.assertNotIn(VALUE, func(form.format(VALUE)))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'hunter2hunter2' unexpectedly found in \"{ key_dir = '***'hunter2hunter2' }\"\n\n----------------------------------------------------------------------\nRan 24 tests in 15.180s\n\nFAILED (failures=6)\nFAILED: 1 of 1 modules failed (1 modules, 24 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-FIXES",
+      "command_sha256": "907486b3f8a6957644429ad49ff4499790f10ba0dd04ec751dae4f6fbbb7a46e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e914421b0f5045760ff6b84cff639a9b9bb6d200",
+      "dirty": false,
+      "duration_s": 16.832,
+      "started_at": "2026-12-29T03:31:30Z",
+      "output_tail": "python3 scripts/test_spec.py \"AUDIT-FIXES\"\nOK: 1 modules, 24 tests, 3 workers\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bf76b043ef5cf01f37e8531056c1daf19718dbe8",
+      "dirty": false,
+      "duration_s": 1132.197,
+      "started_at": "2026-12-29T07:16:14Z",
+      "output_tail": "TS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/guard-prose/spec.md:76: warning untested_ac: GUARD-PROSE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-PROSE-AC01.\nspecs/features/guard-prose/spec.md:101: warning untested_ac: GUARD-PROSE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-PROSE-AC02.\nspecs/features/guard-prose/spec.md:120: warning untested_ac: GUARD-PROSE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-PROSE-AC03.\nspecs/features/guard-prose/spec.md:134: warning untested_ac: GUARD-PROSE-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-PROSE-AC04.\nspecs/features/guard-prose/spec.md:169: warning untested_ac: GUARD-PROSE-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-PROSE-AC05.\nspecs/features/guard-prose/spec.md:206: warning untested_ac: GUARD-PROSE-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-PROSE-AC06.\nspecs/features/guard-prose/spec.md:260: warning untested_ac: GUARD-PROSE-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-PROSE-AC07.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-cost/spec.md: warning forced_move: REVIEW-COST: forced move reviewing -> implementing at 2026-12-28T16:39:24Z by akmamun: Owner: round 4 to add the task field so AC03 re-reviews get only task N findings\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 16 warning(s) in 262 spec(s)\n== evals ==\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/par_tests.py evals/agent evals/ab\nOK: 3 modules, 76 tests, 3 workers\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -55,6 +141,68 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-29T02:04:35Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-29T02:04:42Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T03:31:47Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-29T07:15:57Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-29T07:39:52Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "d3f8059e5b7ee685b7ab28c9127eaa4893a17a06",
+    "at": "2026-12-29T07:39:49Z"
+  },
+  "last_sync": {
+    "commit": "bf76b043ef5cf01f37e8531056c1daf19718dbe8",
+    "ac_sha256": "0cbee3a7647628cf83b9da4ee61d8feec6a2df6d2ac90fca6a5dc9de4c4226fa",
+    "at": "2026-12-29T07:36:54Z"
+  },
+  "knowledge": {
+    "at": "2026-12-29T07:37:30Z",
+    "by": "specone",
+    "summary": "patterns.md: how the mask copies stay in step now says where a new pass goes\npatterns.md: how findings close now says how a report matches a waived finding\npatterns/review-cost.md: fixcheck finds the command with testrun's own code\ncitations of findings.py, secrets.py, init.py and guard.py moved to the new lines",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 7
+  }
 }

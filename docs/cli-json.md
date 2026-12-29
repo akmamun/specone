@@ -785,14 +785,22 @@ the commit that was HEAD when the small-fix agent started. Schema:
   a subject starting `test(<id>):`; it changes exactly one test file (as
   `specone trace` counts them) and otherwise only the spec folder's
   `state.json` or `metrics.json`; and the spec's newest red run (of any
-  round) has that commit as `commit`, `dirty` false, the app's configured
-  test command (`[[apps]].test`, never the spec's front matter `test`), a
+  round) has that commit as `commit`, `dirty` false, a command that counts, a
   failing exit code other than 127, and no `collection_error` or
   `timed_out`.
+- A command counts when it is the app's `test` (`[[apps]].test`). It also
+  counts when the run has scope `spec` and its `command_sha256` is that of the
+  command `specone testrun` finds for the spec now: `test_spec` with `{id}`
+  replaced, or `test` narrowed to the spec's test files (AUDIT-FIXES-AC01). A
+  front matter `test` that differs from the app's `test` does not count.
+- No command counts (`run_command`) while `.specone/config.toml` or the
+  spec's `spec.md` differs from HEAD. These also count as different: a file
+  that is untracked or git-ignored, a file changed while it is marked
+  skip-worktree or assume-unchanged, and a failed `git` call.
 - `fix_ok` is true only when `proof_ok` is true and the uncommitted changes
   (tracked and untracked, across the whole git repo, also outside a project
-  in a subfolder, besides the spec folder's `state.json` and
-  `metrics.json`) touch no test file, at most 2 other files and at most 40
+  in a subfolder, besides the spec folder's `state.json`, `metrics.json` and
+  `review.sarif`, AUDIT-FIXES-AC02) touch no test file, at most 2 other files and at most 40
   added plus deleted lines; a binary file counts as over the limit.
 - `reasons` names each failed rule (for example `not_implementing`,
   `commit_count`, `run_command`, `fix_lines`); the schema lists every code.
@@ -814,8 +822,14 @@ findings, or an object with a `findings` list. Each finding:
 `severity` is `blocker`, `major`, `minor` or `nit`; `slug` is lower-case
 words joined by `-`; `file` and `line` may be left out when `ac` names an AC
 of the spec; `verified` is always `false` for now; `lens` defaults to `--lens`;
-`cwe` and `fix` are optional. A finding reported again with the same lens,
-slug and file as a waived one keeps its waiver; waiving a finding twice is
+`cwe` and `fix` are optional. A waiver covers its finding up to the severity
+it was waived at (AUDIT-FIXES-AC03). A report with the same lens, slug and
+file as a waived finding, any AC and the same or a lower severity changes
+nothing. A higher one updates the open finding with the same lens, slug, file
+and task and the lowest ID, when that one's severity is not higher and this
+run neither reports nor claims it. Else it is a new open finding. An open or
+fixed finding with the same lens, slug, file and AC always comes first. No
+report changes a waived finding; waiving a finding twice is
 refused (exit 1). `summary` and `evidence` (and waiver text) are masked
 before anything is written: known token formats, and a quoted value of 8
 or more characters assigned to a name containing `key`, `secret`, `token`
@@ -838,7 +852,9 @@ refusal; APPROVE-PR-AC04) with
 reported finding and the reason, when a value is not a string `F<number>`,
 names no stored finding, names one of another lens, file or task, names a
 waived finding, is used twice in the run, or would give the
-finding the key (lens, slug, file, AC) of another stored finding.
+finding the key (lens, slug, file, AC) of another stored finding. A waived
+finding's key is no reason when the lens, slug and file stay the same
+(AUDIT-FIXES-AC03).
 `specone audit` input does not accept `same_as`.
 
 An end review (no `--task`) of lens `spec-compliance` or `security` may

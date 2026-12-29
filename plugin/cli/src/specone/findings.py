@@ -34,7 +34,7 @@ from specone.command import (
     global_flags,
 )
 from specone.knowledge import _TEST_TASK_RE
-from specone.project import Project, app_for
+from specone.project import Project, app_for, spec_test
 from specone.secrets import read_text_bounded
 from specone.spec import SARIF_NAME, Spec, load_specs, relative
 from specone.state import (
@@ -64,8 +64,10 @@ from specone.workflow import (
     dirty_feature_files,
     implementing_start,
     load_design,
+    narrowed_test,
     outside_spec_folder,
     same_command,
+    spec_scoped_test,
 )
 
 SEVERITIES = ("blocker", "major", "minor", "nit")
@@ -727,12 +729,64 @@ def _same_as_problem(
     if value in used:
         return f"{value} is used twice in this run"
     key = _key(item)
-    other = next((f for f in by_id.values() if f is not target and _key(f) == key), None)
+    # AUDIT-FIXES-AC03: a waived finding with this lens, slug and file never blocks its key.
+    same_place = _key(target)[:3] == key[:3]
+    other = next(
+        (
+            f
+            for f in by_id.values()
+            if f is not target and _key(f) == key and not (same_place and f["status"] in CLOSED)
+        ),
+        None,
+    )
     if other is not None:
         return f"the new key is the key of {other['id']}"
     if key in claimed:
         return f"the new key is already given to {claimed[key]} in this run"
     return None
+
+
+def _raised_match(
+    stored: Sequence[dict[str, Any]],
+    item: dict[str, Any],
+    task: str | None,
+    named: Collection[tuple[str, str, str, str]],
+    claimed: Collection[str],
+) -> dict[str, Any] | None:
+    """Matches a report no open or fixed finding has the key of (AUDIT-FIXES-AC03).
+
+    Args:
+        stored: The findings, with those of this run.
+        item: The normalized reported finding.
+        task: The plan task of a per-task review, or None.
+        named: The keys this run reports; a finding with one is never taken.
+        claimed: The IDs this run claims fixed; they are never taken either.
+
+    Returns:
+        The waived finding whose severity covers the report; else, when a
+        waived finding has the same lens, slug and file, the open one that
+        takes the report; None for a new finding.
+    """
+    place = _key(item)[:3]
+    same = [f for f in stored if _key(f)[:3] == place]
+    waived = [f for f in same if f["status"] in CLOSED]
+    if not waived:
+        return None
+    rank = SEVERITIES.index  # 0 is the highest
+    level = rank(item["severity"])
+    first = min(waived, key=lambda f: rank(f["severity"]))
+    if level >= rank(first["severity"]):
+        return first
+    free = [
+        f
+        for f in same
+        if f["status"] == "open"
+        and f.get("task") == task
+        and rank(f["severity"]) >= level
+        and _key(f) not in named
+        and f["id"] not in claimed
+    ]
+    return min(free, key=lambda f: _number(f["id"]), default=None)
 
 
 def merge(
@@ -773,9 +827,9 @@ def merge(
         The stored findings, the IDs added and the IDs marked fixed.
     """
     now = now_iso()
-    by_key = {_key(f): f for f in stored}
+    # AUDIT-FIXES-AC03: a waived finding may have the key of an open one; it is matched apart.
+    by_key = {_key(f): f for f in stored if f["status"] not in CLOSED}
     by_id = {f["id"]: f for f in stored}
-    waived = {_key(f)[:3]: f for f in stored if f["status"] in CLOSED}
     next_number = max((_number(f["id"]) for f in stored), default=0) + 1
     added: list[str] = []
     seen: set[tuple[str, str, str, str]] = set()
@@ -786,10 +840,20 @@ def merge(
             moved["slug"] = item["slug"]
             moved["ac"] = item["ac"]
             by_key[_key(moved)] = moved
+    named = {_key(item) for item in reported}
+    claimed = claims.evidence if claims is not None else {}
     for item in reported:
         key = _key(item)
         seen.add(key)
-        current = by_key.get(key) or waived.get(key[:3])
+        current = by_key.get(key)
+        if current is None:
+            current = _raised_match(stored, item, task, named, claimed)
+            if current is not None and current["status"] in CLOSED:
+                continue  # AUDIT-FIXES-AC03: no report changes a waived finding
+            if current is not None:
+                del by_key[_key(current)]
+                current["ac"] = item["ac"]
+                by_key[key] = current
         if current is None:
             current = {
                 "id": f"F{next_number}",
@@ -3300,10 +3364,52 @@ def _fix_commit_reasons(
     return head
 
 
+def _uncommitted(root: Path, rel: str) -> bool:
+    """Tells whether a file differs from HEAD, whatever git hides (AUDIT-FIXES-AC01).
+
+    `git diff` skips a skip-worktree or assume-unchanged file, so the content
+    is compared too (line endings aside, which `git diff` judges), and the
+    index entry, for a staged change. Not in HEAD, unreadable, over the size
+    limit or a failed `git` call: changed.
+    """
+    path = f"./{rel}"
+    head = secrets.git_text(root, "rev-parse", "--verify", "-q", f"HEAD:{path}")
+    if not head or secrets.git_text(root, "rev-parse", "--verify", "-q", f":{path}") != head:
+        return True
+    blob = secrets.git(root, "cat-file", "blob", head)
+    same = ("diff", "--quiet", "--no-ext-diff", "--no-textconv", "HEAD", "--", path)
+    if blob is None or secrets.git(root, *same) is None:
+        return True
+    try:
+        text = secrets.read_bounded(root / rel, secrets.MAX_TEXT_BYTES)
+    except OSError:
+        return True
+    return text.replace(b"\r\n", b"\n") != blob.replace(b"\r\n", b"\n")
+
+
+def _red_command(project: Project, spec: Spec, run: dict[str, Any]) -> bool:
+    """Tells whether a red run used a command that counts (AUDIT-FIXES-AC01).
+
+    The app's `test`; or, in a run with scope `spec`, the command `testrun`
+    finds for the spec now. A front matter `test` other than the app's `test`
+    has no scoped command.
+    """
+    app = app_for(project, spec)
+    test = app.get("test") if app else None
+    whole = command_sha256(test) if isinstance(test, str) and test.strip() else None
+    if whole and same_command(run, cast(str, secrets.mask_secret_values(test)), whole):
+        return True
+    own = spec_test(spec)
+    if run.get("scope") != "spec" or (own and command_sha256(own) != whole):
+        return False
+    commands = (spec_scoped_test(project, spec), narrowed_test(project, spec))
+    return run.get("command_sha256") in [command_sha256(c) for c in commands if c]
+
+
 def _fix_run_reasons(
     project: Project, spec: Spec, state: dict[str, Any], commit: str | None
 ) -> list[str]:
-    """Checks the spec's newest red run, of any round, against the app's `test`."""
+    """Checks the spec's newest red run, of any round, and the command it used."""
     runs = [r for r in state.get("runs") or [] if isinstance(r, dict) and r.get("phase") == "red"]
     if not runs:
         return ["no_red_run"]
@@ -3313,14 +3419,11 @@ def _fix_run_reasons(
         out.append("run_commit")
     if run.get("dirty") is not False:
         out.append("run_dirty")
-    app = app_for(project, spec)
-    test = app.get("test") if app else None
-    if not isinstance(test, str) or not test.strip():
+    inputs = (CONFIG_FILE, spec.rel_path)
+    if any(_uncommitted(project.root, rel) for rel in inputs) or not _red_command(
+        project, spec, run
+    ):
         out.append("run_command")
-    else:
-        masked = cast(str, secrets.mask_secret_values(test))
-        if not same_command(run, masked, command_sha256(test)):
-            out.append("run_command")
     code = run.get("exit_code")
     if not isinstance(code, int) or isinstance(code, bool) or code in (0, 127):
         out.append("run_exit_code")
@@ -3335,7 +3438,8 @@ def _fix_size_reasons(root: Path, state_file: Path, globs: trace.GlobSet) -> lis
     """Checks the uncommitted fix: no test file, few files and lines, no binary.
 
     Counts changes across the whole git repo, also outside a subfolder
-    project; only the spec folder's state.json and metrics.json are left out.
+    project; only the spec folder's state.json, metrics.json and review.sarif
+    (AUDIT-FIXES-AC02) are left out.
     """
     top_text = secrets.git_text(root, "rev-parse", "--show-toplevel")
     if not top_text:
@@ -3343,7 +3447,8 @@ def _fix_size_reasons(root: Path, state_file: Path, globs: trace.GlobSet) -> lis
     top = Path(top_text).resolve()
     here = root.resolve()
     spec_dir = state_file.resolve().parent
-    allowed = {relative(spec_dir / name, top) for name in ("state.json", "metrics.json")}
+    own = ("state.json", "metrics.json", "review.sarif")
+    allowed = {relative(spec_dir / name, top) for name in own}
     out = secrets.git(
         top,
         "diff",

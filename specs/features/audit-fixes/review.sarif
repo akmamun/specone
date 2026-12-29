@@ -1,0 +1,408 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.34.0",
+          "rules": [
+            {
+              "id": "security/assign-mask-backslash-end-leak"
+            },
+            {
+              "id": "security/assign-mask-starts-at-closing-quote"
+            },
+            {
+              "id": "security/mask-gap-list-reads-complete"
+            },
+            {
+              "id": "security/old-assign-mask-starts-at-closing-quote"
+            },
+            {
+              "id": "spec-compliance/changelog-misses-audit-fixes"
+            },
+            {
+              "id": "spec-compliance/uncommitted-doc-says-checked-the-same-way"
+            },
+            {
+              "id": "task/dead-secret-name-check"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/dead-secret-name-check",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The secret-name checks in _mask_assign and _mask_quoted_key can no longer be false, because both patterns now ask for a secret name themselves; the comment above still says the other pattern checks it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 275
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "dead-secret-name-check",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 275,
+            "ac": "AUDIT-FIXES-AC04",
+            "summary": "The secret-name checks in _mask_assign and _mask_quoted_key can no longer be false, because both patterns now ask for a secret name themselves; the comment above still says the other pattern checks it.",
+            "evidence": "plugin/cli/src/specone/secrets.py:203 _NAME has the look ahead and both patterns use it, so the early return at :275 and :291 is unreachable; the review Action copy has the same branches.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T03:24:31Z",
+            "seen_commit": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
+            "fixed_at": "2026-12-29T03:34:24Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.4",
+              "commit": "e914421b0f5045760ff6b84cff639a9b9bb6d200",
+              "at": "2026-12-29T03:34:24Z"
+            },
+            "waiver": null,
+            "task": "1.4",
+            "baseline": {
+              "file_sha256": "d1c01108cf14f0f1f0ab745c63d8333264d18ccf0123735f542604b1c18da75c"
+            }
+          }
+        },
+        {
+          "ruleId": "security/assign-mask-starts-at-closing-quote",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A string that ends in a secret word and a colon, followed on the same line by a secret assignment, now leaves that secret readable; the old pattern masked it. The review Action has the same pattern."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 204
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "security",
+            "severity": "major",
+            "slug": "assign-mask-starts-at-closing-quote",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 204,
+            "ac": "AUDIT-FIXES-AC04",
+            "summary": "A string that ends in a secret word and a colon, followed on the same line by a secret assignment, now leaves that secret readable; the old pattern masked it. The review Action has the same pattern.",
+            "evidence": "Reproduced by running both versions: with a prompt that ends in token: and then a password argument, the new pattern takes the prompt's closing quote as an opening quote and stops at the quote that opens the secret (secrets.py:*** review copy :120-124).",
+            "verified": false,
+            "cwe": "CWE-200",
+            "fix": "Run the old pattern first, then the wider one, in both copies.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T03:25:45Z",
+            "seen_commit": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
+            "fixed_at": "2026-12-29T03:33:06Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "e914421b0f5045760ff6b84cff639a9b9bb6d200",
+              "at": "2026-12-29T03:33:06Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d1c01108cf14f0f1f0ab745c63d8333264d18ccf0123735f542604b1c18da75c"
+            }
+          }
+        },
+        {
+          "ruleId": "security/assign-mask-backslash-end-leak",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "When a masked value ends in a literal backslash, the new pattern reads the closing quote as escaped and a second secret on the same line is no longer masked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 206
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "assign-mask-backslash-end-leak",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 206,
+            "ac": "AUDIT-FIXES-AC04",
+            "summary": "When a masked value ends in a literal backslash, the new pattern reads the closing quote as escaped and a second secret on the same line is no longer masked.",
+            "evidence": "Reproduced by running both versions on a TOML inline table with a key_dir path that ends in a backslash and then a password (secrets.py:206).",
+            "verified": false,
+            "cwe": "CWE-200",
+            "fix": "The same change: the old pattern first.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T03:25:45Z",
+            "seen_commit": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
+            "fixed_at": "2026-12-29T03:33:06Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "e914421b0f5045760ff6b84cff639a9b9bb6d200",
+              "at": "2026-12-29T03:33:06Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d1c01108cf14f0f1f0ab745c63d8333264d18ccf0123735f542604b1c18da75c"
+            }
+          }
+        },
+        {
+          "ruleId": "security/old-assign-mask-starts-at-closing-quote",
+          "level": "warning",
+          "message": {
+            "text": "When a string ends in a secret word and a colon, the older assignment pattern takes that string's closing quote as the start of a value, so the password after it on the same line stays readable. Older than this build."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 200
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "old-assign-mask-starts-at-closing-quote",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 200,
+            "ac": null,
+            "summary": "When a string ends in a secret word and a colon, the older assignment pattern takes that string's closing quote as the start of a value, so the password after it on the same line stays readable. Older than this build.",
+            "evidence": "SECRET_ASSIGN_RE (plugin/cli/src/specone/secrets.py:*** same in review/src/specone_review/secrets.py:*** accepts the closing quote after the colon as an opening quote and uses up the next name, so no later pass has a secret name before the real value. Listed under Known gaps in docs/security.md:653-654.",
+            "verified": false,
+            "cwe": "CWE-200",
+            "fix": "Do not start a value at the closing quote of a string that is open on the line, in both copies.",
+            "status": "open",
+            "first_seen": "2026-12-29T03:33:06Z",
+            "seen_commit": "d3f8059e5b7ee685b7ab28c9127eaa4893a17a06",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "8dfa414a60dd7a4581eebaef310858a59843d51ab321c57bde4c93dffd9cd597"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/uncommitted-doc-says-checked-the-same-way",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The fixcheck text says an untracked or git-ignored file and a failed git call are checked the same way, but the code and AC01 count them as changed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/cli-json.md"
+                },
+                "region": {
+                  "startLine": 797
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "uncommitted-doc-says-checked-the-same-way",
+            "file": "docs/cli-json.md",
+            "line": 797,
+            "ac": "AUDIT-FIXES-AC01",
+            "summary": "The fixcheck text says an untracked or git-ignored file and a failed git call are checked the same way, but the code and AC01 count them as changed.",
+            "evidence": "docs/cli-json.md:797-799 against findings.py:3377-3382, which returns changed for a file not in HEAD and for a failed git call.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T03:34:25Z",
+            "seen_commit": "e914421b0f5045760ff6b84cff639a9b9bb6d200",
+            "fixed_at": "2026-12-29T06:56:06Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e749dbfc4cb8473840f881400e9616c0b3d74283",
+              "at": "2026-12-29T06:56:06Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "91b0f150048a329fa4dd9a12d4b07075beeb2c71c26fa5fe5ff3a8cb6b2b1690"
+            }
+          }
+        },
+        {
+          "ruleId": "security/mask-gap-list-reads-complete",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The new Known gaps bullet reads as if only four forms stay readable and only saved text is affected, but the spec leaves out more forms, and the review Action sends text masked by the same rules to an AI model."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/security.md"
+                },
+                "region": {
+                  "startLine": 643
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "mask-gap-list-reads-complete",
+            "file": "docs/security.md",
+            "line": 643,
+            "ac": null,
+            "summary": "The new Known gaps bullet reads as if only four forms stay readable and only saved text is affected, but the spec leaves out more forms, and the review Action sends text masked by the same rules to an AI model.",
+            "evidence": "docs/security.md:643-646 names four forms and gives the state.json diff as the control; spec.md:248-251 leaves out more forms, and review/src/specone_review/prompts.py:79 puts the masked diff hunk into the model request.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Text only: say 'in forms such as these' and add that the review Action masks a diff with the same rules before it sends it to the model.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T06:56:07Z",
+            "seen_commit": "e749dbfc4cb8473840f881400e9616c0b3d74283",
+            "fixed_at": "2026-12-29T06:56:23Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "e8b07d17e0bded2edec9b44184821bbdcdf5854f",
+              "at": "2026-12-29T06:56:23Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "81fff00abbc52d47576e985cb7ef507795ca01e37df7b24357027a6034c5780e"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/changelog-misses-audit-fixes",
+          "level": "warning",
+          "message": {
+            "text": "CHANGELOG.md never names AUDIT-FIXES, though the spec has user-visible changes; CONTRIBUTING.md asks for a line and make release-check would fail without it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "CHANGELOG.md"
+                },
+                "region": {
+                  "startLine": 110
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "changelog-misses-audit-fixes",
+            "file": "CHANGELOG.md",
+            "line": 110,
+            "ac": null,
+            "summary": "CHANGELOG.md never names AUDIT-FIXES, though the spec has user-visible changes; CONTRIBUTING.md asks for a line and make release-check would fail without it.",
+            "evidence": "A search of CHANGELOG.md for AUDIT-FIXES finds nothing; CONTRIBUTING.md:195-197 and :279-280 ask for the line and scripts/release_check.py:133-150 checks it.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Add lines that name AUDIT-FIXES to the 0.34.0 changelog text (Fixed and Security).",
+            "status": "open",
+            "first_seen": "2026-12-29T07:39:48Z",
+            "seen_commit": "d3f8059e5b7ee685b7ab28c9127eaa4893a17a06",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "11126832a51a294584abadae98ceda0bfc8460254d17a0e88633735d77812159"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "AUDIT-FIXES",
+        "last_review": {
+          "commit": "d3f8059e5b7ee685b7ab28c9127eaa4893a17a06",
+          "spec_sha256": "941ce6e9f0daf4f5b168fb68676f2743531d5f5eaf19a237fe221ee188ef5095",
+          "ac_sha256": "0cbee3a7647628cf83b9da4ee61d8feec6a2df6d2ac90fca6a5dc9de4c4226fa",
+          "at": "2026-12-29T07:39:49Z",
+          "lenses": {
+            "security": "d3f8059e5b7ee685b7ab28c9127eaa4893a17a06",
+            "spec-compliance": "d3f8059e5b7ee685b7ab28c9127eaa4893a17a06"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "1.2": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
+            "1.3": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
+            "1.4": "e914421b0f5045760ff6b84cff639a9b9bb6d200"
+          },
+          "task_rounds": {
+            "1.2": [
+              {
+                "commit": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
+                "at": "2026-12-29T03:24:30Z"
+              }
+            ],
+            "1.3": [
+              {
+                "commit": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
+                "at": "2026-12-29T03:24:30Z"
+              }
+            ],
+            "1.4": [
+              {
+                "commit": "6e59d760ae8d2741ac87877f5c404d66b9709e25",
+                "at": "2026-12-29T03:24:31Z"
+              },
+              {
+                "commit": "e914421b0f5045760ff6b84cff639a9b9bb6d200",
+                "at": "2026-12-29T03:34:24Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
