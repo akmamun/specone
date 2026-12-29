@@ -9,7 +9,7 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
-## [0.34.0] - 2026-12-28
+## [0.34.0] - 2026-12-29
 
 ### Added
 
