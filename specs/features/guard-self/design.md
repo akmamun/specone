@@ -19,7 +19,7 @@ All guard changes stay in `guard.py`'s single linear pass; the owner-step change
 - AC02 (F21): `hook_file_write` also reads `_folder_targets`; a marked folder counts when a shared hook file below it (`.codex/hooks.json`, `.gemini/settings.json`) exists and holds the hook (`_holds_hook`).
 - AC01 (F26): `_copy_targets` and `_target_folder` skip the value of `-S`/`--suffix` (and of a bundle ending in a value letter) before reading `-t`.
 - AC07: `_launcher_file` normalizes an existing launcher (MODE, TARGET, version put back as placeholders) and rewrites it when its SHA-256 is in `SHIPPED_LAUNCHERS` and MODE and TARGET equal init's choice; any other differing launcher is kept with a `launcher_kept` warning. Each shipped template is a test fixture.
-- AC01, AC02 (amended 2026-12-29): `_folder_targets` marks the target of a clear `cp`, `mv`, `ln` or `git mv` as INTO, with the names it makes there; `_held_file` first applies today's folder rule and then drops the hit when the target is an existing folder and no made path is or holds a guarded file. An unclear source (`$`, a command, `/.`, `/`, a glob that matches such a name), `-T` or a copy run by `xargs` keeps the folder rule, so ordinary calls are only allowed again, never newly refused; after a link to a guarded folder is made in the same call, every copy into a folder keeps the folder rule.
+- AC01, AC02 (amended 2026-12-29): a strict allowlist. `_clear_copies` reads the raw call once and lists the `cp`, `mv`, `ln`, `git mv` (and PowerShell copy and move) commands made of plain words and a few options without a value, in a call with no nested string, loop, wrapper or earlier link. `_folder_targets` marks only their target as CLEAR, with the names they make; `_made_file` first applies the folder rule and drops the hit when no such name is, holds or links to a guarded file. Every other command keeps the folder rule as it was, so the change only turns a refusal into an allow.
 
 Rejected: protecting `.claude/settings.json` (non-goal); reading interpreter scripts (best effort).
 
@@ -75,7 +75,7 @@ None.
 - [x] 2.9 Folders that hold a shared hook file; value flags before `-t` (covers: GUARD-SELF-AC01, GUARD-SELF-AC02; reuse: _self_folder (plugin/cli/src/specone/guard.py:2190))
 - [x] 2.8 init rewrites older shipped launchers, warns `launcher_kept`; docs and History lines (covers: GUARD-SELF-AC07; reuse: _launcher_file (plugin/cli/src/specone/init.py:1503))
 - [x] 1.5 Write failing tests for a copy or move into a folder (covers: GUARD-SELF-AC01, GUARD-SELF-AC02; reuse: FinalCase (plugin/cli/tests/test_guard_self_final.py:26))
-- [x] 2.10 A clear copy into a folder counts by the paths it makes there (covers: GUARD-SELF-AC01, GUARD-SELF-AC02; reuse: _held_file (plugin/cli/src/specone/guard.py:2451))
+- [x] 2.10 A clear copy into a folder counts by the paths it makes there (covers: GUARD-SELF-AC01, GUARD-SELF-AC02; reuse: _held_file (plugin/cli/src/specone/guard.py:2591))
 
 ## Auto-replans
 

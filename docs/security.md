@@ -375,9 +375,13 @@ may not change the specone hook, add or change an entry in the specone
 hook's event, or write the file from a shell. It may not remove, move or
 copy over a folder that holds one of these files (such as `.specone`,
 `.github`, `.codex` or `.gemini`). A plain copy or move into such a folder
-(`cp a.json .`) is allowed when the names it makes there are clear and none
-of them is or holds a guarded file. A source such as `"$F"`, `dir/`,
-`dir/.` or `dir/*`, or a copy that `xargs` runs, is refused. An
+(`cp a.json .`) is allowed when none of the names it makes there is, holds or
+links to a guarded file. Only plain calls count: ordinary file names (quotes
+around a whole name are fine), a few options without a value (such as `-r`,
+`-f` and `-v`) before the names, and `*` or `?` in the last part of a name.
+Any other copy into such a folder is refused, for example with a variable, a
+backslash, `{a,b}`, `dir/` or `dir/.`, in a loop, behind `sudo` or `xargs`, or
+after a link made in the same call. Run the copy as its own command then. An
 unquoted `$(...)` before the folder (`cp $(ls) .`) is not caught. These git forms that bring back an old
 proof file or guard file are refused: `git checkout <rev> --` with a path
 (also without `--`), `git restore --source` with a revision, and a readable

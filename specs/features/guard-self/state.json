@@ -624,6 +624,23 @@
       "move_index": 43,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e9ae5ce0d98258b3ba3d91441c7f17d387e0f650",
+      "dirty": false,
+      "duration_s": 27.736,
+      "started_at": "2026-12-29T10:19:20Z",
+      "output_tail": "opy_is_clear_after_a_link) (command='ln -s b .; ln -s .codex x; cp -R payload/x .')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 53, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'specone' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC01_no_copy_is_clear_after_a_link (tests.test_guard_self_final.CopyIntoFolderTest.test_GUARD_SELF_AC01_no_copy_is_clear_after_a_link) (command=\"ln -s .codex x; sh -c 'cp -R payload/x .'\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 53, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'specone' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC01_no_copy_is_clear_after_a_link (tests.test_guard_self_final.CopyIntoFolderTest.test_GUARD_SELF_AC01_no_copy_is_clear_after_a_link) (command='cp -as .codex x; cp -R payload/x .')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 53, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'specone' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC01_no_copy_is_clear_after_a_link (tests.test_guard_self_final.CopyIntoFolderTest.test_GUARD_SELF_AC01_no_copy_is_clear_after_a_link) (command='mv payload/x .; cp -R other/x .')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 53, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'specone' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC01_no_copy_is_clear_after_a_link (tests.test_guard_self_final.CopyIntoFolderTest.test_GUARD_SELF_AC01_no_copy_is_clear_after_a_link) (command='cp -a payload/x .; cp -R other/X .')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 53, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'specone' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC01_other_commands_keep_the_folder_rule (tests.test_guard_self_final.CopyIntoFolderTest.test_GUARD_SELF_AC01_other_commands_keep_the_folder_rule) (command='rm -r -iv .github -f')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 53, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'specone' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC01_other_commands_keep_the_folder_rule (tests.test_guard_self_final.CopyIntoFolderTest.test_GUARD_SELF_AC01_other_commands_keep_the_folder_rule) (command='rm -r -Iv .codex')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 53, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'specone' not found in ''\n\n----------------------------------------------------------------------\nRan 23 tests in 26.353s\n\nFAILED (failures=24)\nFAILED: 1 of 5 modules failed (5 modules, 139 tests, 5 workers (load 8.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 45,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
