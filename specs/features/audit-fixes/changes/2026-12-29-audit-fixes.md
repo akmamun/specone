@@ -27,11 +27,11 @@
 ## Decisions made during the work
 
 - The first version of the wider mask could leave the next secret on the line readable (F2 major, F3 minor). The old pattern runs first again and the wide one last; a test covers it.
-- AC04 stays as the owner approved it. These forms are not masked and are listed under Known gaps in `docs/security.md`: a default in `os.environ.get(...)`, Go `const <name> string =`, and a type written `str|None` with no spaces.
+- AC04 was amended on 2026-12-29 with the owner's approval: a default in `os.environ.get(...)`, Go `const <name> string =` and a type written `str|None` are masked too.
 - `docs/security.md` and `docs/cli-json.md` were corrected after review (F5, F6).
 - Waivers: none. Forced moves: none.
 
 ## Follow-ups
 
-- F4 (minor) stays open: in `log("token:", user, password="<value>")` the older mask pattern takes the closing quote after `token:` as the start of a value, so the password stays readable. It was so before this change. It is listed under Known gaps in `docs/security.md`.
-- F7 (minor) is recorded as open: the changelog did not name this spec yet. The commit right after the done commit adds the 0.34.0 lines, because the done commit leaves `CHANGELOG.md` out.
+- F4 (minor) is fixed: in `log("token:", user, password="<value>")` the password is masked.
+- F7 (minor) is fixed: `CHANGELOG.md` names this spec.

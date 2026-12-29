@@ -268,8 +268,9 @@ in Codex, Copilot CLI and Gemini CLI.
   such as `DB_PASS`, which SECRET-MASK left out by design.
 - AC05 replaces a longer list of commands that can create a file next to the
   launcher (release audit SEC-06, FA-07): with it such a file has no effect.
-  GUARD-PROSE-AC07 refuses `touch` there as well. `specone.cmd` stays as it
-  is; the launcher's Python part protects that path too.
+  GUARD-PROSE-AC07 refuses `touch` there as well. In `specone.cmd`
+  the launcher's Python part protects that path too; CLI-INIT-AC05 starts
+  Python there by its full path (see its History, 2026-12-29).
 - Masking stays one bounded pass per form: bounded names and types, no nested
   repeats. A test feeds 1 MB of near matches of the new forms, and masking
   ends within 5 seconds of CPU time.
