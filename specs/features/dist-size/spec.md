@@ -30,6 +30,9 @@ packages) and a shallow submodule (a `git clone --depth 1` that the
 submodule adopts, and `submodule.<name>.shallow`). Ideas checked and left out are listed under
 Constraints and non-goals.
 
+Comments and docstrings in the shipped Python files are about 500 KB that an
+install never uses, so `dist` leaves them out (AC06).
+
 ## Expected outcome
 
 | Measure | Before (v0.32.0) | After |
@@ -141,26 +144,28 @@ one commit per branch tip, not one commit in all); and this spec's tests.
 
 ### DIST-SIZE-AC06: Shipped Python has no developer text
 
-- **Given** a commit whose Python files under `plugin/` have comments and
-  docstrings
+- **Given** a commit whose `*.py` files under `plugin/` that ship have
+  comments and docstrings
 - **When** `make dist` builds the `dist` tree
-- **Then** in each of these files on `dist`, comments and the docstrings of
-  functions and classes are empty; a `#!` line and the docstring at the top
-  of the file stay
+- **Then** in each of these files on `dist`, comments are removed and each
+  docstring of a function or class is the one-character text `"."`, with
+  its line breaks kept as blank lines; a `#!` line and the docstring at the
+  top of the file stay
 - **And** every statement keeps its line number, so an error message points
   to the same line as in the repository
 - **And** before it writes a file, the build compares the program (the
-  Python syntax tree without docstrings) and the line number of every
+  Python syntax tree, docstring texts left out) and the line number of every
   statement with the source file; when they differ or the file cannot be
-  read as Python, it stops with exit 1, names the file and makes no `dist`
-  commit
+  read as Python, it exits 1, names the file and makes no `dist` commit
 - **And** `scripts/dist.py size` measures this tree, and the source files in
-  the repository and on a release tag stay as they are (uv and pipx installs
-  from a tag get them in full)
-- **And** `make dist-test` runs the CLI test suite against the shipped
-  Python files, and `make release-check` runs it as the part `dist-test`
-  after `dist-size`; tests that read the text of the source files are named
-  in one list with a reason each, and are left out
+  the repository and on a release tag stay as they are
+- **And** `make dist-test` copies the repository at `HEAD` to a temporary
+  folder, puts the `dist` form of these files there, runs the CLI test suite
+  in it and exits 1 when a test fails; the working tree is not changed.
+  Tests that read the text of source files are left out by one list that
+  gives a reason for each
+- **And** `make release-check` runs it as the part `dist-test`, after
+  `dist-size` and before `changelog`, in the run order and the summary order
 
 ## Constraints and non-goals
 
@@ -182,6 +187,12 @@ one commit per branch tip, not one commit in all); and this spec's tests.
 - No change to how `specone init` decides or writes, to the shipped
   other-tool skill copies, or to the CLI package that uv and pipx build
   from a tag.
+- AC06 amends RELEASE-CHECK-AC01 and AC02 (the part `dist-test`) by an
+  `Amended by DIST-SIZE` History line, written by the build.
+- AC06: files without a `.py` name, such as `plugin/cli/bin/specone` and
+  `launcher.tmpl`, ship as they are. The docstring is not empty, because
+  Python builds a text of its own for a dataclass with an empty one, which
+  slows the start.
 - AC06 changes no prompt: skills, agents, templates and other text files
   ship as they are. The full Python source is on the release tag, and each
   `dist` commit names the commit it was built from. The budget stays 185
