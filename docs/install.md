@@ -398,13 +398,13 @@ Spec-aware PR review: the free [review Action](https://github.com/visieai/specon
 `specone init --audit-schedule` adds a weekly `specone audit` workflow that
 keeps one open issue with the advisories. GitHub pauses scheduled workflows
 in a public repository after 60 days without activity.
-[Details](guide.md#weekly-dependency-check).
+[Details](review-pull-requests.md#weekly-dependency-check).
 
 ### Pull request check
 
 `specone init --pr-check` adds a workflow that runs
 `specone validate --require-tests` on each pull request.
-[Details](guide.md#pull-request-check).
+[Details](review-pull-requests.md#pull-request-check).
 
 ## Spec Kit and Superpowers
 

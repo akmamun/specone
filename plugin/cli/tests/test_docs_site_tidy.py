@@ -480,7 +480,8 @@ class HomePageAC06(unittest.TestCase):
     def test_DOCS_SITE_TIDY_AC06_no_list_no_edit_sentence(self) -> None:
         # DOCS-SITE-TIDY-AC06: no "On this site" list, no edit-in-a-pull-request sentence.
         self.assertNotIn("On this site", self.text)
-        self.assertNotIn("pull request", self.text.lower())
+        # The AC bans a sentence on editing docs/, not the menu name "Review pull requests".
+        self.assertNotRegex(flat(self.text).lower(), r"edit the file|edit `?docs/|to change a page")
         self.assertLessEqual(len(non_empty(self.text)), 40)
         shared = set(headings(self.text)) & set(headings(readme()))
         self.assertEqual(shared, set())

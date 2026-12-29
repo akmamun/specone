@@ -618,6 +618,23 @@
       "move_index": 24,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DOCS-PLAIN",
+      "command_sha256": "6f3daaac57b361bba87c632dda52713894744554e20b5b2ef63c2629a2bb174a",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "210df16e0d32b22f8f0e40b80bef93b01f6eff34",
+      "dirty": false,
+      "duration_s": 1.508,
+      "started_at": "2026-12-29T12:15:48Z",
+      "output_tail": "s differ: [\"docs/index.md: 'docs/guide.md' moved to [45 chars]md'\"] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n\"docs/index.md: 'docs/guide.md' moved to mkdocs.yml, which lacks 'How it works: guide.md'\"\n\n+ []\n- [\"docs/index.md: 'docs/guide.md' moved to mkdocs.yml, which lacks 'How it \"\n-  \"works: guide.md'\"] : \ndocs/index.md: 'docs/guide.md' moved to mkdocs.yml, which lacks 'How it works: guide.md'\n\n======================================================================\nFAIL: test_DOCS_PLAIN_AC04_install_links_go_straight_to_the_ci_text (tests.test_docs_plain.PlainRewriteTest.test_DOCS_PLAIN_AC04_install_links_go_straight_to_the_ci_text) (anchor='weekly-dependency-check')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_plain.py\", line 856, in test_DOCS_PLAIN_AC04_install_links_go_straight_to_the_ci_text\n    self.assertIn(f\"docs/review-pull-requests.md#{anchor}\", links)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'docs/review-pull-requests.md#weekly-dependency-check' not found in {'docs/security.md#what-the-audit-checks', 'docs/install.md#team-git-submodule', 'docs/guide.md#pull-request-check', 'docs/guide.md', 'https://github.com/visieai/specone/blob/main/plugin/cli/src/specone/templates/AGENTS.md', 'docs/troubleshooting.md#prompt-suggestion-missing', 'https://github.com/visieai/specone/blob/main/docs/proposals/2026-12-08-native-plugins.md', 'docs/install.md#supported-ai-tools', 'docs/guide.md#weekly-dependency-check', 'https://github.com/visieai/specone/blob/main/review/README.md', 'docs/install.md#upgrade', 'docs/install.md#remove', 'https://github.com/visieai/specone/blob/main/SECURITY.md', 'https://github.com/visieai/specone/blob/main/plugin/integrations/speckit/README.md', 'docs/troubleshooting.md#is-my-email-stored', 'docs/troubleshooting.md#remove-specone-from-a-project', 'docs/troubleshooting.md#skill-folders-and-init-warnings', 'docs/troubleshooting.md', 'docs/security.md#secret-files'}\n\n======================================================================\nFAIL: test_DOCS_PLAIN_AC04_install_links_go_straight_to_the_ci_text (tests.test_docs_plain.PlainRewriteTest.test_DOCS_PLAIN_AC04_install_links_go_straight_to_the_ci_text) (anchor='pull-request-check')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_plain.py\", line 856, in test_DOCS_PLAIN_AC04_install_links_go_straight_to_the_ci_text\n    self.assertIn(f\"docs/review-pull-requests.md#{anchor}\", links)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'docs/review-pull-requests.md#pull-request-check' not found in {'docs/security.md#what-the-audit-checks', 'docs/install.md#team-git-submodule', 'docs/guide.md#pull-request-check', 'docs/guide.md', 'https://github.com/visieai/specone/blob/main/plugin/cli/src/specone/templates/AGENTS.md', 'docs/troubleshooting.md#prompt-suggestion-missing', 'https://github.com/visieai/specone/blob/main/docs/proposals/2026-12-08-native-plugins.md', 'docs/install.md#supported-ai-tools', 'docs/guide.md#weekly-dependency-check', 'https://github.com/visieai/specone/blob/main/review/README.md', 'docs/install.md#upgrade', 'docs/install.md#remove', 'https://github.com/visieai/specone/blob/main/SECURITY.md', 'https://github.com/visieai/specone/blob/main/plugin/integrations/speckit/README.md', 'docs/troubleshooting.md#is-my-email-stored', 'docs/troubleshooting.md#remove-specone-from-a-project', 'docs/troubleshooting.md#skill-folders-and-init-warnings', 'docs/troubleshooting.md', 'docs/security.md#secret-files'}\n\n----------------------------------------------------------------------\nRan 27 tests in 0.661s\n\nFAILED (failures=3, skipped=1)\nFAILED: 1 of 2 modules failed (2 modules, 50 tests, 5 workers (load 15.0 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 30,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

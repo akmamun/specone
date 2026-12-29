@@ -240,6 +240,23 @@
       "move_index": 17,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DOCS-SITE-TIDY",
+      "command_sha256": "2aa89161168b2adf7c4daa7234b5d23736388666914d1b8a7575545264afd374",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "210df16e0d32b22f8f0e40b80bef93b01f6eff34",
+      "dirty": false,
+      "duration_s": 2.01,
+      "started_at": "2026-12-29T12:15:46Z",
+      "output_tail": "_DOCS_PLAIN_AC04_install_links_go_straight_to_the_ci_text) (anchor='pull-request-check')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_plain.py\", line 856, in test_DOCS_PLAIN_AC04_install_links_go_straight_to_the_ci_text\n    self.assertIn(f\"docs/review-pull-requests.md#{anchor}\", links)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'docs/review-pull-requests.md#pull-request-check' not found in {'docs/troubleshooting.md#prompt-suggestion-missing', 'https://github.com/visieai/specone/blob/main/plugin/cli/src/specone/templates/AGENTS.md', 'docs/troubleshooting.md#remove-specone-from-a-project', 'https://github.com/visieai/specone/blob/main/review/README.md', 'docs/guide.md#weekly-dependency-check', 'docs/troubleshooting.md', 'docs/install.md#supported-ai-tools', 'https://github.com/visieai/specone/blob/main/docs/proposals/2026-12-08-native-plugins.md', 'docs/troubleshooting.md#is-my-email-stored', 'docs/guide.md', 'https://github.com/visieai/specone/blob/main/plugin/integrations/speckit/README.md', 'docs/install.md#team-git-submodule', 'docs/security.md#what-the-audit-checks', 'docs/troubleshooting.md#skill-folders-and-init-warnings', 'docs/install.md#remove', 'docs/security.md#secret-files', 'https://github.com/visieai/specone/blob/main/SECURITY.md', 'docs/guide.md#pull-request-check', 'docs/install.md#upgrade'}\n\n----------------------------------------------------------------------\nRan 27 tests in 0.965s\n\nFAILED (failures=3, skipped=1)\n==== FAILED cli: tests.test_docs_site_tidy (exit 1) ====\n............F.............................\n======================================================================\nFAIL: test_DOCS_SITE_TIDY_AC07_menu_is_the_nav_list (tests.test_docs_site_tidy.MenuAC07.test_DOCS_SITE_TIDY_AC07_menu_is_the_nav_list)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_site_tidy.py\", line 495, in test_DOCS_SITE_TIDY_AC07_menu_is_the_nav_list\n    self.assertEqual(entries, NAV)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: Lists differ: [('Ho[178 chars], [('Guide', 'guide.md'), ('Spec format', 'spe[331 chars]')])] != [('Ho[178 chars], [('Build a feature', 'build-a-feature.md'), [550 chars]')])]\n\nFirst differing element 2:\n('Guide', [('Guide', 'guide.md'), ('Spec format', 'spec-format.md')])\n('Guide', [('Build a feature', 'build-a-feature.md'), [229 chars]d')])\n\nDiff is 964 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 42 tests in 0.419s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_docs_site (exit 1) ====\n........F...........\n======================================================================\nFAIL: test_DOCS_SITE_AC02_menu_order_and_files_exist (tests.test_docs_site.MenuTest.test_DOCS_SITE_AC02_menu_order_and_files_exist)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_site.py\", line 255, in test_DOCS_SITE_AC02_menu_order_and_files_exist\n    self.assertEqual(nav_entries(self.text), NAV)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [('Ho[178 chars], [('Guide', 'guide.md'), ('Spec format', 'spe[331 chars]')])] != [('Ho[178 chars], [('Build a feature', 'build-a-feature.md'), [550 chars]')])]\n\nFirst differing element 2:\n('Guide', [('Guide', 'guide.md'), ('Spec format', 'spec-format.md')])\n('Guide', [('Build a feature', 'build-a-feature.md'), [229 chars]d')])\n\nDiff is 964 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 20 tests in 0.939s\n\nFAILED (failures=1)\nFAILED: 3 of 7 modules failed (7 modules, 200 tests, 5 workers (load 15.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 23,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
