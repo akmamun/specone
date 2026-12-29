@@ -256,6 +256,7 @@ class VariableCliTest(unittest.TestCase):
         for command in (
             "P=specone",
             'SRC=plugin/cli/src/specone; pytest "$SRC"',
+            'SRC=plugin/cli/src/specone; env -C "$SRC" "$PY" -m pytest',
             "PYTHONPATH=src python3 -m pytest",
             '"$P" next',
             '"$P" approve --help',

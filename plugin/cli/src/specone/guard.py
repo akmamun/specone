@@ -1839,6 +1839,7 @@ WRAPPERS = frozenset(
 )  # fmt: skip
 # GUARD-GAPS-TWO-AC05: more runners, counted as wrappers only in the variable scan (review F9).
 VARIABLE_WRAPPERS = WRAPPERS | {"doas", "setsid"}
+FOLDER_FLAGS = ("-C", "--chdir")  # wrapper flags whose value is never the program
 RUN_WRAPPERS = frozenset({"uv", "pipx", "poetry"})  # followed by `run`
 # Shell words that come before a command: `if x; then rm y; fi`, `{ rm y; }`, `! rm y`.
 KEYWORDS = frozenset({"if", "then", "else", "elif", "while", "until", "do", "!", "{", "builtin"})
@@ -2043,6 +2044,7 @@ def _runs_variable(words: list[str], names: Container[str], prefix: list[str]) -
     return any(
         (name := _variable_name(words[index])) in names or (name in prefix and first < index)
         for index in seen
+        if index == 0 or words[index - 1] not in FOLDER_FLAGS
     )
 
 
