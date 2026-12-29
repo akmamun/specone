@@ -240,6 +240,12 @@ The detailed log of how 0.1.0 was built is in
   past the hook's time limit. Behind a wrapper only the program it runs
   counts (`time grep -rn rm .` is allowed), and a `cd` in a group, a pipe or
   one that can fail no longer hides a write (GUARD-SELF, GUARD-SHELL).
+- The guard also reads commands behind `stdbuf`, `ionice` and `busybox`, the
+  files that `curl`, `wget`, `sort`, `tar`, `unzip`, `mkdir`, `mktemp`,
+  `patch` and `find` write, rollbacks with a path list, and patches applied
+  from another folder; an unreadable path word no longer skips the secret
+  check. A quoted heredoc joined to its redirect (`cat <<'EOF'>notes.md`) is
+  read as notes. `docs/security.md` lists the gaps that stay (GUARD-CLOSE).
 
 ### Evals
 
