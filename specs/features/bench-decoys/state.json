@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "BENCH-DECOYS",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -122,6 +122,15 @@
       "at": "2026-12-29T14:27:19Z",
       "by": "specone",
       "note": "tests first",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T14:44:54Z",
+      "by": "specone",
+      "note": "green run recorded",
       "rework": false,
       "forced": false
     }
