@@ -794,9 +794,9 @@ the commit that was HEAD when the small-fix agent started. Schema:
   replaced, or `test` narrowed to the spec's test files (AUDIT-FIXES-AC01). A
   front matter `test` that differs from the app's `test` does not count.
 - No command counts (`run_command`) while `.specone/config.toml` or the
-  spec's `spec.md` differs from HEAD. An untracked, git-ignored,
-  skip-worktree or assume-unchanged file and a failed `git` call are checked
-  the same way.
+  spec's `spec.md` differs from HEAD. These also count as different: a file
+  that is untracked or git-ignored, a file changed while it is marked
+  skip-worktree or assume-unchanged, and a failed `git` call.
 - `fix_ok` is true only when `proof_ok` is true and the uncommitted changes
   (tracked and untracked, across the whole git repo, also outside a project
   in a subfolder, besides the spec folder's `state.json`, `metrics.json` and

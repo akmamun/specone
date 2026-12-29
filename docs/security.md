@@ -640,6 +640,16 @@ These gaps remain. Each one has a control that holds when the tool does not.
 - `chmod` on a folder that holds the launcher or `.github/hooks/specone.json`
   (such as `.github/hooks`) is allowed; only `chmod` on those
   files and on `.specone/bin/` is refused. `ls -ld` shows a changed mode.
+- specone masks secret values in saved text, such as test output, by pattern.
+  A plain password (not a known token format) can stay readable in these
+  forms. Use made-up values in tests, and read the pull request diff of
+  `state.json` before you merge.
+    - A default inside a call:
+      `password = os.environ.get("DB_PASSWORD", "<value>")`.
+    - A Go constant with a type: `const dbPassword string = "<value>"`.
+    - A type written with `|` and no spaces: `password: str|None = "<value>"`.
+    - A label that ends in a colon inside quotes, earlier on the same line:
+      `log("token:", user, password="<value>")`.
 
 ### Narrow secret reads with the Claude Code sandbox
 

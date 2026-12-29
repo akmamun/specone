@@ -139,7 +139,7 @@ class MaskTableAC05Test(unittest.TestCase):
             return [(p.pattern, p.flags) for p, _r in module._MASK_PASSES]
 
         self.assertEqual(table(cli_secrets), table(action))
-        self.assertEqual(len(table(cli_secrets)), 9)
+        self.assertEqual(len(table(cli_secrets)), 13)
 
     def test_MINOR_CLEANUP_AC05_results_unchanged(self) -> None:
         samples = (
