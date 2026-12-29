@@ -91,12 +91,15 @@ be removed once nothing runs in them (`git worktree remove`, `git branch
   SHARED-TREE F5 and F9 (the `specs_dir = "."` rule is in its History),
   QUESTIONS-ONCE F1, audit PL-07, N-8 and N-11, the slow response headers of
   the review Action and the unmasked command of `specone pr`.
-- Still open: the guard items GUARD-PROSE F20, audit N-5, N-6 and N-9 (guard
-  track); AUDIT-FIXES F4 and audit N-10 (masking forms, AUDIT-FIXES-AC04
-  proposal); REVIEW-COST F16 and
-  DEV-PORTABLE F11 (each needs an AC change, wording proposed); and the findings the owner
-  accepted without a waiver record: GUARD-SELF F16, GUARD-GAPS-THREE F10,
-  MINOR-CLEANUP F4.
+- Still open: the guard items GUARD-PROSE F20, GUARD-GAPS-THREE F7 (an
+  inherited `GIT_ICASE_PATHSPECS`), the new MINOR-CLEANUP finding on a shell
+  word after an option, audit N-5, N-6 and N-9 (guard track); AUDIT-FIXES F4
+  and audit N-10 (masking forms, AUDIT-FIXES-AC04 proposal); REVIEW-COST F16,
+  DEV-PORTABLE F11 and F12 and SECRET-MASK F3 (each needs an AC change); a
+  relative `PATH` entry in the Windows launcher (nit, not run on Windows);
+  OWNER-INPUT F4 (only the write forms that the guard cannot read are left);
+  and two findings the owner accepted without a waiver record: GUARD-SELF F16
+  and MINOR-CLEANUP F4.
 
 ### Left for later from PR #165 (proposals needed, frozen ACs)
 

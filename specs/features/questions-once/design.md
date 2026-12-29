@@ -9,7 +9,7 @@ None.
 Keep `plugin/skills/spec/questions.md` as the one rule file. Delete the other
 eight copies and point each asking file at it: plugin skills name
 `${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md`; the portable render in
-`scripts/dist.py` rewrites that reference to `../specone-spec/questions.md`
+`plugin/cli/src/specone/tools.py` rewrites that reference to `../specone-spec/questions.md`
 for the `specone-*` copies, so `make skills` writes one copy in
 `specone-spec/`. Init already writes every `specone-*` skill together; a test
 proves the link resolves after `specone init --tools codex`. Rejected: a

@@ -17,7 +17,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from specone import branch
-from specone.command import Result, Subparsers, add_command
+from specone.command import Result, SpeconeError, Subparsers, add_command
 from specone.project import Project
 from specone.secrets import find_program, git, git_text, mask_secret_values, read_text_bounded
 from specone.state import find_spec, load_state, local_file, write_text_atomic
@@ -99,7 +99,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         if data["commands"] and masked != text:  # never a command that sends a secret value
             try:
                 write_text_atomic(local_file(project, f"{spec_id}.pr.md"), masked)
-            except OSError as err:
+            except (OSError, SpeconeError) as err:
                 data["commands"] = [c for c in data["commands"] if "gh pr create" not in c]
                 lines.append(f"cannot write the masked text for the pull request: {err}")
         if data["commands"]:

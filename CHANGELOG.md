@@ -156,8 +156,10 @@ The detailed log of how 0.1.0 was built is in
   names. Your own filters and the standard Git LFS commands still run, but
   Git LFS gets no `lfs.extension.` program of the repository
   (SECRETS-HARDEN-TWO).
-- The Windows launcher starts Python by its full path from `PATH`, never a
-  `py` or `python` file in the current folder (CLI-INIT).
+- The Windows launcher starts Python by its full path from `PATH`, and no
+  longer looks for `py` or `python` in the current folder first (CLI-INIT).
+  An existing project keeps its `.specone/bin/specone.cmd`: delete it and run
+  `specone init` to get the new one.
 - The built-in secret list grows from 45 to 55 patterns, including
   `*.env`, `.dev.vars`, `local.settings.json`, Google application default
   credentials and `.codex/auth.json`; allow a harmless file with `!<path>`
