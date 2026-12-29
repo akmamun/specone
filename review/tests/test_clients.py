@@ -68,6 +68,10 @@ class FakeResponse:
     def read(self) -> bytes:
         return self._data
 
+    def read1(self, _size: int) -> bytes:
+        data, self._data = self._data, b""
+        return data
+
 
 class ScriptedApi:
     """A `urlopen` replacement: answers each request from `script` in order.

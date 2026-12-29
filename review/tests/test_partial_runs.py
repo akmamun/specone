@@ -51,6 +51,7 @@ import urllib.request
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, ClassVar
 from unittest import mock
 
@@ -421,6 +422,81 @@ class PostJsonErrorTest(unittest.TestCase):
             with self.subTest(error=type(error).__name__):
                 err = self.post(error)
                 self.assertIsNone(err.status)
+
+
+class SlowReply(FakeResponse):
+    """A reply that arrives one byte at a time, `step` seconds apart on a fake clock."""
+
+    def __init__(self, data: bytes, step: float) -> None:
+        super().__init__(None)
+        self._data = data
+        self.step = step
+        self.now = 0.0
+        self.timeouts: list[float] = []
+        self.length: int | None = None  # the `Content-Length`
+        # Where `http.client` keeps the socket of a reply.
+        sock = SimpleNamespace(settimeout=self.timeouts.append)
+        self.fp = SimpleNamespace(raw=SimpleNamespace(_sock=sock))
+
+    def monotonic(self) -> float:
+        return self.now
+
+    def read1(self, _size: int) -> bytes:
+        self.now += self.step
+        byte, self._data = self._data[:1], self._data[1:]
+        return byte
+
+
+class PostJsonDeadlineTest(unittest.TestCase):
+    """PARTIAL-RUNS-AC01: 120 seconds for the whole call, on a fake clock."""
+
+    def slow(self, data: bytes, step: float) -> SlowReply:
+        reply = SlowReply(data, step)
+        self.enterContext(mock.patch("urllib.request.urlopen", mock.Mock(return_value=reply)))
+        self.enterContext(mock.patch.object(llm, "time", reply))
+        return reply
+
+    def test_PARTIAL_RUNS_AC01_trickling_reply_ends_at_the_deadline(self) -> None:
+        reply = self.slow(b'{"ok": 1}', 50.0)
+        with self.assertRaises(LlmError) as caught:
+            post_json(f"{API}/v1/messages", {}, {})
+        self.assertIsNone(caught.exception.status)
+        # Each read may wait only for what is left of the 120 seconds.
+        self.assertEqual(reply.timeouts, [120.0, 70.0, 20.0])
+
+    def test_PARTIAL_RUNS_AC01_slow_reply_within_the_deadline_is_read_whole(self) -> None:
+        self.slow(b'{"ok": 1}', 1.0)
+        self.assertEqual(post_json(f"{API}/v1/messages", {}, {}), {"ok": 1})
+
+    def test_PARTIAL_RUNS_AC01_body_shorter_than_its_length_is_retryable(self) -> None:
+        # The connection closed before `Content-Length` bytes came, even at the first read.
+        for data in (b"", b'{"ok": 1}'):
+            with self.subTest(data=data):
+                reply = self.slow(data, 1.0)
+                reply.length = 50
+                with self.assertRaises(LlmError) as caught:
+                    post_json(f"{API}/v1/messages", {}, {})
+                self.assertIsNone(caught.exception.status)
+
+    def test_PARTIAL_RUNS_AC01_trickling_reply_is_retried_like_a_timeout(self) -> None:
+        # Each call gets 3 bytes in its 120 seconds; the body outlasts all 4 calls.
+        reply = self.slow(b'{"content": [], "usage": {}}', 50.0)
+        sleeps = Sleeps()
+        client = RetryingClient(llm.AnthropicClient("sk", API, "m"), sleep=sleeps)
+        with self.assertRaises(LlmError) as caught:
+            client.complete(REQUEST)
+        self.assertIsNone(caught.exception.status)
+        self.assertEqual(reply.timeouts, [120.0, 70.0, 20.0] * 4)
+        self.assertEqual(sleeps.seconds, [2.0, 4.0, 8.0])
+
+    def test_PARTIAL_RUNS_AC01_too_deeply_nested_body_is_llm_error(self) -> None:
+        self.slow(b"[[", 1.0)
+        with (
+            mock.patch.object(json, "loads", side_effect=RecursionError("deep")),
+            self.assertRaises(LlmError) as caught,
+        ):
+            post_json(f"{API}/v1/messages", {}, {})
+        self.assertIsNone(caught.exception.status)
 
 
 class RetryingClientTest(unittest.TestCase):
@@ -1166,7 +1242,7 @@ class SizeCapRunTest(PartialRunCase):
 
 
 class ConnectionReset:
-    """A reply whose `read()` fails the way a reset connection does."""
+    """A reply whose `read1()` fails the way a reset connection does."""
 
     def __init__(self, error: BaseException) -> None:
         self.error = error
@@ -1177,7 +1253,7 @@ class ConnectionReset:
     def __exit__(self, *exc: object) -> None:  # noqa: D105
         return None
 
-    def read(self) -> bytes:
+    def read1(self, _size: int) -> bytes:
         raise self.error
 
 
@@ -1186,10 +1262,10 @@ class RawResponse(ConnectionReset):
 
     def __init__(self, body: bytes) -> None:
         super().__init__(AssertionError("unused"))
-        self.body = body
+        self.body = io.BytesIO(body)
 
-    def read(self) -> bytes:
-        return self.body
+    def read1(self, size: int) -> bytes:
+        return self.body.read(size)
 
 
 class PostJsonBrokenReplyTest(unittest.TestCase):

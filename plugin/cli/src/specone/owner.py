@@ -185,7 +185,7 @@ BUILDERS: dict[str, Callable[[str], list[str]]] = {
 def _parse(action: str, argv: list[str]) -> argparse.Namespace:
     """Parses argv with the CLI command's own parser, so its checks and defaults apply."""
     from specone import approve, audit, findings  # the commands' own register functions
-    from specone.cli import _Parser
+    from specone.cli import _Parser, read_free_text
 
     parser = _Parser(prog="specone")
     subparsers = cast(Subparsers, parser.add_subparsers(dest="command", parser_class=_Parser))
@@ -193,9 +193,11 @@ def _parse(action: str, argv: list[str]) -> argparse.Namespace:
     audit.register(subparsers)
     findings.register(subparsers)
     try:
-        return parser.parse_args(argv)
+        inner = parser.parse_args(argv)
+        read_free_text(inner)  # STATE-SIZE-AC01, AC03: the checks `cli.main` makes
     except UsageError as err:
         raise _bad(action, str(err)) from err
+    return inner
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:

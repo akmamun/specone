@@ -24,6 +24,7 @@ from types import ModuleType
 from typing import Any
 from unittest import mock
 
+from specone.command import SpeconeError
 from specone.spec import SPEC_ID_MAX_LEN, SPEC_ID_RE
 from tests.adopt_support import (
     AUTH_SPEC,
@@ -688,6 +689,8 @@ class RerunTests(AdoptCase):
             "item not object": bad(lambda d: d["specs"][0]["items"].append(3)),
             "no tool": bad(lambda d: d["specs"][0].update(tool="bmad")),
             "array": "[]",
+            "no adopted_on": bad(lambda d: d["specs"][0]["items"][0].pop("adopted_on")),
+            "adopted_on not text": bad(lambda d: d["specs"][0]["items"][0].update(adopted_on=3)),
         }
         for name, text in cases.items():
             with self.subTest(name):
@@ -698,6 +701,16 @@ class RerunTests(AdoptCase):
                 self.assertEqual(payload["schema"], "specone.error/1")
                 self.assertIn("mapping_invalid", payload["error"])
                 self.assertEqual(tree(root), before)
+
+    def test_ADOPT_AC03_too_deeply_nested_mapping_is_invalid(self) -> None:
+        # ADOPT-AC03: newer Pythons parse deep nesting, so the parser's error is raised here.
+        root = self.project({MAPPING: "[]"})
+        mod = adopt_module()
+        with (
+            mock.patch.object(mod.json, "loads", side_effect=RecursionError("deep")),
+            self.assertRaisesRegex(SpeconeError, "mapping_invalid"),
+        ):
+            mod.load_mapping(root / MAPPING)
 
     def test_ADOPT_AC03_second_run_byte_identical(self) -> None:
         root = self.project({SK_AUTH: AUTH_SPEC, SK_EXPORT: EXPORT_SPEC, SP_LOGIN: LOGIN_PLAN})

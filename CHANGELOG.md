@@ -125,6 +125,10 @@ The detailed log of how 0.1.0 was built is in
   the ID; two `specone audit waive` runs at once keep both waivers; file
   writes no longer set the process umask to 0 (FIX-BATCH-SIX).
 - Open minor review findings closed: a lone PowerShell `=#` no longer hides code, init skips file links, the review summary notes text cut at an open key line, and docs, skill and knowledge slips (MINOR-CLEANUP).
+- `specone pr` refuses a `pr.md` that is a link, too large or not UTF-8,
+  and masks secret values in the pull request title and body (FLOW-SHIP).
+- The review Action gives each model call 120 seconds in total: a reply that
+  trickles in is retried like a timeout (PARTIAL-RUNS).
 
 ### Security
 

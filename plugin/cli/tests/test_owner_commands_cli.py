@@ -271,6 +271,22 @@ class OwnerFindingsAC01Test(CloseCase):
                 self.assertIn("/specone:waive", err)
                 self.assertEqual(snapshot(root), before)
 
+    def test_STATE_SIZE_AC01_owner_waive_checks_the_reason(self) -> None:
+        # STATE-SIZE-AC01, STATE-SIZE-AC03: the owner step refuses the reasons that
+        # `specone findings waive` and `specone audit waive` refuse; nothing changes.
+        root = self.with_findings()
+        before = snapshot(root)
+        for start in (f"{DEMO} F1 wont-fix", "GHSA-aaaa-bbbb-cccc"):
+            for reason, problem in (
+                ("x" * 10_001, "text is 10,001 characters; the limit is 10,000"),
+                ("ok \x1b[2J", "holds a control character (U+001B)"),
+            ):
+                with self.subTest(start=start, problem=problem):
+                    code, out, err = owner(root, "waive", f"{start} {reason}\n")
+                    self.assertEqual(code, 2, (out[:500], err[:500]))
+                    self.assertIn(f"--reason: {problem}", err)
+                    self.assertEqual(snapshot(root), before)
+
 
 class LauncherAC02Test(ApproveCase):
     """OWNER-COMMANDS-AC02 (owner decision): the project launcher runs the owner step."""
