@@ -228,7 +228,8 @@ titled output blocks and an edit link. All of it uses MkDocs Material
   link to `#supported-ai-tools`; `## How specone fits with other spec
   tools` with its `docs/comparison.md` link (DOCS-SITE-MORE-AC06);
   `## Check every pull request` with `--audit-schedule`, "60 days" and the
-  pause (SCHEDULED-AUDIT-AC04); `## Versions` that `docs/contract.md`
+  pause (SCHEDULED-AUDIT-AC04); `## What you can do` with a table of one row
+  per task, each with a link to its docs page and its command; `## Versions` that `docs/contract.md`
   links; and the docs site link
 - **And** the README headings that docs pages link stay: `#quick-start`,
   `#where-you-type-what`, `#commands`, `#supported-ai-tools`,
@@ -414,8 +415,8 @@ titled output blocks and an edit link. All of it uses MkDocs Material
     Home (`index.md`), Install (`install.md`), Get started ..." becomes
     AC07's menu; "`docs/index.md` links to every menu page" (and
     DOCS-SITE-AC02's "links to every other menu page") becomes: links
-    Quick start, Install, Commands and the README (AC06); the sidebar
-    lists the rest.
+    Quick start, Install, Commands, the pages of the "Choose a task" table
+    and the README (AC06); the sidebar lists every page.
   - DOCS-SITE-MORE-AC02: "one fenced example output block whose first line
     is a comment naming a recorded file" becomes a block titled "CLI
     output" with the source in an HTML comment right before it (AC10).
