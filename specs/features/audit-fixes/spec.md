@@ -1,10 +1,10 @@
 ---
 id: AUDIT-FIXES
 title: Fix the small-fix check, raised waived findings, unmasked code and the launcher
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/secrets.py, review/src/specone_review/secrets.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/templates/launcher.tmpl, docs/cli-json.md, docs/schemas/findings-fixcheck-1.schema.json, plugin/skills/implement/when-stuck.md, plugin/cli/src/specone/templates/skills/specone-implement/when-stuck.md]
+code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/secrets.py, review/src/specone_review/secrets.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/templates/launcher.tmpl, docs/cli-json.md, docs/schemas/findings-fixcheck-1.schema.json, plugin/skills/implement/when-stuck.md, plugin/cli/src/specone/templates/skills/specone-implement/when-stuck.md, docs/security.md]
 tests: [plugin/cli/tests/]
 depends_on: [REVIEW-COST, RUN-SCOPE, PROOF-INPUTS, CLI-FINDINGS, FINDINGS-CLOSE, FINDING-SAME-AS, SECRET-MASK, GUARD-SELF]
 last_reviewed: 2026-12-29
@@ -297,3 +297,4 @@ in Codex, Copilot CLI and Gemini CLI.
   CC-01, CC-07, SEC-06, SEC-08, FA-07); the owner approved the fixes in
   principle on 2026-12-29. The guard's false refusals and `touch` are in
   GUARD-PROSE.
+- 2026-12-29: Done (full lane); change note changes/2026-12-29-audit-fixes.md.

@@ -105,7 +105,7 @@
 ## How findings close and review rounds count
 
 - Use: `plugin/cli/src/specone/findings.py:1806` (a finding closes only when its baseline changed; `baseline unknown` keeps it open; closure records `fixed_by`)
-- Helper: the end review stores `ac_sha256`, so done's spec edits keep it current; the task-review guard counts task commits by committer date `%ct` (`plugin/cli/src/specone/workflow.py:381`), failing closed
+- Helper: `_raised_match` (`plugin/cli/src/specone/findings.py:749`): a waiver covers reports up to its severity; a higher one opens or updates another finding. The end review stores `ac_sha256`, so done's spec edits keep it current; the task-review guard counts task commits by committer date `%ct` (`plugin/cli/src/specone/workflow.py:381`), failing closed
 - Paths: `plugin/cli/src/specone/findings.py`, `plugin/cli/src/specone/workflow.py`
 
 ## How a spec leaves implementing or is mapped
@@ -404,7 +404,7 @@
 ## How the two secret mask copies stay in step
 
 - Use: `plugin/cli/src/specone/secrets.py:319` (`_MASK_PASSES`; the review Action's `secrets.py` runs the same table)
-- Helper: a new pass goes in both tables; a MINOR-CLEANUP-AC05 test compares them. `windows_name` (`plugin/cli/src/specone/secrets.py:949`) adds a second path check in both, never a replacement
+- Helper: a new pass goes in both tables (MINOR-CLEANUP-AC05 test), after `SECRET_ASSIGN_RE`; `SECRET_ASSIGN_WIDE_RE` stays last, so no pass uncovers a masked value. `windows_name` (`plugin/cli/src/specone/secrets.py:949`) adds a second path check in both, never a replacement
 - Paths: `plugin/cli/src/specone/secrets.py`, `review/src/specone_review/secrets.py`
 
 ## How a maintainer script runs git in a temp project
