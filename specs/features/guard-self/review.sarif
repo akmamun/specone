@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.33.0",
+          "version": "0.34.0",
           "rules": [
             {
               "id": "security/bundled-flag-value-misread"
@@ -28,6 +28,45 @@
             },
             {
               "id": "security/install-short-long-prefix-value-misread"
+            },
+            {
+              "id": "security/into-dashdash-as-suffix-value"
+            },
+            {
+              "id": "security/into-dropped-t-word"
+            },
+            {
+              "id": "security/into-made-name-is-link"
+            },
+            {
+              "id": "security/into-missing-guarded-file"
+            },
+            {
+              "id": "security/into-parents-new-proof-file"
+            },
+            {
+              "id": "security/into-posix-class-glob"
+            },
+            {
+              "id": "security/into-powershell-pipeline-source"
+            },
+            {
+              "id": "security/into-quoted-brace"
+            },
+            {
+              "id": "security/into-split-substitution"
+            },
+            {
+              "id": "security/into-uncharged-brace-work"
+            },
+            {
+              "id": "security/into-unicode-case-fold"
+            },
+            {
+              "id": "security/into-xargs-letter-case"
+            },
+            {
+              "id": "security/into-xargs-placeholder-in-shell-string"
             },
             {
               "id": "security/large-hook-file-escaped-text-bypass"
@@ -84,6 +123,9 @@
               "id": "spec-compliance/folder-targets-reparses-copy"
             },
             {
+              "id": "spec-compliance/glob-source-misses-guarded-name"
+            },
+            {
               "id": "spec-compliance/guard-help-omits-git-restores"
             },
             {
@@ -91,6 +133,12 @@
             },
             {
               "id": "spec-compliance/move-target-option-missed"
+            },
+            {
+              "id": "spec-compliance/mv-target-flag-ordinary-refused"
+            },
+            {
+              "id": "spec-compliance/ps-destination-read-as-target-bundle"
             },
             {
               "id": "spec-compliance/restore-specs-folder-overrefuses"
@@ -109,6 +157,12 @@
             },
             {
               "id": "spec-compliance/specone-bin-folder-rule-not-in-spec"
+            },
+            {
+              "id": "spec-compliance/unquoted-command-source-allowed"
+            },
+            {
+              "id": "spec-compliance/xargs-name-case"
             }
           ]
         }
@@ -843,7 +897,8 @@
         },
         {
           "ruleId": "security/planted-gitmodules-relative-launcher",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The launcher the owner step accepts is chosen from files inside the project, so a planted .gitmodules can make a relative launcher count as the expected one. Accepted gap, unchanged."
           },
@@ -872,11 +927,16 @@
             "verified": false,
             "cwe": "CWE-829",
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:15:41Z",
             "seen_commit": "94b341df5a10301d8c999d148c89d1e8cb7b8d7f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T09:40:10Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+              "at": "2026-12-29T09:40:10Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4737a72197ca9c31d0fd5e7ab15c090fc3029829a5263dec354a18678b09594e"
@@ -1799,18 +1859,774 @@
               "at": "2026-12-28T00:59:24Z"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/unquoted-command-source-allowed",
+          "level": "error",
+          "message": {
+            "text": "A copy with an unquoted command substitution among its sources was allowed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3575
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F35",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "unquoted-command-source-allowed",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3575,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "A copy with an unquoted command substitution among its sources was allowed.",
+            "evidence": "cp -r -t . a $(cat list): old refused, 318d95c1 allowed (run)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T09:40:09Z",
+            "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/glob-source-misses-guarded-name",
+          "level": "error",
+          "message": {
+            "text": "Bracket globs and .? that reach a guarded name or .. were allowed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2543
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F36",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "glob-source-misses-guarded-name",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2543,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "Bracket globs and .? that reach a guarded name or .. were allowed.",
+            "evidence": "cp -r payload/.[[:alpha:]]pecone . (run)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T09:40:09Z",
+            "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/mv-target-flag-ordinary-refused",
+          "level": "error",
+          "message": {
+            "text": "mv -t . src/a.py was refused because the -t folder counted as a moved source."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2412
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F37",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "mv-target-flag-ordinary-refused",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2412,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "mv -t . src/a.py was refused because the -t folder counted as a moved source.",
+            "evidence": "mv -t . src/a.py (run)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T09:40:09Z",
+            "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ps-destination-read-as-target-bundle",
+          "level": "warning",
+          "message": {
+            "text": "PowerShell -Destination was read as -t, so the folder rule was skipped."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2408
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F38",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ps-destination-read-as-target-bundle",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2408,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "PowerShell -Destination was read as -t, so the folder rule was skipped.",
+            "evidence": "Copy-Item -Recurse -Path p/.specone -Destination . (run)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T09:40:09Z",
+            "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/xargs-name-case",
+          "level": "warning",
+          "message": {
+            "text": "XARGS in capitals hid the piped names."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2413
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F39",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "xargs-name-case",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2413,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "XARGS in capitals hid the piped names.",
+            "evidence": "ls payload | XARGS cp -rt . a (run)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T09:40:09Z",
+            "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+            }
+          }
+        },
+        {
+          "ruleId": "security/into-split-substitution",
+          "level": "error",
+          "message": {
+            "text": "Same as unquoted-command-source-allowed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2414
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F40",
+            "lens": "security",
+            "severity": "major",
+            "slug": "into-split-substitution",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2414,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "Same as unquoted-command-source-allowed.",
+            "evidence": "cp -rt . a $(echo payload/.specone) (run)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T09:40:10Z",
+            "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+            }
+          }
+        },
+        {
+          "ruleId": "security/into-xargs-placeholder-in-shell-string",
+          "level": "error",
+          "message": {
+            "text": "An xargs placeholder inside a sh -c string was read as a file name."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2413
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F41",
+            "lens": "security",
+            "severity": "major",
+            "slug": "into-xargs-placeholder-in-shell-string",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2413,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "An xargs placeholder inside a sh -c string was read as a file name.",
+            "evidence": "echo .specone | xargs -I% sh -c 'cp -r payload/% .' (run)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T09:40:10Z",
+            "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+            }
+          }
+        },
+        {
+          "ruleId": "security/into-posix-class-glob",
+          "level": "error",
+          "message": {
+            "text": "A POSIX class glob missed the guarded name."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2543
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F42",
+            "lens": "security",
+            "severity": "major",
+            "slug": "into-posix-class-glob",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2543,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "A POSIX class glob missed the guarded name.",
+            "evidence": "cp -r payload/.[[:alpha:]]pecone . (run)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T09:40:10Z",
+            "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+            }
+          }
+        },
+        {
+          "ruleId": "security/into-quoted-brace",
+          "level": "error",
+          "message": {
+            "text": "A quoted brace mark hid the guarded name."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2423
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F43",
+            "lens": "security",
+            "severity": "major",
+            "slug": "into-quoted-brace",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2423,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "A quoted brace mark hid the guarded name.",
+            "evidence": "cp -r payload/.spec{\"x}\",one} . (run)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T09:40:10Z",
+            "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+            }
+          }
+        },
+        {
+          "ruleId": "security/into-parents-new-proof-file",
+          "level": "error",
+          "message": {
+            "text": "cp --parents could make a new proof file."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2538
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F44",
+            "lens": "security",
+            "severity": "major",
+            "slug": "into-parents-new-proof-file",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2538,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "cp --parents could make a new proof file.",
+            "evidence": "cd src; cp --parents specs/features/new/state.json .. (run)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T09:40:10Z",
+            "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+            }
+          }
+        },
+        {
+          "ruleId": "security/into-missing-guarded-file",
+          "level": "error",
+          "message": {
+            "text": "A folder copy could create a missing hook file or launcher."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2526
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F45",
+            "lens": "security",
+            "severity": "major",
+            "slug": "into-missing-guarded-file",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2526,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "A folder copy could create a missing hook file or launcher.",
+            "evidence": "cp -r payload/.github . without the hook file (run)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T09:40:10Z",
+            "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+            }
+          }
+        },
+        {
+          "ruleId": "security/into-made-name-is-link",
+          "level": "error",
+          "message": {
+            "text": "A made name that is a link to a guarded folder was not followed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2536
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F46",
+            "lens": "security",
+            "severity": "major",
+            "slug": "into-made-name-is-link",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2536,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "A made name that is a link to a guarded folder was not followed.",
+            "evidence": "ln -s .specone x; cp -R payload/x . (inferred; my run of it was refused)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T09:40:10Z",
+            "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+            }
+          }
+        },
+        {
+          "ruleId": "security/into-powershell-pipeline-source",
+          "level": "error",
+          "message": {
+            "text": "A PowerShell flag value hid a source from the pipeline."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2424
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F47",
+            "lens": "security",
+            "severity": "major",
+            "slug": "into-powershell-pipeline-source",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2424,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "A PowerShell flag value hid a source from the pipeline.",
+            "evidence": "Get-Item p/.specone | Copy-Item -Recurse -ErrorAction Stop -Dest . (run)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T09:40:10Z",
+            "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+            }
+          }
+        },
+        {
+          "ruleId": "security/into-uncharged-brace-work",
+          "level": "error",
+          "message": {
+            "text": "Expanded names were not counted against the work limit."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2541
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F48",
+            "lens": "security",
+            "severity": "major",
+            "slug": "into-uncharged-brace-work",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2541,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "Expanded names were not counted against the work limit.",
+            "evidence": "cp {1..250}/a .; 2,700 times: 6.7 s (run)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T09:40:10Z",
+            "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+            }
+          }
+        },
+        {
+          "ruleId": "security/into-dashdash-as-suffix-value",
+          "level": "warning",
+          "message": {
+            "text": "-S -- hid a later -T."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2424
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F49",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "into-dashdash-as-suffix-value",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2424,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "-S -- hid a later -T.",
+            "evidence": "cp -r -S -- -T payload . (run)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T09:40:10Z",
+            "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+            }
+          }
+        },
+        {
+          "ruleId": "security/into-dropped-t-word",
+          "level": "warning",
+          "message": {
+            "text": "A source starting with -t was dropped."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2420
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F50",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "into-dropped-t-word",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2420,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "A source starting with -t was dropped.",
+            "evidence": "cp -R a -t/.specone -- . (run)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T09:40:10Z",
+            "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+            }
+          }
+        },
+        {
+          "ruleId": "security/into-xargs-letter-case",
+          "level": "warning",
+          "message": {
+            "text": "Same as xargs-name-case."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2413
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F51",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "into-xargs-letter-case",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2413,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "Same as xargs-name-case.",
+            "evidence": "XARGS (run)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T09:40:10Z",
+            "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+            }
+          }
+        },
+        {
+          "ruleId": "security/into-unicode-case-fold",
+          "level": "warning",
+          "message": {
+            "text": "lower() does not fold the long s."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2536
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F52",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "into-unicode-case-fold",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2536,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "lower() does not fold the long s.",
+            "evidence": "U+017F (run)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T09:40:10Z",
+            "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "GUARD-SELF",
         "last_review": {
-          "commit": "94b341df5a10301d8c999d148c89d1e8cb7b8d7f",
-          "spec_sha256": "d5c3dbe4993be5fd643d1533c5447bab4915237a54307fe46fe6564025259aea",
-          "ac_sha256": "7b5ac8ddd30a5798991cd0635ff196f96460bf6d371e20799bc6dda101f61bf1",
-          "at": "2026-12-28T05:05:59Z",
+          "commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
+          "spec_sha256": "676b5a26802ed04a190b8e6e76cf911f3a65da71b035974eada3b30d6f202350",
+          "ac_sha256": "fad07de0fbecea4ab77f4c7057f777f6709c7d78626775524ca2bee0bc84947c",
+          "at": "2026-12-29T09:40:10Z",
           "lenses": {
-            "spec-compliance": "94b341df5a10301d8c999d148c89d1e8cb7b8d7f",
-            "security": "94b341df5a10301d8c999d148c89d1e8cb7b8d7f"
+            "spec-compliance": "5f0b5acb1c01debc108c8801727bca317039e58a",
+            "security": "5f0b5acb1c01debc108c8801727bca317039e58a"
           },
           "base_from": "last_review",
           "dirty_lenses": []
