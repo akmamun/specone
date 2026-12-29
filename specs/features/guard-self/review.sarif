@@ -3826,13 +3826,13 @@
       "properties": {
         "spec_id": "GUARD-SELF",
         "last_review": {
-          "commit": "f708ee6450a8da4e84918aa82caa53242686b44b",
-          "spec_sha256": "676b5a26802ed04a190b8e6e76cf911f3a65da71b035974eada3b30d6f202350",
+          "commit": "6adf97313213cd373742ffe63a4d11a911fb48ce",
+          "spec_sha256": "f9ca2bbeb464d658ba3598bdb9242631ea59fed0f18e869c5f3d58c85b207d30",
           "ac_sha256": "fad07de0fbecea4ab77f4c7057f777f6709c7d78626775524ca2bee0bc84947c",
-          "at": "2026-12-29T11:04:40Z",
+          "at": "2026-12-29T15:11:04Z",
           "lenses": {
-            "spec-compliance": "f708ee6450a8da4e84918aa82caa53242686b44b",
-            "security": "f708ee6450a8da4e84918aa82caa53242686b44b"
+            "spec-compliance": "6adf97313213cd373742ffe63a4d11a911fb48ce",
+            "security": "6adf97313213cd373742ffe63a4d11a911fb48ce"
           },
           "base_from": "last_review",
           "dirty_lenses": []

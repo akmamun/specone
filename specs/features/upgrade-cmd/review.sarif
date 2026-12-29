@@ -1344,13 +1344,13 @@
       "properties": {
         "spec_id": "UPGRADE-CMD",
         "last_review": {
-          "commit": "6763f95f6353b625f83cdb13471d57712f5ad1cb",
-          "spec_sha256": "88a462daa8d31a2248957889bc86e30ab097bb6ceb921f742737c7d8b1ca7fa8",
+          "commit": "6adf97313213cd373742ffe63a4d11a911fb48ce",
+          "spec_sha256": "b1355dc642ff0064a1d9543adfd2377faa50e466c1b649351dfcfe6fe5329779",
           "ac_sha256": "d4ab70e4d03d4020a217b12a1c5ccc554bc0f2e1eeb6301ea1bd9613bc68e0d9",
-          "at": "2026-12-29T12:36:11Z",
+          "at": "2026-12-29T15:11:14Z",
           "lenses": {
-            "spec-compliance": "6763f95f6353b625f83cdb13471d57712f5ad1cb",
-            "security": "6763f95f6353b625f83cdb13471d57712f5ad1cb"
+            "spec-compliance": "6adf97313213cd373742ffe63a4d11a911fb48ce",
+            "security": "6adf97313213cd373742ffe63a4d11a911fb48ce"
           },
           "base_from": "last_review",
           "dirty_lenses": []

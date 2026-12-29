@@ -1292,7 +1292,8 @@
         },
         {
           "ruleId": "security/wrapper-flag-hides-human-only",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Behind stdbuf, a CLI kept in a variable followed by a global flag and an ID in a variable hid a human-only command from the guard."
           },
@@ -1321,11 +1322,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T14:21:12Z",
             "seen_commit": "691bd04dc1b2bb370fc3d7473d6c0212f4931b8c",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T15:11:03Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "6adf97313213cd373742ffe63a4d11a911fb48ce",
+              "at": "2026-12-29T15:11:03Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "a6d95c0bfd0d8361183ddb4b3400b35209ad28dca37a541cb7035d87b4482fe4"
@@ -1336,13 +1342,13 @@
       "properties": {
         "spec_id": "GUARD-CLOSE",
         "last_review": {
-          "commit": "691bd04dc1b2bb370fc3d7473d6c0212f4931b8c",
+          "commit": "6adf97313213cd373742ffe63a4d11a911fb48ce",
           "spec_sha256": "8d359034c69ae11ca6878e994a1754e00d7379a6c37bc40b07afc55fcff64c0b",
           "ac_sha256": "84de5d9d440d9238dfb7fcbe988fb6aa5fffad33f3bfab6de55304cd21023cfd",
-          "at": "2026-12-29T14:21:11Z",
+          "at": "2026-12-29T15:11:02Z",
           "lenses": {
-            "spec-compliance": "801bc9b0b698b345cfea4b9a1132dba5a06f7a69",
-            "security": "691bd04dc1b2bb370fc3d7473d6c0212f4931b8c"
+            "spec-compliance": "6adf97313213cd373742ffe63a4d11a911fb48ce",
+            "security": "6adf97313213cd373742ffe63a4d11a911fb48ce"
           },
           "base_from": "last_review",
           "dirty_lenses": []

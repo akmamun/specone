@@ -902,13 +902,13 @@
       "properties": {
         "spec_id": "AUDIT-FIXES",
         "last_review": {
-          "commit": "3782bed4316d3b482568968939b11cad76d8293a",
-          "spec_sha256": "428496e805184211beef7988f75009d1c4adcd900e888226b664e5597868fc2e",
+          "commit": "6adf97313213cd373742ffe63a4d11a911fb48ce",
+          "spec_sha256": "e7eb0be735f0da08cf64dc403fc2cd86c53649506f708ce91bcaafe5c0cbd815",
           "ac_sha256": "6a76b802875a9416821421654309647cc04b99eb8f24757e23d8aedbed6b47d3",
-          "at": "2026-12-29T12:06:05Z",
+          "at": "2026-12-29T15:11:09Z",
           "lenses": {
-            "security": "3782bed4316d3b482568968939b11cad76d8293a",
-            "spec-compliance": "3782bed4316d3b482568968939b11cad76d8293a"
+            "security": "6adf97313213cd373742ffe63a4d11a911fb48ce",
+            "spec-compliance": "6adf97313213cd373742ffe63a4d11a911fb48ce"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
