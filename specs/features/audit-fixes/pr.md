@@ -8,7 +8,7 @@ feat(AUDIT-FIXES): fix the small-fix check, raised waived findings, unmasked cod
 - AUDIT-FIXES-AC04: more secret values in code are masked, in the CLI and in the review Action: names with a type, Go `:=`, `os.environ["API_KEY"] = ...`, `os.getenv` defaults, `=>` and escaped JSON.
 - AUDIT-FIXES-AC05: a file such as `re.py` next to the project launcher no longer breaks it. `specone init` updates an older unchanged launcher.
 
-Known gap: F4 (minor, open) and three code forms that stay unmasked are listed in `docs/security.md`.
+Known gap: some code forms stay unmasked; `docs/security.md` lists the main ones, and the owner accepted the rare ones of F16 and F17.
 
 ## Acceptance criteria
 
@@ -29,14 +29,21 @@ Known gap: F4 (minor, open) and three code forms that stay unmasked are listed i
 | red (review fix) | `make -C ../.. test-spec SPEC=AUDIT-FIXES` | 2 | 2026-12-29T03:25:46Z (15.9 s) |
 | green (review fix) | `make -C ../.. test-spec SPEC=AUDIT-FIXES` | 0 | 2026-12-29T03:31:30Z (16.8 s) |
 | verify | `make -C ../.. check` | 0 | 2026-12-29T07:16:14Z (1,132 s) |
+| red (AC04 amend and review) | `make -C ../.. test-spec SPEC=AUDIT-FIXES` | 2 | 2026-12-29T10:28:07Z (33.6 s) |
+| green (AC04 amend and review) | `make -C ../.. test-spec SPEC=AUDIT-FIXES` | 0 | 2026-12-29T10:57:55Z (59.0 s) |
+| red (AC04 amend and review) | `make -C ../.. test-spec SPEC=AUDIT-FIXES` | 2 | 2026-12-29T11:06:35Z (65.1 s) |
+| green (AC04 amend and review) | `make -C ../.. test-spec SPEC=AUDIT-FIXES` | 0 | 2026-12-29T11:11:19Z (52.0 s) |
+| red (AC04 amend and review) | `make -C ../.. test-spec SPEC=AUDIT-FIXES` | 2 | 2026-12-29T11:16:40Z (34.7 s) |
+| red (AC04 amend and review) | `make -C ../.. test-spec SPEC=AUDIT-FIXES` | 2 | 2026-12-29T11:18:49Z (40.3 s) |
+| green (AC04 amend and review) | `make -C ../.. test-spec SPEC=AUDIT-FIXES` | 0 | 2026-12-29T11:20:08Z (44.7 s) |
 
 ## Review
 
-Review: 7 findings; by severity: blocker 0, major 1, minor 4, nit 2; by lens: security 4, spec-compliance 2, task 1; open 2, fixed 5, waived 0.
+Review: 17 findings; by severity: blocker 0, major 6, minor 7, nit 4; by lens: security 8, spec-compliance 8, task 1; open 0, fixed 15, waived 2.
 
 ## Waivers
 
-Waivers: none
+Waivers: F16 (nit) and F17 (minor), by the owner as accepted risk: rare code forms
 
 ## Change note
 

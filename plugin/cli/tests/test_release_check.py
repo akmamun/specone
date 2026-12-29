@@ -6,7 +6,8 @@ AC03: a dirty working tree is named in a last warning line, never failing the ru
 AC04: the release rules in CONTRIBUTING.md name the check.
 RELEASE-EVAL-AC05 adds release-eval, the last part.
 AC01 (amended 2026-12-23): the changelog part runs after releases-stale.
-DIST-SIZE-AC01 adds dist-size, after releases-stale and before changelog.
+DIST-SIZE-AC01 adds dist-size, after releases-stale and before changelog; DIST-SIZE-AC06
+adds dist-test between the two.
 AC05: the findings part, after changelog, fails while a spec of the release has an open finding.
 """
 
@@ -35,6 +36,7 @@ NAMES = [
     "skills-stale",
     "releases-stale",
     "dist-size",
+    "dist-test",
     "changelog",
     "findings",
     "release-eval",
@@ -160,9 +162,10 @@ class PartsAndOrder(unittest.TestCase):
         self.assertEqual(got[3][1], ["/p", "scripts/dist.py", "skills", "--check", "--repo", "."])
         self.assertEqual(got[4][1], ["/p", "scripts/dist.py", "releases", "--check", "--repo", "."])
         self.assertEqual(got[5][1], ["/p", "scripts/dist.py", "size", "--repo", "."])
-        self.assertEqual(got[6][1], ["/p", "scripts/release_check.py", "--changelog"])
-        self.assertEqual(got[7][1], ["/p", "scripts/release_check.py", "--findings"])
-        self.assertEqual(got[8][1], ["/p", "scripts/release_eval.py", "--check"])
+        self.assertEqual(got[6][1], ["make", "dist-test", "PY=/p"])  # DIST-SIZE-AC06
+        self.assertEqual(got[7][1], ["/p", "scripts/release_check.py", "--changelog"])
+        self.assertEqual(got[8][1], ["/p", "scripts/release_check.py", "--findings"])
+        self.assertEqual(got[9][1], ["/p", "scripts/release_eval.py", "--check"])
         for part in got[3:6]:
             self.assertEqual((part[2] or {}).get("PYTHONPATH"), "plugin/cli/src")
         for part in [*got[:3], *got[6:]]:
@@ -170,14 +173,14 @@ class PartsAndOrder(unittest.TestCase):
 
     def test_DIST_SIZE_AC01_release_check_runs_dist_size_part(self) -> None:
         # DIST-SIZE-AC01: `make release-check` runs `scripts/dist.py size --repo .`
-        # as the part `dist-size`, after releases-stale and before changelog.
+        # as the part `dist-size`, after releases-stale; dist-test (AC06) and changelog follow.
         module = load_module()
         got = {part[0]: part for part in module.parts("/b/", "/p")}
         names = [part[0] for part in module.parts("/b/", "/p")]
         self.assertIn("dist-size", names)
         index = names.index("dist-size")
         self.assertEqual(names[index - 1], "releases-stale")
-        self.assertEqual(names[index + 1], "changelog")
+        self.assertEqual(names[index + 1 : index + 3], ["dist-test", "changelog"])
         self.assertEqual(got["dist-size"][1], ["/p", "scripts/dist.py", "size", "--repo", "."])
         self.assertEqual((got["dist-size"][2] or {}).get("PYTHONPATH"), "plugin/cli/src")
 

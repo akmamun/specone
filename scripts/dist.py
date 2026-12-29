@@ -35,6 +35,11 @@ GitHub Release notes. A missing or empty section exits 1.
 the tag's commit (RELEASE-GUARD-AC01): the release workflow runs it first,
 so a tag on a commit that never reached `main` publishes nothing.
 
+The Python files ship without comments and docstrings (`dist_python`,
+DIST-SIZE-AC06): about 500 KB that an install never uses. Every statement keeps
+its line number, and a file that is not proven to be the same program stops the
+build. `make dist-test` (`scripts/dist_test.py`) runs the CLI tests on that form.
+
 `dist.py size` measures the tree `make dist` would build from `HEAD`
 (DIST-SIZE-AC01) without moving the branch or writing `build/dist/`, prints
 its files and KB against the budget (`DIST_MAX_FILES`, `DIST_MAX_KB`) and the
@@ -48,6 +53,8 @@ git repository, git missing).
 from __future__ import annotations
 
 import argparse
+import ast
+import functools
 import hashlib
 import io
 import json
@@ -61,6 +68,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import tokenize
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -377,7 +385,7 @@ def write_tree(
         out: The output folder; must be inside `<repo>/build/`.
         commit: The source commit (files come from git), or None (working tree).
         overrides: Working-tree mode only: path to the bytes written instead
-            of the file (the dist form of a README).
+            of the file (the dist form of a README or Python file).
 
     Raises:
         DistError: When `out` is outside `<repo>/build/` or a git step fails.
@@ -724,14 +732,98 @@ def dist_markdown(path: str, data: bytes, shipped: frozenset[str] | set[str]) ->
     return LINK_RE.sub(fix, "\n".join(kept)).encode("utf-8")
 
 
+def _docstrings(tree: ast.Module) -> list[ast.Expr]:
+    """Returns the docstring statement of each function and class of a module."""
+    found: list[ast.Expr] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+            first = node.body[0]
+            if (
+                isinstance(first, ast.Expr)
+                and isinstance(first.value, ast.Constant)
+                and isinstance(first.value.value, str)
+            ):
+                found.append(first)
+    return found
+
+
+def _program(data: bytes) -> str:
+    """Returns a file's syntax tree with every line number, docstring texts left out."""
+    tree = ast.parse(data)
+    for doc in _docstrings(tree):
+        doc.value = ast.Constant("", lineno=doc.lineno, col_offset=0)
+    for node in ast.walk(tree):
+        if hasattr(node, "lineno"):
+            node.col_offset = node.end_lineno = node.end_col_offset = 0  # type: ignore[attr-defined]
+    return ast.dump(tree, include_attributes=True)
+
+
+def _strip(source: str) -> str:
+    """Blanks the comments and the function and class docstrings of a Python text."""
+    lines = source.split("\n")  # as Python counts lines, not `splitlines`
+    for token in tokenize.generate_tokens(io.StringIO(source).readline):
+        row, col = token.start
+        if token.type == tokenize.COMMENT and not (row == 1 and token.string.startswith("#!")):
+            lines[row - 1] = lines[row - 1][:col].rstrip() + lines[row - 1][token.end[1] :]
+    for doc in _docstrings(ast.parse(source)):
+        first, last = doc.lineno - 1, (doc.end_lineno or doc.lineno) - 1
+        # `ast` counts columns in UTF-8 bytes
+        before = lines[first].encode()[: doc.col_offset].decode()
+        after = lines[last].encode()[doc.end_col_offset :].decode()
+        lines[first : last + 1] = [f'{before}"."{after}', *[""] * (last - first)]
+    return "\n".join(lines)
+
+
+@functools.lru_cache(maxsize=256)  # the tests build many times in one process
+def dist_python(path: str, data: bytes) -> bytes:
+    """Returns the dist form of a Python file: no comments, docstrings `"."` (DIST-SIZE-AC06).
+
+    A `#!` line and the docstring at the top of the file stay. The docstring is
+    not empty, because a dataclass with an empty one gets a text of its own.
+
+    Args:
+        path: The file's repo-relative path, for the error.
+        data: Its bytes.
+
+    Returns:
+        The same program, each statement on the same line.
+
+    Raises:
+        DistError: When the file cannot be read as Python in UTF-8, or the
+            result is not proven to be the same program.
+    """
+    try:
+        new = _strip(data.decode("utf-8")).encode("utf-8")
+        same = _program(new) == _program(data)
+    except (SyntaxError, ValueError, tokenize.TokenError) as exc:
+        reason = " ".join(str(exc).split())
+        raise DistError(f"{path} cannot be read as UTF-8 Python: {reason}") from exc
+    if not same:
+        raise DistError(
+            f"{path}: leaving out comments and docstrings would change the program or its line "
+            "numbers; put code that follows a docstring on its own line"
+        )
+    return new
+
+
+def python_forms(repo: Path, entries: Sequence[Entry], commit: str | None) -> dict[str, bytes]:
+    """Builds the dist form of each Python file that changes (DIST-SIZE-AC06)."""
+    raw = _read(repo, [e for e in entries if e.path.endswith(".py")], commit)
+    forms = {path: dist_python(path, data) for path, data in raw.items()}
+    return {path: new for path, new in forms.items() if new != raw[path]}
+
+
+def _read(repo: Path, entries: Sequence[Entry], commit: str | None) -> dict[str, bytes]:
+    """Reads the entries from the commit, or from the working tree without one."""
+    if commit is None:
+        return {e.path: (repo / e.path).read_bytes() for e in entries}
+    return blob_files(repo, entries, [""])
+
+
 def _readme_overrides(repo: Path, entries: Sequence[Entry], commit: str | None) -> dict[str, bytes]:
     """Builds the dist form of each README that changes."""
     shipped = {e.path for e in entries}
-    chosen = [e for e in entries if e.path in DIST_MARKDOWN]
-    if commit is None:
-        raw = {e.path: (repo / e.path).read_bytes() for e in chosen}
-    else:
-        raw = blob_files(repo, chosen, [""])
+    raw = _read(repo, [e for e in entries if e.path in DIST_MARKDOWN], commit)
     out: dict[str, bytes] = {}
     for path, data in raw.items():
         new = dist_markdown(path, data, shipped)
@@ -741,7 +833,7 @@ def _readme_overrides(repo: Path, entries: Sequence[Entry], commit: str | None) 
 
 
 def _with_blobs(repo: Path, entries: Sequence[Entry], new: Mapping[str, bytes]) -> list[Entry]:
-    """Writes the changed README blobs and points their entries at them."""
+    """Writes the changed blobs and points their entries at them."""
     result: list[Entry] = []
     for entry in entries:
         if entry.path in new:
@@ -833,17 +925,18 @@ def release_hashes(repo: Path) -> dict[str, list[dict[str, str]]]:
 
 
 def _checked_entries(repo: Path, commit: str | None) -> tuple[list[Entry], dict[str, bytes]]:
-    """Lists the dist entries and README rewrites after the stale-skills check.
+    """Lists the dist entries and rewritten files after the stale-skills check.
 
     Args:
         repo: The repository root.
         commit: The source commit, or None for the working tree.
 
     Returns:
-        The entries and the dist form of each README that changes.
+        The entries and the dist form of each README and Python file that changes.
 
     Raises:
-        DistError: When the portable skills are stale.
+        DistError: When the portable skills are stale, or a Python file has
+            no proven dist form.
     """
     entries = source_entries(repo, commit)
     prefixes = [*RENDER_DIRS, PORTABLE_DIR]
@@ -859,7 +952,8 @@ def _checked_entries(repo: Path, commit: str | None) -> tuple[list[Entry], dict[
     stale = stale_skills(files)
     if stale:
         raise DistError(_stale_message(stale))
-    return entries, _readme_overrides(repo, entries, commit)
+    readmes = _readme_overrides(repo, entries, commit)
+    return entries, readmes | python_forms(repo, entries, commit)
 
 
 def dist_tree(repo: Path) -> str:
@@ -880,8 +974,8 @@ def dist_tree(repo: Path) -> str:
             "HEAD has no commit yet, so there is no dist tree to measure. "
             f"Commit first: {FIRST_COMMIT}"
         )
-    entries, readmes = _checked_entries(repo, commit)
-    return make_tree(repo, _with_blobs(repo, entries, readmes))
+    entries, forms = _checked_entries(repo, commit)
+    return make_tree(repo, _with_blobs(repo, entries, forms))
 
 
 def tree_size(repo: Path, tree: str) -> tuple[int, int]:
@@ -985,11 +1079,11 @@ def build(repo: Path) -> tuple[DistResult | None, str | None, int]:
         the number of files.
     """
     commit = head_commit(repo)
-    entries, readmes = _checked_entries(repo, commit)
+    entries, forms = _checked_entries(repo, commit)
     if commit is None:
-        write_tree(repo, entries, repo / OUT_DIR, None, readmes)
+        write_tree(repo, entries, repo / OUT_DIR, None, forms)
         return None, None, len(entries)
-    entries = _with_blobs(repo, entries, readmes)
+    entries = _with_blobs(repo, entries, forms)
     write_tree(repo, entries, repo / OUT_DIR, commit)
     return commit_dist(repo, commit, entries), commit, len(entries)
 
