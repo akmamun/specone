@@ -2550,8 +2550,10 @@ def _restored_guarded(value: str, cwd: str) -> str | None:
         return path
     full = posixpath.normpath(_join(cwd.replace("\\", "/"), path) if cwd else path)
     glob = any(char in path for char in GLOB_CHARS)
-    for guarded in _guarded_files(cwd):
-        if guarded == full or guarded.startswith(full.rstrip("/") + "/"):
+    files, below = _guarded_files(cwd), full.rstrip("/") + "/"
+    _folder_work().spend(len(files) // (2 if glob else 8))  # each one is compared
+    for guarded in files:
+        if guarded == full or guarded.startswith(below):
             return path
         if glob and fnmatch.fnmatchcase(guarded, full):  # git's pathspec `*` spans folders
             return path
@@ -2682,60 +2684,26 @@ def _self_targets(words: list[str]) -> list[str]:
     return found
 
 
-PATCH_NAME = r'("(?:[^"\\\n]|\\.)*"|\S+)'  # git quotes a name with special characters
 PATCH_HEADER = re.compile(
-    rf"(?:^|['\"\s])(?:diff --git {PATCH_NAME} {PATCH_NAME}"
-    rf"|(?:---|\+\+\+|Index:|rename from|rename to|copy to) {PATCH_NAME})",
-    re.MULTILINE,
+    r"(?:^|['\"\s])(?:diff --git a/(\S+) b/(\S+)|(?:---|\+\+\+) (\S+))", re.MULTILINE
 )
 PATCH_WORD = re.compile(r"\b(?:patch|apply|am)\b")
-PATCH_INPUT = re.compile(r"(?<![<1-9])<\s*['\"]?([^\s'\";&|<>()]+)")
+PATCH_INPUT = re.compile(r"(?<![<\d])<\s*['\"]?([^\s'\";&|<>()]+)")
 MAX_PATCH = 1024 * 1024  # bytes of a named patch file the guard reads (GUARD-SELF-AC03)
 
 MAX_PATCHES = 8 * MAX_PATCH  # bytes of all patch files one hook call names (review F7)
 
 
-def _patch_names(text: str) -> list[str]:
-    """The file names in a patch's headers, git's quoted ones read."""
-    names: dict[str, None] = {}
+def _patch_header_hit(text: str, root: str) -> str | None:
+    """The first guarded file a patch header names (`diff --git`, `---`, `+++`)."""
     for match in PATCH_HEADER.finditer(text):
-        for name in filter(None, match.groups()):
-            if len(name) > 1 and name[0] == name[-1] == '"':
-                name = ANSI_C_ESCAPE.sub(_ansi_c_char, name[1:-1])
-            names[name] = None
-    return [name for name in names if name != "/dev/null"]
-
-
-def _patch_header_hit(names: list[str], folder: str) -> str | None:
-    """The first guarded file a patch header names, for a patch applied in `folder`."""
-    work = _folder_work()
-    for name in names:
-        work.spend(4)
-        for path in (name.split("/", 1)[-1], name):  # without and with `a/`, `b/`
-            full = posixpath.normpath(_join(folder, path))
-            if _self_parts(full) or _proof_name(path, folder):
-                return full
+        for name in match.groups():
+            if not name or name == "/dev/null":
+                continue
+            for path in (name, name.split("/", 1)[-1]):  # with and without `a/`, `b/`
+                if _self_parts(posixpath.normpath(path)) or _proof_name(path, root):
+                    return path
     return None
-
-
-# `-d <folder>` of `patch`, also after flags that take no value.
-PATCH_FOLDER = re.compile(r"-[bcefElNnRstTuvZ]*d(.*)", re.DOTALL)
-
-
-def _patch_folders(words: list[str]) -> list[str]:
-    """The folders a patch command applies in: "", and `-d`, `--directory` or `git -C`."""
-    git = _git_folder(_unwrap(words)[1:])[0]
-    found = ["", git]
-    for index, word in enumerate(words):
-        name, eq, value = word.partition("=")
-        short = PATCH_FOLDER.fullmatch(word)
-        if short:
-            value = short[1]
-        elif len(name) < 4 or not "--directory".startswith(name):
-            continue
-        value = value if value or eq else "".join(words[index + 1 : index + 2])
-        found += [value, posixpath.join(git, value)]
-    return list(dict.fromkeys(found))
 
 
 def _patch_tool(words: list[str]) -> bool:
@@ -2776,57 +2744,34 @@ def _patch_write(command: str, cwd: str) -> str | None:
     """
     if len(command) > MAX_COMMAND or not PATCH_WORD.search(command):  # review F8: linear
         return None
-    root = cwd.replace("\\", "/")
-    where, folders, work = root, _Folders(root), _folder_work()
-    tools: list[tuple[str, list[str], list[str]]] = []  # part, patch files, folders
-    for part, sep in _steps(command):
-        marks: list[str] = []
-        for (split, _), mark in zip(_segments(part, marks) or [], marks, strict=False):
-            folders.groups(mark)
+    tools: list[tuple[str, list[str]]] = []
+    for part in _parts(command):
+        for split, _ in _segments(part) or []:
             words = list(itertools.dropwhile(KEYWORDS.__contains__, split))
-            moved = _bash_folder(words)
-            if moved:
-                where = _join(where, moved)
-                folders.change(moved)
-            elif _patch_tool(words):
-                places = dict.fromkeys([root, *folders.places(where)])
-                bases = [_join(place, d) for place in places for d in _patch_folders(words)]
-                work.spend(sum(map(_path_steps, bases)))
-                tools.append((part, _patch_files(words), list(dict.fromkeys(bases))))
-            folders.command(words)
-        folders.groups(marks[-1] if marks else "")
-        folders.separator(sep)
+            if _patch_tool(words):
+                tools.append((part, _patch_files(words)))
     if not tools:
         return None
+    root = cwd.replace("\\", "/")
     texts = [command[h[2] : h[3]] for h in _heredoc_scan(command)[2]]
-    texts += [text for part, _files, _bases in tools for text in _here_strings(part)]
-    names = [name for text in texts for name in _patch_names(text)]
-    for base in dict.fromkeys(base for _part, _files, bases in tools for base in bases):
-        found = _patch_header_hit(names, base)
+    texts += [text for part, _files in tools for text in _here_strings(part)]
+    found = next(filter(None, (_patch_header_hit(text, root) for text in texts)), None)
+    if found or not cwd or not _absolute(cwd):
+        return found
+    base = _project_base(cwd)
+    names = [name for part, files in tools for name in [*files, *PATCH_INPUT.findall(part)]]
+    work = _folder_work()  # shared by every nested command string
+    for real in dict.fromkeys(_project_real(name, cwd) for name in dict.fromkeys(names)):
+        if real in work.patches:
+            continue
+        work.patches.add(real)
+        read = _read_project_file(real, base, MAX_PATCH)
+        found = _patch_header_hit(read[0], root) if read else None
         if found:
             return found
-    if not cwd or not _absolute(cwd):
-        return None
-    project = _project_base(cwd)
-    done: set[tuple[str, str]] = set()
-    for part, files, bases in tools:
-        inputs = dict.fromkeys([*files, *PATCH_INPUT.findall(part)])
-        for name, place in itertools.product(inputs, bases):
-            work.spend(TARGET_STEPS + _path_steps(name))
-            real = _project_real(name, place)
-            if real not in work.patches:
-                read = _read_project_file(real, project, MAX_PATCH)
-                work.patches[real] = _patch_names(read[0]) if read else []
-                work.patch_left -= read[1] if read else 0
-                if work.patch_left < 0:  # one bounded pass (review F7): fail closed
-                    raise TooComplexError
-            for base in bases if work.patches[real] else ():
-                if (real, base) in done:
-                    continue
-                done.add((real, base))
-                found = _patch_header_hit(work.patches[real], base)
-                if found:
-                    return found
+        work.patch_left -= read[1] if read else 0
+        if work.patch_left < 0:  # one bounded pass (review F7): fail closed
+            raise TooComplexError
     return None
 
 
@@ -3146,7 +3091,11 @@ WRAPPER_FLAGS = frozenset({"--foreground", "--ignore-environment", "--non-intera
 RUNNERS = frozenset(
     {"busybox", "caffeinate", "chroot", "find", "flock", "ionice", "parallel", "pipx", "poetry"}
     | {"setsid", "stdbuf", "strace", "unshare", "uv", "watch"}
+    | {"arch", "chrt", "direnv", "fakeroot", "gnice", "gtime", "gtimeout", "ltrace", "mise"}
+    | {"npx", "nsenter", "numactl", "perf", "prlimit", "runuser", "script", "setarch", "setpriv"}
+    | {"systemd-run", "taskset", "unbuffer", "valgrind"}
 )
+DURATION = re.compile(r"(?:\d+\.?\d*|\.\d+)[smhd]?")
 
 
 def _past_options(words: list[str], index: int, name: str) -> int | None:
@@ -3158,18 +3107,29 @@ def _past_options(words: list[str], index: int, name: str) -> int | None:
         if word == "--":
             break
         if word.startswith("--"):
-            if "=" not in word and word not in WRAPPER_FLAGS:
+            split = name == "env" and word.startswith("--s")  # `--split-string=` adds words
+            if split or ("=" not in word and word not in WRAPPER_FLAGS):
                 return None
             continue
         if name == "nice" and word[1:].isdigit():
             continue
         for at, letter in enumerate(word[1:], 2):
             if letter in valued:
-                index += at == len(word)  # its value is the next word
+                if at == len(word):  # its value is the next word
+                    if index < len(words) and _hidden_program(words[index]):
+                        return None
+                    index += 1
                 break
             if letter not in plain:
                 return None
     return index
+
+
+def _hidden_program(word: str) -> bool:
+    """Whether an option's value may be more: `$X` splits, and `nice -n 5 > x rm` loses its 5."""
+    name = word.replace("\\", "/").rsplit("/", 1)[-1].lower()
+    tools = (WRITE_TOOLS, WRAPPERS, RUNNERS, ("chmod", "patch"))
+    return any(char in word for char in "$`") or any(name in group for group in tools)
 
 
 def _program_index(words: list[str], index: int) -> int | None:
@@ -3183,8 +3143,17 @@ def _program_index(words: list[str], index: int) -> int | None:
             after = _past_options(words, index + 1, name)
             if after is None:
                 return None
-            index = after + (name == "timeout")  # past its duration
-        elif name in RUNNERS or name in WRAPPERS or any(char in word for char in "$`="):
+            index = after
+            if name == "timeout" and after < len(words):
+                if not DURATION.fullmatch(words[after]):
+                    return None
+                index += 1
+        elif (
+            word.startswith("-")
+            or name in RUNNERS
+            or name in WRAPPERS
+            or any(char in word for char in "$`=")
+        ):
             return None
         else:
             break
@@ -3325,7 +3294,7 @@ class FolderWork:
     left: int = dataclasses.field(default_factory=lambda: MAX_FOLDER_STEPS)
     projects: dict[Path, Path | None] = dataclasses.field(default_factory=dict)
     guarded: dict[str, list[str]] = dataclasses.field(default_factory=dict)  # by project root
-    patches: dict[str, list[str]] = dataclasses.field(default_factory=dict)  # header names
+    patches: set[str] = dataclasses.field(default_factory=set)  # patch files read, no hit
     patch_left: int = dataclasses.field(default_factory=lambda: MAX_PATCHES)
 
     def spend(self, steps: int) -> None:
@@ -3353,6 +3322,7 @@ def _path_steps(path: str) -> int:
 # Programs that often make the folder a later `cd` enters, so a missing one is no failed `cd`.
 FOLDER_MAKERS = frozenset(
     {"cargo", "cp", "gh", "git", "mkdir", "mv", "npm", "npx", "pnpm", "tar", "unzip", "yarn"}
+    | {"bun", "composer", "django-admin", "dotnet", "hg", "poetry", "rails", "rsync", "svn", "uv"}
 )
 MAX_PLACES = 4  # folders kept at once beside the plain reading; the oldest stay
 UNSURE_FOLDER = re.compile(r"[$`*?\[{~]|^-$")  # a folder only the shell knows
@@ -3376,7 +3346,8 @@ class _Folders:
         self.lost: tuple[str, ...] = ()
         self.passed: tuple[str, ...] = ()
         self.made: set[str] = set()
-        self.outer: list[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]]] = []
+        self.piped = False  # this part reads a pipe
+        self.outer: list[tuple[str, dict[str, Any]]] = []
 
     def places(self, cwd: str) -> list[str]:
         """The folders to check a target from, `cwd` (the plain reading) first."""
@@ -3385,6 +3356,7 @@ class _Folders:
     def change(self, folder: str) -> None:
         """A `cd` to `folder` (one with a `$` is only known to the shell)."""
         moved = tuple(posixpath.normpath(_join(place, folder)) for place in self.here)
+        _folder_work().spend(sum(map(_path_steps, moved)) // 4)
         name = folder.rstrip("/").rsplit("/", 1)[-1]
         if not UNSURE_FOLDER.search(folder) and _stem(name) not in self.made:
             pairs = zip(self.here, moved, strict=True)
@@ -3395,6 +3367,7 @@ class _Folders:
 
     def command(self, words: list[str]) -> None:
         """A command that is no `cd`: it may make a folder it names; `|| exit` ends the list."""
+        words = words[_program_index(words, 0) or 0 :]
         if words and words[0] in FOLDER_MAKERS:
             self.made.update(_stem(part) for word in words[1:] for part in word.split("/"))
         elif words[:1] and words[0] in ("exit", "return", "continue", "break") and self.passed:
@@ -3404,19 +3377,22 @@ class _Folders:
         """`(` opens a group and `)` ends it, in order; a backtick does either."""
         for mark in marks:
             if mark == "(" or (mark == "`" and (not self.outer or self.outer[-1][0] != "`")):
-                self.outer.append((mark, self.here, self.start, self.part))
+                scope = ("here", "start", "part", "failed", "lost", "passed", "piped")
+                self.outer.append((mark, {name: getattr(self, name) for name in scope}))
                 self.start = self.part = self.here
+                self.failed, self.lost, self.passed, self.piped = (), (), (), False
             elif self.outer:
-                _, self.here, self.start, self.part = self.outer.pop()
+                vars(self).update(self.outer.pop()[1])
 
     def separator(self, sep: str) -> None:
         """The operator after a part: `&&`, `||`, `|`, `&`, or the end of the list."""
-        if sep == "|":
+        if sep == "|" or self.piped:
             self.here = self.part
-        elif sep == "||":
+        self.piped = sep == "|"
+        if sep == "||":
             self.passed = self.passed or self.here
-            self.here = _merge(self.here, *self.failed)
-        elif sep != "&&":
+            self.here = _merge(self.failed, *self.here)
+        elif sep not in ("&&", "|"):
             self.here = self.start if sep == "&" else _merge(self.lost, *(self.passed or self.here))
             self.start, self.failed, self.lost, self.passed = self.here, (), (), ()
         self.part = self.here
@@ -3800,6 +3776,7 @@ def _powershell_targets(words: list[str]) -> list[str]:
     if tool in PS_COPIES:
         targets = named.get("destination") or (plain if sources else plain[1:])
         froms = [*sources, *plain]
+        _folder_work().spend(len(targets) * len(froms))  # before the join (final review)
         joined = [
             posixpath.join(t, posixpath.basename(f)) for t in targets for f in froms if f != t
         ]
@@ -3814,6 +3791,7 @@ def _powershell_targets(words: list[str]) -> list[str]:
         folders = [posixpath.dirname(file) for file in files]
     else:
         folders = files
+    _folder_work().spend(len(folders) * len(names))  # before the join (final review)
     joined = [posixpath.join(f, n) for f in folders for n in names]
     return [*files, *names, *joined]
 

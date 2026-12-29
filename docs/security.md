@@ -437,7 +437,9 @@ which drop local changes, still work.
     refused, whatever it selects. Also not checked: a patch the guard cannot read (a patch file outside the
     project, over 1 MB, or made by a command). The guard does not follow a
     `cd` in a function, after `popd` or `cd -`, or in a brace group with a
-    pipe. Not caught on
+    pipe, nor the folder option of a wrapper (`env -C`, `sudo -D`). After a
+    wrapper, a program that runs another one and that the guard does not know
+    can hide a write. Not caught on
     a proof file: a name in a variable (`F=<file>; echo x >
     "$F"`), `yq -i`, `awk -i inplace`, `sponge`, `curl -o`, `wget -O`, `sort -o`,
     `find -delete`, `unlink`, `shred` and `prettier --write`. In `relative` mode the
@@ -700,8 +702,12 @@ These gaps remain. Each one has a control that holds when the tool does not.
   `command` and `nohup`, but not in `find -exec chmod`, `busybox chmod` or
   `busybox patch`. It also misses `xargs chmod` when the file name comes from
   standard input, and `git checkout` or `git restore` with
-  `--pathspec-from-file`, and a patch file named by a glob, a brace list or a
-  variable. The pull request diff is the control.
+  `--pathspec-from-file`. The pull request diff is the control.
+- A patch is read as if it applies in the folder the call starts in. The guard
+  does not follow `git apply --directory`, `patch -d` or a `cd` before the
+  patch. It also misses a header with a quoted name, `rename to`, `copy to` or
+  `Index:`, and a patch file named by a glob, a brace list or a variable. The
+  pull request diff is the control.
 - `chmod` on a folder that holds the launcher or `.github/hooks/specone.json`
   (such as `.github/hooks`) is allowed; only `chmod` on those
   files and on `.specone/bin/` is refused. `ls -ld` shows a changed mode.

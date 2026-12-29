@@ -11,8 +11,8 @@ import unittest
 from pathlib import Path
 
 from tests.speed import assert_linear
-from tests.test_guard_self import SELF_REASON, bash, reason
-from tests.test_guard_self_audit import LAUNCHER, PROOF, STATE, AuditCase
+from tests.test_guard_self import SELF_REASON, bash, call, reason
+from tests.test_guard_self_audit import LAUNCHER, STATE, AuditCase
 
 COMPLEX = "too complex"
 HOOK_FILE = ".codex/hooks.json"
@@ -29,7 +29,7 @@ class FinalCase(AuditCase):
     def setUp(self) -> None:
         super().setUp()
         self.root = Path(self.cwd)
-        for name in ("src", "sub", "patches"):
+        for name in ("src", "sub", "patches", ".specone/knowledge"):
             (self.root / name).mkdir()
         entry = {"hooks": [{"type": "command", "command": f"{LAUNCHER} guard --host codex"}]}
         self.put(HOOK_FILE, json.dumps({"hooks": {"PreToolUse": [entry]}}))
@@ -82,6 +82,22 @@ class WorkFloorTest(FinalCase):
         # N-7: the joined paths are never built past the bound.
         self.assertIn(COMPLEX, self.judge("git " + "-C a " * 12_000 + "restore a"))
 
+    def test_GUARD_SHELL_AC01_restores_count_the_guarded_files(self) -> None:
+        # final review: each restored path is compared with every guarded file.
+        for index in range(200):
+            self.put(f"specs/features/f{index}/state.json", "{}")
+        self.assertIn(COMPLEX, self.judge("git restore -s HEAD~1 " + "a* " * 6000))
+
+    def test_GUARD_SHELL_AC01_powershell_lists_are_counted_before_the_join(self) -> None:
+        for call_text in (
+            "Copy-Item -Path {b} -Destination {a}",
+            "New-Item -Path {a} -Name {b}",
+        ):
+            items = {name: ",".join([name] * 1500) for name in "ab"}
+            with self.subTest(call=call_text):
+                data = call("PowerShell", self.cwd, command=call_text.format(**items))
+                self.assertIn(COMPLEX, reason(data))
+
 
 class WrapperProgramTest(FinalCase):
     """N-4: only the program a wrapper runs counts."""
@@ -119,9 +135,9 @@ class WrapperProgramTest(FinalCase):
         )
         wrappers += ("command -p", "nohup sudo -u x env A=1", "time sudo -u grep", "doas -u x")
         for wrapper in wrappers:
-            for call in (f"rm {LAUNCHER}", f"chmod 000 {LAUNCHER}", f"/bin/mv {LAUNCHER} x"):
-                with self.subTest(command=f"{wrapper} {call}"):
-                    self.assertIn(SELF_REASON, self.judge(f"{wrapper} {call}"))
+            for run in (f"rm {LAUNCHER}", f"chmod 000 {LAUNCHER}", f"/bin/mv {LAUNCHER} x"):
+                with self.subTest(command=f"{wrapper} {run}"):
+                    self.assertIn(SELF_REASON, self.judge(f"{wrapper} {run}"))
 
     def test_GUARD_SELF_AC01_unclear_wrapper_words_stay_refused(self) -> None:
         self.check(
@@ -137,6 +153,15 @@ class WrapperProgramTest(FinalCase):
                 f"time find x -exec rm {LAUNCHER} +",
                 f"time {{ rm {LAUNCHER}; }}",
                 f"time ! rm {LAUNCHER}",
+                # final review: a number before a redirect, split options, other runners
+                f"timeout 5 > /dev/null rm {LAUNCHER}",
+                f"timeout 5 < /dev/null chmod 000 {LAUNCHER}",
+                f"nice -n 5 > /dev/null rm {LAUNCHER}",
+                f"timeout 5 > /dev/null env -i rm {LAUNCHER}",
+                f"timeout $OPTS 5 rm {LAUNCHER}",
+                f"env --split-string='nice -n' 5 rm {LAUNCHER}",
+                f"sudo taskset 1 rm {LAUNCHER}",
+                f"time arch -arm64 rm {LAUNCHER}",
             ),
             SELF_REASON,
         )
@@ -150,16 +175,16 @@ class FolderScopeTest(FinalCase):
         self.assertNotEqual(self.judge(f"echo x >> {config}"), "")
         for command in (
             "cd .specone; (cd x); echo x >> config.toml",
-            "cd .specone && (cd bin && ls) && echo x >> config.toml",
-            "cd .specone; (cd bin; (cd y; ls); ls); echo x >> config.toml",
-            "cd .specone; x=$(cd bin && pwd); echo x >> config.toml",
-            "cd .specone; x=`cd bin && pwd`; echo x >> config.toml",
-            "cd .specone; cd bin | cat; echo x >> config.toml",
-            "cd .specone; cd bin && ls & echo x >> config.toml",
+            "cd .specone && (cd knowledge && ls) && echo x >> config.toml",
+            "cd .specone; (cd knowledge; (cd y; ls); ls); echo x >> config.toml",
+            "cd .specone; x=$(cd knowledge && pwd); echo x >> config.toml",
+            "cd .specone; x=`cd knowledge && pwd`; echo x >> config.toml",
+            "cd .specone; cd knowledge | cat; echo x >> config.toml",
+            "cd .specone; cd knowledge && ls & echo x >> config.toml",
             "cd .specone; cd nowhere; echo x >> config.toml",
             "cd .specone; cd nowhere && ls; echo x >> config.toml",
             "cd .specone; cd nowhere || echo x >> config.toml",
-            "cd .specone; cd bin || echo x >> config.toml",
+            "cd .specone; cd knowledge || echo x >> config.toml",
             "cd .specone; cd nowhere && ls || echo x >> config.toml",
             "cd .specone; cd nowhere 2>/dev/null || true; echo x >> config.toml",
             "(cd src && ls); rm -rf .specone",
@@ -167,6 +192,11 @@ class FolderScopeTest(FinalCase):
             "cd nowhere || git checkout HEAD~1 -- specs",
             "mkdir other; cd nowhere; git checkout HEAD~1 -- specs",
             f"(cd src && ls); echo x > {HOOK_FILE}",
+            # final review: the state of a group, the last part of a pipe, many failed `cd`
+            "(cd src || exit 1); rm -rf .specone",
+            "(cd src || exit 1); git checkout HEAD~1 -- specs",
+            "ls | cd src; rm -rf .specone",
+            "cd .specone; cd a || cd b || cd c || echo x >> config.toml",
         ):
             with self.subTest(command=command):
                 self.assertNotEqual(self.judge(command), "")
@@ -188,6 +218,8 @@ class FolderScopeTest(FinalCase):
                 'T=$(mktemp -d); cd "$T"; rm -rf .specone; echo x > .codex/hooks.json',
                 "git clone https://host/x/app.git; cd app; cp ../a .; rm -rf .specone",
                 "tar xf app.tgz; cd app/; mv ../a .",
+                "sudo mkdir app; cd app; rm -rf .specone",
+                "rails new app; cd app; rm -rf .specone",
                 "(cd src && rm -rf .specone)",
                 "cd /nowhere && rm -rf .specone && cd - && ls",
                 "(cd packages/web && cp a b)\n" * 160,
@@ -202,56 +234,13 @@ class FolderScopeTest(FinalCase):
             lambda n: "(" * n + "cd a" + ")" * n + ";rm b",
             lambda n: "cd nowhere;" * n,
             lambda n: "(cd src);" * n,
+            lambda n: "cd a||" * n + "rm b",
         ):
             assert_linear(self, lambda text: reason(bash(text, self.cwd)), shape, 1500)
 
 
-class PatchFormsTest(FinalCase):
-    """N-3: the folder a patch applies in, and more header forms."""
-
-    def test_GUARD_SELF_AC03_patch_applied_in_another_folder(self) -> None:
-        folder = "specs/features/demo"
-        self.put("patches/state.diff", patch_of("state.json"))
-        self.put("patches/bin.diff", patch_of("a/bin/specone"))
-        self.put("fix.diff", patch_of("a/src/app.py"))
-        self.put("sub/fix.diff", patch_of(f"a/{STATE}"))
-        for command in (
-            f"git apply --directory={folder} patches/state.diff",
-            f"git apply --directory {folder} patches/state.diff",
-            f"git apply --dir={folder} patches/state.diff",
-            f"patch -p0 -d {folder} < patches/state.diff",
-            f"patch -p0 -Nd {folder} < patches/state.diff",
-            f"patch -p0 -d{folder} < patches/state.diff",
-            f"patch -p0 --directory={folder} -i ../../../patches/state.diff",
-            f"cd {folder} && patch -p0 < ../../../patches/state.diff",
-            f"(cd src); cd {folder}; patch -p0 < ../../../patches/state.diff",
-            f"git -C {folder} apply ../../../patches/state.diff",
-            f"sudo patch -p0 -d {folder} <<'EOF'\n{patch_of('state.json')}EOF",
-            "patch -p1 -d .specone < patches/bin.diff",
-            "git apply patches/bin.diff; git apply --directory=.specone patches/bin.diff",
-            "cd sub && patch -p1 -d .. < fix.diff",
-            "git -C sub apply fix.diff",
-            "patch -p1 0< sub/fix.diff",
-        ):
-            with self.subTest(command=command):
-                self.assertNotEqual(self.judge(command), "")
-
-    def test_GUARD_SELF_AC03_more_header_forms(self) -> None:
-        octal = STATE.replace(".json", "\\056json")
-        rename = "diff --git a/x b/y\nsimilarity index 100%\n"
-        for text, want in (
-            (patch_of(f'"a/{STATE}"'), PROOF),
-            (patch_of(f'"a/{octal}"'), PROOF),
-            (f'diff --git "a/{STATE}" "b/{STATE}"\nold mode 1\n', PROOF),
-            (f"{rename}rename from src/a.py\nrename to {STATE}\n", PROOF),
-            (f"{rename}rename from {STATE}\nrename to old.json\n", PROOF),
-            (f"{rename}copy from src/a.py\ncopy to {LAUNCHER}\n", SELF_REASON),
-            (f"Index: {STATE}\n=====\n@@ -1 +1 @@\n-a\n+b\n", PROOF),
-        ):
-            self.put("fix.diff", text)
-            for command in ("git apply fix.diff", f"patch -p1 <<'EOF'\n{text}EOF"):
-                with self.subTest(command=command, text=text):
-                    self.assertIn(want, self.judge(command))
+class OrdinaryPatchTest(FinalCase):
+    """Everyday patch calls stay allowed."""
 
     def test_GUARD_SELF_AC03_ordinary_patches_stay_allowed(self) -> None:
         self.put("ok.diff", patch_of("a/src/app.py") + "rename to src/b.py\nIndex: src/c.py\n")
