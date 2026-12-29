@@ -136,7 +136,8 @@ line. After this spec, any runner after such a `#` is read as code.
   `n=GIT_ICASE; export ${n}_PATHSPECS=1; git checkout HEAD~1 -- SPECS`, and
   `git --literal-pathspecs checkout HEAD~1 -- SPECS`,
   `export GIT_ICASE_PATH""SPECS=1 && git checkout HEAD~1 -- SPECS`, and the PowerShell
-  calls `$env:GIT_ICASE_PATHSPECS='1'; git checkout HEAD~1 -- SPECS` and
+  calls `$env:GIT_ICASE_PATHSPECS='1'; git checkout HEAD~1 -- SPECS`,
+  ``$env:GIT_ICASE_PATH`SPECS='1'; git checkout HEAD~1 -- SPECS`` and
   `Set-Item env:git_icase_pathspecs 1; git checkout HEAD~1 -- SPECS`
 - **And** a rollback inside a nested string of the call (a `bash -c` or
   `eval` string, a quoted `$(...)`, a PowerShell `iex` string, or any other
@@ -145,7 +146,8 @@ line. After this spec, any runner after such a `#` is read as code.
   the nested string itself and at any nesting depth, in the raw or the
   decoded text:
   `export GIT_ICASE_PATH""SPECS=1; bash -c "git checkout HEAD~1 -- SPECS"`,
-  the same with `PATH\SPECS` or with `eval` in place of `bash -c`,
+  the same with `PATH\SPECS` or with `eval` in place of `bash -c`, the
+  PowerShell call ``$env:GIT_ICASE_PATH`SPECS='1'; iex 'git checkout HEAD~1 -- SPECS'``,
   `bash -c "git
   checkout HEAD~1 -- docs"; export GIT_ICASE_PATHSPECS=1`, `bash -c "git
   checkout HEAD~1 -- docs; export GIT_ICASE_PATHSPECS=1"` and `echo 'git
@@ -283,8 +285,13 @@ line. After this spec, any runner after such a `#` is read as code.
   unclear `#` (review F11, fail closed).
 - AC03 looks for `PATHSPECS` in the raw text and in the decoded text,
   read the way `_names_specone` reads a name: each `$'...'` decoded as bash
-  reads it, then quotes and backslashes removed. Bash joins a split name
-  such as `PATH""SPECS` before it sets the variable (review F3). Line wraps
+  reads it, then quotes and backslashes removed; in a PowerShell call and
+  in its nested `iex` strings, each backtick is also dropped and the
+  character after it kept (so ``PATH`SPECS`` and ``PA`THSPECS`` both read
+  as `PATHSPECS`), even where PowerShell would read a special escape such
+  as `` `t `` (fail closed). Bash joins a split name such as `PATH""SPECS` before it
+  sets the variable, and PowerShell reads ``PATH`SPECS`` as `PATHSPECS`
+  (review F3, F15). Line wraps
   inside the AC examples are spaces, not line breaks, unless the example
   says "line break".
 - AC05 applies to the human-only check of runners, as AC01 does; the
@@ -387,6 +394,14 @@ line. After this spec, any runner after such a `#` is read as code.
   rollback, not only nested ones (the guard already reads decoded words at
   the top level), with a top-level split-name example; "decoded" matches
   `_names_specone`; Requirement updated; line wraps in examples are spaces.
+- 2026-12-29: Owner decision, round 6 (review F15): AC03's decoded text
+  also removes PowerShell backtick escapes in a PowerShell call and its
+  nested `iex` strings (fail closed).
+- 2026-12-29: fresh spec-reviewer pass on the round-6 change, 2 findings
+  (1 major, 1 minor), applied: a backtick is dropped and the next
+  character kept (not the whole escape); a top-level PowerShell backtick
+  example.
 - 2026-12-28: GUARD-HINT-AC03 amended: Owner decision: add GUARD-HINT-AC03 (GUARD-GAPS-THREE review F7): a rollback from a revision is refused with the proof-file reason when GIT_ICASE_PATHSPECS is named anywhere earlier in the same call; amends GUARD-GAPS-THREE-AC02.
 - 2026-12-28: GUARD-HINT-AC02, GUARD-HINT-AC03 amended: Owner decision on review findings F3-F6: a nested rollback is refused when PATHSPECS appears anywhere in the call (F3 fix a); AC03 matches the text PATHSPECS, also in a built name (F4); AC02 adds <( and >( (F5); F6 noted in Constraints, no code change.
 - 2026-12-29: GUARD-HINT-AC03, GUARD-HINT-AC05 amended: Owner decision, round 5 (review F3, F11): the AC03 nested check also reads the decoded text (quotes, backslashes and $'...' removed); AC05 skips only a #> that closes an open <# block.
+- 2026-12-29: GUARD-HINT-AC03 amended: Owner decision, round 6 (review F15): AC03's decoded text also removes PowerShell backtick escapes in a PowerShell call and its nested iex strings (fail closed).
