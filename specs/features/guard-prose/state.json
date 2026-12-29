@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-PROSE",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -233,6 +233,23 @@
       "move_index": 18,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-PROSE",
+      "command_sha256": "318a9aa6c611c76ad94d933cb81efdfcdf6ac56811bcbe71efa594c90d8e1170",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "471432579d0be202a118ab3c300e028d3af7c1af",
+      "dirty": true,
+      "duration_s": 3.026,
+      "started_at": "2026-12-29T06:50:32Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-PROSE\"\n==== FAILED cli: tests.test_guard_prose (exit 1) ====\n.............F..............\n======================================================================\nFAIL: test_GUARD_PROSE_AC05_other_programs_and_names_stay_refused (tests.test_guard_prose.NotesAC05Test.test_GUARD_PROSE_AC05_other_programs_and_names_stay_refused) (command=\"cat > notes.md 2>/dev/null <<'EOF'\\nNever commit credentials to the repo.\\nEOF\\ngit add notes.md\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 57, in refused\n    self.assertIn(REFUSED, reason(bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone blocks secret files' not found in ''\n\n----------------------------------------------------------------------\nRan 28 tests in 2.069s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 28 tests, 5 workers (load 9.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 20,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -408,11 +425,20 @@
       "note": "spec sync fixes",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T06:50:29Z",
+      "by": "specone",
+      "note": "spec sync: GUARD-PROSE-AC05: /dev/null beside the added programs",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "77f422053cf5c20721ad2a5fb5d7b596c5e29a03",
-    "at": "2026-12-29T05:42:42Z"
+    "commit": "471432579d0be202a118ab3c300e028d3af7c1af",
+    "at": "2026-12-29T06:50:29Z"
   },
   "previous_ac_hashes": {
     "GUARD-PROSE-AC01": "8fc8981fe70dcc22216871a7b8b1ec4431d5bb2870aadb65b76a915b29a73c0b",

@@ -326,6 +326,7 @@ class NotesAC05Test(ProseCase):
             "mkdir -p out | " + notes("notes.md"),
             "wc -l <<'EOF'\nNever commit credentials.\nEOF\n" + notes("notes.md"),
             notes("notes.md", "x") + notes("1", "cat .env", "git add ."),
+            notes("notes.md 2>/dev/null", tail="git add notes.md"),
             notes("notes.md", "x") + "tee -- -x.sh <<'EOF'\ncat .env\nEOF\ngit add .",
         )
 

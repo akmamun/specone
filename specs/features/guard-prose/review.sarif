@@ -266,7 +266,8 @@
         },
         {
           "ruleId": "spec-compliance/drift-e2e-fixes-ac01",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "E2E-FIXES-AC01 allows a prose body when no write target is 'other than a plain relative name', but the code now also refuses a plain relative target named `cat` or `tee` with any ending, such as `cat.md`."
           },
@@ -297,11 +298,16 @@
             "fix": null,
             "drift_ac": "E2E-FIXES-AC01",
             "drift_ac_sha256": "efc3023be34d314bc95658b15d8059dbd3d42213b04c5f2e797006e0a84e53de",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T05:12:09Z",
             "seen_commit": "77f422053cf5c20721ad2a5fb5d7b596c5e29a03",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T06:50:28Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "471432579d0be202a118ab3c300e028d3af7c1af",
+              "at": "2026-12-29T06:50:28Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "d0fe4b85e28597463ed1d156a78529e17249e026eca63072a089d1909ee53bfb"
@@ -984,7 +990,7 @@
           "ruleId": "spec-compliance/glued-heredoc-redirect-refused",
           "level": "warning",
           "message": {
-            "text": "The new check in `split` also makes AC05's heredoc reading give up when a redirect directly follows the delimiter, so `cat <<'EOF'>/tmp/notes.md` with a prose body that says 'credentials' is now refused although it meets AC05."
+            "text": "A heredoc delimiter with a redirect glued to it (`cat <<'EOF'>/tmp/notes.md`) makes `split` give None, so AC05's new target forms are not applied and the body stays checked; the owner accepts this under AC06's new clause."
           },
           "locations": [
             {
@@ -1006,19 +1012,19 @@
             "file": "plugin/cli/src/specone/guard_text.py",
             "line": 125,
             "ac": "GUARD-PROSE-AC05",
-            "summary": "The new check in `split` also makes AC05's heredoc reading give up when a redirect directly follows the delimiter, so `cat <<'EOF'>/tmp/notes.md` with a prose body that says 'credentials' is now refused although it meets AC05.",
-            "evidence": "Found by reading the code, not by running it. For `<<`, the target word `'EOF'` ends right before `>`, so guard_text.py:125-126 returns None. `_notes_call` then returns the call unchanged (guard.py:592-594), so `/tmp/notes.md` is not rewritten to `notes.md`, `_plain_target` rejects it (guard.py:454, PLAIN_TARGET at 412 needs a relative name), and `_text_heredocs` checks every body word (guard.py:669-670). Before this diff `split` went on to read `>` as the next redirect, and the target was accepted. The same applies to `specone findings add <ID> <<'EOF'>/dev/null` with a `config/.env` path in the report: `reports` is empty, so the path counts. AC05: 'the write target of `cat` or `tee` may also be an absolute path'. design.md:13 lists the rule only as an AC06 strictness, docs/security.md does not list it, and no test covers the glued form. The zsh glob risk `<1-5>` starts from a `<` mark, not from `<<`.",
+            "summary": "A heredoc delimiter with a redirect glued to it (`cat <<'EOF'>/tmp/notes.md`) makes `split` give None, so AC05's new target forms are not applied and the body stays checked; the owner accepts this under AC06's new clause.",
+            "evidence": "guard_text.py:125-126: `if call[index : index + 1] in (\"<\", \">\"): return None`, reached after the `<<` target is read. guard.py:592-594 (`_notes_call`) then returns the call unchanged, so an absolute or quoted target is not rewritten to the plain form. AC05: 'the write target of `cat` or `tee` may also be an absolute path'. AC06 (amended): 'the guard may ... check more bodies than AC05 lists'. Found by reading the code, not by running it.",
             "verified": false,
             "cwe": null,
-            "fix": "Apply the check only when the mark is not `<<` or `<<-`, with one allowed test row for the glued form; or describe the limit for AC05 in design.md and docs/security.md.",
+            "fix": null,
             "status": "open",
             "first_seen": "2026-12-29T05:42:41Z",
-            "seen_commit": "77f422053cf5c20721ad2a5fb5d7b596c5e29a03",
+            "seen_commit": "471432579d0be202a118ab3c300e028d3af7c1af",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "6f294a27a9d2c922934059522d8ac055680c36cd40e4beee9502a748327fcac3"
+              "file_sha256": "52bf073c07589d1203f6c0b1d53e21bd36b9e6137aaf1179cf5380ee9edc1cd3"
             }
           }
         }
@@ -1026,16 +1032,19 @@
       "properties": {
         "spec_id": "GUARD-PROSE",
         "last_review": {
-          "commit": "77f422053cf5c20721ad2a5fb5d7b596c5e29a03",
-          "spec_sha256": "945cd75abee8102f573bbd63f0417317396600105ffb4b10f1ec288bdbd91cc2",
-          "ac_sha256": "4df9c7245901aa49ba261da70476f7fa397f980dcc17e75e2da42af6e0a37cc0",
-          "at": "2026-12-29T05:42:42Z",
+          "commit": "471432579d0be202a118ab3c300e028d3af7c1af",
+          "spec_sha256": "34489dbfc840a3b2d92c33f1d8999b0f58f58dfcebcaca682b10f8b8c051b2f6",
+          "ac_sha256": "f8d36780a2c6b4fdaf6a41aec48becd4297fd3d91992f1025571a647013ed3dc",
+          "at": "2026-12-29T06:50:29Z",
           "lenses": {
-            "spec-compliance": "77f422053cf5c20721ad2a5fb5d7b596c5e29a03",
-            "security": "77f422053cf5c20721ad2a5fb5d7b596c5e29a03"
+            "spec-compliance": "471432579d0be202a118ab3c300e028d3af7c1af",
+            "security": "471432579d0be202a118ab3c300e028d3af7c1af"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
