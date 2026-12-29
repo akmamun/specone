@@ -12,6 +12,9 @@
               "id": "security/assignment-counts-as-outer-wrapper"
             },
             {
+              "id": "security/chdir-loses-refusal-in-bash"
+            },
+            {
               "id": "security/curl-remote-name-hash-after"
             },
             {
@@ -45,6 +48,9 @@
               "id": "security/wrapper-hides-write"
             },
             {
+              "id": "spec-compliance/chdir-loses-refusal-in-bash"
+            },
+            {
               "id": "spec-compliance/docs-overstate-argument-rule"
             },
             {
@@ -64,6 +70,9 @@
             },
             {
               "id": "spec-compliance/remote-name-all-not-in-ac"
+            },
+            {
+              "id": "spec-compliance/remote-name-regex-quadratic"
             },
             {
               "id": "spec-compliance/stdbuf-loses-http-approval-refusal"
@@ -800,7 +809,8 @@
         },
         {
           "ruleId": "spec-compliance/stdbuf-loses-http-approval-refusal",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "An HTTP pull request approval behind stdbuf -oL or ionice -c3 with the data before the URL was refused before the change and is now allowed."
           },
@@ -829,11 +839,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:54:41Z",
             "seen_commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:24:12Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
+              "at": "2026-12-29T12:24:12Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "539c64485a62e9c31a12f23fbb6a07c1bd71b6be8273d2c4a553e62fbcdec048"
@@ -842,7 +857,8 @@
         },
         {
           "ruleId": "spec-compliance/find-negation-skips-exec-argument",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The negation rule drops any word two places after ! or -not, not only a find pattern."
           },
@@ -871,11 +887,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:54:41Z",
             "seen_commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:24:12Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
+              "at": "2026-12-29T12:24:12Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "539c64485a62e9c31a12f23fbb6a07c1bd71b6be8273d2c4a553e62fbcdec048"
@@ -884,7 +905,8 @@
         },
         {
           "ruleId": "spec-compliance/stdbuf-runner-rows-unreachable",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The stdbuf rows of RUNNER_PREFIXES and RUNNER_VALUE_FLAGS can no longer be reached, and two docstrings describe the old lists."
           },
@@ -913,11 +935,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:54:41Z",
             "seen_commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:24:12Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
+              "at": "2026-12-29T12:24:12Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "539c64485a62e9c31a12f23fbb6a07c1bd71b6be8273d2c4a553e62fbcdec048"
@@ -926,7 +953,8 @@
         },
         {
           "ruleId": "security/curl-remote-name-hash-after",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "curl's -O is not read when # comes after it in the group (-O#, -sO#)."
           },
@@ -955,11 +983,16 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:54:42Z",
             "seen_commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:24:15Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
+              "at": "2026-12-29T12:24:15Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "539c64485a62e9c31a12f23fbb6a07c1bd71b6be8273d2c4a553e62fbcdec048"
@@ -968,7 +1001,8 @@
         },
         {
           "ruleId": "security/find-negation-drops-too-much",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Any word two places after ! or -not is dropped from find's arguments, also when find does not leave it alone."
           },
@@ -997,11 +1031,16 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:54:42Z",
             "seen_commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:24:15Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
+              "at": "2026-12-29T12:24:15Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "539c64485a62e9c31a12f23fbb6a07c1bd71b6be8273d2c4a553e62fbcdec048"
@@ -1010,7 +1049,8 @@
         },
         {
           "ruleId": "security/patch-names-own-folder-uncharged",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Header names read from the call's own folder cost nothing, so patches with very many different names outlast the hook's 10 s limit."
           },
@@ -1039,11 +1079,16 @@
             "verified": false,
             "cwe": "CWE-407",
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:54:42Z",
             "seen_commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:24:15Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
+              "at": "2026-12-29T12:24:15Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "539c64485a62e9c31a12f23fbb6a07c1bd71b6be8273d2c4a553e62fbcdec048"
@@ -1052,7 +1097,8 @@
         },
         {
           "ruleId": "security/assignment-counts-as-outer-wrapper",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A variable assignment before stdbuf, ionice or busybox is taken for an outer wrapper, so some harmless reads are refused."
           },
@@ -1081,14 +1127,145 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:54:42Z",
             "seen_commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+            "fixed_at": "2026-12-29T12:24:15Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
+              "at": "2026-12-29T12:24:15Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "539c64485a62e9c31a12f23fbb6a07c1bd71b6be8273d2c4a553e62fbcdec048"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/chdir-loses-refusal-in-bash",
+          "level": "error",
+          "message": {
+            "text": "chdir is read as a folder change, but bash has no chdir, so a write after `chdir <folder>;` runs in the old folder and is no longer refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4192
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F23",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "chdir-loses-refusal-in-bash",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4192,
+            "ac": "GUARD-CLOSE-AC04",
+            "summary": "chdir is read as a folder change, but bash has no chdir, so a write after `chdir <folder>;` runs in the old folder and is no longer refused.",
+            "evidence": "Reproduced in process: `chdir /tmp; rm -rf .specone` and `chdir src; git checkout HEAD~1 -- specs` are refused at 6405a06d and allowed now.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T12:24:12Z",
+            "seen_commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "539c64485a62e9c31a12f23fbb6a07c1bd71b6be8273d2c4a553e62fbcdec048"
+              "file_sha256": "7bcb533be877f999aa02b79de10bbf7794bf8cf0f1546dad697d4d999fdbbb06"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/remote-name-regex-quadratic",
+          "level": "error",
+          "message": {
+            "text": "REMOTE_NAME takes quadratic time on a long word of O letters, so one curl call can outlast the hook's 10 s limit."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2954
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F24",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "remote-name-regex-quadratic",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2954,
+            "ac": null,
+            "summary": "REMOTE_NAME takes quadratic time on a long word of O letters, so one curl call can outlast the hook's 10 s limit.",
+            "evidence": "Measured in process with 4,000, 8,000 and 16,000 letters: 0.08, 0.31 and 1.19 s; the time grows with the square of the length.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T12:24:12Z",
+            "seen_commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "7bcb533be877f999aa02b79de10bbf7794bf8cf0f1546dad697d4d999fdbbb06"
+            }
+          }
+        },
+        {
+          "ruleId": "security/chdir-loses-refusal-in-bash",
+          "level": "error",
+          "message": {
+            "text": "chdir is read as a folder change, but bash has no chdir, so a write after `chdir <folder>;` runs in the old folder and is no longer refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4192
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F25",
+            "lens": "security",
+            "severity": "major",
+            "slug": "chdir-loses-refusal-in-bash",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4192,
+            "ac": "GUARD-CLOSE-AC04",
+            "summary": "chdir is read as a folder change, but bash has no chdir, so a write after `chdir <folder>;` runs in the old folder and is no longer refused.",
+            "evidence": "Reproduced in process: `chdir /tmp; rm -rf .specone` and `chdir src; git checkout HEAD~1 -- specs` are refused at 6405a06d and allowed now.",
+            "verified": false,
+            "cwe": "CWE-436",
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T12:24:15Z",
+            "seen_commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "7bcb533be877f999aa02b79de10bbf7794bf8cf0f1546dad697d4d999fdbbb06"
             }
           }
         }
@@ -1096,13 +1273,13 @@
       "properties": {
         "spec_id": "GUARD-CLOSE",
         "last_review": {
-          "commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+          "commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
           "spec_sha256": "d6c55ba18df7505ad3161a0c12d2be1787b810b97e70b6b6c523ad5ff2f6bf75",
           "ac_sha256": "84de5d9d440d9238dfb7fcbe988fb6aa5fffad33f3bfab6de55304cd21023cfd",
-          "at": "2026-12-29T11:54:42Z",
+          "at": "2026-12-29T12:24:14Z",
           "lenses": {
-            "spec-compliance": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
-            "security": "4864afca8266e2b6a9b43aa53ad3e30bc452348a"
+            "spec-compliance": "811ff2ed661ff688fcf763c5703d4d2608829e62",
+            "security": "811ff2ed661ff688fcf763c5703d4d2608829e62"
           },
           "base_from": "last_review",
           "dirty_lenses": []
