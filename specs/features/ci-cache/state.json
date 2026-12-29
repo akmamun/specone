@@ -1,27 +1,9 @@
 {
   "schema_version": 1,
   "id": "CI-CACHE",
-  "state": "done",
+  "state": "spec_review",
   "lane": "quick",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-25T06:24:38Z",
-    "hash": "0c1df0c60b39efb0c00169f45f742ae93267502f956c6fd85fd04c988239cd24",
-    "ac_hashes": {
-      "CI-CACHE-AC01": "ac0ffc424e3caefc26dd2ef567d7705ab80a533d1729cf592e271e35e18d3528",
-      "CI-CACHE-AC02": "892c9b5e1c45db90566e536d67c1b83f78a3becd88fc9375472535581226e0b4"
-    },
-    "hash_version": 2,
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -434,11 +416,29 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-29T11:50:51Z",
+      "by": "specone",
+      "note": "AC01, AC02: no macOS entry in cache-warm; ci.yml's own macOS run on main saves that cache, and the extra job took its runner",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-29T11:50:52Z",
+      "by": "specone",
+      "note": "AC01, AC02: no macOS entry in cache-warm; ci.yml's own macOS run on main saves that cache, and the extra job took its runner",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "24394cbc489ca107c0b7964c1486809572afdd04",
   "previous_ac_hashes": {
-    "CI-CACHE-AC01": "374ca937c9c8ad04e5025c59117abfd3b4c7f9f09a67c0d9d7da50cc09757f7c",
+    "CI-CACHE-AC01": "ac0ffc424e3caefc26dd2ef567d7705ab80a533d1729cf592e271e35e18d3528",
     "CI-CACHE-AC02": "892c9b5e1c45db90566e536d67c1b83f78a3becd88fc9375472535581226e0b4"
   },
   "last_review": {
@@ -457,5 +457,6 @@
     "commit": "373ee8e3ab611823653ce47980d133fc0ef83bc3",
     "ac_sha256": "32185f627af96da98c9845f287dd6ed3cf84f1eb57faafd7cd6876b1ed49bfd6",
     "at": "2026-12-26T06:03:51Z"
-  }
+  },
+  "previous_hash_version": 2
 }
