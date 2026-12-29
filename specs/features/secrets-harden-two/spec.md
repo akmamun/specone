@@ -4,10 +4,10 @@ title: Close the secret-masking, Windows path and git config gaps
 status: active
 owner: TanmoyShome
 app: cli
-code: [plugin/cli/src/specone/secrets.py, plugin/cli/src/specone/guard.py, review/src/specone_review/secrets.py]
+code: [plugin/cli/src/specone/secrets.py, plugin/cli/src/specone/guard.py, review/src/specone_review/secrets.py, CHANGELOG.md, CONTRIBUTING.md, README.md, docs/PROGRESS.md, docs/decisions/0044-node-26-in-ci.md, docs/decisions/0062-node-seeds-name-test-files.md, docs/install.md, docs/security.md, evals/README.md, evals/seeds/node-test-script/package.json, evals/seeds/node-verify-scripts/package.json, evals/seeds/todo-important-host-plan/specs/001-todo-important/plan.md, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/branch.py]
 tests: [plugin/cli/tests/test_secrets_harden_two.py, plugin/cli/tests/test_guard_shell.py, review/tests/test_review_secrets.py]
 depends_on: [CLI-FINDINGS, SECRET-LIST, SECRET-GUARD, REVIEW-HARDEN, SECRET-MASK]
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-29
 ---
 
 # Close the secret-masking, Windows path and git config gaps
@@ -170,3 +170,4 @@ runs code on any `specone` command. This spec closes all four.
 - 2026-12-28: SECRETS-HARDEN-TWO-AC03 amended: AC03: literal `\n`/`\r` escapes separate key data too, so a cut-off key inside a JSON string is masked (spec sync). Owner's choice, 2026-12-28.
 - 2026-12-28: Done (full lane); change note changes/2026-12-28-secrets-harden-two.md.
 - 2026-12-29: SECRETS-HARDEN-TWO-AC03, SECRETS-HARDEN-TWO-AC05 amended: Owner decisions 2026-12-29 (merge of PR 165): AC03 follows SECRET-MASK-AC01 (the BEGIN line stays, everything after it is masked); AC05 covers every program a repository's own git config names (filters, hooks, signature and transport programs, submodules), not only core.fsmonitor.
+- 2026-12-29: Done (full lane); change note changes/2026-12-29-secrets-harden-two.md.
