@@ -134,19 +134,19 @@
 
 ## How the guard finds human-only commands
 
-- Use: `plugin/cli/src/specone/guard.py:970` (`HUMAN_ONLY`; a new human-only command needs an entry)
+- Use: `plugin/cli/src/specone/guard.py:978` (`HUMAN_ONLY`; a new human-only command needs an entry)
 - Helper: `_raw_human_only` (`RAW_KEYWORD`) and `_gh_review_approves` (skips `GH_VALUE_FLAGS` values) stay linear (CWE-407); the CLI sets `allow_abbrev` off
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/cli.py`
 
 ## How the guard reads the CLI kept in a shell variable
 
-- Use: `plugin/cli/src/specone/guard.py:2136` (`_human_only` reads the parts in order once; `_CliNames` keeps the CLI variables set so far, as a view over the outer call, never copied)
+- Use: `plugin/cli/src/specone/guard.py:2144` (`_human_only` reads the parts in order once; `_CliNames` keeps the CLI variables set so far, as a view over the outer call, never copied)
 - Helper: each quoted substitution is checked against the names set by then; an unquoted heredoc body gets all the call's names (fail closed). Keep it linear (test counted work)
 - Paths: `plugin/cli/src/specone/guard.py`
 
 ## How the guard tells prose heredocs from commands
 
-- Use: `plugin/cli/src/specone/guard.py:628` (`_text_heredocs` drops a body only when every command is a `_text_reader`: bare `cat`, `tee`, `specone`, or `git`/`gh` with a `TEXT_SUBCOMMANDS` entry)
+- Use: `plugin/cli/src/specone/guard.py:636` (`_text_heredocs` drops a body only when every command is a `_text_reader`: bare `cat`, `tee`, `specone`, or `git`/`gh` with a `TEXT_SUBCOMMANDS` entry)
 - Helper: a `$`, `!`, quoted program, path flag, CR or odd delimiter keeps the body checked; a secret name in a dropped body counts as a path (`PATH_NAME`). Add a reader only with a bypass test
 - Paths: `plugin/cli/src/specone/guard.py`
 
@@ -157,7 +157,7 @@
 
 ## How the guard reads word forms and drive paths
 
-- Use: `plugin/cli/src/specone/guard.py:1187` (`_expand_words` with one budget per command; past it a specone command is too complex)
+- Use: `plugin/cli/src/specone/guard.py:1195` (`_expand_words` with one budget per command; past it a specone command is too complex)
 - Helper: limits `MAX_BRACE_WORDS`, `MAX_BRACE_STEPS`, `MAX_BRACE_MARKS`; `_ansi_c` decodes `$'...'`; `_cli_name` matches any case and `.exe`/`.cmd`; drive paths via `_absolute`, never `posixpath.isabs`
 - Paths: `plugin/cli/src/specone/guard.py`
 
@@ -390,8 +390,8 @@
 
 ## How the guard hooks into Codex, Copilot CLI and Gemini CLI
 
-<!-- source: plugin/cli/src/specone/guard.py:4922, updated: 2026-12-29 -->
-- Use: `plugin/cli/src/specone/guard.py:4922` (`host_payloads` maps via `HOST_SHELLS` to Claude Code payloads, one per `apply_patch` path; `host_deny` writes the deny form)
+<!-- source: plugin/cli/src/specone/guard.py:4930, updated: 2026-12-29 -->
+- Use: `plugin/cli/src/specone/guard.py:4930` (`host_payloads` maps via `HOST_SHELLS` to Claude Code payloads, one per `apply_patch` path; `host_deny` writes the deny form)
 - Helper: `guard_hook_file` (`plugin/cli/src/specone/init.py:1204`) adds or updates one entry (`GUARD_HOOK_MATCHERS`, fail-open). A new tool needs `HOST_SHELLS`, a matcher, documented fields
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_host_file_tools.py`
 

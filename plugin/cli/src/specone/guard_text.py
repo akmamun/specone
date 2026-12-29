@@ -24,8 +24,9 @@ import os
 import re
 
 BLANKS = " \t"
-SOFT = "*?[]~"  # characters the shell may expand in an unquoted word
-RUN = re.compile(r"[^\s'\"\\$`(){}<>|&;*?\[\]~]+")  # plain unquoted characters
+SOFT = "*?[]~^#"  # what the shell may expand in an unquoted word (zsh: also `^` and `#`)
+RUN = re.compile(r"[^\s'\"\\$`(){}<>|&;*?\[\]~^#]+")  # plain unquoted characters
+DIGITS = re.compile(r"[0-9]+")  # `isdigit` also takes digits that no shell reads as a number
 QUOTED_RUN = re.compile(r'[^"\\$`]+')
 NEVER = re.compile(r"[\r\0\v\f]")  # shells differ on these, or stop at them
 REDIRECT = re.compile(r"&>>?|<<<|<<-?|<>|<&|>>|>\||>&|<|>")
@@ -67,6 +68,8 @@ def split(call: str) -> list[Command] | None:
     outside single quotes (AC04's heredoc value aside), a parenthesis or brace
     outside quotes, and a redirect without a clear target. Heredoc bodies must
     be taken out before: `<<` is a redirect here, its delimiter the target.
+    A backslash and line break may stand only between two words, after a
+    blank: anywhere else it could join what looks like two words here.
     """
     if NEVER.search(call):
         return None
@@ -78,7 +81,7 @@ def split(call: str) -> list[Command] | None:
         if char in BLANKS:
             index += 1
             continue
-        if call.startswith("\\\n", index):
+        if call.startswith("\\\n", index) and call[index - 1 : index] in (" ", "\t", "\n"):
             index += 2
             continue
         redirect = REDIRECT.match(call, index)
@@ -100,7 +103,7 @@ def split(call: str) -> list[Command] | None:
             if word is None:
                 return None
             index = word.end
-            fd = word.raw and word.text.isdigit() and call[index : index + 1] in ("<", ">")
+            fd = word.raw and DIGITS.fullmatch(word.text) and call[index : index + 1] in ("<", ">")
             if not fd:
                 current.words.append(word)
                 current.start = begin if current.start < 0 else current.start
@@ -159,11 +162,9 @@ def _word(call: str, start: int) -> Word | None:
             if at >= 0 and soft < 0:
                 soft = length + at
         elif call[index] == "\\":
-            if index + 1 >= size:
+            if call[index + 1 : index + 2] in ("", "\n"):
                 return None
             text, index, raw = call[index + 1], index + 2, False
-            if text == "\n":
-                continue
             soft = length if soft < 0 else soft
         elif call[index] in "$`(){}":
             return None
@@ -213,8 +214,8 @@ def _value_end(call: str, start: int) -> int | None:
     if call[end : end + 1] not in ("", " ", "\t", "\n", ";", "&", "|"):
         return None
     text = call[line : closing + 1]
-    if re.search(rf"\n[ \t]*{delimiter}\)", text):
-        return None
+    if "\\\n" in text or re.search(rf"\n[ \t]*{delimiter}\)", text):
+        return None  # bash 3.2 joins a line that ends in a backslash with the next one
     parenthesis = text.find(")")
     if parenthesis >= 0 and QUOTE_LIKE.search(text, parenthesis):
         return None
@@ -251,7 +252,8 @@ class Rules:
     message: bool = False  # a text option may have AC04's heredoc value
     language: str = ""  # `jq` or `yq`: the first operand is a program that may load a file
     at_files: bool = False  # a word that starts with `@` names a file of arguments
-    through_shell: bool = False  # `npx` of older npm hands the words to `sh` in double quotes
+    through_shell: bool = False  # `npx` of older npm hands the words to a shell in double quotes
+    loads: bool = False  # it may run a file of the project (a test, a config, a filter file)
     most: int = -1  # the most operands (-1: any)
     any: bool = False  # it opens nothing, whatever its words are
 
@@ -368,6 +370,7 @@ YQ = Rules(
         "unwrapScalar null-input exit-status colors no-colors prettyPrint no-doc tojson raw-output"
     ),
     long_values=_names("output-format input-format indent"),
+    loads=True,
     first=True,
     language="yq",
 )
@@ -380,6 +383,7 @@ PYTEST = Rules(
     ),
     long_values=_names("tb maxfail durations color capture"),
     text=_names("-k"),
+    loads=True,
     at_files=True,
 )
 # jest reads its options with yargs, vitest with cac and mri. mri gives an option
@@ -394,6 +398,7 @@ JEST = Rules(
     long_values=_names("testNamePattern config maxWorkers testTimeout rootDir"),
     long_optional=_names("bail watchAll"),
     text=_names("-t --testNamePattern"),
+    loads=True,
     groups=False,
     joined=False,
 )
@@ -405,6 +410,7 @@ VITEST = Rules(
         "reporter project environment pool maxWorkers bail silent testTimeout retry"
     ),
     text=_names("-t --testNamePattern"),
+    loads=True,
     groups=False,
     joined=False,
 )
@@ -523,9 +529,12 @@ BESIDE_NOTES = {("mkdir",): MKDIR, ("wc",): WC, ("ls",): LS, ("git", "add"): GIT
 FILTER_WORD = re.compile(r"\w+", re.ASCII)
 LOADS_MODULE = frozenset({"import", "include", "modulemeta"})
 # yq's operators that open a file or run a text the input holds, also with no
-# parenthesis (`load_str .name`): `lexer_participle.go`.
+# parenthesis (`load_str .name`): `lexer_participle.go`. A key after one dot is none.
 YQ_OPENS = re.compile(r"[()]|load|eval|system", re.IGNORECASE)
+YQ_KEY = re.compile(r"(?<!\.)\.[A-Za-z_]\w*", re.ASCII)
 YQ_UNSURE = re.compile(r"['\"$@]")
+# What `sh` or `cmd.exe` reads inside double quotes, or ends them with.
+NOT_THROUGH_SHELL = re.compile(r"[\"$`%^&|<>!\\\n]")
 
 
 def without_text(call: str, cwd: str, most: int) -> str | None:
@@ -542,12 +551,17 @@ def without_text(call: str, cwd: str, most: int) -> str | None:
     if commands is None:
         return None
     exempt: list[tuple[Word, str]] = []
+    stores = loads = False
     for command in commands:
         found = _text_words(command, cwd)
         if found is None:
             return None
         exempt += found
-    if not exempt:
+        names = [word.text for word in command.words[:2]]
+        stores = stores or names in (["git", "commit"], ["git", "tag"])
+        program = _program(command.words, PROGRAMS)
+        loads = loads or (program is not None and program[0].loads)
+    if not exempt or (stores and loads):  # git keeps a message in `.git/COMMIT_EDITMSG`
         return None
     out: list[str] = []
     copied = 0
@@ -582,7 +596,7 @@ def _no_write(mark: str, target: Word) -> bool:
     if mark == "<":
         return True
     if mark == ">&":
-        return target.raw and target.text.isdigit()
+        return target.raw and DIGITS.fullmatch(target.text) is not None
     return ">" in mark and mark != "<>" and target.raw and target.text == "/dev/null"
 
 
@@ -604,7 +618,7 @@ def _text_words(command: Command, cwd: str) -> list[tuple[Word, str]] | None:
         return None if any(word.heredoc for word in words) else []
     if rules.at_files and any(word.text.startswith("@") for word in words):
         return None
-    if rules.through_shell and any("$" in word.text or "`" in word.text for word in words):
+    if rules.through_shell and any(NOT_THROUGH_SHELL.search(word.text) for word in words):
         return None
     read = _read(words, rules)
     if read is None:
@@ -627,7 +641,7 @@ def _opens_file(program: str, language: str) -> bool:
     """Whether a jq or yq program may load a file or run a text that does."""
     if not LOADS_MODULE.isdisjoint(FILTER_WORD.findall(program)):
         return True
-    return language == "yq" and YQ_OPENS.search(program) is not None
+    return language == "yq" and YQ_OPENS.search(YQ_KEY.sub(" ", program)) is not None
 
 
 def _maybe_file(program: str, cwd: str) -> bool:
@@ -659,7 +673,7 @@ def _read(words: list[Word], rules: Rules) -> Read | None:
         text = word.text
         index += 1
         if ended or (rules.stops and operands) or not text.startswith("-") or text == "-":
-            if word.heredoc or (not ended and word.soft == 0 and text[0] in "*?["):
+            if word.heredoc or (not ended and word.soft == 0 and text[0] in "*?[^"):
                 return None  # `*` may become a file name that starts with `-`
             operands.append(word)
             continue
@@ -668,13 +682,15 @@ def _read(words: list[Word], rules: Rules) -> Read | None:
                 return None
             ended = True
             continue
-        if rules.numbers and word.raw and text[1:].isdigit():
+        if rules.numbers and word.raw and DIGITS.fullmatch(text, 1):
             continue
         found = _long(text, rules) if text.startswith("--") else _short(text, rules)
         if found is None:
             return None
         names, value, wanted = found
         options.update(names)
+        if word.heredoc and wanted == 1 and not text.startswith("--"):
+            value = len(text)  # `-m"$(cat ...)"`: the heredoc value is joined
         if value < 0:  # no joined value
             if word.soft >= 0 or word.heredoc:
                 return None
@@ -693,7 +709,7 @@ def _read(words: list[Word], rules: Rules) -> Read | None:
             one = following[0]
             if one.soft >= 0 or (rules.early and operands):
                 return None
-            if one.heredoc and not (rules.message and (not joined or joined.endswith("="))):
+            if one.heredoc and (not rules.message or one.text != joined):
                 return None
             exempt.append((one, joined))
         elif any(one.heredoc for one in following):

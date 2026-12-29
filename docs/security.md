@@ -496,15 +496,15 @@ a file name. In these five places it reads a word such as `credentials` or
 | The text of a heredoc that `cat` or `tee` writes to a plain path, or that the specone CLI reads | `cat > /tmp/notes.md <<'EOF'` |
 
 A message may also be a heredoc in the form Claude Code writes:
-`"$(cat <<'EOF'`, the text, `EOF` and `)"`. In a heredoc, a name written as
-a path (`config/.env`) still counts, except in a report for
-`specone findings add`.
+`"$(cat <<'EOF'`, the text, `EOF` and `)"`. All of that text is a message.
+In a heredoc of the last row, a name written as a path (`config/.env`) still
+counts, except in a report for `specone findings add`.
 
 Every other word of the command is checked as before. So `grep x .env`,
 `git commit -F .env` and `grep x < .env` are refused.
 
-The hook reads a word as text only when it knows each program and each option
-in the command, and when no program in it writes a file or runs another one.
+For the first four rows, the hook must know each program and each option in
+the command, and no program in it may write a file or run another one.
 Otherwise it checks every word. These commands stay refused when they hold a
 secret-like word, even when they are harmless. Write them another way:
 
@@ -517,8 +517,13 @@ secret-like word, even when they are harmless. Write them another way:
 | `grep --context 3 credentials src` | `grep -C 3 credentials src` |
 | `grep "credentials$" src` | `grep 'credentials$' src`: use single quotes. |
 | `npx jest credentials` | `npx jest -t credentials`: a bare name picks files. |
+| `npx jest -t '$5 credentials'` | Leave out `$` and other shell characters: some versions of `npx` pass the words to a shell again. |
+| `yq 'load_str .credentials' a.yml` | Read the key without `load`, `eval` or `system`: they open files or run text. |
+| `gh pr list \| grep credentials` | Only the `gh` commands that take a title or a text are known. Run `gh pr list` on its own. |
+| `git commit -m 'ignore .env' && pytest` | Run the tests in their own command: git keeps the message in a file. |
+| `grep credentials\` and `src` on the next line | Put a space before the `\` at the end of the line. |
 | `gh pr create --body "$(cat <<'EOF' ...)" --title 'x'` | Put `--title 'x'` before `--body`. |
-| A heredoc message with a `)` before a `"`, a `$` or a backtick | Take out the `)`, or put the text in a file and use `-F <file>`. |
+| A heredoc message with a `)` before a `"`, a `$` or a backtick, or a line that ends in a `\` | Take that character out, or put the text in a file and use `-F <file>`. |
 | `cat > notes.md <<'EOF' ...` followed by `git commit` or `sh` | Run the second command on its own. |
 
 PowerShell commands, a string handed to a shell (`bash -c "..."`) and the

@@ -101,6 +101,8 @@ class PatternAC01Test(ProseCase):
             "git log -S x -- .env",
             "grep password < .env",
             "grep -e < .env .",
+            "grep -v \u0663< /dev/null .env",  # not a file number: the shell keeps the word
+            "grep -v \u00b2< /dev/null .env",
         )
 
 
@@ -229,6 +231,8 @@ class MessageAC04Test(ProseCase):
             "git commit -m \"$(cat <<-'EOF'\nignore .env\nEOF\n)\"",
             "git commit -m \"$(cat <<'EOF'\nignore .env\nEOF\ncat .env)\"",
             value(".env", "git commit -F "),
+            value(".env", "git commit -aF"),
+            value(".env", "git commit --message"),
             value(".env", "git commit --file="),
             value(".env", "echo "),
             value(".env", "grep "),
@@ -429,8 +433,6 @@ class UnclearAC06Test(ProseCase):
         "jq -R < \\\n .env .",
         "grep x a <\\\n< credentials",
         "grep -r --include 0\\\n< /dev/null .env . .",
-        "grep -v \u0663< /dev/null .env",
-        "grep -v \u00b2< /dev/null .env",
         "jq -nr '\".env\"' >&\u0663",
         "grep -v ^x/credentials",  # zsh may read `^` as a glob
         # text that git keeps in a file, and a program that may run it

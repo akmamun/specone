@@ -441,6 +441,9 @@ NOTES_ENDINGS = (".md", ".txt")
 JOINS_NOTES = ("", "&&", ";", "\n")  # what may stand before and after a program beside notes
 NOT_IN_TARGET = re.compile(r"[$`\\*?\[\]{}\x00-\x1f\x7f]")
 PLAIN_NOTES = "notes.md"  # stands for an accepted target
+FD_NUMBER = re.compile(r"[0-9]+")
+TEE_OPTIONS = ("-a", "-i", "--append")
+LAUNCHER_ENDINGS = ("/specone", "/specone.cmd")
 
 
 def _plain_target(target: str) -> bool:
@@ -555,23 +558,27 @@ def _notes_target(word: guard_text.Word, call: str) -> bool:
     return not (hidden or path.endswith("/") or _reader_name(path))
 
 
-def _cli_launcher(path: str, cwd: str) -> bool:
-    """Whether a path is the project's launcher or this CLI's own (GUARD-PROSE-AC05).
+def _cli_launchers(words: Iterable[guard_text.Word], cwd: str) -> set[str]:
+    """Which of these words are the project's launcher or this CLI's own (GUARD-PROSE-AC05).
 
-    Its real path must be one of these files, and the path itself no link.
+    The real path of such a word must be one of these files, and the path itself no link.
     """
-    full = _full(path, cwd)
-    if "/" not in path or not _absolute(full):
-        return False
-    real = _realpath(full)
-    if real is None or _is_link(full) or not os.path.isfile(real):
-        return False
+    paths = {w.text for w in words if w.soft < 0 and w.text.endswith(LAUNCHER_ENDINGS)}
+    if not paths:
+        return set()
     folders = [(Path(__file__).resolve().parents[2] / "bin").as_posix()]
     root = _realpath(_project_root(cwd)) if cwd else None
     if root:
         folders.append(f"{root}/.specone/bin")
-    known = [f"{folder}/{name}" for folder in folders for name in ("specone", "specone.cmd")]
-    return os.path.normcase(real) in map(os.path.normcase, known)
+    known = {os.path.normcase(folder + name) for folder in folders for name in LAUNCHER_ENDINGS}
+    found = set()
+    for path in paths:
+        full = _full(path, cwd)
+        if _absolute(full) and not _is_link(full) and os.path.isfile(full):
+            real = _realpath(full)
+            if real is not None and os.path.normcase(real) in known:
+                found.add(path)
+    return found
 
 
 def _notes_call(call: str, cwd: str) -> tuple[str, list[bool]]:
@@ -589,22 +596,23 @@ def _notes_call(call: str, cwd: str) -> tuple[str, list[bool]]:
     edits: list[tuple[int, int, str]] = []
     targets: list[guard_text.Word] = []
     reports: list[bool] = []
+    launchers = _cli_launchers((c.words[0] for c in commands if c.words), cwd)
     for command in commands:
         first = command.words[0] if command.words else None
         cli = first is not None and first.raw and first.text == "specone"
-        if first is not None and first.soft < 0 and _cli_launcher(first.text, cwd):
+        if first is not None and first.soft < 0 and first.text in launchers:
             edits.append((first.start, first.end, "specone"))
             cli = True
         adds = [word.text for word in command.words[1:3] if word.raw] == ["findings", "add"]
         for mark, word in command.redirects:
             if mark in ("<<", "<<-"):
                 reports.append(cli and adds)
-            elif ">" in mark:
+            elif ">" in mark and not (mark == ">&" and FD_NUMBER.fullmatch(word.text)):
                 targets.append(word)
         if first is not None and first.raw and first.text == "tee":
-            targets += [word for word in command.words[1:] if not word.text.startswith("-")]
+            targets += [word for word in command.words[1:] if word.text not in TEE_OPTIONS]
     edits += [(w.start, w.end, PLAIN_NOTES) for w in targets if _notes_target(w, call)]
-    files = [w.text for w in targets if w.text != "/dev/null" and not w.text.isdigit()]
+    files = [w.text for w in targets if w.text != "/dev/null"]
     if files and all(name.endswith(NOTES_ENDINGS) for name in files):
         edits += [(c.start, c.end, "") for c in commands if _beside_notes(c)]
     out: list[str] = []
