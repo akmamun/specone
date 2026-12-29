@@ -48,7 +48,13 @@ never checks them.
 - **Then** `make` prints `the repository path has a space; move the
   repository to a path without spaces` and exits with a nonzero code
   before it runs any tool
-- **And** in a path without a space, every target works as before
+- **And** when the path has a character that a shell can read as code (a tab,
+  a line break or one of ``$ ` " ' \ ; & | < > ( ) * ? [ ] { } ! # ~ %``),
+  they stop the same way with `the repository path has a character that the
+  shell can read as code; move the repository`, and the path never becomes
+  shell text
+- **And** in any other path, also one with letters such as `é`, every target
+  works as before
 
 ### DEV-PORTABLE-AC02: The Node seeds name their test files
 
@@ -70,6 +76,9 @@ never checks them.
   stops with an error unless an `os-tests (macos-latest)` run that GitHub
   Actions made (app `github-actions`), from a check suite on `main`,
   finished with `success`
+- **And** a step after the checkout stops with an error unless `git rev-list
+  --first-parent origin/main` lists the tagged commit, so the head commit of
+  a merged pull request is never released
 - **And** the `publish` job's permissions add only `checks: read`; the
   other jobs still hold no token (RELEASE-GUARD-AC02)
 
@@ -104,3 +113,4 @@ never checks them.
 - 2026-12-28: Done (full lane); change note changes/2026-12-28-dev-portable.md.
 - 2026-12-29: DEV-PORTABLE-AC02 amended: Owner decision 2026-12-29 (merge of PR 165): AC02 uses double-quoted globs, which also work under cmd.exe on Windows (review finding F8; its waiver does not stand), and the reason in the Purpose and D0062 is corrected.
 - 2026-12-29: Done (full lane); change note changes/2026-12-29-dev-portable.md.
+- 2026-12-29: DEV-PORTABLE-AC01, DEV-PORTABLE-AC03 amended: AC01: also stop on shell characters in the path (review F12); AC03: only a commit main itself pointed to is released (review F11)
