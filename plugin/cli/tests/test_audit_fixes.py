@@ -340,14 +340,18 @@ CODE_FORMS: tuple[tuple[str, str], ...] = (
     ("let password: &str = '<v>';", "let password: &str = '***';"),
     ('key: Dict[str, str] = "<v>"', 'key: *** str] = "***"'),
     ('token: str | None = "<v>"', 'token: str | None = "***"'),
+    ('token: str|None = "<v>"', 'token: *** = "***"'),
+    ('token: T |null = "<v>"', 'token: T |null = "***"'),
     ('password: str="<v>"', "password: ***"),
     ('password := "<v>"', 'password := "***"'),
     ('password:="<v>");', "password:***"),
     ('var password string = "<v>"', 'var password string = "***"'),
+    ('const password string = "<v>"', 'const password string = "***"'),
     ('os.environ["API_KEY"] = "<v>"', 'os.environ["API_KEY"] = "***"'),
     ("os.environ['API_KEY']='<v>'", "os.environ['API_KEY']='***'"),
     ('os.environ.setdefault("API_KEY", "<v>")', 'os.environ.setdefault("API_KEY", "***")'),
     ("os.getenv('API_KEY','<v>')", "os.getenv('API_KEY','***')"),
+    ('os.environ.get("API_KEY", "<v>")', 'os.environ.get("API_KEY", "***")'),
     ("'password' => '<v>',", "'password' => '***',"),
     ('{\\"password\\": \\"<v>\\"}', '{\\"password\\": \\"***\\"}'),
 )
@@ -357,6 +361,12 @@ CODE_UNCHANGED: tuple[str, ...] = (
     "password: str = get_password()",
     'password: str = "short"',
     'os.getenv("REGION", "northwest12")',
+    'os.environ.get("REGION", "northwest12")',
+    'os.environ.get("API_KEY")',
+    'os.environ.get("API_KEY", "short")',
+    'config.get("API_KEY", "northwest12")',
+    'const port string = "northwest12"',
+    'region: str|None = "northwest12"',
     'def login(password: str, name: str = "northwest12")',
     'port: int = "northwest12"',
     "'title' => 'northwest12'",
@@ -364,6 +374,7 @@ CODE_UNCHANGED: tuple[str, ...] = (
     'token => "northwest12"',
     'os.environ["API_KEY"] == "northwest12"',
     'The password: see docs = "northwest12"',
+    'Keep const and password rules apart = "northwest12"',
     'if token:\n    label = "northwest12"',
 )
 
@@ -383,6 +394,7 @@ class CodeFormsAC04Test(unittest.TestCase):
         self.assert_masked(f'token: Final[str] = "{VALUE}"', 'token: *** = "***"')
         # The default of a call given to a secret name; the last pass takes the call's start.
         self.assert_masked(f'password = os.getenv("PW", "{VALUE}")', 'password = *** "***")')
+        self.assert_masked(f'password = os.environ.get("PW", "{VALUE}")', 'password = *** "***")')
 
     def test_AUDIT_FIXES_AC04_value_with_the_other_or_an_escaped_quote(self) -> None:
         for form in (
@@ -390,6 +402,8 @@ class CodeFormsAC04Test(unittest.TestCase):
             'password := "{}"',
             'os.environ["API_KEY"] = "{}"',
             'os.getenv("API_KEY", "{}")',
+            'os.environ.get("API_KEY", "{}")',
+            'const password string = "{}"',
             '"password" => "{}"',
         ):
             self.assert_masked(form.format(QUOTE_VALUE), form.format("***"))
@@ -421,6 +435,24 @@ class CodeFormsAC04Test(unittest.TestCase):
                 with self.subTest(copy=copy, form=form):
                     self.assertNotIn(VALUE, func(form.format(VALUE)))
 
+    def test_CLI_FINDINGS_AC04_a_label_that_ends_in_a_colon_hides_no_secret(self) -> None:
+        # Review F4: the label's closing quote was read as the start of a value.
+        for form in (
+            'log("token:", user, password="{}")',
+            "log('Enter token: ', user, password = '{}')",
+            'log("token:", user, password: str = "{}")',
+            'log("token:", os.environ.get("API_KEY", "{}"))',
+            'log("key=", region, "secret:", region, password="{}")',
+            # The other reading: the first value ends in `key=` and closes there.
+            'api_key="Zm9vkeyYmFy=", password="{}"',
+            'api_key="Zm9vkeyYmFy=", region=\'x\', password="{}"',
+        ):
+            for copy, func in (("cli", mask), ("action", _action_secrets().mask_secret_values)):
+                with self.subTest(copy=copy, form=form):
+                    masked = func(form.format(VALUE))
+                    self.assertNotIn(VALUE, masked)
+                    self.assertNotIn("Zm9v", masked)
+
     def test_AUDIT_FIXES_AC04_one_megabyte_of_near_matches_within_five_seconds(self) -> None:
         near = (
             "password: str = 'x",
@@ -428,6 +460,10 @@ class CodeFormsAC04Test(unittest.TestCase):
             "var key string ",
             'os.environ["API_KEY"] = "x',
             'getenv("API_KEY", "x',
+            'password = os.environ.get("API_KEY", "x',
+            "const key string ",
+            "token: str|None",
+            'log("token:", user, password="',
             "'password' => 'x",
             '{\\"password\\": \\"x',
             "key-key-key-",
@@ -439,6 +475,10 @@ class CodeFormsAC04Test(unittest.TestCase):
             line * (1_000_000 // len(line)),  # one line
             "password: " + " " * 1_000_000,
             "key-" * 250_000,
+            'key="' * 200_000,
+            'key="abcdefgh key=' * 55_000,
+            'key="' + "token: a|" * 110_000,
+            'key="' + "const key " * 100_000,
         )
         for copy, func in (("cli", mask), ("action", _action_secrets().mask_secret_values)):
             for number, text in enumerate(texts):
