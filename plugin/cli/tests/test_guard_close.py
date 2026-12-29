@@ -377,8 +377,10 @@ class PatchesAC04Test(CloseCase):
 
     def test_GUARD_CLOSE_AC02_a_long_option_word_is_linear(self) -> None:
         # last re-check: a word that does not match took 19.8 s
-        for end in (".", "="):
-            assert_linear(self, self.judge, lambda n, end=end: f"curl -{'O' * n}{end}", 8_000)
+        def words(n: int) -> list[str]:
+            return [f"-{'O' * n}.", f"-{'O' * n}="]
+
+        assert_linear(self, lambda args: guard._output_targets("curl", args), words, 8_000)
 
     def test_GUARD_CLOSE_AC04_headers_and_copies_cost_the_same_each(self) -> None:
         # audit: 8 MB of headers took 24.7 s, and 9,130 copies looked at all copies before them
