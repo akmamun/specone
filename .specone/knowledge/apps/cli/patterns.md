@@ -165,13 +165,13 @@
 
 ## How we replace an installed folder and undo a failed swap
 
-- Use: `plugin/cli/src/specone/tools.py:1174` (`_update`: stage in `tempfile.mkdtemp`, re-check hashes, `os.replace`, put the old copy back on failure)
+- Use: `plugin/cli/src/specone/tools.py:1183` (`_update`: stage in `tempfile.mkdtemp`, re-check hashes, `os.replace`, put the old copy back on failure)
 - Helper: when the undo fails too, `_leftover_staging` makes it a conflict next run; build messages with `_restore_how`
 - Paths: `plugin/cli/src/specone/tools.py`
 
 ## How we tell that skill copies are older than the CLI
 
-- Use: `plugin/cli/src/specone/tools.py:1035` (`outdated_copies`: init's own `plan_tools` plan without `--replace-skills`; counts `update`/`remove`, and `copy`/`link` only where a `specone-*` entry already is)
+- Use: `plugin/cli/src/specone/tools.py:1044` (`outdated_copies`: init's own `plan_tools` plan without `--replace-skills`; counts `update`/`remove`, and `copy`/`link` only where a `specone-*` entry already is)
 - Helper: `skills_outdated` (`plugin/cli/src/specone/context.py:1958`) wraps it for `specone next` (None on a read error); add no version stamp, the release hash list knows each release
 - Paths: `plugin/cli/src/specone/tools.py`, `plugin/cli/src/specone/context.py`
 

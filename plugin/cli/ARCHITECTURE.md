@@ -637,6 +637,8 @@ stateDiagram-v2
   map exactly (no links, no other files) is `update` and is swapped in
   through hidden sibling folders, the old copy restored on failure (exit
   1); anything else, or a missing or bad list, is `conflict`.
+  In the file each hash is written once, in the `#` list, and a release names
+  its place there (`releases_text`, `load_releases`), to keep the dist small.
 - Knowledge mode (D0036, CLI-INIT-AC06, CLI-CONTEXT-AC01): `[knowledge]
   mode = "common" | "apps"`. In `apps` mode `init.py` calls
   `modules.scan_modules` and plans one create-only module file per module;
