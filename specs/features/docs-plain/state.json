@@ -1,9 +1,30 @@
 {
   "schema_version": 1,
   "id": "DOCS-PLAIN",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-29T12:15:02Z",
+    "hash": "0b7515614f137415d58e7ae8f0c9604d58f1600f860af51ce1567f7cf3b064d1",
+    "ac_hashes": {
+      "DOCS-PLAIN-AC01": "eb12dc4819f060bdcb88b55e17385a395f274881b99ac1a849f5c25c3b220617",
+      "DOCS-PLAIN-AC02": "bb8d785ce70107979cc207748fbae0b1239c4da4789fd6c9db0daa143a87358a",
+      "DOCS-PLAIN-AC03": "06764272d0ae5cec480877639a9888434101b823b3381b9a2defb0dd7091982d",
+      "DOCS-PLAIN-AC04": "e2c446510163435291b90a9a009d01577177c7a0da84553beb4182d5da80d7cc",
+      "DOCS-PLAIN-AC05": "56de1daffa3063d3c952802d58e97c9d627d312440513b049564c01be75fc431"
+    },
+    "hash_version": 2,
+    "test_hash": "c8eddbd1cb4faa12b85bd1e0b25053237e99c7e78125614d511abca910a190fc",
+    "test_field_hashes": {
+      "test": "2e4c426e1faba33bf5fc8b67cfe46eae791d10e02d1e05caad772d6739bbd263",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -844,6 +865,15 @@
       "at": "2026-12-29T12:07:23Z",
       "by": "specone",
       "note": "AC04: two links of docs/install.md go straight to review-pull-requests.md, which holds the text now",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-29T12:15:02Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
