@@ -413,8 +413,10 @@ which drop local changes, still work.
     it stops the forms agents normally type for the human-only commands, for
     writes to the proof files and the guard's own files, and for secret
     files. These are refused like the plain command: shell `-c` strings,
-    `eval` with literal words, and text piped into a shell (from `echo` or
-    `printf`, a here-string or a heredoc). So are PowerShell string code
+    `eval` with literal words, and text piped into a shell from `echo` or
+    `printf`, or given to it as a here-string or a heredoc (`bash <<'EOF'`).
+    A heredoc that goes through another program first (`cat <<'EOF' | bash`)
+    is not read. Refused too are PowerShell string code
     (`Invoke-Expression`, `iex`, `&` and `powershell -Command` with literal
     pieces), .NET file writes (`[IO.File]::WriteAllText` and its kin) and
     raw HTTP approvals (a pull request review with the event `APPROVE`, sent
@@ -430,7 +432,7 @@ which drop local changes, still work.
     variable, a script file, `python -c` and other interpreters (also one
     that writes a guarded file), or `tmux` or `screen` command strings. Also
     not caught: PowerShell `-EncodedCommand`, `printf` formats or `echo -e`
-    escapes, other shells such as `fish` and `tcsh`, and a renamed spec
+    escapes, other shells such as `fish`, `tcsh` and `ash`, and a renamed spec
     folder. An HTTP body that curl or wget reads from a file (`-d
     @review.json`, `--post-file`) is checked when the file is inside the
     project and at most 1 MB, or when the call's own text holds the
@@ -463,15 +465,17 @@ which drop local changes, still work.
     -- <file>`, then `git checkout -- <file>`) is not caught either. A
     rollback from a revision whose path starts with `:` (git pathspec
     magic), or with `--icase-pathspecs` or `GIT_ICASE_PATHSPECS` set, is
-    refused, whatever it selects. Also not checked: a patch the guard cannot read (a patch file outside the
+    refused, whatever it selects. So is one that takes its paths from a list
+    file, and one that names a path while `GIT_ICASE_PATHSPECS` is in the
+    guard's own environment. Also not checked: a patch the guard cannot read (a patch file outside the
     project, over 1 MB, or made by a command). The guard does not follow a
     `cd` in a function, after `popd` or `cd -`, or in a brace group with a
     pipe, nor the folder option of a wrapper (`env -C`, `sudo -D`). After a
     wrapper, a program that runs another one and that the guard does not know
     can hide a write. Not caught on
     a proof file: a name in a variable (`F=<file>; echo x >
-    "$F"`), `yq -i`, `awk -i inplace`, `sponge`, `curl -o`, `wget -O`, `sort -o`,
-    `find -delete`, `unlink`, `shred` and `prettier --write`. In `relative` mode the
+    "$F"`), `yq -i`, `awk -i inplace`, `sponge`, `unlink`, `shred`,
+    `prettier --write` and `find -delete` from a folder above it. In `relative` mode the
     launcher runs specone code inside the project, such as a `tools/specone`
     submodule; the guard does not protect that code, so an agent that
     changes it changes the guard in Codex, Copilot CLI and Gemini CLI. In
@@ -727,19 +731,43 @@ These gaps remain. Each one has a control that holds when the tool does not.
   folders, is allowed, so `chmod 000` can stop Codex or Gemini CLI from
   loading the specone hook. The pull request diff and `specone init` (which
   adds the hook again) are the control.
-- The guard reads `chmod` and `patch` after `sudo`, `doas`, `env`, `time`,
-  `command` and `nohup`, but not in `find -exec chmod`, `busybox chmod` or
-  `busybox patch`. It also misses `xargs chmod` when the file name comes from
-  standard input, and `git checkout` or `git restore` with
-  `--pathspec-from-file`. The pull request diff is the control.
-- A patch is read as if it applies in the folder the call starts in. The guard
-  does not follow `git apply --directory`, `patch -d` or a `cd` before the
-  patch. It also misses a header with a quoted name, `rename to`, `copy to` or
-  `Index:`, and a patch file named by a glob, a brace list or a variable. The
-  pull request diff is the control.
+- The guard also reads what these tools write: every argument of `mkdir`,
+  `mktemp` and `patch`; the output options of `curl`, `wget`, `sort`, `tar` and
+  `unzip`; and every argument of a `find` that deletes or runs a command such
+  as `rm`. These ways to change a proof file or one of the guard's own files
+  are not caught, and the pull request diff is the control:
+    - `find` that picks the file by `-name`, or from a folder above it, or runs
+      a tool that is not in the guard's list (`-exec unlink`)
+    - `find` that skips a path with `-not -path` (or `!`) and still reaches it,
+      such as after `-o`; the skipped pattern is not read as an argument
+    - `xargs`, when the file name comes from standard input
+    - the content of an archive that `tar` or `unzip` unpacks
+    - other write options: `tar -cf`, `wget -o`, `curl -D`, `curl -c`,
+      `curl --remote-name-all` and `find -fprint`
+    - an output name in a file (`curl -K <config>`, `wget -i <list>`) or after
+      `curl -:`
+    - `tar` options without a dash (`tar xCf <folder> a.tar`), a shortened long
+      option of `curl`, and a tool named with `.exe` (`curl.exe`)
+    - very short folder options (`patch --di=<folder>`, `git apply --di=<folder>`,
+      `wget --directory=<folder>`)
+    - `find -exec rm '!' -path <file>`, which reads like a skipped pattern
+    - a write after zsh's `chdir` (`chdir <folder> && echo x > state.json`); bash
+      has no `chdir`, so the guard reads the write from the folder before it
+    - a write through a link that a copy or move in the same call brought in
+      (`mv ../x/link . && echo x > link/hooks.json`)
+- A patch is read from the folder the call starts in and from each folder that
+  a `cd` before it, or a folder option of the patch command, names. These
+  patches are not caught, and the pull request diff is the control:
+    - a patch file named by a glob, a brace list or a variable
+    - a patch after a `cd` to a folder in a variable, or in a `bash -c` string
+      after a `cd` outside it
+    - a patch with `git --work-tree=<folder>`, `GIT_WORK_TREE` or `GIT_DIR`
+    - in bash, a patch after a `chdir` between two `cd` words
+    - a quoted name with backslash escapes in a patch header
 - `chmod` on a folder that holds the launcher or `.github/hooks/specone.json`
   (such as `.github/hooks`) is allowed; only `chmod` on those
-  files and on `.specone/bin/` is refused. `ls -ld` shows a changed mode.
+  files and on `.specone/bin/` is refused. The same holds for `chown`, `chgrp`,
+  `setfacl`, `chflags` and `chattr`. `ls -ld` shows a changed mode.
 - specone masks secret values by pattern: in saved text, such as test output,
   and in the diff that the review Action sends to the AI model. A plain
   password (not a known token format) can stay readable in forms such as the

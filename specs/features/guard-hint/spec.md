@@ -438,3 +438,4 @@ line. After this spec, any runner after such a `#` is read as code.
 - 2026-12-29: GUARD-HINT-AC03 amended: Owner decision, round 6 (review F15): AC03's decoded text also removes PowerShell backtick escapes in a PowerShell call and its nested iex strings (fail closed).
 - 2026-12-29: GUARD-HINT-AC03, GUARD-HINT-AC05 amended: Owner decision, round 7 (review F16-F19): AC05 drops the <#/#> exceptions (every # not right after a word break is unclear, also the # of <# and #>; no block tracking; the over-refusal after a real <# ... #> comment is accepted); AC03's decoded text drops backticks in every call and decodes PowerShell `u{hex} escapes (fail closed).
 - 2026-12-29: Done (quick lane); change note changes/2026-12-29-guard-hint.md.
+- 2026-12-29: Amended by GUARD-CLOSE: GUARD-HINT-AC03: a rollback with no `PATHSPECS` in the call is also refused when the guard's own environment holds `GIT_ICASE_PATHSPECS` (GUARD-CLOSE-AC03). AC text unchanged.

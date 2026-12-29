@@ -1,0 +1,1308 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.34.0",
+          "rules": [
+            {
+              "id": "security/assignment-counts-as-outer-wrapper"
+            },
+            {
+              "id": "security/chdir-loses-refusal-in-bash"
+            },
+            {
+              "id": "security/curl-remote-name-hash-after"
+            },
+            {
+              "id": "security/docs-output-option-gaps"
+            },
+            {
+              "id": "security/find-negation-drops-too-much"
+            },
+            {
+              "id": "security/hidden-program-new-tools"
+            },
+            {
+              "id": "security/new-wrappers-hide-shell"
+            },
+            {
+              "id": "security/output-option-group-digits"
+            },
+            {
+              "id": "security/patch-names-own-folder-uncharged"
+            },
+            {
+              "id": "security/patch-operand-folder"
+            },
+            {
+              "id": "security/patch-path-stall"
+            },
+            {
+              "id": "security/patch-shared-hook-header"
+            },
+            {
+              "id": "security/wrapper-hides-write"
+            },
+            {
+              "id": "spec-compliance/chdir-loses-refusal-in-bash"
+            },
+            {
+              "id": "spec-compliance/docs-overstate-argument-rule"
+            },
+            {
+              "id": "spec-compliance/docs-patch-folder-limits"
+            },
+            {
+              "id": "spec-compliance/find-negation-skips-exec-argument"
+            },
+            {
+              "id": "spec-compliance/find-skip-hidden-refused"
+            },
+            {
+              "id": "spec-compliance/hidden-program-misses-new-tools"
+            },
+            {
+              "id": "spec-compliance/new-wrappers-hide-shell-string"
+            },
+            {
+              "id": "spec-compliance/remote-name-all-not-in-ac"
+            },
+            {
+              "id": "spec-compliance/remote-name-regex-quadratic"
+            },
+            {
+              "id": "spec-compliance/stdbuf-loses-http-approval-refusal"
+            },
+            {
+              "id": "spec-compliance/stdbuf-runner-rows-unreachable"
+            },
+            {
+              "id": "spec-compliance/url-name-also-in-current-folder"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/new-wrappers-hide-shell-string",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A shell string, or text piped to a shell, behind stdbuf or ionice -c 3 is not read, although the same command behind nice is."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4882
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "new-wrappers-hide-shell-string",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4882,
+            "ac": "GUARD-CLOSE-AC01",
+            "summary": "A shell string, or text piped to a shell, behind stdbuf or ionice -c 3 is not read, although the same command behind nice is.",
+            "evidence": "WRAPPERS (guard.py:1828) holds none of the three, so _command_index stops at the wrapper. Reproduced by a failing test.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:23:55Z",
+            "seen_commit": "3572c0b05ba8a5bbfcce3f8bf21483b8ce7241b0",
+            "fixed_at": "2026-12-29T11:54:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+              "at": "2026-12-29T11:54:41Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "422ecfbba69da3b95210a8da2f903d9f78cc123610107f5ea69ba4c83edcd720"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/hidden-program-misses-new-tools",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "After a redirect that takes a wrapper option's number, chown is read as that option's value while chmod is refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3489
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "hidden-program-misses-new-tools",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3489,
+            "ac": "GUARD-CLOSE-AC01",
+            "summary": "After a redirect that takes a wrapper option's number, chown is read as that option's value while chmod is refused.",
+            "evidence": "_hidden_program lists only chmod and patch beside the write tools. Reproduced by a failing test.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:23:55Z",
+            "seen_commit": "3572c0b05ba8a5bbfcce3f8bf21483b8ce7241b0",
+            "fixed_at": "2026-12-29T11:54:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+              "at": "2026-12-29T11:54:41Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "422ecfbba69da3b95210a8da2f903d9f78cc123610107f5ea69ba4c83edcd720"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/find-skip-hidden-refused",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "An everyday clean-up that skips hidden folders (find with -not -path and -delete) is newly refused, and the spec's list does not name it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2973
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "find-skip-hidden-refused",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2973,
+            "ac": "GUARD-CLOSE-AC02",
+            "summary": "An everyday clean-up that skips hidden folders (find with -not -path and -delete) is newly refused, and the spec's list does not name it.",
+            "evidence": "_output_targets returns every argument of find, also a pattern that find negates. Reproduced by a failing test.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:23:55Z",
+            "seen_commit": "3572c0b05ba8a5bbfcce3f8bf21483b8ce7241b0",
+            "fixed_at": "2026-12-29T11:54:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+              "at": "2026-12-29T11:54:41Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "422ecfbba69da3b95210a8da2f903d9f78cc123610107f5ea69ba4c83edcd720"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/docs-overstate-argument-rule",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The page says sort, tar and find are refused when any argument names a guarded file, but reads stay allowed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/security.md"
+                },
+                "region": {
+                  "startLine": 727
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "docs-overstate-argument-rule",
+            "file": "docs/security.md",
+            "line": 727,
+            "ac": "GUARD-CLOSE-AC05",
+            "summary": "The page says sort, tar and find are refused when any argument names a guarded file, but reads stay allowed.",
+            "evidence": "sort and tar count only option values; find counts only when it deletes or writes.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:23:55Z",
+            "seen_commit": "3572c0b05ba8a5bbfcce3f8bf21483b8ce7241b0",
+            "fixed_at": "2026-12-29T11:54:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+              "at": "2026-12-29T11:54:41Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "7f0fbc6b839c364e3cc003bdd917797ad5b343fcf38f1b9357b71916d27117e5"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/url-name-also-in-current-folder",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "With -P or --output-dir, the last part of a URL is also checked in the current folder, although AC02 says in that folder or else the current one."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2980
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "url-name-also-in-current-folder",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2980,
+            "ac": "GUARD-CLOSE-AC02",
+            "summary": "With -P or --output-dir, the last part of a URL is also checked in the current folder, although AC02 says in that folder or else the current one.",
+            "evidence": "files already holds the URL names (guard.py:2978). Reproduced by a failing test.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:23:55Z",
+            "seen_commit": "3572c0b05ba8a5bbfcce3f8bf21483b8ce7241b0",
+            "fixed_at": "2026-12-29T11:54:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+              "at": "2026-12-29T11:54:41Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "422ecfbba69da3b95210a8da2f903d9f78cc123610107f5ea69ba4c83edcd720"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/remote-name-all-not-in-ac",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "REMOTE_NAME also matches curl's --remote-name-all; no AC requires it"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2952
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "remote-name-all-not-in-ac",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2952,
+            "ac": "GUARD-CLOSE-AC02",
+            "summary": "REMOTE_NAME also matches curl's --remote-name-all; no AC requires it",
+            "evidence": "The AC02 table names only -O and --remote-name.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:23:55Z",
+            "seen_commit": "3572c0b05ba8a5bbfcce3f8bf21483b8ce7241b0",
+            "fixed_at": "2026-12-29T11:54:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+              "at": "2026-12-29T11:54:41Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "422ecfbba69da3b95210a8da2f903d9f78cc123610107f5ea69ba4c83edcd720"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/docs-patch-folder-limits",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Two patch forms are not covered and not named: a cd outside a nested shell string, and an operand of patch in its -d folder."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/security.md"
+                },
+                "region": {
+                  "startLine": 736
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "docs-patch-folder-limits",
+            "file": "docs/security.md",
+            "line": 736,
+            "ac": "GUARD-CLOSE-AC04",
+            "summary": "Two patch forms are not covered and not named: a cd outside a nested shell string, and an operand of patch in its -d folder.",
+            "evidence": "_decide_nested checks the inner string from the call's folder; the list names neither form.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:23:55Z",
+            "seen_commit": "3572c0b05ba8a5bbfcce3f8bf21483b8ce7241b0",
+            "fixed_at": "2026-12-29T11:54:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+              "at": "2026-12-29T11:54:41Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "7f0fbc6b839c364e3cc003bdd917797ad5b343fcf38f1b9357b71916d27117e5"
+            }
+          }
+        },
+        {
+          "ruleId": "security/patch-path-stall",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Patch work is counted per name and folder but not by path length, so a very long cd path with many names can outlast the hook's time limit."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3118
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "security",
+            "severity": "major",
+            "slug": "patch-path-stall",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3118,
+            "ac": "GUARD-CLOSE-AC04",
+            "summary": "Patch work is counted per name and folder but not by path length, so a very long cd path with many names can outlast the hook's time limit.",
+            "evidence": "A flat 16 steps per pair, then os.path.realpath on each. Reproduced by a failing test.",
+            "verified": false,
+            "cwe": "CWE-400",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:23:57Z",
+            "seen_commit": "3572c0b05ba8a5bbfcce3f8bf21483b8ce7241b0",
+            "fixed_at": "2026-12-29T11:54:42Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+              "at": "2026-12-29T11:54:42Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "422ecfbba69da3b95210a8da2f903d9f78cc123610107f5ea69ba4c83edcd720"
+            }
+          }
+        },
+        {
+          "ruleId": "security/new-wrappers-hide-shell",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A shell string or a shell fed by a pipe behind stdbuf, ionice or busybox is not read, although behind nice it is."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1828
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "security",
+            "severity": "major",
+            "slug": "new-wrappers-hide-shell",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1828,
+            "ac": "GUARD-CLOSE-AC01",
+            "summary": "A shell string or a shell fed by a pipe behind stdbuf, ionice or busybox is not read, although behind nice it is.",
+            "evidence": "WRAPPERS holds none of the three. Reproduced by a failing test.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:23:57Z",
+            "seen_commit": "3572c0b05ba8a5bbfcce3f8bf21483b8ce7241b0",
+            "fixed_at": "2026-12-29T11:54:42Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+              "at": "2026-12-29T11:54:42Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "422ecfbba69da3b95210a8da2f903d9f78cc123610107f5ea69ba4c83edcd720"
+            }
+          }
+        },
+        {
+          "ruleId": "security/patch-operand-folder",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The file operand or -o value of patch is not joined to its -d folder."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2973
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "security",
+            "severity": "major",
+            "slug": "patch-operand-folder",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2973,
+            "ac": "GUARD-CLOSE-AC04",
+            "summary": "The file operand or -o value of patch is not joined to its -d folder.",
+            "evidence": "_output_targets returns the raw arguments of patch. Reproduced by a failing test.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:23:57Z",
+            "seen_commit": "3572c0b05ba8a5bbfcce3f8bf21483b8ce7241b0",
+            "fixed_at": "2026-12-29T11:54:42Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+              "at": "2026-12-29T11:54:42Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "422ecfbba69da3b95210a8da2f903d9f78cc123610107f5ea69ba4c83edcd720"
+            }
+          }
+        },
+        {
+          "ruleId": "security/output-option-group-digits",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "An output option after a digit or # short option (curl -#Lo, curl -4O, wget -4O) is not read."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2942
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "security",
+            "severity": "major",
+            "slug": "output-option-group-digits",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2942,
+            "ac": "GUARD-CLOSE-AC02",
+            "summary": "An output option after a digit or # short option (curl -#Lo, curl -4O, wget -4O) is not read.",
+            "evidence": "The group patterns allow letters only. Reproduced by a failing test.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:23:57Z",
+            "seen_commit": "3572c0b05ba8a5bbfcce3f8bf21483b8ce7241b0",
+            "fixed_at": "2026-12-29T11:54:42Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+              "at": "2026-12-29T11:54:42Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "422ecfbba69da3b95210a8da2f903d9f78cc123610107f5ea69ba4c83edcd720"
+            }
+          }
+        },
+        {
+          "ruleId": "security/wrapper-hides-write",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A write behind an outer wrapper, one of the three new wrappers and an unknown program was refused before and is now allowed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3500
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "wrapper-hides-write",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3500,
+            "ac": "GUARD-CLOSE-AC01",
+            "summary": "A write behind an outer wrapper, one of the three new wrappers and an unknown program was refused before and is now allowed.",
+            "evidence": "_program_index met ionice in RUNNERS and was unsure; now the unknown program counts. Reproduced by a failing test.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:23:57Z",
+            "seen_commit": "3572c0b05ba8a5bbfcce3f8bf21483b8ce7241b0",
+            "fixed_at": "2026-12-29T11:54:42Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+              "at": "2026-12-29T11:54:42Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "422ecfbba69da3b95210a8da2f903d9f78cc123610107f5ea69ba4c83edcd720"
+            }
+          }
+        },
+        {
+          "ruleId": "security/hidden-program-new-tools",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "When a redirect takes a wrapper option's number away, the new mode tools and writers are read as that option's value."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3489
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "hidden-program-new-tools",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3489,
+            "ac": "GUARD-CLOSE-AC01",
+            "summary": "When a redirect takes a wrapper option's number away, the new mode tools and writers are read as that option's value.",
+            "evidence": "_hidden_program lists only chmod and patch. Reproduced by a failing test.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:23:57Z",
+            "seen_commit": "3572c0b05ba8a5bbfcce3f8bf21483b8ce7241b0",
+            "fixed_at": "2026-12-29T11:54:42Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+              "at": "2026-12-29T11:54:42Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "422ecfbba69da3b95210a8da2f903d9f78cc123610107f5ea69ba4c83edcd720"
+            }
+          }
+        },
+        {
+          "ruleId": "security/patch-shared-hook-header",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A readable patch whose header names a shared hook file that holds the specone hook is not refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3042
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "patch-shared-hook-header",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3042,
+            "ac": "GUARD-CLOSE-AC04",
+            "summary": "A readable patch whose header names a shared hook file that holds the specone hook is not refused.",
+            "evidence": "_patch_header_hit tests only _self_parts and _proof_name; the Glossary counts these files as guarded. Reproduced by a failing test.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:23:57Z",
+            "seen_commit": "3572c0b05ba8a5bbfcce3f8bf21483b8ce7241b0",
+            "fixed_at": "2026-12-29T11:54:42Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+              "at": "2026-12-29T11:54:42Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "422ecfbba69da3b95210a8da2f903d9f78cc123610107f5ea69ba4c83edcd720"
+            }
+          }
+        },
+        {
+          "ruleId": "security/docs-output-option-gaps",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The page does not name shortened long options, tar options without a dash, a tool named by its path in find -exec, and git --work-tree with apply."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/security.md"
+                },
+                "region": {
+                  "startLine": 734
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "docs-output-option-gaps",
+            "file": "docs/security.md",
+            "line": 734,
+            "ac": "GUARD-CLOSE-AC05",
+            "summary": "The page does not name shortened long options, tar options without a dash, a tool named by its path in find -exec, and git --work-tree with apply.",
+            "evidence": "None of these forms is on the page.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:23:57Z",
+            "seen_commit": "3572c0b05ba8a5bbfcce3f8bf21483b8ce7241b0",
+            "fixed_at": "2026-12-29T11:54:42Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+              "at": "2026-12-29T11:54:42Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "7f0fbc6b839c364e3cc003bdd917797ad5b343fcf38f1b9357b71916d27117e5"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/stdbuf-loses-http-approval-refusal",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "An HTTP pull request approval behind stdbuf -oL or ionice -c3 with the data before the URL was refused before the change and is now allowed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1833
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "stdbuf-loses-http-approval-refusal",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1833,
+            "ac": null,
+            "summary": "An HTTP pull request approval behind stdbuf -oL or ionice -c3 with the data before the URL was refused before the change and is now allowed.",
+            "evidence": "_command_index reads curl, the data and the method as option values, and _raw_http_approves checks only the words after them. Reproduced by a failing test.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:54:41Z",
+            "seen_commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+            "fixed_at": "2026-12-29T12:24:12Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
+              "at": "2026-12-29T12:24:12Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "539c64485a62e9c31a12f23fbb6a07c1bd71b6be8273d2c4a553e62fbcdec048"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/find-negation-skips-exec-argument",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The negation rule drops any word two places after ! or -not, not only a find pattern."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2973
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "find-negation-skips-exec-argument",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2973,
+            "ac": "GUARD-CLOSE-AC02",
+            "summary": "The negation rule drops any word two places after ! or -not, not only a find pattern.",
+            "evidence": "The word between is not checked. Reproduced by a failing test.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:54:41Z",
+            "seen_commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+            "fixed_at": "2026-12-29T12:24:12Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
+              "at": "2026-12-29T12:24:12Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "539c64485a62e9c31a12f23fbb6a07c1bd71b6be8273d2c4a553e62fbcdec048"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/stdbuf-runner-rows-unreachable",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The stdbuf rows of RUNNER_PREFIXES and RUNNER_VALUE_FLAGS can no longer be reached, and two docstrings describe the old lists."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1978
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F18",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "stdbuf-runner-rows-unreachable",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1978,
+            "ac": null,
+            "summary": "The stdbuf rows of RUNNER_PREFIXES and RUNNER_VALUE_FLAGS can no longer be reached, and two docstrings describe the old lists.",
+            "evidence": "_command_index passes every WRAPPERS name first.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:54:41Z",
+            "seen_commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+            "fixed_at": "2026-12-29T12:24:12Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
+              "at": "2026-12-29T12:24:12Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "539c64485a62e9c31a12f23fbb6a07c1bd71b6be8273d2c4a553e62fbcdec048"
+            }
+          }
+        },
+        {
+          "ruleId": "security/curl-remote-name-hash-after",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "curl's -O is not read when # comes after it in the group (-O#, -sO#)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2955
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F19",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "curl-remote-name-hash-after",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2955,
+            "ac": "GUARD-CLOSE-AC02",
+            "summary": "curl's -O is not read when # comes after it in the group (-O#, -sO#).",
+            "evidence": "The part after O allows no #. Reproduced by a failing test.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:54:42Z",
+            "seen_commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+            "fixed_at": "2026-12-29T12:24:15Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
+              "at": "2026-12-29T12:24:15Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "539c64485a62e9c31a12f23fbb6a07c1bd71b6be8273d2c4a553e62fbcdec048"
+            }
+          }
+        },
+        {
+          "ruleId": "security/find-negation-drops-too-much",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Any word two places after ! or -not is dropped from find's arguments, also when find does not leave it alone."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2973
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F20",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "find-negation-drops-too-much",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2973,
+            "ac": "GUARD-CLOSE-AC02",
+            "summary": "Any word two places after ! or -not is dropped from find's arguments, also when find does not leave it alone.",
+            "evidence": "Double negation and an -exec argument reproduced by a failing test; the -o form was only read.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:54:42Z",
+            "seen_commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+            "fixed_at": "2026-12-29T12:24:15Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
+              "at": "2026-12-29T12:24:15Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "539c64485a62e9c31a12f23fbb6a07c1bd71b6be8273d2c4a553e62fbcdec048"
+            }
+          }
+        },
+        {
+          "ruleId": "security/patch-names-own-folder-uncharged",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Header names read from the call's own folder cost nothing, so patches with very many different names outlast the hook's 10 s limit."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3119
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F21",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "patch-names-own-folder-uncharged",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3119,
+            "ac": "GUARD-CLOSE-AC04",
+            "summary": "Header names read from the call's own folder cost nothing, so patches with very many different names outlast the hook's 10 s limit.",
+            "evidence": "Measured: 8 MB of different names took 15 s of processor time.",
+            "verified": false,
+            "cwe": "CWE-407",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:54:42Z",
+            "seen_commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+            "fixed_at": "2026-12-29T12:24:15Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
+              "at": "2026-12-29T12:24:15Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "539c64485a62e9c31a12f23fbb6a07c1bd71b6be8273d2c4a553e62fbcdec048"
+            }
+          }
+        },
+        {
+          "ruleId": "security/assignment-counts-as-outer-wrapper",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A variable assignment before stdbuf, ionice or busybox is taken for an outer wrapper, so some harmless reads are refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3514
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F22",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "assignment-counts-as-outer-wrapper",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3514,
+            "ac": "GUARD-CLOSE-AC01",
+            "summary": "A variable assignment before stdbuf, ionice or busybox is taken for an outer wrapper, so some harmless reads are refused.",
+            "evidence": "index > first is true after an assignment. Reproduced by a failing test.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:54:42Z",
+            "seen_commit": "4864afca8266e2b6a9b43aa53ad3e30bc452348a",
+            "fixed_at": "2026-12-29T12:24:15Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
+              "at": "2026-12-29T12:24:15Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "539c64485a62e9c31a12f23fbb6a07c1bd71b6be8273d2c4a553e62fbcdec048"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/chdir-loses-refusal-in-bash",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "chdir is read as a folder change, but bash has no chdir, so a write after `chdir <folder>;` runs in the old folder and is no longer refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4192
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F23",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "chdir-loses-refusal-in-bash",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4192,
+            "ac": "GUARD-CLOSE-AC04",
+            "summary": "chdir is read as a folder change, but bash has no chdir, so a write after `chdir <folder>;` runs in the old folder and is no longer refused.",
+            "evidence": "Reproduced in process: `chdir /tmp; rm -rf .specone` and `chdir src; git checkout HEAD~1 -- specs` are refused at 6405a06d and allowed now.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T12:24:12Z",
+            "seen_commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
+            "fixed_at": "2026-12-29T12:53:40Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "801bc9b0b698b345cfea4b9a1132dba5a06f7a69",
+              "at": "2026-12-29T12:53:40Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "7bcb533be877f999aa02b79de10bbf7794bf8cf0f1546dad697d4d999fdbbb06"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/remote-name-regex-quadratic",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "REMOTE_NAME takes quadratic time on a long word of O letters, so one curl call can outlast the hook's 10 s limit."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2954
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F24",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "remote-name-regex-quadratic",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2954,
+            "ac": null,
+            "summary": "REMOTE_NAME takes quadratic time on a long word of O letters, so one curl call can outlast the hook's 10 s limit.",
+            "evidence": "Measured in process with 4,000, 8,000 and 16,000 letters: 0.08, 0.31 and 1.19 s; the time grows with the square of the length.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T12:24:12Z",
+            "seen_commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
+            "fixed_at": "2026-12-29T12:53:40Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "801bc9b0b698b345cfea4b9a1132dba5a06f7a69",
+              "at": "2026-12-29T12:53:40Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "7bcb533be877f999aa02b79de10bbf7794bf8cf0f1546dad697d4d999fdbbb06"
+            }
+          }
+        },
+        {
+          "ruleId": "security/chdir-loses-refusal-in-bash",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "chdir is read as a folder change, but bash has no chdir, so a write after `chdir <folder>;` runs in the old folder and is no longer refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4192
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F25",
+            "lens": "security",
+            "severity": "major",
+            "slug": "chdir-loses-refusal-in-bash",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4192,
+            "ac": "GUARD-CLOSE-AC04",
+            "summary": "chdir is read as a folder change, but bash has no chdir, so a write after `chdir <folder>;` runs in the old folder and is no longer refused.",
+            "evidence": "Reproduced in process: `chdir /tmp; rm -rf .specone` and `chdir src; git checkout HEAD~1 -- specs` are refused at 6405a06d and allowed now.",
+            "verified": false,
+            "cwe": "CWE-436",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T12:24:15Z",
+            "seen_commit": "811ff2ed661ff688fcf763c5703d4d2608829e62",
+            "fixed_at": "2026-12-29T12:53:41Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "801bc9b0b698b345cfea4b9a1132dba5a06f7a69",
+              "at": "2026-12-29T12:53:41Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "7bcb533be877f999aa02b79de10bbf7794bf8cf0f1546dad697d4d999fdbbb06"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "GUARD-CLOSE",
+        "last_review": {
+          "commit": "801bc9b0b698b345cfea4b9a1132dba5a06f7a69",
+          "spec_sha256": "d6c55ba18df7505ad3161a0c12d2be1787b810b97e70b6b6c523ad5ff2f6bf75",
+          "ac_sha256": "84de5d9d440d9238dfb7fcbe988fb6aa5fffad33f3bfab6de55304cd21023cfd",
+          "at": "2026-12-29T12:53:40Z",
+          "lenses": {
+            "spec-compliance": "801bc9b0b698b345cfea4b9a1132dba5a06f7a69",
+            "security": "801bc9b0b698b345cfea4b9a1132dba5a06f7a69"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

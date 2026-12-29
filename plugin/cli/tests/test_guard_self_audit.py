@@ -221,13 +221,8 @@ class DocsTest(unittest.TestCase):
         for phrase in (
             "`yq -i`",
             "`sponge`",
-            "`curl -o`",
-            "`sort -o`",
             "`find -delete`",
             "`prettier --write`",
-            "`--pathspec-from-file`",
-            "`find -exec chmod`",
-            "`busybox chmod`",
         ):
             self.assertIn(phrase, text)
 

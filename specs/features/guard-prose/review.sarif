@@ -994,7 +994,8 @@
         },
         {
           "ruleId": "spec-compliance/glued-heredoc-redirect-refused",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A redirect glued to the heredoc delimiter, such as `cat <<'EOF'>/tmp/notes.md`, makes `split` return None, so an absolute or quoted target that AC05 allows keeps its body checked."
           },
@@ -1023,11 +1024,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T05:42:41Z",
             "seen_commit": "c1a03cbbc1b142fd838317ce03446efc3791057a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:24:17Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "2acfd03956f13e482d583da144683594868a23d1",
+              "at": "2026-12-29T12:24:17Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "52bf073c07589d1203f6c0b1d53e21bd36b9e6137aaf1179cf5380ee9edc1cd3"
@@ -1134,13 +1140,13 @@
       "properties": {
         "spec_id": "GUARD-PROSE",
         "last_review": {
-          "commit": "c1a03cbbc1b142fd838317ce03446efc3791057a",
-          "spec_sha256": "34489dbfc840a3b2d92c33f1d8999b0f58f58dfcebcaca682b10f8b8c051b2f6",
+          "commit": "2acfd03956f13e482d583da144683594868a23d1",
+          "spec_sha256": "a92f091fb437fe4354b318d0155a05a37be9e02e85529bc600529ab7a7206d82",
           "ac_sha256": "f8d36780a2c6b4fdaf6a41aec48becd4297fd3d91992f1025571a647013ed3dc",
-          "at": "2026-12-29T06:58:58Z",
+          "at": "2026-12-29T12:24:18Z",
           "lenses": {
-            "spec-compliance": "c1a03cbbc1b142fd838317ce03446efc3791057a",
-            "security": "c1a03cbbc1b142fd838317ce03446efc3791057a"
+            "spec-compliance": "2acfd03956f13e482d583da144683594868a23d1",
+            "security": "2acfd03956f13e482d583da144683594868a23d1"
           },
           "base_from": "last_review",
           "dirty_lenses": []

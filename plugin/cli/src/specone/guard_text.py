@@ -122,7 +122,9 @@ def split(call: str) -> list[Command] | None:
         if word is None or word.heredoc:
             return None
         index = word.end
-        if call[index : index + 1] in ("<", ">"):
+        # GUARD-CLOSE-AC05: `<<'EOF'>x` is clear, as a quote ends the delimiter
+        joined = mark in ("<<", "<<-") and call[index - 1] in "'\""
+        if call[index : index + 1] in ("<", ">") and not joined:
             return None  # `<1-5>` is a glob in zsh
         current.redirects.append((mark, word))
         current.start = begin if current.start < 0 else current.start

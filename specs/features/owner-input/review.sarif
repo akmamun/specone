@@ -192,6 +192,16 @@
               }
             }
           ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Owner steps ignore a changed launcher, the pull request diff is the control",
+              "properties": {
+                "type": "accepted-risk"
+              }
+            }
+          ],
           "properties": {
             "id": "F4",
             "lens": "security",
@@ -205,12 +215,17 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "waived",
             "first_seen": "2026-12-27T11:46:55Z",
             "seen_commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "Owner steps ignore a changed launcher, the pull request diff is the control",
+              "type": "accepted-risk",
+              "at": "2026-12-29T11:09:16Z"
+            },
             "baseline": {
               "file_sha256": "8d70fc8292871b9ec5d3cfdfbb1792b12221dc20bbdf5f52ae990b9883f6171c"
             }
