@@ -750,10 +750,13 @@ class SkillTextAC05Test(unittest.TestCase):
         for needle in (
             "`F1`, `F2`, ...",
             "in the order you will send them to the CLI",
-            '"Which should I fix?", by questions.md',  # CLEAR-QUESTIONS-AC01
+            # CLEAR-QUESTIONS-AC01; QUESTIONS-ONCE-AC01: the one rule file in spec/.
+            '"Which should I fix?", by ${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md',
             "every advisory with an `upgrade_to`",
-            "at most 4 per message",
-            "Use only the reason the user typed, word for word",
+            # OWNER-INPUT-AC04: several items get one triage plan, not a batch of
+            # "Why not fix" questions at most 4 per message.
+            "A reason the user types is used word for word",
+            "proposed label and short justification as [triage.md](triage.md) says",
             "never write, shorten or improve it",
             "`git config user.name`",
         ):
@@ -1361,6 +1364,9 @@ def transitive_part(text: str) -> str:
     return fix[match.start() :] if match else ""
 
 
+RULE = "../specone-spec/questions.md"
+
+
 class TransitiveSkillAC03Test(unittest.TestCase):
     """AUDIT-TRANSITIVE-AC03: the security skill offers parent upgrade, then override."""
 
@@ -1522,7 +1528,13 @@ class TransitiveSkillAC03Test(unittest.TestCase):
         both = copies()
         self.assertTrue(transitive_part(both["plugin"]), "no transitive text in step 6")
         same = {
+            # QUESTIONS-ONCE-AC01: the plugin names the rule file in code form; the
+            # copy links it as ../specone-spec/questions.md. Only a plugin part file
+            # says where that folder is (audit PL-07).
             label: text.replace("`/specone:security`", "`specone-security`")
+            .replace("${CLAUDE_PLUGIN_ROOT}/skills/spec/", "../specone-spec/")
+            .replace("Here `${CLAUDE_PLUGIN_ROOT}` is `../..` from this file's folder. ", "")
+            .replace(f"`{RULE}`", f"[{RULE}]({RULE})")
             for label, text in both.items()
         }
         self.assertEqual(transitive_part(same["plugin"]), transitive_part(same["portable"]))

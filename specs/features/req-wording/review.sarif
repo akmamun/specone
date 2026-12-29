@@ -1,0 +1,342 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.29.0",
+          "rules": [
+            {
+              "id": "security/state-path-reloads-all-specs"
+            },
+            {
+              "id": "security/terminal-escape-in-quoted-line"
+            },
+            {
+              "id": "spec-compliance/outside-project-branch-untested"
+            },
+            {
+              "id": "spec-compliance/quote-cut-and-escape-not-in-spec"
+            },
+            {
+              "id": "spec-compliance/state-path-reimplemented"
+            },
+            {
+              "id": "spec-compliance/symlink-state-untested"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/symlink-state-untested",
+          "level": "warning",
+          "message": {
+            "text": "The 'state cannot be determined' test covers only invalid JSON and a non-object file; the symlinked state.json case named in the spec's constraint has no test."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_req_wording.py"
+                },
+                "region": {
+                  "startLine": 393
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "symlink-state-untested",
+            "file": "plugin/cli/tests/test_req_wording.py",
+            "line": 393,
+            "ac": "REQ-WORDING-AC02",
+            "summary": "The 'state cannot be determined' test covers only invalid JSON and a non-object file; the symlinked state.json case named in the spec's constraint has no test.",
+            "evidence": "plugin/cli/tests/test_req_wording.py:396 iterates only invalid json and not an object; no 'symlink' in the file. Spec constraint specs/features/req-wording/spec.md:74-76 names a symlinked state.json.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-14T16:17:49Z",
+            "fixed_at": "2026-12-14T16:44:46Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a5d685eb8d5ef4afc761330af4e2d2ce84393991",
+              "at": "2026-12-14T16:44:46Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "ded8b4388f9ca16151404ab6ac71bdf632a896faf5f30f288716159ada41bdd2"
+            }
+          }
+        },
+        {
+          "ruleId": "security/terminal-escape-in-quoted-line",
+          "level": "warning",
+          "message": {
+            "text": "The requirement_form warning quotes the raw requirement line and the text report prints it unchanged, so a spec from an untrusted repo can send terminal control sequences that hide or rewrite other validate output; the quoted line has no length cap below the 1 MB spec limit."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/validate.py"
+                },
+                "region": {
+                  "startLine": 580
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "terminal-escape-in-quoted-line",
+            "file": "plugin/cli/src/specone/validate.py",
+            "line": 580,
+            "ac": "REQ-WORDING-AC01",
+            "summary": "The requirement_form warning quotes the raw requirement line and the text report prints it unchanged, so a spec from an untrusted repo can send terminal control sequences that hide or rewrite other validate output; the quoted line has no length cap below the 1 MB spec limit.",
+            "evidence": "validate.py:580 quotes line.strip(); validate.py:802 appends issue.message to the text report; cli.py:327-329 prints it; no control-character filtering in plugin/cli/src/specone.",
+            "verified": false,
+            "cwe": "CWE-150",
+            "fix": "Replace control characters with a visible escape and cut the quoted line to a fixed length, once in the text report path so open_question (validate.py:614) is covered too.",
+            "status": "fixed",
+            "first_seen": "2026-12-14T16:18:16Z",
+            "fixed_at": "2026-12-14T16:44:04Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "a5d685eb8d5ef4afc761330af4e2d2ce84393991",
+              "at": "2026-12-14T16:44:04Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "2149dc9bbae59723c27eae13a0576d194b8e30299a12e396412a50fa38c61307"
+            }
+          }
+        },
+        {
+          "ruleId": "security/state-path-reloads-all-specs",
+          "level": "note",
+          "message": {
+            "text": "For a spec whose folder is not its lower-cased ID, _form_checked resolves the state path twice and each resolution reloads every spec."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/validate.py"
+                },
+                "region": {
+                  "startLine": 556
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "state-path-reloads-all-specs",
+            "file": "plugin/cli/src/specone/validate.py",
+            "line": 556,
+            "ac": "REQ-WORDING-AC02",
+            "summary": "For a spec whose folder is not its lower-cased ID, _form_checked resolves the state path twice and each resolution reloads every spec.",
+            "evidence": "validate.py:556 state_path(...).exists() then validate.py:558 context.state(spec) -> load_state -> state_path (state.py:454); spec_folder falls back to load_specs (state.py:316-317).",
+            "verified": false,
+            "cwe": "CWE-400",
+            "fix": "Cache the resolved state path in the check context next to the cached state.",
+            "status": "accepted",
+            "first_seen": "2026-12-14T16:18:16Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-20T11:12:37Z"
+            },
+            "baseline": {
+              "file_sha256": "aadef8ac2701eedb60c31e327844053191f1c1314f0926d43bcc2b7078ce6400"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/state-path-reimplemented",
+          "level": "error",
+          "message": {
+            "text": "_form_checked builds the state file path and the out-of-project check by hand instead of reusing state_path, so the 'has a state.json' test is no longer the same code as the legacy test of specone status."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/validate.py"
+                },
+                "region": {
+                  "startLine": 555
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "state-path-reimplemented",
+            "file": "plugin/cli/src/specone/validate.py",
+            "line": 555,
+            "ac": "REQ-WORDING-AC02",
+            "summary": "_form_checked builds the state file path and the out-of-project check by hand instead of reusing state_path, so the 'has a state.json' test is no longer the same code as the legacy test of specone status.",
+            "evidence": "validate.py:555-558 uses spec.path.parent and a literal state.json; status.py:64 uses state_path(project, spec_id, spec=spec).exists(); spec Constraints require the same test.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-14T16:44:46Z",
+            "fixed_at": "2026-12-15T00:09:20Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "5bc526ac7d0c3f106658ace4cd9066a886006381",
+              "at": "2026-12-15T00:09:20Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "384367a0614c12a212117ffbdd1a4fdeeac107e9f69226f64ee633e3e92715de"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/outside-project-branch-untested",
+          "level": "warning",
+          "message": {
+            "text": "The new branch that returns False when the spec folder resolves outside the project has no test."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/validate.py"
+                },
+                "region": {
+                  "startLine": 556
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "outside-project-branch-untested",
+            "file": "plugin/cli/src/specone/validate.py",
+            "line": 556,
+            "ac": "REQ-WORDING-AC02",
+            "summary": "The new branch that returns False when the spec folder resolves outside the project has no test.",
+            "evidence": "validate.py:556-557; no test in test_req_wording.py reaches it.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-14T16:44:46Z",
+            "fixed_at": "2026-12-15T00:09:20Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "5bc526ac7d0c3f106658ace4cd9066a886006381",
+              "at": "2026-12-15T00:09:20Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "384367a0614c12a212117ffbdd1a4fdeeac107e9f69226f64ee633e3e92715de"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/quote-cut-and-escape-not-in-spec",
+          "level": "warning",
+          "message": {
+            "text": "The quoted line is cut to 200 characters plus ... and control characters are written as \\xNN, which docs/cli-json.md now describes but spec.md still does not."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/validate.py"
+                },
+                "region": {
+                  "startLine": 573
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "quote-cut-and-escape-not-in-spec",
+            "file": "plugin/cli/src/specone/validate.py",
+            "line": 573,
+            "ac": "REQ-WORDING-AC01",
+            "summary": "The quoted line is cut to 200 characters plus ... and control characters are written as \\xNN, which docs/cli-json.md now describes but spec.md still does not.",
+            "evidence": "validate.py:573-574; docs/cli-json.md:139-141; spec.md AC01 Then says only 'a message that quotes that line'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-14T16:44:46Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-20T11:12:37Z"
+            },
+            "baseline": {
+              "file_sha256": "aadef8ac2701eedb60c31e327844053191f1c1314f0926d43bcc2b7078ce6400"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "REQ-WORDING",
+        "last_review": {
+          "commit": "e015f4ef02c535d02ca3a055805340da416769b8",
+          "spec_sha256": "f3f4b4e8169b94d31ca381004157bb680e5f586550de0213689eddf550ba3534",
+          "ac_sha256": "39ab45db777008dccb366a98483927b10133b058bf3ba8bb16825b277cc65dc1",
+          "at": "2026-12-15T00:47:14Z",
+          "lenses": {
+            "spec-compliance": "e015f4ef02c535d02ca3a055805340da416769b8",
+            "security": "e015f4ef02c535d02ca3a055805340da416769b8"
+          },
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

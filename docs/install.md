@@ -18,7 +18,7 @@ suggestion), in Claude Code:
 **Any other AI tool, or a terminal:** install the CLI with uv (or pipx):
 
 ```sh
-uv tool install "git+https://github.com/visieai/specone.git@v0.33.0#subdirectory=plugin/cli"
+uv tool install "git+https://github.com/visieai/specone.git@v0.34.0#subdirectory=plugin/cli"
 ```
 
 Then run `specone init` once in your project. It finds the agents the
@@ -28,8 +28,15 @@ project already uses by their folders (`.codex/`, `.cursor/`, `.gemini/`,
 `detected: ...`. To choose the tools yourself, pass `--tools <name>` (names:
 [Supported AI tools](#supported-ai-tools)). Once a tool list is recorded,
 init uses it and detects nothing. When the project already has an
-`AGENTS.md`, init adds the specone section at its end between
-`<!-- specone -->` lines and changes nothing else in the file.
+`AGENTS.md`, init adds the specone
+[section](https://github.com/visieai/specone/blob/main/plugin/cli/src/specone/templates/AGENTS.md)
+at its end between `<!-- specone -->` lines and changes nothing else in the
+file.
+
+Then follow the steps init prints: check the detected stacks and test
+commands (Node covers JavaScript and TypeScript), fix warnings, run
+`specone stack detect --write --confirmed`, fill the TODO notes in
+`.specone/knowledge/`, and commit what init created, skills folder included.
 
 ## Check it works
 
@@ -97,7 +104,7 @@ claude plugin install specone@specone --scope project
 To stay on one release, install from its tag:
 
 ```text
-/plugin install specone --marketplace visieai/specone#dist-v0.33.0
+/plugin install specone --marketplace visieai/specone#dist-v0.34.0
 ```
 
 A pinned install gets no updates, even after `claude plugin update`.
@@ -107,15 +114,39 @@ source, such as `#dist` again.
 
 ## One person: uv or pipx
 
-- Instead of uv: `pipx install "git+https://github.com/visieai/specone.git@v0.33.0#subdirectory=plugin/cli"`.
-- `@v0.33.0` pins the version: you stay on it until you upgrade.
+- Instead of uv: `pipx install "git+https://github.com/visieai/specone.git@v0.34.0#subdirectory=plugin/cli"`.
+- `@v0.34.0` pins the version: you stay on it until you upgrade.
 - **Always the newest release:** install `@dist` instead of a tag; then
   `uv tool upgrade specone` (or `pipx upgrade specone`) brings the newest
   release, never unreleased work.
 - Upgrade and uninstall: [Upgrade](#upgrade), [Remove](#remove).
 - **New releases:** `specone next` (and `/specone:status`)
-  names a newer release and its update command. Turn it off with
+  names a newer release; `specone upgrade` installs it. Turn it off with
   `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false` (off in CI).
+
+## Codex in a linked worktree
+
+If the local launcher or skills are ignored, run setup inside each new
+worktree with your installed Specone CLI. In a Specone source checkout,
+use `./specone` in place of `specone`.
+
+```sh
+cd "/path/to/linked worktree"
+specone init --tools codex
+.specone/bin/specone --version
+```
+
+You can repeat setup or preview it with `--dry-run`. Start a fresh Codex
+session there and check `/skills` for the 11 `specone-*` skills. Init also
+reports seven project roles in `.codex/agents/specone-*.toml`. It keeps
+edits and warns if a name is taken or a file differs. Review the conflict
+before using a custom role. When delegation is unavailable or unauthorized,
+Specone uses the inline checklist.
+
+Check the guard separately. If `.codex/hooks.json` is missing, rerun setup
+and check for warnings. In a trusted project, use `/hooks` to review the
+guard and decide whether to trust it. Init cannot confirm trust and leaves
+your global Codex settings alone.
 
 ## Team: git submodule
 
@@ -160,6 +191,17 @@ git commit -m "chore: add specone"
 
 ## Upgrade
 
+Run `specone upgrade` (in a project with the launcher:
+`.specone/bin/specone upgrade`). It finds out how specone was installed,
+shows the commands below, runs them and says what is left to do.
+`specone upgrade --dry-run` only shows them. Only a person runs it; an agent
+is refused. When it is not sure (a pinned plugin, an unknown install, a
+changed submodule, no answer from GitHub), it changes nothing and shows the
+commands. On Windows, run the uv or pipx command yourself: Windows cannot
+replace a program while it runs.
+
+By hand:
+
 - **Claude Code plugin:** `claude plugin marketplace update specone`, then
   `claude plugin update specone@specone`. Restart Claude Code, then update
   with `/specone:init`, or `specone init` in a terminal, once in each
@@ -180,6 +222,27 @@ git commit -m "chore: add specone"
   Linked copies (a submodule install) follow the CLI and are not counted.
 - An edited skill copy: `specone init --replace-skills` backs it up and
   places the new one ([troubleshooting](troubleshooting.md)).
+
+## Update check fails
+
+When the check for a new release failed on 3 days, `specone next` shows one
+line with the cause, at most one day a week:
+
+- **Certificate problem:** Python cannot check GitHub's certificate. On macOS
+  with Python from python.org, open the folder `/Applications/Python 3.x`
+  (your version) and run `Install Certificates.command` once. Behind a
+  company proxy with its own certificate, set `SSL_CERT_FILE` to your
+  company's certificate file.
+- **Network problem:** no connection to `api.github.com`, or a slow one. Behind
+  a proxy, set `HTTPS_PROXY`.
+- **GitHub limit:** GitHub refused the request for now. specone asks again
+  after 4 hours.
+- **Other problem:** GitHub's answer could not be read. If it stays, look for
+  a new release at
+  [the releases page](https://github.com/visieai/specone/releases).
+
+To turn the check off, set `SPECONE_NO_UPDATE_CHECK=1` or
+`[updates] check = false` in `.specone/config.toml`.
 
 ## Remove
 
@@ -218,7 +281,7 @@ folders where each tool reads them. It records the names in
 | Tool | `--tools` name | Skills folder | How to start | Support | Status |
 |---|---|---|---|---|---|
 | Claude Code | plugin, or `claude` | plugin, or `.claude/skills/` | `/specone:spec` or `/specone-spec` | full (plugin, helper agents, hooks); add `@AGENTS.md` to a `CLAUDE.md` | verified |
-| OpenAI Codex | `codex` | `.agents/skills/` | `$specone-spec` (or choose it from `/skills`) | skills + `AGENTS.md` | integration files verified |
+| OpenAI Codex | `codex` | `.agents/skills/` | `$specone-spec` (or choose it from `/skills`) | skills + project agents + `AGENTS.md` | integration files verified |
 | GitHub Copilot | `copilot` | `.agents/skills/` | skill `specone-spec` | skills; VS Code needs `chat.useAgentsMdFile` for `AGENTS.md` | integration files verified |
 | Cursor | `cursor` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` | compatible |
 | Antigravity CLI (`agy`), Gemini CLI | `antigravity` or `gemini` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` (older Gemini CLI needs `context.fileName`) | compatible |
@@ -232,6 +295,73 @@ folders where each tool reads them. It records the names in
 **Integration files verified** means the skills and `AGENTS.md` were checked
 against the tool's own docs. A full run there is not recorded yet.
 **Compatible** means the skills install there, but neither check was done.
+
+### Owner steps and the guard hook
+
+An owner step is one only a person may take: approve a spec or waive a
+finding. The skill ends its reply with a `Next:` line that holds exactly
+what to type. In copied skills it starts with `!`, such as
+`! .specone/bin/specone approve`. The local Codex CLI and Copilot CLI run a
+prompt line that starts with `!` as a shell command, so you paste only the
+code span into the prompt. In a terminal or a tool without that shell mode,
+drop the `!`. With the Claude Code plugin you get the slash command, and it
+shows as the prompt suggestion.
+
+`specone init --tools codex`, `copilot` or `gemini` also adds a guard hook.
+It refuses an agent's shell command that would approve or waive for you,
+and names the command you type instead: `! .specone/bin/specone approve ABC`
+in Codex and Copilot CLI, the bare `.specone/bin/specone approve ABC` in
+Gemini CLI. It also refuses the same proof-file writes and secret files as
+in Claude Code, on the tools in the table below. The hook files are
+`.codex/hooks.json` (Codex, `PreToolUse`), `.github/hooks/specone.json`
+(Copilot CLI, `preToolUse`, bash only) and `.gemini/settings.json` (Gemini
+CLI, `BeforeTool`). Each host checks only the tools its docs confirm:
+
+| Host | Checked by the hook | Not guarded |
+|---|---|---|
+| Codex | shell commands (`Bash`), `apply_patch` file edits | `write_stdin` (input to a shell that is already running), MCP tools |
+| Copilot CLI | `bash` (init adds only this `preToolUse` entry); the guard also reads `Read`, `Write` and `Edit` in the `PreToolUse` (VS Code) form, but only from a `PreToolUse` hook you add | `powershell` (Windows), `edit`, `create` and `view` (GitHub's docs do not name their path field), `glob`, `grep`, MCP tools |
+| Gemini CLI | `run_shell_command`, `write_file`, `replace`, `read_file`, `glob`, `grep_search` | `read_many_files`, `list_directory`, MCP and extension tools |
+
+An installed hook is not yet an active one: init reports the file it
+wrote, and the tool decides when to load it. The guard covers these tools
+only while the hook is active. It does not promise to stop every file edit
+an agent makes.
+
+Each host's hook fails open: a missing launcher, a hook error or a host
+timeout lets the call go on (Copilot CLI's docs say timeouts always fail
+open). When the launcher is missing or fails, the hook writes one line on
+stderr, "specone guard did not run (.specone/bin/specone missing or
+failed); this call was not checked. Run `specone init`.", and exits 0;
+whether the tool shows that line is up to the tool. When the launcher is
+not in git (`absolute` or `plugin` mode), init warns `guard_hook_local`:
+the hook works only where `specone init` ran, and is off in other clones
+until init runs there. Each file-tool call adds one hook run, about 80 ms.
+
+For Codex, the hook in `.codex/hooks.json` runs only in a trusted project,
+after you review and trust it in `/hooks`. Codex asks you to trust the hook
+again after a change to its definition, such as the new `apply_patch`
+matcher after you run `specone init` again. In a linked worktree, check in
+`/hooks` which copy of the file Codex loaded. A tool with no specone hook is
+not guarded: there the human-only rule is an instruction to the agent.
+
+What you type for an owner step, and whether the guard hook covers it:
+
+- **Claude Code:** slash command or `!`, suggested; guarded.
+- **OpenAI Codex:** local Codex CLI: paste the code span starting with `!`;
+  other surfaces: run the command in a terminal without `!`; guard hook once
+  trusted in `/hooks`.
+- **GitHub Copilot:** Copilot CLI: paste the code span starting with `!`,
+  guard hook (not on Windows PowerShell); other surfaces: run the command in
+  a terminal without `!`, not guarded.
+- **Cursor:** run the command in a terminal without `!`; not guarded.
+- **Antigravity CLI (`agy`), Gemini CLI:** run the command in a terminal
+  without `!`; Gemini CLI: guard hook; Antigravity: not guarded.
+- **Windsurf:** run the command in a terminal without `!`; not guarded.
+- **Cline:** run the command in a terminal without `!`; not guarded.
+- **OpenCode:** run the command in a terminal without `!`; not guarded.
+- **Zed:** run the command in a terminal without `!`; not guarded.
+- **Aider:** run the command in a terminal without `!`; not guarded.
 
 ### Live checks
 
@@ -247,10 +377,12 @@ One headless run of a fixed spec scenario per tool (`make tool-live`, owner only
 
 ### Good to know
 
-**Only in Claude Code:** the native plugin, the hooks that enforce the
-secret-file and human-only rules, and the owner's slash commands. Every
-other tool gets the skills and `AGENTS.md` only, so there those rules are
-instructions, not enforced.
+!!! note "Only in Claude Code"
+    the native plugin, the hook on every file tool, and the owner's slash
+    commands. Codex, Copilot CLI and Gemini CLI also get the guard hook for
+    owner steps, proof files and secret files, on the tools listed above.
+    Every other tool gets the skills and `AGENTS.md` only, so there those
+    rules are instructions, not enforced.
 
 **Helper agents:** the steps use fresh subagents where the tool has them.
 Without subagents, the session does the step itself. Native plugins for
@@ -266,9 +398,8 @@ Other agents whose own docs say they read `.agents/skills/` (Kiro CLI
 
 When lost, ask for the skill `specone-help`. The owner's slash commands
 (`/specone:approve` and `/specone:waive`, which only a
-person can start) exist only with the Claude Code plugin. Elsewhere, run
-the CLI command the agent shows (such as `specone approve <ID>`) in a
-terminal. Re-running init, skill conflicts and init warnings:
+person can start) exist only with the Claude Code plugin. Elsewhere, paste the `Next:` code span that starts with `!` into a
+tool with shell mode, or run it without the `!` in a terminal. Re-running init, skill conflicts and init warnings:
 [troubleshooting](troubleshooting.md#skill-folders-and-init-warnings).
 
 ## CI
@@ -299,13 +430,13 @@ Spec-aware PR review: the free [review Action](https://github.com/visieai/specon
 `specone init --audit-schedule` adds a weekly `specone audit` workflow that
 keeps one open issue with the advisories. GitHub pauses scheduled workflows
 in a public repository after 60 days without activity.
-[Details](guide.md#weekly-dependency-check).
+[Details](review-pull-requests.md#weekly-dependency-check).
 
 ### Pull request check
 
 `specone init --pr-check` adds a workflow that runs
 `specone validate --require-tests` on each pull request.
-[Details](guide.md#pull-request-check).
+[Details](review-pull-requests.md#pull-request-check).
 
 ## Spec Kit and Superpowers
 
@@ -336,7 +467,14 @@ It also covers `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`,
 `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`,
 `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`
 (`github cli/hosts.yml` on Windows), and every file under a `.gnupg/` or
-`.azure/` folder.
+`.azure/` folder. It also covers env files by any name (`*.env`), `.dev.vars`, `local.settings.json`,
+`application_default_credentials.json`, `.credentials.json`, `.codex/auth.json`,
+`composer/auth.json`, `.composer/auth.json`, `service-account*.json` and
+`*-service-account*.json`. A harmless env file such as
+`test.env` stays refused until the project allows that one file with
+`!<path>`. A root `auth.json` is left out, because many apps keep
+translations in it; a Composer project adds it with
+`[secrets] files = ["/auth.json"]`.
 `.env.example`, `.env.sample` and `.env.template` are allowed. Add your own
 files with `[secrets] files` in `.specone/config.toml` (see the
 [guide](guide.md)): gitignore-style patterns such as `"certs/"` or
@@ -348,12 +486,13 @@ works, its limits and other AI tools: [security](security.md#secret-files).
 
 ## Network use
 
-Four commands use the network. `specone audit` sends package names and
+Five commands use the network. `specone audit` sends package names and
 versions to OSV (osv.dev). It never sends packages from a private registry,
 those in `[audit] private_packages`, or Go modules matching `GOPRIVATE` (also read
 from `go env`) ([details](security.md#what-the-audit-checks)).
 `specone approve --pr` reads the spec pull request from GitHub through `gh`,
 with your login. `specone next` asks GitHub's releases API at most once a
-day and sends no project data. `specone pr`, only after your yes, pushes the
+day (4 hours after a failure) and sends no project data. `specone upgrade` asks it too, then starts
+`claude`, `uv`, `pipx` or `git`, which download the release. `specone pr`, only after your yes, pushes the
 spec branch and opens a pull request through `gh`. More:
 [SECURITY.md](https://github.com/visieai/specone/blob/main/SECURITY.md).

@@ -139,3 +139,4 @@ A skill can break while every unit test passes, because only a live agent run sh
 - 2026-12-25: Done (full lane), amended AC01, AC02, AC03, AC04 (EVAL-FLAKY); change note changes/2026-12-25-release-eval.md.
 - 2026-12-26: Review fix F1: Constraints name every line boundary the `Failed checks` cell folds into one space (AC text unchanged).
 - 2026-12-26: Done (full lane); change note changes/2026-12-26-release-eval.md.
+- 2026-12-28: Amended by EVAL-REPLAY: RELEASE-EVAL-AC06: the release bullets also name the free `--replay` pre-check before `make release-eval` (EVAL-REPLAY-AC03). AC text unchanged.

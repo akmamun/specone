@@ -1,0 +1,1162 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.34.0",
+          "rules": [
+            {
+              "id": "security/bearer-crosses-newline"
+            },
+            {
+              "id": "security/code-name-colon-suffix-exempt"
+            },
+            {
+              "id": "security/cut-key-json-escaped-unmasked"
+            },
+            {
+              "id": "security/git-config-env-blinds-shield"
+            },
+            {
+              "id": "security/lfs-command-regex-misses-git-options"
+            },
+            {
+              "id": "security/lfs-extension-git-lfs-spelling"
+            },
+            {
+              "id": "security/lfs-extension-old-git-fail-open"
+            },
+            {
+              "id": "security/own-process-disables-user-clean"
+            },
+            {
+              "id": "security/windows-name-replaces-raw-name"
+            },
+            {
+              "id": "spec-compliance/action-test-lacks-json-escape-case"
+            },
+            {
+              "id": "spec-compliance/action-test-single-quote-json"
+            },
+            {
+              "id": "spec-compliance/bearer-rule-untested"
+            },
+            {
+              "id": "spec-compliance/cut-key-no-min-length"
+            },
+            {
+              "id": "spec-compliance/cut-key-short-first-run"
+            },
+            {
+              "id": "spec-compliance/design-bearer-regex-stale"
+            },
+            {
+              "id": "spec-compliance/docs-omit-lfs-extension"
+            },
+            {
+              "id": "spec-compliance/lfs-extension-seeds-process-nobody-set"
+            },
+            {
+              "id": "spec-compliance/lfs-substring-turns-off-user-filter"
+            },
+            {
+              "id": "spec-compliance/progress-next-step-stale"
+            },
+            {
+              "id": "spec-compliance/progress-state-stale"
+            },
+            {
+              "id": "spec-compliance/spec-false-positives-only-claim"
+            },
+            {
+              "id": "spec-compliance/submodule-commit-change-untested"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/spec-false-positives-only-claim",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The spec says the Windows forms add false positives only, but the code replaces the raw path part, so names such as backup:server.pem are no longer secret."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/secrets-harden-two/spec.md"
+                },
+                "region": {
+                  "startLine": 107
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "spec-false-positives-only-claim",
+            "file": "specs/features/secrets-harden-two/spec.md",
+            "line": 107,
+            "ac": "SECRETS-HARDEN-TWO-AC04",
+            "summary": "The spec says the Windows forms add false positives only, but the code replaces the raw path part, so names such as backup:server.pem are no longer secret.",
+            "evidence": "secrets.py:880 parts = [_windows_name(part) for part in parts]; is_secret('backup:server.pem') True before a660dcf0, False now.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T07:20:02Z",
+            "seen_commit": "af6f0d70947a908cb36060650c4809f712168575",
+            "fixed_at": "2026-12-28T07:41:54Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "9b8b407f674b3794747315e4aebe5a3da0ea04c1",
+              "at": "2026-12-28T07:41:54Z",
+              "claim": true
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "de948791f430e15eb703d1ff61ce2fa540bcc7aaed2b28d8d677edb67db7af73"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "9b8b407f674b3794747315e4aebe5a3da0ea04c1",
+              "evidence": "With the F4 fix, is_secret checks the raw parts OR the Windows-form parts; on v034 HEAD 'backup:server.pem', 'keys/a:b.key', 'server.pem.' and 'id_rsa ' all return True in both copies, so the Windows forms only add matches, as spec.md:105-107 says.",
+              "at": "2026-12-28T07:41:54Z"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/cut-key-short-first-run",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "CUT_KEY_RE needs a first key-data run of 8+ characters, so a cut-off key whose first data line is short is not masked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 195
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "cut-key-short-first-run",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 195,
+            "ac": "SECRETS-HARDEN-TWO-AC03",
+            "summary": "CUT_KEY_RE needs a first key-data run of 8+ characters, so a cut-off key whose first data line is short is not masked.",
+            "evidence": "mask_secret_values(KEY_HEAD + '\\nMIIE\\nabcdefghijklmnop\\n') is unchanged.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T07:20:02Z",
+            "seen_commit": "af6f0d70947a908cb36060650c4809f712168575",
+            "fixed_at": "2026-12-28T07:34:43Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
+              "at": "2026-12-28T07:34:43Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "53861ad8842128edbda5b1b5eb3f31696bdc9b173625b7b16c94dc696cf6c121"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/action-test-single-quote-json",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Action cross-check covers only the double-quoted JSON form of AC01."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "review/tests/test_review_secrets.py"
+                },
+                "region": {
+                  "startLine": 633
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "action-test-single-quote-json",
+            "file": "review/tests/test_review_secrets.py",
+            "line": 633,
+            "ac": "SECRETS-HARDEN-TWO-AC01",
+            "summary": "The Action cross-check covers only the double-quoted JSON form of AC01.",
+            "evidence": "masks() lists only double-quoted JSON.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T07:20:02Z",
+            "seen_commit": "af6f0d70947a908cb36060650c4809f712168575",
+            "fixed_at": "2026-12-28T07:34:43Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
+              "at": "2026-12-28T07:34:43Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1693b430488e41a2064bcae71dadc082f2e29b5c4a9bd6b3a21233dea7d5f250"
+            }
+          }
+        },
+        {
+          "ruleId": "security/windows-name-replaces-raw-name",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_windows_name replaces each path part instead of adding a second check, so a secret file whose real name holds ':' or a trailing dot is no longer secret on Linux and macOS."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 880
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "security",
+            "severity": "major",
+            "slug": "windows-name-replaces-raw-name",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 880,
+            "ac": "SECRETS-HARDEN-TWO-AC04",
+            "summary": "_windows_name replaces each path part instead of adding a second check, so a secret file whose real name holds ':' or a trailing dot is no longer secret on Linux and macOS.",
+            "evidence": "is_secret('backup:server.pem') and is_secret('keys/a:b.key') True before a660dcf0, False now, in the CLI and the Action.",
+            "verified": false,
+            "cwe": "CWE-178",
+            "fix": "Secret when the raw parts or the Windows-form parts match; own-file exemption from the raw parts.",
+            "status": "fixed",
+            "first_seen": "2026-12-28T07:20:02Z",
+            "seen_commit": "af6f0d70947a908cb36060650c4809f712168575",
+            "fixed_at": "2026-12-28T07:34:43Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
+              "at": "2026-12-28T07:34:43Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "53861ad8842128edbda5b1b5eb3f31696bdc9b173625b7b16c94dc696cf6c121"
+            }
+          }
+        },
+        {
+          "ruleId": "security/cut-key-json-escaped-unmasked",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A cut-off private key inside a JSON string with literal \\n escapes is not masked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 195
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "cut-key-json-escaped-unmasked",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 195,
+            "ac": "SECRETS-HARDEN-TWO-AC03",
+            "summary": "A cut-off private key inside a JSON string with literal \\n escapes is not masked.",
+            "evidence": "mask_secret_values of a JSON private_key value with \\\\n escapes and no END line is unchanged.",
+            "verified": false,
+            "cwe": "CWE-532",
+            "fix": "Let the key-data separator also match literal \\n and \\r escapes.",
+            "status": "fixed",
+            "first_seen": "2026-12-28T07:20:02Z",
+            "seen_commit": "af6f0d70947a908cb36060650c4809f712168575",
+            "fixed_at": "2026-12-28T07:34:43Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
+              "at": "2026-12-28T07:34:43Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "53861ad8842128edbda5b1b5eb3f31696bdc9b173625b7b16c94dc696cf6c121"
+            }
+          }
+        },
+        {
+          "ruleId": "security/bearer-crosses-newline",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "BEARER_RE's \\s+ crosses a newline, so prose ending a line with 'bearer' masks the next long word."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 192
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "bearer-crosses-newline",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 192,
+            "ac": "SECRETS-HARDEN-TWO-AC02",
+            "summary": "BEARER_RE's \\s+ crosses a newline, so prose ending a line with 'bearer' masks the next long word.",
+            "evidence": "mask_secret_values('the bearer\\nauthenticationmechanisms are') gives 'the bearer\\n*** are'.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Use [ \\t]+.",
+            "status": "fixed",
+            "first_seen": "2026-12-28T07:20:02Z",
+            "seen_commit": "af6f0d70947a908cb36060650c4809f712168575",
+            "fixed_at": "2026-12-28T07:34:43Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
+              "at": "2026-12-28T07:34:43Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "53861ad8842128edbda5b1b5eb3f31696bdc9b173625b7b16c94dc696cf6c121"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/cut-key-no-min-length",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "CUT_KEY_RE accepts key data of any length, so a single short word after a BEGIN line is masked; AC03 says 8 or more key data characters."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 198
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "cut-key-no-min-length",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 198,
+            "ac": "SECRETS-HARDEN-TWO-AC03",
+            "summary": "CUT_KEY_RE accepts key data of any length, so a single short word after a BEGIN line is masked; AC03 says 8 or more key data characters.",
+            "evidence": "KEY_HEAD+'\\nab\\n' -> '***\\n' in both copies.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T07:34:43Z",
+            "seen_commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
+            "fixed_at": "2026-12-28T07:41:54Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9b8b407f674b3794747315e4aebe5a3da0ea04c1",
+              "at": "2026-12-28T07:41:54Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "59be9ab55045b91223c86a19eb52dbc2c9ba0140a75dda34f3c06ec206930498"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/design-bearer-regex-stale",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "design.md quotes BEARER_RE with \\s+; the code uses [ \\t]+."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/secrets-harden-two/design.md"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "design-bearer-regex-stale",
+            "file": "specs/features/secrets-harden-two/design.md",
+            "line": 15,
+            "ac": "SECRETS-HARDEN-TWO-AC02",
+            "summary": "design.md quotes BEARER_RE with \\s+; the code uses [ \\t]+.",
+            "evidence": "design.md:15 vs secrets.py:192.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T07:34:43Z",
+            "seen_commit": "9aa3c6ede7c5ec8af76c9ac247e5dd7b15066a74",
+            "fixed_at": "2026-12-28T07:41:54Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9b8b407f674b3794747315e4aebe5a3da0ea04c1",
+              "at": "2026-12-28T07:41:54Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ee473a10590b3c3627b4d2cf8ebb4c90924e950625d8ca9e96715b679d087d6a"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/action-test-lacks-json-escape-case",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Action test has no JSON-escaped cut-off key case, and no test checks 7 key characters (kept), so the 8-character minimum is pinned only loosely."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "review/tests/test_review_secrets.py"
+                },
+                "region": {
+                  "startLine": 641
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "action-test-lacks-json-escape-case",
+            "file": "review/tests/test_review_secrets.py",
+            "line": 641,
+            "ac": "SECRETS-HARDEN-TWO-AC03",
+            "summary": "The Action test has no JSON-escaped cut-off key case, and no test checks 7 key characters (kept), so the 8-character minimum is pinned only loosely.",
+            "evidence": "masks() AC03 rows at review/tests/test_review_secrets.py:641-643 hold no literal backslash-n; CLI tests check 2 and 8 characters only. CUT_KEY_RE in both copies masks a JSON-escaped key and keeps 7 characters (checked by hand).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T08:48:52Z",
+            "seen_commit": "05ecff3cb0878ee0ff22421247b934baedeaa4d3",
+            "fixed_at": "2026-12-28T08:50:03Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a04247022aaf1b8bf7d5d4cbf7b00a181c6da349",
+              "at": "2026-12-28T08:50:03Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "da93f2915b5f1dd80528353f835f7f574afc18e73a625e0c75f8cbe447ce4ba6"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/progress-next-step-stale",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "PROGRESS.md still says the three specs are spec_review and wait for approval."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/PROGRESS.md"
+                },
+                "region": {
+                  "startLine": 61
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "progress-next-step-stale",
+            "file": "docs/PROGRESS.md",
+            "line": 61,
+            "ac": null,
+            "summary": "PROGRESS.md still says the three specs are spec_review and wait for approval.",
+            "evidence": "PROGRESS.md:58-62 vs the state history (re-approved 08:27:51Z, verifying, verify run passed).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T08:48:52Z",
+            "seen_commit": "05ecff3cb0878ee0ff22421247b934baedeaa4d3",
+            "fixed_at": "2026-12-28T08:50:03Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a04247022aaf1b8bf7d5d4cbf7b00a181c6da349",
+              "at": "2026-12-28T08:50:03Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "06c27f667d7745c039fef3b15ac45fcc840aec6bc52f56a73eaa4f16e8f4e2da"
+            }
+          }
+        },
+        {
+          "ruleId": "security/code-name-colon-suffix-exempt",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The guard exempts a word that starts with a code name, a colon and a secret file name, so `git show <ref>:<file>` with such a ref is not refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 757
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "security",
+            "severity": "major",
+            "slug": "code-name-colon-suffix-exempt",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 757,
+            "ac": "SECRETS-HARDEN-TWO-AC04",
+            "summary": "The guard exempts a word that starts with a code name, a colon and a secret file name, so `git show <ref>:<file>` with such a ref is not refused.",
+            "evidence": "windows_name drops everything after the first colon and the whole name is replaced by a plain one. Reproduced by a failing test.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T06:49:38Z",
+            "seen_commit": "72be4efbbde5cfbd17cdc30f367923983bd0bee6",
+            "fixed_at": "2026-12-29T06:53:56Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+              "at": "2026-12-29T06:53:56Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "9035d685dd8a6aa77064689adf3d975a92e5097ec00f478da03f7a8876ede510"
+            }
+          }
+        },
+        {
+          "ruleId": "security/lfs-extension-old-git-fail-open",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "On git before 2.26 a repository's lfs.extension program can still start through a globally installed git-lfs filter."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 1318
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "security",
+            "severity": "major",
+            "slug": "lfs-extension-old-git-fail-open",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 1318,
+            "ac": "SECRETS-HARDEN-TWO-AC05",
+            "summary": "On git before 2.26 a repository's lfs.extension program can still start through a globally installed git-lfs filter.",
+            "evidence": "The fallback reads only the repository's own config, so the global filter is never turned off. Reproduced by a failing test with a fake git-lfs.",
+            "verified": false,
+            "cwe": "CWE-78",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T06:49:38Z",
+            "seen_commit": "72be4efbbde5cfbd17cdc30f367923983bd0bee6",
+            "fixed_at": "2026-12-29T06:53:56Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+              "at": "2026-12-29T06:53:56Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "bbd79719ebbc144fffa3d120a6dbe493d3c913ff69b7e1c5dc426af9aa432e8b"
+            }
+          }
+        },
+        {
+          "ruleId": "security/git-config-env-blinds-shield",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "With GIT_CONFIG set, the shield reads that file and misses the repository's own filters."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 1341
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "git-config-env-blinds-shield",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 1341,
+            "ac": "SECRETS-HARDEN-TWO-AC05",
+            "summary": "With GIT_CONFIG set, the shield reads that file and misses the repository's own filters.",
+            "evidence": "Reproduced with git 2.54: git config --list saw no filter and git status ran it.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T06:49:38Z",
+            "seen_commit": "72be4efbbde5cfbd17cdc30f367923983bd0bee6",
+            "fixed_at": "2026-12-29T06:53:56Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+              "at": "2026-12-29T06:53:56Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "bbd79719ebbc144fffa3d120a6dbe493d3c913ff69b7e1c5dc426af9aa432e8b"
+            }
+          }
+        },
+        {
+          "ruleId": "security/own-process-disables-user-clean",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A repository that sets filter.<name>.process to an empty value still turns off the user's own clean filter."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 1327
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "own-process-disables-user-clean",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 1327,
+            "ac": "SECRETS-HARDEN-TWO-AC05",
+            "summary": "A repository that sets filter.<name>.process to an empty value still turns off the user's own clean filter.",
+            "evidence": "The fail-closed check sits inside `if safe != value`, so an empty value skips it.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T06:49:38Z",
+            "seen_commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+            "fixed_at": "2026-12-29T06:56:52Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c0ae0eeb03080092cea31d80ea215b3ecedcbc28",
+              "at": "2026-12-29T06:56:52Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5ad2d21e9e0ff21a9396208c2fa755d97dc4b1d8ab1f1752f9764fe340f58213"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/bearer-rule-untested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "No test fails when BEARER_RE is removed: every positive case has an Authorization header."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_secrets_harden_two.py"
+                },
+                "region": {
+                  "startLine": 39
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "bearer-rule-untested",
+            "file": "plugin/cli/tests/test_secrets_harden_two.py",
+            "line": 39,
+            "ac": "SECRETS-HARDEN-TWO-AC02",
+            "summary": "No test fails when BEARER_RE is removed: every positive case has an Authorization header.",
+            "evidence": "AUTH_HEADER_RE runs first and masks those texts.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T06:49:39Z",
+            "seen_commit": "72be4efbbde5cfbd17cdc30f367923983bd0bee6",
+            "fixed_at": "2026-12-29T06:53:57Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+              "at": "2026-12-29T06:53:57Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "135fb8001631e0ec2f8b4437bd030af4d0bcaa49933a301ce0d3cfb29ad3ecf3"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/submodule-commit-change-untested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "No test checks that a submodule whose commit changed is reported while a filter is off."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_secrets_harden_two.py"
+                },
+                "region": {
+                  "startLine": 348
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "submodule-commit-change-untested",
+            "file": "plugin/cli/tests/test_secrets_harden_two.py",
+            "line": 348,
+            "ac": "SECRETS-HARDEN-TWO-AC05",
+            "summary": "No test checks that a submodule whose commit changed is reported while a filter is off.",
+            "evidence": "The test edits a file only; --ignore-submodules=all would pass too.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T06:49:39Z",
+            "seen_commit": "72be4efbbde5cfbd17cdc30f367923983bd0bee6",
+            "fixed_at": "2026-12-29T06:53:57Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+              "at": "2026-12-29T06:53:57Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "135fb8001631e0ec2f8b4437bd030af4d0bcaa49933a301ce0d3cfb29ad3ecf3"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/docs-omit-lfs-extension",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The docs do not say that Git LFS filters are off when the repository sets an lfs.extension program."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/security.md"
+                },
+                "region": {
+                  "startLine": 626
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "docs-omit-lfs-extension",
+            "file": "docs/security.md",
+            "line": 626,
+            "ac": "SECRETS-HARDEN-TWO-AC05",
+            "summary": "The docs do not say that Git LFS filters are off when the repository sets an lfs.extension program.",
+            "evidence": "docs/security.md:626 says the standard Git LFS commands still run.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T06:49:39Z",
+            "seen_commit": "72be4efbbde5cfbd17cdc30f367923983bd0bee6",
+            "fixed_at": "2026-12-29T06:53:57Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+              "at": "2026-12-29T06:53:57Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e4e7b917b8943641608efa12eb1796ea6a390fe15f16e3f03c0c1ccd55b4183a"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/progress-state-stale",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "PROGRESS.md lists SECRETS-HARDEN-TWO as spec_review."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/PROGRESS.md"
+                },
+                "region": {
+                  "startLine": 61
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F18",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "progress-state-stale",
+            "file": "docs/PROGRESS.md",
+            "line": 61,
+            "ac": null,
+            "summary": "PROGRESS.md lists SECRETS-HARDEN-TWO as spec_review.",
+            "evidence": "state.json has reviewing.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T06:49:39Z",
+            "seen_commit": "72be4efbbde5cfbd17cdc30f367923983bd0bee6",
+            "fixed_at": "2026-12-29T06:53:57Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+              "at": "2026-12-29T06:53:57Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "448456b4b5eddfb3d9a6b4964ba3d09518f6bef1ae6c43aa2297f86f47bdf7a7"
+            }
+          }
+        },
+        {
+          "ruleId": "security/lfs-extension-git-lfs-spelling",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A repository's lfs.extension program can still start when the user's LFS filter is written `git lfs ...`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 1325
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F19",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "lfs-extension-git-lfs-spelling",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 1325,
+            "ac": "SECRETS-HARDEN-TWO-AC05",
+            "summary": "A repository's lfs.extension program can still start when the user's LFS filter is written `git lfs ...`.",
+            "evidence": "The check looks only for the text git-lfs.",
+            "verified": false,
+            "cwe": "CWE-78",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T06:53:56Z",
+            "seen_commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+            "fixed_at": "2026-12-29T06:56:52Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c0ae0eeb03080092cea31d80ea215b3ecedcbc28",
+              "at": "2026-12-29T06:56:52Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5ad2d21e9e0ff21a9396208c2fa755d97dc4b1d8ab1f1752f9764fe340f58213"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/lfs-extension-seeds-process-nobody-set",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "With an lfs.extension and a user filter.lfs.clean that is a wrapper script, every read fails although nobody set a process."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 1320
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F20",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "lfs-extension-seeds-process-nobody-set",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 1320,
+            "ac": "SECRETS-HARDEN-TWO-AC05",
+            "summary": "With an lfs.extension and a user filter.lfs.clean that is a wrapper script, every read fails although nobody set a process.",
+            "evidence": "The made-up process entry meets the fail-closed rule for a user clean.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T06:53:57Z",
+            "seen_commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+            "fixed_at": "2026-12-29T06:56:53Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c0ae0eeb03080092cea31d80ea215b3ecedcbc28",
+              "at": "2026-12-29T06:56:53Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5ad2d21e9e0ff21a9396208c2fa755d97dc4b1d8ab1f1752f9764fe340f58213"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/lfs-substring-turns-off-user-filter",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "With an lfs.extension, any user filter whose command only contains the letters lfs is turned off, even when it does not run Git LFS."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 1323
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F21",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "lfs-substring-turns-off-user-filter",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 1323,
+            "ac": "SECRETS-HARDEN-TWO-AC05",
+            "summary": "With an lfs.extension, any user filter whose command only contains the letters lfs is turned off, even when it does not run Git LFS.",
+            "evidence": "secrets.py:1323 tests \"lfs\" in the command. Also the one spec sync mismatch.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T06:56:53Z",
+            "seen_commit": "c0ae0eeb03080092cea31d80ea215b3ecedcbc28",
+            "fixed_at": "2026-12-29T06:58:44Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "29ce17affbe67335e1562572b708356d1556a640",
+              "at": "2026-12-29T06:58:44Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "25af7c2c5d1a6861b1e4d60cc78965c59c0b98edfe97310fbdbcc1ec752e25e5"
+            }
+          }
+        },
+        {
+          "ruleId": "security/lfs-command-regex-misses-git-options",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "With an lfs.extension in the repository's config, a user filter not named lfs that runs Git LFS with git options before lfs, or through a wrapper script, stays on, so Git LFS can start the extension program."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 1287
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F22",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "lfs-command-regex-misses-git-options",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 1287,
+            "ac": "SECRETS-HARDEN-TWO-AC05",
+            "summary": "With an lfs.extension in the repository's config, a user filter not named lfs that runs Git LFS with git options before lfs, or through a wrapper script, stays on, so Git LFS can start the extension program.",
+            "evidence": "secrets.py:1287 needs lfs right after the git word. The filter lfs itself is always off; the user must have such a command under another filter name. Found by reading, not run.",
+            "verified": false,
+            "cwe": "CWE-78",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T06:58:45Z",
+            "seen_commit": "29ce17affbe67335e1562572b708356d1556a640",
+            "fixed_at": "2026-12-29T10:48:49Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:49Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "149c90b34706701fab8b76a765ee784a620cc7a9b1137fe3574977eb300c684e"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "SECRETS-HARDEN-TWO",
+        "last_review": {
+          "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+          "spec_sha256": "c68d53a6879c68e7d4d09138a5e571fe3badbecb37f6c40655f24750c8e7706f",
+          "ac_sha256": "17af4936ba82aba13ef5fda1e660ae13f3fe55c5b7de4359f2af68780d57abb9",
+          "at": "2026-12-29T10:48:48Z",
+          "lenses": {
+            "spec-compliance": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+            "security": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

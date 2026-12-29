@@ -1,0 +1,1147 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.28.0",
+          "rules": [
+            {
+              "id": "security/lstat-error-treated-as-gone"
+            },
+            {
+              "id": "security/nul-path-internal-error"
+            },
+            {
+              "id": "spec-compliance/ac05-diff-check-conditional"
+            },
+            {
+              "id": "spec-compliance/ac08-dash-not-checked-in-output"
+            },
+            {
+              "id": "spec-compliance/ac10-test-runs-off-windows"
+            },
+            {
+              "id": "spec-compliance/git-folder-walk-duplicated"
+            },
+            {
+              "id": "spec-compliance/hash-fallback-block-duplicated"
+            },
+            {
+              "id": "spec-compliance/launcher-pathext-order-skips-exe"
+            },
+            {
+              "id": "spec-compliance/lstat-error-read-as-gone"
+            },
+            {
+              "id": "spec-compliance/modules-named-app-loses-knowledge"
+            },
+            {
+              "id": "spec-compliance/review-role-changed-for-app-named-modules"
+            },
+            {
+              "id": "spec-compliance/spec-code-list-misses-state-py"
+            },
+            {
+              "id": "task/ac05-diff-check-conditional"
+            },
+            {
+              "id": "task/ac08-python-row-not-checked-in-output"
+            },
+            {
+              "id": "task/cdpath-test-skips-shell-part"
+            },
+            {
+              "id": "task/cli-json-move-row-else-unclear"
+            },
+            {
+              "id": "task/commit-lookup-change-outside-phase-3"
+            },
+            {
+              "id": "task/extra-test-labelled-f32"
+            },
+            {
+              "id": "task/git-folder-walk-copied"
+            },
+            {
+              "id": "task/hash-fallback-block-copied"
+            },
+            {
+              "id": "task/launcher-batch-hides-exe-same-folder"
+            },
+            {
+              "id": "task/lstat-error-counts-as-gone"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "security/lstat-error-treated-as-gone",
+          "level": "warning",
+          "message": {
+            "text": "Any lstat error, not only 'nothing there', makes the baseline None, so a finding closes when its path cannot be checked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1249
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "lstat-error-treated-as-gone",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1249,
+            "ac": "FIX-BATCH-THREE-AC03",
+            "summary": "Any lstat error, not only 'nothing there', makes the baseline None, so a finding closes when its path cannot be checked.",
+            "evidence": "findings.py:1246-1251: `try: os.lstat(path) except OSError: return None  # nothing there`; every OSError (also EACCES) counts as gone.",
+            "verified": false,
+            "cwe": "CWE-636",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T09:40:17Z",
+            "fixed_at": "2026-12-20T09:54:17Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+              "at": "2026-12-20T09:54:17Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "53ab4c17475666cc0561676050eef7bb85231797064ae527e7dd0df6cd0013fe"
+            }
+          }
+        },
+        {
+          "ruleId": "security/nul-path-internal-error",
+          "level": "note",
+          "message": {
+            "text": "A stored path with a NUL byte raises ValueError in resolve(), which is not caught, so findings add ends with an internal error."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1241
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "nul-path-internal-error",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1241,
+            "ac": "FIX-BATCH-THREE-AC03",
+            "summary": "A stored path with a NUL byte raises ValueError in resolve(), which is not caught, so findings add ends with an internal error.",
+            "evidence": "findings.py:1239-1243: `except (OSError, RuntimeError): return UNREADABLE` does not list ValueError.",
+            "verified": false,
+            "cwe": "CWE-754",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T09:40:17Z",
+            "fixed_at": "2026-12-20T09:54:17Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+              "at": "2026-12-20T09:54:17Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "53ab4c17475666cc0561676050eef7bb85231797064ae527e7dd0df6cd0013fe"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/hash-fallback-block-duplicated",
+          "level": "error",
+          "message": {
+            "text": "The AC05 per-file hash fallback copies the block already in the same function instead of one shared helper."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/context.py"
+                },
+                "region": {
+                  "startLine": 1186
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "hash-fallback-block-duplicated",
+            "file": "plugin/cli/src/specone/context.py",
+            "line": 1186,
+            "ac": "FIX-BATCH-THREE-AC05",
+            "summary": "The AC05 per-file hash fallback copies the block already in the same function instead of one shared helper.",
+            "evidence": "context.py:1162-1167 and 1185-1190 are the same hash-object batch plus per-file fallback block.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T09:40:17Z",
+            "fixed_at": "2026-12-20T09:54:17Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+              "at": "2026-12-20T09:54:17Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "94b450df16bdbdceeab66004e56a31f1675f8f87da8405b4fcf3c997404646aa"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/launcher-pathext-order-skips-exe",
+          "level": "warning",
+          "message": {
+            "text": "When PATHEXT lists .BAT or .CMD before .EXE, the launcher skips the whole folder, so a specone.exe in it is not used."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/templates/launcher.tmpl"
+                },
+                "region": {
+                  "startLine": 160
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "launcher-pathext-order-skips-exe",
+            "file": "plugin/cli/src/specone/templates/launcher.tmpl",
+            "line": 160,
+            "ac": "FIX-BATCH-THREE-AC10",
+            "summary": "When PATHEXT lists .BAT or .CMD before .EXE, the launcher skips the whole folder, so a specone.exe in it is not used.",
+            "evidence": "launcher.tmpl:159-161: `found = shutil.which(\"specone\", path=folder)` returns one match per folder; a batch hit `continue`s.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T09:40:17Z",
+            "fixed_at": "2026-12-20T09:54:17Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+              "at": "2026-12-20T09:54:17Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "dd2862d65780c748098d77079386ad79d461bf66ab00b24e929e821952b510d1"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/modules-named-app-loses-knowledge",
+          "level": "warning",
+          "message": {
+            "text": "For plan, test and implement, an app (or common path) named `modules` loses stack.md and conventions.md."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/context.py"
+                },
+                "region": {
+                  "startLine": 510
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "modules-named-app-loses-knowledge",
+            "file": "plugin/cli/src/specone/context.py",
+            "line": 510,
+            "ac": "FIX-BATCH-THREE-AC09",
+            "summary": "For plan, test and implement, an app (or common path) named `modules` loses stack.md and conventions.md.",
+            "evidence": "context.py:510-512: any path with a `modules` part that is not under `<app folder>/modules` returns False before the name check.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T09:40:17Z",
+            "fixed_at": "2026-12-20T09:54:17Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+              "at": "2026-12-20T09:54:17Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "94b450df16bdbdceeab66004e56a31f1675f8f87da8405b4fcf3c997404646aa"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/lstat-error-read-as-gone",
+          "level": "warning",
+          "message": {
+            "text": "Any OSError from lstat, also a permission error, is read as nothing at the path, so the finding closes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1249
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "lstat-error-read-as-gone",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1249,
+            "ac": "FIX-BATCH-THREE-AC03",
+            "summary": "Any OSError from lstat, also a permission error, is read as nothing at the path, so the finding closes.",
+            "evidence": "findings.py:1246-1251: `try: os.lstat(path) except OSError: return None  # nothing there`; every OSError (also EACCES) counts as gone.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T09:40:17Z",
+            "fixed_at": "2026-12-20T09:54:17Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+              "at": "2026-12-20T09:54:17Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "53ab4c17475666cc0561676050eef7bb85231797064ae527e7dd0df6cd0013fe"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac05-diff-check-conditional",
+          "level": "warning",
+          "message": {
+            "text": "The AC05 diff-file checks run only when diff_file is set."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_fix_batch_three.py"
+                },
+                "region": {
+                  "startLine": 464
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac05-diff-check-conditional",
+            "file": "plugin/cli/tests/test_fix_batch_three.py",
+            "line": 464,
+            "ac": "FIX-BATCH-THREE-AC05",
+            "summary": "The AC05 diff-file checks run only when diff_file is set.",
+            "evidence": "test_fix_batch_three.py:464 `if payload[\"diff_file\"]:` guards both diff assertions.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T09:40:17Z",
+            "fixed_at": "2026-12-20T09:54:17Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+              "at": "2026-12-20T09:54:17Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "2dcaae8d0182c9dd08258c5f3c667c2abdbb81f145db4ffd54ada5d331a35129"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac08-dash-not-checked-in-output",
+          "level": "warning",
+          "message": {
+            "text": "The AC08 And is checked on stack_drift only, not on stack_changed from validate."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_fix_batch_three.py"
+                },
+                "region": {
+                  "startLine": 570
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac08-dash-not-checked-in-output",
+            "file": "plugin/cli/tests/test_fix_batch_three.py",
+            "line": 570,
+            "ac": "FIX-BATCH-THREE-AC08",
+            "summary": "The AC08 And is checked on stack_drift only, not on stack_changed from validate.",
+            "evidence": "test_fix_batch_three.py:570-576 calls stack_drift directly.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T09:40:17Z",
+            "fixed_at": "2026-12-20T09:54:17Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+              "at": "2026-12-20T09:54:17Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "2dcaae8d0182c9dd08258c5f3c667c2abdbb81f145db4ffd54ada5d331a35129"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/git-folder-walk-duplicated",
+          "level": "warning",
+          "message": {
+            "text": "_no_git_history repeats the .git folder walk of uncommitted_files."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1352
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "git-folder-walk-duplicated",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1352,
+            "ac": "FIX-BATCH-THREE-AC02",
+            "summary": "_no_git_history repeats the .git folder walk of uncommitted_files.",
+            "evidence": "findings.py:1352 and context.py:1215 hold the same `any((folder / \".git\").exists() ...)` expression.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T09:40:17Z",
+            "fixed_at": "2026-12-20T09:54:17Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+              "at": "2026-12-20T09:54:17Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "53ab4c17475666cc0561676050eef7bb85231797064ae527e7dd0df6cd0013fe"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/spec-code-list-misses-state-py",
+          "level": "note",
+          "message": {
+            "text": "The spec's code list does not name state.py, which the change edits."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/fix-batch-three/spec.md"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "spec-code-list-misses-state-py",
+            "file": "specs/features/fix-batch-three/spec.md",
+            "line": 7,
+            "ac": null,
+            "summary": "The spec's code list does not name state.py, which the change edits.",
+            "evidence": "spec.md:7 code list has no plugin/cli/src/specone/state.py.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T09:40:17Z",
+            "fixed_at": "2026-12-20T09:54:17Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+              "at": "2026-12-20T09:54:17Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "a28e5624a454c4d13958ca32a608190a5cc7325bac7f9fc70a6164ebb1dc0673"
+            }
+          }
+        },
+        {
+          "ruleId": "task/ac05-diff-check-conditional",
+          "level": "warning",
+          "message": {
+            "text": "The AC05 diff-file checks run only when diff_file is set."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_fix_batch_three.py"
+                },
+                "region": {
+                  "startLine": 464
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "ac05-diff-check-conditional",
+            "file": "plugin/cli/tests/test_fix_batch_three.py",
+            "line": 464,
+            "ac": "FIX-BATCH-THREE-AC05",
+            "summary": "The AC05 diff-file checks run only when diff_file is set.",
+            "evidence": "test_fix_batch_three.py:464 `if payload[\"diff_file\"]:`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T09:40:18Z",
+            "fixed_at": "2026-12-20T09:54:18Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.5",
+              "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+              "at": "2026-12-20T09:54:18Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.5",
+            "baseline": {
+              "file_sha256": "2dcaae8d0182c9dd08258c5f3c667c2abdbb81f145db4ffd54ada5d331a35129"
+            }
+          }
+        },
+        {
+          "ruleId": "task/ac08-python-row-not-checked-in-output",
+          "level": "warning",
+          "message": {
+            "text": "The second Then of AC08 is checked only on stack_drift, not on validate's stack_changed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_fix_batch_three.py"
+                },
+                "region": {
+                  "startLine": 570
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "ac08-python-row-not-checked-in-output",
+            "file": "plugin/cli/tests/test_fix_batch_three.py",
+            "line": 570,
+            "ac": "FIX-BATCH-THREE-AC08",
+            "summary": "The second Then of AC08 is checked only on stack_drift, not on validate's stack_changed.",
+            "evidence": "test_fix_batch_three.py:570 asserts stack_drift output only.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T09:40:18Z",
+            "fixed_at": "2026-12-20T09:54:18Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.5",
+              "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+              "at": "2026-12-20T09:54:18Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.5",
+            "baseline": {
+              "file_sha256": "2dcaae8d0182c9dd08258c5f3c667c2abdbb81f145db4ffd54ada5d331a35129"
+            }
+          }
+        },
+        {
+          "ruleId": "task/launcher-batch-hides-exe-same-folder",
+          "level": "warning",
+          "message": {
+            "text": "A batch hit first in PATHEXT skips a specone.exe in the same folder."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/templates/launcher.tmpl"
+                },
+                "region": {
+                  "startLine": 160
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "launcher-batch-hides-exe-same-folder",
+            "file": "plugin/cli/src/specone/templates/launcher.tmpl",
+            "line": 160,
+            "ac": "FIX-BATCH-THREE-AC10",
+            "summary": "A batch hit first in PATHEXT skips a specone.exe in the same folder.",
+            "evidence": "launcher.tmpl:159-161.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T09:40:18Z",
+            "fixed_at": "2026-12-20T09:54:18Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.7",
+              "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+              "at": "2026-12-20T09:54:18Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.7",
+            "baseline": {
+              "file_sha256": "dd2862d65780c748098d77079386ad79d461bf66ab00b24e929e821952b510d1"
+            }
+          }
+        },
+        {
+          "ruleId": "task/lstat-error-counts-as-gone",
+          "level": "warning",
+          "message": {
+            "text": "Any os.lstat error returns None, so a path that cannot be checked counts as gone."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1249
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "lstat-error-counts-as-gone",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1249,
+            "ac": "FIX-BATCH-THREE-AC03",
+            "summary": "Any os.lstat error returns None, so a path that cannot be checked counts as gone.",
+            "evidence": "findings.py:1246-1251: `try: os.lstat(path) except OSError: return None  # nothing there`; every OSError (also EACCES) counts as gone.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T09:40:18Z",
+            "fixed_at": "2026-12-20T09:54:18Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.7",
+              "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+              "at": "2026-12-20T09:54:18Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.7",
+            "baseline": {
+              "file_sha256": "53ab4c17475666cc0561676050eef7bb85231797064ae527e7dd0df6cd0013fe"
+            }
+          }
+        },
+        {
+          "ruleId": "task/hash-fallback-block-copied",
+          "level": "warning",
+          "message": {
+            "text": "The per-file hash fallback is a second copy of the block in the same function."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/context.py"
+                },
+                "region": {
+                  "startLine": 1186
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "hash-fallback-block-copied",
+            "file": "plugin/cli/src/specone/context.py",
+            "line": 1186,
+            "ac": "FIX-BATCH-THREE-AC05",
+            "summary": "The per-file hash fallback is a second copy of the block in the same function.",
+            "evidence": "context.py:1162-1167 and 1185-1190.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T09:40:18Z",
+            "fixed_at": "2026-12-20T09:54:18Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.7",
+              "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+              "at": "2026-12-20T09:54:18Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.7",
+            "baseline": {
+              "file_sha256": "94b450df16bdbdceeab66004e56a31f1675f8f87da8405b4fcf3c997404646aa"
+            }
+          }
+        },
+        {
+          "ruleId": "task/git-folder-walk-copied",
+          "level": "note",
+          "message": {
+            "text": "_no_git_history copies the .git folder walk of uncommitted_files."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1352
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "git-folder-walk-copied",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1352,
+            "ac": "FIX-BATCH-THREE-AC02",
+            "summary": "_no_git_history copies the .git folder walk of uncommitted_files.",
+            "evidence": "findings.py:1352 and context.py:1215.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T09:40:18Z",
+            "fixed_at": "2026-12-20T09:54:18Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.7",
+              "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+              "at": "2026-12-20T09:54:18Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.7",
+            "baseline": {
+              "file_sha256": "53ab4c17475666cc0561676050eef7bb85231797064ae527e7dd0df6cd0013fe"
+            }
+          }
+        },
+        {
+          "ruleId": "task/cdpath-test-skips-shell-part",
+          "level": "error",
+          "message": {
+            "text": "The CDPATH and symlink test of the root launcher now starts it through Python, so its shell part is no longer tested."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_tools.py"
+                },
+                "region": {
+                  "startLine": 250
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "task",
+            "severity": "major",
+            "slug": "cdpath-test-skips-shell-part",
+            "file": "plugin/cli/tests/test_tools.py",
+            "line": 250,
+            "ac": "FIX-BATCH-THREE-AC10",
+            "summary": "The CDPATH and symlink test of the root launcher now starts it through Python, so its shell part is no longer tested.",
+            "evidence": "test_tools.py:250 and :259 call run_cmd without as_given=True; script_argv wraps the `''':'` launcher in Python.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T09:40:18Z",
+            "fixed_at": "2026-12-20T09:54:18Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.4",
+              "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+              "at": "2026-12-20T09:54:18Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "3.4",
+            "baseline": {
+              "file_sha256": "dafdbee03af0013662840a54f67f3d689e6313231a08eb0c550d9d06ee921dfa"
+            }
+          }
+        },
+        {
+          "ruleId": "task/commit-lookup-change-outside-phase-3",
+          "level": "warning",
+          "message": {
+            "text": "The Phase 3 commit changes the AC02 commit lookup, which no Phase 3 task names."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1316
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F18",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "commit-lookup-change-outside-phase-3",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1316,
+            "ac": "FIX-BATCH-THREE-AC02",
+            "summary": "The Phase 3 commit changes the AC02 commit lookup, which no Phase 3 task names.",
+            "evidence": "findings.py:1316-1319 `-z` lookup added in task 3.4's commit.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T09:40:18Z",
+            "fixed_at": "2026-12-20T09:54:18Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.4",
+              "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+              "at": "2026-12-20T09:54:18Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "3.4",
+            "baseline": {
+              "file_sha256": "53ab4c17475666cc0561676050eef7bb85231797064ae527e7dd0df6cd0013fe"
+            }
+          }
+        },
+        {
+          "ruleId": "task/extra-test-labelled-f32",
+          "level": "note",
+          "message": {
+            "text": "A third test labelled F32 checks a failing git diff, not what F32 asks, and repeats an AC02 test."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_findings_close.py"
+                },
+                "region": {
+                  "startLine": 300
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F19",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "extra-test-labelled-f32",
+            "file": "plugin/cli/tests/test_findings_close.py",
+            "line": 300,
+            "ac": "FIX-BATCH-THREE-AC01",
+            "summary": "A third test labelled F32 checks a failing git diff, not what F32 asks, and repeats an AC02 test.",
+            "evidence": "test_findings_close.py:300 test_FINDINGS_CLOSE_AC06_older_file_git_diff_fails_stays_open.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T09:40:18Z",
+            "fixed_at": "2026-12-20T09:54:18Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.4",
+              "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+              "at": "2026-12-20T09:54:18Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "3.4",
+            "baseline": {
+              "file_sha256": "0954a118d71baf59a2b44ee012d93828c5b6f8a1ce0634fa108113dc443fb3da"
+            }
+          }
+        },
+        {
+          "ruleId": "task/cli-json-move-row-else-unclear",
+          "level": "note",
+          "message": {
+            "text": "The move row clause reads as if green_missing applies only with a configured test command."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/cli-json.md"
+                },
+                "region": {
+                  "startLine": 48
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F20",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "cli-json-move-row-else-unclear",
+            "file": "docs/cli-json.md",
+            "line": 48,
+            "ac": "FIX-BATCH-THREE-AC06",
+            "summary": "The move row clause reads as if green_missing applies only with a configured test command.",
+            "evidence": "docs/cli-json.md:48 \"(with no configured test command none counts; else the non-forceable `green_missing`)\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T09:40:18Z",
+            "fixed_at": "2026-12-20T09:54:18Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.4",
+              "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+              "at": "2026-12-20T09:54:18Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "3.4",
+            "baseline": {
+              "file_sha256": "01d14b3a9447f22ad04f4ff36ea4a581a625771e91038f673efcfc3eb2f13ea1"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/review-role-changed-for-app-named-modules",
+          "level": "warning",
+          "message": {
+            "text": "The F5 fix also changes --role review for an app named modules: files review kept before (such as architecture.md) are now dropped, though AC09 says review is the same as before."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/context.py"
+                },
+                "region": {
+                  "startLine": 519
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F21",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "review-role-changed-for-app-named-modules",
+            "file": "plugin/cli/src/specone/context.py",
+            "line": 519,
+            "ac": "FIX-BATCH-THREE-AC09",
+            "summary": "The F5 fix also changes --role review for an app named modules: files review kept before (such as architecture.md) are now dropped, though AC09 says review is the same as before.",
+            "evidence": "context.py:514-520: `in_module` is computed only from the parts inside the holder folder, so for app `modules` and role review, apps/modules/architecture.md no longer counts as a module file and is dropped.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T09:54:17Z",
+            "fixed_at": "2026-12-20T10:20:39Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "049a4e2e1a36695f95aff0d8417cb35a9fa90966",
+              "at": "2026-12-20T10:20:39Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "417937572017abf0f28490bb4e9f3f701f28142f0efa3ded167f4e3ca625d66b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac10-test-runs-off-windows",
+          "level": "warning",
+          "message": {
+            "text": "A new AC10 test class runs on every OS, while the spec Constraints say the AC10 test runs on Windows only."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_fix_batch_three.py"
+                },
+                "region": {
+                  "startLine": 826
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F22",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac10-test-runs-off-windows",
+            "file": "plugin/cli/tests/test_fix_batch_three.py",
+            "line": 826,
+            "ac": "FIX-BATCH-THREE-AC10",
+            "summary": "A new AC10 test class runs on every OS, while the spec Constraints say the AC10 test runs on Windows only.",
+            "evidence": "test_fix_batch_three.py:826 `class LauncherAnyOsAC10Test(LauncherCase)` has no skipUnless(WINDOWS); spec Constraints: \"The AC10 test runs on Windows only\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T09:54:17Z",
+            "fixed_at": "2026-12-20T10:20:39Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "049a4e2e1a36695f95aff0d8417cb35a9fa90966",
+              "at": "2026-12-20T10:20:39Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "cb07da406b656f3297069a2506ee78daba387e11db49f12bc51844775456ee81"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "FIX-BATCH-THREE",
+        "last_review": {
+          "commit": "049a4e2e1a36695f95aff0d8417cb35a9fa90966",
+          "spec_sha256": "f0c3788a9842b56b255c996035ff6a5a99f5b547c65ac630accc9b293ecc8f83",
+          "ac_sha256": "dc3144d6b991edcf6a9fe7429bc35349920cb2b82edcd615a03fe9adc776cf3b",
+          "at": "2026-12-20T10:20:40Z",
+          "lenses": {
+            "security": "049a4e2e1a36695f95aff0d8417cb35a9fa90966",
+            "spec-compliance": "049a4e2e1a36695f95aff0d8417cb35a9fa90966"
+          },
+          "dirty_lenses": [],
+          "task_reviews": {
+            "1.5": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+            "2.7": "049a4e2e1a36695f95aff0d8417cb35a9fa90966",
+            "3.4": "df6ef7abfa499db6a8d32d27a407092addf06f42"
+          }
+        }
+      }
+    }
+  ]
+}

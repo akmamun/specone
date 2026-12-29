@@ -2,14 +2,17 @@
 
 `release_check.py --bin BIN --py PY` (run by `make release-check`) first notes
 the dirty paths of the working tree (`git status --porcelain`, once), then
-runs eight parts one after another, each with its output in its own log file
+runs ten parts one after another, each with its output in its own log file
 in one new temp folder: `make check`, `make mass`, `make tool-check`, the
 portable-skill and skill-release stale checks of `scripts/dist.py`, the dist
 size budget (`scripts/dist.py size`: files and KB, and the change since the
-previous `dist-v` tag), the changelog check (`release_check.py --changelog`:
+previous `dist-v` tag), `make dist-test` (the CLI tests on the Python that
+ships, DIST-SIZE-AC06), the changelog check (`release_check.py --changelog`:
 every spec added since the previous release tag and past implementing is
 named in `CHANGELOG.md`'s
-`[Unreleased]` section or the section of `__version__`), and
+`[Unreleased]` section or the section of `__version__`), the findings check
+(`release_check.py --findings`: no open finding in a `review.sarif` that
+changed since that tag, for a spec past implementing), and
 `scripts/release_eval.py --check`, which reads the release's eval table
 (RELEASE-EVAL-AC05; it starts no agent). Every part
 runs even when an earlier one failed or could not start. At the end it prints
@@ -45,7 +48,7 @@ Part = tuple[str, list[str], "dict[str, str] | None"]
 
 
 def parts(bin_dir: str, py: str) -> list[Part]:
-    """Returns the eight parts in run order: (name, argv, extra environment or None).
+    """Returns the ten parts in run order: (name, argv, extra environment or None).
 
     Args:
         bin_dir: The dev tools folder `make check` gets as `BIN=`.
@@ -58,7 +61,9 @@ def parts(bin_dir: str, py: str) -> list[Part]:
         ("skills-stale", [py, "scripts/dist.py", "skills", "--check", "--repo", "."], DIST_ENV),
         ("releases-stale", [py, "scripts/dist.py", "releases", "--check", "--repo", "."], DIST_ENV),
         ("dist-size", [py, "scripts/dist.py", "size", "--repo", "."], DIST_ENV),
+        ("dist-test", ["make", "dist-test", f"PY={py}"], None),
         ("changelog", [py, "scripts/release_check.py", "--changelog"], None),
+        ("findings", [py, "scripts/release_check.py", "--findings"], None),
         ("release-eval", [py, "scripts/release_eval.py", "--check"], None),
     ]
 
@@ -109,33 +114,49 @@ def changelog_text(text: str, version: str) -> str:
     return "\n".join(kept)
 
 
+def changed_folders(root: Path, tag: str, rule: Any, name: str, *options: str) -> list[Path]:
+    """Returns the spec folders whose file `name` differs between `tag` and `HEAD`.
+
+    Args:
+        root: The repository root.
+        tag: The previous release tag.
+        rule: The module of `_tag_rule`, which runs git.
+        name: The file name in the spec folder, such as `spec.md`.
+        options: More `git diff` options, such as `--diff-filter=A`.
+    """
+    listing = rule.run_git(
+        ["diff", "--name-only", "-z", *options, f"{tag}..HEAD", "--", SPECS_DIR.as_posix()],
+        root,
+        f"list changed {name} files",
+    )
+    paths = [Path(line) for line in listing.split("\0") if line]
+    return [p.parent for p in paths if p.name == name and p.parent.parent == SPECS_DIR]
+
+
 def added_specs(root: Path, tag: str, rule: Any) -> list[str]:
     """Returns the IDs of specs whose `spec.md` was added since `tag` and are past implementing."""
-    listing = rule.run_git(
-        ["diff", "--name-only", "--diff-filter=A", f"{tag}..HEAD", "--", SPECS_DIR.as_posix()],
-        root,
-        "list added specs",
-    )
     found: list[str] = []
-    for line in listing.splitlines():
-        rel = Path(line.strip())
-        if rel.name != "spec.md" or rel.parent.parent != SPECS_DIR:
-            continue
+    for folder in changed_folders(root, tag, rule, "spec.md", "--diff-filter=A"):
         try:
-            state = json.loads((root / rel.parent / "state.json").read_text(encoding="utf-8"))
+            state = json.loads((root / folder / "state.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
         if isinstance(state, dict) and state.get("state") in PAST_IMPLEMENTING:
-            found.append(str(state.get("id") or rel.parent.name.upper()))
+            found.append(str(state.get("id") or folder.name.upper()))
     return sorted(found)
+
+
+def previous_tag(root: Path, rule: Any) -> tuple[str, str | None]:
+    """Returns `__version__` and the previous release tag, None when there is none."""
+    version = rule.head_version(root)
+    return version, rule.pick(rule.local_tags(root), version, rule.head_commit(root))
 
 
 def check_changelog(root: Path) -> int:
     """Fails when a spec added since the previous tag is not named in the changelog."""
     rule = _tag_rule()
     try:
-        version = rule.head_version(root)
-        tag = rule.pick(rule.local_tags(root), version, rule.head_commit(root))
+        version, tag = previous_tag(root, rule)
         if tag is None:
             print("changelog: no previous v* release tag; nothing to compare")
             return 0
@@ -150,6 +171,93 @@ def check_changelog(root: Path) -> int:
             f"changelog: specs added since {tag} are not named in CHANGELOG.md "
             f"[Unreleased] or [{version}]: {', '.join(missing)}"
         )
+        return 1
+    return 0
+
+
+def open_findings(root: Path, folder: Path) -> list[str]:
+    """Returns one line per open finding of a spec past implementing, else [].
+
+    The CLI's own loaders read both files, so a file they refuse, and an old
+    `accepted` finding, mean the same here as in `specone findings`. They read
+    a missing file or key as its default; here that is an error.
+
+    Args:
+        root: The repository root.
+        folder: The spec folder, relative to `root`.
+
+    Raises:
+        ValueError: When a file is missing or does not have the shape specone
+            writes. The message names the file.
+    """
+    findings, project, spec, state = _cli()
+    review, moves = folder / findings.SARIF_NAME, folder / "state.json"
+    spec_id = folder.name.upper()
+    try:
+        data = state.load_state(
+            project.Project(root, {}, True), spec_id, path=root / _present(root, moves)
+        )
+        raw = json.loads((root / moves).read_text(encoding="utf-8"))
+        if not isinstance(raw.get("id"), str) or "state" not in raw:
+            raise ValueError(f"{moves.as_posix()}: has no id or no state")
+        if data["state"] not in PAST_IMPLEMENTING:
+            return []
+        _present(root, review)
+        path = root / folder / "spec.md"
+        rel = (folder / "spec.md").as_posix()
+        stored = findings.load_findings(spec.Spec(path, rel, folder.name, None, None, {}, []))
+        if not json.loads((root / review).read_text(encoding="utf-8"))["runs"]:
+            raise ValueError(f"{review.as_posix()}: has no review run")
+        for f in stored:  # `accepted` ones were read as waivers
+            waiver = f.get("waiver") or {}
+            if f["status"] == "waived" and not (waiver.get("by") and waiver.get("reason")):
+                raise ValueError(f"{review.as_posix()}: {f['id']} is waived without who or why")
+    except findings.SpeconeError as exc:
+        raise ValueError(str(exc)) from exc
+    return [f"{raw['id']} {f['id']} {f['severity']}" for f in stored if f["status"] == "open"]
+
+
+def _present(root: Path, rel: Path) -> Path:
+    """Returns `rel` when that file exists under `root`; raises ValueError when not."""
+    if not (root / rel).is_file():
+        raise ValueError(f"{rel.as_posix()}: missing")
+    return rel
+
+
+def _cli() -> tuple[Any, Any, Any, Any]:
+    """Loads the CLI modules `findings`, `project`, `spec` and `state` of this checkout."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / DIST_ENV["PYTHONPATH"]))
+    try:
+        names = ("findings", "project", "spec", "state")
+        first, second, third, fourth = (importlib.import_module(f"specone.{n}") for n in names)
+        return first, second, third, fourth
+    finally:
+        sys.path.pop(0)
+
+
+def check_findings(root: Path) -> int:
+    """Fails while a spec whose review changed since the previous tag has an open finding."""
+    rule = _tag_rule()
+    try:
+        _version, tag = previous_tag(root, rule)
+        if tag is None:
+            print("findings: no previous v* release tag; nothing to compare")
+            return 0
+        folders = changed_folders(root, tag, rule, "review.sarif", "--no-renames")
+    except (rule.ReleaseTagError, OSError) as exc:
+        print(f"findings: {exc}")
+        return 1
+    problems: list[str] = []
+    for folder in sorted(folders):
+        if not (root / folder).is_dir():
+            continue  # a removed spec
+        try:
+            problems += open_findings(root, folder)
+        except (ValueError, OSError) as exc:
+            problems.append(str(exc))
+    if problems:
+        print(f"findings: fix each finding, or the owner waives it (changed since {tag}):")
+        print("\n".join(problems))
         return 1
     return 0
 
@@ -188,9 +296,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--bin", default="", help="the dev tools folder (make BIN=)")
     parser.add_argument("--py", default="python3", help="the Python to run (make PY=)")
     parser.add_argument("--changelog", action="store_true", help="run only the changelog part")
+    parser.add_argument("--findings", action="store_true", help="run only the findings part")
     args = parser.parse_args(argv)
     if args.changelog:
         return check_changelog(Path.cwd())
+    if args.findings:
+        return check_findings(Path.cwd())
     folder = Path(tempfile.mkdtemp(prefix="release-check-"))
     try:
         tree = dirty_tree()

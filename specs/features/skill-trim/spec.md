@@ -48,3 +48,4 @@ moves that detail into part files read only when needed.
 ## History
 
 - 2026-12-11: Created from the v0.19.0 pilot tests and optimization audits (owner: "go").
+- 2026-12-28: Amended by REVIEW-COST-AC07: SKILL-TRIM-AC01: the secret-file list in each route skill counts as a fixed 837 bytes; a skill whose list cannot be found is counted whole. The limits stay. AC text unchanged.

@@ -1,11 +1,12 @@
 """A failed `make check` names the failed job at the end (spec: AGENT-LOOP).
 
 AGENT-LOOP-AC01: the Makefile `check` target calls `scripts/check_jobs.py` with
-its four jobs (lint, typecheck, coverage, validate-specs) as `name=command`
+its five jobs (lint, typecheck, coverage, validate-specs, evals; evals added by
+TEST-SPEC-EVALS-AC02) as `name=command`
 arguments and `--bin "$(BIN)"` (the same option `release_check.py` takes). The
 script runs the jobs at once, prints each log under `== <job> ==` (passing jobs
 first, failing jobs last, given order within each group), ends with
-`FAILED: <job>...` and exits 1; all passing: the four logs in order, exit 0. A
+`FAILED: <job>...` and exits 1; all passing: the five logs in order, exit 0. A
 missing `ruff`, `mypy` or `coverage` (`<BIN><tool>` not executable, or not on
 PATH when BIN is empty) prints `missing <tool>: run make setup` and exits 2
 before any job starts.
@@ -29,7 +30,7 @@ from tests.test_test_hygiene import make_recipe
 
 REPO = Path(__file__).resolve().parents[3]
 SCRIPT = REPO / "scripts" / "check_jobs.py"
-JOBS = ["lint", "typecheck", "coverage", "validate-specs"]
+JOBS = ["lint", "typecheck", "coverage", "validate-specs", "evals"]
 TOOLS = ["ruff", "mypy", "coverage"]
 # The part of the output `specone testrun` stores (OUTPUT_TAIL_CHARS in workflow.py).
 TAIL = 4000
@@ -109,11 +110,13 @@ class FailedJobsTest(CheckJobsCase):
     def test_AGENT_LOOP_AC01_failing_job_log_is_last_then_failed_line(self) -> None:
         # AGENT-LOOP-AC01: lint fails, the rest pass; passing logs first in the given
         # order, the lint log last, the last line `FAILED: lint`, exit 1.
-        codes = {"lint": 1, "typecheck": 0, "coverage": 0, "validate-specs": 0}
+        codes = {"lint": 1, "typecheck": 0, "coverage": 0, "validate-specs": 0, "evals": 0}
         code, out = self.run_jobs([self.job(n, codes[n]) for n in JOBS])
         self.assertEqual(code, 1, out[-TAIL:])
         self.assertEqual(
-            self.headers(out), ["typecheck", "coverage", "validate-specs", "lint"], out[-TAIL:]
+            self.headers(out),
+            ["typecheck", "coverage", "validate-specs", "evals", "lint"],
+            out[-TAIL:],
         )
         self.assertEqual(out.rstrip().splitlines()[-1].strip(), "FAILED: lint")
         self.assertNotIn("NOT-PARALLEL", out, "the jobs did not run at the same time")
@@ -126,31 +129,33 @@ class FailedJobsTest(CheckJobsCase):
     def test_AGENT_LOOP_AC01_stored_tail_holds_the_failing_log_and_failed_line(self) -> None:
         # AGENT-LOOP-AC01: every log is longer than 4000 characters; the last 4000
         # characters (what `specone testrun` stores) hold the lint log and the FAILED line.
-        codes = {"lint": 1, "typecheck": 0, "coverage": 0, "validate-specs": 0}
+        codes = {"lint": 1, "typecheck": 0, "coverage": 0, "validate-specs": 0, "evals": 0}
         code, out = self.run_jobs([self.job(n, codes[n]) for n in JOBS])
         self.assertEqual(code, 1, out[-TAIL:])
         tail = out[-TAIL:]
         self.assertIn("lint-END", tail)
         self.assertIn("lint-log", tail)
         self.assertIn("FAILED: lint", tail)
-        for name in ("typecheck", "coverage", "validate-specs"):
+        for name in ("typecheck", "coverage", "validate-specs", "evals"):
             self.assertNotIn(f"{name}-END", tail, f"the passing {name} log is after the failure")
 
     def test_AGENT_LOOP_AC01_two_failing_jobs_keep_the_given_order(self) -> None:
-        # AGENT-LOOP-AC01: lint and coverage fail; passing typecheck, validate-specs,
+        # AGENT-LOOP-AC01: lint and coverage fail; passing typecheck, validate-specs, evals,
         # then failing lint, coverage; `FAILED: lint coverage`, exit 1.
-        codes = {"lint": 1, "typecheck": 0, "coverage": 2, "validate-specs": 0}
+        codes = {"lint": 1, "typecheck": 0, "coverage": 2, "validate-specs": 0, "evals": 0}
         code, out = self.run_jobs([self.job(n, codes[n]) for n in JOBS])
         self.assertEqual(code, 1, out[-TAIL:])
         self.assertEqual(
-            self.headers(out), ["typecheck", "validate-specs", "lint", "coverage"], out[-TAIL:]
+            self.headers(out),
+            ["typecheck", "validate-specs", "evals", "lint", "coverage"],
+            out[-TAIL:],
         )
         self.assertEqual(out.rstrip().splitlines()[-1].strip(), "FAILED: lint coverage")
 
 
 class PassingJobsTest(CheckJobsCase):
     def test_AGENT_LOOP_AC01_all_passing_prints_logs_in_order_and_exits_zero(self) -> None:
-        # AGENT-LOOP-AC01: every job passes: four logs in the given order, no FAILED, exit 0.
+        # AGENT-LOOP-AC01: every job passes: five logs in the given order, no FAILED, exit 0.
         code, out = self.run_jobs([self.job(n, 0) for n in JOBS])
         self.assertEqual(code, 0, out[-TAIL:])
         self.assertEqual(self.headers(out), JOBS, out[-TAIL:])
@@ -188,8 +193,8 @@ class MissingToolTest(CheckJobsCase):
 
 
 class MakefileTest(unittest.TestCase):
-    def test_AGENT_LOOP_AC01_make_check_calls_check_jobs_with_four_jobs_and_bin(self) -> None:
-        # AGENT-LOOP-AC01: the `check` recipe calls scripts/check_jobs.py with the four
+    def test_AGENT_LOOP_AC01_make_check_calls_check_jobs_with_five_jobs_and_bin(self) -> None:
+        # AGENT-LOOP-AC01: the `check` recipe calls scripts/check_jobs.py with the five
         # jobs as name=command arguments and BIN.
         recipe = " ".join(line.rstrip("\\") for line in make_recipe("check"))
         self.assertIn("scripts/check_jobs.py", recipe, "make check does not call check_jobs.py")

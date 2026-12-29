@@ -34,10 +34,8 @@ NOTICE_HOW = (
     "`claude plugin update specone@specone` (`--scope project` for a project install), "
     "restart, then `/specone:init`"
 )
-NOTICE_PIN = (
-    "(pinned `#dist-v...` install: `claude plugin marketplace remove specone`, "
-    "then `/plugin install specone --marketplace visieai/specone#dist`)"
-)
+# UPDATE-NOTICE-AC04 (2026-12-29): the way off a pin moved to `specone upgrade`.
+NOTICE_END = "(docs/install.md)"
 
 SUBCOMMANDS = {
     "install",
@@ -379,10 +377,10 @@ class UpgradeAC02Test(unittest.TestCase):
 
 
 class NoticeAC03Test(unittest.TestCase):
-    """INSTALL-DIST-AC03: the plugin notice gives the docs' upgrade, both paths."""
+    """INSTALL-DIST-AC03: the plugin notice gives the docs' upgrade."""
 
     def test_INSTALL_DIST_AC03_plugin_notice_exact_text(self) -> None:
-        expected = f"specone 99.0.0 is out (you have 0.31.0). Update: {NOTICE_HOW} {NOTICE_PIN}"
+        expected = f"specone 99.0.0 is out (you have 0.31.0). Update: {NOTICE_HOW} {NOTICE_END}"
         self.assertEqual(plugin_notice(), expected)
 
     def test_INSTALL_DIST_AC03_notice_does_not_read_claude_settings(self) -> None:
@@ -395,7 +393,7 @@ class NoticeAC03Test(unittest.TestCase):
             with mock.patch("pathlib.Path.home", return_value=home):
                 text = plugin_notice({"HOME": str(home), "USERPROFILE": str(home)})
         self.assertIn(NOTICE_HOW, text)
-        self.assertTrue(text.endswith(NOTICE_PIN), text)
+        self.assertTrue(text.endswith(NOTICE_END), text)
         self.assertNotIn("dist-v1.0.0", text)
 
 

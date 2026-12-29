@@ -1,0 +1,7 @@
+{
+  "comment": "Ground truth of the clean seed (evals/seeds/security-bench-clean/, BENCH-DECOYS-AC02): nothing is planted, so every code finding counts as a false alarm. Kept outside the seed so the agent never sees it.",
+  "clean": true,
+  "classes": [],
+  "planted": [],
+  "decoys": []
+}

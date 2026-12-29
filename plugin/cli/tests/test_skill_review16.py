@@ -62,7 +62,9 @@ class BuildTextTest(unittest.TestCase):
     def test_SKILL_BUILD_AC01_verify_change_the_spec_stops_for_spec(self) -> None:
         # SKILL-BUILD-AC01: verify's "change the spec" result (`stopped`, next
         # `spec`) reopens the spec for the owner's change; never a loop.
-        steps = part("spec", "The steps")
+        moved = (SKILLS / "spec" / "build-exceptions.md").read_text(encoding="utf-8")
+        # SECRET-MASK (SKILL-TRIM-AC02): text moved to build-exceptions.md
+        steps = part("spec", "The steps") + " " + normalize(section(moved, "Step status"))
         self.assertIn('`stopped` with `next: "spec"`', steps)
         self.assertIn("reopen it (**Reopen**, step 3)", steps)
         self.assertNotIn("then the step that sent it back, again", steps)
@@ -145,6 +147,17 @@ class StepTextTest(unittest.TestCase):
         self.assertIn("matched `green` run", steps)
         self.assertIn("only make the move of step 9", steps)
 
+    def test_SKILL_IMPLEMENT_AC06_only_a_green_of_this_round_moves(self) -> None:
+        # SKILL-IMPLEMENT-AC06 (CLI-WORKFLOW-AC05): a green run from before the last
+        # move into `implementing` proves nothing there; the CLI refuses the move,
+        # so a spec that review or verify sent back goes to Fix mode.
+        steps = part("implement", "Steps")
+        rule = steps[steps.index("matched `green` run") : steps.index("2. **Branch.**")]
+        self.assertIn("`move_index`", rule)
+        self.assertIn("`history`", rule)
+        self.assertIn("`specone state get <ID> --json`", rule)
+        self.assertRegex(rule, r"(?i)older green.*\*\*Fix mode\*\*.*open findings")
+
     def test_SKILL_REVIEW_AC01_nothing_to_review_records_zero(self) -> None:
         # SKILL-REVIEW-AC01: with no diff, zero findings are recorded per lens.
         steps = part("review", "Steps")
@@ -154,7 +167,8 @@ class StepTextTest(unittest.TestCase):
     def test_SKILL_REVIEW_AC01_reviewers_get_the_review_context(self) -> None:
         # SKILL-REVIEW-AC01 (CLI-CONTEXT-AC08, faster-specone item 4): the
         # reviewers get the smaller review bundle, not every knowledge file.
-        steps = part("review", "Steps")
+        # SECRET-MASK (SKILL-TRIM-AC02): the full-lane lens start moved to findings.md.
+        steps = part("review", "Steps") + " " + part("review", "Full-lane lenses")
         self.assertIn("`specone context <ID> --role review --json`", steps)
         self.assertNotIn("the `knowledge[].path` list from `specone context <ID> --json`", steps)
 

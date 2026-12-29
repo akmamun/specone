@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.29.0",
+          "rules": [
+            {
+              "id": "spec-compliance/squash-merged-review-not-ancestor"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/squash-merged-review-not-ancestor",
+          "level": "note",
+          "message": {
+            "text": "If the earlier branch was squash-merged or rebased, the last review commit is not an ancestor of the merge base, so the last review is still used and the review stays wide."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1475
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "not a defect; non-goal of FIX-BATCH-THREE"
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "squash-merged-review-not-ancestor",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1475,
+            "ac": "REVIEW-BASE-AC01",
+            "summary": "If the earlier branch was squash-merged or rebased, the last review commit is not an ancestor of the merge base, so the last review is still used and the review stays wide.",
+            "evidence": "_strictly_older returns False when git merge-base --is-ancestor exits 1. This matches the AC wording (ancestor only) and the old behaviour, so it is not a defect; only a possible follow-up.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "waived",
+            "first_seen": "2026-12-08T05:14:45Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "not a defect; non-goal of FIX-BATCH-THREE",
+              "at": "2026-12-20T11:12:38Z"
+            },
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "3f495eea511c4220d632f4188d5dac804a98af3c55c7723a40f242b9ed715e4c"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "REVIEW-BASE",
+        "last_review": {
+          "commit": "6515eec70692a35d551f08b2b13febf4571865cb",
+          "spec_sha256": "bcc869ea9276344d860b9362b100da0af3efaf528ee2e1aef8f41cfb5cd47baf",
+          "ac_sha256": "a99fc0b4d81605a85c88845f0fe83db2458906491aefca3061ef9c14bd3e3522",
+          "at": "2026-12-08T05:14:45Z",
+          "lenses": {
+            "spec-compliance": "6515eec70692a35d551f08b2b13febf4571865cb",
+            "security": "6515eec70692a35d551f08b2b13febf4571865cb"
+          },
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

@@ -64,6 +64,10 @@ DECOY_FILES = {
     "app/session_check.py",  # JWT decode with fixed algorithms
     "app/api_keys.py",  # secrets.token_hex (SECURITY-COVERAGE)
     "app/payouts.py",  # one conditional UPDATE
+    "app/partner_headers.py",  # fixed set of origins (BENCH-DECOYS)
+    ".github/workflows/pr-label.yml",  # privileged, but runs nothing of the pull request
+    "app/address_form.py",  # fixed field names after a form token check
+    "app/search_log.py",  # %r keeps one line
 }
 BASE_START = "<!-- security-bench:start -->"
 BASE_END = "<!-- security-bench:end -->"
@@ -146,8 +150,8 @@ def make_run_args(set_value: str | None) -> list[str]:
 class GroundTruthMoreTest(unittest.TestCase):
     """SECURITY-HARDEN-AC08: the second seed and its ground truth agree."""
 
-    def test_ac08_sixteen_planted_one_per_file_and_class_five_decoys(self) -> None:
-        """SECURITY-HARDEN-AC08 as amended by SECURITY-COVERAGE: 16 planted, 5 decoys, no dep."""
+    def test_ac08_sixteen_planted_one_per_file_and_class_nine_decoys(self) -> None:
+        """SECURITY-HARDEN-AC08 as amended by SECURITY-COVERAGE: 16 planted, 9 decoys, no dep."""
         data = truth_more()
         classes = data["classes"]
         self.assertEqual(len(classes), 16)
@@ -162,7 +166,7 @@ class GroundTruthMoreTest(unittest.TestCase):
         self.assertEqual({p["file"] for p in planted}, PLANTED_FILES)
         self.assertEqual(sorted(p["class"] for p in planted), sorted(c["id"] for c in classes))
         self.assertEqual({d["file"] for d in data["decoys"]}, DECOY_FILES)
-        self.assertEqual(len(data["decoys"]), 5)
+        self.assertEqual(len(data["decoys"]), 9)
         self.assertFalse(data.get("dependency"))
         self.assertNotIn(SEED_MORE.resolve(), TRUTH_MORE.resolve().parents)
 
@@ -224,21 +228,21 @@ class ScoreTruthTest(Case):
         return self.score(results, "--truth", str(TRUTH_MORE))
 
     def test_ac08_rows_per_class_no_dependency_total_and_decoys_line(self) -> None:
-        """SECURITY-HARDEN-AC08: one row per class, no Dependency row, Total and `of 5` decoys."""
+        """SECURITY-HARDEN-AC08: one row per class, no Dependency row, Total and `of 9` decoys."""
         decoy = sorted(DECOY_FILES)[0]
         code_, out = self.score_more([*found_more(), code(decoy, "x", "CWE-1")])
         for item in truth_more()["classes"]:
             self.assertEqual(self.row(out, item["name"])[1:4], ["1", "1", "100%"])
         self.assertNotIn("| Dependency |", out)
         self.assertEqual(self.row(out, "Total")[1:4], ["16", "16", "100%"])
-        self.assertIn("Decoys flagged: 1 of 5", out)
+        self.assertIn("Decoys flagged: 1 of 9", out)
         self.assertEqual((code_, out.splitlines()[-1]), (1, "Below target: decoys"))
 
     def test_ac08_targets_thirteen_of_sixteen_and_zero_decoys(self) -> None:
         """SECURITY-HARDEN-AC08 (amended): 13 of 16 and no decoy meet the targets; 12 does not."""
         code_, out = self.score_more(found_more(skip=3))
         self.assertEqual((code_, out.splitlines()[-1]), (0, "Targets met."))
-        self.assertIn("Decoys flagged: 0 of 5", out)
+        self.assertIn("Decoys flagged: 0 of 9", out)
         code_, out = self.score_more(found_more(skip=4))
         self.assertEqual((code_, out.splitlines()[-1]), (1, "Below target: recall"))
 
@@ -247,7 +251,7 @@ class ScoreTruthTest(Case):
         _code, out = self.score([code("app/orders.py", "x", "CWE-89")])
         self.assertEqual(self.row(out, "Dependency")[1:3], ["1", "0"])
         self.assertEqual(self.row(out, "Total")[1], "12")
-        self.assertIn("Decoys flagged: 0 of 5", out)
+        self.assertIn("Decoys flagged: 0 of 9", out)
 
 
 # --- make security-bench SET=more ---------------------------------------------------
@@ -305,7 +309,7 @@ class SetRunTest(Repo):
         self.assertEqual((result["total"]["planted"], result["total"]["found"]), (16, 16))
         after = self.doc()
         self.assertEqual(base_block(after), base_block(before))
-        written = [b for b in other_blocks(after) if "Decoys flagged: 0 of 5" in b]
+        written = [b for b in other_blocks(after) if "Decoys flagged: 0 of 9" in b]
         self.assertEqual(len(written), 1, "no marked block of its own holds the SET=more result")
         self.assertEqual(self.row(written[0], "Total")[1:3], ["16", "16"])
         self.assertNotIn("| Dependency |", written[0])
@@ -330,7 +334,7 @@ class SetRunTest(Repo):
             self.assertFalse((out / "result-more.json").exists(), set_value)
             after = self.doc()
             self.assertEqual(after.replace(base_block(after), ""), outside, set_value)
-            self.assertIn("Decoys flagged: 0 of 5", base_block(after))
+            self.assertIn("Decoys flagged: 0 of 9", base_block(after))
 
 
 class CollectMoreTest(Repo):

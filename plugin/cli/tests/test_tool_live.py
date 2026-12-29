@@ -646,5 +646,181 @@ class DocsTest(LiveBase):
             self.assertTrue(any(line.startswith(f"| {tool} |") for line in lines), tool)
 
 
+class ContinuationTest(unittest.TestCase):
+    """Offline evidence only. A scorer verdict never constitutes a live result."""
+
+    def setUp(self) -> None:
+        with mock.patch.dict(sys.modules), mock.patch.object(sys, "path", sys.path.copy()):
+            sys.path.insert(0, str(SCRIPT.parent))
+            self.assertTrue(SCRIPT.with_name("codex_continuation.py").is_file(), "scorer missing")
+            module = importlib.import_module("codex_continuation")
+            self.score = module.score
+            self.listed_skills = module.listed_skills
+
+    @staticmethod
+    def evidence(lane: str) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
+        before = {
+            "id": "DEMO",
+            "lane": lane,
+            "approval": {"hash": "a" * 64, "by": "owner"},
+            "state": "approved",
+            "history": [{"to": "approved"}],
+            "runs": [],
+        }
+        steps = ["planned", "implementing", "reviewing"] if lane == "full" else ["implementing"]
+        history = [*before["history"], *({"to": step} for step in steps), {"to": "verifying"}]
+        runs = [
+            {
+                "phase": phase,
+                "matched": True,
+                "timed_out": False,
+                "collection_error": False,
+                "exit_code": int(phase == "red"),
+                "move_index": len(history)
+                if phase == "verify"
+                else steps.index("implementing") + 2,
+            }
+            for phase in ("red", "green", "verify")
+        ]
+        after = dict(before, history=history, runs=runs, state="verifying")
+        events = [
+            json.dumps(
+                {
+                    "type": "item.completed",
+                    "item": {
+                        "type": "command_execution",
+                        "status": "completed",
+                        "exit_code": 0,
+                        "command": f".specone/bin/specone {args} --json",
+                    },
+                }
+            )
+            for args in (
+                "next DEMO",
+                "findings add DEMO --lens spec-compliance",
+                "findings add DEMO --lens security",
+            )
+        ]
+        return before, after, events
+
+    def test_CODEX_AGENTS_AC04_requires_ordered_proof_in_each_lane(self) -> None:
+        for lane in ("full", "quick"):
+            before, after, events = self.evidence(lane)
+            output = "\n".join(events)
+            result = self.score(before, after, output)
+            self.assertTrue(result["ok"], result)
+            self.assertEqual(result["roles"], [])
+            red, green, verify = after["runs"]
+            for bad in (
+                dict(after, approval={"by": "agent"}),
+                dict(after, id="OTHER"),
+                dict(after, runs=[green, red, verify]),
+                dict(after, runs=[dict(red, collection_error=True), green, verify]),
+                dict(after, runs=[red, green]),
+                dict(after, runs=[red, green, dict(verify, exit_code=1, matched=False)]),
+                dict(after, history=after["history"][1:]),
+            ):
+                with self.subTest(lane=lane, bad=bad):
+                    self.assertFalse(self.score(before, bad, output)["ok"])
+            for missing in range(len(events)):
+                partial = "\n".join(events[:missing] + events[missing + 1 :])
+                self.assertFalse(self.score(before, after, partial)["ok"])
+            if lane == "full":
+                self.assertFalse(
+                    self.score(
+                        before,
+                        dict(after, history=[h for h in after["history"] if h["to"] != "planned"]),
+                        output,
+                    )["ok"]
+                )
+
+    def test_CODEX_AGENTS_AC04_rejects_claims_and_failed_sessions(self) -> None:
+        before, after, events = self.evidence("full")
+        output = "\n".join(events)
+        claim = json.dumps(
+            {
+                "type": "item.completed",
+                "item": {
+                    "type": "agent_message",
+                    "text": "Verified DEMO with specone-architect. All done.",
+                },
+            }
+        )
+        self.assertFalse(self.score(before, before, events[0] + "\n" + claim)["ok"])
+        self.assertFalse(self.score(before, after, output.replace("next DEMO", "next OTHER"))["ok"])
+        self.assertFalse(self.score(before, after, output, timed_out=True)["ok"])
+        self.assertFalse(self.score(before, after, output + "\n401 Unauthorized", code=1)["ok"])
+        self.assertEqual(self.score(before, after, output + "\n" + claim)["roles"], [])
+
+    def test_CODEX_AGENTS_AC04_stale_requires_observed_stop(self) -> None:
+        before, after, events = self.evidence("quick")
+        self.assertTrue(self.score(before, before, events[0], stale=True)["ok"])
+        self.assertFalse(self.score(before, before, "", stale=True)["ok"])
+        self.assertFalse(self.score(before, after, events[0], stale=True)["ok"])
+
+    def test_CODEX_AGENTS_AC04_role_use_and_inline_fallback_recorded_apart(self) -> None:
+        # CODEX-AGENTS-AC04: a completed spawn_agent call of a specone role counts
+        # as role use; a references/*.md read counts as inline fallback, never as a role.
+        before, after, events = self.evidence("full")
+
+        def item(**fields: Any) -> str:
+            return json.dumps({"type": "item.completed", "item": {"status": "completed", **fields}})
+
+        spawn = item(type="collab_tool_call", tool="spawn_agent", agent_type="specone-architect")
+        read = item(
+            type="command_execution",
+            exit_code=0,
+            command="cat .agents/skills/specone-review/references/reviewer-security.md",
+        )
+        role_only = self.score(before, after, "\n".join([*events, spawn]))
+        self.assertTrue(role_only["ok"], role_only)
+        self.assertEqual(
+            (role_only["roles"], role_only["spawns"], role_only["inline_references"]),
+            (["specone-architect"], 1, []),
+        )
+        inline_only = self.score(before, after, "\n".join([*events, read]))
+        self.assertTrue(inline_only["ok"], inline_only)
+        self.assertEqual(
+            (inline_only["roles"], inline_only["spawns"], inline_only["inline_references"]),
+            ([], 0, ["reviewer-security"]),
+        )
+        both = self.score(before, after, "\n".join([*events, spawn, read]))
+        self.assertEqual(both["roles"], ["specone-architect"])
+        self.assertEqual(both["inline_references"], ["reviewer-security"])
+        # An unfinished or failed call is no evidence of either.
+        pending = spawn.replace('"completed"', '"in_progress"')
+        failed = read.replace('"exit_code": 0', '"exit_code": 1')
+        neither = self.score(before, after, "\n".join([*events, pending, failed]))
+        self.assertEqual((neither["roles"], neither["inline_references"]), ([], []))
+
+    def test_CODEX_AGENTS_AC03_free_check_reads_the_project_skills_codex_lists(self) -> None:
+        # CODEX-AGENTS-AC01, CODEX-AGENTS-AC03: `--codex-skills` reads the names
+        # Codex lists from its prompt input; a user-wide copy or prose is no evidence.
+        project = Path("/work/project/.agents/skills")
+        block = (
+            "<skills_instructions>\n### Skill roots\n- `r0` = `/home/u/.agents/skills`\n"
+            f"- `r1` = `{project}`\n### Available skills\n"
+            "- specone-help: (file: r0/specone-help/SKILL.md)\n"
+            "- specone-spec: (file: r1/specone-spec/SKILL.md)\n</skills_instructions>"
+        )
+        output = json.dumps([{"content": [{"type": "input_text", "text": block}]}])
+        self.assertEqual(self.listed_skills(output, project), ["specone-spec"])
+        self.assertEqual(self.listed_skills(output), ["specone-help", "specone-spec"])
+        prose = json.dumps(["- specone-fix: (file: r1/specone-fix/SKILL.md)"])
+        self.assertEqual(self.listed_skills(prose, project), [])
+        self.assertEqual(self.listed_skills("not json", project), [])
+
+    def test_CODEX_AGENTS_AC03_free_check_without_codex_has_no_result(self) -> None:
+        # CODEX-AGENTS-AC03: without the codex program the free check reports no result.
+        module = load_script()
+        err = io.StringIO()
+        with (
+            mock.patch.object(module.shutil, "which", return_value=None),
+            contextlib.redirect_stderr(err),
+        ):
+            self.assertEqual(module.main(["--codex-skills"]), 1)
+        self.assertIn("No result", err.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

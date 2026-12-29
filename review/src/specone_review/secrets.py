@@ -12,9 +12,11 @@ Standard library only. Always import it as `specone_review.secrets`.
 from __future__ import annotations
 
 import fnmatch
+import os
 import re
 import tomllib
-from collections.abc import Iterable, Sequence
+from bisect import bisect_left, bisect_right
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -66,6 +68,18 @@ DENYLIST: tuple[str, ...] = (
     "github cli/hosts.yml",
     ".gnupg/",
     ".azure/",
+    # SECRET-MASK-AC03: env files by any name, and cloud and tool token files.
+    "*.env",
+    ".dev.vars",
+    "local.settings.json",
+    "application_default_credentials.json",
+    ".credentials.json",
+    ".codex/auth.json",
+    "composer/auth.json",
+    ".composer/auth.json",
+    # GUARD-GAPS-THREE-AC05: cloud service account key files.
+    "service-account*.json",
+    "*-service-account*.json",
 )
 """The CLI's built-in list, in the same order (SECRET-LIST-AC07)."""
 
@@ -80,7 +94,9 @@ MAX_PATTERN_CHARS = 256  # longer entries are a config error in the CLI (review 
 SECRET_VALUE_RE = re.compile(
     "|".join(
         (
-            r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----.*?-----END [A-Z0-9 ]*-----",
+            # Stops at the next BEGIN line, so it stays linear (SECRET-MASK).
+            r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----(?:(?!-----BEGIN ).)*?"
+            r"-----END [A-Z0-9 ]*-----",
             r"\b(?:AKIA|ASIA|AGPA|AIDA|AROA|ANPA)[0-9A-Z]{16}\b",  # AWS access key IDs
             r"\bgh[pousr]_[A-Za-z0-9]{30,}\b",  # GitHub tokens
             r"\bgithub_pat_[A-Za-z0-9_]{20,}\b",
@@ -98,14 +114,96 @@ SECRET_VALUE_RE = re.compile(
 
 # A quoted value of 8+ characters assigned to a name whose name has key,
 # secret, token or password in it; the name stays, the value becomes `***`.
-SECRET_ASSIGN_RE = re.compile(r"""(?<![\w.-])([\w.-]{1,128})(\s*[:=]\s*)(["'])[^"'\r\n]{8,}\3""")
+# The separator may start with the name's closing quote: `"api_key": "..."`.
+SECRET_ASSIGN_RE = re.compile(
+    r"""(?<![\w.-])([\w.-]{1,128})(["']?\s*[:=]\s*)(["'])[^"'\r\n]{8,}\3"""
+)
+# The same with a value that holds the other quote or an escaped one. It runs last,
+# so it never hides the start of a value that an older pattern masks. This and the
+# AUDIT-FIXES-AC04 patterns below ask for a secret name themselves, in a bounded
+# look ahead, so a harmless name never takes a secret assignment inside its value.
+_NAME = r"(?<![\w.-])(?=[\w.-]{0,128}?(?i:key|secret|token|password))[\w.-]{1,128}"
+SECRET_ASSIGN_WIDE_RE = re.compile(
+    rf"""({_NAME})(["']?\s*[:=]\s*)(["'])"""
+    r"""(?:(?:\\.|(?!\3)[^\\\r\n]){8,}|(?:(?!\3)[^\r\n]){8,})\3"""
+)
 _SECRET_NAME_RE = re.compile(r"(?i)key|secret|token|password")
 # An unquoted value of 8+ characters up to the next whitespace.
 SECRET_UNQUOTED_RE = re.compile(r"""(?<![\w.-])([\w.-]{1,128})(\s*[:=][ \t]*)([^\s"'*]\S{7,})""")
+# A `Bearer` token (the CLI's rule, SECRETS-HARDEN-TWO-AC02).
+BEARER_RE = re.compile(r"(?i)\b(bearer[ \t]+)[A-Za-z0-9._~+/-]{16,}=*")
+
+
+# SECRET-MASK-AC01: more value forms, each with a bounded name and no nested
+# repeats, so masking stays linear on long text.
+# A BEGIN line the full-block pattern left has no end line: it stays, the rest goes.
+PRIVATE_KEY_OPEN_RE = re.compile(
+    r"(-----BEGIN [A-Z0-9 ]{0,64}PRIVATE KEY(?: BLOCK)?-----)(\r?\n)?[\s\S]+"
+)
+# `Authorization: Bearer <v>` or `Basic <v>`, any case, the name maybe quoted.
+AUTH_HEADER_RE = re.compile(
+    r"""(?i)(\bauthorization["']?[ \t]*[:=][ \t]*["']?(?:bearer|basic)[ \t]+)[^\s"']{8,}"""
+)
+# A password in a URL, any length, up to the last `@` before the host:
+# `scheme://user:<v>@host`.
+URL_PASSWORD_RE = re.compile(
+    r"(?i)(\b[a-z][a-z0-9+.-]{0,31}://[^\s:/@]{0,256}:)[^\s/]{1,1024}?"
+    r"(?=@[^\s@/]{0,256}(?:[/\s?#]|$))"
+)
+# A quoted name: `"password": "<v>"`, `'api_key': '<v>'`, `'password' => '<v>'`
+# or `["API_KEY"] = "<v>"` (AUDIT-FIXES-AC04); the value may hold the other
+# quote or an escaped quote.
+SECRET_QUOTED_KEY_RE = re.compile(
+    rf"""(["'])({_NAME})\1([ \t]*(?:=>|[:=]|\][ \t]*=)[ \t]*)"""
+    r"""(["'])(?:\\.|(?!\4)[^\\\r\n]){8,}\4"""
+)
+# AUDIT-FIXES-AC04: code assignments on one line, `head` before the value and `q`
+# its quote. A type is one word, one bracket part, `?` and ` | None`, all bounded.
+_TYPE = (
+    r"""&?[\w.]{1,128}(?:\[[^"'\r\n]{0,64}\]|<[^"'\r\n]{0,64}>)?\??"""
+    r"(?: \| (?:None|null|undefined))?"
+)
+_VALUE = r"""(?P<q>["'])(?:\\.|(?!(?P=q))[^\\\r\n]){8,}(?P=q)"""
+# `password: str = "<v>"`, `password := "<v>"`, `var password string = "<v>"`.
+SECRET_TYPED_RE = re.compile(
+    rf"(?P<head>(?:\bvar[ \t]+{_NAME}[ \t]+{_TYPE}|{_NAME}[ \t]*:(?:[ \t]*{_TYPE})?)[ \t]*=[ \t]*)"
+    rf"{_VALUE}"
+)
+# `getenv("API_KEY", "<v>")`, `environ.setdefault(...)`, or a secret name given either call.
+SECRET_DEFAULT_RE = re.compile(
+    rf"""(?P<head>(?:{_NAME}[ \t]*(?::(?:[ \t]*{_TYPE})?[ \t]*)?=[ \t]*(?:os\.)?"""
+    r"""(?:getenv|environ\.setdefault)\([ \t]*["'][\w.-]{1,128}|"""
+    rf"""\b(?:getenv|environ\.setdefault)\([ \t]*["']{_NAME})["'][ \t]*,[ \t]*){_VALUE}"""
+)
+# JSON with its quotes escaped once: `{\"password\": \"<v>\"}`.
+SECRET_ESCAPED_RE = re.compile(
+    rf"""(?P<head>(?P<q>\\["']){_NAME}(?P=q)[ \t]*:[ \t]*)"""
+    r"(?P=q)(?:(?!(?P=q))[^\r\n]){8,}(?P=q)"
+)
+_MASK_CODE = r"\g<head>\g<q>***\g<q>"
+# Every quoted form above but escaped JSON, and these: a default in
+# `os.environ.get("API_KEY", "<v>")`, Go's `const password string = "<v>"` and a type
+# such as `str|None`. The value is only looked at, so a match can start inside the
+# value before it.
+_ANY_TYPE = _TYPE.replace(r" \| ", r" ?\| ?")
+_CALL = r"(?:getenv|environ\.(?:get|setdefault))\([ \t]*"
+SECRET_ANY_RE = re.compile(
+    rf"""(?:(?:{_NAME}[ \t]*(?::(?:[ \t]*{_ANY_TYPE})?[ \t]*)?=[ \t]*(?:os\.)?{_CALL}"""
+    rf"""["'][\w.-]{{1,128}}|\b{_CALL}["']{_NAME})["'][ \t]*,[ \t]*"""
+    rf"""|(?:\b(?:var|const)[ \t]+{_NAME}[ \t]+{_ANY_TYPE}|{_NAME}[ \t]*:(?:[ \t]*{_ANY_TYPE})?)"""
+    rf"""[ \t]*=[ \t]*|(?P<k>["']){_NAME}(?P=k)[ \t]*(?:=>|\][ \t]*=)[ \t]*"""
+    rf"""|{_NAME}["']?\s*[:=]\s*)"""
+    r"""(?=(?P<q>["'])(?P<value>(?:\\.|(?!(?P=q))[^\\\r\n]){8,})(?P=q))"""
+)
+# An XML element: `<password><v></password>`.
+SECRET_XML_RE = re.compile(r"<([\w.-]{1,128})>[^<\r\n]{8,}</\1>")
+# Environment variables whose values are never masked, whatever their names.
+ENV_NOT_MASKED = frozenset({"PWD", "OLDPWD"})
+MIN_SECRET_CHARS = 8
 
 
 def _mask_assign(match: re.Match[str]) -> str:
-    """Masks one quoted assignment's value when its name looks secret."""
+    """Masks one assignment's value when its name looks secret (CLI-FINDINGS-AC04)."""
     name, sep, quote = match.group(1), match.group(2), match.group(3)
     if not _SECRET_NAME_RE.search(name):
         return match.group(0)
@@ -113,26 +211,148 @@ def _mask_assign(match: re.Match[str]) -> str:
 
 
 def _mask_unquoted(match: re.Match[str]) -> str:
-    """Masks one unquoted assignment's value when its name looks secret."""
+    """Masks one unquoted assignment's value when its name looks secret (AC04)."""
     name, sep = match.group(1), match.group(2)
     if not _SECRET_NAME_RE.search(name):
         return match.group(0)
     return f"{name}{sep}***"
 
 
+def _mask_xml(match: re.Match[str]) -> str:
+    """Masks one XML element's text when its name looks secret (SECRET-MASK-AC01)."""
+    name = match.group(1)
+    if not _SECRET_NAME_RE.search(name):
+        return match.group(0)
+    return f"<{name}>***</{name}>"
+
+
+def _mask_open_key(match: re.Match[str]) -> str:
+    """Keeps a BEGIN line with no end line and masks the rest (SECRET-MASK-AC01)."""
+    return f"{match.group(1)}{match.group(2) or ''}***"
+
+
+def _secret_env_values() -> list[str]:
+    """The values of secret-named environment variables, longest first (SECRET-MASK-AC01)."""
+    values = {
+        value
+        for name, value in os.environ.items()
+        if name not in ENV_NOT_MASKED
+        and len(value) >= MIN_SECRET_CHARS
+        and _SECRET_NAME_RE.search(name)
+    }
+    return sorted(values, key=len, reverse=True)
+
+
+_Span = tuple[int, int]
+
+
+def _shown(text: str, masks: list[_Span]) -> str:
+    """`text` with each masked span as `***`."""
+    out: list[str] = []
+    end = 0
+    for start, stop in masks:
+        out += [text[end:start], "***"]
+        end = stop
+    return "".join([*out, text[end:]])
+
+
+def _merged(spans: list[_Span]) -> list[_Span]:
+    """Spans in order, with overlapping ones joined."""
+    out: list[_Span] = []
+    for start, stop in sorted(spans):
+        if out and start < out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], stop))
+        else:
+            out.append((start, stop))
+    return out
+
+
+def _in_text(spans: list[_Span], masks: list[_Span]) -> list[_Span]:
+    """Spans of `_shown(text, masks)` as spans of `text`; one that cuts a `***` takes it whole."""
+    at: list[int] = []  # where each `***` starts in the shown text
+    cut = 0
+    for start, stop in masks:
+        at.append(start - cut)
+        cut += stop - start - 3
+
+    def place(pos: int, before: int, side: int) -> int:
+        """`pos` in `text`; inside the `***` before it, that mask's start (0) or end (1)."""
+        if before < 0:
+            return pos
+        past = pos - at[before] - 3
+        return masks[before][side] if past < 0 else masks[before][1] + past
+
+    return [
+        (place(a, bisect_right(at, a) - 1, 0), place(b, bisect_left(at, b) - 1, 1))
+        for a, b in spans
+    ]
+
+
+def _any_values(text: str) -> list[_Span]:
+    """Every quoted value given to a secret name, found in the text as it is (AC04).
+
+    A pass can take a quote or a name that the next value needs (review F4, F9): in
+    `log("token:", user, password="<v>")` the quote after `token:` reads as the start
+    of a value. Here no value hides the next one.
+    """
+    spans = [match.span("value") for match in SECRET_ANY_RE.finditer(text)]
+    for match in SECRET_ESCAPED_RE.finditer(text):
+        spans.append((match.end("head") + 2, match.end() - 2))
+    return spans
+
+
+# The mask passes after the environment values, in the CLI's order (SECRET-MASK-AC01).
+_MASK_PASSES: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], str] | str], ...] = (
+    (SECRET_VALUE_RE, "***"),
+    (PRIVATE_KEY_OPEN_RE, _mask_open_key),
+    (AUTH_HEADER_RE, r"\1***"),
+    (BEARER_RE, r"\1***"),
+    (URL_PASSWORD_RE, r"\1***"),
+    (SECRET_QUOTED_KEY_RE, r"\1\2\1\3\4***\4"),
+    (SECRET_XML_RE, _mask_xml),
+    (SECRET_ASSIGN_RE, _mask_assign),
+    (SECRET_TYPED_RE, _MASK_CODE),
+    (SECRET_DEFAULT_RE, _MASK_CODE),
+    (SECRET_ESCAPED_RE, _MASK_CODE),
+    (SECRET_UNQUOTED_RE, _mask_unquoted),
+    (SECRET_ASSIGN_WIDE_RE, r"\1\2\3***\3"),
+)
+
+
+def has_open_key(text: str) -> bool:
+    """Whether masking cuts `text` at a private key line with no end line (MINOR-CLEANUP-AC04)."""
+    return PRIVATE_KEY_OPEN_RE.search(SECRET_VALUE_RE.sub("***", text)) is not None
+
+
 def mask_secret_values(text: str) -> str:
-    """Replaces secret values with `***`, with the CLI's rules.
+    """Replaces secret values with `***`, with the CLI's rules (SECRET-MASK-AC01).
 
     Args:
         text: The text that goes into a request.
 
     Returns:
-        The text with every private key block, known key or token format and
-        secret-named assignment value replaced by `***`.
+        The text with every private key block (a BEGIN line with no end line
+        masks the rest), known key or token format, secret-named environment
+        value, Authorization value, URL password and secret-named value
+        (assigned, quoted key or XML element) replaced by `***`.
     """
-    masked = SECRET_VALUE_RE.sub("***", text)
-    masked = SECRET_ASSIGN_RE.sub(_mask_assign, masked)
-    return SECRET_UNQUOTED_RE.sub(_mask_unquoted, masked)
+    masked = text
+    for value in _secret_env_values():
+        masked = masked.replace(value, "***")
+    # Every mask is a span of `text`, so the last step only adds to them: nothing a
+    # pass masked gets readable again.
+    text, masks = masked, list[_Span]()
+    for pattern, replace in _MASK_PASSES:
+        spans: list[_Span] = []
+        for match in pattern.finditer(masked):
+            new = match.expand(replace) if isinstance(replace, str) else replace(match)
+            if new != match[0]:
+                head = new.rindex("***")
+                spans.append((match.start() + head, match.end() - (len(new) - head - 3)))
+        if spans:
+            masks = _merged(masks + _in_text(spans, masks))
+            masked = _shown(text, masks)
+    return _shown(text, _merged(masks + _any_values(text)))
 
 
 @dataclass(frozen=True)
@@ -413,6 +633,11 @@ def _specone_file(low: list[str]) -> bool:
     )
 
 
+def _windows_name(part: str) -> str:
+    """A path part as Windows opens it: up to the first `:`, no trailing dots or spaces."""
+    return part.split(":", 1)[0].rstrip(". ") or part
+
+
 def is_secret(path: str) -> bool:
     """Tells whether a file is on the secret list (the CLI's rules, SECRET-LIST-AC07).
 
@@ -425,6 +650,9 @@ def is_secret(path: str) -> bool:
     low = [part.lower() for part in path.replace("\\", "/").split("/") if part not in ("", ".")]
     if not low:
         return False
-    if _built_in(low):
+    windows = [_windows_name(part) for part in low]  # a second check, never a replacement
+    forms = [low] if windows == low else [low, windows]
+    if any(_built_in(form) for form in forms):
         return True
-    return not _specone_file(low) and any(_entry_hit(entry, low) for entry in _ENTRIES)
+    own = _specone_file(low)  # specone's own files: by the name as written
+    return not own and any(_entry_hit(entry, form) for entry in _ENTRIES for form in forms)

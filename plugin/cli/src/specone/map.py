@@ -26,9 +26,9 @@ from specone.command import Result, SpeconeError, Subparsers, UsageError, add_co
 from specone.frontmatter import _unquote
 from specone.project import Project
 from specone.secrets import git, git_text, is_secret, read_text_bounded
-from specone.spec import Spec, load_specs
+from specone.spec import Spec, load_specs, relative
 from specone.state import find_spec, load_state, write_text_atomic
-from specone.tools import not_feature_file
+from specone.tools import is_spec_record, not_feature_file
 
 SCHEMA = "specone.map/1"
 
@@ -229,16 +229,41 @@ def _branch_files(project: Project, spec_id: str, branch: str) -> list[str]:
     return sorted({os.fsdecode(raw) for raw in diff.split(b"\0") if raw} & own)
 
 
-def _left_out(rel: str, spec: Spec) -> bool:
-    """Tells whether a changed file is never added (CLI-MAP-AC05)."""
+def own_entry_globs(spec: Spec) -> list[trace.Glob]:
+    """The compiled `code` and `tests` entries of a spec (CLI-MAP-AC05, SHARED-TREE-AC02)."""
+    return [
+        trace.compile_glob(trace.entry_glob(_without_comment(e)))
+        for e in spec.list_field("code") + spec.list_field("tests")
+    ]
+
+
+def _left_out(rel: str, spec: Spec, specs_dir: str) -> bool:
+    """Tells whether a changed file is never added (CLI-MAP-AC05, SHARED-TREE-AC03).
+
+    Every path under `specs_dir` is left out, unless `specs_dir` is the
+    project root; then only the spec's own folder is.
+    """
     folder = spec.rel_path.rsplit("/", 1)[0] + "/"
-    specs = spec.rel_path.rsplit("/", 2)[0]  # `<specs_dir>/<folder>/spec.md`
+    under_specs = specs_dir not in ("", ".") and rel.startswith(specs_dir.rstrip("/") + "/")
     return (
-        not_feature_file(rel, specs)
+        not_feature_file(rel)
+        or under_specs
         or rel.startswith(folder)
         or is_secret(rel)
         or rel != rel.strip()
     )
+
+
+def _other_record(rel: str, specs_dir: str, root: Path) -> bool:
+    """Whether `rel` is another spec's `state.json` or `metrics.json` at a root specs folder.
+
+    With `specs_dir` `.` a spec folder is any folder right below the root that
+    holds a `spec.md` (MINOR-CLEANUP-AC07); its records are never `code`.
+    """
+    if specs_dir not in ("", "."):
+        return False
+    folder = rel.partition("/")[0]
+    return is_spec_record(rel, "") and (root / folder / "spec.md").is_file()
 
 
 def _safe_entry(rel: str) -> str | None:
@@ -487,16 +512,18 @@ def fill(project: Project, spec_arg: str) -> dict[str, Any]:
         )
     branch = _usable_branch(project, spec_id)
     changed = _branch_files(project, spec_id, branch)
+    specs_dir = relative(project.specs_dir, project.root)
     specs, _failures = load_specs(project)
     test_globs = trace._test_globs(specs)
-    own = [
-        trace.compile_glob(trace.entry_glob(_without_comment(e)))
-        for e in spec.list_field("code") + spec.list_field("tests")
-    ]
+    own = own_entry_globs(spec)
     code: list[str] = []
     tests: list[str] = []
     for rel in changed:
-        if _left_out(rel, spec) or any(g.fullmatch(rel) for g in own):
+        if (
+            _left_out(rel, spec, specs_dir)
+            or _other_record(rel, specs_dir, project.root)
+            or any(g.fullmatch(rel) for g in own)
+        ):
             continue
         entry = _safe_entry(rel)
         if entry is None or entry in code or entry in tests:

@@ -87,6 +87,29 @@ you ask for the skill `specone-fix`. In a terminal, `specone <command>` is
 the CLI the agent runs for you; there is no `specone fix` there, because a
 fix needs the agent. See [where you type what](https://github.com/visieai/specone/blob/main/README.md#where-you-type-what).
 
+## My approve command went to the chat
+
+In Codex or another AI tool, you typed `.specone/bin/specone approve` into the
+prompt and the agent answered "still awaiting approval". This happens because the
+prompt sends plain text to the agent as a chat message, so the command never ran. The
+agent may not run it for you either: approval is your act.
+
+Start the line with `!`, as in `! .specone/bin/specone approve`. The local
+Codex CLI and Copilot CLI run a prompt line that starts with `!` as a shell
+command. In Claude Code, the local Codex CLI and Copilot CLI, `!` must be
+the very first character of the prompt line, with no space before it, or the
+line goes to the chat as a message. Copy only the code span the skill shows
+after `Next:`. In a tool
+without that shell mode, or in Windows PowerShell or cmd, run the command in
+a terminal without the `!`. In bash or zsh a leading `!` reverses the exit status.
+
+In the local Codex CLI, use [`/copy`](https://developers.openai.com/codex/cli/slash-commands)
+to select the command as a quote from the latest response. Paste just the
+command, starting with `!`. Specone cannot prefill the Codex input box.
+If the shell reports success or "already approved", do not approve again.
+If Codex is idle, send `continue` once. On its next turn the active skill
+checks the same spec and runs the current step unless a decision is due.
+
 ## Done is refused: `done_uncommitted`
 
 Since v0.10.0, a spec reaches done only with every feature file committed,
@@ -111,7 +134,7 @@ In Claude Code, the specone plugin's hook stops an agent from three
 things. It cannot run `specone approve` (also with `--pr`),
 `specone findings waive`, `specone audit
 waive`, `specone owner`, `specone state merge` (git's merge driver for
-`state.json`: run `git merge` and git calls it) or any specone command
+`state.json`: run `git merge` and git calls it), `specone upgrade` or any specone command
 with `--force`. It cannot approve a pull request with
 `gh pr review --approve` or `gh api`. It cannot edit a spec's `state.json`,
 its `review.sarif` or `.specone/audit-waivers.toml` by hand. These are your decisions. Run the command the
@@ -161,9 +184,11 @@ refusal code says why:
   `skills_duplicated`.
 - In a git repository init warns `tools_ignored` when a `.gitignore` rule
   hides the skills, `.specone` or `AGENTS.md`.
-- When your project already has an `AGENTS.md`, init prints the specone
-  section to add. Keep the line `<!-- specone -->` in it, so a later init
-  knows the section is there.
+- When your project already has an `AGENTS.md`, init adds the specone
+  section at the end and changes nothing else in it. Keep the line
+  `<!-- specone -->`, so a later init knows the section is there. When init
+  cannot change the file safely (for example, it is a link), it prints the
+  section for you to add.
 - A linked skill is specone's own file. To customize one, replace the link
   with a copy first.
 
@@ -212,15 +237,26 @@ First uninstall the plugin or the CLI
 uninstall with `--scope project` inside the project). Then, in the project:
 
 - delete `.specone/` (config, knowledge, launcher, local state and reports);
-- delete the skill folders `.claude/skills/specone-*/` and
-  `.agents/skills/specone-*/`;
+- delete the skill folders `.claude/skills/specone-*/`,
+  `.agents/skills/specone-*/` and `.cline/skills/specone-*/`;
+- delete the Codex role files `.codex/agents/specone-*.toml`, the Copilot
+  CLI hook file `.github/hooks/specone.json` (unless you added hooks of
+  your own to it: then delete only specone's), and the workflows
+  `.github/workflows/specone-audit.yml` and
+  `.github/workflows/specone-check.yml`;
+- in `.codex/hooks.json` and `.gemini/settings.json`, delete only the hook
+  entry whose command has `guard --host`; keep your own hooks and
+  settings. If specone created the file and nothing else is in it, delete
+  it. A hook left behind warns on each call it checks;
 - in `CLAUDE.md` (or `.claude/CLAUDE.md`), delete only the block from
   `<!-- specone:rule -->` to `<!-- /specone:rule -->`; if specone created
   the file, delete it;
-- in an `AGENTS.md` you already had, delete only the `## specone` section;
-  if specone created it, delete it;
+- in an `AGENTS.md` you already had, delete only the `## specone` section
+  (init puts it between `<!-- specone -->` and `<!-- /specone -->`); if
+  specone created the file, delete it;
 - in `.claude/settings.json`, delete only the specone deny rules (the ones
-  that keep secret files out of reach); keep your own settings.
+  that keep secret files out of reach) and, if you do not want it,
+  `promptSuggestionEnabled`; keep your own settings;
 - in `.gitattributes`, delete only the `merge=specone-state` line; if
   specone created the file, delete it; then run
   `git config --local --remove-section merge.specone-state`.

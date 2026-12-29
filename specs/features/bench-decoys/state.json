@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "id": "BENCH-DECOYS",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-29T14:24:15Z",
+    "hash": "843132d75af8ecaf4595b6e3b30c421487c4e1d6b6bda5d08ee427aa2ecdd743",
+    "ac_hashes": {
+      "BENCH-DECOYS-AC01": "d659e2f2751c3b6ae979789a2b78bff81292a82524802a7d0534f146a1788d54",
+      "BENCH-DECOYS-AC02": "259de278fdac05bbcd870fa6820d23ef25f319ce83975992f993169ded6ca8c9",
+      "BENCH-DECOYS-AC03": "9fe2108575cc0f98d4c7292e6e3e710fedeaab252ecfa34d458cc811c49430a2",
+      "BENCH-DECOYS-AC04": "b72328bc6b6745c95f1f1b9945aeabee1cd9d27e2c1d19225b4224a6e8730169"
+    },
+    "hash_version": 2,
+    "test_hash": "9940dc3430c6e8512e309a8d8aef96575c08f9937ad9b91d3c4559a40cfa5464",
+    "test_field_hashes": {
+      "test": "7b217294c7f2da86cde6e4cb64bbb90ecfa7df2bc3b008035f0af40b1989ab8d",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=BENCH-DECOYS",
+      "command_sha256": "a3e5d0873e54fa8729cfc447e32dcf8fa34e221b378768ced436b9144a155232",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "67eb5d6db711db5c75e1e1d7f1300f8b47d0b02c",
+      "dirty": false,
+      "duration_s": 0.793,
+      "started_at": "2026-12-29T14:27:19Z",
+      "output_tail": "est merges, the owner waits until the push run on `main` passes `os-tests (macos-latest)`, then tags its merge commit on `main`: `git fetch origin && git tag vX.Y.Z <merge-sha> && git push origin vX.Y.Z` (D0058). Published tags are never deleted or moved. - The release workflow\\'s `publish` job checks this first (DEV-PORTABLE-AC03): it stops unless `os-tests (macos-latest)` passed in a run on `main` for the tagged commit. It does not wait. When that run was cancelled or is not finished, let it pass (re-run it if needed), then re-run the release workflow. Tag only the merge commit of the release pull request: a later step refuses a commit that `main` itself never pointed to, such as the head commit of a merged pull request. - The release workflow refuses a tag that is not on `main` (`scripts/dist.py check-main`) and runs `make check` and `make mass` before it publishes anything. In the repository settings, the owner set two rulesets: a tag rule, `release-tags` (no deleting, moving or force-pushing a `v*` or `dist-v*` tag), and a branch protection, `dist-branch` (no deleting or force-pushing `dist`). Only repository admins can bypass them. ### Paid evals (owner only) Each runs a real model, so it costs money; no CI job, other target or skill starts one. Start with the dry run where there is one. | Target | When | Cost | Result goes to | |---|---|---|---| | `make release-eval` | each release, after the release commit | about one agent run per scenario, six scenarios (`python3 evals/agent/runner.py <scenario> --dry-run` prints the calls) | `CHANGELOG.md`, the version\\'s `### Evals` table | | `make security-bench` (`DRY=1` first) | once per release | about US$3 a run (Claude Opus 5.5, list price) | `docs/security.md`, \"What the security check finds\" | | `make security-bench-audit` | any time | free (OSV only, needs the network) | printed only | | `make tool-live` (`python3 scripts/tool_live.py --dry-run` first) | once per release, optional | under US$1.50 for the four API-priced tools; Copilot uses your plan\\'s premium requests | `docs/install.md`, \"Live checks\" | The Go scenario (`evals/build/13-go-quick-lane.toml`, GO-FIXTURE) is the sixth `make release-eval` scenario; it needs `go` on the owner\\'s machine, or its row reads `skipped`. ## Security Report problems privately: see [SECURITY.md](SECURITY.md). **Changing the secret-file list.** The built-in patterns live in `DENYLIST` in `plugin/cli/src/specone/secrets.py`. The list text that agents and skills show lives in one source file, `scripts/blocks/secret-files.md`. A list change edits `DENYLIST`, that file, the review Action\\'s mirror (`review/src/specone_review/secrets.py`), `docs/install.md`, `docs/security.md` and the `AGENTS.md` template (`plugin/cli/src/specone/templates/AGENTS.md`), then runs `make skills`, which writes the list into every agent and skill and their portable copies. The copies in agents and skills are never edited by hand: the unit tests (`make check`), `dist.py skills --check` and `make dist` fail on a copy that differs (SECRET-RULE-ONE).'\n\n======================================================================\nFAIL: test_BENCH_DECOYS_AC04_docs_list_the_weaknesses_and_the_clean_app (tests.test_bench_decoys.HonestScoreTest.test_BENCH_DECOYS_AC04_docs_list_the_weaknesses_and_the_clean_app)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_bench_decoys.py\", line 287, in test_BENCH_DECOYS_AC04_docs_list_the_weaknesses_and_the_clean_app\n    self.assertIsNotNone(found, \"no list of accidental weaknesses\")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: unexpectedly None : no list of accidental weaknesses\n\n----------------------------------------------------------------------\nRan 12 tests in 0.132s\n\nFAILED (failures=12)\nFAILED: 1 of 1 modules failed (1 modules, 12 tests, 5 workers (load 6.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=BENCH-DECOYS",
+      "command_sha256": "a3e5d0873e54fa8729cfc447e32dcf8fa34e221b378768ced436b9144a155232",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "87a4eb56a6c4fa90733a5ab2f2fc5686e1faf487",
+      "dirty": false,
+      "duration_s": 1.3,
+      "started_at": "2026-12-29T14:29:20Z",
+      "output_tail": "python3 scripts/test_spec.py \"BENCH-DECOYS\"\nOK: 1 modules, 12 tests, 5 workers (load 12.3 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=BENCH-DECOYS",
+      "command_sha256": "a3e5d0873e54fa8729cfc447e32dcf8fa34e221b378768ced436b9144a155232",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f317c2de3bcccca92cade46b96982293cf84c09e",
+      "dirty": false,
+      "duration_s": 16.787,
+      "started_at": "2026-12-29T14:34:25Z",
+      "output_tail": "python3 scripts/test_spec.py \"BENCH-DECOYS\"\nOK: 2 modules, 63 tests, 5 workers (load 6.8 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "b99bd1324de389447c094aec33e05a6af7cf3938",
+      "duration_s": 500.877,
+      "started_at": "2026-12-29T15:11:27Z",
+      "output_tail": "36    122     15    86%   225, 282-283, 300, 385-387, 389-391, 396, 398-412, 414-416, 447->439, 459, 475, 517-518, 534, 536-537, 593->591, 595->591, 652\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             138      5     38      4    95%   79->82, 110, 223-224, 226, 231\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5592    253   1552    131    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/guard-self/spec.md: warning forced_move: GUARD-SELF: forced move reviewing -> implementing at 2026-12-29T10:34:31Z by akmamun: Owner: round 4, close F66 to F68 and allow ordinary copies again\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-cost/spec.md: warning forced_move: REVIEW-COST: forced move reviewing -> implementing at 2026-12-28T16:39:24Z by akmamun: Owner: round 4 to add the task field so AC03 re-reviews get only task N findings\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 10 warning(s) in 265 spec(s)\n== evals ==\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/par_tests.py evals/agent evals/ab\nOK: 3 modules, 78 tests, 7 workers\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 7,
+      "proven_by": "GUARD-CLOSE"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=BENCH-DECOYS",
+      "command_sha256": "a3e5d0873e54fa8729cfc447e32dcf8fa34e221b378768ced436b9144a155232",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b99bd1324de389447c094aec33e05a6af7cf3938",
+      "dirty": false,
+      "duration_s": 17.807,
+      "started_at": "2026-12-29T15:22:35Z",
+      "output_tail": "python3 scripts/test_spec.py \"BENCH-DECOYS\"\nOK: 2 modules, 63 tests, 5 workers (load 10.8 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-29T14:20:11Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-29T14:24:01Z",
+      "by": "specone",
+      "note": "spec review done, nine points added",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-29T14:24:15Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-29T14:27:19Z",
+      "by": "specone",
+      "note": "design.md written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-29T14:27:19Z",
+      "by": "specone",
+      "note": "tests first",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T14:44:54Z",
+      "by": "specone",
+      "note": "green run recorded",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-29T15:11:20Z",
+      "by": "specone",
+      "note": "both reviews clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-29T15:22:56Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "b99bd1324de389447c094aec33e05a6af7cf3938",
+    "at": "2026-12-29T15:21:32Z"
+  },
+  "knowledge": {
+    "at": "2026-12-29T15:11:20Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "The rule lives in CONTRIBUTING.md; line references updated",
+    "move_index": 7
+  }
+}

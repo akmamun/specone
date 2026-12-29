@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.33.0",
+          "version": "0.34.0",
           "rules": [
             {
               "id": "spec-compliance/change-note-fixed-count-premature"
@@ -33,6 +33,12 @@
               "id": "spec-compliance/decisions-readme-latest-stale"
             },
             {
+              "id": "spec-compliance/knowledge-size-limit-each-file"
+            },
+            {
+              "id": "spec-compliance/launcher-sentence-repeated"
+            },
+            {
               "id": "spec-compliance/purpose-stale-before-numbers"
             },
             {
@@ -43,6 +49,9 @@
             },
             {
               "id": "spec-compliance/repeated-facts-row-baseline-wording"
+            },
+            {
+              "id": "spec-compliance/review-llm-data-list-incomplete"
             },
             {
               "id": "spec-compliance/sentence-rule-drops-angle-lines"
@@ -1246,18 +1255,162 @@
               "file_sha256": "908c61f8e381b7c6e7cba2af0df16f319aa3b8053926ee61a54231ea7349225d"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/knowledge-size-limit-each-file",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "\"Each file has a limit of about 1,500 tokens\" is not true for pattern files, which this page also describes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/knowledge.md"
+                },
+                "region": {
+                  "startLine": 75
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F25",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "knowledge-size-limit-each-file",
+            "file": "docs/knowledge.md",
+            "line": 75,
+            "ac": "DOCS-PLAIN-AC05",
+            "summary": "\"Each file has a limit of about 1,500 tokens\" is not true for pattern files, which this page also describes.",
+            "evidence": "plugin/cli/src/specone/context.py:373-376 skips pattern files; docs/guide.md:310 says the per-file limit does not apply to them.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Say each file except the pattern files.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T12:21:16Z",
+            "seen_commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
+            "fixed_at": "2026-12-29T12:23:43Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
+              "at": "2026-12-29T12:23:43Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "a1b486faf1485316e97d2b6db5aa2e17679180ce5e653ca842710928b57fe1e7"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/launcher-sentence-repeated",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The same launcher paragraph is written out on three new pages, although docs/commands.md already holds this fact."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/build-a-feature.md"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F26",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "launcher-sentence-repeated",
+            "file": "docs/build-a-feature.md",
+            "line": 20,
+            "ac": "DOCS-PLAIN-AC05",
+            "summary": "The same launcher paragraph is written out on three new pages, although docs/commands.md already holds this fact.",
+            "evidence": "docs/build-a-feature.md:20-21, docs/knowledge.md:7-8, docs/review-pull-requests.md:11-12; the home is docs/commands.md:28-29.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Keep the text in commands.md and link it.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T12:21:16Z",
+            "seen_commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
+            "fixed_at": "2026-12-29T12:23:43Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
+              "at": "2026-12-29T12:23:43Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "46b25207c4b1da213d5a617f223284f81018a9d68a9dd60ed14c77be7f949763"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/review-llm-data-list-incomplete",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The list of what the review Action sends to the LLM provider leaves out the rest of the spec, which is also sent."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/review-pull-requests.md"
+                },
+                "region": {
+                  "startLine": 53
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F27",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "review-llm-data-list-incomplete",
+            "file": "docs/review-pull-requests.md",
+            "line": 53,
+            "ac": "DOCS-PLAIN-AC05",
+            "summary": "The list of what the review Action sends to the LLM provider leaves out the rest of the spec, which is also sent.",
+            "evidence": "review/src/specone_review/prompts.py:42-50 and 70 add spec.md without its AC sections to every request.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Name the spec in the list, also in review/README.md:100.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T12:23:43Z",
+            "seen_commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
+            "fixed_at": "2026-12-29T12:25:30Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f491ad40a7acfdfd59c6eff4570d2f5b291bd104",
+              "at": "2026-12-29T12:25:30Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "81da66b869ded8e5827ac4da7d5029f69a5b3da24a5a05ed7ed1e79f5fad34b6"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "DOCS-PLAIN",
         "last_review": {
-          "commit": "75456dc538699870307b1d86ee293434bfaa5955",
-          "spec_sha256": "aaada4e88f91f7523cf42df0a8c645f5b5837b3c9f421ef60c0e9969b15bf061",
-          "ac_sha256": "45673bb0f7ac22ce67129a8737a55512e5cff2ff4cdc748c56a65fcd25b6ebb5",
-          "at": "2026-12-26T18:16:02Z",
+          "commit": "b99bd1324de389447c094aec33e05a6af7cf3938",
+          "spec_sha256": "2dab20b37a476e4b08dc234b0e4b30aff1fe46f9de22a32663b3712348a05cc9",
+          "ac_sha256": "c6cc008375cf0f8c0d831bf3c8b9d44f11bd44905ef2d7793d95a1968502b783",
+          "at": "2026-12-29T15:21:28Z",
           "lenses": {
-            "spec-compliance": "75456dc538699870307b1d86ee293434bfaa5955",
-            "security": "75456dc538699870307b1d86ee293434bfaa5955"
+            "spec-compliance": "b99bd1324de389447c094aec33e05a6af7cf3938",
+            "security": "b99bd1324de389447c094aec33e05a6af7cf3938"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

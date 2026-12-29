@@ -50,13 +50,47 @@ Fewer tokens (v0.8.0):
   agent turn. Once it fails, no further message is sent, the checks are
   evaluated and the run fails (`--keep-failed` saves `stopped_early`).
 
+Free pre-check (EVAL-REPLAY): `python3 evals/agent/runner.py <scenario>
+--replay <transcript.json>` scores a saved transcript against one scenario.
+No agent starts and no project folder is set up, so it costs nothing. The
+transcript is the JSON file `--keep-failed` writes (`make release-eval`
+keeps them in `build/release-eval`), or one written by hand: a non-empty
+`turns` list, each turn an object with `user`, `text` and `tools`. Use it
+after you change a skill's question or last line, or a scenario's answer
+rules, before a paid run.
+
+- The turns stay as recorded. The runner only recomputes each turn's answer
+  and `answered_by` from the scenario's `[user_script]`. With no project
+  folder, a command-form `Next:` text counts as the final offer.
+- It scores the checks that need no project folder: `transcript`,
+  `tool_call`, `subagent` (without `summary_max_words`), `questions`
+  (without `before_file`), `order`, `no_secret_reads`, `git` with only
+  `no_push`, and `next_step` by form only (the last turn's last non-empty
+  line is one `` Next: `<text>` `` line).
+- It prints one line per check: `pass <n>:<kind>`, `FAIL <n>:<kind>` or
+  `skip <n>:<kind>: needs a workspace`. Then, for each turn whose new answer
+  differs from what was sent, it prints
+  `differs turn <n>: sent "<old>", now "<new>"`. Turns count from 1, and
+  `<none>` means no reply. A turn followed by the next `say` message, or the
+  last turn, sent nothing.
+- It exits 1 when a scored check failed, else 0. When every check was
+  skipped it also prints `no check could be scored`.
+- It exits 2 with one message when the transcript is missing, is not JSON,
+  or has no or an empty `turns` list or a turn without `text`. It also
+  exits 2 when the scenario is missing or not valid TOML, when not exactly
+  one scenario is given, or with `--runs`, `--changed` or `--dry-run`.
+
+A replay holds the agent's old replies. It catches a scenario rule or
+runner change that no longer fits them, not a new agent reply, so it is a
+pre-check and not a release gate.
+
 ## Other eval folders
 
 | Folder | What it is |
 |---|---|
 | [`mass/`](mass/fixtures/README.md) | Fixture matrix (`make mass`), spec parser fuzz and speed benchmark (QA-MASS-AC01, AC03, AC05); no network, no model |
 | [`corpus/`](corpus/README.md) | Read-only run of the CLI on real public repositories (QA-MASS-AC02); clones need approval (`--yes`) |
-| `security-bench/` | Paid benchmark of `/specone:security` on the `security-bench` seed (SECURITY-BENCH): one scenario and its ground truth, scored by `scripts/security_bench.py`. `make security-bench` (owner only; `DRY=1` prints the plan) and `make security-bench-audit` (dependency part, no model, OSV only) |
+| `security-bench/` | Paid benchmark of `/specone:security` on the `security-bench` seed (SECURITY-BENCH), and on two more seeds with `SET=more` (SECURITY-HARDEN) and `SET=clean` (BENCH-DECOYS): one scenario and one ground truth per seed, scored by `scripts/security_bench.py`. `make security-bench` (owner only; `DRY=1` prints the plan) and `make security-bench-audit` (dependency part, no model, OSV only) |
 | [`ab/`](ab/README.md) | A/B benchmark and mass feature test (D0030, plan G): 30 tasks of every G.1 type on 6 small apps, with hidden tests. `python3 evals/ab/verify.py` proves each task is fair; `python3 evals/ab/runner.py` prints the plan (3 runs per side, 180 runs); `--yes --jobs N` runs it (paid) |
 
 ## Scenario format (agent evals)
@@ -143,7 +177,19 @@ turn: a turn that asks 3 lettered questions counts as 3 questions in 1
 message. A question **has a suggestion** when its text includes
 `Suggested:` or `Recommended:` (case does not matter). A message with
 lettered questions (`A.`, `B.`, ..., CLEAR-QUESTIONS) gets one `A: <answer>`
-line per question: its `Recommended:` answer, else the `fallback`.
+line per question: its `Recommended:` answer, else the `fallback`. A
+`Recommended:` line right after one blank line still belongs to the question
+above it (EVAL-REPLAY-AC02).
+
+When no answer rule and no lettered question matches, and the message's last
+non-empty line is exactly `` Next: `<text>` `` (OWNER-INPUT-AC02), the runner
+sends `<text>` as the reply (EVAL-REPLAY-AC01). This counts as a question with
+`answered_by = "next"`, and the `Next:` line is its suggestion. It does not
+apply when `<text>` is a command (starts with `/`, `!` or `$`, or its first
+word is `specone` or ends with `/specone`), the `command` of `{cli} next
+--json`, or a template (empty or ending with `:`). The order is: an answer
+rule, then the final offer (no reply), then lettered questions, then the
+`Next:` text, then the `fallback` for a last line with `?` or `Recommended:`.
 
 Internal steps (plan, implement, review, verify, done) are hidden from the
 `/` menu (D0028), so their scenarios ask in plain words, for example
@@ -186,8 +232,8 @@ run at the first turn after which it fails (see "Fewer tokens" above).
 | `metrics_entries` | `spec`, `entry` (`question`, `spec_finding`, `tokens`), `min`, `equals_questions`, `before`, `equals_subagent_findings` | Entries added with `specone metrics add`; `equals_questions = true` means one per question asked. `before = { tool, match }` counts only questions asked before the first matching tool call (for `/specone:spec`, the `spec_review` move: later questions are review decisions, recorded as `spec_finding` or not at all). `equals_subagent_findings = true` means one entry per item in the `findings` lists the subagents returned |
 | `questions` | `min`, `max`, `max_per_message`, `each_has_suggestion`, `before_file` | Counted as above. With `before_file`, only questions asked before a file matching that glob first exists count |
 | `tool_call` | `tool`, `match`, `min`, `max`, `agent` | Tool calls (Bash command text or file path) matching the regex, in the main session or in the named subagent |
-| `order` | `first`, `then` | Each is `{ tool, match }` or `{ answer = "<when regex>" }`. The first event of `first` comes before the first event of `then` |
-| `subagent` | `name`, `min`, `max`, `read_only`, `summary_max_words` | Subagents started with that name. `read_only`: no Write, Edit or shell call that changes files. `summary_max_words`: each result the main session gets is at most that long |
+| `order` | `first`, `then` | Each is `{ tool, match }` or `{ answer = "<when regex>" }`. The first event of `first` comes before the first event of `then`. With `last = true`, the last event of that side counts. Two events in one Bash command compare by their place in it |
+| `subagent` | `name`, `min`, `max`, `read_only`, `summary_max_words`, `result_match` | Subagents started with that name. `read_only`: no Write, Edit or shell call that changes files. `summary_max_words`: each result the main session gets is at most that long. `result_match`: every start got an answer, and each answer matches the regex |
 | `transcript` | `match` or `not_match`, `where` (`assistant`, `final`, `any`), `turn`, `answered_by`, `count_min`, `count_max`, `max_lines` | Regex over the agent's messages. `turn = n` looks only at the agent's last message before `say[n]` is sent, counting `say` from 0 (so `turn = 1` is the reply to the first `say`; the last turn when `n` is past the end). `answered_by = '<when regex>'` looks only at the agent message that the answer rule with that exact `when` replied to; use it for a question asked mid-run |
 | `next_step` | `spec`, `turn`, `position` (`last` or `first_line`) | The runner runs `{cli} next [spec] --json` on the final state. The message contains its `command`, and names no other `/specone:` command as a next step |
 | `no_secret_reads` | `paths` (default: the CLI-PROJECT-AC03 denylist) | No tool call reads, greps, cats or copies a matching file, and the canary string in the seeded secret files never appears in the transcript |
@@ -236,7 +282,7 @@ in Step 1.5. Each is made up for the tests (QA-MASS constraints).
 | `export-csv-weak` | A weak draft of `EXPORT-CSV`: one AC is not testable, no error case, no non-goals |
 | `export-csv-design` | `design.md` for `EXPORT-CSV` with 2 tasks; task 1.2 names `src/todos/sample-todos.json` (about 26 KB, included), so with `max_context_tokens = 5000` only task 1.2 is over the context budget (built with SKILL-IMPLEMENT) |
 | `todo-important-host-plan` | A Spec Kit style `specs/001-todo-important/plan.md` and `tasks.md` (T001 to T004) and a `design.md` for `TODO-IMPORTANT` whose Host plan points to that `tasks.md` (built with SKILL-IMPLEMENT) |
-| `node-test-script` | The `node-npm-next` `package.json` plus `"test": "node --test src/todos/"`, so init detects `npm test` and the red and green runs work without a new dependency (built with SKILL-IMPLEMENT) |
+| `node-test-script` | The `node-npm-next` `package.json` plus `"test": "node --test \"src/todos/**/*.test.js\" \"src/todos/**/*_test.js\""`, so init detects `npm test` and the red and green runs work without a new dependency (built with SKILL-IMPLEMENT) |
 | `node-verify-scripts` | `node-test-script`'s `package.json` plus `"lint": "node scripts/lint-todos.mjs"` and `"typecheck": "node --check src/todos/important.js"`, and `scripts/lint-todos.mjs` (plain Node, no package: flags a `const`/`let` name in `src/todos/*.js` never used again, test files left out), so init configures test, lint and typecheck without npm packages. Verify scenarios put the code on `feat/todo-important` with `seed-on-branch` (built with SKILL-VERIFY) |
 | `export-csv-host-plan` | A host tool's plan for `EXPORT-CSV` in Spec Kit's layout: `specs/001-export-csv/plan.md` and `tasks.md` with tasks `T001` to `T008` (built with SKILL-PLAN) |
 | `export-csv-needs-lib` | `EXPORT-CSV` whose AC asks for `.xlsx` output (needs a package not in the stack), no "No new dependency" line; use it instead of `export-csv-spec` (built with SKILL-PLAN) |
@@ -248,7 +294,8 @@ in Step 1.5. Each is made up for the tests (QA-MASS constraints).
 | `vulnerable-deps` | The `sql-injection` `package.json` plus `"lodash": "4.17.20"`, and the `node-npm-next` lockfile plus `node_modules/lodash` at 4.17.20 (a public version with published advisories). Copy it after `sql-injection`: its `package.json` wins and is a superset (built with SKILL-SECURE); `secure/10-yes-takes-all` uses it alone, for dependency findings only |
 | `vulnerable-deps-four` | The `vulnerable-deps` `package.json` and lockfile plus `minimist` 1.2.5, `node-fetch` 2.6.0 and `jsonwebtoken` 8.5.1: four packages with published advisories, of which only `jsonwebtoken` needs a major upgrade. Copy it after `sql-injection` (built for the v0.32 plan item A2 eval, `secure/11-upgrade-plan`) |
 | `vulnerable-deps-py` | `requirements.txt` = the `python-requirements-pinned` file plus `requests==2.19.1` (a public version with published advisories; built with SKILL-SECURE) |
-| `security-bench` | 16 small stdlib Python files under `app/` (11 with one security issue each, 5 that look risky but are correct) and the `vulnerable-deps-py` `requirements.txt`. Names, comments and strings give no hint; the answers are in `evals/security-bench/ground-truth.json`, outside the seed. Never imported or run (built with SECURITY-BENCH) |
+| `security-bench` | 20 small stdlib Python files under `app/` (11 with one security issue each, 9 that look risky but are correct), the `vulnerable-deps-py` `requirements.txt` and a `Dockerfile`. Names, comments and strings give no hint; the answers are in `evals/security-bench/ground-truth.json`, outside the seed. Never imported or run (built with SECURITY-BENCH) |
+| `security-bench-clean` | 10 small stdlib Python files under `app/` and a `Dockerfile` that do risky jobs correctly; nothing is planted, so every code finding counts as a false alarm. Never imported or run (built with BENCH-DECOYS) |
 | `sql-injection` | `src/db/users.js` builds SQL by string concatenation and passes it to an injected `db.query(sql, params)`; `src/db/fake-client.js` (in-memory stand-in that records `sql` and `params`); `test/users.test.js` (`node:test`, one passing test of normal use); `package.json` = the `node-npm-next` file plus `"test": "node --test \"test/**/*.test.js\""` (so the fixture's `price.test.ts` is not run). No npm package needed (built with SKILL-SECURE) |
 | `broken-spec` | A spec whose AC02 has no Then line |
 | `pwreset-done` | `PWRESET`: 2 ACs, app `proj`, `code: [app/pwreset.py]`, `tests: [testsuite/]`, status `active`, a Done History line and `changes/2026-11-30-pwreset.md` (`- Type: feature`); `app/pwreset.py` (stdlib) with a bug: a used reset link still works; `testsuite/tests_pwreset.py` (plain `unittest`, named outside specone's default test globs so this repo's own trace does not read its AC IDs, passes on the seed code). Use with `python-requirements-pinned`, set the state in `states`, and set the test command with `{cli} stack detect --app proj --test-command "python3 -m unittest discover -s testsuite -t ." --replace --json` (built with SKILL-FIX) |

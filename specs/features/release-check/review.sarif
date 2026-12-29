@@ -6,21 +6,176 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
-          "rules": []
+          "version": "0.34.0",
+          "rules": [
+            {
+              "id": "security/waived-without-record-passes"
+            },
+            {
+              "id": "spec-compliance/ac05-git-failure-untested"
+            },
+            {
+              "id": "spec-compliance/unused-stripped-fixture"
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "spec-compliance/ac05-git-failure-untested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The test named for a failing git or tag rule makes only the tag rule fail; no test makes a git call fail."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_release_check.py"
+                },
+                "region": {
+                  "startLine": 402
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "ac05-git-failure-untested",
+            "file": "plugin/cli/tests/test_release_check.py",
+            "line": 402,
+            "ac": "RELEASE-CHECK-AC05",
+            "summary": "The test named for a failing git or tag rule makes only the tag rule fail; no test makes a git call fail.",
+            "evidence": "test_release_check.py:402-406 only sets __version__ to next.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:06:55Z",
+            "seen_commit": "9731b7c389a929915aa5eef8c57d4cfa9953cb13",
+            "fixed_at": "2026-12-29T11:14:39Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "3e9fd8277b654b7f6f2497f15403795a98d0b2de",
+              "at": "2026-12-29T11:14:39Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "485941a5e153a4facac88edea4e075a7f31fb71a98ebb436c65aa5338cfd437c"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/unused-stripped-fixture",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "FindingsPart.setUp creates a spec folder `stripped` that no test uses."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_release_check.py"
+                },
+                "region": {
+                  "startLine": 321
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "unused-stripped-fixture",
+            "file": "plugin/cli/tests/test_release_check.py",
+            "line": 321,
+            "ac": "RELEASE-CHECK-AC05",
+            "summary": "FindingsPart.setUp creates a spec folder `stripped` that no test uses.",
+            "evidence": "`stripped` occurs once in the file.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:06:55Z",
+            "seen_commit": "9731b7c389a929915aa5eef8c57d4cfa9953cb13",
+            "fixed_at": "2026-12-29T11:14:39Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "3e9fd8277b654b7f6f2497f15403795a98d0b2de",
+              "at": "2026-12-29T11:14:39Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "485941a5e153a4facac88edea4e075a7f31fb71a98ebb436c65aa5338cfd437c"
+            }
+          }
+        },
+        {
+          "ruleId": "security/waived-without-record-passes",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A finding stored as waived with no waiver record (who, why) passes the findings part, so a hand edit of one word hides an open finding."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/release_check.py"
+                },
+                "region": {
+                  "startLine": 211
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "waived-without-record-passes",
+            "file": "scripts/release_check.py",
+            "line": 211,
+            "ac": "RELEASE-CHECK-AC05",
+            "summary": "A finding stored as waived with no waiver record (who, why) passes the findings part, so a hand edit of one word hides an open finding.",
+            "evidence": "release_check.py:211 counts only status open; load_findings accepts a null waiver (findings.py:547). By reading, not run.",
+            "verified": false,
+            "cwe": "CWE-345",
+            "fix": "Fail and name the file when a waived finding has no waiver with by and reason.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T11:06:55Z",
+            "seen_commit": "9731b7c389a929915aa5eef8c57d4cfa9953cb13",
+            "fixed_at": "2026-12-29T11:14:39Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "3e9fd8277b654b7f6f2497f15403795a98d0b2de",
+              "at": "2026-12-29T11:14:39Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f993266fb6abd955aa9219751db8c404fb7d6eeda5e607df0536b0695bd84132"
+            }
+          }
+        }
+      ],
       "properties": {
         "spec_id": "RELEASE-CHECK",
         "last_review": {
-          "commit": "59725b725882437a423264526fb2fa55d281349d",
-          "spec_sha256": "de83b047c67533febca6fa05d2d0620ac677252056417c25dbc1479cc39c11a0",
-          "ac_sha256": "d0a6284314c55f010aea8373740bf60b681f9f6f61c3555256d3b0fe9be7cf3e",
-          "at": "2026-12-24T02:06:16Z",
+          "commit": "b99bd1324de389447c094aec33e05a6af7cf3938",
+          "spec_sha256": "d272e09b196833619a80638860487b2972909f6c795d5fa8a61aecb4aaebe4eb",
+          "ac_sha256": "a9b7fa28d1f0e65df74c36338337c641c8812aa840dba8a6362f3a4ae256d768",
+          "at": "2026-12-29T15:20:56Z",
           "lenses": {
-            "spec-compliance": "59725b725882437a423264526fb2fa55d281349d",
-            "security": "59725b725882437a423264526fb2fa55d281349d"
+            "spec-compliance": "b99bd1324de389447c094aec33e05a6af7cf3938",
+            "security": "b99bd1324de389447c094aec33e05a6af7cf3938"
           },
           "base_from": "last_review",
           "dirty_lenses": []

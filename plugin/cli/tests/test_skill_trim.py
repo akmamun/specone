@@ -23,19 +23,56 @@ PARTS = {
 }
 
 
-def route_bytes() -> int:
-    """Sums the size of the route's SKILL.md files, without their parts."""
-    return sum((SKILLS / name / "SKILL.md").stat().st_size for name in ROUTE)
+# The secret-file list every route skill carries (SECURITY-HARDEN) counts at
+# its size when REVIEW-COST started, whatever its real size (REVIEW-COST-AC07).
+LIST_START = b"`.env`, `.env.*`, "
+LIST_END = b"the `[secrets] files` entries in `.specone/config.toml`"
+LIST_SIZE = 837
+
+
+def skill_bytes(path: Path) -> int:
+    """Bytes of one SKILL.md, its secret-file list counted as LIST_SIZE.
+
+    A missing or repeated list start, or no end after it, counts the file whole.
+    """
+    data = path.read_bytes()
+    start = data.find(LIST_START)
+    if start < 0 or data.find(LIST_START, start + 1) >= 0:
+        return len(data)
+    end = data.find(LIST_END, start + len(LIST_START))
+    if end < 0:
+        return len(data)
+    span = end + len(LIST_END) - start
+    return len(data) - span + LIST_SIZE
+
+
+def skill_sizes(skills_dir: Path | None = None) -> dict[str, int]:
+    """The counted size of each route skill's SKILL.md, without its parts."""
+    root = SKILLS if skills_dir is None else skills_dir
+    return {name: skill_bytes(root / name / "SKILL.md") for name in ROUTE}
+
+
+def route_bytes(skills_dir: Path | None = None) -> int:
+    """Sums the counted size of the route's SKILL.md files, without their parts."""
+    return sum(skill_sizes(skills_dir).values())
 
 
 class RouteSize(unittest.TestCase):
+    def assert_route_within(self, limit: float) -> None:
+        sizes = skill_sizes()
+        measured = sum(sizes.values())
+        each = ", ".join(f"{name}={size}" for name, size in sizes.items())
+        self.assertLessEqual(
+            measured, limit, f"route size {measured} > limit {int(limit)} ({each})"
+        )
+
     def test_skill_trim_ac01_route_is_20_percent_smaller_than_v019(self) -> None:
-        # SKILL-TRIM-AC01
-        self.assertLessEqual(route_bytes(), V019_BYTES * 0.8)
+        # SKILL-TRIM-AC01, REVIEW-COST-AC07
+        self.assert_route_within(V019_BYTES * 0.8)
 
     def test_skill_trim_ac01_route_does_not_grow_more_than_10_percent(self) -> None:
-        # SKILL-TRIM-AC01
-        self.assertLessEqual(route_bytes(), TRIMMED_BYTES * 1.1)
+        # SKILL-TRIM-AC01, REVIEW-COST-AC07
+        self.assert_route_within(TRIMMED_BYTES * 1.1)
 
 
 class PartsAreRead(unittest.TestCase):

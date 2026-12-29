@@ -440,3 +440,4 @@ None.
 - 2026-12-25: AGENT-LOOP-AC04 amended: fix: make setup points core.hooksPath at the tracked scripts/hooks folder, so a checked-out change to the hook runs on the next commit (review F1, tracked-hooks-path); copy the hook into the git hooks folder instead
 - 2026-12-26: Spec sync: Constraints describe six details the ACs leave open, as built (check_jobs usage and stderr, hook paths and settings, install_hook symlink and exit, run lock wait and key, flaky_runs across specs and counts, verify_rounds stay rules). No AC text changed.
 - 2026-12-26: Done (full lane); change note changes/2026-12-26-agent-loop.md.
+- 2026-12-28: Amended by TEST-SPEC-EVALS: AGENT-LOOP-AC01: `make check` passes five jobs, `evals` last (the `evals/agent` and `evals/ab` tests). AC text unchanged.

@@ -15,7 +15,7 @@ waived is not raised again for unchanged code.
 
 **Status:** stable since v0.10.0. Its inputs, outputs and publishing do not
 break without notice ([what is stable](../docs/contract.md)). Its release
-tags follow specone's releases (`v0.33.0`). Its tests cover the whole run;
+tags follow specone's releases (`v0.34.0`). Its tests cover the whole run;
 it has not yet run on a real pull request of this repository.
 
 ## Quick start
@@ -59,7 +59,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: visieai/specone/review@v0.33.0
+      - uses: visieai/specone/review@v0.34.0
         with:
           api-key: ${{ secrets.SPECONE_REVIEW_API_KEY }}
           llm-model: ${{ vars.SPECONE_REVIEW_LLM_MODEL }}
@@ -68,7 +68,7 @@ jobs:
 This reviews pull requests from branches of your own repository. For pull
 requests from forks, use the two files in [`examples/`](examples/) instead
 (see [Fork pull requests](#fork-pull-requests)). Teams with a strict
-supply-chain policy can replace `@v0.33.0` with the release's full commit
+supply-chain policy can replace `@v0.34.0` with the release's full commit
 SHA.
 
 **4. Open a pull request.** The Action posts one review with an AC table
@@ -97,10 +97,11 @@ variable is not needed either.
 
 ## What the model sees
 
-A request to your LLM provider holds one AC's text, its spec's changed
-hunks, the linked test files and the stack summary. Files whose name is on
-specone's secret denylist (such as `.env` or `*.pem`) are left out. Secret
-values such as keys, tokens and passwords become `***`.
+A request to your LLM provider holds the spec's text, one AC, the spec's
+changed hunks, the linked test files and the stack summary. Files whose name
+is on specone's secret denylist (such as `.env` or `*.pem`) are left out.
+Values that look like secrets, such as keys, tokens and passwords, become
+`***`.
 
 ## Cost
 
@@ -229,7 +230,7 @@ What to know:
 - **Self-hosted runners:** hardening them is your job; follow GitHub's
   [security hardening guide for self-hosted runners][gh-runners].
 - The example files use `visieai/specone/review@RELEASE_SHA`: replace it
-  with `v0.33.0` or that release's full commit SHA.
+  with `v0.34.0` or that release's full commit SHA.
 
 ## Depends on
 

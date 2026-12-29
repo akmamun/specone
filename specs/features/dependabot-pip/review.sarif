@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.29.0",
+          "rules": [
+            {
+              "id": "spec-compliance/progress-stale-actions-only"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/progress-stale-actions-only",
+          "level": "note",
+          "message": {
+            "text": "PROGRESS.md still says Dependabot watches GitHub Actions only; update at done step."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/PROGRESS.md"
+                },
+                "region": {
+                  "startLine": 341
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "progress-stale-actions-only",
+            "file": "docs/PROGRESS.md",
+            "line": 341,
+            "ac": "DEPENDABOT-PIP-AC01",
+            "summary": "PROGRESS.md still says Dependabot watches GitHub Actions only; update at done step.",
+            "evidence": "docs/PROGRESS.md:341 (history entry in changelog is fine)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-08T04:31:03Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-20T11:12:36Z"
+            },
+            "baseline": {
+              "file_sha256": "f47a0998b390b9d46c43404820f1a716cfbf6e92fc208bcfd8c4a82fb353329c"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "DEPENDABOT-PIP",
+        "last_review": {
+          "commit": "2cd89f3d57d49aa67e0d3227e86d441d5a1510b6",
+          "spec_sha256": "afd04afdfd158abfdea4a24952672cbbb099851e2053d8646d31377b36e647a6",
+          "ac_sha256": "7e1203811c0adc1e264808d4dad04ea0fde2ce14089741926573286c546da2ef",
+          "at": "2026-12-08T04:31:03Z",
+          "lenses": {
+            "spec-compliance": "2cd89f3d57d49aa67e0d3227e86d441d5a1510b6",
+            "security": "2cd89f3d57d49aa67e0d3227e86d441d5a1510b6"
+          },
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

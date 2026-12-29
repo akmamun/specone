@@ -17,7 +17,10 @@ in `build/dist/` is written and the run is refused with the command to run.
 `plugin/cli/src/specone/templates/skills/specone-<skill>/` from `plugin/skills/`
 (INSTALL-ANY-TOOL-AC02); `make dist` refuses a commit whose portable skills
 are stale. The render comes from `specone.tools`, so run it with the CLI's
-`src` folder on `PYTHONPATH` (the Makefile does).
+`src` folder on `PYTHONPATH` (the Makefile does). Before the render, it writes
+the secret-file list of `scripts/blocks/secret-files.md` into every agent and
+skill (`secret_rule`, SECRET-RULE-ONE); `--check` and `make dist` refuse a
+copy that differs, and an unclear list refuses with no file written.
 
 `make skill-releases` (`dist.py releases [--check]`) writes
 `plugin/cli/src/specone/templates/skill-releases.json`: for each portable skill,
@@ -32,6 +35,11 @@ GitHub Release notes. A missing or empty section exits 1.
 the tag's commit (RELEASE-GUARD-AC01): the release workflow runs it first,
 so a tag on a commit that never reached `main` publishes nothing.
 
+The Python files ship without comments and docstrings (`dist_python`,
+DIST-SIZE-AC06): about 500 KB that an install never uses. Every statement keeps
+its line number, and a file that is not proven to be the same program stops the
+build. `make dist-test` (`scripts/dist_test.py`) runs the CLI tests on that form.
+
 `dist.py size` measures the tree `make dist` would build from `HEAD`
 (DIST-SIZE-AC01) without moving the branch or writing `build/dist/`, prints
 its files and KB against the budget (`DIST_MAX_FILES`, `DIST_MAX_KB`) and the
@@ -45,6 +53,9 @@ git repository, git missing).
 from __future__ import annotations
 
 import argparse
+import ast
+import base64
+import functools
 import hashlib
 import io
 import json
@@ -58,6 +69,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import tokenize
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -69,6 +81,7 @@ from specone.tools import PREFIX, owner_only, render_portable
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import release_check  # reuse: _tag_rule, the one loader of fetch_release_tag.py
+import secret_rule  # SECRET-RULE-ONE: the one source of the secret-file list
 
 DIST_BRANCH = "dist"
 DIST_REF = f"refs/heads/{DIST_BRANCH}"
@@ -105,7 +118,7 @@ LINK_RE = re.compile(r"\[([^\]\n]+)\]\(([^)\s]+)\)")
 SYMLINK_MODE = "120000"
 # The size budget of the dist tree (DIST-SIZE-AC01): files and ceil(bytes / 1024).
 DIST_MAX_FILES = 185
-DIST_MAX_KB = 2250
+DIST_MAX_KB = 2400
 OVER_BUDGET = "dist is over its size budget"
 
 
@@ -373,7 +386,7 @@ def write_tree(
         out: The output folder; must be inside `<repo>/build/`.
         commit: The source commit (files come from git), or None (working tree).
         overrides: Working-tree mode only: path to the bytes written instead
-            of the file (the dist form of a README).
+            of the file (the dist form of a README or Python file).
 
     Raises:
         DistError: When `out` is outside `<repo>/build/` or a git step fails.
@@ -591,24 +604,94 @@ def blob_files(repo: Path, entries: Sequence[Entry], prefixes: Sequence[str]) ->
     return files
 
 
+def worktree_source(repo: Path) -> bytes | None:
+    """Reads `scripts/blocks/secret-files.md` from the working tree.
+
+    Args:
+        repo: The repository root.
+
+    Returns:
+        Its bytes, or None when it is missing.
+
+    Raises:
+        DistError: When it is a symlink (never followed).
+    """
+    path = repo / secret_rule.SOURCE
+    if path.is_symlink():
+        raise DistError(f"refusing symlink(s): {secret_rule.SOURCE}; replace them with files")
+    return path.read_bytes() if path.is_file() else None
+
+
+def commit_source(repo: Path, commit: str) -> bytes | None:
+    """Reads `scripts/blocks/secret-files.md` from a commit, or None when it is not there."""
+    found = [
+        Entry(mode, path, sha)
+        for mode, kind, sha, path in _ls_tree(repo, commit, "--", secret_rule.SOURCE)
+        if kind == "blob" and mode != SYMLINK_MODE and path == secret_rule.SOURCE
+    ]
+    return blob_files(repo, found, ["scripts"]).get(secret_rule.SOURCE)
+
+
+def with_source(files: Mapping[str, bytes], source: bytes | None) -> dict[str, bytes]:
+    """Adds the source file's bytes to a file map when it exists."""
+    return {**files, secret_rule.SOURCE: source} if source is not None else dict(files)
+
+
+LIST_DRIFT = f"its secret-file list differs from {secret_rule.SOURCE}"
+"""The one problem of these lists that `make skills` fixes."""
+
+
+def secret_list_problems(files: Mapping[str, bytes]) -> list[str]:
+    """Names each target whose secret-file list is unclear or differs from the source.
+
+    Args:
+        files: Repo-relative paths mapped to bytes, with the source file.
+
+    Returns:
+        One `path: reason` line per problem; empty when every copy is equal.
+    """
+    result = secret_rule.sync(files)
+    return [*result.errors, *(f"{path}: {LIST_DRIFT}" for path in result.drifted)]
+
+
 def write_skills(repo: Path) -> int:
-    """Rewrites the portable skills folder from `plugin/skills/` (`make skills`).
+    """Writes the secret-file lists, then the portable skills folder (`make skills`).
+
+    Every new file is built in memory before the first write (SECRET-RULE-ONE).
 
     Args:
         repo: The repository root.
 
     Returns:
         The number of skill folders written.
+
+    Raises:
+        DistError: When a secret-file list cannot be written; no file is written.
     """
-    want = portable_render(worktree_files(repo, RENDER_DIRS))
+    files = worktree_files(repo, RENDER_DIRS)
+    result = secret_rule.sync(with_source(files, worktree_source(repo)))
+    if result.errors:
+        raise DistError("; ".join(result.errors) + "; no file was written")
+    files.update(result.new)
+    want = portable_render(files)
+    for path, data in result.new.items():
+        _write(repo / path, path, data)
     target = repo / PORTABLE_DIR
     if target.exists():
         shutil.rmtree(target)
     for path, data in want.items():
         dest = repo / path
         dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(data)
+        _write(dest, path, data)
     return len({p.split("/")[len(PORTABLE_DIR.split("/"))] for p in want})
+
+
+def _write(dest: Path, name: str, data: bytes) -> None:
+    """Writes one file; a write error becomes a `DistError` naming it."""
+    try:
+        dest.write_bytes(data)
+    except OSError as exc:
+        raise DistError(f"could not write {name}: {exc.strerror or exc}") from exc
 
 
 def dist_markdown(path: str, data: bytes, shipped: frozenset[str] | set[str]) -> bytes:
@@ -650,14 +733,98 @@ def dist_markdown(path: str, data: bytes, shipped: frozenset[str] | set[str]) ->
     return LINK_RE.sub(fix, "\n".join(kept)).encode("utf-8")
 
 
+def _docstrings(tree: ast.Module) -> list[ast.Expr]:
+    """Returns the docstring statement of each function and class of a module."""
+    found: list[ast.Expr] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+            first = node.body[0]
+            if (
+                isinstance(first, ast.Expr)
+                and isinstance(first.value, ast.Constant)
+                and isinstance(first.value.value, str)
+            ):
+                found.append(first)
+    return found
+
+
+def _program(data: bytes) -> str:
+    """Returns a file's syntax tree with every line number, docstring texts left out."""
+    tree = ast.parse(data)
+    for doc in _docstrings(tree):
+        doc.value = ast.Constant("", lineno=doc.lineno, col_offset=0)
+    for node in ast.walk(tree):
+        if hasattr(node, "lineno"):
+            node.col_offset = node.end_lineno = node.end_col_offset = 0  # type: ignore[attr-defined]
+    return ast.dump(tree, include_attributes=True)
+
+
+def _strip(source: str) -> str:
+    """Blanks the comments and the function and class docstrings of a Python text."""
+    lines = source.split("\n")  # as Python counts lines, not `splitlines`
+    for token in tokenize.generate_tokens(io.StringIO(source).readline):
+        row, col = token.start
+        if token.type == tokenize.COMMENT and not (row == 1 and token.string.startswith("#!")):
+            lines[row - 1] = lines[row - 1][:col].rstrip() + lines[row - 1][token.end[1] :]
+    for doc in _docstrings(ast.parse(source)):
+        first, last = doc.lineno - 1, (doc.end_lineno or doc.lineno) - 1
+        # `ast` counts columns in UTF-8 bytes
+        before = lines[first].encode()[: doc.col_offset].decode()
+        after = lines[last].encode()[doc.end_col_offset :].decode()
+        lines[first : last + 1] = [f'{before}"."{after}', *[""] * (last - first)]
+    return "\n".join(lines)
+
+
+@functools.lru_cache(maxsize=256)  # the tests build many times in one process
+def dist_python(path: str, data: bytes) -> bytes:
+    """Returns the dist form of a Python file: no comments, docstrings `"."` (DIST-SIZE-AC06).
+
+    A `#!` line and the docstring at the top of the file stay. The docstring is
+    not empty, because a dataclass with an empty one gets a text of its own.
+
+    Args:
+        path: The file's repo-relative path, for the error.
+        data: Its bytes.
+
+    Returns:
+        The same program, each statement on the same line.
+
+    Raises:
+        DistError: When the file cannot be read as Python in UTF-8, or the
+            result is not proven to be the same program.
+    """
+    try:
+        new = _strip(data.decode("utf-8")).encode("utf-8")
+        same = _program(new) == _program(data)
+    except (SyntaxError, ValueError, tokenize.TokenError) as exc:
+        reason = " ".join(str(exc).split())
+        raise DistError(f"{path} cannot be read as UTF-8 Python: {reason}") from exc
+    if not same:
+        raise DistError(
+            f"{path}: leaving out comments and docstrings would change the program or its line "
+            "numbers; put code that follows a docstring on its own line"
+        )
+    return new
+
+
+def python_forms(repo: Path, entries: Sequence[Entry], commit: str | None) -> dict[str, bytes]:
+    """Builds the dist form of each Python file that changes (DIST-SIZE-AC06)."""
+    raw = _read(repo, [e for e in entries if e.path.endswith(".py")], commit)
+    forms = {path: dist_python(path, data) for path, data in raw.items()}
+    return {path: new for path, new in forms.items() if new != raw[path]}
+
+
+def _read(repo: Path, entries: Sequence[Entry], commit: str | None) -> dict[str, bytes]:
+    """Reads the entries from the commit, or from the working tree without one."""
+    if commit is None:
+        return {e.path: (repo / e.path).read_bytes() for e in entries}
+    return blob_files(repo, entries, [""])
+
+
 def _readme_overrides(repo: Path, entries: Sequence[Entry], commit: str | None) -> dict[str, bytes]:
     """Builds the dist form of each README that changes."""
     shipped = {e.path for e in entries}
-    chosen = [e for e in entries if e.path in DIST_MARKDOWN]
-    if commit is None:
-        raw = {e.path: (repo / e.path).read_bytes() for e in chosen}
-    else:
-        raw = blob_files(repo, chosen, [""])
+    raw = _read(repo, [e for e in entries if e.path in DIST_MARKDOWN], commit)
     out: dict[str, bytes] = {}
     for path, data in raw.items():
         new = dist_markdown(path, data, shipped)
@@ -667,7 +834,7 @@ def _readme_overrides(repo: Path, entries: Sequence[Entry], commit: str | None) 
 
 
 def _with_blobs(repo: Path, entries: Sequence[Entry], new: Mapping[str, bytes]) -> list[Entry]:
-    """Writes the changed README blobs and points their entries at them."""
+    """Writes the changed blobs and points their entries at them."""
     result: list[Entry] = []
     for entry in entries:
         if entry.path in new:
@@ -759,17 +926,18 @@ def release_hashes(repo: Path) -> dict[str, list[dict[str, str]]]:
 
 
 def _checked_entries(repo: Path, commit: str | None) -> tuple[list[Entry], dict[str, bytes]]:
-    """Lists the dist entries and README rewrites after the stale-skills check.
+    """Lists the dist entries and rewritten files after the stale-skills check.
 
     Args:
         repo: The repository root.
         commit: The source commit, or None for the working tree.
 
     Returns:
-        The entries and the dist form of each README that changes.
+        The entries and the dist form of each README and Python file that changes.
 
     Raises:
-        DistError: When the portable skills are stale.
+        DistError: When the portable skills are stale, or a Python file has
+            no proven dist form.
     """
     entries = source_entries(repo, commit)
     prefixes = [*RENDER_DIRS, PORTABLE_DIR]
@@ -778,10 +946,15 @@ def _checked_entries(repo: Path, commit: str | None) -> tuple[list[Entry], dict[
         if commit is not None
         else worktree_files(repo, prefixes)
     )
+    source = worktree_source(repo) if commit is None else commit_source(repo, commit)
+    problems = secret_list_problems(with_source(files, source))
+    if problems:  # SECRET-RULE-ONE-AC03
+        raise DistError(f"{'; '.join(problems)}. Run make skills, commit, then run make dist again")
     stale = stale_skills(files)
     if stale:
         raise DistError(_stale_message(stale))
-    return entries, _readme_overrides(repo, entries, commit)
+    readmes = _readme_overrides(repo, entries, commit)
+    return entries, readmes | python_forms(repo, entries, commit)
 
 
 def dist_tree(repo: Path) -> str:
@@ -802,8 +975,8 @@ def dist_tree(repo: Path) -> str:
             "HEAD has no commit yet, so there is no dist tree to measure. "
             f"Commit first: {FIRST_COMMIT}"
         )
-    entries, readmes = _checked_entries(repo, commit)
-    return make_tree(repo, _with_blobs(repo, entries, readmes))
+    entries, forms = _checked_entries(repo, commit)
+    return make_tree(repo, _with_blobs(repo, entries, forms))
 
 
 def tree_size(repo: Path, tree: str) -> tuple[int, int]:
@@ -907,11 +1080,11 @@ def build(repo: Path) -> tuple[DistResult | None, str | None, int]:
         the number of files.
     """
     commit = head_commit(repo)
-    entries, readmes = _checked_entries(repo, commit)
+    entries, forms = _checked_entries(repo, commit)
     if commit is None:
-        write_tree(repo, entries, repo / OUT_DIR, None, readmes)
+        write_tree(repo, entries, repo / OUT_DIR, None, forms)
         return None, None, len(entries)
-    entries = _with_blobs(repo, entries, readmes)
+    entries = _with_blobs(repo, entries, forms)
     write_tree(repo, entries, repo / OUT_DIR, commit)
     return commit_dist(repo, commit, entries), commit, len(entries)
 
@@ -995,7 +1168,14 @@ def skills_main(path: Path, *, check: bool) -> int:
     repo = path.resolve()
     try:
         if check:
-            stale = stale_skills(worktree_files(repo, [*RENDER_DIRS, PORTABLE_DIR]))
+            files = worktree_files(repo, [*RENDER_DIRS, PORTABLE_DIR])
+            problems = secret_list_problems(with_source(files, worktree_source(repo)))
+            for problem in problems:  # SECRET-RULE-ONE-AC03, AC04
+                fix = "; run make skills" if problem.endswith(LIST_DRIFT) else ""
+                print(f"make skills: {problem}{fix}", file=sys.stderr)
+            if problems:
+                return 1
+            stale = stale_skills(files)
             if stale:
                 print(f"make skills: {_stale_message(stale)}", file=sys.stderr)
                 return 1
@@ -1007,6 +1187,30 @@ def skills_main(path: Path, *, check: bool) -> int:
         return exc.exit_code
     print(f"make skills: wrote {count} portable skills to {PORTABLE_DIR}/")
     return 0
+
+
+def _short(digest: str) -> str:
+    """A hex SHA-256 in base64 without its `=`: 43 characters, not 64."""
+    return base64.b64encode(bytes.fromhex(digest)).decode("ascii").rstrip("=")
+
+
+def releases_text(releases: Mapping[str, Sequence[Mapping[str, str]]]) -> str:
+    """Writes the release hash list as JSON with one line per release.
+
+    The file ships in the dist, so it stays small (DIST-SIZE-AC01): no indentation,
+    and each hash is written once, in base64, in the `#` list; a release names its place
+    there.
+    """
+    place: dict[str, int] = {}
+    skills = []
+    for name in sorted(releases):
+        lines = []
+        for release in releases[name]:
+            row = {file: place.setdefault(release[file], len(place)) for file in sorted(release)}
+            lines.append(json.dumps(row, separators=(",", ":")))
+        skills.append(f"{json.dumps(name)}:[\n" + ",\n".join(lines) + "\n]")
+    table = '"#":[\n' + ",\n".join(json.dumps(_short(value)) for value in place) + "\n]"
+    return "{\n" + ",\n".join([table, *skills]) + "\n}\n"
 
 
 def releases_main(path: Path, *, check: bool) -> int:
@@ -1026,7 +1230,7 @@ def releases_main(path: Path, *, check: bool) -> int:
     except DistError as exc:
         print(f"make skill-releases: {exc}", file=sys.stderr)
         return exc.exit_code
-    want = (json.dumps(releases, sort_keys=True, indent=2) + "\n").encode("utf-8")
+    want = releases_text(releases).encode("utf-8")
     target = repo / RELEASES_FILE
     if check:
         try:

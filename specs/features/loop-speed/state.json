@@ -1,0 +1,246 @@
+{
+  "schema_version": 1,
+  "id": "LOOP-SPEED",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-27T17:39:24Z",
+    "hash": "79a7ed1ab73d5d6e6ee68cc12d6c9cd59d9ecdbd9c578b09b619d34a68a59ddf",
+    "ac_hashes": {
+      "LOOP-SPEED-AC01": "d336604ca9a628b4c6f577676a0ce2d0455ab0fba3ecfbe247cf2fd88f4b4edb",
+      "LOOP-SPEED-AC02": "f55a46419e515128feb70e861e14836d1763eba8cd657e7805dec7919a7ea1d2",
+      "LOOP-SPEED-AC03": "3718ef81c5fe28ddf9553954ae57821b260dfb7cd30706eb741aeb1c5ef436eb",
+      "LOOP-SPEED-AC04": "78e380622afead3fad4522fdcb237b375470c07489dec323b910abceb605cc4e",
+      "LOOP-SPEED-AC05": "a5dcbe5afcb72edaeeac1f8993ab00df8c7a647adffa2279a1e54cd20c4d2391",
+      "LOOP-SPEED-AC06": "d912faa3fce0d67f6dba1e17f011cf05cb048409d6fc00d0702f7a7dd7435eff",
+      "LOOP-SPEED-AC07": "7b4b83a2480f51b4854365e39f9c57e950af48a4914fd405f383dea6561a444d"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=LOOP-SPEED",
+      "command_sha256": "9ee8608e67d590b91edebf1912349b0e916b45cbdd2417f866c120047133419a",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0e1fb0273818e35389b179b067131a0792f10ea8",
+      "dirty": true,
+      "duration_s": 6.218,
+      "started_at": "2026-12-27T17:42:45Z",
+      "output_tail": "-------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_loop_speed.py\", line 247, in test_LOOP_SPEED_AC05_reopen_adds_the_behavior\n    self.assertRegex(\n    ~~~~~~~~~~~~~~~~^\n        text,\n        ^^^^^\n        r\"review \\\"fix it and name it\\\" answer.{0,200}add the behavior to that AC\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        r\".{0,200}`specone amend <ID> --note -`\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Regex didn't match: 'review \\\\\"fix it and name it\\\\\" answer.{0,200}add the behavior to that AC.{0,200}`specone amend <ID> --note -`' not found in '<!-- Part of the specone:spec skill; read only when SKILL.md sends you here. --> ## Reopen (`specone-spec <ID>`) Ask every question as [questions.md](questions.md) says: with the AskUserQuestion tool when it is present, else as lettered text. An ID resumes the spec where it is, or reopens it for a change. 1. Run `specone state get <ID> --json`. If it prints `specone.error/1` (an unknown ID): say no spec with that ID exists, change no file, and offer to start a new spec with that ID in one line, for example \"No spec with the ID NOPE exists; nothing was changed. Start a new spec with the ID NOPE? Recommended: yes.\", ending with `` Next: `yes` ``. Wait for the answer. On yes, ask for the idea (\"What should NOPE do? For example: <a guess from the ID>\") and run **New spec** with that ID. On no, go to **Finish**. 2. **Resume** by the state, when the user asked for no change: - `approved` to `verifying`, or `blocked`: run **Build**. - `spec_review` with `review-request.md` next to `spec.md`: it waits for a developer; say so in one line and go to **Finish**. - `spec_review` without that file: its review is still to do; go straight to **Review and approval**. - `draft`: run `specone validate <ID> --json` first and show its errors, then go on with step 4. - `done`: ask \"What should change? For example: <a guess from the request>\", then step 3. - `cancelled`: make no move. Run `specone context <ID> --json`, show the state and its `allowed_next` moves, and go to **Finish**. 3. **Reopen for a change** (the user asks for one, or a step returns `next: \"spec\"`). By its state: - `approved` to `verifying`, or `done`: edit the ACs, run `specone validate <ID> --json` and fix its errors (at most 3 rounds), then run `specone amend <ID> --note - --json` (stdin: the reason). It adds the History line and moves the spec to `spec_review` (`done` through `draft`); the CLI clears the approval. Never show `specone amend` to the user; show the changed ACs. If it fails, show its `error` and go to **Finish**. - When the hand-over is a spec-sync \"change the spec\" answer, for a spec in `verifying` or in `blocked` with `blocked_from` `verifying`: edit the ACs, validate as above, and run `specone amend <ID> --source <ID> --note -` (stdin: the reason). When it exits 1 with \"amend without --source to rebuild\", run it once more without `--source`; on any other error show its `error` and go to **Finish**. - Any other reopen of a spec `blocked` from an amendable state (`approved` to `verifying`): as the first case. - `draft`, `spec_review`: leave it. Edit the spec. - Other `blocked`, `cancelled`: make no move; as in step 2. When the change makes an approved AC of another spec A work differently, do not edit A\\'s AC text, amend or move A. Add one line to A\\'s History: `- <today>: Amended by <ID>: <A-ACnn>: <what changed>. AC text unchanged.` Never edit the state file. 4. Run steps 6 to 8 of **New spec** (validate, lane and size, move to review; a spec already in `spec_review` stays) and all of **Review and approval**. `specone approve` is required again.'\n\n----------------------------------------------------------------------\nRan 17 tests in 5.693s\n\nFAILED (failures=25, errors=4)\nFAILED: 3 of 4 modules failed (4 modules, 76 tests, 9 workers (load 1.7 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=LOOP-SPEED",
+      "command_sha256": "9ee8608e67d590b91edebf1912349b0e916b45cbdd2417f866c120047133419a",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0e1fb0273818e35389b179b067131a0792f10ea8",
+      "dirty": true,
+      "duration_s": 6.273,
+      "started_at": "2026-12-27T17:43:16Z",
+      "output_tail": "-----------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_loop_speed.py\", line 249, in test_LOOP_SPEED_AC05_reopen_adds_the_behavior\n    self.assertRegex(\n    ~~~~~~~~~~~~~~~~^\n        text,\n        ^^^^^\n        r\"review \\\"fix it and name it\\\" answer.{0,200}add the behavior to that AC\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        r\".{0,200}`specone amend <ID> --note -`\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Regex didn't match: 'review \\\\\"fix it and name it\\\\\" answer.{0,200}add the behavior to that AC.{0,200}`specone amend <ID> --note -`' not found in '<!-- Part of the specone:spec skill; read only when SKILL.md sends you here. --> ## Reopen (`specone-spec <ID>`) Ask every question as [questions.md](questions.md) says: with the AskUserQuestion tool when it is present, else as lettered text. An ID resumes the spec where it is, or reopens it for a change. 1. Run `specone state get <ID> --json`. If it prints `specone.error/1` (an unknown ID): say no spec with that ID exists, change no file, and offer to start a new spec with that ID in one line, for example \"No spec with the ID NOPE exists; nothing was changed. Start a new spec with the ID NOPE? Recommended: yes.\", ending with `` Next: `yes` ``. Wait for the answer. On yes, ask for the idea (\"What should NOPE do? For example: <a guess from the ID>\") and run **New spec** with that ID. On no, go to **Finish**. 2. **Resume** by the state, when the user asked for no change: - `approved` to `verifying`, or `blocked`: run **Build**. - `spec_review` with `review-request.md` next to `spec.md`: it waits for a developer; say so in one line and go to **Finish**. - `spec_review` without that file: its review is still to do; go straight to **Review and approval**. - `draft`: run `specone validate <ID> --json` first and show its errors, then go on with step 4. - `done`: ask \"What should change? For example: <a guess from the request>\", then step 3. - `cancelled`: make no move. Run `specone context <ID> --json`, show the state and its `allowed_next` moves, and go to **Finish**. 3. **Reopen for a change** (the user asks for one, or a step returns `next: \"spec\"`). By its state: - `approved` to `verifying`, or `done`: edit the ACs, run `specone validate <ID> --json` and fix its errors (at most 3 rounds), then run `specone amend <ID> --note - --json` (stdin: the reason). It adds the History line and moves the spec to `spec_review` (`done` through `draft`); the CLI clears the approval. Never show `specone amend` to the user; show the changed ACs. If it fails, show its `error` and go to **Finish**. - When the hand-over is a spec-sync \"change the spec\" answer, for a spec in `verifying` or in `blocked` with `blocked_from` `verifying`: edit the ACs, validate as above, and run `specone amend <ID> --source <ID> --note -` (stdin: the reason). When it exits 1 with \"amend without --source to rebuild\", run it once more without `--source`; on any other error show its `error` and go to **Finish**. - Any other reopen of a spec `blocked` from an amendable state (`approved` to `verifying`): as the first case. - `draft`, `spec_review`: leave it. Edit the spec. - Other `blocked`, `cancelled`: make no move; as in step 2. When the change makes an approved AC of another spec A work differently, do not edit A\\'s AC text, amend or move A. Add one line to A\\'s History: `- <today>: Amended by <ID>: <A-ACnn>: <what changed>. AC text unchanged.` Never edit the state file. 4. Run steps 6 to 8 of **New spec** (validate, lane and size, move to review; a spec already in `spec_review` stays) and all of **Review and approval**. `specone approve` is required again.'\n\n----------------------------------------------------------------------\nRan 17 tests in 5.702s\n\nFAILED (failures=29)\nFAILED: 3 of 4 modules failed (4 modules, 76 tests, 8 workers (load 2.2 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=LOOP-SPEED",
+      "command_sha256": "9ee8608e67d590b91edebf1912349b0e916b45cbdd2417f866c120047133419a",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c98e660c3834d7187ca450790d6c7aa7dcadd56d",
+      "dirty": true,
+      "duration_s": 6.765,
+      "started_at": "2026-12-27T18:31:01Z",
+      "output_tail": "python3 scripts/test_spec.py \"LOOP-SPEED\"\nOK: 4 modules, 76 tests, 5 workers (load 12.0 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=LOOP-SPEED",
+      "command_sha256": "9ee8608e67d590b91edebf1912349b0e916b45cbdd2417f866c120047133419a",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a43859f82405430890fce4f7de4db143d1f5bbdc",
+      "dirty": false,
+      "duration_s": 6.477,
+      "started_at": "2026-12-27T18:35:26Z",
+      "output_tail": "python3 scripts/test_spec.py \"LOOP-SPEED\"\nOK: 4 modules, 76 tests, 6 workers (load 4.9 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": null,
+      "timed_out": true,
+      "matched": false,
+      "commit": "a43859f82405430890fce4f7de4db143d1f5bbdc",
+      "dirty": false,
+      "duration_s": 2451.932,
+      "started_at": "2026-12-27T18:36:46Z",
+      "output_tail": "",
+      "move_index": 9,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a43859f82405430890fce4f7de4db143d1f5bbdc",
+      "dirty": false,
+      "duration_s": 1038.722,
+      "started_at": "2026-12-28T00:02:47Z",
+      "output_tail": "arning untested_ac: GUARD-SELF-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SELF-AC01.\nspecs/features/guard-self/spec.md:71: warning untested_ac: GUARD-SELF-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SELF-AC02.\nspecs/features/guard-self/spec.md:87: warning untested_ac: GUARD-SELF-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SELF-AC03.\nspecs/features/guard-self/spec.md:106: warning untested_ac: GUARD-SELF-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SELF-AC04.\nspecs/features/guard-self/spec.md:125: warning untested_ac: GUARD-SELF-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SELF-AC05.\nspecs/features/guard-self/spec.md:136: warning untested_ac: GUARD-SELF-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SELF-AC06.\nspecs/features/guard-shell/spec.md:58: warning untested_ac: GUARD-SHELL-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC01.\nspecs/features/guard-shell/spec.md:78: warning untested_ac: GUARD-SHELL-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC02.\nspecs/features/guard-shell/spec.md:93: warning untested_ac: GUARD-SHELL-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC03.\nspecs/features/guard-shell/spec.md:111: warning untested_ac: GUARD-SHELL-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC04.\nspecs/features/guard-shell/spec.md:130: warning untested_ac: GUARD-SHELL-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC05.\nspecs/features/guard-shell/spec.md:143: warning untested_ac: GUARD-SHELL-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC06.\nspecs/features/guard-shell/spec.md:153: warning untested_ac: GUARD-SHELL-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC07.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 29 warning(s) in 248 spec(s)\n",
+      "move_index": 9,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-27T17:34:35Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-27T17:38:34Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-27T17:39:24Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-27T17:41:09Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-27T17:41:09Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T18:31:13Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-27T18:34:54Z",
+      "by": "specone",
+      "note": "review fixes F1, F2, F3",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T18:35:38Z",
+      "by": "specone",
+      "note": "review fix F1, F2, F3, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T18:36:35Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-28T00:21:52Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "a43859f82405430890fce4f7de4db143d1f5bbdc",
+    "at": "2026-12-27T18:36:31Z"
+  },
+  "last_sync": {
+    "commit": "a43859f82405430890fce4f7de4db143d1f5bbdc",
+    "ac_sha256": "fdd42a814d3cd0b7e7ca2aec22ba0081883d9d43516a0e35067458be8e1b03e6",
+    "at": "2026-12-27T18:36:30Z"
+  },
+  "knowledge": {
+    "at": "2026-12-28T00:21:40Z",
+    "by": "specone",
+    "summary": "added patterns/loop-speed.md: How an app setting becomes a testrun default\ndropped 7 rarely used entries in apps/cli/patterns.md (mermaid script, init per-tool guidance, tool skill folders, frontend test runner, path-inside-folder, init unread settings, skill folder hash)\ncorrected 8 workflow.py citations in apps/cli/architecture.md and patterns.md moved by this change",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 9
+  }
+}

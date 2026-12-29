@@ -886,6 +886,8 @@ def _check_mapping(data: object) -> Mapping_:
             if ac in seen:
                 raise _invalid(f"duplicate id {ac}")
             seen.add(ac)
+            if not isinstance(item.get("adopted_on"), str):
+                raise _invalid(f"{ac}: `adopted_on` is missing or not text")
     return data
 
 
@@ -905,7 +907,7 @@ def load_mapping(path: Path) -> Mapping_:
         return {"schema_version": MAPPING_VERSION, "specs": []}
     try:
         data = json.loads(read_text_bounded(path))
-    except (OSError, ValueError) as err:  # UnicodeDecodeError is a ValueError
+    except (OSError, ValueError, RecursionError) as err:  # UnicodeDecodeError is a ValueError
         raise _invalid(f"cannot read it ({err})") from err
     return _check_mapping(data)
 

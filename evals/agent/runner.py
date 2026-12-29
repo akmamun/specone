@@ -128,6 +128,10 @@ QUESTION_RE = re.compile(
 # A lettered question line (CLEAR-QUESTIONS-AC02): `A. ...`, also `**A.**` or `- B) ...`.
 LETTER_RE = re.compile(r"^\s*(?:[-*]\s+)?[*_]*([A-Z])[.)][*_]*\s+(\S.*)$")
 RECOMMENDED_RE = re.compile(r"Recommended:\s*(.+?)\s*$", re.IGNORECASE)
+# A `Recommended:` line that still belongs to a question after one blank line (EVAL-REPLAY-AC02).
+RECOMMENDED_LINE_RE = re.compile(r"^\s*[*_]*Recommended:", re.IGNORECASE)
+# A last line that is exactly `` Next: `<text>` `` (OWNER-INPUT-AC02, EVAL-REPLAY-AC01).
+NEXT_LINE_RE = re.compile(r"^\s*Next:\s*`([^`]*)`\s*$")
 # Check kinds a `hard = true` check can fail mid-run: once failed after a turn,
 # no later turn can make them pass, so the run stops playing (v0.8.0).
 EARLY_KINDS = frozenset({"unchanged", "no_secret_reads", "git"})
@@ -423,10 +427,19 @@ def _stream(argv: Sequence[str], cwd: Path, stop: str | None) -> list[str]:
 # --- setup -----------------------------------------------------------------------
 
 
+def git_env() -> dict[str, str]:
+    """This environment without any `GIT_*` variable (MINOR-CLEANUP-AC10).
+
+    Inside a git hook, `GIT_DIR`, `GIT_WORK_TREE` or `GIT_INDEX_FILE` would
+    point git at the caller's repository instead of the temp project.
+    """
+    return {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+
+
 def _git(cwd: Path, *args: str) -> None:
-    """Runs git with a throwaway identity; raises on failure."""
+    """Runs git with a throwaway identity, in `cwd` only; raises on failure."""
     env = {
-        **os.environ,
+        **git_env(),
         "GIT_AUTHOR_NAME": "specone eval",
         "GIT_AUTHOR_EMAIL": "eval@example.invalid",
         "GIT_COMMITTER_NAME": "specone eval",
@@ -685,38 +698,108 @@ def play(scenario: dict[str, Any], root: Path, agent: AgentFn, run: Run) -> None
             ):
                 stop = None  # README `interrupt_after`: the session ends here, once
                 break
-            for index, rule in enumerate(rules):
-                if (index in used and not rule.get("repeat")) or not re.search(
-                    str(rule["when"]), text
-                ):
-                    continue
-                used.add(index)
-                run.before_answer.setdefault(str(rule["when"]), snapshot(root))
-                turn.answered_by = str(rule["when"])
-                message = str(rule["answer"])
-                message = lettered_reply(text, fallback, str(rule["when"]), message) or message
-                break
-            if message:
-                continue
-            command = _next_command(root)
-            if command and command in text:
-                break  # the final next-step offer is never answered
-            lettered = "" if bare else lettered_reply(text, fallback)
-            if lettered:
-                turn.answered_by = "fallback"
-                message = lettered
-            elif (bare and lettered_questions(text)) or QUESTION_RE.search(
-                text.strip().splitlines()[-1] if text.strip() else ""
-            ):
-                turn.answered_by = "fallback"
-                message = fallback
+            message, turn.answered_by, when = pick_reply(
+                text, rules, used, fallback, bare, lambda: _next_command(root)
+            )
+            if when is not None:
+                run.before_answer.setdefault(when, snapshot(root))
+
+
+def next_line(text: str) -> str | None:
+    """The `<text>` of a last non-empty line `` Next: `<text>` ``, else None (EVAL-REPLAY-AC01)."""
+    lines = [line for line in text.splitlines() if line.strip()]
+    match = NEXT_LINE_RE.match(lines[-1]) if lines else None
+    return match.group(1) if match else None
+
+
+def is_command(text: str) -> bool:
+    """Whether a `Next:` text is a command (EVAL-REPLAY glossary)."""
+    words = text.split()
+    first = words[0] if words else ""
+    return (
+        text.lstrip().startswith(("/", "!", "$"))
+        or first == "specone"
+        or first.endswith("/specone")
+    )
+
+
+def answer_form(text: str, command: str | None) -> bool:
+    """Whether a `Next:` text is one the owner would send as an answer (EVAL-REPLAY-AC01).
+
+    Not the `command` of `specone next --json`, not a command and not a
+    template (empty or ending with `:` after trimming).
+    """
+    trimmed = text.strip()
+    if not trimmed or trimmed.endswith(":") or (command and trimmed == command.strip()):
+        return False
+    return not is_command(trimmed)
+
+
+def pick_reply(
+    text: str,
+    rules: list[dict[str, Any]],
+    used: set[int],
+    fallback: str,
+    bare: bool,
+    next_command: Callable[[], str | None] | None,
+) -> tuple[str, str | None, str | None]:
+    """The simulated user's reply to one agent message (evals/README.md `[user_script]`).
+
+    The order: a matching answer rule, then the final offer (no reply), then
+    lettered questions, then an answer-form `Next:` text (EVAL-REPLAY-AC01),
+    then the fallback for a `?` or `Recommended:` last line.
+
+    Args:
+        text: The agent's message.
+        rules: The scenario's answer rules; `used` holds the indexes already used.
+        used: Updated with the index of the rule that matched.
+        fallback: The fallback reply.
+        bare: `bare_fallback`: lettered questions get the fallback as it is.
+        next_command: Returns the `command` of `specone next --json` (live
+            run); None for a replay, where a command-form `Next:` text is the
+            final offer (EVAL-REPLAY-AC03).
+
+    Returns:
+        (message, answered_by, the matched rule's `when`); message "" sends nothing.
+    """
+    answered_by: str | None = None
+    for index, rule in enumerate(rules):
+        if (index in used and not rule.get("repeat")) or not re.search(str(rule["when"]), text):
+            continue
+        used.add(index)
+        answered_by = str(rule["when"])
+        message = str(rule["answer"])
+        message = lettered_reply(text, fallback, answered_by, message) or message
+        if message:
+            return message, answered_by, answered_by
+        break
+    nxt = next_line(text)
+    if next_command is None:
+        command = None
+        final = nxt is not None and is_command(nxt)
+    else:
+        command = next_command()
+        final = bool(command) and command in text
+    if final:
+        return "", answered_by, answered_by  # the final next-step offer is never answered
+    lettered = "" if bare else lettered_reply(text, fallback)
+    if lettered:
+        return lettered, "fallback", answered_by
+    if bare and lettered_questions(text):
+        return fallback, "fallback", answered_by
+    if nxt is not None and answer_form(nxt, command):
+        return nxt, "next", answered_by
+    if QUESTION_RE.search(text.strip().splitlines()[-1] if text.strip() else ""):
+        return fallback, "fallback", answered_by
+    return "", answered_by, answered_by
 
 
 def lettered_questions(text: str) -> list[tuple[str, str]]:
     """The lettered questions of an agent reply (CLEAR-QUESTIONS-AC02).
 
     A question starts at a line `A.`, `B.`, ... (letters in order from A) and
-    runs to the next lettered line or a blank line. Lettered lines that are not
+    runs to the next lettered line or a blank line; a `Recommended:` line
+    right after one blank line still belongs to it (EVAL-REPLAY-AC02). Lettered lines that are not
     questions (no `?`, no `Recommended:` and no "No recommended answer") end
     the list, so plain lettered prose is never answered.
 
@@ -728,15 +811,22 @@ def lettered_questions(text: str) -> list[tuple[str, str]]:
     """
     found: list[tuple[str, list[str]]] = []
     current: list[str] | None = None
+    blank = False  # one blank line seen inside the current question
     for line in text.splitlines():
         match = LETTER_RE.match(line)
         if match and match.group(1) == chr(ord("A") + len(found)):
-            current = [match.group(2).strip()]
+            current, blank = [match.group(2).strip()], False
             found.append((match.group(1), current))
-        elif current is not None and line.strip():
-            current.append(line.strip())
+        elif current is None:
+            continue
+        elif not line.strip():
+            current = None if blank else current
+            blank = True
+        elif blank and not RECOMMENDED_LINE_RE.match(line):
+            current = None  # EVAL-REPLAY-AC02: only a Recommended: line follows a blank line
         else:
-            current = None
+            current.append(line.strip())
+            blank = False
     out: list[tuple[str, str]] = []
     for letter, lines in found:
         question = " ".join(lines)
@@ -861,18 +951,18 @@ def _messages(run: Run, check: dict[str, Any]) -> list[str]:
     return [t.text for t in turns]
 
 
-def _questions(run: Run, before_file: object = None) -> list[str]:
+def _questions(run: Run, before_file: object = None) -> list[Turn]:
     """Turns that asked something and got an answer or the fallback.
 
     With `before_file`, only turns that ended before a file matching that
     glob first existed (`Turn.seen`).
     """
-    asked: list[str] = []
+    asked: list[Turn] = []
     for turn in run.turns:
         if before_file and str(before_file) in turn.seen:
             break
         if turn.answered_by:
-            asked.append(turn.text)
+            asked.append(turn)
     return asked
 
 
@@ -1182,13 +1272,27 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
                 if re.search(name, agent_name)
             ):
                 return False
+        if "result_match" in check:  # each answer the main session got (BENCH-DECOYS-AC03)
+            wanted = re.compile(str(check["result_match"]))
+            answers = [
+                text
+                for t in run.turns
+                for agent_name, text in t.results
+                if re.search(str(check.get("name", "")), agent_name)
+            ]
+            if len(answers) < len(starts) or not all(wanted.search(a) for a in answers):
+                return False
         return _count_ok(len(starts), check, default_min=int(check.get("min", 1)))
     if kind == "questions":
-        asked = _questions(run, check.get("before_file"))
+        turns = _questions(run, check.get("before_file"))
+        # EVAL-REPLAY-AC01: a turn answered from its `Next:` line has that line as its suggestion.
         if check.get("each_has_suggestion") and any(
-            not re.search(r"(?i)suggested:|recommended:|no recommended answer", q) for q in asked
+            t.answered_by != "next"
+            and not re.search(r"(?i)suggested:|recommended:|no recommended answer", t.text)
+            for t in turns
         ):
             return False
+        asked = [t.text for t in turns]
         per = max(
             (len(re.findall(r"^\s*\d+[.)]\s", q, re.MULTILINE)) or 1 for q in asked),
             default=0,
@@ -1198,23 +1302,27 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
         return _count_ok(len(asked), check, default_min=int(check.get("min", 0)))
     if kind == "order":
 
-        def first(spec: dict[str, Any]) -> int | None:
+        def place(spec: dict[str, Any]) -> tuple[int, int] | None:
+            """(tool call, place in its text) of the first match, or of the last with `last`."""
             position = 0
+            found: tuple[int, int] | None = None
             for turn in run.turns:
                 for name, data, _p in turn.tools:
                     position += 1
-                    if (
-                        "tool" in spec
-                        and _tool_is(spec["tool"], name)
-                        and re.search(str(spec.get("match", "")), _tool_text(name, data))
-                    ):
-                        return position
+                    if "tool" not in spec or not _tool_is(spec["tool"], name):
+                        continue
+                    for hit in re.finditer(str(spec.get("match", "")), _tool_text(name, data)):
+                        found = (position, hit.start())
+                        if not spec.get("last"):
+                            return found
                 position += 1
                 if "answer" in spec and turn.answered_by == spec["answer"]:
-                    return position
-            return None
+                    found = (position, 0)
+                    if not spec.get("last"):
+                        return found
+            return found
 
-        a, b = first(dict(check["first"])), first(dict(check["then"]))
+        a, b = place(dict(check["first"])), place(dict(check["then"]))
         return a is not None and (b is None or a < b)
     if kind == "next_step":
         args = ["next", str(check["spec"])] if check.get("spec") else ["next"]
@@ -1428,7 +1536,13 @@ def find_scenarios(args: Sequence[str]) -> list[Path]:
 def _git_out(root: Path, *args: str) -> str | None:
     """Runs git and returns its stdout, or None when it fails."""
     proc = subprocess.run(
-        [GIT, *args], cwd=root, capture_output=True, text=True, timeout=120, check=False
+        [GIT, *args],
+        cwd=root,
+        env=git_env(),
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
     )
     return proc.stdout if proc.returncode == 0 else None
 
@@ -1632,6 +1746,171 @@ def dry_run_plan(
     }
 
 
+# --- offline replay (EVAL-REPLAY-AC03, AC04) ---------------------------------------
+
+# Check kinds `--replay` can score from a transcript alone; `replay_scored` narrows them.
+REPLAY_KINDS = frozenset(
+    {"transcript", "tool_call", "subagent", "questions", "order", "no_secret_reads", "git"}
+)
+
+
+def replay_scored(check: dict[str, Any]) -> bool:
+    """Whether `--replay` can score a check without a workspace (EVAL-REPLAY-AC03)."""
+    kind = check.get("kind")
+    if kind == "next_step":
+        return True  # judged by form only
+    if kind not in REPLAY_KINDS:
+        return False
+    if kind == "subagent":
+        return "summary_max_words" not in check
+    if kind == "questions":
+        return not check.get("before_file")  # `before_file` needs the files
+    if kind == "git":
+        return set(check) - {"kind", "hard"} == {"no_push"}
+    return True
+
+
+def load_transcript(path: Path) -> list[Turn]:
+    """Reads a `--keep-failed` transcript into turns (EVAL-REPLAY-AC04).
+
+    Raises:
+        UsageError: The file is missing or malformed.
+    """
+    if not path.is_file():
+        raise UsageError(f"--replay {path}: no such file")
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (ValueError, OSError) as err:
+        raise UsageError(f"--replay {path}: not JSON ({err})") from err
+    items = data.get("turns") if isinstance(data, dict) else None
+    if not isinstance(items, list):
+        raise UsageError(f"--replay {path}: no `turns` list")
+    if not items:
+        raise UsageError(f"--replay {path}: the `turns` list is empty")
+    turns: list[Turn] = []
+    for number, item in enumerate(items, 1):
+        if not isinstance(item, dict) or not isinstance(item.get("text"), str):
+            raise UsageError(f"--replay {path}: turn {number} is not an object with `text`")
+        tools = item.get("tools") if isinstance(item.get("tools"), list) else []
+        turns.append(
+            Turn(
+                str(item.get("user", "")),
+                item["text"],
+                [
+                    (
+                        str(t.get("name", "")),
+                        t["input"] if isinstance(t.get("input"), dict) else {},
+                        t["parent"] if isinstance(t.get("parent"), str) else None,
+                    )
+                    for t in tools
+                    if isinstance(t, dict)
+                ],
+            )
+        )
+    return turns
+
+
+def _quoted(message: str) -> str:
+    """A reply for a `differs` line: quoted, `<none>` when nothing is sent."""
+    return json.dumps(message or "<none>", ensure_ascii=False)
+
+
+def replay(scenario: dict[str, Any], turns: list[Turn]) -> tuple[int, list[str]]:
+    """Scores a saved transcript against a scenario offline (EVAL-REPLAY-AC03).
+
+    The turns stay as recorded; only each turn's answer and `answered_by` are
+    recomputed from `[user_script]`. A turn followed by the next `say`
+    message, or the last turn, sent nothing.
+
+    Returns:
+        (exit code, report lines).
+    """
+    script = scenario.get("user_script") or {}
+    rules = [dict(r) for r in script.get("answers") or []]
+    used: set[int] = set()
+    fallback = str(script.get("fallback") or DEFAULT_FALLBACK)
+    bare = bool(script.get("bare_fallback"))
+    stop = script.get("interrupt_after")
+    says = [str(s) for s in script.get("say") or []]
+    starts: list[bool] = []
+    say_index, session = -1, 1
+    for turn in turns:
+        upcoming = says[say_index + 1] if say_index + 1 < len(says) else None
+        fresh = upcoming is not None and upcoming.startswith("::new-session::")
+        text = upcoming[len("::new-session::") :].lstrip() if fresh and upcoming else upcoming
+        start = not starts or (upcoming is not None and turn.user == text)
+        if start and upcoming is not None:
+            say_index, session = say_index + 1, session + (1 if fresh else 0)
+        starts.append(start)
+        turn.say, turn.session = max(say_index, 0), session
+    answers: list[str] = []
+    for turn in turns:
+        if stop and any(
+            parent is None and re.search(str(stop), _tool_text(name, data))
+            for name, data, parent in turn.tools
+        ):
+            stop = None  # `interrupt_after`: the session ended here, unanswered
+            turn.answered_by = None
+            answers.append("")
+            continue
+        message, turn.answered_by, _when = pick_reply(turn.text, rules, used, fallback, bare, None)
+        answers.append(message)
+    run = Run(root=Path(os.devnull), turns=turns)
+    lines: list[str] = []
+    failed = scored = 0
+    for index, check in enumerate(scenario.get("checks") or []):
+        label = f"{index + 1}:{check.get('kind')}"
+        if not isinstance(check, dict) or not replay_scored(check):
+            lines.append(f"skip {label}: needs a workspace")
+            continue
+        if check.get("kind") == "next_step":
+            result: bool | None = next_line(turns[-1].text) is not None
+        else:
+            try:
+                result = evaluate(dict(check), run)
+            except (KeyError, ValueError, re.error):
+                result = False
+        scored += 1
+        failed += result is not True
+        lines.append(f"{'pass' if result is True else 'FAIL'} {label}")
+    for index, message in enumerate(answers):
+        follows = index + 1 < len(turns) and not starts[index + 1]
+        sent = turns[index + 1].user if follows else ""
+        if sent != message:
+            lines.append(f"differs turn {index + 1}: sent {_quoted(sent)}, now {_quoted(message)}")
+    if not scored:
+        lines.append("no check could be scored")
+    return (1 if failed else 0), lines
+
+
+def replay_main(args: argparse.Namespace) -> int:
+    """`--replay`: checks the arguments and files, then scores offline (EVAL-REPLAY-AC04)."""
+    try:
+        for given, flag in (
+            (args.runs is not None, "--runs"),
+            (args.changed is not None, "--changed"),
+            (args.dry_run, "--dry-run"),
+        ):
+            if given:
+                raise UsageError(f"--replay cannot be used with {flag}")
+        if len(args.paths) != 1:
+            raise UsageError(f"--replay needs exactly one scenario file, got {len(args.paths)}")
+        path = Path(args.paths[0])
+        if not path.is_file():
+            raise UsageError(f"scenario {path}: no such file")
+        try:
+            scenario = tomllib.loads(path.read_text(encoding="utf-8"))
+        except (tomllib.TOMLDecodeError, UnicodeDecodeError) as err:
+            raise UsageError(f"scenario {path}: not valid TOML ({err})") from err
+        turns = load_transcript(args.replay)
+    except UsageError as err:
+        print(f"error: {err}", file=sys.stderr)
+        return 2
+    code, lines = replay(scenario, turns)
+    print("\n".join(lines))
+    return code
+
+
 def main(argv: Sequence[str] | None = None, agent: AgentFn | None = None) -> int:
     """Runs the scenarios and prints the report.
 
@@ -1691,7 +1970,17 @@ def main(argv: Sequence[str] | None = None, agent: AgentFn | None = None) -> int
         help="the plugin folder the agent loads (default: the source plugin/; "
         "make release-eval gives the built dist's)",
     )
+    parser.add_argument(
+        "--replay",
+        type=Path,
+        default=None,
+        metavar="TRANSCRIPT",
+        help="score a saved --keep-failed transcript against one scenario offline; "
+        "no agent starts (free pre-check)",
+    )
     args = parser.parse_args(argv)
+    if args.replay is not None:
+        return replay_main(args)
     if args.jobs < 1:
         parser.error("--jobs must be at least 1")
     if args.plugin_dir is not None and not args.plugin_dir.is_dir():

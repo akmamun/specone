@@ -14,6 +14,7 @@ from __future__ import annotations
 import contextlib
 import fnmatch
 import functools
+import itertools
 import os
 import posixpath
 import re
@@ -22,6 +23,7 @@ import subprocess
 import threading
 import time
 import tomllib
+from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -77,6 +79,18 @@ DENYLIST: tuple[str, ...] = (
     "github cli/hosts.yml",
     ".gnupg/",
     ".azure/",
+    # SECRET-MASK-AC03: env files by any name, and cloud and tool token files.
+    "*.env",
+    ".dev.vars",
+    "local.settings.json",
+    "application_default_credentials.json",
+    ".credentials.json",
+    ".codex/auth.json",
+    "composer/auth.json",
+    ".composer/auth.json",
+    # GUARD-GAPS-THREE-AC05: cloud service account key files.
+    "service-account*.json",
+    "*-service-account*.json",
 )
 """The built-in secret list (SECRET-LIST-AC01): name patterns (no `/`) match the
 file name, path patterns (an inner `/`) the path's last parts, folder patterns
@@ -158,7 +172,13 @@ MAX_TEXT_BYTES = 1_000_000
 # The known secret-value formats, each with its kind (SECURITY-CHECKS Glossary):
 # masking joins them into one pattern, `specone audit` reports a match by kind.
 SECRET_VALUE_KINDS: tuple[tuple[str, str], ...] = (
-    ("private-key", r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----.*?-----END [A-Z0-9 ]*-----"),
+    # The block's lazy scan stops at the next BEGIN line, so many BEGIN lines
+    # with no end line stay linear (SECRET-MASK Constraints).
+    (
+        "private-key",
+        r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----(?:(?!-----BEGIN ).)*?"
+        r"-----END [A-Z0-9 ]*-----",
+    ),
     ("aws-access-key", r"\b(?:AKIA|ASIA|AGPA|AIDA|AROA|ANPA)[0-9A-Z]{16}\b"),
     ("github-token", r"\bgh[pousr]_[A-Za-z0-9]{30,}\b"),
     ("github-token", r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
@@ -177,12 +197,96 @@ SECRET_VALUE_RE = re.compile("|".join(pattern for _kind, pattern in SECRET_VALUE
 # name is bounded and has no inner alternation, so matching stays linear on long
 # text (for example `key-key-...`); `_SECRET_NAME_RE` then checks that the name
 # has key, secret, token or password in it. The name stays, the value becomes `***`.
-SECRET_ASSIGN_RE = re.compile(r"""(?<![\w.-])([\w.-]{1,128})(\s*[:=]\s*)(["'])[^"'\r\n]{8,}\3""")
+# The separator may start with the name's closing quote: `"api_key": "..."`
+# (SECRETS-HARDEN-TWO-AC01).
+SECRET_ASSIGN_RE = re.compile(
+    r"""(?<![\w.-])([\w.-]{1,128})(["']?\s*[:=]\s*)(["'])[^"'\r\n]{8,}\3"""
+)
+# The same with a value that holds the other quote or an escaped one. It runs last,
+# so it never hides the start of a value that an older pattern masks. This and the
+# AUDIT-FIXES-AC04 patterns below ask for a secret name themselves, in a bounded
+# look ahead, so a harmless name never takes a secret assignment inside its value.
+_NAME = r"(?<![\w.-])(?=[\w.-]{0,128}?(?i:key|secret|token|password))[\w.-]{1,128}"
+SECRET_ASSIGN_WIDE_RE = re.compile(
+    rf"""({_NAME})(["']?\s*[:=]\s*)(["'])"""
+    r"""(?:(?:\\.|(?!\3)[^\\\r\n]){8,}|(?:(?!\3)[^\r\n]){8,})\3"""
+)
 _SECRET_NAME_RE = re.compile(r"(?i)key|secret|token|password")
 # An unquoted value of 8+ characters up to the next whitespace (CLI-FINDINGS-AC04):
 # `PASSWORD=<value>`, `password: <value>`. It never starts with a quote (the
 # quoted form above) or `*` (already masked). Bounded name, one greedy run: linear.
 SECRET_UNQUOTED_RE = re.compile(r"""(?<![\w.-])([\w.-]{1,128})(\s*[:=][ \t]*)([^\s"'*]\S{7,})""")
+# A `Bearer` token of 16+ token characters (SECRETS-HARDEN-TWO-AC02). Masking
+# only, not an audit kind.
+BEARER_RE = re.compile(r"(?i)\b(bearer[ \t]+)[A-Za-z0-9._~+/-]{16,}=*")
+
+
+# SECRET-MASK-AC01: more value forms, each with a bounded name and no nested
+# repeats, so masking stays linear on long text.
+# A BEGIN line the full-block pattern left has no end line: it stays, the rest goes.
+PRIVATE_KEY_OPEN_RE = re.compile(
+    r"(-----BEGIN [A-Z0-9 ]{0,64}PRIVATE KEY(?: BLOCK)?-----)(\r?\n)?[\s\S]+"
+)
+# `Authorization: Bearer <v>` or `Basic <v>`, any case, the name maybe quoted.
+AUTH_HEADER_RE = re.compile(
+    r"""(?i)(\bauthorization["']?[ \t]*[:=][ \t]*["']?(?:bearer|basic)[ \t]+)[^\s"']{8,}"""
+)
+# A password in a URL, any length, up to the last `@` before the host:
+# `scheme://user:<v>@host`.
+URL_PASSWORD_RE = re.compile(
+    r"(?i)(\b[a-z][a-z0-9+.-]{0,31}://[^\s:/@]{0,256}:)[^\s/]{1,1024}?"
+    r"(?=@[^\s@/]{0,256}(?:[/\s?#]|$))"
+)
+# A quoted name: `"password": "<v>"`, `'api_key': '<v>'`, `'password' => '<v>'`
+# or `["API_KEY"] = "<v>"` (AUDIT-FIXES-AC04); the value may hold the other
+# quote or an escaped quote.
+SECRET_QUOTED_KEY_RE = re.compile(
+    rf"""(["'])({_NAME})\1([ \t]*(?:=>|[:=]|\][ \t]*=)[ \t]*)"""
+    r"""(["'])(?:\\.|(?!\4)[^\\\r\n]){8,}\4"""
+)
+# AUDIT-FIXES-AC04: code assignments on one line, `head` before the value and `q`
+# its quote. A type is one word, one bracket part, `?` and ` | None`, all bounded.
+_TYPE = (
+    r"""&?[\w.]{1,128}(?:\[[^"'\r\n]{0,64}\]|<[^"'\r\n]{0,64}>)?\??"""
+    r"(?: \| (?:None|null|undefined))?"
+)
+_VALUE = r"""(?P<q>["'])(?:\\.|(?!(?P=q))[^\\\r\n]){8,}(?P=q)"""
+# `password: str = "<v>"`, `password := "<v>"`, `var password string = "<v>"`.
+SECRET_TYPED_RE = re.compile(
+    rf"(?P<head>(?:\bvar[ \t]+{_NAME}[ \t]+{_TYPE}|{_NAME}[ \t]*:(?:[ \t]*{_TYPE})?)[ \t]*=[ \t]*)"
+    rf"{_VALUE}"
+)
+# `getenv("API_KEY", "<v>")`, `environ.setdefault(...)`, or a secret name given either call.
+SECRET_DEFAULT_RE = re.compile(
+    rf"""(?P<head>(?:{_NAME}[ \t]*(?::(?:[ \t]*{_TYPE})?[ \t]*)?=[ \t]*(?:os\.)?"""
+    r"""(?:getenv|environ\.setdefault)\([ \t]*["'][\w.-]{1,128}|"""
+    rf"""\b(?:getenv|environ\.setdefault)\([ \t]*["']{_NAME})["'][ \t]*,[ \t]*){_VALUE}"""
+)
+# JSON with its quotes escaped once: `{\"password\": \"<v>\"}`.
+SECRET_ESCAPED_RE = re.compile(
+    rf"""(?P<head>(?P<q>\\["']){_NAME}(?P=q)[ \t]*:[ \t]*)"""
+    r"(?P=q)(?:(?!(?P=q))[^\r\n]){8,}(?P=q)"
+)
+_MASK_CODE = r"\g<head>\g<q>***\g<q>"
+# Every quoted form above but escaped JSON, and these: a default in
+# `os.environ.get("API_KEY", "<v>")`, Go's `const password string = "<v>"` and a type
+# such as `str|None`. The value is only looked at, so a match can start inside the
+# value before it.
+_ANY_TYPE = _TYPE.replace(r" \| ", r" ?\| ?")
+_CALL = r"(?:getenv|environ\.(?:get|setdefault))\([ \t]*"
+SECRET_ANY_RE = re.compile(
+    rf"""(?:(?:{_NAME}[ \t]*(?::(?:[ \t]*{_ANY_TYPE})?[ \t]*)?=[ \t]*(?:os\.)?{_CALL}"""
+    rf"""["'][\w.-]{{1,128}}|\b{_CALL}["']{_NAME})["'][ \t]*,[ \t]*"""
+    rf"""|(?:\b(?:var|const)[ \t]+{_NAME}[ \t]+{_ANY_TYPE}|{_NAME}[ \t]*:(?:[ \t]*{_ANY_TYPE})?)"""
+    rf"""[ \t]*=[ \t]*|(?P<k>["']){_NAME}(?P=k)[ \t]*(?:=>|\][ \t]*=)[ \t]*"""
+    rf"""|{_NAME}["']?\s*[:=]\s*)"""
+    r"""(?=(?P<q>["'])(?P<value>(?:\\.|(?!(?P=q))[^\\\r\n]){8,})(?P=q))"""
+)
+# An XML element: `<password><v></password>`.
+SECRET_XML_RE = re.compile(r"<([\w.-]{1,128})>[^<\r\n]{8,}</\1>")
+# Environment variables whose values are never masked, whatever their names.
+ENV_NOT_MASKED = frozenset({"PWD", "OLDPWD"})
+MIN_SECRET_CHARS = 8
 
 
 def _mask_assign(match: re.Match[str]) -> str:
@@ -201,13 +305,139 @@ def _mask_unquoted(match: re.Match[str]) -> str:
     return f"{name}{sep}***"
 
 
-def mask_secret_values(text: object) -> object:
-    """Replaces secret values with `***` (CLI-FINDINGS-AC01, AC04).
+def _mask_xml(match: re.Match[str]) -> str:
+    """Masks one XML element's text when its name looks secret (SECRET-MASK-AC01)."""
+    name = match.group(1)
+    if not _SECRET_NAME_RE.search(name):
+        return match.group(0)
+    return f"<{name}>***</{name}>"
 
-    Covers private key blocks, common access key and token formats, and
-    quoted values of 8 or more characters, and unquoted values of 8 or more
-    characters up to the next whitespace, assigned to a name that contains
-    `key`, `secret`, `token` or `password` (any case).
+
+def _mask_open_key(match: re.Match[str]) -> str:
+    """Keeps a BEGIN line with no end line and masks the rest (SECRET-MASK-AC01)."""
+    return f"{match.group(1)}{match.group(2) or ''}***"
+
+
+def _secret_env_values() -> list[str]:
+    """The values of secret-named environment variables, longest first (SECRET-MASK-AC01)."""
+    values = {
+        value
+        for name, value in os.environ.items()
+        if name not in ENV_NOT_MASKED
+        and len(value) >= MIN_SECRET_CHARS
+        and _SECRET_NAME_RE.search(name)
+    }
+    return sorted(values, key=len, reverse=True)
+
+
+_Span = tuple[int, int]
+
+
+def _shown(text: str, masks: list[_Span]) -> str:
+    """`text` with each masked span as `***`."""
+    out: list[str] = []
+    end = 0
+    for start, stop in masks:
+        out += [text[end:start], "***"]
+        end = stop
+    return "".join([*out, text[end:]])
+
+
+def _merged(spans: list[_Span]) -> list[_Span]:
+    """Spans in order, with overlapping ones joined."""
+    out: list[_Span] = []
+    for start, stop in sorted(spans):
+        if out and start < out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], stop))
+        else:
+            out.append((start, stop))
+    return out
+
+
+def _in_text(spans: list[_Span], masks: list[_Span]) -> list[_Span]:
+    """Spans of `_shown(text, masks)` as spans of `text`; one that cuts a `***` takes it whole."""
+    at: list[int] = []  # where each `***` starts in the shown text
+    cut = 0
+    for start, stop in masks:
+        at.append(start - cut)
+        cut += stop - start - 3
+
+    def place(pos: int, before: int, side: int) -> int:
+        """`pos` in `text`; inside the `***` before it, that mask's start (0) or end (1)."""
+        if before < 0:
+            return pos
+        past = pos - at[before] - 3
+        return masks[before][side] if past < 0 else masks[before][1] + past
+
+    return [
+        (place(a, bisect_right(at, a) - 1, 0), place(b, bisect_left(at, b) - 1, 1))
+        for a, b in spans
+    ]
+
+
+def _any_values(text: str) -> list[_Span]:
+    """Every quoted value given to a secret name, found in the text as it is (AC04).
+
+    A pass can take a quote or a name that the next value needs (review F4, F9): in
+    `log("token:", user, password="<v>")` the quote after `token:` reads as the start
+    of a value. Here no value hides the next one.
+    """
+    spans = [match.span("value") for match in SECRET_ANY_RE.finditer(text)]
+    for match in SECRET_ESCAPED_RE.finditer(text):
+        spans.append((match.end("head") + 2, match.end() - 2))
+    return spans
+
+
+# The mask passes after the environment values, in order (SECRET-MASK-AC01); the
+# review Action's copy runs the same table (MINOR-CLEANUP-AC05).
+_MASK_PASSES: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], str] | str], ...] = (
+    (SECRET_VALUE_RE, "***"),
+    (PRIVATE_KEY_OPEN_RE, _mask_open_key),
+    (AUTH_HEADER_RE, r"\1***"),
+    (BEARER_RE, r"\1***"),
+    (URL_PASSWORD_RE, r"\1***"),
+    (SECRET_QUOTED_KEY_RE, r"\1\2\1\3\4***\4"),
+    (SECRET_XML_RE, _mask_xml),
+    (SECRET_ASSIGN_RE, _mask_assign),
+    (SECRET_TYPED_RE, _MASK_CODE),
+    (SECRET_DEFAULT_RE, _MASK_CODE),
+    (SECRET_ESCAPED_RE, _MASK_CODE),
+    (SECRET_UNQUOTED_RE, _mask_unquoted),
+    (SECRET_ASSIGN_WIDE_RE, r"\1\2\3***\3"),
+)
+
+
+def _mask_text(text: str) -> str:
+    """Every masking pass, in order (SECRET-MASK-AC01)."""
+    masked = text
+    for value in _secret_env_values():
+        masked = masked.replace(value, "***")
+    # Every mask is a span of `text`, so the last step only adds to them: nothing a
+    # pass masked gets readable again.
+    text, masks = masked, list[_Span]()
+    for pattern, substitute in _MASK_PASSES:
+        spans: list[_Span] = []
+        for match in pattern.finditer(masked):
+            new = match.expand(substitute) if isinstance(substitute, str) else substitute(match)
+            if new != match[0]:
+                head = new.rindex("***")
+                spans.append((match.start() + head, match.end() - (len(new) - head - 3)))
+        if spans:
+            masks = _merged(masks + _in_text(spans, masks))
+            masked = _shown(text, masks)
+    return _shown(text, _merged(masks + _any_values(text)))
+
+
+def mask_secret_values(text: object) -> object:
+    """Replaces secret values with `***` (CLI-FINDINGS-AC01, AC04, SECRET-MASK-AC01).
+
+    Covers private key blocks (a BEGIN line with no end line masks the rest
+    of the text), common access key and token formats, the exact values of
+    environment variables whose names look secret (not `PWD`, `OLDPWD`),
+    `Authorization: Bearer` or `Basic` values, URL passwords, and values of 8
+    or more characters given to a name that contains `key`, `secret`,
+    `token` or `password` (any case): assigned quoted or unquoted, as a
+    quoted key or as an XML element. The name, the user and the host stay.
 
     Args:
         text: The text; any other value is returned unchanged.
@@ -217,9 +447,7 @@ def mask_secret_values(text: object) -> object:
     """
     if not isinstance(text, str):
         return text
-    masked = SECRET_VALUE_RE.sub("***", text)
-    masked = SECRET_ASSIGN_RE.sub(_mask_assign, masked)
-    return SECRET_UNQUOTED_RE.sub(_mask_unquoted, masked)
+    return _mask_text(text)
 
 
 def _path_forms(path: Path) -> list[str]:
@@ -396,14 +624,18 @@ def active(rules: SecretRules) -> Iterator[SecretRules]:
         The rules.
     """
     _ACTIVE.append(rules)
-    _FOLDER_REAL.clear()
-    _MATCHES.clear()
+    _clear_caches()
     try:
         yield rules
     finally:
         _ACTIVE.pop()
-        _FOLDER_REAL.clear()
-        _MATCHES.clear()
+        _clear_caches()
+
+
+def _clear_caches() -> None:
+    """Forgets what one command cached about files and git config."""
+    for cache in (_FOLDER_REAL, _MATCHES, _SHIELDS):
+        cache.clear()
 
 
 def current_rules() -> SecretRules:
@@ -673,13 +905,27 @@ def parse_rules(
     )
 
 
-def find_project(start: str | os.PathLike[str]) -> Path | None:
-    """The nearest folder, from `start` upward, that holds `.specone/config.toml`."""
+def find_project(
+    start: str | os.PathLike[str], known: dict[Path, Path | None] | None = None
+) -> Path | None:
+    """The nearest folder, from `start` upward, that holds `.specone/config.toml`.
+
+    `known` keeps the answer for each folder passed, so a caller with many
+    folders below each other looks at each one once (GUARD-SELF-AC01).
+    """
+    known = {} if known is None else known
     folder = Path(os.path.abspath(os.fspath(start)))
-    for candidate in (folder, *folder.parents):
+    found, passed = None, []
+    for candidate in itertools.chain((folder,), folder.parents):
+        if candidate in known:
+            found = known[candidate]
+            break
+        passed.append(candidate)
         if (candidate / CONFIG_FILE).is_file():
-            return candidate
-    return None
+            found = candidate
+            break
+    known.update(dict.fromkeys(passed, found))
+    return found
 
 
 def load_rules(start: str | os.PathLike[str]) -> SecretRules:
@@ -799,6 +1045,15 @@ def _specone_file(low: list[str], specs_dir: str) -> bool:
     return low[-1] in PROTECTED_NAMES and low[: len(folder)] == folder and len(low) > len(folder)
 
 
+def windows_name(part: str) -> str:
+    """A path part as Windows opens it (SECRETS-HARDEN-TWO-AC04).
+
+    The part up to its first `:` (an NTFS stream such as `::$DATA`), without
+    trailing dots and spaces; the part itself when that leaves nothing.
+    """
+    return part.split(":", 1)[0].rstrip(". ") or part
+
+
 def _plain_name(text: str) -> bool:
     """Whether the built-in list surely misses a path, decided from its text.
 
@@ -807,10 +1062,13 @@ def _plain_name(text: str) -> bool:
     anywhere in the text; anything else takes the full match.
     """
     low = text.lower()
-    name = low.replace("\\", "/").rsplit("/", 1)[-1]
-    if name in ("", ".", "..") or name in _PATH_ENDS or _FOLDER_RE.search(low):
+    if _FOLDER_RE.search(low):
         return False
-    return not _name_hit(name)
+    name = low.replace("\\", "/").rsplit("/", 1)[-1]
+    for form in {name, windows_name(name)}:  # both: the Windows form only adds (AC04)
+        if form in ("", ".", "..") or form in _PATH_ENDS or _name_hit(form):
+            return False
+    return True
 
 
 def secret_match(
@@ -853,11 +1111,28 @@ def _secret_match(path: str | os.PathLike[str], rules: SecretRules, allow: bool)
     parts, inside = _split(path, rules)
     if not parts:
         return None
+    # specone's own files are known by their name as written; the Windows form
+    # (SECRETS-HARDEN-TWO-AC04) is a second check, never a replacement.
+    own = (
+        bool(rules.entries)
+        and inside
+        and _specone_file([p.lower() for p in parts], rules.specs_dir)
+    )
+    hit = _parts_match(parts, inside, own, rules, allow)
+    windows = [windows_name(part) for part in parts]
+    if hit is None and windows != parts:
+        hit = _parts_match(windows, inside, own, rules, allow)
+    return hit
+
+
+def _parts_match(
+    parts: list[str], inside: bool, own: bool, rules: SecretRules, allow: bool
+) -> str | None:
+    """The secret file or path one form of a path's parts names, or None."""
     low = [part.lower() for part in parts]
     hit = _built_in(low, parts)
     if not rules.entries:
         return hit
-    own = inside and _specone_file(low, rules.specs_dir)
     joined = "/".join(low)
     for entry in rules.entries:
         if entry.allow:
@@ -1105,14 +1380,129 @@ def git(root: Path, *args: str) -> bytes | None:
 
 
 def _git(root: Path, *args: str) -> bytes | None:
-    """Runs git once (see `git`)."""
+    """Runs git once (see `git`); a read starts no program the repository names (AC05)."""
     program = find_program("git")
     if program is None:
         return None
-    result = run_quietly([program, "-c", "core.quotepath=off", *args], root)
+    argv = [program, "-c", "core.quotepath=off"]
+    checkout = args[:1] == ("switch",) or args[:2] == ("worktree", "add")
+    if checkout:  # the user asked for it: git runs as if typed by hand
+        argv += args
+        _SHIELDS.clear()  # the new branch may include other config
+    else:
+        shield = _git_shield(program, root)
+        if shield is None:
+            return None
+        argv += [*GIT_READ, *shield, *args]
+        verb = next((arg for arg in args if not arg.startswith("-")), "")
+        if shield and verb in ("status", "diff"):  # git in a submodule reads its own config
+            argv.insert(argv.index(verb, len(argv) - len(args)) + 1, "--ignore-submodules=dirty")
+    result = run_quietly(argv, root)
     if result is None or result[0] != 0:
         return None
     return result[1]
+
+
+# Every read (SECRETS-HARDEN-TWO-AC05): no file monitor, hooks folder or signature program.
+GIT_READ: tuple[str, ...] = (
+    "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
+    "-c", "log.showSignature=false",
+)  # fmt: skip
+_LFS_FILTER = {
+    "clean": ("git-lfs clean -- %f",),
+    "smudge": ("git-lfs smudge -- %f", "git-lfs smudge --skip -- %f"),
+    "process": ("git-lfs filter-process", "git-lfs filter-process --skip"),
+}
+"""What `git lfs install --local` writes; these run from a repository's own config too."""
+_LFS_COMMAND_RE = re.compile(r"\bgit\S*[- ]+lfs\b", re.IGNORECASE)
+_SHIELDS: dict[str, tuple[str, ...]] = {}
+"""The `-c` settings per folder, for one command: cleared by `active`."""
+
+
+def _git_shield(program: str, root: Path) -> tuple[str, ...] | None:
+    """The `-c` settings that turn off the repository's own filters and config hooks.
+
+    A filter command goes back to the user's own value, or to none; then
+    `required` goes off too, so git reads the file as it is. The config is
+    read once per command and folder. None when it cannot be read, or when
+    `-c` cannot turn a filter off (a name with `=`, or a `process` next to
+    the user's `clean`): then no git may run.
+    """
+    if str(root) in _SHIELDS:
+        return _SHIELDS[str(root)]
+    entries = _git_config(program, root)
+    if entries is None:
+        return None
+    filters: dict[str, tuple[bool, str]] = {}
+    users: dict[str, str] = {}
+    settings: dict[str, str] = {}
+    for own, key, value in entries:
+        section, _dot, rest = key.partition(".")
+        name, _dot, variable = rest.rpartition(".")
+        if section == "filter" and variable in _LFS_FILTER:
+            filters[key] = (own, value)
+            if not own:
+                users[key] = value
+        elif own and section == "hook":
+            settings[f"hook.{name}.enabled"] = "false"
+        elif own and key.startswith("lfs.extension.") and variable in ("clean", "smudge"):
+            settings[key] = ""  # Git LFS started some other way, such as by a user's script
+    # git-lfs starts the programs of `lfs.extension.<name>` itself, so no LFS filter runs.
+    extension = any(own and key.startswith("lfs.extension.") for own, key, _value in entries)
+    for key, (own, value) in filters.items():
+        name, _dot, variable = key.rpartition(".")
+        standard = name == "filter.lfs" and value in _LFS_FILTER[variable]
+        safe = users.get(key, "") if own and not standard else value
+        if extension and (name == "filter.lfs" or _LFS_COMMAND_RE.search(safe)):
+            safe = ""
+        elif own and variable == "process" and not safe and users.get(f"{name}.clean"):
+            return None  # git skips the user's `clean` once `process` is set, even empty
+        if safe != value:
+            settings[key] = safe
+            if not safe:
+                settings[f"{name}.required"] = "false"
+    if extension:  # also a user filter this git does not list (before 2.26)
+        settings |= {f"filter.lfs.{variable}": "" for variable in _LFS_FILTER}
+        settings["filter.lfs.required"] = "false"
+    if any("=" in key for key in settings):
+        return None
+    shield = tuple(part for key, value in settings.items() for part in ("-c", f"{key}={value}"))
+    _SHIELDS[str(root)] = shield
+    return shield
+
+
+def _git_config(program: str, root: Path) -> list[tuple[bool, str, str]] | None:
+    """Reads git's config, included files too: (the repository's own, key, value) in order.
+
+    Git before 2.26 has no `--show-scope`; then only the repository's own
+    config is read. `git config --list` starts no program.
+    """
+    if "GIT_CONFIG" in os.environ:  # only `git config` reads that file, so the list is wrong
+        return None
+    listing = [program, "config", "--list", "-z", "--includes"]
+    result = run_quietly([*listing, "--show-scope"], root)
+    scoped = result is not None and result[0] == 0
+    if not scoped:
+        result = run_quietly([*listing, "--local"], root)
+    if result is None or result[0] != 0:
+        return None
+    raw = result[1]
+    if not scoped:  # fails without a config of its own per work tree
+        extra = run_quietly([*listing, "--worktree"], root)
+        raw += extra[1] if extra is not None and extra[0] == 0 else b""
+    try:
+        parts = [os.fsdecode(part) for part in raw.split(b"\0")[:-1]]
+    except UnicodeDecodeError:  # Windows cannot pass such a name back to git
+        return None
+    scopes = parts[::2] if scoped else ["local"] * len(parts)
+    items = parts[1::2] if scoped else parts
+    if len(scopes) != len(items):
+        return None
+    pairs = [item.partition("\n") for item in items]
+    return [
+        (scope not in ("system", "global", "command"), key, value)
+        for scope, (key, _sep, value) in zip(scopes, pairs, strict=True)
+    ]
 
 
 def git_text(root: Path | None, *args: str) -> str | None:

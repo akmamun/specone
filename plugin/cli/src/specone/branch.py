@@ -209,6 +209,17 @@ def _dirty_paths(project: Project) -> list[str]:
     return sorted(set(paths))
 
 
+def _worktree_of(root: Path, name: str) -> str | None:
+    """The path of the worktree that has a branch checked out, or None."""
+    path = None
+    for line in os.fsdecode(git(root, "worktree", "list", "--porcelain") or b"").splitlines():
+        if line.startswith("worktree "):
+            path = line.removeprefix("worktree ")
+        elif line == f"branch refs/heads/{name}":
+            return path
+    return None
+
+
 def run(args: argparse.Namespace, project: Project) -> Result:
     """Runs `specone branch`.
 
@@ -265,6 +276,13 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         flag = {"create": "-c", "switch": None, "reset": "-C"}[action]
         argv = ["switch", *([flag] if flag else []), name]
         if git(root, *argv) is None:
+            holder = _worktree_of(root, name)
+            if holder is not None:
+                raise SpeconeError(
+                    f"git could not switch to {name}: it is checked out in another worktree, "
+                    f"{holder}; work there, or remove that worktree and run "
+                    f"`specone branch {spec_id}` again"
+                )
             raise SpeconeError(
                 f"git could not switch to {name}; commit or stash the conflicting changes, "
                 f"then run `specone branch {spec_id}` again"

@@ -36,6 +36,8 @@ EXPECTED = {
     ("macos-latest", "3.11", "pip", DEP_PATH),
     ("windows-latest", "3.11", "pip", DEP_PATH),
 }
+# The warm job leaves macOS out: ci.yml's own macOS run on main saves that cache.
+WARMED = {setup for setup in EXPECTED if setup[0] != "macos-latest"}
 NOT_IN_WARM = ("unittest", "pytest", "par_tests", "make ", "ruff", "mypy", "coverage", "lint")
 
 
@@ -228,12 +230,12 @@ class CiCacheWorkflowTest(TestCase):
         )
 
     def test_CI_CACHE_AC01_one_job_with_the_ci_cached_matrix(self) -> None:
-        # CI-CACHE-AC01: one job; matrix of exactly ubuntu 3.11 and 3.15, macOS and Windows 3.11.
+        # CI-CACHE-AC01: one job; matrix of exactly ubuntu 3.11 and 3.15 and Windows 3.11, no macOS.
         text = warm_text(self)
         self.assertEqual(len(job_names(text)), 1, f"jobs: {job_names(text)}")
         found = all_cached_setups(text)
         self.assertEqual(len(found), len(set(found)), f"duplicate warm entries: {found}")
-        self.assertEqual(set(found), EXPECTED)
+        self.assertEqual(set(found), WARMED)
 
     def test_CI_CACHE_AC01_checkout_without_credentials_same_pin_as_ci(self) -> None:
         # CI-CACHE-AC01: checkout with persist-credentials: false, the same SHA pin as ci.yml.
@@ -306,8 +308,9 @@ class CiCacheKeysTest(TestCase):
 
     def test_CI_CACHE_AC02_warm_entries_match_ci_cached_setups(self) -> None:
         # CI-CACHE-AC02: one warm entry per ci.yml (runs-on, python-version, cache,
-        # cache-dependency-path), and no warm entry that ci.yml does not cache.
-        ci = set(all_cached_setups(CI.read_text(encoding="utf-8")))
+        # cache-dependency-path) except macOS, and no warm entry that ci.yml does not cache.
+        cached = all_cached_setups(CI.read_text(encoding="utf-8"))
+        ci = {setup for setup in cached if setup[0] != "macos-latest"}
         self.assertTrue(ci, "no setup-python step with cache: pip found in ci.yml")
         warm = all_cached_setups(warm_text(self))
         self.assertEqual(len(warm), len(set(warm)), f"duplicate warm entries: {warm}")

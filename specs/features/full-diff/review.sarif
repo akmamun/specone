@@ -1,0 +1,443 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.29.0",
+          "rules": [
+            {
+              "id": "security/renamed-secret-content-in-diff"
+            },
+            {
+              "id": "spec-compliance/ac01-no-merge-base-on-branch-untested"
+            },
+            {
+              "id": "spec-compliance/full-docs-omit-fallback-and-errors"
+            },
+            {
+              "id": "spec-compliance/full-option-conflict-no-diff-untested"
+            },
+            {
+              "id": "spec-compliance/full-redundant-specone-filter"
+            },
+            {
+              "id": "spec-compliance/full-review-diff-untouched-weak"
+            },
+            {
+              "id": "spec-compliance/full-scope-duplicates-outside-spec-folder"
+            },
+            {
+              "id": "spec-compliance/full-specone-exclusion-untested"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/full-redundant-specone-filter",
+          "level": "warning",
+          "message": {
+            "text": "The extra .specone/ filter repeats not_proof_file."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1651
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "full-redundant-specone-filter",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1651,
+            "ac": "FULL-DIFF-AC02",
+            "summary": "The extra .specone/ filter repeats not_proof_file.",
+            "evidence": "and (p == CONFIG_FILE or not p.startswith(\".specone/\"))",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T13:24:24Z",
+            "fixed_at": "2026-12-07T13:32:24Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "1.2",
+              "commit": "8766360b38fec765b0ef3702f3248b82f9937880",
+              "at": "2026-12-07T13:32:24Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "4c146a2cefe888f397bfefbf8e6df61fe2a892089e5a6ac479404b2225964257"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/full-option-conflict-no-diff-untested",
+          "level": "warning",
+          "message": {
+            "text": "The option-conflict test does not check that no diff file is written."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_full_diff.py"
+                },
+                "region": {
+                  "startLine": 165
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "full-option-conflict-no-diff-untested",
+            "file": "plugin/cli/tests/test_full_diff.py",
+            "line": 165,
+            "ac": "FULL-DIFF-AC03",
+            "summary": "The option-conflict test does not check that no diff file is written.",
+            "evidence": "test_FULL_DIFF_AC03_option_conflicts",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T13:24:24Z",
+            "fixed_at": "2026-12-07T13:32:24Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "1.2",
+              "commit": "8766360b38fec765b0ef3702f3248b82f9937880",
+              "at": "2026-12-07T13:32:24Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "99f1e6ec2b1c15936d088787692634ddbcccaa994c45db8c99c24465eeecb2ea"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/full-specone-exclusion-untested",
+          "level": "warning",
+          "message": {
+            "text": "No .specone/ file other than config.toml is changed, so its exclusion is unproven."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_full_diff.py"
+                },
+                "region": {
+                  "startLine": 112
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "full-specone-exclusion-untested",
+            "file": "plugin/cli/tests/test_full_diff.py",
+            "line": 112,
+            "ac": "FULL-DIFF-AC02",
+            "summary": "No .specone/ file other than config.toml is changed, so its exclusion is unproven.",
+            "evidence": "committed files: src/a.py, .env.local, notes.md, .specone/config.toml",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T13:24:24Z",
+            "fixed_at": "2026-12-07T13:32:24Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "1.2",
+              "commit": "8766360b38fec765b0ef3702f3248b82f9937880",
+              "at": "2026-12-07T13:32:24Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "99f1e6ec2b1c15936d088787692634ddbcccaa994c45db8c99c24465eeecb2ea"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/full-review-diff-untouched-weak",
+          "level": "warning",
+          "message": {
+            "text": "The review diff does not exist before --full runs, so 'unchanged' is not proven."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_full_diff.py"
+                },
+                "region": {
+                  "startLine": 66
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "full-review-diff-untouched-weak",
+            "file": "plugin/cli/tests/test_full_diff.py",
+            "line": 66,
+            "ac": "FULL-DIFF-AC01",
+            "summary": "The review diff does not exist before --full runs, so 'unchanged' is not proven.",
+            "evidence": "before = review_diff.read_bytes() if review_diff.exists() else None",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T13:24:24Z",
+            "fixed_at": "2026-12-07T13:32:24Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "1.2",
+              "commit": "8766360b38fec765b0ef3702f3248b82f9937880",
+              "at": "2026-12-07T13:32:24Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "99f1e6ec2b1c15936d088787692634ddbcccaa994c45db8c99c24465eeecb2ea"
+            }
+          }
+        },
+        {
+          "ruleId": "security/renamed-secret-content-in-diff",
+          "level": "warning",
+          "message": {
+            "text": "A secret file renamed to a harmless name is diffed in full; only the new name is checked (pre-existing in the normal scope too)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1668
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "renamed-secret-content-in-diff",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1668,
+            "ac": "FULL-DIFF-AC02",
+            "summary": "A secret file renamed to a harmless name is diffed in full; only the new name is checked (pre-existing in the normal scope too).",
+            "evidence": "secret = [p for p in changed if secrets.is_secret(PurePosixPath(p).name)]",
+            "verified": false,
+            "cwe": "CWE-200",
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-07T13:35:12Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-20T11:12:36Z"
+            },
+            "baseline": {
+              "file_sha256": "b48ccfb9c164fc66db7482b7c82ad8b6d2cd0515c8fe4b388cd92f569e0ef6cd"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/full-scope-duplicates-outside-spec-folder",
+          "level": "error",
+          "message": {
+            "text": "The full scope repeats workflow._outside_spec_folder with an inline prefix check."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1644
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "full-scope-duplicates-outside-spec-folder",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1644,
+            "ac": "FULL-DIFF-AC02",
+            "summary": "The full scope repeats workflow._outside_spec_folder with an inline prefix check.",
+            "evidence": "own = relative(spec.path.parent, root).rstrip(\"/\") + \"/\"",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T13:35:27Z",
+            "fixed_at": "2026-12-07T13:37:26Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "bd891ff65a02d73ddbdfa6c4dc4dc7a8a43070b9",
+              "at": "2026-12-07T13:37:26Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "eb76fd5d9597690c6fb54069ba400c8ac28a6d50ccc97f9141dbce3f6a307aba"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/full-docs-omit-fallback-and-errors",
+          "level": "warning",
+          "message": {
+            "text": "Docs and --full help leave out the ignored last review, the red-run fallback and the no-base error."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/cli-json.md"
+                },
+                "region": {
+                  "startLine": 51
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "full-docs-omit-fallback-and-errors",
+            "file": "docs/cli-json.md",
+            "line": 51,
+            "ac": "FULL-DIFF-AC01",
+            "summary": "Docs and --full help leave out the ignored last review, the red-run fallback and the no-base error.",
+            "evidence": "the whole branch since it left `main`",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T13:35:27Z",
+            "fixed_at": "2026-12-07T13:37:26Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "bd891ff65a02d73ddbdfa6c4dc4dc7a8a43070b9",
+              "at": "2026-12-07T13:37:26Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "135be41c04c8d1af58927e286efbf821c16b6caafd73513b57ac67faf79de0c4"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac01-no-merge-base-on-branch-untested",
+          "level": "warning",
+          "message": {
+            "text": "The red-run fallback is not tested on the spec's branch with no merge base."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_full_diff.py"
+                },
+                "region": {
+                  "startLine": 83
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac01-no-merge-base-on-branch-untested",
+            "file": "plugin/cli/tests/test_full_diff.py",
+            "line": 83,
+            "ac": "FULL-DIFF-AC01",
+            "summary": "The red-run fallback is not tested on the spec's branch with no merge base.",
+            "evidence": "test_FULL_DIFF_AC01_red_run_fallback_off_branch only",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T13:35:27Z",
+            "fixed_at": "2026-12-07T13:37:26Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "bd891ff65a02d73ddbdfa6c4dc4dc7a8a43070b9",
+              "at": "2026-12-07T13:37:26Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "a2c865dba8567f30bd9280b14f6172236fccc602116bc7c853f96cb0d116b170"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "FULL-DIFF",
+        "last_review": {
+          "commit": "bd891ff65a02d73ddbdfa6c4dc4dc7a8a43070b9",
+          "spec_sha256": "281bb4e0289b2b47a8102f4522049f595e427ed94e6897b3808bb2abb032d71e",
+          "at": "2026-12-07T13:37:26Z",
+          "lenses": {
+            "security": "bd891ff65a02d73ddbdfa6c4dc4dc7a8a43070b9",
+            "spec-compliance": "bd891ff65a02d73ddbdfa6c4dc4dc7a8a43070b9"
+          },
+          "dirty_lenses": [],
+          "task_reviews": {
+            "1.2": "8766360b38fec765b0ef3702f3248b82f9937880"
+          }
+        }
+      }
+    }
+  ]
+}

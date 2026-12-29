@@ -5,11 +5,11 @@
   "lane": "quick",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-25T06:24:38Z",
-    "hash": "0c1df0c60b39efb0c00169f45f742ae93267502f956c6fd85fd04c988239cd24",
+    "at": "2026-12-29T11:51:20Z",
+    "hash": "0dda055615d308b944e5ff6ac96e137e0cc398344fc82e72ebe1fbb5f52d0680",
     "ac_hashes": {
-      "CI-CACHE-AC01": "ac0ffc424e3caefc26dd2ef567d7705ab80a533d1729cf592e271e35e18d3528",
-      "CI-CACHE-AC02": "892c9b5e1c45db90566e536d67c1b83f78a3becd88fc9375472535581226e0b4"
+      "CI-CACHE-AC01": "06b01df7b1b85ba204fc26deeba01233559ee9ad96eac06e203d462f9be0514d",
+      "CI-CACHE-AC02": "c4ac1520443363cbec6811fd55dbb95c6a149fa9fb8a453292182246c8421bc5"
     },
     "hash_version": 2,
     "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
@@ -257,6 +257,154 @@
       "move_index": 18,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "cd plugin/cli && PYTHONPATH=src python3 -m unittest tests.test_ci_cache",
+      "command_sha256": "10378d2d33144cf091cc17ab436108cd138447aaaccf0d9bdf6a9854b5d12212",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": false,
+      "commit": "970381eb5f7abbe8f5410a6db388f11758bc0a06",
+      "dirty": false,
+      "duration_s": 0.025,
+      "started_at": "2026-12-29T11:51:52Z",
+      "output_tail": "/bin/sh: line 0: cd: plugin/cli: No such file or directory\n",
+      "move_index": 24,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "cd plugin/cli && PYTHONPATH=src python3 -m unittest tests.test_ci_cache",
+      "command_sha256": "10378d2d33144cf091cc17ab436108cd138447aaaccf0d9bdf6a9854b5d12212",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": false,
+      "commit": "bee8fc9c97da75cc26b480b9ff0ee1703aab6b8e",
+      "dirty": false,
+      "duration_s": 0.018,
+      "started_at": "2026-12-29T11:51:53Z",
+      "output_tail": "/bin/sh: line 0: cd: plugin/cli: No such file or directory\n",
+      "move_index": 24,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_ci_cache",
+      "command_sha256": "89c9b2a5d6ec8cca882eece60ef04676e4b80356a9a1d97c20001fe5eafdb09f",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bee8fc9c97da75cc26b480b9ff0ee1703aab6b8e",
+      "dirty": true,
+      "duration_s": 0.674,
+      "started_at": "2026-12-29T11:52:06Z",
+      "output_tail": ".F..F.....\n======================================================================\nFAIL: test_CI_CACHE_AC02_warm_entries_match_ci_cached_setups (tests.test_ci_cache.CiCacheKeysTest.test_CI_CACHE_AC02_warm_entries_match_ci_cached_setups)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 318, in test_CI_CACHE_AC02_warm_entries_match_ci_cached_setups\n    self.assertEqual(sorted(set(warm) - ci), [], \"the warm job warms setups ci.yml never reads\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [('macos-latest', '3.11', 'pip', 'requirements-dev.txt')] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n('macos-latest', '3.11', 'pip', 'requirements-dev.txt')\n\n- [('macos-latest', '3.11', 'pip', 'requirements-dev.txt')]\n+ [] : the warm job warms setups ci.yml never reads\n\n======================================================================\nFAIL: test_CI_CACHE_AC01_one_job_with_the_ci_cached_matrix (tests.test_ci_cache.CiCacheWorkflowTest.test_CI_CACHE_AC01_one_job_with_the_ci_cached_matrix)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 238, in test_CI_CACHE_AC01_one_job_with_the_ci_cached_matrix\n    self.assertEqual(set(found), WARMED)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the first set but not the second:\n('macos-latest', '3.11', 'pip', 'requirements-dev.txt')\n\n----------------------------------------------------------------------\nRan 10 tests in 0.021s\n\nFAILED (failures=2)\n",
+      "move_index": 24,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_ci_cache",
+      "command_sha256": "89c9b2a5d6ec8cca882eece60ef04676e4b80356a9a1d97c20001fe5eafdb09f",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bee8fc9c97da75cc26b480b9ff0ee1703aab6b8e",
+      "dirty": false,
+      "duration_s": 0.596,
+      "started_at": "2026-12-29T11:52:09Z",
+      "output_tail": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.017s\n\nOK\n",
+      "move_index": 24,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_ci_cache",
+      "command_sha256": "89c9b2a5d6ec8cca882eece60ef04676e4b80356a9a1d97c20001fe5eafdb09f",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4e27afef486efcb77ffb78b4195a286726020811",
+      "dirty": false,
+      "duration_s": 0.409,
+      "started_at": "2026-12-29T11:52:19Z",
+      "output_tail": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.025s\n\nOK\n",
+      "move_index": 24,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=CI-CACHE",
+      "command_sha256": "1382767f41f66f0864b48891f81fc6660062b2030e7ff7dc1e429719441d17ee",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4e27afef486efcb77ffb78b4195a286726020811",
+      "dirty": true,
+      "duration_s": 2.465,
+      "started_at": "2026-12-29T11:52:39Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-CACHE\"\n==== FAILED cli: tests.test_ci_cache (exit 1) ====\n.F..F.....\n======================================================================\nFAIL: test_CI_CACHE_AC02_warm_entries_match_ci_cached_setups (tests.test_ci_cache.CiCacheKeysTest.test_CI_CACHE_AC02_warm_entries_match_ci_cached_setups)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 318, in test_CI_CACHE_AC02_warm_entries_match_ci_cached_setups\n    self.assertEqual(sorted(set(warm) - ci), [], \"the warm job warms setups ci.yml never reads\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [('macos-latest', '3.11', 'pip', 'requirements-dev.txt')] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n('macos-latest', '3.11', 'pip', 'requirements-dev.txt')\n\n- [('macos-latest', '3.11', 'pip', 'requirements-dev.txt')]\n+ [] : the warm job warms setups ci.yml never reads\n\n======================================================================\nFAIL: test_CI_CACHE_AC01_one_job_with_the_ci_cached_matrix (tests.test_ci_cache.CiCacheWorkflowTest.test_CI_CACHE_AC01_one_job_with_the_ci_cached_matrix)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 238, in test_CI_CACHE_AC01_one_job_with_the_ci_cached_matrix\n    self.assertEqual(set(found), WARMED)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the first set but not the second:\n('macos-latest', '3.11', 'pip', 'requirements-dev.txt')\n\n----------------------------------------------------------------------\nRan 10 tests in 0.166s\n\nFAILED (failures=2)\nFAILED: 1 of 1 modules failed (1 modules, 10 tests, 5 workers (load 47.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 24,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CI-CACHE",
+      "command_sha256": "1382767f41f66f0864b48891f81fc6660062b2030e7ff7dc1e429719441d17ee",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4e27afef486efcb77ffb78b4195a286726020811",
+      "dirty": false,
+      "duration_s": 1.522,
+      "started_at": "2026-12-29T11:52:43Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-CACHE\"\nOK: 1 modules, 10 tests, 5 workers (load 45.3 on 10 CPUs)\n",
+      "move_index": 24,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "653887fafba72de7b4adbd92b3d19b9937415a5a",
+      "duration_s": 1145.88,
+      "started_at": "2026-12-29T13:46:55Z",
+      "output_tail": "36    122     15    86%   225, 282-283, 300, 385-387, 389-391, 396, 398-412, 414-416, 447->439, 459, 475, 517-518, 534, 536-537, 593->591, 595->591, 652\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             138      5     38      4    95%   79->82, 110, 223-224, 226, 231\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5592    253   1552    131    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/guard-self/spec.md: warning forced_move: GUARD-SELF: forced move reviewing -> implementing at 2026-12-29T10:34:31Z by akmamun: Owner: round 4, close F66 to F68 and allow ordinary copies again\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-cost/spec.md: warning forced_move: REVIEW-COST: forced move reviewing -> implementing at 2026-12-28T16:39:24Z by akmamun: Owner: round 4 to add the task field so AC03 re-reviews get only task N findings\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 10 warning(s) in 264 spec(s)\n== evals ==\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/par_tests.py evals/agent evals/ab\nOK: 3 modules, 77 tests, 6 workers\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 26,
+      "proven_by": "GUARD-CLOSE"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "b99bd1324de389447c094aec33e05a6af7cf3938",
+      "duration_s": 500.877,
+      "started_at": "2026-12-29T15:11:27Z",
+      "output_tail": "36    122     15    86%   225, 282-283, 300, 385-387, 389-391, 396, 398-412, 414-416, 447->439, 459, 475, 517-518, 534, 536-537, 593->591, 595->591, 652\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             138      5     38      4    95%   79->82, 110, 223-224, 226, 231\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5592    253   1552    131    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/guard-self/spec.md: warning forced_move: GUARD-SELF: forced move reviewing -> implementing at 2026-12-29T10:34:31Z by akmamun: Owner: round 4, close F66 to F68 and allow ordinary copies again\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-cost/spec.md: warning forced_move: REVIEW-COST: forced move reviewing -> implementing at 2026-12-28T16:39:24Z by akmamun: Owner: round 4 to add the task field so AC03 re-reviews get only task N findings\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 10 warning(s) in 265 spec(s)\n== evals ==\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/par_tests.py evals/agent evals/ab\nOK: 3 modules, 78 tests, 7 workers\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 26,
+      "proven_by": "GUARD-CLOSE"
     }
   ],
   "history": [
@@ -434,28 +582,101 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-29T11:50:51Z",
+      "by": "specone",
+      "note": "AC01, AC02: no macOS entry in cache-warm; ci.yml's own macOS run on main saves that cache, and the extra job took its runner",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-29T11:50:52Z",
+      "by": "specone",
+      "note": "AC01, AC02: no macOS entry in cache-warm; ci.yml's own macOS run on main saves that cache, and the extra job took its runner",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-29T11:51:20Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-29T11:51:49Z",
+      "by": "specone",
+      "note": "plan",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-29T11:51:50Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T11:52:46Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-29T11:54:27Z",
+      "by": "specone",
+      "note": "review clean, sync clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-29T15:21:11Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "24394cbc489ca107c0b7964c1486809572afdd04",
   "previous_ac_hashes": {
-    "CI-CACHE-AC01": "374ca937c9c8ad04e5025c59117abfd3b4c7f9f09a67c0d9d7da50cc09757f7c",
+    "CI-CACHE-AC01": "ac0ffc424e3caefc26dd2ef567d7705ab80a533d1729cf592e271e35e18d3528",
     "CI-CACHE-AC02": "892c9b5e1c45db90566e536d67c1b83f78a3becd88fc9375472535581226e0b4"
   },
   "last_review": {
-    "commit": "e44da3a2a748e23274959faabe381180ee0a00b7",
-    "at": "2026-12-26T06:09:45Z"
+    "commit": "b99bd1324de389447c094aec33e05a6af7cf3938",
+    "at": "2026-12-29T15:21:09Z"
   },
   "knowledge": {
-    "at": "2026-12-26T06:07:54Z",
+    "at": "2026-12-29T14:18:31Z",
     "by": "specone",
-    "summary": null,
-    "nothing_new": true,
-    "reason": "Nothing new: since the last knowledge record only the CI-FAST Precondition line changed (review fix F3, no behavior change); the amended AC01 was built and recorded by CI-QUEUE-LINUX, and patterns/ci-cache.md still describes the cache workflow.",
-    "move_index": 18
+    "summary": "New patterns/ci-cache.md",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 26
   },
   "last_sync": {
-    "commit": "373ee8e3ab611823653ce47980d133fc0ef83bc3",
-    "ac_sha256": "32185f627af96da98c9845f287dd6ed3cf84f1eb57faafd7cd6876b1ed49bfd6",
-    "at": "2026-12-26T06:03:51Z"
-  }
+    "commit": "410a23172d2736ca5ee9a31d5034c8653c973ec1",
+    "ac_sha256": "7a8219634112eb33954c06630745a5532ae10c7d2fe889650cb12d5375ed9376",
+    "at": "2026-12-29T11:54:26Z"
+  },
+  "previous_hash_version": 2
 }

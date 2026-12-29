@@ -5,13 +5,14 @@
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-23T09:41:12Z",
-    "hash": "28963b39ad26bc8e44ba4352f12872e9f29f77934ad027b30450f9c9c4f445f7",
+    "at": "2026-12-29T10:53:01Z",
+    "hash": "2a49ce113dfe1b6d60ad271d3fc8ff894b40a08d257a67e775f8c025e66f553d",
     "ac_hashes": {
       "RELEASE-CHECK-AC01": "6db7426b091e64d5894dd41c1df855b9668b60eb9ab0cfd4ac47701f7cf49009",
       "RELEASE-CHECK-AC02": "0f7fbff401877886599638a99ffa9f698d219f87a017fc6e8ff15184e2f80ba3",
       "RELEASE-CHECK-AC03": "9666a239966510c55eb50b5c6918386c03dda9708c7b6c714e1c4d27cd7147bd",
-      "RELEASE-CHECK-AC04": "88a13aaf8ba0dca657c0f22b8b6e314e36b8d30e40c64ae703f717f566e2c682"
+      "RELEASE-CHECK-AC04": "88a13aaf8ba0dca657c0f22b8b6e314e36b8d30e40c64ae703f717f566e2c682",
+      "RELEASE-CHECK-AC05": "72746ea27cd19e6d3951b6f804c65e42bdd8b4de1f953481cc82f7244d7cbccd"
     },
     "hash_version": 2,
     "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
@@ -242,6 +243,125 @@
       "dirty": false,
       "move_index": 16,
       "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-CHECK",
+      "command_sha256": "318d56fe65d49d28f0b48809dc00e1199ac13b0a0c03fd8b0031994c57977abb",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "764d7248861687709713176a7f2a1c7293806a80",
+      "dirty": false,
+      "duration_s": 19.489,
+      "started_at": "2026-12-29T10:56:30Z",
+      "output_tail": "/security.md` and the `AGENTS.md` template (`plugin/cli/src/specone/templates/AGENTS.md`), then runs `make skills`, which writes the list into every agent and skill and their portable copies. The copies in agents and skills are never edited by hand: the unit tests (`make check`), `dist.py skills --check` and `make dist` fail on a copy that differs (SECRET-RULE-ONE).'\n\n======================================================================\nFAIL: test_RELEASE_CHECK_AC05_fixed_waived_and_accepted_do_not_count (tests.test_release_check.FindingsPart.test_RELEASE_CHECK_AC05_fixed_waived_and_accepted_do_not_count)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_check.py\", line 370, in test_RELEASE_CHECK_AC05_fixed_waived_and_accepted_do_not_count\n    self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : usage: release_check.py [-h] [--bin BIN] [--py PY] [--changelog]\nrelease_check.py: error: unrecognized arguments: --findings\n\n\n======================================================================\nFAIL: test_RELEASE_CHECK_AC05_open_findings_of_changed_reviews_are_named (tests.test_release_check.FindingsPart.test_RELEASE_CHECK_AC05_open_findings_of_changed_reviews_are_named)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_check.py\", line 356, in test_RELEASE_CHECK_AC05_open_findings_of_changed_reviews_are_named\n    self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 1 : usage: release_check.py [-h] [--bin BIN] [--py PY] [--changelog]\nrelease_check.py: error: unrecognized arguments: --findings\n\n\n======================================================================\nFAIL: test_RELEASE_CHECK_AC05_without_an_earlier_tag_it_says_so_and_passes (tests.test_release_check.FindingsPart.test_RELEASE_CHECK_AC05_without_an_earlier_tag_it_says_so_and_passes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_check.py\", line 411, in test_RELEASE_CHECK_AC05_without_an_earlier_tag_it_says_so_and_passes\n    self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : usage: release_check.py [-h] [--bin BIN] [--py PY] [--changelog]\nrelease_check.py: error: unrecognized arguments: --findings\n\n\n======================================================================\nFAIL: test_RELEASE_CHECK_AC01_parts_have_the_ci_commands_in_order (tests.test_release_check.PartsAndOrder.test_RELEASE_CHECK_AC01_parts_have_the_ci_commands_in_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_check.py\", line 156, in test_RELEASE_CHECK_AC01_parts_have_the_ci_commands_in_order\n    self.assertEqual([part[0] for part in got], NAMES)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['che[51 chars]s-stale', 'dist-size', 'changelog', 'release-eval'] != ['che[51 chars]s-stale', 'dist-size', 'changelog', 'findings', 'release-eval']\n\nFirst differing element 7:\n'release-eval'\n'findings'\n\nSecond list contains 1 additional elements.\nFirst extra element 8:\n'release-eval'\n\n  ['check',\n   'mass',\n   'tool-check',\n   'skills-stale',\n   'releases-stale',\n   'dist-size',\n   'changelog',\n+  'findings',\n   'release-eval']\n\n----------------------------------------------------------------------\nRan 22 tests in 18.168s\n\nFAILED (failures=18)\nFAILED: 1 of 1 modules failed (1 modules, 22 tests, 5 workers (load 28.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 22,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-CHECK",
+      "command_sha256": "318d56fe65d49d28f0b48809dc00e1199ac13b0a0c03fd8b0031994c57977abb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9731b7c389a929915aa5eef8c57d4cfa9953cb13",
+      "dirty": false,
+      "duration_s": 29.981,
+      "started_at": "2026-12-29T11:01:12Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-CHECK\"\nOK: 1 modules, 22 tests, 5 workers (load 44.4 on 10 CPUs)\n",
+      "move_index": 22,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-CHECK",
+      "command_sha256": "318d56fe65d49d28f0b48809dc00e1199ac13b0a0c03fd8b0031994c57977abb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "22e5ae95b05cb8b58c558414b0355f7fa0feb6c5",
+      "dirty": false,
+      "duration_s": 23.874,
+      "started_at": "2026-12-29T11:08:45Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-CHECK\"\nOK: 1 modules, 22 tests, 5 workers (load 19.0 on 10 CPUs)\n",
+      "move_index": 24,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-CHECK",
+      "command_sha256": "318d56fe65d49d28f0b48809dc00e1199ac13b0a0c03fd8b0031994c57977abb",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "22e5ae95b05cb8b58c558414b0355f7fa0feb6c5",
+      "dirty": true,
+      "duration_s": 24.554,
+      "started_at": "2026-12-29T11:10:47Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-CHECK\"\n==== FAILED cli: tests.test_release_check (exit 1) ====\n...........FF..........\n======================================================================\nFAIL: test_RELEASE_CHECK_AC05_a_missing_or_bad_file_fails_and_is_named (tests.test_release_check.FindingsPart.test_RELEASE_CHECK_AC05_a_missing_or_bad_file_fails_and_is_named) (file='specs/features/touched/review.sarif', text='{\"version\": \"2.1.0\", \"runs\": [{\"results\": [{\"properties\": {\"id\": \"F1\", \"severity\": \"nit\", \"status\": \"waived\", \"lens\": \"security\", \"slug\": \"slug-f1\", \"summary\": \"s\", \"waiver\": {\"other\": \"po\", \"reason\": \"r\"}}}]}]}')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_check.py\", line 414, in test_RELEASE_CHECK_AC05_a_missing_or_bad_file_fails_and_is_named\n    self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : \n\n======================================================================\nFAIL: test_RELEASE_CHECK_AC05_a_missing_or_bad_file_fails_and_is_named (tests.test_release_check.FindingsPart.test_RELEASE_CHECK_AC05_a_missing_or_bad_file_fails_and_is_named) (file='specs/features/touched/review.sarif', text='{\"version\": \"2.1.0\", \"runs\": [{\"results\": [{\"properties\": {\"id\": \"F1\", \"severity\": \"nit\", \"status\": \"accepted\", \"lens\": \"security\", \"slug\": \"slug-f1\", \"summary\": \"s\", \"other\": {\"by\": \"po\", \"at\": \"2026-01-01T00:00:00Z\"}}}]}]}')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_check.py\", line 414, in test_RELEASE_CHECK_AC05_a_missing_or_bad_file_fails_and_is_named\n    self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : \n\n----------------------------------------------------------------------\nRan 22 tests in 23.676s\n\nFAILED (failures=2)\nFAILED: 1 of 1 modules failed (1 modules, 22 tests, 5 workers (load 35.6 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 24,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-CHECK",
+      "command_sha256": "318d56fe65d49d28f0b48809dc00e1199ac13b0a0c03fd8b0031994c57977abb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3e9fd8277b654b7f6f2497f15403795a98d0b2de",
+      "dirty": false,
+      "duration_s": 14.739,
+      "started_at": "2026-12-29T11:12:29Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-CHECK\"\nOK: 1 modules, 22 tests, 5 workers (load 23.1 on 10 CPUs)\n",
+      "move_index": 24,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "653887fafba72de7b4adbd92b3d19b9937415a5a",
+      "duration_s": 1145.88,
+      "started_at": "2026-12-29T13:46:55Z",
+      "output_tail": "36    122     15    86%   225, 282-283, 300, 385-387, 389-391, 396, 398-412, 414-416, 447->439, 459, 475, 517-518, 534, 536-537, 593->591, 595->591, 652\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             138      5     38      4    95%   79->82, 110, 223-224, 226, 231\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5592    253   1552    131    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/guard-self/spec.md: warning forced_move: GUARD-SELF: forced move reviewing -> implementing at 2026-12-29T10:34:31Z by akmamun: Owner: round 4, close F66 to F68 and allow ordinary copies again\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-cost/spec.md: warning forced_move: REVIEW-COST: forced move reviewing -> implementing at 2026-12-28T16:39:24Z by akmamun: Owner: round 4 to add the task field so AC03 re-reviews get only task N findings\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 10 warning(s) in 264 spec(s)\n== evals ==\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/par_tests.py evals/agent evals/ab\nOK: 3 modules, 77 tests, 6 workers\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 26,
+      "proven_by": "GUARD-CLOSE"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "b99bd1324de389447c094aec33e05a6af7cf3938",
+      "duration_s": 500.877,
+      "started_at": "2026-12-29T15:11:27Z",
+      "output_tail": "36    122     15    86%   225, 282-283, 300, 385-387, 389-391, 396, 398-412, 414-416, 447->439, 459, 475, 517-518, 534, 536-537, 593->591, 595->591, 652\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             138      5     38      4    95%   79->82, 110, 223-224, 226, 231\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5592    253   1552    131    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/guard-self/spec.md: warning forced_move: GUARD-SELF: forced move reviewing -> implementing at 2026-12-29T10:34:31Z by akmamun: Owner: round 4, close F66 to F68 and allow ordinary copies again\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-cost/spec.md: warning forced_move: REVIEW-COST: forced move reviewing -> implementing at 2026-12-28T16:39:24Z by akmamun: Owner: round 4 to add the task field so AC03 re-reviews get only task N findings\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 10 warning(s) in 265 spec(s)\n== evals ==\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/par_tests.py evals/agent evals/ab\nOK: 3 modules, 78 tests, 7 workers\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 26,
+      "proven_by": "GUARD-CLOSE"
     }
   ],
   "history": [
@@ -399,24 +519,115 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-29T10:44:04Z",
+      "by": "specone",
+      "note": "AC05 new: make release-check fails while a spec of the release has an open finding",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-29T10:44:04Z",
+      "by": "specone",
+      "note": "AC05 new: make release-check fails while a spec of the release has an open finding",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-29T10:53:01Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-29T10:54:44Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-29T10:55:39Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T11:03:38Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T11:08:44Z",
+      "by": "specone",
+      "note": "review round 1: test and code nits",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T11:12:44Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-29T11:14:41Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-29T15:20:59Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "59725b725882437a423264526fb2fa55d281349d",
-    "at": "2026-12-24T02:06:16Z"
+    "commit": "b99bd1324de389447c094aec33e05a6af7cf3938",
+    "at": "2026-12-29T15:20:56Z"
   },
   "previous_ac_hashes": {
-    "RELEASE-CHECK-AC01": "34671feca08dd92e99235d32056a13283d19c32d8f5dd55f70cc8c2a437f11ab",
-    "RELEASE-CHECK-AC02": "e6b2c81736efbd4a3888ad3dc528854d9c3e7f061f099d3ced87b497579e96c3",
+    "RELEASE-CHECK-AC01": "6db7426b091e64d5894dd41c1df855b9668b60eb9ab0cfd4ac47701f7cf49009",
+    "RELEASE-CHECK-AC02": "0f7fbff401877886599638a99ffa9f698d219f87a017fc6e8ff15184e2f80ba3",
     "RELEASE-CHECK-AC03": "9666a239966510c55eb50b5c6918386c03dda9708c7b6c714e1c4d27cd7147bd",
     "RELEASE-CHECK-AC04": "88a13aaf8ba0dca657c0f22b8b6e314e36b8d30e40c64ae703f717f566e2c682"
   },
   "knowledge": {
-    "at": "2026-12-24T01:16:16Z",
+    "at": "2026-12-29T14:18:34Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
-    "move_index": 16
-  }
+    "reason": "the release check is described in CONTRIBUTING.md; no code pattern to add",
+    "move_index": 26
+  },
+  "previous_hash_version": 2
 }

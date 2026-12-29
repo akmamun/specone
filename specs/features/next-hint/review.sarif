@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.21.0",
+          "rules": [
+            {
+              "id": "security/next-line-command-source-unstated"
+            },
+            {
+              "id": "spec-compliance/design-approach-human-step-stale"
+            },
+            {
+              "id": "spec-compliance/design-keeps-dropped-ac02-text"
+            },
+            {
+              "id": "spec-compliance/portable-human-step-uses-bang"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "security/next-line-command-source-unstated",
+          "level": "note",
+          "message": {
+            "text": "The new Next rule allows `! <command>` as the last line (a hint that switches the input box to shell mode) without saying again that the command must be the `cli_command` from `specone next`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/fix/SKILL.md"
+                },
+                "region": {
+                  "startLine": 243
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "next-line-command-source-unstated",
+            "file": "plugin/skills/fix/SKILL.md",
+            "line": 243,
+            "ac": "NEXT-HINT-AC01",
+            "summary": "The new Next rule allows `! <command>` as the last line (a hint that switches the input box to shell mode) without saying again that the command must be the `cli_command` from `specone next`.",
+            "evidence": "The closing rule in all 12 copies says '`! <command>` for a human step'; the sentence before it (fix/SKILL.md:233-236) limits the shown command to `cli_command`.",
+            "verified": false,
+            "cwe": "CWE-77",
+            "fix": "Write `! <cli_command from specone next>` instead of `! <command>` in the closing rule.",
+            "status": "fixed",
+            "first_seen": "2026-12-13T18:53:44Z",
+            "fixed_at": "2026-12-13T18:59:27Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "bf7c26c25537c08b2579f27b405e6fd3dfc36c9b",
+              "at": "2026-12-13T18:59:27Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "26734345faf5accc8da6cdc1e2841bf06cdc49620c14b1e7fc85897cf582bc29"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/portable-human-step-uses-bang",
+          "level": "error",
+          "message": {
+            "text": "For a human step, the portable copies tell the agent to put `! <command>` on the Next line, but AC01 says to use the bare command outside Claude Code, and the test asserts the `!` form for the portable copies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/templates/skills/specone-status/SKILL.md"
+                },
+                "region": {
+                  "startLine": 83
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "portable-human-step-uses-bang",
+            "file": "plugin/cli/src/specone/templates/skills/specone-status/SKILL.md",
+            "line": 83,
+            "ac": "NEXT-HINT-AC01",
+            "summary": "For a human step, the portable copies tell the agent to put `! <command>` on the Next line, but AC01 says to use the bare command outside Claude Code, and the test asserts the `!` form for the portable copies.",
+            "evidence": "specone-status/SKILL.md:82-83 and the other 5 portable templates say '`! <command>` for a human step'; AC01: '`! <command>` in Claude Code, the bare command elsewhere'; test_next_hint.py:49 asserts '`! <command>`' for every copy.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-13T18:54:03Z",
+            "fixed_at": "2026-12-13T18:59:54Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "bf7c26c25537c08b2579f27b405e6fd3dfc36c9b",
+              "at": "2026-12-13T18:59:54Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "9886165abb56b33980534ea02915862f86f94d0a7c3e349df7d73427e3678cc1"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/design-keeps-dropped-ac02-text",
+          "level": "warning",
+          "message": {
+            "text": "Design still has text that only the dropped AC02 needed: the Rejected alternatives about evals/hint tests and fixtures, and the claude -p stream-json Stack check row."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/next-hint/design.md"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "design-keeps-dropped-ac02-text",
+            "file": "specs/features/next-hint/design.md",
+            "line": 11,
+            "ac": null,
+            "summary": "Design still has text that only the dropped AC02 needed: the Rejected alternatives about evals/hint tests and fixtures, and the claude -p stream-json Stack check row.",
+            "evidence": "design.md:11 Rejected line; design.md:36 claude -p stream-json row; spec History says AC02 was dropped.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-13T18:54:03Z",
+            "fixed_at": "2026-12-13T19:02:27Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "7ec0c3f49be02089614aff2439f91dfe9f3fc928",
+              "at": "2026-12-13T19:02:27Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "0ad59e18f8a73d9e04b52890ae8edceff5cab8e1914a7c43268a60d68a997d53"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/design-approach-human-step-stale",
+          "level": "note",
+          "message": {
+            "text": "The design Approach describes <text> as only `/specone:...` or `! <command>`, without the portable `specone-<name>` form or the bare cli_command outside Claude Code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/next-hint/design.md"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "design-approach-human-step-stale",
+            "file": "specs/features/next-hint/design.md",
+            "line": 9,
+            "ac": "NEXT-HINT-AC01",
+            "summary": "The design Approach describes <text> as only `/specone:...` or `! <command>`, without the portable `specone-<name>` form or the bare cli_command outside Claude Code.",
+            "evidence": "design.md:9 vs AC01 and plugin/skills/fix/SKILL.md closing rule.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-13T18:59:54Z",
+            "fixed_at": "2026-12-13T19:02:27Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "7ec0c3f49be02089614aff2439f91dfe9f3fc928",
+              "at": "2026-12-13T19:02:27Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "0ad59e18f8a73d9e04b52890ae8edceff5cab8e1914a7c43268a60d68a997d53"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "NEXT-HINT",
+        "last_review": {
+          "commit": "3315bfb4713931f5723eff391ebc9b8bc6495b46",
+          "spec_sha256": "73c925cf10375495ceb9a77208fc17e0f5949e91d82351b2d5fe42f2f3df63a3",
+          "ac_sha256": "88aa43533ab44fe53e7e75d5b7d2ca5e7c10e8a10dbb1beb1eea0762619d3c51",
+          "at": "2026-12-14T00:11:57Z",
+          "lenses": {
+            "security": "3315bfb4713931f5723eff391ebc9b8bc6495b46",
+            "spec-compliance": "3315bfb4713931f5723eff391ebc9b8bc6495b46"
+          },
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

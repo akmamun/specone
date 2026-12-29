@@ -1,0 +1,348 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.34.0",
+          "rules": [
+            {
+              "id": "security/guard-launcher-tamper"
+            },
+            {
+              "id": "security/hook-dir-symlink-followed"
+            },
+            {
+              "id": "spec-compliance/copilot-powershell-mapping-unused"
+            },
+            {
+              "id": "spec-compliance/hook-folder-not-dir-untested"
+            },
+            {
+              "id": "spec-compliance/host-force-refusal-terminal-only"
+            },
+            {
+              "id": "spec-compliance/status-owner-step-never-run-rule"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/status-owner-step-never-run-rule",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The status skill shows owner commands but lacks the AC05 rule (show the Next: line again, never offer/agree/ask to run approve or waive, re-read the target): it does not point to questions.md **Owner steps**."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/status/SKILL.md"
+                },
+                "region": {
+                  "startLine": 102
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "status-owner-step-never-run-rule",
+            "file": "plugin/skills/status/SKILL.md",
+            "line": 102,
+            "ac": "OWNER-INPUT-AC05",
+            "summary": "The status skill shows owner commands but lacks the AC05 rule (show the Next: line again, never offer/agree/ask to run approve or waive, re-read the target): it does not point to questions.md **Owner steps**.",
+            "evidence": "plugin/skills/status/SKILL.md:102-103 says only 'A human-only step (approve, developer review, a waive) is shown this way; never offer to run it.' and names no questions.md; NeverRunAC05 tests only fix, spec and security.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T11:46:55Z",
+            "seen_commit": "e2845895c7c132f8ee66659f4611c1c0775c1e58",
+            "fixed_at": "2026-12-27T11:49:33Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "432b0e3f7423d21b75168300fd3637f26f3a4b96",
+              "at": "2026-12-27T11:49:33Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ad3b5d342d7d486abaa8bb689c0c8ee83de6cb4605eb7e46330c856cd5eaca84"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/copilot-powershell-mapping-unused",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "HOST_SHELLS maps Copilot's powershell toolName, but init writes a Copilot hook with only a bash command and the docs say Copilot CLI on Windows PowerShell is not guarded; no AC requires it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3050
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "copilot-powershell-mapping-unused",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3050,
+            "ac": null,
+            "summary": "HOST_SHELLS maps Copilot's powershell toolName, but init writes a Copilot hook with only a bash command and the docs say Copilot CLI on Windows PowerShell is not guarded; no AC requires it.",
+            "evidence": "guard.py:3050 copilot map has 'powershell': 'PowerShell'; guard_hook_entry has no powershell key; no test sends a powershell payload.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T11:46:55Z",
+            "seen_commit": "e2845895c7c132f8ee66659f4611c1c0775c1e58",
+            "fixed_at": "2026-12-27T11:49:33Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "432b0e3f7423d21b75168300fd3637f26f3a4b96",
+              "at": "2026-12-27T11:49:33Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "311858e2f5405af91cbcd2dd73d1e951bcedba3d5362a9deecb9d56234430483"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/host-force-refusal-terminal-only",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "With --host, refusals for `--force` and gh PR approval are left out of the host form, so they always say to run the command in a terminal, even in hosts with verified `!` shell mode."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2870
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "host-force-refusal-terminal-only",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2870,
+            "ac": "OWNER-INPUT-AC06",
+            "summary": "With --host, refusals for `--force` and gh PR approval are left out of the host form, so they always say to run the command in a terminal, even in hosts with verified `!` shell mode.",
+            "evidence": "guard.py:2870 `if host is not None and name not in (\"--force\", GH_REVIEW, GH_API):` then lines 2874-2878 return 'Ask the owner to run it themselves in a terminal'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T11:46:55Z",
+            "seen_commit": "334770f8ca0ab4705950efc852f22af7b8f6fadd",
+            "fixed_at": "2026-12-29T10:48:40Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:40Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c4c48864be8775aabc4c741a3cf6c604ff917e6b3738b54709a5cf651194960d"
+            }
+          }
+        },
+        {
+          "ruleId": "security/guard-launcher-tamper",
+          "level": "warning",
+          "message": {
+            "text": "The Codex, Copilot CLI and Gemini CLI hook still runs the project launcher; the guard now refuses direct agent writes to it, but a write form the guard does not read can still replace it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/init.py"
+                },
+                "region": {
+                  "startLine": 1154
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Owner steps ignore a changed launcher, the pull request diff is the control",
+              "properties": {
+                "type": "accepted-risk"
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "guard-launcher-tamper",
+            "file": "plugin/cli/src/specone/init.py",
+            "line": 1154,
+            "ac": null,
+            "summary": "The Codex, Copilot CLI and Gemini CLI hook still runs the project launcher; the guard now refuses direct agent writes to it, but a write form the guard does not read can still replace it.",
+            "evidence": "init.py:1154-1159; direct writes refused at guard.py:2312-2367 (GUARD-SELF); docs/security.md lists the forms that pass. By reading only.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "waived",
+            "first_seen": "2026-12-27T11:46:55Z",
+            "seen_commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "Owner steps ignore a changed launcher, the pull request diff is the control",
+              "type": "accepted-risk",
+              "at": "2026-12-29T11:09:16Z"
+            },
+            "baseline": {
+              "file_sha256": "8d70fc8292871b9ec5d3cfdfbb1792b12221dc20bbdf5f52ae990b9883f6171c"
+            }
+          }
+        },
+        {
+          "ruleId": "security/hook-dir-symlink-followed",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Only the Codex hook folder is checked for symlinks; a symlinked .gemini or .github/hooks makes init create or update a settings file outside the project."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/init.py"
+                },
+                "region": {
+                  "startLine": 1179
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "hook-dir-symlink-followed",
+            "file": "plugin/cli/src/specone/init.py",
+            "line": 1179,
+            "ac": "OWNER-INPUT-AC06",
+            "summary": "Only the Codex hook folder is checked for symlinks; a symlinked .gemini or .github/hooks makes init create or update a settings file outside the project.",
+            "evidence": "init.py:1179 checks unsafe_directory only for codex; apply_plan (init.py:1780-1789) checks only .codex/ paths before mkdir and open.",
+            "verified": false,
+            "cwe": "CWE-59",
+            "fix": "Check every folder of the hook file path below the root for all three tools, in plan and in apply_plan.",
+            "status": "fixed",
+            "first_seen": "2026-12-27T11:46:55Z",
+            "seen_commit": "e2845895c7c132f8ee66659f4611c1c0775c1e58",
+            "fixed_at": "2026-12-27T11:49:34Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "432b0e3f7423d21b75168300fd3637f26f3a4b96",
+              "at": "2026-12-27T11:49:34Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "aa04189a947bf37148520460d99ff76437ec730d711a44796debaf1611db0df6"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/hook-folder-not-dir-untested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The new AC06 And line covers a hook folder that is 'a symlink or not a real folder', but the test only uses symlinks, so the not-a-real-folder case (for example a regular file at .gemini) is never tested."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_owner_input_guard.py"
+                },
+                "region": {
+                  "startLine": 285
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "hook-folder-not-dir-untested",
+            "file": "plugin/cli/tests/test_owner_input_guard.py",
+            "line": 285,
+            "ac": "OWNER-INPUT-AC06",
+            "summary": "The new AC06 And line covers a hook folder that is 'a symlink or not a real folder', but the test only uses symlinks, so the not-a-real-folder case (for example a regular file at .gemini) is never tested.",
+            "evidence": "test_owner_input_guard.py:291-298 only creates symlinks for .gemini, .github/hooks and .codex; no test writes a regular file where a hook folder should be. The code handles it through codex_agents.unsafe_directory (codex_agents.py:74), which returns true when the path is not a directory.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T12:54:45Z",
+            "seen_commit": "334770f8ca0ab4705950efc852f22af7b8f6fadd",
+            "fixed_at": "2026-12-29T10:48:40Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:40Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "abe9c8793edf483cfc7f6880310c395a7d3fdfffcf5c55a6a284f4f0313d5248"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "OWNER-INPUT",
+        "last_review": {
+          "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+          "spec_sha256": "f9475ee4ecc131e17859961572d05497719434792fd58dbdf53e6d02e197c082",
+          "ac_sha256": "078f7f36f3cb9015fe4dea36f07803a7e7ea11cc1a8340b35a1e858cb4c94ce1",
+          "at": "2026-12-29T10:48:41Z",
+          "lenses": {
+            "spec-compliance": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+            "security": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

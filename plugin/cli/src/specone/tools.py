@@ -20,6 +20,7 @@ This module defines no `register`: it is not a command; `init` uses it.
 
 from __future__ import annotations
 
+import base64
 import contextlib
 import hashlib
 import json
@@ -55,6 +56,15 @@ CHECKED = "2026-12-01"
 # copy ships each named file in its own `references/` folder (Agent Skills).
 PLUGIN_FILE_RE = re.compile(rb"\$\{CLAUDE_PLUGIN_ROOT\}/((?:agents|templates)/[A-Za-z0-9._-]+)")
 REFERENCES = "references"
+# QUESTIONS-ONCE-AC01: a file of another plugin skill, named as
+# `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/<f>`, is `../specone-<skill>/<f>` in a copy,
+# because init writes every `specone-*` copy side by side.
+SKILL_FILE_RE = re.compile(rb"\$\{CLAUDE_PLUGIN_ROOT\}/skills/([A-Za-z0-9_-]+)/")
+# The plugin names that file in code form (a `${...}` target is no repo link);
+# the copy's relative path resolves, so it becomes a Markdown link there.
+# Claude Code fills the variable in SKILL.md only, so a part file says where that folder is.
+PART_NOTE = b"Here `${CLAUDE_PLUGIN_ROOT}` is `../..` from this file's folder.\n\n"
+SIBLING_CODE_RE = re.compile(rb"`(\.\./specone-[A-Za-z0-9_-]+/[A-Za-z0-9._-]+)`")
 # Tools whose docs say they also read `.claude/skills/` (research note section 5).
 READS_CLAUDE_SKILLS = ("cursor", "copilot", "cline", "opencode")
 
@@ -465,7 +475,19 @@ def owner_only(path: Path) -> bool:
     Returns:
         True when its front matter turns model invocation off.
     """
-    head = path.read_text(encoding="utf-8").split("\n---\n", 1)[0]
+    return owner_only_text(path.read_text(encoding="utf-8"))
+
+
+def owner_only_text(text: str) -> bool:
+    """Tells whether a `SKILL.md` text turns model invocation off (`owner_only`).
+
+    Args:
+        text: The skill file's text.
+
+    Returns:
+        True when its front matter has `disable-model-invocation: true`.
+    """
+    head = text.split("\n---\n", 1)[0]
     return "\ndisable-model-invocation: true\n" in f"{head}\n"
 
 
@@ -498,7 +520,9 @@ def render_portable(skill_dir: Path) -> dict[str, bytes]:
     it is. Each plugin file the skill names as
     `${CLAUDE_PLUGIN_ROOT}/agents/<file>` or `.../templates/<file>` is added
     as `references/<file>`, because outside the plugin that variable is not
-    filled in (INSTALL-ANY-TOOL-AC02).
+    filled in (INSTALL-ANY-TOOL-AC02). A file of another skill, named as
+    `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/<file>`, becomes the sibling link
+    `../specone-<skill>/<file>` in `SKILL.md` and its parts (QUESTIONS-ONCE-AC01).
 
     Args:
         skill_dir: A folder `plugin/skills/<skill>/`.
@@ -541,11 +565,18 @@ def render_portable(skill_dir: Path) -> dict[str, bytes]:
                 lines[i] = f"name: {PREFIX}{skill_dir.name}".encode()
                 break
         body = _portable_commands(skill_dir.parent, b"\n".join(lines))
-        files["SKILL.md"] = RENAME_SENTENCE_RE.sub(lambda _m: PORTABLE_RULE, body)
+        body = RENAME_SENTENCE_RE.sub(lambda _m: PORTABLE_RULE, body)
+        files["SKILL.md"] = _sibling_links(body)
         for name in [n for n in own if n.endswith(".md") and n != "SKILL.md"]:
-            # The skill's own parts read on demand name commands the same way.
-            files[name] = _portable_commands(skill_dir.parent, files[name])
+            # The skill's own parts read on demand name commands and files the same way.
+            part = _portable_commands(skill_dir.parent, files[name].replace(PART_NOTE, b""))
+            files[name] = _sibling_links(part)
     return dict(sorted(files.items()))
+
+
+def _sibling_links(text: bytes) -> bytes:
+    """Turns `${CLAUDE_PLUGIN_ROOT}/skills/<s>/<f>` into a link to `../specone-<s>/<f>`."""
+    return SIBLING_CODE_RE.sub(rb"[\1](\1)", SKILL_FILE_RE.sub(rb"../specone-\1/", text))
 
 
 RELEASES_FILE = "skill-releases.json"
@@ -561,7 +592,8 @@ def load_releases(path: Path) -> dict[str, list[ReleaseMap]]:
     Returns:
         Skill name to its per-release maps of relative POSIX path to SHA-256;
         `{}` when the file is missing, unreadable, not JSON or the wrong shape,
-        so no copy counts as untouched (SKILL-UPGRADE-AC02).
+        so no copy counts as untouched (SKILL-UPGRADE-AC02). A value may be a
+        number: its place in the `#` list, which holds each hash once, in base64.
     """
     try:
         data = json.loads(path.read_bytes().decode("utf-8"))
@@ -569,10 +601,21 @@ def load_releases(path: Path) -> dict[str, list[ReleaseMap]]:
         return {}
     if not isinstance(data, dict):
         return {}
+    table = data.pop("#", [])
+    if not isinstance(table, list):
+        return {}
+    try:
+        numbered = {n: base64.b64decode(f"{h}=", validate=True).hex() for n, h in enumerate(table)}
+    except ValueError:
+        return {}
     for maps in data.values():
         if not isinstance(maps, list):
             return {}
         for release in maps:
+            if isinstance(release, dict):
+                for name, value in release.items():
+                    if type(value) is int:
+                        release[name] = numbered.get(value)
             if not isinstance(release, dict) or not all(
                 isinstance(v, str) for v in release.values()
             ):

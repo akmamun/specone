@@ -93,6 +93,13 @@ SAMPLES = (
     "TOKEN=***",
     "plain text without any secret",
     "",
+    # SECRET-MASK-AC01: quoted keys, XML, Authorization, URL passwords, a key with no end line.
+    '{"password": "FAKEPASS' + 'VALUE1"}',
+    "<password>hunter2" + "hunter2</password>",
+    "Authorization: Bearer abcdefgh" + "ijklmnop1234",
+    "postgres://app:p4ss" + "@db/app",
+    "-----BEGIN RSA PRIVATE KEY-----\nabcdefgh\nijklmnop\n",
+    "port: 54321234",
 )
 
 
@@ -513,9 +520,10 @@ class BoundedPatternsTest(unittest.TestCase):
         crafted = "*a" * 8 + "b"
         secrets.use_entries([crafted, "/" + crafted, "a" * 257])
         self.addCleanup(secrets.use_entries, [])
-        started = time.monotonic()
+        started = time.perf_counter()
         self.assertFalse(secrets.is_secret("x/" + "a" * 50 + "/" + "a" * 50))
-        self.assertLess(time.monotonic() - started, 0.5)
+        # TEST-HYGIENE-AC02: a 10 s floor, whatever the machine.
+        self.assertLess(time.perf_counter() - started, 10)
         self.assertTrue(secrets.is_secret("a" * 20 + "b"))
         self.assertFalse(secrets.is_secret("a" * 257))
 
@@ -623,6 +631,54 @@ class ReadmeTest(unittest.TestCase):
             "review/README.md has no sentence saying a request holds one AC's text, "
             "its spec's changed hunks, the linked test files and the stack summary",
         )
+
+
+class SecretsHardenTwoTest(unittest.TestCase):
+    """SECRETS-HARDEN-TWO: the Action masks and matches as the CLI does."""
+
+    KEY_HEAD = "-----BEGIN RSA " + "PRIVATE KEY-----"
+
+    def masks(self) -> list[tuple[str, str]]:
+        value = "abcd1234efgh5678"
+        return [
+            (f'{{"api_key": "{value}"}}', '{"api_key": "***"}'),  # AC01
+            (f'{{"name": "{value}"}}', f'{{"name": "{value}"}}'),
+            (f"{{'auth_token': '{value}'}}", "{'auth_token': '***'}"),
+            ("Authorization: Bearer abcdefgh12345678xyz", "Authorization: Bearer ***"),  # AC02
+            ("sent Bearer abcdefgh12345678xyz", "sent Bearer ***"),
+            ('f"Bearer {token}"', 'f"Bearer {token}"'),
+            (f"{self.KEY_HEAD}\nMIIabcdefgh\n", f"{self.KEY_HEAD}\n***"),  # AC03
+            (f"{self.KEY_HEAD}\nab\n", f"{self.KEY_HEAD}\n***"),
+            (f"{self.KEY_HEAD}\nProc-Type: 4\n\nMIIE\n", f"{self.KEY_HEAD}\n***"),
+            (f"-{self.KEY_HEAD}\n-MIIabcdefgh\n-QUJD\n", f"-{self.KEY_HEAD}\n***"),
+            # review finding action-test-lacks-json-escape-case
+            (f'{{"k": "{self.KEY_HEAD}\\nMIIEvQIB\\nab"}}', f'{{"k": "{self.KEY_HEAD}***'),
+            (f"x {self.KEY_HEAD}", f"x {self.KEY_HEAD}"),
+            ("the bearer\nauthenticationmechanisms", "the bearer\nauthenticationmechanisms"),
+        ]
+
+    def test_SECRETS_HARDEN_TWO_AC01_action_masks_like_the_cli(self) -> None:
+        # covers: SECRETS-HARDEN-TWO-AC02, SECRETS-HARDEN-TWO-AC03
+        from specone_review import secrets
+
+        cli = _load_cli_secrets()
+        for text, want in self.masks():
+            with self.subTest(text=text):
+                self.assertEqual(secrets.mask_secret_values(text), want)
+                self.assertEqual(cli.mask_secret_values(text), want)
+
+    def test_SECRETS_HARDEN_TWO_AC04_action_matches_windows_forms_like_the_cli(self) -> None:
+        from specone_review import secrets
+
+        cli = _load_cli_secrets()
+        samples = {".env::$DATA": True, ".env:x": True, "server.pem.": True,
+                   "server.pem ": True, ".ssh./id_rsa": True, "notes.txt::$DATA": False,
+                   "README.md.": False, "backup:server.pem": True,
+                   "keys/a:b.key": True}  # fmt: skip
+        for path, want in samples.items():
+            with self.subTest(path=path):
+                self.assertEqual(secrets.is_secret(path), want)
+                self.assertEqual(cli.is_secret(path), want)
 
 
 if __name__ == "__main__":

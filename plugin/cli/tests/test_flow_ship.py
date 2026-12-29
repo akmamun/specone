@@ -394,6 +394,72 @@ class PrCommandTests(unittest.TestCase):
         self.assertIn("GraphQL: fake create failure (createPullRequest)", out)
         self.assertIn("gh pr create", flat(out))
 
+    def test_FLOW_SHIP_AC02_linked_pr_md_is_refused(self) -> None:
+        # FLOW-SHIP-AC02: a pr.md that is a link cannot be read: nothing outside
+        # the project reaches the pull request.
+        outside = self.tmp / "outside.txt"
+        outside.write_text("OUTSIDE-MARKER\nmore\n", encoding="utf-8")
+        pr_md = self.root / spec_rel(SPEC_ID, "pr.md")
+        pr_md.unlink()
+        pr_md.symlink_to(outside)
+        code, out = self.run_pr()
+        self.assertEqual(code, 1, out)
+        self.assertIn("cannot read specs/features/demo/pr.md", out)
+        self.assertNotIn("OUTSIDE-MARKER", out)
+        self.assert_nothing_pushed()
+
+    def test_FLOW_SHIP_AC02_unreadable_pr_md_is_a_clear_error(self) -> None:
+        # FLOW-SHIP-AC02: a pr.md that is not UTF-8 or over 1 MB cannot be read.
+        for name, data in {"not UTF-8": b"Title \xff\n", "too large": b"x" * 1_000_001}.items():
+            with self.subTest(name):
+                (self.root / spec_rel(SPEC_ID, "pr.md")).write_bytes(data)
+                code, out = self.run_pr()
+                self.assertEqual(code, 1, out[:500])
+                self.assertIn("cannot read specs/features/demo/pr.md", out[:500])
+                self.assertNotIn("internal error", out[:500])
+                self.assert_nothing_pushed()
+
+    def test_FLOW_SHIP_AC02_title_and_body_are_masked(self) -> None:
+        # FLOW-SHIP-AC02 with SECRET-MASK-AC01: no secret value in the title or body.
+        value = "hunter2" * 2
+        self.write_pr_md(f"Set password={value}\n\nUses api_key={value} now\n")
+        code, out = self.run_pr()
+        self.assertEqual(code, 0, out)
+        create = self.creates()[0]
+        self.assertEqual(self.arg(create["argv"], "--title"), "Set password=***")
+        self.assertEqual(create["body"].strip(), "Uses api_key=*** now")
+
+    def test_FLOW_SHIP_AC02_commands_by_hand_use_the_masked_text(self) -> None:
+        # FLOW-SHIP-AC02 with SECRET-MASK-AC01: the printed command sends no secret value.
+        value = "hunter2" * 2
+        self.write_pr_md(f"Set password={value}\n\nUses api_key={value} now\n")
+        code, out = self.run_pr(gh=False)
+        self.assertEqual(code, 1, out)
+        self.assertNotIn(value, out)
+        self.assertNotIn("specs/features/demo/pr.md", flat(out))
+        rel = ".specone/state/DEMO.pr.md"
+        self.assertIn(f"tail -n +2 {rel} | gh pr create", flat(out))
+        text = (self.root / rel).read_text(encoding="utf-8")
+        self.assertEqual(text, "Set password=***\n\nUses api_key=*** now\n")
+
+    def test_FLOW_SHIP_AC02_a_linked_state_folder_keeps_the_error(self) -> None:
+        # FLOW-SHIP-AC02: no masked copy can be written: the reason still prints,
+        # and no command that would send the unmasked text.
+        value = "hunter2" * 2
+        self.write_pr_md(f"Set password={value}\n\nUses it\n")
+        state = self.root / ".specone" / "state"
+        if state.exists():
+            shutil.rmtree(state)
+        outside = self.tmp / "outside-state"
+        outside.mkdir()
+        state.symlink_to(outside, target_is_directory=True)
+        code, out = self.run_pr(gh=False)
+        self.assertEqual(code, 1, out)
+        self.assertIn("cannot write the masked text for the pull request", flat(out))
+        self.assertNotIn("gh pr create", out)
+        self.assertNotIn(value, out)
+        self.assertEqual(list(outside.iterdir()), [])
+
 
 class ShipSkillTests(unittest.TestCase):
     """FLOW-SHIP-AC02: the spec and fix skills ask before `specone pr`."""

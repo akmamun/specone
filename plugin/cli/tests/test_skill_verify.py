@@ -72,8 +72,9 @@ SYNC_CALL = (
     "`specone state set <ID> implementing --by specone --note - --json`"
     " (stdin: spec sync: <AC ID or file:line>)"
 )
-# GREEN-ONCE-AC04: the no-behavior fix green run reuses a clean full run at HEAD.
-GREEN_CALL = "`specone testrun <ID> --phase green --skip-proven --json`"
+# LOOP-SPEED-AC06 amends GREEN-ONCE-AC04: the no-behavior fix green run is
+# the spec-scoped one, without --skip-proven.
+GREEN_CALL = "`specone testrun <ID> --phase green --json`"
 # NO-BEHAVIOR-CHANGE-AC05 amends SKILL-VERIFY-AC03: the fix leaves with the flag, not --force.
 FORCE_CALL = (
     "`specone state set <ID> <next> --by specone --no-behavior-change --note - --json`"
@@ -956,7 +957,7 @@ class ScenarioTest(unittest.TestCase):
         self.assertEqual(
             {k: package["scripts"][k] for k in ("test", "lint", "typecheck")},
             {
-                "test": "node --test src/todos/",
+                "test": 'node --test "src/todos/**/*.test.js" "src/todos/**/*_test.js"',
                 "lint": "node scripts/lint-todos.mjs",
                 "typecheck": "node --check src/todos/important.js",
             },
@@ -981,7 +982,7 @@ class SeedNodeTest(unittest.TestCase):
             shutil.copytree(SEEDS / seed, tmp, dirs_exist_ok=True)
         codes = []
         for argv in (
-            ["--test", "src/todos/"],
+            ["--test", "src/todos/**/*.test.js", "src/todos/**/*_test.js"],
             ["scripts/lint-todos.mjs"],
             ["--check", "src/todos/important.js"],
         ):

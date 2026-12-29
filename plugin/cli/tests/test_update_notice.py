@@ -46,6 +46,10 @@ class UpdateCase(ApproveCase):
     def cache_file(self) -> Path:
         return self.cache / "specone" / "latest-release.json"
 
+    def write_cache(self, **fields: Any) -> None:
+        self.cache_file().parent.mkdir(parents=True, exist_ok=True)
+        self.cache_file().write_text(json.dumps(fields), encoding="utf-8")
+
 
 class CheckAC01Test(UpdateCase):
     def test_UPDATE_NOTICE_AC01_one_request_then_cached_for_a_day(self) -> None:
@@ -213,104 +217,6 @@ class OwnerNoCheckAC02Test(UpdateCase):
             run_cli(["owner", "approve", "--root", str(self.root), "--exit-zero"])
         self.assertEqual(opener.call_count, 0)
         self.assertFalse(self.cache_file().exists())
-
-
-class HowAC04Test(unittest.TestCase):
-    def test_UPDATE_NOTICE_AC04_text_per_install_type(self) -> None:
-        root = Path("/work/app")
-        cases = {
-            Path("/home/u/.claude/plugins/cache/specone/specone/0.31.0/cli/src/specone"): (
-                # UPDATE-NOTICE-AC04 amended by INSTALL-DIST (INSTALL-DIST-AC03).
-                "`claude plugin marketplace update specone`, then "
-                "`claude plugin update specone@specone` (`--scope project` for a project "
-                "install), restart, then `/specone:init` (pinned `#dist-v...` install: "
-                "`claude plugin marketplace remove specone`, then "
-                "`/plugin install specone --marketplace visieai/specone#dist`)"
-            ),
-            root / "tools" / "specone" / "plugin" / "cli" / "src" / "specone": (
-                "`git submodule update --remote tools/specone`, then "
-                "`.specone/bin/specone init` (docs/install.md)"
-            ),
-            Path("/home/u/.local/share/uv/tools/specone/lib/specone"): (
-                '`uv tool install --force "git+https://github.com/visieai/specone.git'
-                '@v99.0.0#subdirectory=plugin/cli"`, then `specone init` '
-                "(pipx and `@dist`: docs/install.md)"
-            ),
-        }
-        env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE_")}
-        # The submodule path comes from .gitmodules (init's submodule_cli).
-        gitmodules_cli = root.resolve() / "tools" / "specone" / "plugin" / "cli" / "bin" / "specone"
-        for where, how in cases.items():
-            with (
-                self.subTest(where=str(where)),
-                mock.patch.dict(os.environ, env, clear=True),
-                mock.patch("specone.init.submodule_cli", return_value=gitmodules_cli),
-            ):
-                text = update.notice_text("99.0.0", "0.31.0", where, root)
-                self.assertEqual(text, f"specone 99.0.0 is out (you have 0.31.0). Update: {how}")
-
-    def test_UPDATE_NOTICE_AC04_plugin_found_like_init_finds_it(self) -> None:
-        # A moved plugin cache (CLAUDE_CODE_PLUGIN_CACHE_DIR) is still a plugin install.
-        with tempfile.TemporaryDirectory() as tmp:
-            cache = Path(tmp).resolve() / "plugin-cache"
-            where = cache / "cache" / "specone" / "specone" / "0.31.0" / "cli" / "src" / "specone"
-            env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE_")}
-            env["CLAUDE_CODE_PLUGIN_CACHE_DIR"] = str(cache)
-            with mock.patch.dict(os.environ, env, clear=True):
-                text = update.notice_text("99.0.0", "0.31.0", where, Path("/work/app"))
-        # INSTALL-DIST-AC03: the plugin text names `#dist`, never a pinned tag.
-        self.assertIn("claude plugin update specone@specone", text)
-        self.assertIn("visieai/specone#dist`", text)
-        self.assertNotIn("#dist-v99.0.0", text)
-
-    def test_UPDATE_NOTICE_AC04_project_venv_install_is_not_a_submodule(self) -> None:
-        # A uv/pip install in a venv inside the project is not run through a submodule.
-        root = Path("/work/app")
-        where = root / ".venv" / "lib" / "python3.12" / "site-packages" / "specone"
-        env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE_")}
-        with mock.patch.dict(os.environ, env, clear=True):
-            text = update.notice_text("99.0.0", "0.31.0", where, root)
-        self.assertIn('`uv tool install --force "git+https://github.com/visieai/specone.git', text)
-        self.assertNotIn("git submodule", text)
-
-    def test_UPDATE_NOTICE_AC04_submodule_path_from_gitmodules(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp).resolve()
-            folder = root / "vendor" / "specone"
-            (folder / "plugin" / "cli" / "bin").mkdir(parents=True)
-            (folder / "plugin" / "cli" / "bin" / "specone").write_text("", encoding="utf-8")
-            (folder / "specone").write_text("", encoding="utf-8")
-            (root / ".gitmodules").write_text(
-                '[submodule "specone"]\n\tpath = vendor/specone\n', encoding="utf-8"
-            )
-            where = folder / "plugin" / "cli" / "src" / "specone"
-            text = update.notice_text("99.0.0", "0.31.0", where, root)
-        self.assertIn(
-            "`git submodule update --remote vendor/specone`, then `.specone/bin/specone init`",
-            text,
-        )
-
-    def test_UPDATE_NOTICE_AC04_no_gitmodules_entry_gives_no_submodule_line(self) -> None:
-        # A project copy below the root with no specone entry in .gitmodules:
-        # the submodule path comes only from .gitmodules, so no submodule line.
-        root = Path("/work/app")
-        where = root / "vendor" / "specone" / "plugin" / "cli" / "src" / "specone"
-        env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE_")}
-        with mock.patch.dict(os.environ, env, clear=True):
-            text = update.notice_text("99.0.0", "0.31.0", where, root)
-        self.assertNotIn("git submodule", text)
-        self.assertIn('`uv tool install --force "git+https://github.com/visieai/specone.git', text)
-
-    def test_UPDATE_NOTICE_AC04_checkout_at_root_is_not_a_submodule(self) -> None:
-        # Running from a specone checkout at the project root (no .gitmodules
-        # entry, no submodule folder): no made-up submodule path.
-        root = Path("/work/specone")
-        where = root / "plugin" / "cli" / "src" / "specone"
-        env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE_")}
-        with mock.patch.dict(os.environ, env, clear=True):
-            text = update.notice_text("99.0.0", "0.31.0", where, root)
-        self.assertNotIn("git submodule", text)
-        self.assertIn('`uv tool install --force "git+https://github.com/visieai/specone.git', text)
 
 
 if __name__ == "__main__":

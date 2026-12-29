@@ -8,7 +8,7 @@ code: [CONTRIBUTING.md, README.md, SECURITY.md, review/README.md, CHANGELOG.md, 
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=DOCS-PLAIN
 depends_on: [INSTALL-DIST, DOCS-SITE-MORE, REMOVE-UNUSED, E2E-FIXES, DIST-SIZE, SECURITY-HARDEN, AGENT-LOOP, NEXT-SUGGEST, ARCH-DOCS]
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-29
 ---
 
 # Plain, consistent user docs, checked in make check
@@ -176,7 +176,10 @@ as before. The reviews of AC05 check that by reading.
   before, counting the pages a fact moved to
 - **And** a test compares the `#` headings and link targets of each
   rewritten page with the commit before the rewrite (recorded in History)
-  and allows only additions and the listed moves; a heading that matches
+  and allows only additions and the listed moves (since 2026-12-29 also: the
+  links of docs/install.md to the weekly dependency check and the pull
+  request check go to `review-pull-requests.md`, which holds that text now);
+  a heading that matches
   `What's new in v<version>` may follow the version, as
   `scripts/release.py` rewrites version strings
 - **And** a test fails on a prose sentence over 40 words in a rewritten
@@ -356,3 +359,6 @@ as before. The reviews of AC05 check that by reading.
   checks this spec's reviews only once the spec is `done`, when AC05 says
   both reviews are complete; the rule itself stays tested with fixtures.
 - 2026-12-27: Done (full lane); change note changes/2026-12-27-docs-plain.md.
+- 2026-12-27: Amended by DOCS-SITE-TIDY: DOCS-PLAIN-AC03, DOCS-PLAIN-AC04: the plugin install line gains one named copy, `docs/index.md` (DOCS-SITE-TIDY-AC06); the README headings DOCS-SITE-TIDY-AC01, AC02, AC04 and AC14 remove are gone, their links point to `#security-and-privacy` or `#learn-more` or are dropped, and each removed heading and link target is listed in `MOVES` as (page, item) -> (home page, phrase) (DOCS-SITE-TIDY-AC05). AC text unchanged.
+- 2026-12-29: DOCS-PLAIN-AC04 amended: AC04: two links of docs/install.md go straight to review-pull-requests.md, which holds the text now
+- 2026-12-29: Done (full lane); change note changes/2026-12-29-docs-plain.md.

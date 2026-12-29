@@ -1,0 +1,1457 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.29.0",
+          "rules": [
+            {
+              "id": "security/config-write-no-containment-check"
+            },
+            {
+              "id": "security/control-chars-in-drift-messages"
+            },
+            {
+              "id": "security/unvalidated-app-name-in-commands"
+            },
+            {
+              "id": "spec-compliance/ac04-skill-test-confirm-not-bound-to-passage"
+            },
+            {
+              "id": "spec-compliance/ac05-name-rule-and-refusal-not-in-spec"
+            },
+            {
+              "id": "spec-compliance/ignore-apps-invalid-skipped-with-spec-ids"
+            },
+            {
+              "id": "spec-compliance/quote-truncates-folder-list"
+            },
+            {
+              "id": "spec-compliance/shell-safe-app-name-done-twice"
+            },
+            {
+              "id": "spec-compliance/test-helpers-duplicated"
+            },
+            {
+              "id": "task/ac04-prove-step-not-tested"
+            },
+            {
+              "id": "task/ac04-test-checks-test-helper"
+            },
+            {
+              "id": "task/cache-files-fill-copied"
+            },
+            {
+              "id": "task/config-check-not-reusing-checked"
+            },
+            {
+              "id": "task/design-approach-says-validate-unchanged"
+            },
+            {
+              "id": "task/detection-warnings-docstring-stale"
+            },
+            {
+              "id": "task/exactly-once-branch-untested"
+            },
+            {
+              "id": "task/first-manifest-duplicates-names-in"
+            },
+            {
+              "id": "task/ignore-apps-invalid-message-twice"
+            },
+            {
+              "id": "task/ignore-apps-invalid-needs-no-apps-entry"
+            },
+            {
+              "id": "task/ignore-apps-path-form-duplicated"
+            },
+            {
+              "id": "task/kept-date-without-config"
+            },
+            {
+              "id": "task/root-app-name-not-in-doc"
+            },
+            {
+              "id": "task/root-folder-name-rule-untested"
+            },
+            {
+              "id": "task/skill-blocks-second-text-helper"
+            },
+            {
+              "id": "task/skill-new-app-values-no-source"
+            },
+            {
+              "id": "task/stack-drift-dependency-name-collision"
+            },
+            {
+              "id": "task/stdlib-init-predicate-copied"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/ignore-apps-path-form-duplicated",
+          "level": "warning",
+          "message": {
+            "text": "The path form is written twice as the same inline expression instead of once, so the 'same path form' the spec requires holds only while both copies are edited together."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/detect.py"
+                },
+                "region": {
+                  "startLine": 461
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "ignore-apps-path-form-duplicated",
+            "file": "plugin/cli/src/specone/stack/detect.py",
+            "line": 461,
+            "ac": "STACK-DRIFT-AC07",
+            "summary": "The path form is written twice as the same inline expression instead of once, so the 'same path form' the spec requires holds only while both copies are edited together.",
+            "evidence": "detect.py:434 in apps_from_config and detect.py:461 in ignored_apps use the same PurePosixPath(v.strip() or '.') expression.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-15T06:59:49Z",
+            "fixed_at": "2026-12-15T07:08:00Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.2",
+              "commit": "8c19982f523e30be0608a7f4c8f065124301e557",
+              "at": "2026-12-15T07:08:00Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "b05924f5b8e78a6b9419fa7a4fd9d0a99d2646ec79068f47cbcb33920c2ef2b5"
+            }
+          }
+        },
+        {
+          "ruleId": "task/first-manifest-duplicates-names-in",
+          "level": "error",
+          "message": {
+            "text": "`_first_manifest` re-implements the existing helper `names_in` to list the files directly inside the app folder."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/cmd.py"
+                },
+                "region": {
+                  "startLine": 421
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "major",
+            "slug": "first-manifest-duplicates-names-in",
+            "file": "plugin/cli/src/specone/stack/cmd.py",
+            "line": 421,
+            "ac": "STACK-DRIFT-AC01",
+            "summary": "`_first_manifest` re-implements the existing helper `names_in` to list the files directly inside the app folder.",
+            "evidence": "cmd.py:421-423 prefix + startswith + no '/' filter; stack/files.py:197-212 names_in does the same; cmd.py already imports from specone.stack.files.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-15T07:02:17Z",
+            "fixed_at": "2026-12-15T07:08:00Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.3",
+              "commit": "8c19982f523e30be0608a7f4c8f065124301e557",
+              "at": "2026-12-15T07:08:00Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.3",
+            "baseline": {
+              "file_sha256": "07432db4ce6c31c8ae8a982f7ae863999e6194aa477bf6b0ab14f17b388d55c1"
+            }
+          }
+        },
+        {
+          "ruleId": "task/stdlib-init-predicate-copied",
+          "level": "warning",
+          "message": {
+            "text": "The rule for which `__init__.py` makes a stdlib package is written a second time in `_first_manifest`, so the two copies can drift apart."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/cmd.py"
+                },
+                "region": {
+                  "startLine": 430
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "stdlib-init-predicate-copied",
+            "file": "plugin/cli/src/specone/stack/cmd.py",
+            "line": 430,
+            "ac": "STACK-DRIFT-AC01",
+            "summary": "The rule for which `__init__.py` makes a stdlib package is written a second time in `_first_manifest`, so the two copies can drift apart.",
+            "evidence": "cmd.py:430-437 repeats the four conditions of is_stdlib_package (stack/apps.py:183-189).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-15T07:02:17Z",
+            "fixed_at": "2026-12-15T07:08:00Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.3",
+              "commit": "8c19982f523e30be0608a7f4c8f065124301e557",
+              "at": "2026-12-15T07:08:00Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.3",
+            "baseline": {
+              "file_sha256": "07432db4ce6c31c8ae8a982f7ae863999e6194aa477bf6b0ab14f17b388d55c1"
+            }
+          }
+        },
+        {
+          "ruleId": "task/cache-files-fill-copied",
+          "level": "warning",
+          "message": {
+            "text": "The lines that fill `ctx.cache.files` are copied from the knowledge check instead of shared."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/cmd.py"
+                },
+                "region": {
+                  "startLine": 386
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "cache-files-fill-copied",
+            "file": "plugin/cli/src/specone/stack/cmd.py",
+            "line": 386,
+            "ac": "STACK-DRIFT-AC01",
+            "summary": "The lines that fill `ctx.cache.files` are copied from the knowledge check instead of shared.",
+            "evidence": "cmd.py:386-387 is identical to knowledge.py:251-252.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-15T07:02:17Z",
+            "fixed_at": "2026-12-15T07:08:00Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.3",
+              "commit": "8c19982f523e30be0608a7f4c8f065124301e557",
+              "at": "2026-12-15T07:08:00Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.3",
+            "baseline": {
+              "file_sha256": "07432db4ce6c31c8ae8a982f7ae863999e6194aa477bf6b0ab14f17b388d55c1"
+            }
+          }
+        },
+        {
+          "ruleId": "task/stack-drift-dependency-name-collision",
+          "level": "warning",
+          "message": {
+            "text": "`stack_drift` removes dependencies only from the stack.md side, so a detected dependency named like a compared key (`package-manager`, or a runtime name such as `node`) can be reported as a runtime or package-manager change."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/stackmd.py"
+                },
+                "region": {
+                  "startLine": 278
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "stack-drift-dependency-name-collision",
+            "file": "plugin/cli/src/specone/stack/stackmd.py",
+            "line": 278,
+            "ac": "STACK-DRIFT-AC02",
+            "summary": "`stack_drift` removes dependencies only from the stack.md side, so a detected dependency named like a compared key (`package-manager`, or a runtime name such as `node`) can be reported as a runtime or package-manager change.",
+            "evidence": "stackmd.py:277-279 filter by keys; diff_stack's new side (stack_values, stackmd.py:212-213) adds dependencies by name into the same dict.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-15T07:02:56Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-20T11:12:36Z"
+            },
+            "task": "1.5",
+            "baseline": {
+              "file_sha256": "eab294dbdad21b1a3b15b097f370b7254c59882f7c4418890b7eab79a8dbaf00"
+            }
+          }
+        },
+        {
+          "ruleId": "task/design-approach-says-validate-unchanged",
+          "level": "note",
+          "message": {
+            "text": "The Approach text still says the check uses `ctx.cache.files` and that `validate.py` does not change, which now contradicts the Files to change table and the code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/stack-drift/design.md"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "design-approach-says-validate-unchanged",
+            "file": "specs/features/stack-drift/design.md",
+            "line": 10,
+            "ac": "STACK-DRIFT-AC01",
+            "summary": "The Approach text still says the check uses `ctx.cache.files` and that `validate.py` does not change, which now contradicts the Files to change table and the code.",
+            "evidence": "design.md:10 vs design.md:34 and validate.py:129; task 1.3 reuse note names a removed line.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-15T07:08:00Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-20T11:12:36Z"
+            },
+            "task": "1.3",
+            "baseline": {
+              "file_sha256": "fc279e1b07b4554bd48433b0b3bca87d95e0e010233ab027a3bae2ebcf68490c"
+            }
+          }
+        },
+        {
+          "ruleId": "task/ac04-prove-step-not-tested",
+          "level": "warning",
+          "message": {
+            "text": "No test shows that the prove step wins over the new-apps step, although AC04 names it among the steps returned instead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_stack_drift.py"
+                },
+                "region": {
+                  "startLine": 588
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "ac04-prove-step-not-tested",
+            "file": "plugin/cli/tests/test_stack_drift.py",
+            "line": 588,
+            "ac": "STACK-DRIFT-AC04",
+            "summary": "No test shows that the prove step wins over the new-apps step, although AC04 names it among the steps returned instead.",
+            "evidence": "test_stack_drift.py:588-616 covers upgrade, adopt and unconfirmed stack; 618-624 covers spec; no case for prove (context.py:929-939).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-15T07:09:27Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-20T11:12:36Z"
+            },
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "df643aebca72ca5b2bb20bf1b508532aea279f8ed775b2b801728482582ff447"
+            }
+          }
+        },
+        {
+          "ruleId": "task/ignore-apps-invalid-message-twice",
+          "level": "warning",
+          "message": {
+            "text": "The ignore_apps_invalid message text is written out a second time instead of sharing one constant with the validate check."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/cmd.py"
+                },
+                "region": {
+                  "startLine": 191
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "ignore-apps-invalid-message-twice",
+            "file": "plugin/cli/src/specone/stack/cmd.py",
+            "line": 191,
+            "ac": "STACK-DRIFT-AC07",
+            "summary": "The ignore_apps_invalid message text is written out a second time instead of sharing one constant with the validate check.",
+            "evidence": "cmd.py:191 and cmd.py:390 hold the same literal message; the file already uses a module constant for shared text (NEW_APP_HINT, cmd.py:42).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-15T07:10:00Z",
+            "fixed_at": "2026-12-15T07:17:41Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.2",
+              "commit": "342db374989e30ec2e71b1646991eeff54d23df3",
+              "at": "2026-12-15T07:17:41Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "3.2",
+            "baseline": {
+              "file_sha256": "91fd376c0be108c1683fded5374a3d3c62016e9a2ffbb24498ff043cb5f81cec"
+            }
+          }
+        },
+        {
+          "ruleId": "task/detection-warnings-docstring-stale",
+          "level": "note",
+          "message": {
+            "text": "The Detection.warnings docstring no longer describes the list, because run now appends ignore_apps_invalid after the app warnings."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/model.py"
+                },
+                "region": {
+                  "startLine": 322
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "detection-warnings-docstring-stale",
+            "file": "plugin/cli/src/specone/stack/model.py",
+            "line": 322,
+            "ac": "STACK-DRIFT-AC07",
+            "summary": "The Detection.warnings docstring no longer describes the list, because run now appends ignore_apps_invalid after the app warnings.",
+            "evidence": "model.py:322 vs cmd.py:193.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-15T07:10:00Z",
+            "fixed_at": "2026-12-15T07:17:41Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.2",
+              "commit": "342db374989e30ec2e71b1646991eeff54d23df3",
+              "at": "2026-12-15T07:17:41Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "3.2",
+            "baseline": {
+              "file_sha256": "4fdd2e988ddac58b72382da8f5b813ecb1dd05a9ba2f5e29ea40bcd6dcf9a774"
+            }
+          }
+        },
+        {
+          "ruleId": "task/config-check-not-reusing-checked",
+          "level": "error",
+          "message": {
+            "text": "_with_new_apps repeats the parse-and-check of the new config text that _checked already does, though task 3.3 names _checked as the helper to reuse."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/cmd.py"
+                },
+                "region": {
+                  "startLine": 280
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "task",
+            "severity": "major",
+            "slug": "config-check-not-reusing-checked",
+            "file": "plugin/cli/src/specone/stack/cmd.py",
+            "line": 280,
+            "ac": "STACK-DRIFT-AC05",
+            "summary": "_with_new_apps repeats the parse-and-check of the new config text that _checked already does, though task 3.3 names _checked as the helper to reuse.",
+            "evidence": "cmd.py:280-285 has the same TOML-parse-or-raise shape as _checked at cmd.py:412-417; newline detection cmd.py:277 repeats cmd.py:337; design.md:73 names _checked as the reuse.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-15T07:14:55Z",
+            "fixed_at": "2026-12-15T07:17:41Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.3",
+              "commit": "342db374989e30ec2e71b1646991eeff54d23df3",
+              "at": "2026-12-15T07:17:41Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "3.3",
+            "baseline": {
+              "file_sha256": "c53f428499e2ea6d71af47281e6f7702b2546f13c15b80956fc9c1995db7cf9b"
+            }
+          }
+        },
+        {
+          "ruleId": "task/exactly-once-branch-untested",
+          "level": "warning",
+          "message": {
+            "text": "No test covers the 'does not list every old and new app exactly once' half of the AC05 refusal; only the TOML parse failure is tested."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_stack_drift.py"
+                },
+                "region": {
+                  "startLine": 845
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "exactly-once-branch-untested",
+            "file": "plugin/cli/tests/test_stack_drift.py",
+            "line": 845,
+            "ac": "STACK-DRIFT-AC05",
+            "summary": "No test covers the 'does not list every old and new app exactly once' half of the AC05 refusal; only the TOML parse failure is tested.",
+            "evidence": "test_stack_drift.py:845-854 reaches only the TOMLDecodeError branch; cmd.py:288-292 is untested.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-15T07:14:55Z",
+            "fixed_at": "2026-12-15T07:17:41Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.3",
+              "commit": "342db374989e30ec2e71b1646991eeff54d23df3",
+              "at": "2026-12-15T07:17:41Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "3.3",
+            "baseline": {
+              "file_sha256": "df643aebca72ca5b2bb20bf1b508532aea279f8ed775b2b801728482582ff447"
+            }
+          }
+        },
+        {
+          "ruleId": "task/root-folder-name-rule-untested",
+          "level": "warning",
+          "message": {
+            "text": "No test covers the name rule for a new app at path `.` (the root folder's own name)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_stack_drift.py"
+                },
+                "region": {
+                  "startLine": 776
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "root-folder-name-rule-untested",
+            "file": "plugin/cli/tests/test_stack_drift.py",
+            "line": 776,
+            "ac": "STACK-DRIFT-AC05",
+            "summary": "No test covers the name rule for a new app at path `.` (the root folder's own name).",
+            "evidence": "cmd.py:264; name tests at test_stack_drift.py:776-818 use only sub-folder paths.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-15T07:14:55Z",
+            "fixed_at": "2026-12-15T07:17:41Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.3",
+              "commit": "342db374989e30ec2e71b1646991eeff54d23df3",
+              "at": "2026-12-15T07:17:41Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "3.3",
+            "baseline": {
+              "file_sha256": "df643aebca72ca5b2bb20bf1b508532aea279f8ed775b2b801728482582ff447"
+            }
+          }
+        },
+        {
+          "ruleId": "task/kept-date-without-config",
+          "level": "warning",
+          "message": {
+            "text": "The kept confirmed date also applies in a project with no config (auto-found apps), which the AC06 Given ('an [[apps]] app') does not cover and no test pins."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/cmd.py"
+                },
+                "region": {
+                  "startLine": 208
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "kept-date-without-config",
+            "file": "plugin/cli/src/specone/stack/cmd.py",
+            "line": 208,
+            "ac": "STACK-DRIFT-AC06",
+            "summary": "The kept confirmed date also applies in a project with no config (auto-found apps), which the AC06 Given ('an [[apps]] app') does not cover and no test pins.",
+            "evidence": "cmd.py:208 keep = args.app is None and not args.confirmed has no refs is not None condition, unlike cmd.py:200.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-15T07:16:39Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-20T11:12:36Z"
+            },
+            "task": "3.5",
+            "baseline": {
+              "file_sha256": "f862301798b19078c141eb56badd230862cbdd6dd02894531ffac96501beab22"
+            }
+          }
+        },
+        {
+          "ruleId": "task/ignore-apps-invalid-needs-no-apps-entry",
+          "level": "warning",
+          "message": {
+            "text": "The doc says all three stack drift codes need at least one [[apps]] entry, but the code reports ignore_apps_invalid without one."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/cli-json.md"
+                },
+                "region": {
+                  "startLine": 127
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "ignore-apps-invalid-needs-no-apps-entry",
+            "file": "docs/cli-json.md",
+            "line": 127,
+            "ac": "STACK-DRIFT-AC07",
+            "summary": "The doc says all three stack drift codes need at least one [[apps]] entry, but the code reports ignore_apps_invalid without one.",
+            "evidence": "docs/cli-json.md:127-128 vs cmd.py:493-504 (appended before new_apps).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-15T07:31:41Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-20T11:12:36Z"
+            },
+            "task": "5.1",
+            "baseline": {
+              "file_sha256": "c1e9837e2140f505b98c912a348693d28bebd37000590be6f77f76eb83b3a197"
+            }
+          }
+        },
+        {
+          "ruleId": "task/root-app-name-not-in-doc",
+          "level": "note",
+          "message": {
+            "text": "The name rule in the specone.stack/1 row leaves out that a new app at path `.` gets the root folder's own name."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/cli-json.md"
+                },
+                "region": {
+                  "startLine": 63
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "root-app-name-not-in-doc",
+            "file": "docs/cli-json.md",
+            "line": 63,
+            "ac": "STACK-DRIFT-AC05",
+            "summary": "The name rule in the specone.stack/1 row leaves out that a new app at path `.` gets the root folder's own name.",
+            "evidence": "docs/cli-json.md:63 vs cmd.py:290.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-15T07:31:41Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-20T11:12:36Z"
+            },
+            "task": "5.1",
+            "baseline": {
+              "file_sha256": "c1e9837e2140f505b98c912a348693d28bebd37000590be6f77f76eb83b3a197"
+            }
+          }
+        },
+        {
+          "ruleId": "task/skill-new-app-values-no-source",
+          "level": "warning",
+          "message": {
+            "text": "The new paragraph sends the skill to step 3, which takes app names and stack values from the init output, but the new apps are in neither the init output nor the JSON of the command it just ran."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/init/SKILL.md"
+                },
+                "region": {
+                  "startLine": 148
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "skill-new-app-values-no-source",
+            "file": "plugin/skills/init/SKILL.md",
+            "line": 148,
+            "ac": "STACK-DRIFT-AC04",
+            "summary": "The new paragraph sends the skill to step 3, which takes app names and stack values from the init output, but the new apps are in neither the init output nor the JSON of the command it just ran.",
+            "evidence": "SKILL.md:148-150 vs step 3 (SKILL.md:94-95); new apps appear only as paths in written/updated (cmd.py:228-230).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-15T07:31:41Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-20T11:12:36Z"
+            },
+            "task": "5.2",
+            "baseline": {
+              "file_sha256": "4f24740533b8043e4457bc0ae6c0861de3f5e76ef3be8ca1f725ede6c699b162"
+            }
+          }
+        },
+        {
+          "ruleId": "task/ac04-test-checks-test-helper",
+          "level": "warning",
+          "message": {
+            "text": "test_STACK_DRIFT_AC04_skill_blocks_split_steps cites AC04 but checks only the test's own block splitter."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_stack_drift.py"
+                },
+                "region": {
+                  "startLine": 1240
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "ac04-test-checks-test-helper",
+            "file": "plugin/cli/tests/test_stack_drift.py",
+            "line": 1240,
+            "ac": "STACK-DRIFT-AC04",
+            "summary": "test_STACK_DRIFT_AC04_skill_blocks_split_steps cites AC04 but checks only the test's own block splitter.",
+            "evidence": "It reads no skill file and runs no command.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-15T07:31:41Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-20T11:12:36Z"
+            },
+            "task": "5.2",
+            "baseline": {
+              "file_sha256": "41f245942fcf307ad5e42960a0b561587665a3df7b4792bcf8ada7a56bb0ee48"
+            }
+          }
+        },
+        {
+          "ruleId": "task/skill-blocks-second-text-helper",
+          "level": "warning",
+          "message": {
+            "text": "The new test helper skill_blocks is a second way to cut skill text next to the existing section and normalize helpers."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_stack_drift.py"
+                },
+                "region": {
+                  "startLine": 1214
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F18",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "skill-blocks-second-text-helper",
+            "file": "plugin/cli/tests/test_stack_drift.py",
+            "line": 1214,
+            "ac": "STACK-DRIFT-AC04",
+            "summary": "The new test helper skill_blocks is a second way to cut skill text next to the existing section and normalize helpers.",
+            "evidence": "test_stack_drift.py:1214 vs test_skill_review.py:42-43, 1293.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-15T07:31:41Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-20T11:12:36Z"
+            },
+            "task": "5.2",
+            "baseline": {
+              "file_sha256": "41f245942fcf307ad5e42960a0b561587665a3df7b4792bcf8ada7a56bb0ee48"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/test-helpers-duplicated",
+          "level": "error",
+          "message": {
+            "text": "The test file defines `detect` twice and `snapshot` twice with identical bodies, and hand-rolls run-with-JSON three times although the shared `json_out` helper exists and is already imported."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_stack_drift.py"
+                },
+                "region": {
+                  "startLine": 963
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F19",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "test-helpers-duplicated",
+            "file": "plugin/cli/tests/test_stack_drift.py",
+            "line": 963,
+            "ac": null,
+            "summary": "The test file defines `detect` twice and `snapshot` twice with identical bodies, and hand-rolls run-with-JSON three times although the shared `json_out` helper exists and is already imported.",
+            "evidence": "detect at :689 and :963; snapshot at :744 and :1131; flow_support.py:189 json_out imported at :21.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-15T07:44:07Z",
+            "fixed_at": "2026-12-15T08:00:49Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "d55c182e9615de938fe822e1ad6464d2baeb8212",
+              "at": "2026-12-15T08:00:49Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "41f245942fcf307ad5e42960a0b561587665a3df7b4792bcf8ada7a56bb0ee48"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ignore-apps-invalid-skipped-with-spec-ids",
+          "level": "warning",
+          "message": {
+            "text": "`specone validate <ID>` still skips `ignore_apps_invalid`; AC07 does not limit the warning to runs without spec IDs."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/cmd.py"
+                },
+                "region": {
+                  "startLine": 502
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F20",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ignore-apps-invalid-skipped-with-spec-ids",
+            "file": "plugin/cli/src/specone/stack/cmd.py",
+            "line": 502,
+            "ac": "STACK-DRIFT-AC07",
+            "summary": "`specone validate <ID>` still skips `ignore_apps_invalid`; AC07 does not limit the warning to runs without spec IDs.",
+            "evidence": "cmd.py:502-503; design.md:14 records the choice.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-15T07:44:07Z",
+            "fixed_at": "2026-12-15T08:12:45Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "527fe43d556d853cb119ba5851cf15b6a52af7dc",
+              "at": "2026-12-15T08:12:45Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "1bd9677f0fbbcb35657b73ef2910faef0af1eb56f8914c0ceea2f3f5ca9dd1fe"
+            }
+          }
+        },
+        {
+          "ruleId": "security/unvalidated-app-name-in-commands",
+          "level": "error",
+          "message": {
+            "text": "`stack detect --write` names a new app after its folder with no character check, saves it to the config, and the name then appears unquoted in commands specone tells the user or agent to run."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/cmd.py"
+                },
+                "region": {
+                  "startLine": 290
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F21",
+            "lens": "security",
+            "severity": "major",
+            "slug": "unvalidated-app-name-in-commands",
+            "file": "plugin/cli/src/specone/stack/cmd.py",
+            "line": 290,
+            "ac": "STACK-DRIFT-AC05",
+            "summary": "`stack detect --write` names a new app after its folder with no character check, saves it to the config, and the name then appears unquoted in commands specone tells the user or agent to run.",
+            "evidence": "cmd.py:289-299 uses ref.name / path with no APP_NAME_RE (init.py:76) check; sinks context.py:942-948 cli_command and cmd.py:563 hint.",
+            "verified": false,
+            "cwe": "CWE-78",
+            "fix": "Accept a candidate name only if it matches APP_NAME_RE, else slug the path; quote or _SAFE_ARG_RE-check the name in suggested commands.",
+            "status": "fixed",
+            "first_seen": "2026-12-15T07:44:08Z",
+            "fixed_at": "2026-12-15T08:00:06Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "d55c182e9615de938fe822e1ad6464d2baeb8212",
+              "at": "2026-12-15T08:00:06Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "f862301798b19078c141eb56badd230862cbdd6dd02894531ffac96501beab22"
+            }
+          }
+        },
+        {
+          "ruleId": "security/control-chars-in-drift-messages",
+          "level": "warning",
+          "message": {
+            "text": "Folder names, app names and stack.md values are printed in validate and next output with control characters intact."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/cmd.py"
+                },
+                "region": {
+                  "startLine": 519
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F22",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "control-chars-in-drift-messages",
+            "file": "plugin/cli/src/specone/stack/cmd.py",
+            "line": 519,
+            "ac": "STACK-DRIFT-AC01",
+            "summary": "Folder names, app names and stack.md values are printed in validate and next output with control characters intact.",
+            "evidence": "cmd.py:519, 552-562; context.py:961; validate.py:833-834 prints raw; validate._quote exists (validate.py:578-589).",
+            "verified": false,
+            "cwe": "CWE-150",
+            "fix": "Pass these values through the shared _quote helper.",
+            "status": "fixed",
+            "first_seen": "2026-12-15T07:44:08Z",
+            "fixed_at": "2026-12-15T08:00:06Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "d55c182e9615de938fe822e1ad6464d2baeb8212",
+              "at": "2026-12-15T08:00:06Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "f862301798b19078c141eb56badd230862cbdd6dd02894531ffac96501beab22"
+            }
+          }
+        },
+        {
+          "ruleId": "security/config-write-no-containment-check",
+          "level": "warning",
+          "message": {
+            "text": "The new config write has no check that `.specone` stays inside the project."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/cmd.py"
+                },
+                "region": {
+                  "startLine": 204
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F23",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "config-write-no-containment-check",
+            "file": "plugin/cli/src/specone/stack/cmd.py",
+            "line": 204,
+            "ac": "STACK-DRIFT-AC05",
+            "summary": "The new config write has no check that `.specone` stays inside the project.",
+            "evidence": "cmd.py:204 write_text_atomic with no resolve/is_relative_to check; stack files are checked at cmd.py:221-223, after the config write.",
+            "verified": false,
+            "cwe": "CWE-59",
+            "fix": "Refuse before the write when (project.root / CONFIG_PATH).parent.resolve() is not inside project.root.resolve().",
+            "status": "fixed",
+            "first_seen": "2026-12-15T07:44:08Z",
+            "fixed_at": "2026-12-15T08:00:06Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "d55c182e9615de938fe822e1ad6464d2baeb8212",
+              "at": "2026-12-15T08:00:06Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "f862301798b19078c141eb56badd230862cbdd6dd02894531ffac96501beab22"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/quote-truncates-folder-list",
+          "level": "error",
+          "message": {
+            "text": "The next reason and the validate messages pass whole joined lists through quote(), which cuts at 200 characters, so new folders (AC04) or differing values (AC02) can be dropped from the output."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/context.py"
+                },
+                "region": {
+                  "startLine": 967
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F24",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "quote-truncates-folder-list",
+            "file": "plugin/cli/src/specone/context.py",
+            "line": 967,
+            "ac": "STACK-DRIFT-AC04",
+            "summary": "The next reason and the validate messages pass whole joined lists through quote(), which cuts at 200 characters, so new folders (AC04) or differing values (AC02) can be dropped from the output.",
+            "evidence": "context.py:966-967 quote(', '.join(...)); validate.py:75 _MAX_QUOTE=200, :588 cut; same at cmd.py:565-569 and the issue file fields.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-15T08:00:49Z",
+            "fixed_at": "2026-12-15T08:12:45Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "527fe43d556d853cb119ba5851cf15b6a52af7dc",
+              "at": "2026-12-15T08:12:45Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "da81d7734bf8f8919b2ad0dddb4ce2536003c06d1b279f864e9c4b9b4a4ddafe"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/shell-safe-app-name-done-twice",
+          "level": "error",
+          "message": {
+            "text": "The same fix (a safe app name in a suggested command) is written twice with two different rules."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/context.py"
+                },
+                "region": {
+                  "startLine": 946
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F25",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "shell-safe-app-name-done-twice",
+            "file": "plugin/cli/src/specone/context.py",
+            "line": 946,
+            "ac": "STACK-DRIFT-AC05",
+            "summary": "The same fix (a safe app name in a suggested command) is written twice with two different rules.",
+            "evidence": "context.py:946 uses _SAFE_ARG_RE; cmd.py:584-588 _shell_arg uses APP_NAME_RE.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-15T08:00:49Z",
+            "fixed_at": "2026-12-15T08:12:45Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "527fe43d556d853cb119ba5851cf15b6a52af7dc",
+              "at": "2026-12-15T08:12:45Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "da81d7734bf8f8919b2ad0dddb4ce2536003c06d1b279f864e9c4b9b4a4ddafe"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac05-name-rule-and-refusal-not-in-spec",
+          "level": "warning",
+          "message": {
+            "text": "The code now slugs unsafe folder names, skips an unsafe find_apps name and refuses a config folder outside the project with exit 1; spec AC05 describes none of these."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/cmd.py"
+                },
+                "region": {
+                  "startLine": 302
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F26",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac05-name-rule-and-refusal-not-in-spec",
+            "file": "plugin/cli/src/specone/stack/cmd.py",
+            "line": 302,
+            "ac": "STACK-DRIFT-AC05",
+            "summary": "The code now slugs unsafe folder names, skips an unsafe find_apps name and refuses a config folder outside the project with exit 1; spec AC05 describes none of these.",
+            "evidence": "cmd.py:302-303, 309, 207-211 vs AC05 text.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-15T08:00:49Z",
+            "fixed_at": "2026-12-15T08:12:45Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "527fe43d556d853cb119ba5851cf15b6a52af7dc",
+              "at": "2026-12-15T08:12:45Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "1bd9677f0fbbcb35657b73ef2910faef0af1eb56f8914c0ceea2f3f5ca9dd1fe"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac04-skill-test-confirm-not-bound-to-passage",
+          "level": "warning",
+          "message": {
+            "text": "The rewritten init-skill test looks for 'new app' and the step 3 pointer anywhere from the passage to the end of the Steps section, not inside the passage."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_stack_drift.py"
+                },
+                "region": {
+                  "startLine": 1310
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F27",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac04-skill-test-confirm-not-bound-to-passage",
+            "file": "plugin/cli/tests/test_stack_drift.py",
+            "line": 1310,
+            "ac": "STACK-DRIFT-AC04",
+            "summary": "The rewritten init-skill test looks for 'new app' and the step 3 pointer anywhere from the passage to the end of the Steps section, not inside the passage.",
+            "evidence": "passage = flat[para_start:]; confirm searched in flat[run.end():].",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-15T08:00:49Z",
+            "fixed_at": "2026-12-15T08:12:45Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "527fe43d556d853cb119ba5851cf15b6a52af7dc",
+              "at": "2026-12-15T08:12:45Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "4bf7793f7ebef7839a78947a0875038f6dc77b5ff3bf49d91cca405bc0a5b772"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "STACK-DRIFT",
+        "last_review": {
+          "commit": "7b0e220e949665c9293430ff30108349fa82799f",
+          "spec_sha256": "70d34d5b41fd7455340b4b9b9a1a3f234e6e90f421e9f452e16482ff02e5d00d",
+          "ac_sha256": "202d1a74ddc50fe9c9786f8b884a845a68a1562456b4df0075447125758d9369",
+          "at": "2026-12-15T08:22:32Z",
+          "lenses": {
+            "spec-compliance": "7b0e220e949665c9293430ff30108349fa82799f",
+            "security": "7b0e220e949665c9293430ff30108349fa82799f"
+          },
+          "dirty_lenses": [],
+          "task_reviews": {
+            "1.2": "8c19982f523e30be0608a7f4c8f065124301e557",
+            "1.3": "8c19982f523e30be0608a7f4c8f065124301e557",
+            "1.5": "61539725c1c4734ab456eb0c868a2cfc926c53d8",
+            "1.6": "cfeb0b8e02e4131cb3e8358c5d7f3a83f795e0d7",
+            "2.2": "6c1fb93795a37a65f7068294d1c79dc367c2948d",
+            "3.2": "342db374989e30ec2e71b1646991eeff54d23df3",
+            "3.3": "342db374989e30ec2e71b1646991eeff54d23df3",
+            "3.5": "342db374989e30ec2e71b1646991eeff54d23df3",
+            "5.1": "cde25621a54216383844c735fbea72320e3a6d3f",
+            "5.2": "cde25621a54216383844c735fbea72320e3a6d3f"
+          }
+        }
+      }
+    }
+  ]
+}

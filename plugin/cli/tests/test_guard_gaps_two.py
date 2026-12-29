@@ -198,6 +198,8 @@ class VariableCliTest(unittest.TestCase):
             'P=specone; x="$("$P" map)"',
             "P=specone eval \\$P map",
             'P=specone; sudo -E "$P"',
+            'P=specone; sudo -u "$U" -E "$P" next',
+            'P=specone; A=next; sudo -E "$P" "$A" X',
             'x="$("$P" map)"; P=specone; y="$("$P" map)"',  # review F16: each copy
         ):
             self.assertIn(VARIABLE_REASON, reason(bash(command)), command)
@@ -225,6 +227,23 @@ class VariableCliTest(unittest.TestCase):
             'sudo -u "$U" "$P" approve A': "approve",
             'timeout -s "$SIG" 5 "$P" approve A': "approve",
             'sudo -E "$P" approve A': "approve",
+            # a global flag right after the variable, the spec ID in a variable too
+            'stdbuf -oL "$P" --json approve "$ID"': "approve",
+            'stdbuf -oL "$P" --root . --json approve "$ID"': "approve",
+            'stdbuf -oL "$P" --root=. approve "$ID"': "approve",
+            'sudo -E "$P" --json approve "$ID"': "approve",
+            'env -i "$P" --json findings waive "$ID" F1': "findings waive",
+            'ionice -c3 "$P" --root "$D" approve "$ID"': "approve",
+            # another variable first, or `--` after the CLI variable
+            'sudo -u "$U" -E "$P" approve "$ID"': "approve",
+            'sudo -u "$U" -E "$P" --json approve "$ID"': "approve",
+            'env -u "$X" -i "$P" findings waive "$ID" F1': "findings waive",
+            'stdbuf -oL "$P" -- approve "$ID"': "approve",
+            'stdbuf -oL "$P" -- findings --root "$D" waive "$ID" F1': "findings waive",
+            'sudo -E specone --json findings --root "$D" waive "$ID" F1': "findings waive",
+            'stdbuf -oL "$P" -- $"approve" A': "approve",
+            'sudo -E specone $"approve" A': "approve",
+            'sudo -u "$U" -E "$P" $"findings" --json $"waive" A F1': "findings waive",
         }
         for command, name in cases.items():
             got = reason(bash(command))
@@ -237,6 +256,7 @@ class VariableCliTest(unittest.TestCase):
         for command in (
             "P=specone",
             'SRC=plugin/cli/src/specone; pytest "$SRC"',
+            'SRC=plugin/cli/src/specone; env -C "$SRC" "$PY" -m pytest',
             "PYTHONPATH=src python3 -m pytest",
             '"$P" next',
             '"$P" approve --help',
@@ -252,6 +272,14 @@ class VariableCliTest(unittest.TestCase):
             'P=plugin/cli/src/specone/; "$P" map',
             'P=specone "$P" map',
             'x="$("$P" map)"; P=specone',
+            'stdbuf -oL "$TOOL" --json list "$ID"',
+            'sudo -E "$P" --json next "$ID"',
+            'sudo -u "$U" git log --json "$ID"',
+            'env -i "$NPM" --root "$D" install',
+            'sudo -u "$U" -E "$P" next "$ID"',
+            'sudo -u "$U" -g "$G" make "$TARGET"',
+            'env -u "$X" -i "$GIT" push "$REMOTE" --force',
+            'sudo -u "$U" -E "$BREW" upgrade "$NAME"',
         ):
             self.assertEqual(reason(bash(command)), "", command)
 

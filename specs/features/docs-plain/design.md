@@ -44,6 +44,7 @@ code spans counted as one word).
 | docs/cli-json.md | AC02 word fixes only; `recognised` / `unrecognised` at lines 407, 419 are CLI output: put them in code spans, no respelling | AC02 |
 | CHANGELOG.md | `## [Unreleased]` section (line 10) only: AC02 word fixes if any | AC02 |
 | specs/features/docs-plain/spec.md | History: re-measured before numbers, baseline commit, after numbers (no AC change) | AC04 |
+| docs/build-a-feature.md, docs/fix-a-bug.md, docs/existing-project.md, docs/review-pull-requests.md, docs/knowledge.md | new menu pages: the text checks apply | AC02, AC03, AC04 |
 | docs/decisions/0061-*.md | D0061 writing rules, at done (owner answer) | AC01 |
 
 ## Stack check
@@ -125,3 +126,5 @@ Until then: tests, the writing guide, README and the untouched pages.
 - [x] 3.1 Fresh read-only review of each changed page (the end review's spec-compliance lens), findings via `specone findings add`; fix or answer all (covers: DOCS-PLAIN-AC05; new pattern: review step, no code helper)
 - [ ] 3.2 Final fresh review of the whole checked set for plain US English and sync, recorded with `--lens task --task 3.2`; fix before done; D0061 at done (covers: DOCS-PLAIN-AC05, DOCS-PLAIN-AC01; new pattern: review step, no code helper)
 - [x] 4.1 Fix: the AC05 self-check on this spec's own review.sarif runs only when the spec is done; otherwise it skips with a reason naming DOCS-PLAIN-AC05. Factor the check into a helper taking state and sarif; test it with a reviewing state plus an open finding (covers: DOCS-PLAIN-AC05; reuse: `review_problems` (plugin/cli/tests/test_docs_plain.py:399))
+- [x] 5.1 Write the failing test for the two install.md links and add their `MOVES` entries (covers: DOCS-PLAIN-AC04; reuse: `targets` (plugin/cli/tests/test_docs_plain.py:379))
+- [x] 5.2 Point both install.md links to review-pull-requests.md; fix what the text checks find in the five new menu pages (covers: DOCS-PLAIN-AC02, DOCS-PLAIN-AC03, DOCS-PLAIN-AC04; new pattern: doc text edits, no code helper)

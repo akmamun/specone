@@ -148,3 +148,4 @@ Code loads in every session.
 - 2026-12-23: GUARD-GAPS-AC03 amended: WAIVE-ONE: help lists commands only; its description no longer says what to do next
 - 2026-12-23: GUARD-GAPS-AC03 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-guard-gaps.md.
+- 2026-12-27: Amended by GUARD-SHELL-AC01: the constraint "Text inside one quoted word is not read as a command": `sh -c 'specone state set A done --force'` is now refused (shell `-c` strings are checked as commands); `echo "specone state set A done --force"` stays allowed. The Spec review line "`sh -c` stays best effort" no longer holds. AC text unchanged.

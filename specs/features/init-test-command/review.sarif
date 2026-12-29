@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.27.0",
+          "rules": [
+            {
+              "id": "spec-compliance/ac01-tests-skip-plan-init"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/ac01-tests-skip-plan-init",
+          "level": "warning",
+          "message": {
+            "text": "The AC01 tests call the private `_command_warnings` with fake apps and never go through `specone init` planning, which is the AC's When."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_init_test_command.py"
+                },
+                "region": {
+                  "startLine": 59
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac01-tests-skip-plan-init",
+            "file": "plugin/cli/tests/test_init_test_command.py",
+            "line": 59,
+            "ac": "INIT-TEST-COMMAND-AC01",
+            "summary": "The AC01 tests call the private `_command_warnings` with fake apps and never go through `specone init` planning, which is the AC's When.",
+            "evidence": "test_init_test_command.py:58-60 calls init._command_warnings directly; planning calls it at init.py:1250, tested only by test_init.py:1123-1134 without a NAME=value prefix.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-19T07:25:30Z",
+            "fixed_at": "2026-12-19T07:33:26Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "7a3d14027bae880a594f48d5d1f695096aaa593f",
+              "at": "2026-12-19T07:33:26Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "9532eaf2bd9c042a5d50147414bdad3f94dba5f0067b85fe74dac1fa666e0807"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "INIT-TEST-COMMAND",
+        "last_review": {
+          "commit": "7a3d14027bae880a594f48d5d1f695096aaa593f",
+          "spec_sha256": "8bb383a7b1488ddd80011f02cb4a9ab2370219c99560bbd9c5d7ee65c3460f72",
+          "ac_sha256": "3625dca13b3c3b275fcc6e26cccb997ec09e051b8bc5375243a77be84408a893",
+          "at": "2026-12-19T07:33:26Z",
+          "lenses": {
+            "spec-compliance": "7a3d14027bae880a594f48d5d1f695096aaa593f",
+            "security": "7a3d14027bae880a594f48d5d1f695096aaa593f"
+          },
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

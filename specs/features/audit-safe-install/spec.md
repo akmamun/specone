@@ -138,3 +138,4 @@ last_reviewed: 2026-12-24
 - 2026-12-23: Expected outcome section added with its measures (release audit); no AC text changed.
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-audit-safe-install.md.
 - 2026-12-25: Amended by SECURITY-CHECKS-AC02: AUDIT-SAFE-INSTALL-AC01: the lockfile code still matches `bun.lockb` and `pylock.<name>.toml` by name only and never opens them, but the secret value scan of `specone audit` reads them like every other listed file (a binary `bun.lockb` only up to its first 8,192 bytes); the warnings do not change. AC text unchanged.
+- 2026-12-27: Amended by SECURITY-CLAIMS: AUDIT-SAFE-INSTALL-AC04: "Python and Go commands do not change" now has SECURITY-CLAIMS-AC03's Python rule (pip `--only-binary :all:`, uv `--no-build` or `--only-binary :all:`, and the build-code line for Poetry, PDM and Pipenv); Go commands still do not change. AC text unchanged.

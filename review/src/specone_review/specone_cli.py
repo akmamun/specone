@@ -22,6 +22,10 @@ SPEC_ID_RE = re.compile(r"[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*(?:\.\d+)?")
 match never reaches a specone argv, where it could read as an option."""
 
 TIMEOUT_S = 120.0
+MAP_ARG_BYTES = 24_000
+"""Most bytes of file arguments one `specone map` call gets, so a very large pull
+request never passes the system's command-line limit (PARTIAL-RUNS-AC03; Windows
+allows 32,767 characters, the smallest of the three)."""
 UNKNOWN_SPEC = "unknown spec"
 """How specone's `specone.error/1` starts for a spec ID it does not know in a tree."""
 # Variables passed to child programs; nothing secret (ARCHITECTURE principle 1).
@@ -173,6 +177,31 @@ def subprocess_bytes_runner(
     return done.returncode, done.stdout
 
 
+def _arg_batches(args: Sequence[str]) -> list[list[str]]:
+    """Splits arguments, in order, into batches of at most `MAP_ARG_BYTES` (at least one)."""
+    batches: list[list[str]] = [[]]
+    size = 0
+    for arg in args:
+        cost = len(os.fsencode(arg)) + 3  # a space and, on Windows, two quotes
+        if batches[-1] and size + cost > MAP_ARG_BYTES:
+            batches.append([])
+            size = 0
+        batches[-1].append(arg)
+        size += cost
+    return batches
+
+
+def _merge_maps(payloads: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """Joins `specone.map/1` payloads: files in input order, each spec once, sorted by ID."""
+    specs = {str(spec["id"]): spec for payload in payloads for spec in payload["specs"]}
+    return {
+        **payloads[0],
+        "files": [entry for payload in payloads for entry in payload["files"]],
+        "specs": [spec for _id, spec in sorted(specs.items())],
+        "unmapped": [rel for payload in payloads for rel in payload["unmapped"]],
+    }
+
+
 class SpeconeCli:
     """Runs specone commands and returns their JSON payloads."""
 
@@ -209,15 +238,21 @@ class SpeconeCli:
         return self._expect("trace", self._call(root, "trace"))
 
     def map(self, root: Path, files: Sequence[str]) -> dict[str, Any] | None:
-        """Returns `specone map --json` for changed files, or None when specone has no `map`."""
+        """Returns `specone map --json` for changed files, or None when specone has no `map`.
+
+        A long list is mapped in batches; the merged payload equals one call's.
+        """
         # A leading `./` keeps a file named like an option from being read as one.
         args = [f"./{f}" if f.startswith("-") else f for f in files]
-        payload = self._call(root, "map", *args)
-        if payload.get("schema") == "specone.error/1" and "invalid choice" in str(
-            payload.get("error")
-        ):
-            return None
-        return self._expect("map", payload)
+        payloads: list[dict[str, Any]] = []
+        for batch in _arg_batches(args):
+            payload = self._call(root, "map", *batch)
+            if payload.get("schema") == "specone.error/1" and "invalid choice" in str(
+                payload.get("error")
+            ):
+                return None
+            payloads.append(self._expect("map", payload))
+        return payloads[0] if len(payloads) == 1 else _merge_maps(payloads)
 
     def validate(self, root: Path, ids: Sequence[str] = ()) -> dict[str, Any]:
         """Returns `specone validate --json` (schema `specone.validate/1`) for a tree.

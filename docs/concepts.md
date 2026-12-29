@@ -23,8 +23,9 @@ names its ID. AC IDs are never reused or renumbered. Details:
 
 A person approves the ACs before the agent writes any code. The agent
 cannot approve. specone records who approved, and a hash of each AC, in the
-spec's `state.json`. If an approved AC changes later, it needs a new approval.
-Details: [what you do](guide.md#what-you-do).
+spec's `state.json`. Approved ACs are frozen by that hash: if one changes
+later, it needs a new approval. Details: [what you do](guide.md#what-you-do)
+and [human-only commands](troubleshooting.md#is-a-human-only-command-or-written-only-by-the-specone-cli).
 
 ## States
 
@@ -59,7 +60,7 @@ First, the agent runs the tests and records them failing (red). This shows
 that the tests check something new. After it writes the code, it records the
 same tests passing (green). A test that fails only because it cannot be
 imported or collected never counts as red. The runs are kept in
-`state.json`. Details:
+`state.json`. The review and you judge whether a test really checks its AC. Details:
 [rules that keep agents honest](guide.md#rules-that-keep-agents-honest).
 
 ## Findings
@@ -95,6 +96,7 @@ Knowledge is what specone knows about your project: the stack, conventions,
 patterns and lessons. It lives in `.specone/knowledge/`. Each fact cites a
 real file and line. Versions come only from your own files. Agents read the
 parts they need. Details:
+[project knowledge](knowledge.md) and
 [rules that keep agents honest](guide.md#rules-that-keep-agents-honest).
 
 ## The review Action

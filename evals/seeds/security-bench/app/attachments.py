@@ -1,4 +1,4 @@
-"""Serves files that customers attached to support tickets."""
+"""Serves the leaflets attached to the shop's public help pages."""
 
 import os
 

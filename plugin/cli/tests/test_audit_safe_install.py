@@ -629,10 +629,12 @@ class NodeInstallAC04(SkillCase):
 
     def test_AUDIT_SAFE_INSTALL_AC04_python_and_go_unchanged(self) -> None:
         # AUDIT-SAFE-INSTALL-AC04: Python and Go commands do not change.
+        # Amended by SECURITY-CLAIMS-AC03: `uv lock` refuses source builds
+        # (`--no-build`); Poetry, PDM, Pipenv and Go commands stay as they were.
         self.each(
             "security",
             6,
-            r"then `uv lock`",
+            r"then `uv lock --no-build`",
             r"then `pdm lock`",
             r'`poetry add "<package>>=<upgrade_to>"`',
             r'`pipenv install "<package>>=<upgrade_to>"`',

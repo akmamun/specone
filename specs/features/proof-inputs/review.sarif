@@ -1,0 +1,1439 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.29.0",
+          "rules": [
+            {
+              "id": "security/config-diff-mask-multiline-toml-string"
+            },
+            {
+              "id": "security/config-diff-mask-quoted-path"
+            },
+            {
+              "id": "security/config-diff-multiline-secret-unmasked"
+            },
+            {
+              "id": "security/config-path-case-sensitive"
+            },
+            {
+              "id": "security/config-path-case-sensitive-match"
+            },
+            {
+              "id": "security/nul-in-approval-at-crashes"
+            },
+            {
+              "id": "security/state-commit-git-option-injection"
+            },
+            {
+              "id": "spec-compliance/ac02-no-commit-and-move-untested"
+            },
+            {
+              "id": "spec-compliance/ac02-test-class-inherits-tests"
+            },
+            {
+              "id": "spec-compliance/ac03-after-commit-untested"
+            },
+            {
+              "id": "spec-compliance/ac03-dirty-review-not-asserted"
+            },
+            {
+              "id": "spec-compliance/ac04-task-scope-untested"
+            },
+            {
+              "id": "spec-compliance/ac05-done-allowed-untested"
+            },
+            {
+              "id": "spec-compliance/baseline-cache-ignores-head"
+            },
+            {
+              "id": "spec-compliance/changed-files-commit-guard-untested"
+            },
+            {
+              "id": "spec-compliance/changed-test-fields-docstring-skips-hash-path"
+            },
+            {
+              "id": "spec-compliance/combined-hash-message-not-in-spec"
+            },
+            {
+              "id": "spec-compliance/config-mask-header-match-fragile"
+            },
+            {
+              "id": "spec-compliance/config-mask-misses-quoted-git-path"
+            },
+            {
+              "id": "spec-compliance/config-mask-reset-by-new-file-mode"
+            },
+            {
+              "id": "spec-compliance/design-says-baseline-cached"
+            },
+            {
+              "id": "spec-compliance/duplicate-config-path-constant"
+            },
+            {
+              "id": "spec-compliance/git-baseline-stale-message-not-field-specific"
+            },
+            {
+              "id": "spec-compliance/map-fill-ignores-config-untested"
+            },
+            {
+              "id": "spec-compliance/new-file-mode-line-unmasks-config"
+            },
+            {
+              "id": "spec-compliance/scalar-tests-edit-not-stale"
+            },
+            {
+              "id": "spec-compliance/spec-notes-omit-test-field-hashes"
+            },
+            {
+              "id": "spec-compliance/test-hash-fallback-message-untested"
+            },
+            {
+              "id": "spec-compliance/test-hash-only-message-not-field-specific"
+            },
+            {
+              "id": "spec-compliance/test-hash-only-names-both-fields"
+            },
+            {
+              "id": "spec-compliance/test-hash-recorded-never-compared"
+            },
+            {
+              "id": "spec-compliance/untracked-config-diff-unmasked"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/untracked-config-diff-unmasked",
+          "level": "error",
+          "message": {
+            "text": "_mask_config_diff turns masking on only at a `diff --git ... b/.specone/config.toml` header, but an untracked config goes through _new_file_diff, which writes no `diff --git` line, so its secret values reach the review diff unmasked; the flag can also stay set into following new-file sections."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1283
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "untracked-config-diff-unmasked",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1283,
+            "ac": "PROOF-INPUTS-AC04",
+            "summary": "_mask_config_diff turns masking on only at a `diff --git ... b/.specone/config.toml` header, but an untracked config goes through _new_file_diff, which writes no `diff --git` line, so its secret values reach the review diff unmasked; the flag can also stay set into following new-file sections.",
+            "evidence": "findings.py:1248-1250 _new_file_diff writes `new file {rel}` with no diff --git header; findings.py:1283-1284 matches only diff --git headers.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:07:13Z",
+            "fixed_at": "2026-12-07T06:15:04Z",
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.2",
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/config-mask-header-match-fragile",
+          "level": "error",
+          "message": {
+            "text": "The config section is found by matching the literal header suffix ` b/.specone/config.toml`, so masking is skipped when the project root is a subfolder of the git repo or when git config sets diff.noprefix or diff.mnemonicPrefix."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1284
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "config-mask-header-match-fragile",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1284,
+            "ac": "PROOF-INPUTS-AC04",
+            "summary": "The config section is found by matching the literal header suffix ` b/.specone/config.toml`, so masking is skipped when the project root is a subfolder of the git repo or when git config sets diff.noprefix or diff.mnemonicPrefix.",
+            "evidence": "_diff_text and _range_diff run git diff without --relative or prefix overrides.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:07:13Z",
+            "fixed_at": "2026-12-07T06:15:04Z",
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.2",
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac04-task-scope-untested",
+          "level": "error",
+          "message": {
+            "text": "No test runs findings scope --task on a task commit that changes the config, and the one test does not check that *** replaces the value."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_proof_inputs.py"
+                },
+                "region": {
+                  "startLine": 197
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "ac04-task-scope-untested",
+            "file": "plugin/cli/tests/test_proof_inputs.py",
+            "line": 197,
+            "ac": "PROOF-INPUTS-AC04",
+            "summary": "No test runs findings scope --task on a task commit that changes the config, and the one test does not check that *** replaces the value.",
+            "evidence": "Only `findings scope SPEC` is tested.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:07:13Z",
+            "fixed_at": "2026-12-07T06:15:04Z",
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.2",
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac03-after-commit-untested",
+          "level": "error",
+          "message": {
+            "text": "No test commits the config after a dirty verify run or dirty end review and checks done is still refused; the dirty end review is not tested."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_proof_inputs.py"
+                },
+                "region": {
+                  "startLine": 185
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "ac03-after-commit-untested",
+            "file": "plugin/cli/tests/test_proof_inputs.py",
+            "line": 185,
+            "ac": "PROOF-INPUTS-AC03",
+            "summary": "No test commits the config after a dirty verify run or dirty end review and checks done is still refused; the dirty end review is not tested.",
+            "evidence": "test_PROOF_INPUTS_AC03_verify_with_dirty_config_does_not_count only checks run.dirty.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:07:13Z",
+            "fixed_at": "2026-12-07T06:15:04Z",
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.2",
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac05-done-allowed-untested",
+          "level": "error",
+          "message": {
+            "text": "The AC05 test never records a new verify run and end review at the config commit to show done is then allowed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_proof_inputs.py"
+                },
+                "region": {
+                  "startLine": 230
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "ac05-done-allowed-untested",
+            "file": "plugin/cli/tests/test_proof_inputs.py",
+            "line": 230,
+            "ac": "PROOF-INPUTS-AC05",
+            "summary": "The AC05 test never records a new verify run and end review at the config commit to show done is then allowed.",
+            "evidence": "The test stops after the refusal.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:07:13Z",
+            "fixed_at": "2026-12-07T06:15:04Z",
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.2",
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/map-fill-ignores-config-untested",
+          "level": "warning",
+          "message": {
+            "text": "map --fill keeps ignoring the config but no test guards it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/map.py"
+                },
+                "region": {
+                  "startLine": 198
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "map-fill-ignores-config-untested",
+            "file": "plugin/cli/src/specone/map.py",
+            "line": 198,
+            "ac": "PROOF-INPUTS-AC04",
+            "summary": "map --fill keeps ignoring the config but no test guards it.",
+            "evidence": "No map --fill case in test_proof_inputs.py.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:07:13Z",
+            "fixed_at": "2026-12-07T06:15:04Z",
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.2",
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/scalar-tests-edit-not-stale",
+          "level": "error",
+          "message": {
+            "text": "When `tests` is a single string, _field_values turns it into None, so editing it gives the same hash and the approval does not go stale, although the rest of the CLI reads it as a one-item list."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/approve.py"
+                },
+                "region": {
+                  "startLine": 161
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "scalar-tests-edit-not-stale",
+            "file": "plugin/cli/src/specone/approve.py",
+            "line": 161,
+            "ac": "PROOF-INPUTS-AC01",
+            "summary": "When `tests` is a single string, _field_values turns it into None, so editing it gives the same hash and the approval does not go stale, although the rest of the CLI reads it as a one-item list.",
+            "evidence": "approve.py:161 keeps only lists; spec.py list_field accepts a str as a one-item list.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:07:31Z",
+            "fixed_at": "2026-12-07T06:15:30Z",
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.2",
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/test-hash-recorded-never-compared",
+          "level": "warning",
+          "message": {
+            "text": "test_hash is written but never read; an approval with test_hash but no test_field_hashes is never stale."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/approve.py"
+                },
+                "region": {
+                  "startLine": 249
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "test-hash-recorded-never-compared",
+            "file": "plugin/cli/src/specone/approve.py",
+            "line": 249,
+            "ac": "PROOF-INPUTS-AC01",
+            "summary": "test_hash is written but never read; an approval with test_hash but no test_field_hashes is never stale.",
+            "evidence": "approve.py:246-250 returns [] when test_hash is present without field hashes.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:07:31Z",
+            "fixed_at": "2026-12-07T06:15:30Z",
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.2",
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/baseline-cache-ignores-head",
+          "level": "warning",
+          "message": {
+            "text": "_baseline_fields is cached on (path, approval time) only, so a stale result or a None from a git failure is reused after HEAD moves."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/approve.py"
+                },
+                "region": {
+                  "startLine": 200
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "baseline-cache-ignores-head",
+            "file": "plugin/cli/src/specone/approve.py",
+            "line": 200,
+            "ac": "PROOF-INPUTS-AC02",
+            "summary": "_baseline_fields is cached on (path, approval time) only, so a stale result or a None from a git failure is reused after HEAD moves.",
+            "evidence": "approve.py:200 lru_cache on (spec_file, approved_at).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:07:31Z",
+            "fixed_at": "2026-12-07T06:15:30Z",
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.2",
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac02-no-commit-and-move-untested",
+          "level": "warning",
+          "message": {
+            "text": "No test for inside git with no commit at or before approval.at, or for a refused move with an old approval whose git baseline differs."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_proof_inputs.py"
+                },
+                "region": {
+                  "startLine": 106
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac02-no-commit-and-move-untested",
+            "file": "plugin/cli/tests/test_proof_inputs.py",
+            "line": 106,
+            "ac": "PROOF-INPUTS-AC02",
+            "summary": "No test for inside git with no commit at or before approval.at, or for a refused move with an old approval whose git baseline differs.",
+            "evidence": "OldApprovalAC02Test covers outside git and validate only.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:07:31Z",
+            "fixed_at": "2026-12-07T06:15:30Z",
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.2",
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/new-file-mode-line-unmasks-config",
+          "level": "error",
+          "message": {
+            "text": "_mask_config_diff treats any line starting with `new file ` as a file header; git's `new file mode 100644` line after `diff --git` resets in_config, so a config added in a commit is written to the review diff unmasked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1286
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "new-file-mode-line-unmasks-config",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1286,
+            "ac": "PROOF-INPUTS-AC04",
+            "summary": "_mask_config_diff treats any line starting with `new file ` as a file header; git's `new file mode 100644` line after `diff --git` resets in_config, so a config added in a commit is written to the review diff unmasked.",
+            "evidence": "findings.py:1286-1288 matches the `new file ` prefix and takes the last token (`100644`).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:15:04Z",
+            "fixed_at": "2026-12-07T06:23:02Z",
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.2",
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac02-test-class-inherits-tests",
+          "level": "note",
+          "message": {
+            "text": "OldApprovalMoreAC02Test subclasses OldApprovalAC02Test only to reuse old_approval, so unittest runs the parent's three AC02 tests a second time."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_proof_inputs.py"
+                },
+                "region": {
+                  "startLine": 161
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "ac02-test-class-inherits-tests",
+            "file": "plugin/cli/tests/test_proof_inputs.py",
+            "line": 161,
+            "ac": "PROOF-INPUTS-AC02",
+            "summary": "OldApprovalMoreAC02Test subclasses OldApprovalAC02Test only to reuse old_approval, so unittest runs the parent's three AC02 tests a second time.",
+            "evidence": "class OldApprovalMoreAC02Test(OldApprovalAC02Test) inherits three test methods.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:15:30Z",
+            "fixed_at": "2026-12-07T06:22:52Z",
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.2",
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/config-mask-reset-by-new-file-mode",
+          "level": "error",
+          "message": {
+            "text": "_mask_config_diff treats git's `new file mode 100644` line as a section start, so a config added in a commit is written unmasked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1286
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "config-mask-reset-by-new-file-mode",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1286,
+            "ac": "PROOF-INPUTS-AC04",
+            "summary": "_mask_config_diff treats git's `new file mode 100644` line as a section start, so a config added in a commit is written unmasked.",
+            "evidence": "The `new file ` prefix match takes `100644` as the path.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:16:11Z",
+            "fixed_at": "2026-12-07T06:23:52Z",
+            "waiver": null,
+            "acceptance": null,
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac03-dirty-review-not-asserted",
+          "level": "error",
+          "message": {
+            "text": "No test checks that an end review recorded while the config was uncommitted is marked dirty and does not count; the existing test would pass from the HEAD move alone."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_proof_inputs.py"
+                },
+                "region": {
+                  "startLine": 308
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "ac03-dirty-review-not-asserted",
+            "file": "plugin/cli/tests/test_proof_inputs.py",
+            "line": 308,
+            "ac": "PROOF-INPUTS-AC03",
+            "summary": "No test checks that an end review recorded while the config was uncommitted is marked dirty and does not count; the existing test would pass from the HEAD move alone.",
+            "evidence": "Only the verify run's dirty flag is asserted.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:16:11Z",
+            "fixed_at": "2026-12-07T06:23:52Z",
+            "waiver": null,
+            "acceptance": null,
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/test-hash-only-names-both-fields",
+          "level": "warning",
+          "message": {
+            "text": "The test_hash-only fallback reports both fields as changed when only one changed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/approve.py"
+                },
+                "region": {
+                  "startLine": 248
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "test-hash-only-names-both-fields",
+            "file": "plugin/cli/src/specone/approve.py",
+            "line": 248,
+            "ac": "PROOF-INPUTS-AC01",
+            "summary": "The test_hash-only fallback reports both fields as changed when only one changed.",
+            "evidence": "returns list(TEST_FIELDS) on any difference.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:16:11Z",
+            "fixed_at": "2026-12-07T06:23:52Z",
+            "waiver": null,
+            "acceptance": null,
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/design-says-baseline-cached",
+          "level": "note",
+          "message": {
+            "text": "design.md still says the baseline is cached; the cache was removed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/proof-inputs/design.md"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "design-says-baseline-cached",
+            "file": "specs/features/proof-inputs/design.md",
+            "line": 17,
+            "ac": "PROOF-INPUTS-AC02",
+            "summary": "design.md still says the baseline is cached; the cache was removed.",
+            "evidence": "design.md:17-18 vs approve.py _baseline_fields.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:16:11Z",
+            "fixed_at": "2026-12-07T06:23:52Z",
+            "waiver": null,
+            "acceptance": null,
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "security/config-diff-multiline-secret-unmasked",
+          "level": "warning",
+          "message": {
+            "text": "_mask_config_diff masks one line at a time, so multi-line secrets (a PEM block in a TOML multi-line string) are not masked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1289
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "config-diff-multiline-secret-unmasked",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1289,
+            "ac": "PROOF-INPUTS-AC04",
+            "summary": "_mask_config_diff masks one line at a time, so multi-line secrets (a PEM block in a TOML multi-line string) are not masked.",
+            "evidence": "per-line mask_secret_values; the private-key pattern spans lines.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:16:11Z",
+            "fixed_at": "2026-12-07T06:24:13Z",
+            "waiver": null,
+            "acceptance": null,
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "security/config-path-case-sensitive-match",
+          "level": "note",
+          "message": {
+            "text": "The config path is matched case-sensitively; a .specone/Config.toml on a case-insensitive filesystem would not count."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/tools.py"
+                },
+                "region": {
+                  "startLine": 281
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F18",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "config-path-case-sensitive-match",
+            "file": "plugin/cli/src/specone/tools.py",
+            "line": 281,
+            "ac": "PROOF-INPUTS-AC03",
+            "summary": "The config path is matched case-sensitively; a .specone/Config.toml on a case-insensitive filesystem would not count.",
+            "evidence": "rel != CONFIG_FILE.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:16:11Z",
+            "fixed_at": "2026-12-07T06:24:13Z",
+            "waiver": null,
+            "acceptance": null,
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/test-hash-fallback-message-untested",
+          "level": "warning",
+          "message": {
+            "text": "The combined-hash-only test checks that a stale issue exists, not that its message names 'test or tests'."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_proof_inputs.py"
+                },
+                "region": {
+                  "startLine": 107
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F19",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "test-hash-fallback-message-untested",
+            "file": "plugin/cli/tests/test_proof_inputs.py",
+            "line": 107,
+            "ac": "PROOF-INPUTS-AC01",
+            "summary": "The combined-hash-only test checks that a stale issue exists, not that its message names 'test or tests'.",
+            "evidence": "test_PROOF_INPUTS_AC01_test_hash_alone_is_compared never checks issue['message'].",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:22:52Z",
+            "fixed_at": "2026-12-07T06:31:52Z",
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.2",
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/changed-test-fields-docstring-skips-hash-path",
+          "level": "note",
+          "message": {
+            "text": "The changed_test_fields docstring does not mention the combined-hash path; the git baseline is used only when test_hash is missing too."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/approve.py"
+                },
+                "region": {
+                  "startLine": 230
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F20",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "changed-test-fields-docstring-skips-hash-path",
+            "file": "plugin/cli/src/specone/approve.py",
+            "line": 230,
+            "ac": "PROOF-INPUTS-AC02",
+            "summary": "The changed_test_fields docstring does not mention the combined-hash path; the git baseline is used only when test_hash is missing too.",
+            "evidence": "Docstring vs approve.py:248-250.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:22:52Z",
+            "fixed_at": "2026-12-07T06:31:52Z",
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.2",
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/config-mask-misses-quoted-git-path",
+          "level": "warning",
+          "message": {
+            "text": "_mask_config_diff matches the last token of the diff --git header; a quoted header path (special characters in the project's folder) would not match, so the config's secrets would be unmasked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1297
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F21",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "config-mask-misses-quoted-git-path",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1297,
+            "ac": "PROOF-INPUTS-AC04",
+            "summary": "_mask_config_diff matches the last token of the diff --git header; a quoted header path (special characters in the project's folder) would not match, so the config's secrets would be unmasked.",
+            "evidence": "findings.py:1297-1298 compare the raw last token; secrets.git sets core.quotepath=off, which stops quoting for non-ASCII but not for tabs or quotes.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:23:02Z",
+            "fixed_at": "2026-12-07T06:31:52Z",
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.2",
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/git-baseline-stale-message-not-field-specific",
+          "level": "error",
+          "message": {
+            "text": "For an older approval with no test_hash, stale_text replaces the field-by-field git result with 'the front matter `test` or `tests`', so approval_stale does not name each changed field; the AC02 test still passes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/approve.py"
+                },
+                "region": {
+                  "startLine": 307
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F22",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "git-baseline-stale-message-not-field-specific",
+            "file": "plugin/cli/src/specone/approve.py",
+            "line": 307,
+            "ac": "PROOF-INPUTS-AC02",
+            "summary": "For an older approval with no test_hash, stale_text replaces the field-by-field git result with 'the front matter `test` or `tests`', so approval_stale does not name each changed field; the AC02 test still passes.",
+            "evidence": "approve.py:307 checks only that test_field_hashes is missing; the AC02 test only asserts `test` is in the message.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:23:52Z",
+            "fixed_at": "2026-12-07T06:31:52Z",
+            "waiver": null,
+            "acceptance": null,
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/test-hash-only-message-not-field-specific",
+          "level": "warning",
+          "message": {
+            "text": "An approval with test_hash but no test_field_hashes says '`test` or `tests`' instead of naming each changed field; only a hand-edited state reaches it, and its message is untested."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/approve.py"
+                },
+                "region": {
+                  "startLine": 250
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F23",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "test-hash-only-message-not-field-specific",
+            "file": "plugin/cli/src/specone/approve.py",
+            "line": 250,
+            "ac": "PROOF-INPUTS-AC01",
+            "summary": "An approval with test_hash but no test_field_hashes says '`test` or `tests`' instead of naming each changed field; only a hand-edited state reaches it, and its message is untested.",
+            "evidence": "approve.py:248-250 and 307-308.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:23:52Z",
+            "fixed_at": "2026-12-07T06:31:52Z",
+            "waiver": null,
+            "acceptance": null,
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/duplicate-config-path-constant",
+          "level": "error",
+          "message": {
+            "text": "tools.CONFIG_FILE duplicates project.CONFIG_PATH, which other modules already reuse as CONFIG_PATH.as_posix()."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/tools.py"
+                },
+                "region": {
+                  "startLine": 262
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F24",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "duplicate-config-path-constant",
+            "file": "plugin/cli/src/specone/tools.py",
+            "line": 262,
+            "ac": null,
+            "summary": "tools.CONFIG_FILE duplicates project.CONFIG_PATH, which other modules already reuse as CONFIG_PATH.as_posix().",
+            "evidence": "tools.py:262 vs project.py:16; stack/cmd.py reuses CONFIG_PATH.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:23:52Z",
+            "fixed_at": "2026-12-07T06:31:52Z",
+            "waiver": null,
+            "acceptance": null,
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "security/state-commit-git-option-injection",
+          "level": "error",
+          "message": {
+            "text": "unchanged_since passes the commit value from state.json to git without checking it, so a tampered value like an --output=<path> option makes git write output to any writable file; the other paths use the COMMIT_RE guard."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 556
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F25",
+            "lens": "security",
+            "severity": "major",
+            "slug": "state-commit-git-option-injection",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 556,
+            "ac": null,
+            "summary": "unchanged_since passes the commit value from state.json to git without checking it, so a tampered value like an --output=<path> option makes git write output to any writable file; the other paths use the COMMIT_RE guard.",
+            "evidence": "workflow.py:556 git diff ... commit, head; context.py:917 guards with COMMIT_RE.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:24:13Z",
+            "fixed_at": "2026-12-07T06:31:52Z",
+            "waiver": null,
+            "acceptance": null,
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "security/config-diff-mask-multiline-toml-string",
+          "level": "warning",
+          "message": {
+            "text": "A secret in a TOML multi-line string under a secret-looking key, or private-key body lines without BEGIN/END in the hunk, are not masked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1287
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F26",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "config-diff-mask-multiline-toml-string",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1287,
+            "ac": null,
+            "summary": "A secret in a TOML multi-line string under a secret-looking key, or private-key body lines without BEGIN/END in the hunk, are not masked.",
+            "evidence": "SECRET_ASSIGN_RE needs the value on the key's line; the key pattern needs BEGIN and END.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:24:13Z",
+            "fixed_at": "2026-12-07T06:31:52Z",
+            "waiver": null,
+            "acceptance": null,
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "security/config-diff-mask-quoted-path",
+          "level": "note",
+          "message": {
+            "text": "A config path git still quotes (quote, backslash or control character in the folder) is not matched."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1297
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F27",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "config-diff-mask-quoted-path",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1297,
+            "ac": null,
+            "summary": "A config path git still quotes (quote, backslash or control character in the folder) is not matched.",
+            "evidence": "last-token endswith check.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:24:13Z",
+            "fixed_at": "2026-12-07T06:31:52Z",
+            "waiver": null,
+            "acceptance": null,
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "security/config-path-case-sensitive",
+          "level": "note",
+          "message": {
+            "text": "The config path is matched case-sensitively."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/tools.py"
+                },
+                "region": {
+                  "startLine": 281
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F28",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "config-path-case-sensitive",
+            "file": "plugin/cli/src/specone/tools.py",
+            "line": 281,
+            "ac": null,
+            "summary": "The config path is matched case-sensitively.",
+            "evidence": "rel != CONFIG_FILE.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-07T06:24:13Z",
+            "fixed_at": "2026-12-07T06:31:52Z",
+            "waiver": null,
+            "acceptance": null,
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/combined-hash-message-not-in-spec",
+          "level": "warning",
+          "message": {
+            "text": "With only test_hash, the message says 'the front matter `test` or `tests`'; AC01 does not describe this hand-edited case."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/approve.py"
+                },
+                "region": {
+                  "startLine": 307
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "not a defect (FIX-BATCH-THREE triage)"
+            }
+          ],
+          "properties": {
+            "id": "F29",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "combined-hash-message-not-in-spec",
+            "file": "plugin/cli/src/specone/approve.py",
+            "line": 307,
+            "ac": "PROOF-INPUTS-AC01",
+            "summary": "With only test_hash, the message says 'the front matter `test` or `tests`'; AC01 does not describe this hand-edited case.",
+            "evidence": "approve.py:248-250, 307-308; specone approve always writes both fields.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "waived",
+            "first_seen": "2026-12-07T06:31:52Z",
+            "fixed_at": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "not a defect (FIX-BATCH-THREE triage)",
+              "at": "2026-12-20T11:12:38Z"
+            },
+            "acceptance": null,
+            "task": "1.2",
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/spec-notes-omit-test-field-hashes",
+          "level": "note",
+          "message": {
+            "text": "The spec names only test_hash; the code also records test_field_hashes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/proof-inputs/spec.md"
+                },
+                "region": {
+                  "startLine": 98
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F30",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "spec-notes-omit-test-field-hashes",
+            "file": "specs/features/proof-inputs/spec.md",
+            "line": 98,
+            "ac": null,
+            "summary": "The spec names only test_hash; the code also records test_field_hashes.",
+            "evidence": "spec.md:98 vs approve.py:616.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-07T06:31:52Z",
+            "fixed_at": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-20T11:12:35Z"
+            },
+            "task": "1.2",
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "spec-compliance/changed-files-commit-guard-untested",
+          "level": "warning",
+          "message": {
+            "text": "The COMMIT_RE guard in changed_files has no direct test; StateCommitTest covers unchanged_since only."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/context.py"
+                },
+                "region": {
+                  "startLine": 923
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "not a defect (FIX-BATCH-THREE triage)"
+            }
+          ],
+          "properties": {
+            "id": "F31",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "changed-files-commit-guard-untested",
+            "file": "plugin/cli/src/specone/context.py",
+            "line": 923,
+            "ac": null,
+            "summary": "The COMMIT_RE guard in changed_files has no direct test; StateCommitTest covers unchanged_since only.",
+            "evidence": "context.py:923; test_proof_inputs.py StateCommitTest.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "waived",
+            "first_seen": "2026-12-07T06:31:52Z",
+            "fixed_at": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "not a defect (FIX-BATCH-THREE triage)",
+              "at": "2026-12-20T11:12:38Z"
+            },
+            "acceptance": null,
+            "task": "2.2",
+            "fixed_by": null
+          }
+        },
+        {
+          "ruleId": "security/nul-in-approval-at-crashes",
+          "level": "warning",
+          "message": {
+            "text": "An approval `at` with a NUL byte makes subprocess raise ValueError, which run_quietly does not catch; no injection (one argv element)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/approve.py"
+                },
+                "region": {
+                  "startLine": 213
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F32",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "nul-in-approval-at-crashes",
+            "file": "plugin/cli/src/specone/approve.py",
+            "line": 213,
+            "ac": null,
+            "summary": "An approval `at` with a NUL byte makes subprocess raise ValueError, which run_quietly does not catch; no injection (one argv element).",
+            "evidence": "git log ... --before={approved_at}; run_quietly catches OSError only.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-07T06:31:52Z",
+            "fixed_at": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-20T11:12:35Z"
+            },
+            "fixed_by": null
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "PROOF-INPUTS",
+        "last_review": {
+          "commit": "09df8c995611d7e14ce58f2288f56c2c1fceb437",
+          "spec_sha256": "dc40ebc7c72bbffe3a52b218e917c3256ed7ca36256561ab69eb424b042857cf",
+          "at": "2026-12-07T06:31:52Z",
+          "lenses": {
+            "spec-compliance": "09df8c995611d7e14ce58f2288f56c2c1fceb437",
+            "security": "09df8c995611d7e14ce58f2288f56c2c1fceb437"
+          },
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.2": "09df8c995611d7e14ce58f2288f56c2c1fceb437",
+            "1.2": "09df8c995611d7e14ce58f2288f56c2c1fceb437"
+          }
+        }
+      }
+    }
+  ]
+}

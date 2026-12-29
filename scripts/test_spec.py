@@ -1,8 +1,10 @@
 """Run only one spec's tests (TEST-FAST-AC01): `make test-spec SPEC=<ID>`.
 
-Finds the test files of the CLI and review suites that name one of the spec's
+Finds the test files of the CLI and review suites, and of each eval tool's
+`evals/<tool>/tests` folder (TEST-SPEC-EVALS-AC01), that name one of the spec's
 AC IDs (`<ID>-AC..` or `<ID_WITH_UNDERSCORES>_AC..`) and runs them through
-the strict runner like `make test` does. Exits 1 when they fail and 2 when no
+the strict runner like `make test` does, each with its project folder as the
+working directory. Exits 1 when they fail and 2 when no
 file names the spec (printing `No tests found`, RUN-SCOPE-AC02). The worker
 count follows par_tests (TEST-WORKERS); a bad SPECONE_TEST_JOBS exits 2.
 Standard library only.
@@ -22,9 +24,15 @@ import par_tests
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def default_projects() -> list[Path]:
-    """Returns the CLI and review project folders."""
-    return [ROOT / "plugin" / "cli", ROOT / "review"]
+def default_projects(root: Path = ROOT) -> list[Path]:
+    """Returns the CLI and review project folders, then each `evals/<tool>` with `tests/`.
+
+    The eval tools are found by listing `evals/` now (TEST-SPEC-EVALS-AC01); a
+    folder without `tests/`, or no `evals/` at all, is skipped.
+    """
+    evals = root / "evals"
+    tools = sorted(p for p in evals.iterdir() if (p / "tests").is_dir()) if evals.is_dir() else []
+    return [root / "plugin" / "cli", root / "review", *tools]
 
 
 def pattern(spec_id: str) -> re.Pattern[str]:

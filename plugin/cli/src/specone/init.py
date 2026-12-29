@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import dataclasses
+import hashlib
 import json
 import os
 import re
@@ -19,17 +20,17 @@ import shlex
 import shutil
 import stat
 import tempfile
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
 import specone
-from specone import __version__, tools, update
+from specone import __version__, codex_agents, tools, update
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.modules import Module, render_module, scan_modules
-from specone.project import DEFAULT_CONFIG, Project, load_config
+from specone.project import DEFAULT_CONFIG, Project, load_config, load_toml
 from specone.secrets import (
     ENV_EXAMPLES,
     MAX_TEXT_BYTES,
@@ -52,6 +53,7 @@ from specone.stack.detect import apps_from_config, detect
 from specone.stack.files import ReadError, list_files, read_text
 from specone.stack.model import AppStack, Detection
 from specone.stack.stackmd import render_stack_deps_md, render_stack_md, today
+from specone.state import write_text_atomic
 from specone.upgrade import migrate
 from specone.validate import APP_NAME_RE
 
@@ -111,6 +113,25 @@ _SCHEDULE_KEY_RE = re.compile(r"^\s*schedule\s*=")
 _CI_TABLE_RE = re.compile(r"^\s*\[\s*ci\s*\]\s*(#.*)?$")
 _PR_CHECK_KEY_RE = re.compile(r"^\s*pr_check\s*=")
 TARGET_RE = re.compile(r'^TARGET = (".*")$', re.MULTILINE)
+VERSION_RE = re.compile(r"@v[^#\n]*#subdirectory")
+# GUARD-SELF-AC07: SHA-256 of every `launcher.tmpl` text specone shipped, v0.1.0 to now
+# (each is a test fixture in tests/fixtures/launchers/).
+SHIPPED_LAUNCHERS = frozenset(
+    {
+        "34529c450dae557c2a4919e26a2861d5a3c150a8526ecf41f5fdc434a4899d8a",
+        "104c8a24dc6729fa91f49230b5ab52872d5bc517927e882595298db87cb6de71",
+        "ccc6dd3be84cb8b1642762cb9ab02e7888f4c47203299fef9873e35d71c93ffa",
+        "dd2862d65780c748098d77079386ad79d461bf66ab00b24e929e821952b510d1",
+        "612798668d0b4e34782a2c71baf47cbeba4d4691024c632b254f8123181f50e2",
+        "49bb1fa4ea2d70487069ada58d7c93ef3a1f7b0f78d7e3a3c0cc09b201e41aec",
+        "482bce5c3e614a96174d3f00151ea5e77f312a06b4c8adf92321ab5d8427f83a",
+        "045a223b13417767458d570dcf9af171b663b6c72aa8f9799ff40a05d40ca3e5",
+        "f70f7c04be9e3a296f1996cfd6ae88cf896dc829d22e8e27c0dfbf389d0d9147",
+        "ddc846fafa5a611170135c14cbf3b61ec545cd4bdb3bfa6fd6eded7f616556a5",
+        "92d62650d385b09dd3a8b6f5a0656073969e3b3d079a5cc687f883431ca2729d",
+        "cf73bfd81cb83f6446f26a45edbba1cb93bdf13a3e3a970c64bf99ff24045755",
+    }
+)
 GITMODULES_PATH_RE = re.compile(r'^\s*path\s*=\s*("?)(.+?)\1\s*$', re.MULTILINE)
 SUBMODULE_CLI = ("plugin", "cli", "bin", "specone")
 
@@ -817,21 +838,6 @@ def _knowledge_text(name: str, app: AppStack, date: str) -> str:
     return text.replace("{{APP}}", app.name).replace("{{PATH}}", app.path).replace("{{DATE}}", date)
 
 
-def _is_real_dir(path: Path) -> bool:
-    """Tells whether a path is a folder and not a symlink (lstat, never followed).
-
-    Args:
-        path: The path.
-
-    Returns:
-        True for a real folder.
-    """
-    try:
-        return stat.S_ISDIR(os.lstat(path).st_mode)
-    except OSError:
-        return False
-
-
 def _file(root: Path, path: str, content: str, mode: int | None = None) -> PlannedFile:
     """Plans a file: `skip` when the path exists, else `create`."""
     if os.path.lexists(root / path):
@@ -1105,6 +1111,210 @@ def claude_settings_file(
     ), None
 
 
+# OWNER-INPUT-AC06: the guard hook for Codex, Copilot CLI and Gemini CLI, in the
+# file, event and entry shape each tool's hook docs give (checked 2026-12-27).
+GUARD_HOOK_FILES = {
+    "codex": ".codex/hooks.json",
+    "copilot": ".github/hooks/specone.json",
+    "gemini": ".gemini/settings.json",
+}
+GUARD_HOOK_EVENTS = {"codex": "PreToolUse", "copilot": "preToolUse", "gemini": "BeforeTool"}
+# Codex may start in a subfolder: its docs build repo paths from the git top
+# level. Gemini CLI gives hooks GEMINI_PROJECT_DIR, the project root. An empty
+# top (no git, the variable unset) runs nothing, never `/.specone/bin/specone`.
+GIT_TOP = 'top="$(git rev-parse --show-toplevel)"'
+GEMINI_TOP = 'top="$GEMINI_PROJECT_DIR"'
+GUARD_DID_NOT_RUN = (
+    f"specone guard did not run ({LAUNCHER_PATH} missing or failed); this call was not "
+    "checked. Run `specone init`."
+)
+# HOST-FILE-TOOLS-AC01, AC02: the tools each matcher (a regular expression in
+# both hosts' docs) also matches; Copilot CLI's file tools have no documented
+# argument names, so its matcher stays `bash` (AC03).
+GUARD_HOOK_MATCHERS = {
+    "codex": "Bash|apply_patch",
+    "copilot": "bash",
+    "gemini": "^(run_shell_command|write_file|replace|read_file|glob|grep_search)$",
+}
+
+
+def guard_hook_command(root: Path, tool: str) -> str:
+    """The shell command a tool's hook runs: the project launcher's `guard --host`.
+
+    The launcher is found from the git top level (Codex, Copilot CLI) or
+    `$GEMINI_PROJECT_DIR` (Gemini CLI), never from the caller's folder nor
+    from `/` when that top is empty, and is quoted so a path with spaces works
+    (OWNER-INPUT-AC06).
+    """
+    if tool == "gemini":
+        top, rel = GEMINI_TOP, LAUNCHER_PATH
+    else:
+        top = GIT_TOP
+        rel = (git_text(root, "rev-parse", "--show-prefix") or "") + LAUNCHER_PATH
+    command = f'{top}; [ -n "$top" ] && "$top"/{shlex.quote(rel)} guard --host {tool}'
+    # HOST-FILE-TOOLS-AC04: the guard itself always exits 0. When the launcher
+    # is missing or fails (exit 127, or 2 when it cannot find the CLI), say so
+    # on stderr and exit 0 with no decision: Copilot CLI blocks on any other
+    # exit, and Codex and Gemini CLI read exit 2 as "block".
+    return f"{command} || {{ printf '%s\\n' {shlex.quote(GUARD_DID_NOT_RUN)} >&2; }}"
+
+
+def guard_hook_entry(tool: str, command: str) -> dict[str, Any]:
+    """One hook entry in the tool's documented shape (OWNER-INPUT-AC06)."""
+    matcher = GUARD_HOOK_MATCHERS[tool]
+    if tool == "copilot":
+        return {"type": "command", "bash": command, "matcher": matcher, "timeoutSec": 30}
+    handler: dict[str, Any] = {"type": "command", "command": command}
+    if tool == "gemini":
+        handler["name"] = "specone-guard"
+    return {"matcher": matcher, "hooks": [handler]}
+
+
+def _has_guard_hook(tool: str, entries: list[Any]) -> bool:
+    """Whether an event list already runs specone's `guard --host <tool>`.
+
+    GUARD-SELF's shared hook file check reads the specone entry with it.
+    """
+    return _guard_hook_index(tool, entries) is not None
+
+
+def _guard_hook_index(tool: str, entries: list[Any]) -> int | None:
+    """The index of the entry that runs specone's `guard --host <tool>`, or None."""
+    wanted = f"guard --host {tool}"
+    for index, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            continue
+        handlers = entry.get("hooks") if tool != "copilot" else [entry]
+        for handler in handlers if isinstance(handlers, list) else []:
+            if not isinstance(handler, dict):
+                continue
+            for key in ("command", "bash"):
+                value = handler.get(key)
+                if isinstance(value, str) and wanted in value and "specone" in value:
+                    return index
+    return None
+
+
+def _unsafe_hook_folder(root: Path, rel: str) -> bool:
+    """Whether a hook file's folder below the root is a link or no folder (OWNER-INPUT-AC06)."""
+    parts = Path(rel).parent.parts
+    return any(
+        codex_agents.unsafe_directory(root.joinpath(*parts[: n + 1])) for n in range(len(parts))
+    )
+
+
+def guard_hook_file(
+    root: Path, tool: str
+) -> tuple[PlannedFile, dict[str, Any], dict[str, Any] | None]:
+    """Plans the tool's hooks file with the specone guard hook (OWNER-INPUT-AC06).
+
+    Every other key and hook is kept; an existing specone hook adds nothing.
+    A file that is not a JSON object, or whose `hooks` or event value has the
+    wrong type, is left alone with a `guard_hook_not_added` warning that holds
+    the hook to add by hand.
+
+    Args:
+        root: The project root.
+        tool: `codex`, `copilot` or `gemini`.
+
+    Returns:
+        The planned file, the `guard_hooks` row and a warning or None.
+    """
+    rel = GUARD_HOOK_FILES[tool]
+    event = GUARD_HOOK_EVENTS[tool]
+    command = guard_hook_command(root, tool)
+    entry = guard_hook_entry(tool, command)
+    row: dict[str, Any] = {"tool": tool, "file": rel, "event": event, "command": command}
+    path = root / rel
+    if _unsafe_hook_folder(root, rel):
+        where = (
+            "a real .codex directory. Check /hooks in Codex."
+            if tool == "codex"
+            else "real project folders, not links."
+        )
+        warning = {
+            "code": "guard_hook_not_added",
+            "app": None,
+            "files": [rel],
+            "message": f"{rel} requires {where}",
+        }
+        return PlannedFile(rel, "skip", None, None), {**row, "action": "not_added"}, warning
+    if not os.path.lexists(path):
+        fresh: dict[str, Any] = {"version": 1} if tool == "copilot" else {}
+        fresh["hooks"] = {event: [entry]}
+        text = json.dumps(fresh, indent=2) + "\n"
+        return PlannedFile(rel, "create", text, None), {**row, "action": "create"}, None
+    skip = PlannedFile(rel, "skip", None, None)
+    try:
+        data = json.loads(read_text(path))
+        json.dumps(data)  # one too deep to write back is invalid
+    except (ReadError, ValueError, RecursionError):
+        data = None
+    hooks = data.get("hooks", {}) if isinstance(data, dict) else None
+    entries = hooks.get(event, []) if isinstance(hooks, dict) else None
+    if path.is_symlink() or not isinstance(entries, list):
+        manual = json.dumps({"hooks": {event: [entry]}})
+        message = (
+            f"{rel} is not a JSON object with a `hooks` object and a `{event}` list; "
+            f"left as is. The owner adds the specone guard hook by hand, not the agent "
+            f"(GUARD-SELF-AC05): {manual}"
+        )
+        warning = {"code": "guard_hook_not_added", "app": None, "files": [rel], "message": message}
+        return skip, {**row, "action": "not_added"}, warning
+    found = _guard_hook_index(tool, entries)
+    if found is not None and entries[found] == entry:
+        return skip, {**row, "action": "unchanged"}, None
+    if not isinstance(data, dict) or not isinstance(hooks, dict):  # pragma: no cover
+        return skip, {**row, "action": "unchanged"}, None  # unreachable: see above
+    # HOST-FILE-TOOLS-AC01, AC04: an older specone entry (matcher or command) is
+    # replaced in place, so running init again checks the new tools.
+    hooks[event] = (
+        [*entries, entry] if found is None else [*entries[:found], entry, *entries[found + 1 :]]
+    )
+    data["hooks"] = hooks
+    if tool == "copilot":
+        data.setdefault("version", 1)
+    text = json.dumps(data, indent=2) + "\n"
+    return PlannedFile(rel, "update", text, None), {**row, "action": "update"}, None
+
+
+def _guard_hook_lines(rows: Sequence[dict[str, Any]], dry_run: bool) -> list[str]:
+    """The report lines naming each guard hook and its file (OWNER-INPUT-AC06)."""
+    lines = []
+    for row in rows:
+        hook = f"{row['event']} hook `{row['command']}`"
+        if row["action"] in ("create", "update"):
+            verb = "would add" if dry_run else "added"
+            trust = " (review and trust it in Codex with /hooks)" if row["tool"] == "codex" else ""
+            lines.append(f"{verb} the specone guard {hook} to {row['file']}{trust}")
+        elif row["action"] == "unchanged":
+            lines.append(f"{row['file']} already has the specone guard {hook}")
+        else:
+            lines.append(
+                f"the owner adds the specone guard {hook} to {row['file']} by hand, "
+                "not the agent (see warning)"
+            )
+    return lines
+
+
+def guard_hook_local_warning(mode: str, rows: Sequence[dict[str, Any]]) -> dict[str, Any] | None:
+    """The `guard_hook_local` warning for hooks that need a launcher not in git.
+
+    HOST-FILE-TOOLS-AC05: in `absolute` or `plugin` mode the launcher works
+    only on this machine, so a written or kept host hook is off in other
+    clones until `specone init` runs there.
+    """
+    files = [row["file"] for row in rows if row["action"] != "not_added"]
+    if mode not in ("absolute", "plugin") or not files:
+        return None
+    message = (
+        f"the specone guard hook in {', '.join(files)} works only where `specone init` ran; "
+        f'on other clones it is off, and each call warns "{GUARD_DID_NOT_RUN}", until '
+        "`specone init` runs there"
+    )
+    return {"code": "guard_hook_local", "app": None, "files": files, "message": message}
+
+
 CLAUDE_MD_PATH = "CLAUDE.md"
 DOT_CLAUDE_MD_PATH = ".claude/CLAUDE.md"
 RULE_OPEN = "<!-- specone:rule -->"
@@ -1311,26 +1521,72 @@ def _claude_md_warning(rel: str, why: str) -> dict[str, Any]:
     }
 
 
-def _launcher_file(root: Path, launcher: Launcher) -> PlannedFile:
-    """Plans the launcher (AC05): create, update or skip.
+def _launcher_file(root: Path, launcher: Launcher) -> tuple[PlannedFile, dict[str, Any] | None]:
+    """Plans the launcher (AC05): create, update or skip, with a `launcher_kept` warning.
 
-    It is updated when broken, or when it is a specone-written absolute
-    launcher and specone is now inside the project; else it is skipped.
+    It is updated when broken, when it is a specone-written absolute launcher
+    and specone is now inside the project, or when an older specone wrote it
+    for the same MODE and TARGET (GUARD-SELF-AC07). Any other launcher that
+    differs from the one init writes now is skipped with `launcher_kept`.
     """
     path = root / LAUNCHER_PATH
     content = render_launcher(launcher)
     if not os.path.lexists(path):
-        return PlannedFile(LAUNCHER_PATH, "create", content, 0o755)
+        return PlannedFile(LAUNCHER_PATH, "create", content, 0o755), None
+    if path.is_symlink():  # never read or rewritten; `skip_links` names it (MINOR-CLEANUP-AC06)
+        return PlannedFile(LAUNCHER_PATH, "skip", None, None), None
+    skip = PlannedFile(LAUNCHER_PATH, "skip", None, None)
     try:
         text = read_text(path)
     except ReadError:
-        return PlannedFile(LAUNCHER_PATH, "skip", None, None)
+        return skip, _launcher_kept()
     ours_absolute = (
         LAUNCHER_MARKER in text.splitlines() and _json_value(MODE_RE, text) == "absolute"
     )
     if launcher_is_broken(text, path.parent) or (ours_absolute and launcher.mode == "relative"):
-        return PlannedFile(LAUNCHER_PATH, "update", content, 0o755)
-    return PlannedFile(LAUNCHER_PATH, "skip", None, None)
+        return PlannedFile(LAUNCHER_PATH, "update", content, 0o755), None
+    if text == content:
+        return skip, None
+    same = (_json_value(MODE_RE, text), _json_value(TARGET_RE, text)) == (
+        launcher.mode,
+        launcher.target,
+    )
+    if same and _shipped_launcher(text):  # GUARD-SELF-AC07
+        return PlannedFile(LAUNCHER_PATH, "update", content, 0o755), None
+    return skip, _launcher_kept()
+
+
+def _shipped_launcher(text: str) -> bool:
+    """Whether a launcher's text is a shipped `launcher.tmpl` once rendered (GUARD-SELF-AC07).
+
+    The JSON values on its `MODE = ` and `TARGET = ` lines and every version
+    between `@v` and `#subdirectory` are put back as placeholders first.
+    """
+    normal = MODE_RE.sub("MODE = {{MODE}}", text, count=1)
+    normal = TARGET_RE.sub("TARGET = {{TARGET}}", normal, count=1)
+    normal = VERSION_RE.sub("@v{{VERSION}}#subdirectory", normal)
+    digest = hashlib.sha256(normal.encode("utf-8", "surrogatepass")).hexdigest()
+    return digest in SHIPPED_LAUNCHERS
+
+
+def _codex_agent_warning(path: str, why: str) -> dict[str, Any]:
+    """The `codex_agent_not_added` warning: a Codex role file init leaves alone."""
+    return {
+        "code": "codex_agent_not_added",
+        "app": None,
+        "files": [path],
+        "message": f"{path} left alone: {why}. Use the inline checklist.",
+    }
+
+
+def _launcher_kept() -> dict[str, Any]:
+    """The `launcher_kept` warning: a launcher init leaves as it is (GUARD-SELF-AC07)."""
+    message = (
+        f"{LAUNCHER_PATH} differs from the launcher specone init writes and was left as "
+        "it is; owner steps run without it until it matches (the owner may delete it and "
+        "run `specone init` again)"
+    )
+    return {"code": "launcher_kept", "app": None, "files": [LAUNCHER_PATH], "message": message}
 
 
 def _audit_workflow_file(root: Path) -> tuple[PlannedFile, dict[str, Any] | None]:
@@ -1395,38 +1651,99 @@ def _config_file(
     new_apps: Sequence[AppStack] = (),
     schedule_off: bool = False,
     pr_check_off: bool = False,
-) -> PlannedFile:
-    """Plans the config: create, update or skip.
+) -> tuple[PlannedFile, dict[str, Any] | None]:
+    """Plans the config: create, update or skip, with a `config_not_updated` warning.
 
     An existing config gets only its mode line (AC06), its `tools` line
     (INSTALL-ANY-TOOL-AC03), new `[[apps]]` blocks at its end (`--app`,
     AC03) or `[audit] schedule = false` (`--no-audit-schedule`,
     SCHEDULED-AUDIT-AC04) or `[ci] pr_check = false` (`--no-pr-check`,
-    FLOW-SHIP-AC03) changed; every other line stays as it is.
+    FLOW-SHIP-AC03) changed; every other line stays as it is. The new text is
+    parsed here, before anything is written: when one edit would break the
+    file or change another key, the file stays as it is and the warning
+    holds the lines to set by hand.
     """
     planned = _file(root, CONFIG_PATH, render_config(apps, mode, tool_names or ()))
     if planned.action == "create":
         content = planned.content or ""
         content = set_audit_schedule_off(content) if schedule_off else content
         content = set_pr_check_off(content) if pr_check_off else content
-        return dataclasses.replace(planned, content=content)
+        return dataclasses.replace(planned, content=content), None
     if not (set_mode or tool_names or new_apps or schedule_off or pr_check_off):
-        return planned
+        return planned, None
     try:
         text = read_text(root / CONFIG_PATH)
-    except ReadError:
-        return planned
-    new = set_knowledge_mode(text, mode) if set_mode else text
+        config = _parse_config(text)
+    except (ReadError, ValueError):
+        return planned, None
+    # Each edit: whether the config needs it, the change, the config it must give, the line.
+    want: dict[str, Any]
+    edits: list[tuple[bool, Callable[[str], str], dict[str, Any], str]] = []
+    if set_mode:
+        needed = _table(config, "knowledge").get("mode", DEFAULT_KNOWLEDGE_MODE) != mode
+        want = {"knowledge": {**_table(config, "knowledge"), "mode": mode}}
+        line = f"[knowledge] mode = {toml_str(mode)}"
+        edits.append((needed, lambda t: set_knowledge_mode(t, mode), want, line))
     if tool_names:
-        new = set_tools_line(new, tool_names)
+        names = list(tool_names)
+        needed = config.get("tools") != names
+        line = f"{tools_line(names)} (above the first table)"
+        edits.append((needed, lambda t: set_tools_line(t, names), {"tools": names}, line))
     if new_apps:
-        sep = "" if not new or new.endswith("\n") else "\n"
-        new += sep + "".join("\n" + app_block(app) for app in new_apps)
+        blocks = [app_block(app) for app in new_apps]
+        listed = config.get("apps", [])
+        added = [entry for block in blocks for entry in load_toml(block)["apps"]]
+        want = {"apps": [*(listed if isinstance(listed, list) else ()), *added]}
+        line = "; ".join(f"[[apps]] {', '.join(block.splitlines()[1:])}" for block in blocks)
+        edits.append((True, lambda t: _append_blocks(t, blocks), want, line))
     if schedule_off:
-        new = set_audit_schedule_off(new)
+        want = {"audit": {**_table(config, "audit"), "schedule": False}}
+        needed = _table(config, "audit").get("schedule") is not False
+        edits.append((needed, set_audit_schedule_off, want, "[audit] schedule = false"))
     if pr_check_off:
-        new = set_pr_check_off(new)
-    return planned if new == text else PlannedFile(CONFIG_PATH, "update", new, None)
+        want = {"ci": {**_table(config, "ci"), "pr_check": False}}
+        needed = _table(config, "ci").get("pr_check") is not False
+        edits.append((needed, set_pr_check_off, want, "[ci] pr_check = false"))
+    edits = [edit for edit in edits if edit[0]]
+    if not edits:
+        return planned, None
+    new = text
+    for _needed, change, want, _line in edits:
+        new = change(new)
+        config = {**config, **want}
+    try:
+        safe = _parse_config(new) == config
+    except ValueError:
+        safe = False
+    if safe:
+        return PlannedFile(CONFIG_PATH, "update", new, None), None
+    message = (
+        f"{CONFIG_PATH} left as it is: init cannot change it safely in its present form; "
+        f"set by hand: {'; '.join(line for *_edit, line in edits)}"
+    )
+    return planned, {
+        "code": "config_not_updated",
+        "app": None,
+        "files": [CONFIG_PATH],
+        "message": message,
+    }
+
+
+def _parse_config(text: str) -> dict[str, Any]:
+    """Parses a config's text as `load_config` reads it, a leading BOM left out."""
+    return load_toml(text.removeprefix("\ufeff"))
+
+
+def _table(config: Mapping[str, Any], name: str) -> dict[str, Any]:
+    """A table of a parsed config; empty when it is missing or no table."""
+    value = config.get(name)
+    return value if isinstance(value, dict) else {}
+
+
+def _append_blocks(text: str, blocks: Sequence[str]) -> str:
+    """Adds `[[apps]]` blocks at the end of a config's text (CLI-INIT-AC03)."""
+    sep = "" if not text or text.endswith("\n") else "\n"
+    return text + sep + "".join(f"\n{block}" for block in blocks)
 
 
 def existing_modules(root: Path, apps: Sequence[AppStack]) -> dict[str, dict[str, str]]:
@@ -1540,18 +1857,17 @@ def plan_init(
         common knowledge starter files, folders, AGENTS.md, launcher.
     """
     new_apps = [app for app in detection.apps if app.name in append_apps]
-    files = [
-        _config_file(
-            root,
-            detection.apps,
-            mode,
-            set_mode,
-            tool_names,
-            new_apps,
-            audit_schedule == "off",
-            pr_check == "off",
-        )
-    ]
+    config_file, config_kept = _config_file(
+        root,
+        detection.apps,
+        mode,
+        set_mode,
+        tool_names,
+        new_apps,
+        audit_schedule == "off",
+        pr_check == "off",
+    )
+    files = [config_file]
     for app in detection.apps:
         for name in KNOWLEDGE_FILES:
             rel = f".specone/knowledge/apps/{app.name}/{name}"
@@ -1579,9 +1895,12 @@ def plan_init(
     files.append(agents)
     files.append(_gitignore_file(root))
     launcher = choose_launcher(root, cli_bin, env)
-    files.append(_launcher_file(root, launcher))
+    launcher_file, launcher_warning = _launcher_file(root, launcher)
+    files.append(launcher_file)
     files.append(_windows_launcher_file(root))
     warnings = [w.to_dict() for w in detection.warnings]
+    warnings += [launcher_warning] if launcher_warning else []
+    warnings += [config_kept] if config_kept else []
     warnings += scan.warnings if scan else ()
     warnings += _command_warnings(detection.apps, env)
     if audit_schedule == "on":
@@ -1599,7 +1918,8 @@ def plan_init(
             "git submodule or install the plugin, or keep .specone/bin/specone out of git"
         )
         warnings.append({"code": "launcher_absolute", "app": None, "files": [], "message": message})
-    if _is_real_dir(root / SPECIFY_DIR):  # P14-24 (CLI-INIT Constraints)
+    specify = root / SPECIFY_DIR
+    if specify.is_dir() and not specify.is_symlink():  # P14-24 (CLI-INIT Constraints)
         warnings.append(
             {
                 "code": "speckit_found",
@@ -1621,6 +1941,141 @@ def plan_init(
     return InitPlan(tuple(files), tuple(warnings), section, launcher, mode, modules)
 
 
+SPECONE_FOLDERS = (".specone", ".specone/bin", ".specone/knowledge", ".specone/state",
+                   ".specone/reports")  # fmt: skip
+"""specone's own folders that must be real folders when they exist (SECRET-MASK-AC04)."""
+
+
+def refuse_linked_specone(root: Path) -> None:
+    """Refuses init when one of specone's folders is a link or no folder (SECRET-MASK-AC04).
+
+    Args:
+        root: The project root.
+
+    Raises:
+        UsageError: Naming the first such folder (exit 2); nothing is written.
+    """
+    for rel in SPECONE_FOLDERS:
+        if codex_agents.unsafe_directory(root / rel):
+            raise UsageError(
+                f"{rel} must be a real folder inside the project, not a link or a file; "
+                "init wrote nothing"
+            )
+
+
+def _outside_root(root: Path, rel: str) -> bool:
+    """Whether a planned path is a link out of the root or its real folder is outside it."""
+    real_root = root.resolve()
+    path = root / rel.rstrip("/")
+    try:
+        target = path.resolve() if path.is_symlink() else path.parent.resolve()
+    except (OSError, RuntimeError):
+        return True
+    return not target.is_relative_to(real_root)
+
+
+def skip_outside(root: Path, plan: InitPlan) -> InitPlan:
+    """Skips each planned file or folder that would land outside the root (SECRET-MASK-AC04).
+
+    Args:
+        root: The project root.
+        plan: The plan.
+
+    Returns:
+        The plan with those items as `skip` and one `init_path_outside` warning
+        naming them, or the plan unchanged.
+    """
+    outside = [
+        f.path
+        for f in plan.files
+        if (f.action != "skip" or (root / f.path.rstrip("/")).is_symlink())
+        and _outside_root(root, f.path)
+    ]
+    if not outside:
+        return plan
+    files = tuple(
+        PlannedFile(f.path, "skip", None, None) if f.path in outside else f for f in plan.files
+    )
+    warning = {
+        "code": "init_path_outside",
+        "app": None,
+        "files": outside,
+        "message": "left alone, because a link leads outside the project: " + ", ".join(outside),
+    }
+    return dataclasses.replace(plan, files=files, warnings=(*plan.warnings, warning))
+
+
+LINK_CHECKED_ELSEWHERE = frozenset({AGENTS_PATH, CLAUDE_MD_PATH, DOT_CLAUDE_MD_PATH})
+"""Planned files whose links have their own checks (INIT-AGENTS-AC03, INIT-NUDGE-AC04)."""
+
+
+def skip_links(root: Path, plan: InitPlan) -> InitPlan:
+    """Skips each planned file that is itself a link inside the project (MINOR-CLEANUP-AC06).
+
+    Runs after `skip_outside`, which names links that lead outside. A file
+    another warning already names (such as `guard_hook_not_added`) gets no
+    second one.
+
+    Args:
+        root: The project root.
+        plan: The plan.
+
+    Returns:
+        The plan with those files as `skip` and one `init_path_link` warning
+        naming them, or the plan unchanged.
+    """
+    named = {f for w in plan.warnings for f in w.get("files") or ()}
+    linked = [
+        f.path
+        for f in plan.files
+        if not f.path.endswith("/")
+        and f.path not in LINK_CHECKED_ELSEWHERE
+        and f.path not in named
+        and (root / f.path).is_symlink()
+    ]
+    if not linked:
+        return plan
+    files = tuple(
+        PlannedFile(f.path, "skip", None, None) if f.path in linked else f for f in plan.files
+    )
+    warning = {
+        "code": "init_path_link",
+        "app": None,
+        "files": linked,
+        "message": "left alone, because the file is a link: " + ", ".join(linked),
+    }
+    return dataclasses.replace(plan, files=files, warnings=(*plan.warnings, warning))
+
+
+def _write_new(path: Path, content: str, create_only: bool, mode: int | None) -> None:
+    """Writes a planned file whole or not at all, never through a link (MINOR-CLEANUP-AC06).
+
+    An existing file is replaced in one step by a temporary file with its
+    mode, so a failed write keeps the old text. A `create_only` file is
+    opened with `O_EXCL` and removed again when the write fails.
+
+    Raises:
+        OSError: When the file is a link (also one made after the plan),
+            exists although `create_only` is set, or cannot be written.
+    """
+    if path.is_symlink():
+        raise OSError(f"{path.name} is a link")
+    if create_only:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)  # before the umask
+        try:
+            with open(fd, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(content)
+        except BaseException:
+            path.unlink(missing_ok=True)
+            raise
+        return
+    if path.exists():
+        if not is_regular_file(path) or not os.access(path, os.W_OK):
+            raise OSError(f"{path.name} is not a writable file")
+        mode = stat.S_IMODE(path.stat().st_mode) if mode is None else mode
+    write_text_atomic(path, content, mode=mode)
+
+
 def apply_plan(root: Path, plan: InitPlan) -> list[str]:
     """Writes the planned folders and files that are `create` or `update`.
 
@@ -1630,7 +2085,8 @@ def apply_plan(root: Path, plan: InitPlan) -> list[str]:
 
     Returns:
         The paths left unwritten: an AGENTS.md update that cannot be written
-        (INIT-AGENTS-AC03; the output then shows the section to add).
+        (INIT-AGENTS-AC03; the output then shows the section to add), and a
+        Codex role update whose file changed since the plan (CODEX-ROLE-UPGRADE-AC02).
 
     Raises:
         SpeconeError: When any other file or folder cannot be written (exit 1).
@@ -1648,11 +2104,20 @@ def apply_plan(root: Path, plan: InitPlan) -> list[str]:
             if item.content is None:
                 path.mkdir(parents=True, exist_ok=True)
                 continue
+            guarded = item.path.startswith(".codex/") or item.path in GUARD_HOOK_FILES.values()
+            if guarded and _unsafe_hook_folder(root, item.path):
+                raise SpeconeError(f"unsafe path: {item.path}")
+            if item.action == "update" and item.path.startswith(f"{codex_agents.DIRECTORY}/"):
+                # CODEX-ROLE-UPGRADE-AC02: hashed again and written on one no-follow
+                # handle; a link or an edit since the plan keeps the file.
+                if not codex_agents.rewrite_if_shipped(root, item.path, item.content):
+                    unwritten.append(item.path)
+                continue
+            if guarded and path.is_symlink():
+                raise SpeconeError(f"unsafe path: {item.path}")
             path.parent.mkdir(parents=True, exist_ok=True)
-            with open(path, "w", encoding="utf-8", newline="\n") as handle:
-                handle.write(item.content)
-            if item.mode is not None:
-                os.chmod(path, item.mode)
+            create_only = item.action == "create" and item.path.startswith(".codex/")
+            _write_new(path, item.content, create_only, item.mode)
         except OSError as exc:
             raise SpeconeError(f"cannot write {item.path}: {exc}") from exc
     return unwritten
@@ -1754,6 +2219,8 @@ def _commit_command(plan: InitPlan, root: Path) -> str | None:
     # SCHEDULED-AUDIT-AC01, FLOW-SHIP-AC03: only a workflow init wrote; a kept one is skipped.
     add += [p for p in (AUDIT_WORKFLOW_PATH, CHECK_WORKFLOW_PATH) if p in written]
     add += [GITATTRIBUTES_PATH] if GITATTRIBUTES_PATH in written else []  # STATE-MERGE-AC04
+    add += [p for p in GUARD_HOOK_FILES.values() if p in written]  # OWNER-INPUT-AC06
+    add += sorted(p for p in written if p.startswith(f"{codex_agents.DIRECTORY}/"))
     if (root / ".gitmodules").is_file():
         add.append(".gitmodules")
     if not git(root, "status", "--porcelain", "--", *add, *excludes):
@@ -1858,6 +2325,7 @@ def _report(
     replace_command: str | None = None,
     replace_skills: bool = False,
     driver_action: str | None = None,
+    hook_lines: Sequence[str] = (),
 ) -> str:
     """Builds the text report: paths, facts, warnings, AGENTS.md, next steps.
 
@@ -1874,11 +2342,29 @@ def _report(
         words = {"create": "would create", "skip": "skipped", "update": "would update"}
         lines.append("dry run: nothing is written")
     lines += [f"{words[f.action]} {f.path}" for f in plan.files if f.action != "skip"]
+    # CODEX-AGENTS-AC01 reports the roles; E2E-FIXES-AC03 keeps kept files to one line.
+    # Only roles whose file holds the expected text; a conflict stays a warning.
+    left = {
+        path
+        for w in plan.warnings
+        if w.get("code") == "codex_agent_not_added"
+        for path in w.get("files") or ()
+    }
+    roles = [
+        f
+        for f in plan.files
+        if f.action == "skip"
+        and f.path.startswith(f"{codex_agents.DIRECTORY}/")
+        and f.path not in left
+    ]
+    if roles:  # counted in the kept line; named once here, on one line
+        lines.append("Codex roles in place: " + ", ".join(f.path for f in roles))
     lines += _kept_lines(plan)
     if driver_action in ("set", "kept"):  # E2E-FIXES-AC03: not when unchanged or skipped
         word = "would set" if dry_run and driver_action == "set" else driver_action
         lines.append(f"{word} git config merge.{MERGE_DRIVER}.driver")
     lines += tools.report_lines(plan.tools, dry_run, replace_command, replace_skills)
+    lines += hook_lines  # OWNER-INPUT-AC06
     # E2E-FIXES-AC03: guidance only on the run that links or copies that tool's skills.
     placed = {i.tool for i in plan.tools if i.method in ("link", "copy")}
     prompts = [p for p in prompts if p["tool"] in placed]
@@ -1997,11 +2483,13 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         The `specone.init/1` result; exit 0, warnings included.
 
     Raises:
-        UsageError: For a bad `--app` or `--tools` value (exit 2); nothing
-            is written then (INSTALL-ANY-TOOL-AC02).
+        UsageError: For a bad `--app` or `--tools` value (exit 2), or a
+            `.specone` folder that is a link or no folder (SECRET-MASK-AC04);
+            nothing is written then (INSTALL-ANY-TOOL-AC02).
         SpeconeError: When a file cannot be written (exit 1).
     """
     root = project.root
+    refuse_linked_specone(root)  # SECRET-MASK-AC04: before anything is read or written
     given = tools.parse_tools(args.tools) if args.tools is not None else ()
     recorded = recorded_tools(project.config) if project.has_config else []
     tools_given = args.tools is not None
@@ -2102,6 +2590,33 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     claude_md, claude_md_warning = claude_md_file(root, rule_on and claude_code, skills)
     specs_dir = str(project.config.get("specs_dir", DEFAULT_CONFIG["specs_dir"]))
     plan = dataclasses.replace(plan, files=(*plan.files, _gitattributes_file(root, specs_dir)))
+    # OWNER-INPUT-AC06: the guard hook for each Codex, Copilot CLI or Gemini CLI set up.
+    guard_hooks: list[dict[str, Any]] = []
+    for tool in tools.order_tools(names):
+        if tool not in GUARD_HOOK_FILES:
+            continue
+        hook_file, hook_row, hook_warning = guard_hook_file(root, tool)
+        guard_hooks.append(hook_row)
+        plan = dataclasses.replace(
+            plan,
+            files=(*plan.files, hook_file),
+            warnings=(*plan.warnings, *((hook_warning,) if hook_warning else ())),
+        )
+    local = guard_hook_local_warning(plan.launcher.mode, guard_hooks)
+    if local is not None:
+        plan = dataclasses.replace(plan, warnings=(*plan.warnings, local))
+    agents = codex_agents.plan(root) if "codex" in names else []
+    for agent in agents:
+        action: Action = "skip"
+        if agent.content:
+            action = "update" if agent.update else "create"  # CODEX-ROLE-UPGRADE-AC01
+        if agent.content or os.path.lexists(root / agent.path):  # no file: nothing kept
+            file = PlannedFile(agent.path, action, agent.content, None)
+            plan = dataclasses.replace(plan, files=(*plan.files, file))
+        if agent.conflict:
+            warning = _codex_agent_warning(agent.path, agent.conflict)
+            plan = dataclasses.replace(plan, warnings=(*plan.warnings, warning))
+    plan = skip_links(root, skip_outside(root, plan))  # SECRET-MASK-AC04, MINOR-CLEANUP-AC06
     driver, driver_warning = merge_driver(root, write=not dry_run)
     if driver_warning is not None:
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, driver_warning))
@@ -2116,6 +2631,25 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             plan = dataclasses.replace(plan, files=kept)
         elif agents_update:
             plan = dataclasses.replace(plan, agents_section=None)
+        # CODEX-ROLE-UPGRADE-AC02: a role file edited after the plan is kept.
+        changed = {p for p in unwritten if p.startswith(f"{codex_agents.DIRECTORY}/")}
+        if changed:
+            moved = "it changed since init read it"
+            plan = dataclasses.replace(
+                plan,
+                files=tuple(
+                    PlannedFile(f.path, "skip", None, None) if f.path in changed else f
+                    for f in plan.files
+                ),
+                warnings=(
+                    *plan.warnings,
+                    *(_codex_agent_warning(p, moved) for p in sorted(changed)),
+                ),
+            )
+            agents = [
+                dataclasses.replace(a, content=None, conflict=moved) if a.path in changed else a
+                for a in agents
+            ]
         # INIT-NUDGE-AC04: CLAUDE.md is checked again when it is written.
         if claude_md is not None and claude_md.action != "skip":
             why = write_claude_md(root, claude_md)
@@ -2187,6 +2721,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             "target": plan.launcher.target,
         },
         "tools": [item.to_dict() for item in plan.tools],
+        "guard_hooks": guard_hooks,
+        **({"codex_agents": [agent.row() for agent in agents]} if agents else {}),
         "knowledge_templates": knowledge_templates(root, detection.apps, plan),
         # FLOW-TRIM-AC02, E2E-FIXES-AC02: the printed `git add` command; null on a dry run,
         # outside git or with nothing to commit.
@@ -2203,6 +2739,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         replace_command=replace_command,
         replace_skills=bool(args.replace_skills),
         driver_action=driver["action"],
+        hook_lines=_guard_hook_lines(guard_hooks, dry_run),
     )
     if no_tools:
         report = NO_TOOLS

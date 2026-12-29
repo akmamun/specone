@@ -284,9 +284,16 @@ def read_text(path: str | Path) -> tuple[str | None, int]:
 
 # ---------------------------------------------------------------- workflows
 
-_USES_RE = re.compile(r"""^\s*(?:-\s+)?uses:\s*(['"]?)([^\s'"#]+)\1\s*(?:#.*)?$""")
-_RUN_RE = re.compile(r"^(\s*(?:-\s+)?)run:(?:\s+(.*))?$")
-_REF_RE = re.compile(r"^\s*(?:-\s+)?ref:\s*(.*)$")
+_USES_RE = re.compile(
+    r"""^\s*(?:-\s+)?(?:uses|'uses'|"uses")\s*:\s*(['"]?)([^\s'"#]+)\1\s*(?:#.*)?$"""
+)
+# Read left to right, so `uses:` inside a quoted text or a comment never counts.
+_FLOW_RE = re.compile(
+    r"""[{,]\s*(['"]?)uses\1\s*:\s*(['"]?)(?P<uses>[^\s'"#,{}\[\]]+)\2"""
+    r"""|(?<=[\s{\[,:])(?:'[^']*'|"(?:[^"\\]|\\.)*")|(?<=\s)\#.*""",
+)
+_RUN_RE = re.compile(r"""^(\s*(?:-\s+)?)(?:run|'run'|"run")\s*:(?:\s+(.*))?$""")
+_REF_RE = re.compile(r"""^\s*(?:-\s+)?(?:ref|'ref'|"ref")\s*:\s*(.*)$""")
 _ITEM_RE = re.compile(r"^(\s*)-(?:\s|$)")
 _JOBS_RE = re.compile(r"^jobs:\s*(?:#.*)?$")
 _BLOCK_RE = re.compile(r"^[|>][0-9+-]*\s*(?:#.*)?$")
@@ -315,6 +322,15 @@ def _pinned(value: str) -> bool:
     if value.startswith("docker://"):
         return bool(_DOCKER_PIN_RE.match(value))
     return bool(_SHA_RE.search(value))
+
+
+def _uses(line: str) -> list[str]:
+    """The `uses:` values of one line, also in flow style: `- {uses: a/b@v1}` (AC03)."""
+    if (block := _USES_RE.match(line)) is not None:
+        # The last lines of a flow mapping over several lines end with `}`, `]` or `,`.
+        return [block.group(2).rstrip(",]}")]
+    values = [m for m in _FLOW_RE.finditer(line) if m.group("uses")]
+    return [m.group("uses") for m in values if "{" in line[: m.start() + 1]]
 
 
 def _run_lines(lines: Sequence[str]) -> dict[int, str]:
@@ -391,8 +407,7 @@ def _step_uses(lines: Sequence[str], index: int) -> list[str]:
         line = lines[at]
         if at > start and line.strip() and not _comment(line) and _indent(line) <= depth:
             break
-        if (uses := _USES_RE.match(line)) is not None:
-            values.append(uses.group(2))
+        values += _uses(line)
     return values
 
 
@@ -425,7 +440,7 @@ def workflow_findings(rel: str, text: str) -> list[dict[str, Any]]:
             continue
         number = index + 1
         run = runs.get(index)
-        if run is None and (uses := _USES_RE.match(line)) and not _pinned(uses.group(2)):
+        if run is None and any(not _pinned(value) for value in _uses(line)):
             out.append(
                 finding(
                     "workflow/unpinned-uses",

@@ -1,0 +1,392 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.33.0",
+          "rules": [
+            {
+              "id": "security/sandbox-snippet-not-enabled"
+            },
+            {
+              "id": "security/sandbox-snippet-project-only"
+            },
+            {
+              "id": "security/wheels-only-claim-unqualified"
+            },
+            {
+              "id": "spec-compliance/attestation-outside-known-gaps"
+            },
+            {
+              "id": "spec-compliance/drift-smoke-docs-ac04"
+            },
+            {
+              "id": "spec-compliance/duplicate-run-scripts-helper"
+            },
+            {
+              "id": "spec-compliance/guard-gap-no-guard-shell-list"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/drift-smoke-docs-ac04",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "SMOKE-DOCS-AC04 says the Why spec-driven bullets say 'each AC needs a test seen failing then passing, checked by the CLI, not the AI; reviews compare the code with the ACs', but the change removed that bullet, so the section (README.md:322-328) no longer says either point."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 328
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "drift-smoke-docs-ac04",
+            "file": "README.md",
+            "line": 328,
+            "ac": null,
+            "summary": "SMOKE-DOCS-AC04 says the Why spec-driven bullets say 'each AC needs a test seen failing then passing, checked by the CLI, not the AI; reviews compare the code with the ACs', but the change removed that bullet, so the section (README.md:322-328) no longer says either point.",
+            "evidence": "Diff removes '- specone adds checks by code: each criterion has a test seen failing, then passing. Reviews compare the code with the approved criteria.' The remaining bullets at README.md:324-328 cover what-before-how, steps, guessing, contract and the spec staying in the repo only.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "drift_ac": "SMOKE-DOCS-AC04",
+            "drift_ac_sha256": "c367859463c957e70067d8670f5d5920bea493b10a78d10b91778b9dfdff2b1d",
+            "status": "fixed",
+            "first_seen": "2026-12-27T14:56:52Z",
+            "seen_commit": "a192fc39a31d086e46bb3ca8170100315092bac0",
+            "fixed_at": "2026-12-27T14:59:13Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1d234408a3a96a44589452f5138556b594c54908",
+              "at": "2026-12-27T14:59:13Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "074ea2c4c5b23d8df6557776d052ff3aa04cd2e7695130d07a02f363e915ad9a"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/duplicate-run-scripts-helper",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A second YAML-as-text `run_scripts` parser was written, although test_scheduled_audit.py already has `run_scripts`/`blocks`, which the patterns entry 'How init writes into user files and workflows' names for reading workflows."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_security_claims.py"
+                },
+                "region": {
+                  "startLine": 262
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "duplicate-run-scripts-helper",
+            "file": "plugin/cli/tests/test_security_claims.py",
+            "line": 262,
+            "ac": "SECURITY-CLAIMS-AC04",
+            "summary": "A second YAML-as-text `run_scripts` parser was written, although test_scheduled_audit.py already has `run_scripts`/`blocks`, which the patterns entry 'How init writes into user files and workflows' names for reading workflows.",
+            "evidence": "New: plugin/cli/tests/test_security_claims.py:262 `def run_scripts(text)`. Existing: plugin/cli/tests/test_scheduled_audit.py:155 `def run_scripts(text)` built on `blocks` at plugin/cli/tests/test_scheduled_audit.py:120.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T14:56:52Z",
+            "seen_commit": "a192fc39a31d086e46bb3ca8170100315092bac0",
+            "fixed_at": "2026-12-27T14:59:13Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1d234408a3a96a44589452f5138556b594c54908",
+              "at": "2026-12-27T14:59:13Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d6daa4f7ebd626ad61d206fca3df7d3f97616bf707fd3ca7727206581406047b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/guard-gap-no-guard-shell-list",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Known gaps line 'The guard is best effort on command text' gives two examples but does not point to GUARD-SHELL's list, which AC05 names in parentheses."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/security.md"
+                },
+                "region": {
+                  "startLine": 512
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "guard-gap-no-guard-shell-list",
+            "file": "docs/security.md",
+            "line": 512,
+            "ac": "SECURITY-CLAIMS-AC05",
+            "summary": "The Known gaps line 'The guard is best effort on command text' gives two examples but does not point to GUARD-SHELL's list, which AC05 names in parentheses.",
+            "evidence": "docs/security.md:512-514 has no link to the list of forms the hook does not stop (docs/security.md:338).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T14:56:52Z",
+            "seen_commit": "a192fc39a31d086e46bb3ca8170100315092bac0",
+            "fixed_at": "2026-12-27T14:59:13Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1d234408a3a96a44589452f5138556b594c54908",
+              "at": "2026-12-27T14:59:13Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "384a2b29b451de389c06c4a9fcb4694806180ef7236a13c4e9317b986eca6712"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/attestation-outside-known-gaps",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The attestation and admin-bypass text is under '## Check a release', not in Known gaps, so someone reading only that section does not see it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/security.md"
+                },
+                "region": {
+                  "startLine": 468
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "attestation-outside-known-gaps",
+            "file": "docs/security.md",
+            "line": 468,
+            "ac": "SECURITY-CLAIMS-AC05",
+            "summary": "The attestation and admin-bypass text is under '## Check a release', not in Known gaps, so someone reading only that section does not see it.",
+            "evidence": "docs/security.md:468 'The attestation covers only the release tarball...' is in the Check a release section; Known gaps starts at docs/security.md:499.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T14:56:52Z",
+            "seen_commit": "a192fc39a31d086e46bb3ca8170100315092bac0",
+            "fixed_at": "2026-12-27T14:59:13Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1d234408a3a96a44589452f5138556b594c54908",
+              "at": "2026-12-27T14:59:13Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "384a2b29b451de389c06c4a9fcb4694806180ef7236a13c4e9317b986eca6712"
+            }
+          }
+        },
+        {
+          "ruleId": "security/sandbox-snippet-not-enabled",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The sandbox snippet sets only sandbox.filesystem.denyRead and never turns the sandbox on, so a user who pastes it as is may believe secret reads are blocked at the OS level when nothing enforces them."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/security.md"
+                },
+                "region": {
+                  "startLine": 529
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "sandbox-snippet-not-enabled",
+            "file": "docs/security.md",
+            "line": 529,
+            "ac": "SECURITY-CLAIMS-AC05",
+            "summary": "The sandbox snippet sets only sandbox.filesystem.denyRead and never turns the sandbox on, so a user who pastes it as is may believe secret reads are blocked at the OS level when nothing enforces them.",
+            "evidence": "docs/security.md:522-531: the snippet has no \"enabled\": true key and no line saying the sandbox must be turned on.",
+            "verified": false,
+            "cwe": "CWE-1188",
+            "fix": "Add \"enabled\": true under \"sandbox\" in the snippet, or a sentence saying to turn the sandbox on.",
+            "status": "fixed",
+            "first_seen": "2026-12-27T14:56:52Z",
+            "seen_commit": "a192fc39a31d086e46bb3ca8170100315092bac0",
+            "fixed_at": "2026-12-27T14:58:40Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "1d234408a3a96a44589452f5138556b594c54908",
+              "at": "2026-12-27T14:58:40Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "384a2b29b451de389c06c4a9fcb4694806180ef7236a13c4e9317b986eca6712"
+            }
+          }
+        },
+        {
+          "ruleId": "security/sandbox-snippet-project-only",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The denyRead entries are all ./**/ paths inside the project, so credential stores in the home folder can still be read by sandboxed commands."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/security.md"
+                },
+                "region": {
+                  "startLine": 524
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "sandbox-snippet-project-only",
+            "file": "docs/security.md",
+            "line": 524,
+            "ac": "SECURITY-CLAIMS-AC05",
+            "summary": "The denyRead entries are all ./**/ paths inside the project, so credential stores in the home folder can still be read by sandboxed commands.",
+            "evidence": "docs/security.md:524 'covers the built-in secret list anywhere in the project'; every entry begins with \"./**/\".",
+            "verified": false,
+            "cwe": "CWE-552",
+            "fix": "Add a note that secrets outside the project need their own denyRead entries.",
+            "status": "fixed",
+            "first_seen": "2026-12-27T14:56:52Z",
+            "seen_commit": "a192fc39a31d086e46bb3ca8170100315092bac0",
+            "fixed_at": "2026-12-27T14:58:40Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "1d234408a3a96a44589452f5138556b594c54908",
+              "at": "2026-12-27T14:58:40Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "384a2b29b451de389c06c4a9fcb4694806180ef7236a13c4e9317b986eca6712"
+            }
+          }
+        },
+        {
+          "ruleId": "security/wheels-only-claim-unqualified",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The skill-scanner note says Python installs refuse source builds as a fact, but this is an instruction in the skills, not a check in code; the rescan draft says the same and calls the hook enforcement without 'best effort'."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/security.md"
+                },
+                "region": {
+                  "startLine": 601
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "wheels-only-claim-unqualified",
+            "file": "docs/security.md",
+            "line": 601,
+            "ac": "SECURITY-CLAIMS-AC06",
+            "summary": "The skill-scanner note says Python installs refuse source builds as a fact, but this is an instruction in the skills, not a check in code; the rescan draft says the same and calls the hook enforcement without 'best effort'.",
+            "evidence": "docs/security.md:600-602 and docs/proposals/2026-12-27-skills-directory-rescan.md.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Say the skills tell the agent to install wheels only, and use 'best effort' for the hook.",
+            "status": "fixed",
+            "first_seen": "2026-12-27T14:56:52Z",
+            "seen_commit": "a192fc39a31d086e46bb3ca8170100315092bac0",
+            "fixed_at": "2026-12-27T14:58:40Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "1d234408a3a96a44589452f5138556b594c54908",
+              "at": "2026-12-27T14:58:40Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "384a2b29b451de389c06c4a9fcb4694806180ef7236a13c4e9317b986eca6712"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "SECURITY-CLAIMS",
+        "last_review": {
+          "commit": "9ade79b92c9da818c1ebd9a86370d50636633e8a",
+          "spec_sha256": "13e1d3b98b819c98dcf70f23512d580c8c75905c820ab8ab3ad7c4c9c1525dd6",
+          "ac_sha256": "0dc756a77d9ee0c7d1021b4f84fb7a0998159ee48dd5f4ff4e457bd6bbd1f81f",
+          "at": "2026-12-27T16:09:56Z",
+          "lenses": {
+            "spec-compliance": "9ade79b92c9da818c1ebd9a86370d50636633e8a",
+            "security": "9ade79b92c9da818c1ebd9a86370d50636633e8a"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

@@ -2,9 +2,12 @@ feat(CI-CACHE): Warm the pip cache on main
 
 ## What changed
 
-CI-QUEUE-LINUX (owner-approved, v0.33) amended CI-CACHE-AC01: `ci.yml` also runs on a push to `main`, for the real macOS tests.
+- CI-CACHE-AC01, CI-CACHE-AC02: `cache-warm.yml` has no macOS entry any more. It warms the pip cache for Ubuntu (Python 3.11 and 3.15) and Windows (3.11).
+- Why: the macOS steps of `ci.yml` run only on a push to `main` and on a manual run, and that job saves its own cache. The extra macOS job took a runner from the `os-tests (macos-latest)` run that a release needs (DEV-PORTABLE-AC03).
 
-The code for the amended text was built, tested and reviewed under CI-QUEUE-LINUX. Review fix F3 (shared with CI-FAST F3 and CI-QUEUE-MACOS F6) made the CI-FAST Precondition say that a direct push to `main` is tested by CI after it lands, as the amended AC says; AC text and behavior unchanged. This note closes CI-CACHE again with an end review at the current ACs, a spec sync and one verify run of `make -C ../.. check`.
+Known limits:
+
+- Not tested: the workflow on a real GitHub runner. The tests compare `cache-warm.yml` with `ci.yml`. Whether the macOS runner starts sooner is unknown until the next push to `main`.
 
 ## Acceptance criteria
 
@@ -15,14 +18,17 @@ The code for the amended text was built, tested and reviewed under CI-QUEUE-LINU
 
 ## Red and green
 
+The last red and green runs of this round; earlier ones are in `state.json`.
+
 | Phase | Command | Exit code | Time |
 |---|---|---|---|
-| red | `make -C ../.. test` | 2 | 2026-12-19T08:23:35Z |
-| green | `make -C ../.. test` | 0 | 2026-12-26T02:05:45Z |
+| red | `make -C ../.. test-spec SPEC=CI-CACHE` | 2 | 2026-12-29T11:52:39Z (2.5 s) |
+| green | `make -C ../.. test-spec SPEC=CI-CACHE` | 0 | 2026-12-29T11:52:43Z (1.5 s) |
+| verify | see `state.json` | see `state.json` | see `state.json` |
 
 ## Review
 
-Review: 3 findings; by severity: blocker 0, major 0, minor 2, nit 1; by lens: spec-compliance 3; open 0, fixed 3, waived 0.
+Review: 5 findings; by severity: blocker 0, major 0, minor 2, nit 3; by lens: spec-compliance 5; open 0, fixed 5, waived 0.
 
 ## Waivers
 
@@ -30,4 +36,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-26-ci-cache.md](changes/2026-12-26-ci-cache.md)
+[changes/2026-12-29-ci-cache.md](changes/2026-12-29-ci-cache.md)

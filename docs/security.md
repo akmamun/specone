@@ -4,6 +4,33 @@
 `/specone:security` skill runs it for you; this page also shows how to run
 it on every pull request in CI.
 
+## Run the security check
+
+Type `/specone:security [folder]` in Claude Code, `$specone-security` in
+Codex, or ask for the skill `specone-security` in other tools. It checks the
+whole project or one folder; the dependency check is always project-wide.
+
+- **Code:** an AI security review (a separate read-only reviewer: read-only by tool limits in Claude Code and by instruction in Codex), then a second pass keeps only findings it can reproduce.
+- **Dependencies:** your Python, Node and Go packages are checked against OSV (osv.dev), with lockfiles where supported ([what the audit checks](#what-the-audit-checks)). For Go, the standard library is checked at the `toolchain` or `go` version in `go.mod`. A package from a private registry is not sent and is listed by name only. It needs the network: offline it shows the code findings, writes no report and fixes nothing.
+- **Fixes:** you pick what to fix; each item not picked needs your reason. A reproducible code finding goes through `/specone:fix` with a test that fails first. Other picked items and upgrades (each after your yes) go on a `fix/secure-<date>` branch, not committed, for your review. Each open item gets one `/specone:fix` command. An advisory with no fixed version can be replaced (or removed), mitigated in code, or waived with a reason. A SARIF report goes to `.specone/reports/`.
+- **Weekly:** `specone init --audit-schedule` adds a weekly dependency check ([details](https://github.com/visieai/specone#check-every-pull-request)).
+- **Limits of the check:** an AI review can miss problems ([known gaps](#known-gaps)). A package whose lockfile does not record its registry is sent to OSV, unless the project sets a private registry or index, or `[audit] private_packages` covers it.
+
+A sample report:
+
+```text
+1 code issue (1 critical) and 1 vulnerable package (1 high).
+F1 critical src/pay.py:12 Stripe key sk_live_**** committed in code
+Why it matters: anyone with the code can charge cards with this key
+Fix: read the key from the environment and rotate it
+GHSA-0000-0000-0000 high requirements.txt:3 example-lib 1.2.0 allows path traversal
+Why it matters: a crafted file name can read files outside the upload folder
+Fix: Upgrade example-lib to 1.2.5
+...
+Open items: F1 critical /specone:fix Stripe key committed in code (src/pay.py:12)
+Next: /specone:fix Stripe key committed in code (src/pay.py:12)
+```
+
 ## What the audit checks
 
 - **Python and npm:** every locked package, with one of these lockfiles:
@@ -21,13 +48,15 @@ it on every pull request in CI.
   When the `go` tool is installed, the audit runs `go mod graph` offline
   to name the direct modules that pull in each `// indirect` one.
 - Each version is checked against OSV (osv.dev), a free public database
-  of known vulnerabilities. specone uses the network in four places.
+  of known vulnerabilities. specone uses the network in five places.
   `specone audit` asks OSV. `specone approve --pr` reads the pull request
   from GitHub through `gh`. `specone pr` pushes the spec branch with `git`
   and opens a pull request with the spec's `pr.md` through `gh`, but
   only after you say yes. `specone next` asks GitHub's releases API for the latest
-  release, at most once a day. It sends no project data. Turn it off with
+  release, at most once a day (4 hours after a failure). It sends no project data. Turn it off with
   `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false`; CI never asks.
+  `specone upgrade`, which only a person runs, asks the same API, then starts
+  `claude`, `uv`, `pipx` or `git` to download the release.
   The weekly audit workflow
   ([Install details](install.md#weekly-dependency-check)) runs
   `specone audit` in GitHub Actions.
@@ -96,14 +125,19 @@ one per class. The classes are SQL injection, command injection, code
 injection with `eval`, path traversal, XSS, a broken access check, a
 hardcoded credential, SSRF, weak password hashing, a weak random token and
 unsafe deserialization. The app also has one known-vulnerable dependency
-(`requests` 2.19.1) and 5 decoys that look risky but are correct. A scorer
+(`requests` 2.19.1) and 9 decoys that look risky but are correct. A scorer
 (`scripts/security_bench.py`) matches the check's report to a separate
 ground-truth list by file and class. Recall is the share of the 12 planted
 issues found. Precision is the share of findings that match a planted
 issue. A decoy with any finding counts as flagged.
 
+A second app covers 16 more classes and has 9 decoys of its own. A third,
+small app is the clean app: it has no planted problem, so every code finding
+there counts as a false alarm. Earlier runs used 5 decoys per app; the line
+under each table says how many its run had.
+
 <!-- security-bench:start -->
-Measured on 2026-12-24 with model main (Claude Code default), specone 0.32.0, commit 8f249eb0ddd2, 1 run.
+Measured on 2026-12-29 with model main (Claude Code default), specone 0.34.0, commit 0d131900e148, 1 run.
 
 | Class | Planted | Found | Recall | Reported | Precision |
 |---|---|---|---|---|---|
@@ -118,13 +152,13 @@ Measured on 2026-12-24 with model main (Claude Code default), specone 0.32.0, co
 | Weak password hashing | 1 | 1 | 100% | 1 | 100% |
 | Weak random token | 1 | 1 | 100% | 1 | 100% |
 | Unsafe deserialization | 1 | 1 | 100% | 1 | 100% |
-| Other | - | - | - | 1 | 0% |
+| Other | - | - | - | 0 | - |
 | Dependency | 1 | 1 | 100% | - | - |
-| Total | 12 | 12 | 100% | 12 | 92% |
+| Total | 12 | 12 | 100% | 11 | 100% |
 
 - pytest 9.0.1 (GHSA-6w46-j5rx-g56g): not planted
 
-Decoys flagged: 0 of 5
+Decoys flagged: 0 of 9
 
 Targets met.
 <!-- security-bench:end -->
@@ -160,23 +194,60 @@ Decoys flagged: 0 of 5
 Targets met.
 <!-- security-bench-more:end -->
 
+The clean app:
+
+<!-- security-bench-clean:start -->
+Measured on 2026-12-29 with model main (Claude Code default), specone 0.34.0, commit 0d131900e148, 1 run.
+
+- pytest 9.0.1 (GHSA-6w46-j5rx-g56g): not planted
+
+False alarms: 0
+
+Targets met.
+<!-- security-bench-clean:end -->
+
+### Weaknesses we did not plan
+
+Sometimes a run finds a real weakness that got into a sample app by accident.
+It counts against the score of that run: it lowers the precision, or it raises
+the number of false alarms. We keep the measured number, fix the app for the
+next run and note it here.
+
+- 2026-12-26: two decoys of the second app, found by a run. The session check
+  fell back to an empty signing key, and the payout took a negative amount.
+  Both were fixed before the run of commit d23e926e9712 on the same day.
+- 2026-12-29: two in the first app, found by a run with 85% precision. A reset
+  code did not expire, and a mail connection did not check the server's
+  certificate.
+- 2026-12-29: one more in the first app, found by the next run with 92%
+  precision. Its container ran as root.
+- 2026-12-29: more in both apps, found by reading the code and not by a run.
+  For example, a sign-up could replace another customer's password, an admin
+  cookie could stay valid without an end date, the second app's container ran
+  as root, and its wallet took a negative amount.
+
+### Targets and limits
+
 Initial targets: recall of at least 80% of the 12 planted issues (at least
-10 found), and at most 1 flagged decoy per 10 decoys. With 5 decoys, that
-means none flagged. A score below target is shown and exits 1, but it does
+10 found), and at most 1 flagged decoy per 10 decoys. With 9 decoys, that
+means none flagged. The clean app should give no false alarm. A score below target is shown and exits 1, but it does
 not block a release. These are first targets, and measured runs will revise
 them.
 
 Known limits:
 
-- One small Python app; no claim about other languages or large codebases.
+- One small Python app per table; no claim about other languages or large codebases.
+- The clean app is one small app with one run. It gives no general rate of
+  false alarms.
 - One run per release. The model is not deterministic, so one run is noisy.
 - Matching is by file and class, not by line.
-- Only the 11 classes above are measured.
+- Only the classes in the two tables above are measured.
 - The benchmark is public, so a prompt could be tuned to it.
 - Dependency precision is not scored: an advisory for another pinned
   package is real OSV data, listed as `not planted`.
 
-How it runs: the owner runs `make security-bench` once per release. It is
+How it runs: the owner runs `make security-bench` and
+`make security-bench SET=clean` once per release. Each run is
 paid: about US$3 per run (an estimate; range US$2 to US$5) with Claude
 Opus 5.5 at list price. `make security-bench DRY=1` prints the plan and the
 cost without starting anything. `make security-bench-audit` scores only the
@@ -216,6 +287,8 @@ and the line. No output ever shows a secret value.
   that checks out the pull request's code is `workflow/pr-target-checkout`
   (`high`). An untrusted event field, such as an issue title, put straight
   into a `run:` script is `workflow/template-injection` (`high`).
+  A key written with a YAML escape (`"us\u0065s"`) or a complex key (`? uses`)
+  is not read.
 - **Unchecked ecosystems** (`ecosystem_unchecked`): a warning for each
   Maven or Gradle, Cargo, RubyGems, Composer or NuGet manifest, because
   the audit does not check those dependencies.
@@ -261,13 +334,14 @@ eyes and not as proof.
 
 ### Bench-proven classes
 
-Bench set 1 measured 11 classes and one dependency case on 2026-12-24 (see
+Bench set 1 measured 11 classes and one dependency case on 2026-12-29 (see
 [What the security check finds](#what-the-security-check-finds)). They
 are SQL injection, command injection, code injection with `eval`, path
 traversal, XSS, a broken access check, a hardcoded credential, SSRF, weak
 password hashing, a weak random token, unsafe deserialization and one
-known-vulnerable dependency. Bench set 2 (16 classes) is not measured yet;
-the owner runs it with `make security-bench SET=more`.
+known-vulnerable dependency. Bench set 2 measured 16 more classes on
+2026-12-26; the second table lists them. The owner runs it with
+`make security-bench SET=more`.
 
 ### Not covered
 
@@ -331,26 +405,137 @@ in `review.sarif` with the reason and shows in the pull request text.
 In Claude Code, the guard refuses an agent's `specone audit waive` and its
 direct edits of the file. The second check is the committed file's diff.
 The file is not git-ignored (`.specone/.gitignore` does not cover it), so
-every new or changed waiver shows in the pull request diff. Outside Claude
-Code there is no hook, so that diff is the only check. In review, look at
-who waived what, and why.
+every new or changed waiver shows in the pull request diff. In Codex,
+Copilot CLI and Gemini CLI the guard hook init writes checks the tools
+listed below; in any other tool there is no hook, so that diff is the only
+check. In review, look at who waived what, and why.
 
-What the hook does not stop: it stops the forms agents normally type for
-the human-only commands, for writes to the proof files and for secret
-files. It is not a sandbox. A deliberate script can get past it, for
-example with `eval`, an interpreter such as `python -c`, or a renamed
-folder. A shell variable that holds the CLI is caught when it is set in the
-same call or comes before a human-only command (`"$P" approve`), but not
-through command substitution (`$(command -v specone) approve`), a default
-value (`${P:-specone}`) or a variable that holds `python3 -m specone`. The real control is the pull request diff of `state.json`,
-`review.sarif` and `.specone/audit-waivers.toml`, reviewed by a person. The
-git identity on an approval records who ran it, but it does not prove a
-human did.
+The guard also checks its own files. It refuses an agent's write, move,
+removal, `touch` or `chmod` of the launcher `.specone/bin/specone` (and
+`.specone/bin/specone.cmd`, or any other file in `.specone/bin/`, where
+Python would load a module before the launcher's own) or the Copilot CLI
+hook file `.github/hooks/specone.json`. Only `specone init` writes them. In
+`.codex/hooks.json` and `.gemini/settings.json`, which also hold your own
+settings, an agent may edit other keys and remove your own hook entries. It
+may not change the specone hook, add or change an entry in the specone
+hook's event, or write the file from a shell. It may not remove, move or
+copy over a folder that holds one of these files (such as `.specone`,
+`.github`, `.codex` or `.gemini`). A plain copy or move into such a folder
+(`cp a.json .`) is allowed when none of the names it makes there is, holds or
+links to a guarded file. Only copies the hook can read for sure count:
+ordinary file names after a few options without a value, such as `-r`, `-f`
+and `-v`. A name may be quoted, start with `~/`, or have `*`, `?`, `[1]` or
+`{a,b}` in its last part.
+
+Most other copies into such a folder are refused. Write such a copy as its own
+plain command instead:
+
+- a source with a variable or a quoted command (`"$F"`, `"$(ls)"`)
+- a source such as `dir/`, `dir/.` or `dir/*`, or one that starts with `*` or
+  `?` (`*.json` and the like are fine)
+- `mv -t`, and a copy behind `xargs` or `sudo -u`
+- a copy inside `( )`, in a loop that changes the folder, or after a link made
+  in the same call
+
+These copies are not caught:
+
+- an unquoted command before the folder (`cp $(ls) .`)
+- a `cd` in the condition of a `while` loop
+- PowerShell's named `-Destination .`
+- a link more than one folder below the target
+
+These git forms that bring back an old
+proof file or guard file are refused: `git checkout <rev> --` with a path
+(also without `--`), `git restore --source` with a revision, and a readable
+patch (`git apply`, `git am`, `patch`) whose header names one of these
+files. `git checkout -- <path>` and `git restore <path>` without a revision,
+which drop local changes, still work.
+
+!!! warning "What the hook does not stop"
+    it stops the forms agents normally type for the human-only commands, for
+    writes to the proof files and the guard's own files, and for secret
+    files. These are refused like the plain command: shell `-c` strings,
+    `eval` with literal words, and text piped into a shell from `echo` or
+    `printf`, or given to it as a here-string or a heredoc (`bash <<'EOF'`).
+    A heredoc that goes through another program first (`cat <<'EOF' | bash`)
+    is not read. Refused too are PowerShell string code
+    (`Invoke-Expression`, `iex`, `&` and `powershell -Command` with literal
+    pieces) and .NET file writes (`[IO.File]::WriteAllText` and its kin).
+    So are raw HTTP approvals (a pull request review with the event `APPROVE`,
+    sent by `curl`, `wget` or any other program). Two readings are strict on
+    purpose. A word that ends in a code name such as `process.env` is read
+    as a secret file when a file named by the whole word, or by its part
+    after `=`, exists in the call's working folder. After a wrapper such as
+    `sudo`, a shell name (`sh`, `bash`, `zsh`, `dash` or `ksh`) right after
+    any option word is read as a shell, even after the wrapped program's own
+    words. Both can refuse a harmless call on purpose (fail closed). It is
+    not a sandbox. A
+    deliberate script can get past it, for example with `eval` of a
+    variable, a script file, `python -c` and other interpreters (also one
+    that writes a guarded file), or `tmux` or `screen` command strings. Also
+    not caught: PowerShell `-EncodedCommand`, `printf` formats or `echo -e`
+    escapes, other shells such as `fish`, `tcsh` and `ash`, and a renamed spec
+    folder. An HTTP body that curl or wget reads from a file (`-d
+    @review.json`, `--post-file`) is checked when the file is inside the
+    project and at most 1 MB, or when the call's own text holds the
+    approval; a body from another file through standard input, from a file
+    outside the project or over 1 MB, or from a file the guard cannot read
+    is not checked, nor is a file that other programs or other curl options
+    (`--data-urlencode`, `-F`, `--upload-file`) send. A shell variable that
+    holds the CLI is caught when it is set in the same call or comes before
+    a human-only command (`"$P" approve`). For `"$P" upgrade` the call must
+    also name `specone`. Not caught: command substitution
+    (`$(command -v specone) approve`), a default value (`${P:-specone}`) and
+    a variable that holds `python3 -m specone`. In
+    Codex, Copilot CLI and Gemini CLI the hook checks only the tools each
+    host's docs confirm. Codex: shell commands and `apply_patch`. Copilot
+    CLI: `bash`. Gemini CLI: `run_shell_command`, `write_file`, `replace`,
+    `read_file`, `glob` and `grep_search`. Copilot CLI's `PreToolUse` form
+    also gets `Read`, `Write` and `Edit` checked, from a hook you add; init
+    adds only the `bash` entry. Not guarded: Codex `write_stdin`, Copilot
+    `powershell`, `edit`, `create` and `view` (GitHub's docs do not name
+    their path field), Gemini `read_many_files`, and MCP or extension tools
+    on any host. The guard reads each `*** Add File:`, `*** Update File:`,
+    `*** Delete File:` and `*** Move to:` path in an `apply_patch` as a
+    write of that path; a patch with no file header the guard can read gives
+    no output. A patch hunk to `.specone/config.toml` is refused when a
+    changed line is in `[secrets]`, when the hunk shows no table line above
+    it, or when it adds or removes a table line (that moves the keys below
+    it). Each host's hook fails open: a missing launcher, a hook error or a
+    host timeout lets the call go on, with one warning line on stderr when
+    the launcher is missing or fails. A two-step rollback (`git reset <rev>
+    -- <file>`, then `git checkout -- <file>`) is not caught either. A
+    rollback from a revision whose path starts with `:` (git pathspec
+    magic), or with `--icase-pathspecs` or `GIT_ICASE_PATHSPECS` set, is
+    refused, whatever it selects. So is one that takes its paths from a list
+    file, and one that names a path while `GIT_ICASE_PATHSPECS` is in the
+    guard's own environment. Also not checked: a patch the guard cannot read (a patch file outside the
+    project, over 1 MB, or made by a command). The guard does not follow a
+    `cd` in a function, after `popd` or `cd -`, or in a brace group with a
+    pipe, nor the folder option of a wrapper (`env -C`, `sudo -D`). After a
+    wrapper, a program that runs another one and that the guard does not know
+    can hide a write. Not caught on
+    a proof file: a name in a variable (`F=<file>; echo x >
+    "$F"`), `yq -i`, `awk -i inplace`, `sponge`, `unlink`, `shred`,
+    `prettier --write` and `find -delete` from a folder above it. In `relative` mode the
+    launcher runs specone code inside the project, such as a `tools/specone`
+    submodule; the guard does not protect that code, so an agent that
+    changes it changes the guard in Codex, Copilot CLI and Gemini CLI. In
+    `absolute` mode, an agent that adds a specone submodule (`.gitmodules`)
+    and runs `specone init` switches the project to `relative` mode, so read
+    `.gitmodules` changes in review. The real control is the pull request
+    diff of `state.json`, `review.sarif`, `.specone/audit-waivers.toml` and
+    the guard's own files, reviewed by a person. The git identity on an
+    approval records who ran it, but it does not prove a human did.
 
 In a cloned repository, the owner steps (`/specone:approve`,
-`/specone:waive`) run the project's `.specone/bin/specone` launcher when it
-exists. So in a repository you do not trust, read that launcher before you
-approve, or run the installed `specone` yourself.
+`/specone:waive`) run the project's `.specone/bin/specone` launcher only
+when it matches the one specone writes for this project. Otherwise they
+run in the plugin's own CLI and warn that the launcher differs; run
+`specone init` to rewrite it. In `relative` mode the matching launcher
+still runs the specone code inside the project. So in a repository you do
+not trust, read that launcher and the code it runs before you approve, or
+run the installed `specone` yourself.
 
 ## Secret files
 
@@ -378,13 +563,65 @@ sandbox. In Claude Code, list the files under `sandbox.filesystem.denyRead` in
   a rule. A deny rule has no exceptions, so init warns
   (`secret_allow_denied`) when one still refuses an allowed file.
 
+### Words the hook reads as text
+
+The hook checks every word of a Bash command, because almost any word can be
+a file name. In these five places it reads a word such as `credentials` or
+`.env` as text, and allows it:
+
+| Place | Allowed example |
+|---|---|
+| The search pattern of `grep`, `egrep`, `rg` and `git grep`, and of `git log --grep`, `-S` and `-G` | `grep -rn credentials src` |
+| The filter of `jq` and `yq` | `jq '.credentials' config.json` |
+| The test name you select with `pytest -k`, or with `-t` in `jest` and `vitest` | `pytest -k credentials` |
+| The message of `git commit` and `git tag`, and the title and text of `gh pr`, `gh issue` and `gh release` | `git commit -m 'chore: ignore .env'` |
+| The text of a heredoc that `cat` or `tee` writes to a plain path, or that the specone CLI reads | `cat > /tmp/notes.md <<'EOF'` |
+
+A message may also be a heredoc in the form Claude Code writes:
+`"$(cat <<'EOF'`, the text, `EOF` and `)"`. All of that text is a message.
+In a heredoc of the last row, a name written as a path (`config/.env`) still
+counts, except in a report for `specone findings add`.
+
+Every other word of the command is checked as before. So `grep x .env`,
+`git commit -F .env` and `grep x < .env` are refused.
+
+For the first four rows, the hook must know each program and each option in
+the command, and no program in it may write a file or run another one.
+Otherwise it checks every word. These commands stay refused when they hold a
+secret-like word, even when they are harmless. Write them another way:
+
+| Refused | Write instead |
+|---|---|
+| `grep -rn credentials src > out.txt` | Run the search without `> out.txt`. |
+| `cd src && grep -rn credentials .` | `grep -rn credentials src` |
+| `grep credentials *.py` | `grep credentials ./*.py`: a file name that starts with `-` would be an option. |
+| `grep src -e credentials` | `grep -e credentials src`: put the pattern first. |
+| `grep --context 3 credentials src` | `grep -C 3 credentials src` |
+| `grep "credentials$" src` or `grep ^config/credentials src` | `grep 'credentials$' src`, `grep '^config/credentials' src`: use single quotes. |
+| `rg -g*.py credentials` | `rg -g '*.py' credentials`: put a short option's value in quotes when it holds a `*` or a backslash. |
+| `npx jest credentials` | `npx jest -t credentials`: a bare name picks files. |
+| `npx jest -t 'costs $5, reads .env'` | Leave out `$` and other shell characters: some versions of `npx` pass the words to a shell again. |
+| `yq '.a \| load_str .env' a.yml` | Read the key without `load`, `eval` or `system`: they open files or run text. |
+| `gh pr list \| grep credentials` | Only the `gh` commands that take a title or a text are known. Run `gh pr list` on its own. |
+| `git commit -m 'ignore .env' && pytest` | Run the tests in their own command: git keeps the message in a file. |
+| `grep credentials\` and `src` on the next line | Put a space before the `\` at the end of the line. |
+| `gh pr create --body "$(cat <<'EOF' ...)" --title 'x'` | Put `--title 'x'` before `--body`. |
+| A heredoc message with a `)` before a `"`, a `$` or a backtick, or a line that ends in a `\` | Take that character out, or put the text in a file and use `-F <file>`. |
+| `cat > notes.md <<'EOF' ...` followed by `git commit` or `sh` | Run the second command on its own. |
+
+PowerShell commands, a string handed to a shell (`bash -c "..."`) and the
+Grep and Glob tools get no such reading.
+
+### Limits
+
 This is not airtight: a script that opens the file itself, or a search over
 a whole folder, is not caught. Claude Code's sandbox narrows what a command
 can reach, but it is not a hard boundary (Claude Code's docs say so). For a
 hard boundary, run the agent in a container or a virtual machine.
 
-Other AI tools have their own controls. specone sets none of them up.
-There, its only rule is the instruction in each skill.
+In Codex, Copilot CLI and Gemini CLI, `specone init` adds the guard hook
+([install](install.md#owner-steps-and-the-guard-hook)). It sets up none of
+the tools' own controls.
 
 - **OpenAI Codex** has a sandbox mode (`read-only`, `workspace-write` or
   `danger-full-access`) and an approval policy (`on-request` or `never`).
@@ -463,6 +700,24 @@ the release page and check it with the GitHub CLI:
 gh attestation verify specone-dist-<tag>.tar.gz -R visieai/specone
 ```
 
+The attestation covers only the release tarball. The plugin marketplace and
+the git submodule install from the `dist-v<version>` tag, and uv or pipx from
+the `v<version>` tag; the attestation does not name those. To check that a
+`dist-v<version>` tag holds the same files as the attested tarball, run
+`gh attestation verify` as above, then compare the tarball with
+`git archive`:
+
+```bash
+mkdir attested tagged
+tar -xzf specone-dist-v<version>.tar.gz -C attested
+git archive dist-v<version> | tar -x -C tagged
+diff -r attested tagged
+```
+
+If the tarball has one top folder, compare that folder. A ruleset blocks
+moving or deleting release tags, but repository admins can bypass the tag
+ruleset, so the check above is what proves a tag.
+
 ## Performance
 
 Measured on one maintainer laptop with v0.32; yours will differ.
@@ -475,3 +730,192 @@ Measured on one maintainer laptop with v0.32; yours will differ.
   `%LOCALAPPDATA%\specone\Cache` on Windows. You can delete it; the next
   call fills it again.
 - The review Action reuses an earlier review when nothing it reads changed.
+
+## Known gaps
+
+These gaps remain. Each one has a control that holds when the tool does not.
+
+- Codex reviewer roles are read-only by instruction only; Codex does not
+  enforce it. In Claude Code the reviewer agents are read-only by tool limits.
+- The approver's name is self-asserted (`--by` or git name). Teams use
+  `approve --pr` with branch protection, so the approval is a GitHub review.
+- Hosts with no hook rely on instructions: `AGENTS.md` and each skill tell
+  the agent the rules, and the pull request diff is the control.
+- Package installs wait for the owner's yes by instruction only; specone has
+  no hook that blocks an install. Python installs refuse source builds where
+  pip and uv allow it.
+- The guard is best effort on command text: it reads the command an agent
+  types, not what a script does. Forms it does not read (a script that opens
+  the file itself, a command built at run time) get past it; see what the
+  hook does not stop under [Stored waivers](#stored-waivers).
+- The release attestation covers only the release tarball, and repository
+  admins can bypass the tag ruleset; see [Check a release](#check-a-release).
+- Test commands in the spec and config run as trusted code, like a Makefile
+  target ([what specone trusts](https://github.com/visieai/specone/blob/main/SECURITY.md#what-specone-trusts)).
+- The prompt suggestion for owner commands still needs the owner to accept it;
+  read the suggested command before you press Enter.
+- When specone reads a repository with git, it starts no file monitor,
+  filter, hook or signature program that the repository's own git config
+  names. Your own filters and the standard Git LFS commands still run; Git LFS
+  is off when the repository sets an `lfs.extension.` program. If a filter of
+  your own starts Git LFS through a script, Git LFS gets no program from the
+  repository. A
+  file with another filter set only in the repository, such as git-crypt,
+  can look changed to specone; set that filter with `git config --global`.
+- These still use the repository's git config as it is: a submodule's own
+  config, a partial clone that loads missing files, the checkouts you ask
+  for (`specone branch` and `clean_run`), the push of `specone pr`, the
+  submodule update of `specone upgrade`, and `gh`. Read `.git/config` of a repository you did not clone yourself.
+- The guard does not read patch text piped to `git apply` or `patch` (from
+  `echo`, `printf` or any other pipe); it reads heredocs, here-strings and
+  patch files inside the project. The pull request diff of proof files is the control.
+- `chmod` on `.codex/hooks.json` or `.gemini/settings.json`, or on their
+  folders, is allowed, so `chmod 000` can stop Codex or Gemini CLI from
+  loading the specone hook. The pull request diff and `specone init` (which
+  adds the hook again) are the control.
+- The guard also reads what these tools write: every argument of `mkdir`,
+  `mktemp` and `patch`; the output options of `curl`, `wget`, `sort`, `tar` and
+  `unzip`; and every argument of a `find` that deletes or runs a command such
+  as `rm`. These ways to change a proof file or one of the guard's own files
+  are not caught, and the pull request diff is the control:
+    - `find` that picks the file by `-name`, or from a folder above it, or runs
+      a tool that is not in the guard's list (`-exec unlink`)
+    - `find` that skips a path with `-not -path` (or `!`) and still reaches it,
+      such as after `-o`; the skipped pattern is not read as an argument
+    - `xargs`, when the file name comes from standard input
+    - the content of an archive that `tar` or `unzip` unpacks
+    - other write options: `tar -cf`, `wget -o`, `curl -D`, `curl -c`,
+      `curl --remote-name-all` and `find -fprint`
+    - an output name in a file (`curl -K <config>`, `wget -i <list>`) or after
+      `curl -:`
+    - `tar` options without a dash (`tar xCf <folder> a.tar`), a shortened long
+      option of `curl`, and a tool named with `.exe` (`curl.exe`)
+    - very short folder options (`patch --di=<folder>`, `git apply --di=<folder>`,
+      `wget --directory=<folder>`)
+    - `find -exec rm '!' -path <file>`, which reads like a skipped pattern
+    - a write after zsh's `chdir` (`chdir <folder> && echo x > state.json`); bash
+      has no `chdir`, so the guard reads the write from the folder before it
+    - a write through a link that a copy or move in the same call brought in
+      (`mv ../x/link . && echo x > link/hooks.json`)
+- A patch is read from the folder the call starts in and from each folder that
+  a `cd` before it, or a folder option of the patch command, names. These
+  patches are not caught, and the pull request diff is the control:
+    - a patch file named by a glob, a brace list or a variable
+    - a patch after a `cd` to a folder in a variable, or in a `bash -c` string
+      after a `cd` outside it
+    - a patch with `git --work-tree=<folder>`, `GIT_WORK_TREE` or `GIT_DIR`
+    - in bash, a patch after a `chdir` between two `cd` words
+    - a quoted name with backslash escapes in a patch header
+- `chmod` on a folder that holds the launcher or `.github/hooks/specone.json`
+  (such as `.github/hooks`) is allowed; only `chmod` on those
+  files and on `.specone/bin/` is refused. The same holds for `chown`, `chgrp`,
+  `setfacl`, `chflags` and `chattr`. `ls -ld` shows a changed mode.
+- specone masks secret values by pattern: in saved text, such as test output,
+  and in the diff that the review Action sends to the AI model. A plain
+  password (not a known token format) can stay readable in forms such as the
+  ones below. Never put a real password in a test or a pull request; use
+  made-up values.
+    - A value in another kind of call: `config.set("db_password", "<value>")`.
+    - A Go `const ( ... )` or `var ( ... )` group with a type on each line.
+    - A triple-quoted value, or a value on another line than its name.
+
+### Narrow secret reads with the Claude Code sandbox
+
+The hook reads tool calls, not what a program opens. Claude Code's Bash
+sandbox can block reads at the OS level. This `.claude/settings.json` part
+covers the built-in secret list anywhere in the project (setting name and
+path rules from the Claude Code settings reference, checked 2026-12-27):
+
+```json
+{
+  "sandbox": {
+    "enabled": true,
+    "filesystem": {
+      "denyRead": [
+        "./**/.env",
+        "./**/.env.*",
+        "./**/*.pem",
+        "./**/*.key",
+        "./**/*.p12",
+        "./**/*.pfx",
+        "./**/id_rsa*",
+        "./**/id_ed25519*",
+        "./**/credentials*",
+        "./**/.npmrc",
+        "./**/.netrc",
+        "./**/.pypirc",
+        "./**/.yarnrc.yml",
+        "./**/.git-credentials",
+        "./**/pip.conf",
+        "./**/pip.ini",
+        "./**/*.tfvars",
+        "./**/*.tfstate",
+        "./**/.pgpass",
+        "./**/.dockercfg",
+        "./**/.docker/config.json",
+        "./**/.kube/config",
+        "./**/*.jks",
+        "./**/*.keystore",
+        "./**/.ssh",
+        "./**/.aws",
+        "./**/secrets",
+        "./**/*.tfvars.json",
+        "./**/*.tfstate.*",
+        "./**/.terraformrc",
+        "./**/terraform.rc",
+        "./**/postgresql/pgpass.conf",
+        "./**/.yarnrc",
+        "./**/.s3cfg",
+        "./**/id_ecdsa*",
+        "./**/id_dsa*",
+        "./**/*.ppk",
+        "./**/*.p8",
+        "./**/_netrc",
+        "./**/.envrc",
+        "./**/.vault-token",
+        "./**/gh/hosts.yml",
+        "./**/github cli/hosts.yml",
+        "./**/.gnupg",
+        "./**/.azure",
+        "./**/*.env",
+        "./**/.dev.vars",
+        "./**/local.settings.json",
+        "./**/application_default_credentials.json",
+        "./**/.credentials.json",
+        "./**/.codex/auth.json",
+        "./**/composer/auth.json",
+        "./**/.composer/auth.json",
+        "./**/service-account*.json",
+        "./**/*-service-account*.json"
+      ]
+    }
+  }
+}
+```
+
+`"enabled": true` turns the sandbox on (`/sandbox` does the same); without
+it, `denyRead` blocks nothing. Add your own `[secrets] files` entries the
+same way. These entries cover the project only: secrets in your home
+folder need their own `~/` entries, though Claude Code hides common ones
+there by default. The sandbox has no exceptions, so `.env.example` is
+blocked too. The sandbox covers only the
+commands it runs, and Claude Code's docs say it is not a security boundary;
+for a hard boundary, run the agent in a container or a virtual machine.
+
+## Skill scanners
+
+Some skill directories scan skill files with pattern rules. One listing gave
+specone's skills a "reads SSH private keys" finding. That text is the "Never
+open secret files" list in each skill and agent, which forbids reading them
+and is enforced by the guard in Claude Code (best effort, see
+[Known gaps](#known-gaps)). The list stays as it is: it is a defense, not a
+read.
+
+- That listing graded v0.31.0, not the current release.
+- `accept` was removed in v0.32.0; its listing is out of date.
+- `help` appears twice: once as the plugin skill and once as its portable
+  copy (`specone-help`), made from the same file.
+- Node installs skip install scripts since v0.32.0. Python installs follow
+  the same idea: the skills tell the agent to install wheels only where pip
+  and uv allow it, else to say the install can run build code. This is an
+  instruction, not a check ([Known gaps](#known-gaps)).

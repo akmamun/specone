@@ -51,6 +51,7 @@ import urllib.request
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, ClassVar
 from unittest import mock
 
@@ -72,12 +73,13 @@ from specone_review.llm import (
     post_json,
 )
 from specone_review.mapping import AcRef, ReviewMap
-from specone_review.specone_cli import SpeconeCli
+from specone_review.specone_cli import Completed, SpeconeCli, subprocess_runner
 from specone_review.store import PrState, StatusContext, Store, StoreRepo, next_statuses
 from tests.support.ac import ac_id
 from tests.support.fake_git import FakeGit
 from tests.support.fake_specone import FakeSpeconeRunner
 from tests.support.fork_case import seed_compare
+from tests.support.real_specone import SPECONE_ARGV
 from tests.support.spec_project import BASE_SHA, HEAD_SHA, FixtureSpec, commits, payloads
 from tests.support.stub_llm import StubLlm
 from tests.test_action_io import input_env, no_network_no_subprocess, read_outputs
@@ -421,6 +423,94 @@ class PostJsonErrorTest(unittest.TestCase):
             with self.subTest(error=type(error).__name__):
                 err = self.post(error)
                 self.assertIsNone(err.status)
+
+
+class SlowReply(FakeResponse):
+    """A reply that arrives one byte at a time, `step` seconds apart on a fake clock."""
+
+    def __init__(self, data: bytes, step: float) -> None:
+        super().__init__(None)
+        self._data = data
+        self.step = step
+        self.now = 0.0
+        self.timeouts: list[float] = []
+        self.length: int | None = None  # the `Content-Length`
+        # Where `http.client` keeps the socket of a reply.
+        sock = SimpleNamespace(settimeout=self.timeouts.append)
+        self.fp = SimpleNamespace(raw=SimpleNamespace(_sock=sock))
+
+    def monotonic(self) -> float:
+        return self.now
+
+    def read1(self, _size: int) -> bytes:
+        self.now += self.step
+        byte, self._data = self._data[:1], self._data[1:]
+        return byte
+
+
+class PostJsonDeadlineTest(unittest.TestCase):
+    """PARTIAL-RUNS-AC01: 120 seconds for the whole call, on a fake clock."""
+
+    def slow(self, data: bytes, step: float) -> SlowReply:
+        reply = SlowReply(data, step)
+        self.enterContext(mock.patch("urllib.request.urlopen", mock.Mock(return_value=reply)))
+        self.enterContext(mock.patch.object(llm, "time", reply))
+        return reply
+
+    def test_PARTIAL_RUNS_AC01_trickling_reply_ends_at_the_deadline(self) -> None:
+        reply = self.slow(b'{"ok": 1}', 50.0)
+        with self.assertRaises(LlmError) as caught:
+            post_json(f"{API}/v1/messages", {}, {})
+        self.assertIsNone(caught.exception.status)
+        # Each read may wait only for what is left of the 120 seconds.
+        self.assertEqual(reply.timeouts, [120.0, 70.0, 20.0])
+
+    def test_PARTIAL_RUNS_AC01_slow_reply_within_the_deadline_is_read_whole(self) -> None:
+        self.slow(b'{"ok": 1}', 1.0)
+        self.assertEqual(post_json(f"{API}/v1/messages", {}, {}), {"ok": 1})
+
+    def test_PARTIAL_RUNS_AC01_body_shorter_than_its_length_is_retryable(self) -> None:
+        # The connection closed before `Content-Length` bytes came, even at the first read.
+        for data in (b"", b'{"ok": 1}'):
+            with self.subTest(data=data):
+                reply = self.slow(data, 1.0)
+                reply.length = 50
+                with self.assertRaises(LlmError) as caught:
+                    post_json(f"{API}/v1/messages", {}, {})
+                self.assertIsNone(caught.exception.status)
+
+    def test_PARTIAL_RUNS_AC01_trickling_reply_is_retried_like_a_timeout(self) -> None:
+        # Each call gets 3 bytes in its 120 seconds; the body outlasts all 4 calls.
+        reply = self.slow(b'{"content": [], "usage": {}}', 50.0)
+        sleeps = Sleeps()
+        client = RetryingClient(llm.AnthropicClient("sk", API, "m"), sleep=sleeps)
+        with self.assertRaises(LlmError) as caught:
+            client.complete(REQUEST)
+        self.assertIsNone(caught.exception.status)
+        self.assertEqual(reply.timeouts, [120.0, 70.0, 20.0] * 4)
+        self.assertEqual(sleeps.seconds, [2.0, 4.0, 8.0])
+
+    def test_PARTIAL_RUNS_AC01_slow_response_headers_end_at_the_deadline(self) -> None:
+        # Each header byte restarts the socket timeout, so `urlopen` alone can go on for ever.
+        release = threading.Event()
+        self.addCleanup(release.set)
+        with (
+            mock.patch("urllib.request.urlopen", lambda *_a, **_k: release.wait(30)),
+            mock.patch.object(llm, "LLM_TIMEOUT_S", 0.05),
+            self.assertRaises(LlmError) as caught,
+        ):
+            post_json(f"{API}/v1/messages", {}, {})
+        self.assertIsNone(caught.exception.status)
+        self.assertFalse(release.is_set())
+
+    def test_PARTIAL_RUNS_AC01_too_deeply_nested_body_is_llm_error(self) -> None:
+        self.slow(b"[[", 1.0)
+        with (
+            mock.patch.object(json, "loads", side_effect=RecursionError("deep")),
+            self.assertRaises(LlmError) as caught,
+        ):
+            post_json(f"{API}/v1/messages", {}, {})
+        self.assertIsNone(caught.exception.status)
 
 
 class RetryingClientTest(unittest.TestCase):
@@ -856,6 +946,40 @@ class CapTest(unittest.TestCase):
         parsed = parse_inputs(input_env(), "specs/features")
         self.assertEqual((parsed.max_files, parsed.max_diff_lines), (300, 5000))
 
+    def test_PARTIAL_RUNS_AC03_long_file_list_is_mapped_in_batches(self) -> None:
+        # One `specone map` call with every changed path would pass the system's
+        # command-line limit; the merged batches equal one call of the real CLI.
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        (root / ".specone").mkdir()
+        (root / ".specone/config.toml").write_text("", encoding="utf-8")
+        for name, glob in (("beta", "src/b/"), ("alpha", "src/a/")):
+            spec = root / "specs/features" / name / "spec.md"
+            spec.parent.mkdir(parents=True)
+            title = f"### {ac_id(name.upper(), 1)}: Works"
+            spec.write_text(
+                f"---\nid: {name.upper()}\ntitle: T\ncode: [{glob}]\n---\n\n"
+                f"## Acceptance criteria\n\n{title}\n",
+                encoding="utf-8",
+            )
+        files = [f"src/{part}/f{i}.py" for i in range(20) for part in ("b", "a", "other")]
+        files.append("-x.py")
+        calls: list[Sequence[str]] = []
+
+        def runner(argv: Sequence[str], *, cwd: Path, timeout: float) -> Completed:
+            calls.append(argv)
+            return subprocess_runner(argv, cwd=cwd, timeout=timeout)
+
+        cli = SpeconeCli(SPECONE_ARGV, runner)
+        whole = cli.map(root, files)
+        self.assertEqual(len(calls), 1)
+        with mock.patch("specone_review.specone_cli.MAP_ARG_BYTES", 300):
+            batched = cli.map(root, files)
+        self.assertGreater(len(calls), 3)
+        self.assertTrue(all(sum(len(a) + 3 for a in c[5:-1]) <= 300 for c in calls[1:]))
+        assert whole is not None
+        self.assertEqual([len(whole[k]) for k in ("files", "specs", "unmapped")], [40, 2, 21])
+        self.assertEqual(json.dumps(batched), json.dumps(whole))
+
     def test_PARTIAL_RUNS_AC03_within_both_caps_nothing_skipped(self) -> None:
         rmap = one_file_specs("ALPHA", "BETA", lines=5)
         capped = limits.cap(rmap, diff_of(rmap), [], max_files=2, max_diff_lines=10)
@@ -1166,7 +1290,7 @@ class SizeCapRunTest(PartialRunCase):
 
 
 class ConnectionReset:
-    """A reply whose `read()` fails the way a reset connection does."""
+    """A reply whose `read1()` fails the way a reset connection does."""
 
     def __init__(self, error: BaseException) -> None:
         self.error = error
@@ -1177,7 +1301,7 @@ class ConnectionReset:
     def __exit__(self, *exc: object) -> None:  # noqa: D105
         return None
 
-    def read(self) -> bytes:
+    def read1(self, _size: int) -> bytes:
         raise self.error
 
 
@@ -1186,10 +1310,10 @@ class RawResponse(ConnectionReset):
 
     def __init__(self, body: bytes) -> None:
         super().__init__(AssertionError("unused"))
-        self.body = body
+        self.body = io.BytesIO(body)
 
-    def read(self) -> bytes:
-        return self.body
+    def read1(self, size: int) -> bytes:
+        return self.body.read(size)
 
 
 class PostJsonBrokenReplyTest(unittest.TestCase):

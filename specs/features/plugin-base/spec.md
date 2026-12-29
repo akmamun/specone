@@ -105,7 +105,7 @@ People must be able to start using specone in a few minutes (D0020). In Claude C
   `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
   `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
   `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-  `secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`;
+  `secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, `*.env`, `.dev.vars`, `local.settings.json`, `application_default_credentials.json`, `.credentials.json`, `.codex/auth.json`, `composer/auth.json`, `.composer/auth.json`, `service-account*.json`, `*-service-account*.json`, and the `[secrets] files` entries in `.specone/config.toml`;
   `.env.example`, `.env.sample` and `.env.template` are allowed), not even
   to search inside them.
   ```
@@ -161,3 +161,4 @@ People must be able to start using specone in a few minutes (D0020). In Claude C
 - 2026-12-23: PLUGIN-BASE-AC02 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-plugin-base.md.
 - 2026-12-25: Amended by NEXT-SUGGEST-AC01: PLUGIN-BASE-AC06: the shared finish-command and finish-step blocks put the offer above the Next: line and point run-alone skills to the whole rule. AC text unchanged.
+- 2026-12-28: Amended by SECRET-RULE-ONE-AC01, SECRET-RULE-ONE-AC02: PLUGIN-BASE-AC06: the list part of the `secret-files` block comes from `scripts/blocks/secret-files.md`; `make skills` writes the skill copies and they are checked equal to that file; the spec block only shows the wording and its list part is not checked. AC text unchanged.

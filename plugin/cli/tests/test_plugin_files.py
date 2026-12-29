@@ -76,6 +76,22 @@ ASKS_ABOUT_SPEC = (
 )
 
 
+SECRET_LIST_RE = re.compile(
+    r"`\.env`, `\.env\.\*`,.*?the `\[secrets\] files` entries in `\.specone/config\.toml`",
+    re.DOTALL,
+)
+
+
+def without_list(text: str) -> str:
+    """Replaces the secret-file list with one word (amended by SECRET-RULE-ONE-AC01).
+
+    The list part of the `secret-files` block is checked against
+    `scripts/blocks/secret-files.md` (SECRET-RULE-ONE-AC03), not against the
+    PLUGIN-BASE spec block; the words around it still match the block.
+    """
+    return SECRET_LIST_RE.sub("<secret-list>", text)
+
+
 def normalize(text: str) -> str:
     """Collapses every run of whitespace into one space.
 
@@ -123,6 +139,39 @@ def is_internal(text: str) -> bool:
     match = FRONT_MATTER_RE.match(text)
     front = match.group(1) if match else ""
     return re.search(r"^user-invocable:\s*false\s*$", front, re.MULTILINE) is not None
+
+
+def yaml_problems(text: str) -> list[str]:
+    """Finds front matter values that a strict YAML parser rejects or cuts.
+
+    Hosts such as Copilot CLI use a real YAML parser and do not load a skill
+    that fails it; `parse_frontmatter` is more lenient. A plain (unquoted)
+    value must hold no `: ` and no ` #`, must not end in `:` and must not
+    start with a YAML indicator; a quoted value must end at its closing quote.
+
+    Args:
+        text: The full file text.
+
+    Returns:
+        One `<line number>: <problem>` per bad value; empty when all are fine.
+    """
+    match = FRONT_MATTER_RE.match(text)
+    if match is None:
+        return ["1: no front matter"]
+    problems = []
+    for number, line in enumerate(match.group(1).split("\n"), start=2):
+        value = line.partition(":")[2].strip()
+        if not value or value.startswith("["):
+            continue
+        if value[0] == '"':
+            if not re.fullmatch(r'"(?:[^"\\]|\\.)*"', value):
+                problems.append(f"{number}: broken double-quoted value")
+        elif value[0] == "'":
+            if not re.fullmatch(r"'(?:[^']|'')*'", value):
+                problems.append(f"{number}: broken single-quoted value")
+        elif re.search(r":\s|:$|\s#", value) or re.match(r"[,\]{}#&*!|>%@`]|[-?:](?:\s|$)", value):
+            problems.append(f"{number}: quote this value for YAML: {value}")
+    return problems
 
 
 def skill_fields(text: str) -> tuple[dict[str, Any], dict[str, str]]:
@@ -501,6 +550,41 @@ class PortableSkillsAC03Test(unittest.TestCase):
                 if "user-invocable" in fields:
                     self.assertIn(fields["user-invocable"], ("true", "false"))
 
+    def test_PLUGIN_BASE_AC03_front_matter_is_strict_yaml(self) -> None:
+        # PLUGIN-BASE-AC03: every skill, agent and portable copy has front matter
+        # that a strict YAML parser reads, else a host such as Copilot CLI does
+        # not load it.
+        portable = CLI_DIR / "src" / "specone" / "templates" / "skills"
+        groups = {
+            "skills": sorted(SKILLS.glob("*/SKILL.md")),
+            "agents": sorted((PLUGIN / "agents").glob("*.md")),
+            "copies": sorted(portable.glob("*/SKILL.md")),
+            "copied agents": [
+                path
+                for path in sorted(portable.glob("*/references/*.md"))
+                if (PLUGIN / "agents" / path.name).is_file()
+            ],
+        }
+        for group, paths in groups.items():
+            self.assertTrue(paths, f"no {group} found")
+            for path in paths:
+                with self.subTest(file=str(path.relative_to(REPO))):
+                    self.assertEqual(yaml_problems(path.read_text(encoding="utf-8")), [])
+
+    def test_PLUGIN_BASE_AC03_strict_yaml_check_finds_bad_values(self) -> None:
+        # PLUGIN-BASE-AC03: the check above refuses what YAML refuses or cuts, and
+        # the CLI's own parser drops the quotes of a quoted description.
+        for bad in ("a: b", "a #b", "a:", "@a", "`a`", "- a", '"a" b', '"a', "'it's'"):
+            with self.subTest(bad=bad):
+                self.assertEqual(len(yaml_problems(f"---\ndescription: {bad}\n---\n")), 1)
+        for good in ("a b", "/a:b c#d", '"a: b #c"', "'it''s: a'", "[a, b]"):
+            with self.subTest(good=good):
+                self.assertEqual(yaml_problems(f"---\ndescription: {good}\n---\n"), [])
+        for name in ("spec", "fix"):
+            with self.subTest(skill=name):
+                fields, _metadata = skill_fields(skill_files()[name])
+                self.assertRegex(str(fields["description"]), r"^[A-Z].*: .*\.$")
+
     def test_PLUGIN_BASE_AC03_portable_copy_names_commands_as_skills(self) -> None:
         # PLUGIN-BASE-AC03: outside the plugin the command `/specone:<name>` does not
         # exist (specone next prints it), so every skill says how its portable copy
@@ -598,7 +682,7 @@ class SharedBlocksAC06Test(unittest.TestCase):
         for name, text in skills.items():
             for block in EVERY_SKILL:
                 with self.subTest(skill=name, block=block):
-                    self.assertIn(blocks[block], normalize(text))
+                    self.assertIn(without_list(blocks[block]), without_list(normalize(text)))
 
     def test_PLUGIN_BASE_AC06_finish_block_matches_skill_kind(self) -> None:
         # PLUGIN-BASE-AC06: user commands (except help) and internal steps finish alike.
@@ -611,10 +695,13 @@ class SharedBlocksAC06Test(unittest.TestCase):
                     self.assertIn(blocks["finish-command"], normalize(text))
 
     def test_PLUGIN_BASE_AC06_secret_list_equals_cli_denylist(self) -> None:
-        # PLUGIN-BASE-AC06: the secret-files block copies CLI-PROJECT-AC03 exactly.
-        # SECRET-LIST-AC09: the 27 patterns come first, then the allowed example
+        # PLUGIN-BASE-AC06: the secret-files list copies CLI-PROJECT-AC03 exactly.
+        # SECRET-LIST-AC09: the patterns come first, then the allowed example
         # env files and the project's `[secrets] files` setting.
-        patterns = re.findall(r"`([^`]+)`", shared_blocks()["secret-files"])
+        # Amended by SECRET-RULE-ONE-AC01: the list part comes from the source
+        # file `scripts/blocks/secret-files.md`, not from the spec block.
+        source = (REPO / "scripts" / "blocks" / "secret-files.md").read_text(encoding="utf-8")
+        patterns = re.findall(r"`([^`]+)`", source)
         self.assertEqual(patterns[: len(DENYLIST)], list(DENYLIST))
 
 

@@ -56,7 +56,8 @@ class DrivePathTest(unittest.TestCase):
     def test_GUARD_WINDOWS_AC01_other_drive_and_odd_forms_keep_todays_decision(self) -> None:
         # GUARD-WINDOWS-AC01: another drive is outside the project; `C:foo` and `C:` as today.
         self.assertEqual(guard.secret_name("D:\\proj\\pip.conf", "C:\\proj", rules()), "pip.conf")
-        self.assertEqual(guard.secret_name("C:.env", "C:\\proj", rules()), ".env")
+        # Amended by SECRET-MASK-AC03: `*.env` now names the whole `C:.env` file.
+        self.assertEqual(guard.secret_name("C:.env", "C:\\proj", rules()), "C:.env")
         self.assertEqual(guard.secret_name("rev:C:/proj/.env", "C:\\proj", rules()), ".env")
         self.assertIsNone(guard.secret_name("C:", "C:\\proj", rules()))
         self.assertEqual(guard._colon_pieces("C:foo"), ["C", "foo"])
@@ -92,7 +93,9 @@ class DrivePathTest(unittest.TestCase):
             with self.subTest(command=command):
                 found = guard.named_secret("PowerShell", {"command": command}, ROOT, rules())
                 self.assertIsNotNone(found)
-        for command in ('Get-Content ".e`nv"', "Get-Content 'x`.env'", 'Get-Content "it\'s`.txt"'):
+        # Amended by SECRET-MASK-AC03: every `*.env` name is secret now, so the
+        # literal backtick in single quotes is checked on `` `.npmrc ``.
+        for command in ('Get-Content ".e`nv"', "Get-Content '`.npmrc'", 'Get-Content "it\'s`.txt"'):
             with self.subTest(command=command):
                 found = guard.named_secret("PowerShell", {"command": command}, ROOT, rules())
                 self.assertIsNone(found)

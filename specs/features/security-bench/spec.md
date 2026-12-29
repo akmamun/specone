@@ -133,3 +133,4 @@ specone's security audit has two parts. The `/specone:security` skill sends the 
 
 - 2026-12-23: Created (owner: final review must measure the security audit; docs must say it)
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-security-bench.md.
+- 2026-12-29: Amended by BENCH-DECOYS: the decoy count in AC01 and AC03 is 9 instead of 5, in the seed and in the printed line. The AC text stays as approved.

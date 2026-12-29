@@ -727,13 +727,15 @@ class TraceRobustnessTest(TraceCase):
         import time
 
         from specone.trace import compile_glob
+        from tests.test_human_only import MAX_SECONDS
 
         path = "/".join(["a"] * 30) + "/y.py"
         start = time.perf_counter()
         self.assertFalse(compile_glob("**/" * 12 + "x.py").fullmatch(path))
         self.assertFalse(compile_glob("*a" * 12 + "b").fullmatch("a" * 60))
         self.assertTrue(compile_glob("**/**/**/y.py").fullmatch(path))
-        self.assertLess(time.perf_counter() - start, 1.0)
+        # TEST-HYGIENE-AC02: a 10 s floor, whatever the machine.
+        self.assertLess(time.perf_counter() - start, MAX_SECONDS)
 
     def test_CLI_TRACE_AC01_fast_matcher_equals_reference(self) -> None:
         # CLI-TRACE-AC01 + QA-MASS Constraints (speed, Q1): the table matcher

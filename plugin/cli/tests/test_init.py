@@ -26,6 +26,7 @@ import unittest
 from collections.abc import Iterator, Mapping
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 from specone import __version__
 from tests.git_support import commit_all, copy_specone, git, path_env
@@ -760,6 +761,135 @@ class NeverOverwriteTests(InitTestCase):
             self.assertEqual(payload["updated"], [])
             self.assertEqual(self.app_names(payload), {"api": "apps/api"})
 
+    def test_CLI_INIT_AC03_config_it_cannot_edit_safely_is_left_alone(self) -> None:
+        # CLI-INIT-AC03: valid TOML that a one-line edit would break or change
+        # elsewhere stays byte for byte; one warning holds the line to set.
+        head = 'specs_dir = "specs/features"\n'
+        app = '\n[[apps]]\nname = "api"\npath = "apps/api"\ntest = "true"\n'
+        tools = 'tools = ["claude", "gemini"]'
+        cases = {
+            "tools over lines": (
+                head + 'tools = [\n  "claude",\n]\n' + app,
+                ("--tools", "gemini"),
+                tools,
+            ),
+            "array before tools": (
+                head + "x = [\n  [1],\n]\n" + app,
+                ("--tools", "claude,gemini"),
+                tools,
+            ),
+            "tools in a text": (
+                head + 'x = """\ntools = []\n"""\n' + app,
+                ("--tools", "claude,gemini"),
+                tools,
+            ),
+            "dotted knowledge": (
+                head + 'knowledge.mode = "common"\n' + app,
+                ("--knowledge", "apps"),
+                '[knowledge] mode = "apps"',
+            ),
+            "inline audit": (
+                head + "audit = { public_registries = true }\n" + app,
+                ("--no-audit-schedule",),
+                "[audit] schedule = false",
+            ),
+            "inline ci": (
+                head + "ci = { x = 1 }\n" + app,
+                ("--no-pr-check",),
+                "[ci] pr_check = false",
+            ),
+            "inline apps": (
+                head + 'apps = [{ name = "api", path = "apps/api", test = "true" }]\n',
+                ("--app", "web=apps/web"),
+                '[[apps]] name = "web", path = "apps/web"',
+            ),
+            "one safe and one unsafe edit": (
+                head + 'knowledge.mode = "common"\n' + app,
+                ("--tools", "claude,gemini", "--knowledge", "apps"),
+                tools,
+            ),
+        }
+        for name, (text, args, line) in cases.items():
+            for extra in (("--dry-run",), ()):
+                with self.subTest(case=name, extra=extra), temp_dir() as tmp:
+                    root = write_files(copy_fixture("monorepo", tmp), {CONFIG: text})
+                    payload = self.init_ok(root, *args, *extra)
+                    self.assertEqual((root / CONFIG).read_bytes(), text.encode())
+                    self.assertIn(CONFIG, payload["skipped"])
+                    self.assertNotIn(CONFIG, payload["updated"])
+                    found = [w for w in payload["warnings"] if w["code"] == "config_not_updated"]
+                    self.assertEqual([w["files"] for w in found], [[CONFIG]])
+                    self.assertIn(line, found[0]["message"])
+                    code, out, err = run_cli(["--root", str(root), "init", *args, "--dry-run"])
+                    self.assertEqual(code, 0, err)
+                    self.assertIn(line, out)
+
+    def test_CLI_INIT_AC03_config_that_holds_the_value_is_not_edited(self) -> None:
+        # CLI-INIT-AC03: the same tools and mode in another form need no edit,
+        # and give no warning.
+        text = (
+            'specs_dir = "specs/features"\ntools = [\n  "claude",\n  "gemini",\n]\n'
+            'knowledge.mode = "apps"\naudit = { schedule = false }\nci.pr_check = false\n'
+        )
+        args = ("--tools", "claude,gemini", "--knowledge", "apps", "--no-audit-schedule")
+        with temp_dir() as tmp:
+            root = write_files(copy_fixture("monorepo", tmp), {CONFIG: text})
+            payload = self.init_ok(root, *args, "--no-pr-check")
+            self.assertEqual((root / CONFIG).read_bytes(), text.encode())
+            self.assertNotIn("config_not_updated", [w["code"] for w in payload["warnings"]])
+
+    def test_CLI_INIT_AC03_failed_update_keeps_the_old_file(self) -> None:
+        # CLI-INIT-AC03: a write that fails half way or at the end leaves the
+        # user's file whole and no temporary file.
+        init = init_module()
+        old = '{"permissions": {"allow": ["Bash(make:*)"]}}\n'
+        with temp_dir() as root:
+            path = root / "settings.json"
+            path.write_text(old, encoding="utf-8")
+            with self.assertRaises(UnicodeEncodeError):  # after the first 100,000 characters
+                init._write_new(path, "x" * 100_000 + "\ud800", False, None)
+            self.assertEqual(path.read_text(encoding="utf-8"), old)
+            full = OSError(28, "No space left on device")
+            with mock.patch("os.replace", side_effect=full), self.assertRaises(OSError):
+                init._write_new(path, "new\n", False, None)
+            self.assertEqual(path.read_text(encoding="utf-8"), old)
+            with self.assertRaises(UnicodeEncodeError):
+                init._write_new(root / "new.toml", "x" * 100_000 + "\ud800", True, None)
+            self.assertEqual([p.name for p in root.iterdir()], ["settings.json"])
+
+    def test_CLI_INIT_AC03_create_only_never_replaces_a_file(self) -> None:
+        # CLI-INIT-AC03: a create-only file that appeared after the plan stays.
+        with temp_dir() as root:
+            path = root / "role.toml"
+            path.write_text("mine\n", encoding="utf-8")
+            with self.assertRaises(FileExistsError):
+                init_module()._write_new(path, "new\n", True, None)
+            self.assertEqual([p.name for p in root.iterdir()], ["role.toml"])
+            self.assertEqual(path.read_text(encoding="utf-8"), "mine\n")
+
+    @POSIX_ONLY  # file modes
+    def test_CLI_INIT_AC03_update_keeps_the_file_mode(self) -> None:
+        # CLI-INIT-AC03: an updated file keeps its mode, a read-only one its text,
+        # and a new one gets the usual mode.
+        init = init_module()
+        with temp_dir() as root:
+            path = root / "settings.json"
+            path.write_text("old\n", encoding="utf-8")
+            path.chmod(0o640)
+            init._write_new(path, "new\n", False, None)
+            self.assertEqual(path.read_text(encoding="utf-8"), "new\n")
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o640)
+            init._write_new(root / "run", "x\n", False, 0o755)
+            self.assertEqual(stat.S_IMODE((root / "run").stat().st_mode), 0o755)
+            (root / "plain").write_text("x\n", encoding="utf-8")
+            init._write_new(root / "fresh", "x\n", False, None)
+            self.assertEqual((root / "fresh").stat().st_mode, (root / "plain").stat().st_mode)
+            if os.geteuid() != 0:
+                path.chmod(0o444)
+                with self.assertRaises(OSError):
+                    init._write_new(path, "again\n", False, None)
+                self.assertEqual(path.read_text(encoding="utf-8"), "new\n")
+
     def test_CLI_INIT_AC03_app_flag_dry_run_writes_nothing(self) -> None:
         # CLI-INIT-AC03: with --dry-run the append is only listed.
         with temp_dir() as tmp:
@@ -1081,10 +1211,18 @@ class LauncherTests(InitTestCase):
             self.assertIn(f"{LAUNCHER}.cmd", payload["created"])
             text = launcher.read_text(encoding="utf-8")
             self.assertIn('set "SPECONE_LAUNCHER=%~dp0specone"', text)
-            self.assertIn("where py >nul 2>nul", text)
-            self.assertIn('py -3 "%SPECONE_LAUNCHER%" %*', text)
-            self.assertIn("where python >nul 2>nul", text)
-            self.assertIn('python "%SPECONE_LAUNCHER%" %*', text)
+            # `py -3`, then `python`, each by its full path from PATH: a bare name or
+            # `where` would look in the current folder first (audit N-11).
+            order = [
+                "for %%I in (py.exe py.bat py.cmd)",
+                '"%SPECONE_PY%" -3 "%SPECONE_LAUNCHER%" %*',
+                "for %%I in (python.exe python.bat python.cmd)",
+                '"%SPECONE_PY%" "%SPECONE_LAUNCHER%" %*',
+            ]
+            places = [text.index(part) for part in order]
+            self.assertEqual(places, sorted(places))
+            self.assertEqual(text.count('set "SPECONE_PY=%%~$PATH:I"'), 2)
+            self.assertNotRegex(text, r"(?m)^\s*(where|py|python)\b")
 
     @POSIX_ONLY
     def test_CLI_INIT_AC05_launcher_mode_0755(self) -> None:

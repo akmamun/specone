@@ -23,7 +23,10 @@ that cannot finish changes no file and exits 2 (130 after Ctrl-C).
 `--dry-run` passes `--dry-run` to the runner and prints the cost estimate.
 `--set more` (`make security-bench SET=more`, SECURITY-HARDEN-AC08) runs the
 second seeded app instead: `02-audit-more.toml`, `ground-truth-more.json`,
-`result-more.json` and its own marked block; see SETS.
+`result-more.json` and its own marked block; see SETS. `--set clean`
+(BENCH-DECOYS-AC03) runs the clean app, where every code finding is a false
+alarm; it writes a result only when every check of its scenario passed, so a
+scan that stopped early never counts as 0 false alarms.
 
 `security_bench.py collect` is the scenario's last check: run in the temp
 project, it copies the newest `.specone/reports/secure-*.sarif` into this
@@ -82,6 +85,15 @@ SETS: dict[str, dict[str, Any]] = {
         "result": "result-more.json",
         "start": "<!-- security-bench-more:start -->",
         "end": "<!-- security-bench-more:end -->",
+    },
+    "clean": {
+        "truth": Path("evals/security-bench/ground-truth-clean.json"),
+        "scenario": "evals/security-bench/03-audit-clean.toml",
+        "report": "report-clean.sarif",
+        "result": "result-clean.json",
+        "start": "<!-- security-bench-clean:start -->",
+        "end": "<!-- security-bench-clean:end -->",
+        "strict": True,  # every check of the scenario must pass (BENCH-DECOYS-AC03)
     },
 }
 
@@ -157,12 +169,46 @@ def ratio(part: int, whole: int) -> float | None:
     return round(part / whole, 4) if whole else None
 
 
+def add_advisory(rows: dict[tuple[str, str, str], dict[str, str]], props: dict[str, Any]) -> None:
+    """Adds the advisory of one dependency result to the not-planted rows."""
+    adv = props.get("advisory") or {}
+    package, version = str(adv.get("package", "")), str(adv.get("version", ""))
+    ident = str(adv.get("id") or props.get("id", ""))
+    rows[(package, version, ident)] = {
+        "package": package,
+        "version": version,
+        "id": ident,
+    }
+
+
+def score_clean(results: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """Counts every result that is no advisory as a false alarm (BENCH-DECOYS-AC03)."""
+    advisories: dict[tuple[str, str, str], dict[str, str]] = {}
+    found = []
+    for props in results:
+        if props["lens"] == "dependencies":
+            add_advisory(advisories, props)
+        else:
+            found.append({k: props.get(k) for k in ("lens", "file", "slug", "cwe")})
+    found.sort(key=lambda row: [str(row[k] or "") for k in ("file", "slug", "lens", "cwe")])
+    return {
+        "clean": True,
+        "false_alarms": len(found),
+        "findings": found,
+        "not_planted": [advisories[k] for k in sorted(advisories)],
+        "below_target": ["false alarms"] if found else [],
+    }
+
+
 def score(truth: dict[str, Any], results: Sequence[dict[str, Any]]) -> dict[str, Any]:
     """Matches the report to the ground truth (SECURITY-BENCH-AC03).
 
     A ground truth with no `dependency` scores no dependency issue: every
-    advisory is listed as not planted (SECURITY-HARDEN-AC08).
+    advisory is listed as not planted (SECURITY-HARDEN-AC08). With
+    `"clean": true` every code finding is a false alarm (BENCH-DECOYS-AC03).
     """
+    if truth.get("clean") is True:
+        return score_clean(results)
     classes = truth["classes"]
     planted = {(p["file"], p["class"]) for p in truth["planted"]}
     decoys = [d["file"] for d in truth["decoys"]]
@@ -181,8 +227,7 @@ def score(truth: dict[str, Any], results: Sequence[dict[str, Any]]) -> dict[str,
             if want and package.lower() == want["package"].lower() and version == want["version"]:
                 dependency_found = True
             else:
-                key = (package, version, str(adv.get("id") or props.get("id", "")))
-                not_planted[key] = {"package": key[0], "version": key[1], "id": key[2]}
+                add_advisory(not_planted, props)
             continue
         file = props.get("file")
         if file in decoys:
@@ -248,8 +293,29 @@ def table_row(cells: Sequence[object]) -> str:
     return "| " + " | ".join(str(c) for c in cells) + " |"
 
 
+def verdict(result: dict[str, Any]) -> str:
+    """The last line: the targets met, or the ones that are not."""
+    below = result["below_target"]
+    return "Below target: " + " and ".join(below) if below else "Targets met."
+
+
+def render_clean(result: dict[str, Any]) -> list[str]:
+    """The false alarms, the advisories, the count and the verdict (BENCH-DECOYS-AC03)."""
+    lines = [
+        "- " + ", ".join(str(row[k] or "-") for k in ("lens", "file", "slug", "cwe"))
+        for row in result["findings"]
+    ]
+    for adv in result["not_planted"]:
+        lines.append(f"- {adv['package']} {adv['version']} ({adv['id']}): not planted")
+    if lines:
+        lines.append("")
+    return [*lines, f"False alarms: {result['false_alarms']}", "", verdict(result)]
+
+
 def render(result: dict[str, Any], deps_only: bool = False) -> list[str]:
     """The table, the not-planted advisories, the decoys line and the verdict."""
+    if result.get("clean"):
+        return render_clean(result)
     lines = [table_row(COLUMNS), "|" + "---|" * len(COLUMNS)]
     dep = result["dependency"]
     if not deps_only:
@@ -295,8 +361,7 @@ def render(result: dict[str, Any], deps_only: bool = False) -> list[str]:
         return lines
     lines.append(f"Decoys flagged: {result['decoys_flagged']} of {result['decoys']}")
     lines.append("")
-    below = result["below_target"]
-    lines.append("Below target: " + " and ".join(below) if below else "Targets met.")
+    lines.append(verdict(result))
     return lines
 
 
@@ -356,6 +421,20 @@ def replace_block(
     return text[: start + len(start_mark)] + "\n" + "\n".join(lines) + "\n" + text[end:]
 
 
+def check_finished(out: str) -> None:
+    """Raises BenchError unless the runner's JSON shows one run with every check passed."""
+    try:
+        rows = json.loads(out)["scenarios"]
+        ran = len(rows) == 1 and rows[0]["runs"] == 1
+        failed = sorted([*rows[0]["failed_checks"], *rows[0]["skipped"]]) if ran else []
+    except (ValueError, KeyError, TypeError) as exc:
+        raise BenchError("the eval runner's result cannot be read") from exc
+    if not ran:
+        raise BenchError("the scenario did not run")
+    if failed:
+        raise BenchError(f"the scan did not finish: failed or skipped checks: {', '.join(failed)}")
+
+
 def paid_run(root: Path, py: str, model: str | None, dry_run: bool, set_name: str = "base") -> int:
     """The full run of one set (SECURITY-BENCH-AC05, AC06); returns 0 or 1, raises BenchError."""
     bench = SETS[set_name]
@@ -370,11 +449,13 @@ def paid_run(root: Path, py: str, model: str | None, dry_run: bool, set_name: st
     report = root / OUT / bench["report"]
     started = time.time()
     try:
-        code, _out = run_command([*argv, "--json", bench["scenario"]], capture=True)
+        code, out = run_command([*argv, "--json", bench["scenario"]], capture=True)
     except OSError as exc:
         raise BenchError(f"the eval runner cannot start: {exc}") from exc
     if code not in (0, 1):
         raise BenchError(f"the eval runner exited {code} (for example claude is not installed)")
+    if bench.get("strict"):
+        check_finished(out)
     if not report.is_file() or report.stat().st_mtime < started - 1:
         raise BenchError(f"no report from this run at {(OUT / bench['report']).as_posix()}")
     result = score(load_truth(root, bench["truth"]), read_report(report))

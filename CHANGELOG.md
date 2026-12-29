@@ -9,6 +9,276 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-29
+
+### Added
+
+- `specone upgrade` updates specone the way it was installed: the Claude
+  Code plugin, uv, pipx or a git submodule. It prints the commands, runs
+  them and shows what is left to do; `--dry-run` only prints them. When it
+  is not sure, it changes nothing and shows the commands to run by hand.
+  Agents cannot run it (UPGRADE-CMD).
+- Owner steps work in Codex and other tools with a shell mode: copied
+  `specone-*` skills show each owner command as `! <command>`, with a hint
+  to copy only the line that starts with `!` (no space before it) or drop
+  the `!` in a terminal. Every reply that waits for you ends with one
+  `Next:` line holding exactly what to type (OWNER-INPUT, BANG-SPACE).
+- `specone init --tools codex|copilot|gemini` adds a guard hook, so an
+  agent in Codex, Copilot CLI or Gemini CLI that runs an owner-only
+  command is refused in that tool's own way (OWNER-INPUT).
+- The guard hook also checks Codex `apply_patch` and the Gemini CLI file
+  tools: writes to proof files and reads of secret files are refused (best
+  effort). `docs/install.md` and `docs/security.md` list, per tool, what is
+  checked and what is not (HOST-FILE-TOOLS).
+- When the Codex, Copilot CLI or Gemini CLI guard hook cannot run, it warns
+  and lets the call go on. The Claude Code plugin hook still blocks the
+  call. `specone init` updates an older specone hook in those tools' files
+  in place and warns `guard_hook_local` when the launcher is not in git
+  (HOST-FILE-TOOLS).
+- `specone init --tools codex` writes seven Codex custom agent roles
+  (`.codex/agents/specone-<role>.toml`); the Codex skills hand each step to
+  its role when delegation is allowed, else run it inline. A repeat run
+  keeps your edits and also works in a linked worktree (CODEX-AGENTS).
+- `docs/security.md` has a "Known gaps" section, a ready Claude Code
+  sandbox snippet for the built-in secret list, a release-check recipe and
+  a note on skill scanners (SECURITY-CLAIMS).
+- The guard now also checks its own files (best effort): it refuses an
+  agent's writes to the project launcher and the Copilot CLI hook file,
+  changes to the specone hook in the Codex and Gemini CLI hook files, and a
+  proof-file rollback with `git checkout <rev>`, `git restore --source` or
+  a readable patch; owner steps run the project launcher only when it
+  matches the one specone writes (GUARD-SELF).
+- In a project with the launcher or a specone hook file, the guard refuses a
+  copy, move or link into a folder that holds one when it cannot tell which
+  names it makes there, such as `cp dir/* .` or `cp "$F" .`. Plain copies
+  (`cp a.json .`, `mv src/a.py .`) work as before; `docs/security.md` lists
+  the refused forms (GUARD-SELF).
+- An `[[apps]]` row in `.specone/config.toml` can set `timeout_s` for its
+  test runs; `--timeout` still wins (LOOP-SPEED).
+
+- The security benchmark measures false alarms better: 9 harmless decoys per
+  sample app instead of 5, and a small clean app where every code finding
+  counts as a false alarm. `docs/security.md` shows the results and lists the
+  weaknesses that got into our sample apps by accident (BENCH-DECOYS).
+
+### Changed
+
+- When the update check has failed on 3 or more days, `specone next` says so
+  once a week, names the cause and links the fix. A failed check is tried
+  again after 4 hours. The update notice names `specone upgrade`
+  (UPDATE-NOTICE).
+- A task re-review after a fix reads only the fix commits and that task's
+  open findings (`findings scope --task N --fixes`, which falls back to the
+  whole task); one fresh implementer can write a small fix's failing test,
+  then the fix, checked by the new `specone findings fixcheck`; the route
+  size test counts the secret-file list at a fixed size (REVIEW-COST).
+- The question rules ship once per skill tree instead of in every skill,
+  which keeps the plugin under its size budget (QUESTIONS-ONCE).
+- Security step 5 shows one recommended plan for all eligible items and
+  asks one yes-or-change question; a partial answer changes only the items
+  it names (OWNER-INPUT).
+- README and `SECURITY.md` name the tool that enforces each control
+  instead of making absolute claims. The `AGENTS.md` that init writes adds
+  two rules: never read secret files, never edit the launcher, hook files
+  or proof files (SECURITY-CLAIMS). Its rule 7 now says agents never run
+  `specone approve` or the waive commands, even after a yes in chat
+  (OWNER-INPUT).
+- When spec sync asks and you answer "change the spec", `specone amend
+  <ID> --source <ID>` works from `blocked` and from `verifying`, and the
+  spec goes back to `verifying` without a rebuild and without `--force`
+  (SYNC-AMEND).
+- A spec's uncommitted record files (`review.sarif`, `pr.md`, change
+  notes) no longer mark other specs in the same worktree as dirty, and
+  `specone map --fill` never adds files from the specs folder (SHARED-TREE).
+- The README is trimmed to at most 1,200 words; details move to the docs site. The site opens on what
+  specone is, how to install it and the first command, with a short
+  "Get started" menu, previous and next links, callout boxes and a tools
+  table that fits a phone (DOCS-SITE-TIDY).
+- The docs site has one page for each task: build a feature, fix a bug, use
+  specone in an existing project, review pull requests and project
+  knowledge. The Guide menu, the home page and a short README table lead to
+  them; the guide is now "How it works" in the menu (DOCS-SITE-TIDY,
+  DOCS-PLAIN).
+- A faster agent loop: lint and typecheck run before the green run, the
+  knowledge pattern budget is checked when knowledge is written, a review
+  fix that adds behavior asks once, and a fix that changes no behavior runs
+  only the spec's own tests (LOOP-SPEED).
+- When `.specone/bin/specone` differs from the launcher specone writes,
+  owner steps warn and run in the plugin CLI instead; `specone init`
+  rewrites a launcher an older specone wrote and otherwise keeps it with
+  the new warning `launcher_kept` (GUARD-SELF).
+- Release eval tooling: the simulated user now answers a reply that ends
+  with a `` Next: `<text>` `` answer line, and reads a `Recommended:` line
+  after one blank line as part of its lettered question. The new
+  `runner.py --replay <transcript>` scores a saved transcript against a
+  scenario offline, as a free check before a paid `make release-eval`
+  (EVAL-REPLAY).
+- The secret-file list in specone's agents and skills now comes from one
+  file, `scripts/blocks/secret-files.md`: `make skills` writes it into every
+  copy, and `make check` and `make dist` fail on a copy that differs. The
+  text the agents read does not change (SECRET-RULE-ONE).
+- `specone init` now rewrites a Codex role file that is exactly what an
+  older specone release wrote, so an upgrade keeps the roles current
+  without a warning; an edited role file is still kept, with the warning
+  (CODEX-ROLE-UPGRADE).
+- Maintainers: `make setup`, `make test` and `make check` stop with one
+  message when the repository path has a space; the Node test seeds name
+  their test files with two double-quoted globs instead of a folder (D0062);
+  the release workflow publishes only after `os-tests (macos-latest)` passed
+  on `main` for the tagged commit (DEV-PORTABLE).
+- The release workflow also stops when `main` itself never pointed to the
+  tagged commit, such as the head commit of a merged pull request
+  (DEV-PORTABLE).
+- `make` stops with one message in a repository path that has a character
+  the shell can read as code, also for `make lint`, `format`, `typecheck`,
+  `coverage` and `release-check` (DEV-PORTABLE).
+- `make release-check` has a `findings` part: it fails while a spec of the
+  release has an open review finding, nits included (RELEASE-CHECK).
+- `make test-spec` also finds the eval tools' tests (`evals/*/tests`),
+  `make check` runs the agent and A/B eval tests as a fifth job, `evals`,
+  and the spec skill asks drafts of a guard or parser to name their
+  fail-closed rules in the ACs (TEST-SPEC-EVALS).
+- An install downloads about 500 KB less: the `dist` branch ships the Python
+  files without comments and docstrings. The build proves that each file is
+  still the same program with the same line numbers. `make dist-test`, also a
+  part of `make release-check`, runs the CLI tests on the shipped files
+  (DIST-SIZE).
+
+### Fixed
+
+- Copilot CLI loads the `specone-spec` and `specone-fix` skills again: their
+  descriptions are now quoted, because a strict YAML parser rejected them and
+  the skills were missing (PLUGIN-BASE).
+- A review diff lists both paths of a moved file and shows the lines
+  dropped on the way, whatever the `diff.renames` setting (CLI-FINDINGS).
+- `specone init` no longer breaks a valid `.specone/config.toml` that it
+  cannot edit safely, such as a `tools` list over several lines: it leaves
+  the file as it is and prints the lines to set (CLI-INIT).
+- A `git status` rename no longer hides the next changed file from the
+  dirty check (SHARED-TREE).
+- A `\|` in a search pattern is no longer read as a Windows path and
+  refused (GUARD-SHELL).
+- A failed `specone new` no longer leaves an empty spec folder that blocks
+  the ID; two `specone audit waive` runs at once keep both waivers; file
+  writes no longer set the process umask to 0 (FIX-BATCH-SIX).
+- The review Action maps a very large pull request in batches, so its job no
+  longer fails on the system's command-line limit (PARTIAL-RUNS).
+- Open minor review findings closed: a lone PowerShell `=#` no longer hides code, init skips file links, the review summary notes text cut at an open key line, and docs, skill and knowledge slips (MINOR-CLEANUP).
+- `specone pr` refuses a `pr.md` that is a link, too large or not UTF-8,
+  and masks secret values in the pull request title and body (FLOW-SHIP).
+  The commands it prints to run by hand use the masked text too.
+- The review Action gives each model reply 120 seconds in total, headers
+  included: a reply that trickles in is retried like a timeout (PARTIAL-RUNS).
+- The review Action no longer changes the Python of your job: later steps
+  keep the version they had, and a `PYTHONPATH` of the job no longer reaches
+  the Action (ACTION-IO).
+- The review Action works with OpenAI's reasoning models: it sends the output
+  cap to `api.openai.com` as `max_completion_tokens`. Other OpenAI-compatible
+  endpoints still get `max_tokens` (COST-NOISE).
+- A bare URL, `#12` or `GH-12` in the review Action's model text is no longer
+  a link, so it leaves no backlink in another issue (REVIEW-PUBLISH).
+- `specone audit` also reads a quoted `"uses":`, `"run":` or `"ref":` key in
+  a workflow (SECURITY-CHECKS).
+- The small-fix check of `specone findings fixcheck` accepts the test run
+  that `specone testrun` makes for the spec itself, and no longer counts the
+  spec's own `review.sarif`. When a review reports a waived finding again
+  with a higher severity, it opens a new finding (AUDIT-FIXES).
+
+### Security
+
+- More secret values are masked with `***` in `state.json`,
+  `review.sarif` and the text the review Action sends: quoted JSON and YAML
+  keys, XML elements, `Authorization` headers, passwords in URLs, private
+  keys with no end line and secret-named environment variables. A test run
+  masks its whole output before it keeps the tail (SECRET-MASK). `Bearer`
+  tokens are masked outside an `Authorization` header too
+  (SECRETS-HARDEN-TWO).
+- The secret-file check catches the Windows forms that open a secret file:
+  an NTFS stream (`.env::$DATA`) and trailing dots or spaces (`server.pem.`)
+  (SECRETS-HARDEN-TWO).
+- When specone reads a repository with git, it starts no file monitor,
+  filter, hook or signature program that the repository's own git config
+  names. Your own filters and the standard Git LFS commands still run, but
+  Git LFS gets no `lfs.extension.` program of the repository
+  (SECRETS-HARDEN-TWO).
+- The Windows launcher starts Python by its full path from `PATH`, and no
+  longer looks for `py` or `python` in the current folder first (CLI-INIT).
+  An existing project keeps its `.specone/bin/specone.cmd`: delete it and run
+  `specone init` to get the new one.
+- The built-in secret list grows from 45 to 55 patterns, including
+  `*.env`, `.dev.vars`, `local.settings.json`, Google application default
+  credentials and `.codex/auth.json`; allow a harmless file with `!<path>`
+  in `[secrets] files` (SECRET-MASK).
+- `specone init` refuses a `.specone` folder that is a link, and skips any
+  planned file that leads out of the project; Codex roles and hooks are not
+  written through a linked `.codex` folder (SECRET-MASK, CODEX-AGENTS).
+- The security and fix skills install Python packages from wheels only
+  where pip and uv allow it, and the check and audit workflows init writes
+  install a hash-pinned build backend first (SECURITY-CLAIMS).
+- The guard reads commands hidden in `bash -c` strings, `eval` with
+  literal words, strings piped into `sh`, PowerShell `Invoke-Expression`
+  and .NET file writes, and refuses pull request approvals sent with raw
+  HTTP; the owner's approve and waive words end at a marker pasted text is
+  unlikely to hold (GUARD-SHELL).
+- The guard allows a code search such as `grep -rn 'process.env\.' src`,
+  refuses a proof-file rollback written with git pathspec magic (`:/`) or
+  case-blind matching, checks an approval body that curl or wget reads
+  from a file inside the project, and treats `service-account*.json` and
+  `*-service-account*.json` as secret files (GUARD-GAPS-THREE).
+- The guard reads PowerShell `=#` and any `#` not after a word break as
+  code, so a human-only command after `+#` is refused; it refuses a
+  proof-file rollback when `PATHSPECS` appears before it or in it, also
+  split or escaped; Codex and Copilot get the `!` hint only for one
+  simple command, and a successful approve or waive ends with
+  `Next: tell your agent "continue <IDs>"` (GUARD-HINT).
+- The guard no longer refuses a Bash call because a search pattern, a `jq`
+  or `yq` filter, a test selector or a commit or pull request text names a
+  secret-like word, when it can read the whole call for sure; heredoc notes
+  may go to absolute and quoted paths; `touch` on a proof file or a guard
+  file is refused. `docs/security.md` lists what stays refused and what to
+  write instead (GUARD-PROSE).
+- More secret values in code are masked, in the CLI and in the review
+  Action: names with a type (also `str|None`), Go `:=` and `const` with a
+  type, `os.environ["API_KEY"] = ...`, `os.getenv` and `os.environ.get`
+  defaults, `=>` and escaped JSON. A file next to the project launcher,
+  such as `re.py`, can no longer stop it or the guard hook that runs it
+  (AUDIT-FIXES).
+- The guard refuses a proof-file rollback with every source flag git takes
+  (`git restore -Ws <rev>`, `--sour=<rev>`), reads `chmod` and `patch`
+  behind `sudo`, `env`, `time`, `command` and `nohup`, and refuses a very
+  long run of folder changes or file names as too complex instead of running
+  past the hook's time limit. Behind a wrapper only the program it runs
+  counts (`time grep -rn rm .` is allowed), and a `cd` in a group, a pipe or
+  one that can fail no longer hides a write (GUARD-SELF, GUARD-SHELL).
+- The guard also reads commands behind `stdbuf`, `ionice` and `busybox`, the
+  files that `curl`, `wget`, `sort`, `tar`, `unzip`, `mkdir`, `mktemp`,
+  `patch` and `find` write, rollbacks with a path list, and patches applied
+  from another folder; an unreadable path word no longer skips the secret
+  check. A quoted heredoc joined to its redirect (`cat <<'EOF'>notes.md`) is
+  read as notes. `docs/security.md` lists the gaps that stay (GUARD-CLOSE).
+- The guard hook refuses more forms of the commands only a person runs, when
+  the CLI is a variable behind a wrapper: `stdbuf -oL "$P" --json approve`,
+  `sudo -u "$U" -E "$P" approve` or `sudo -E specone $"approve"`. Calls such
+  as `sudo -E git --root "$D" approve` are no longer refused by mistake
+  (GUARD-GAPS-TWO).
+- The guard hook looks up each path once per call, which is much faster on
+  Windows, and refuses a call it cannot check in 6 seconds. Before, a very
+  long command could run past the hook's 10 second limit and go through
+  (GUARD-CLOSE).
+
+### Evals
+
+Built dist from e87aea094ab4, 1 run per scenario, a failed scenario run once more, model main.
+
+| Scenario | Result | Agent calls | Previous result | Previous calls | Failed checks |
+|---|---|---|---|---|---|
+| init/01-confirm-stack | pass | 4 | pass | 3 | - |
+| spec/05-valid-draft | pass | 3 | pass | 3 | - |
+| spec-review/01-po-review | pass | 4 | pass | 4 | - |
+| fix/01-new-owning-spec | pass | 2 | pass | 2 | - |
+| secure/01-no-spec-needed | pass | 2 | pass | 3 | - |
+| build/13-go-quick-lane | skipped | 0 | skipped | 0 | - |
+
 ## [0.33.0] - 2026-12-26
 
 ### Added
@@ -1810,7 +2080,8 @@ The first release: an early preview.
 - The launchers find Python 3.11 or newer on stock macOS (where `python3`
   is 3.9), and the project launcher works after a uv or pipx install.
 
-[Unreleased]: https://github.com/visieai/specone/compare/v0.33.0...HEAD
+[Unreleased]: https://github.com/visieai/specone/compare/v0.34.0...HEAD
+[0.34.0]: https://github.com/visieai/specone/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/visieai/specone/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/visieai/specone/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/visieai/specone/compare/v0.30.0...v0.31.0

@@ -1094,7 +1094,7 @@ class ScenarioTest(unittest.TestCase):
                 shutil.copytree(SEEDS / "todo-important-tests", tmp, dirs_exist_ok=True)
                 shutil.copytree(SEEDS / seed, tmp, dirs_exist_ok=True)
                 proc = subprocess.run(
-                    ["node", "--test", "src/todos/"],
+                    ["node", "--test", "src/todos/**/*.test.js", "src/todos/**/*_test.js"],
                     cwd=tmp,
                     capture_output=True,
                     text=True,
@@ -1290,7 +1290,8 @@ class SameAsTextAC03Test(unittest.TestCase):
         for path in SKILL_COPIES:
             with self.subTest(copy=str(path.relative_to(REPO))):
                 self.assertTrue(path.is_file(), f"{path} missing")
-                step = review_step(path)
+                # SECRET-MASK (SKILL-TRIM-AC02): the full-lane lens start moved to findings.md.
+                step = review_step(path) + " " + normalize(section(read(path), "Full-lane lenses"))
                 self.assertTrue(
                     "findings scope" in step or "findings list" in step,
                     "step 2 never names `findings scope` or `findings list`",

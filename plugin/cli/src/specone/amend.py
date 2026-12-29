@@ -66,22 +66,23 @@ def add_history(text: str, line: str) -> str:
         The new text; a missing section is added at the end.
     """
     lines = text.splitlines(keepends=True)
+    eol = "\r\n" if lines and lines[0].endswith("\r\n") else "\n"  # keep CRLF, as `map --fill`
     start = next((i for i, row in enumerate(lines) if row.rstrip() == "## History"), None)
     if start is None:
-        return text.rstrip("\n") + f"\n\n## History\n\n{line}\n"
+        return text.rstrip("\r\n") + f"{eol}{eol}## History{eol}{eol}{line}{eol}"
     end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
     items = [i for i in range(start + 1, end) if lines[i].startswith("- ")]
     at = items[-1] + 1 if items else start + 1
     while at < end and lines[at].strip() and not lines[at].startswith("- "):
         at += 1  # a wrapped History item continues on the next lines
     if lines[at - 1] and not lines[at - 1].endswith("\n"):
-        lines[at - 1] += "\n"
-    lines.insert(at, f"{line}\n" if items else f"\n{line}\n")
+        lines[at - 1] += eol
+    lines.insert(at, f"{line}{eol}" if items else f"{eol}{line}{eol}")
     return "".join(lines)
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone amend` (SPEC-AMEND-AC01, LEGACY-BASELINE-AC06, AMEND-PROOF-AC01).
+    """Runs `specone amend` (SPEC-AMEND-AC01, LEGACY-BASELINE-AC06, AMEND-PROOF-AC01, SYNC-AMEND).
 
     Args:
         args: The parsed arguments.
@@ -93,7 +94,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     Raises:
         UsageError: For an empty reason.
         SpeconeError: When the spec is not approved or later, no AC changed
-            since approval, a move is refused, or `--source` has no proof.
+            since approval, a move is refused, `--source` has no proof, or
+            the History line cannot be written (the message holds it).
     """
     reason = cast(str, secrets.mask_secret_values(" ".join(args.note.split())))
     if not reason:
@@ -102,7 +104,10 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     spec_id = cast(str, spec.id)
     state = load_state(project, spec_id)
     origin = state["state"]
-    if origin not in AMENDABLE and not is_baseline_only(state):  # LEGACY-BASELINE-AC06
+    if origin == "blocked":  # SYNC-AMEND-AC01: blocked from one of the first five states
+        if state.get("blocked_from") not in AMENDABLE[:5]:
+            raise SpeconeError(f"{spec_id} is in {origin}; amend needs an approved spec")
+    elif origin not in AMENDABLE and not is_baseline_only(state):  # LEGACY-BASELINE-AC06
         raise SpeconeError(f"{spec_id} is in {origin}; amend needs an approved spec")
     changed = changed_acs(spec, state)
     if not changed:
@@ -120,7 +125,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     source: str | None = None
     proof: dict[str, Any] | None = None
     if args.source is not None:  # AMEND-PROOF-AC01: checked before any write
-        proof, why = amend_proof(project, spec, args.source)
+        proof, why = amend_proof(project, spec, args.source, amending=True)
         if proof is None:
             raise SpeconeError(f"--source {args.source}: {why}; {REBUILD}")
         source = cast(str, find_spec(project, args.source).id)
@@ -141,10 +146,16 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             raise SpeconeError("; ".join(r.message for r in outcome.refusals))
     today = datetime.date.today().isoformat()
     path = spec.path
-    text = path.read_text(encoding="utf-8")
     by_source = f"Amended by {source}: " if source is not None else ""
     line = f"- {today}: {by_source}{', '.join(changed)} amended: {reason}"
-    write_text_atomic(path, add_history(text, line))
+    try:
+        write_text_atomic(path, add_history(path.read_bytes().decode("utf-8"), line))
+    except (OSError, UnicodeDecodeError) as exc:  # the state has moved: a repeat run is refused
+        why = (exc.strerror if isinstance(exc, OSError) else None) or "not valid UTF-8"
+        raise SpeconeError(
+            f"{spec_id} is back in spec_review, but its History line could not be written to "
+            f"{spec.rel_path} ({why}); add this line under `## History` by hand: {line}"
+        ) from exc
     step = next_for_spec(project, spec, load_state(project, spec_id))
     if (project.root / LAUNCHER).is_file():
         step = with_launcher(step, cli_launcher(project))

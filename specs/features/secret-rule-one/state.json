@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "id": "SECRET-RULE-ONE",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-28T13:42:47Z",
+    "hash": "50f49c58d2e143aaf12d316201a41b8b2cfa1c0d0af0e356f284f9f82f380367",
+    "ac_hashes": {
+      "SECRET-RULE-ONE-AC01": "668184d198847a7ed504dc4985ea27d0b41522fd493711176370ef3fb7a7bf44",
+      "SECRET-RULE-ONE-AC02": "e3cd6681b162e5e05c9922a6c7546e122d0623e67e38d48f495d2f4b0af36ff4",
+      "SECRET-RULE-ONE-AC03": "fb477a7c0b8b2035e056237a611e616a46ddc06a6632dddc057d3e2cd13815d1",
+      "SECRET-RULE-ONE-AC04": "50fa61ba5ebb94f3dc651f1058b0bbef1facdba89061e1a61be516a6c09b59cf",
+      "SECRET-RULE-ONE-AC05": "7c83d8c9cd918f8551aa4858c561dfdfd49240ae25e36c04c914831e6c19bff1"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECRET-RULE-ONE",
+      "command_sha256": "7c909839d1a1d6048451181d0ce151851889b83de782f6ace2ebae819137f8f0",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ca55c16d0a88fe104cb2c9cc6303ba03b67fa4c6",
+      "dirty": false,
+      "duration_s": 5.926,
+      "started_at": "2026-12-28T13:48:26Z",
+      "output_tail": "ge on stderr; Python reads that part as a string. The root `specone` uses the same search. `bin/specone` writes compiled code for every command only to the user cache folder (`sys.pycache_prefix`, FINISH-TOUCHES-AC01), never next to the source, so a dist submodule stays clean; a relative or `~` home, or a cache folder inside the current folder or the plugin, gives no cache. `scripts/dist.py` (`make dist`, dev tooling outside the package and outside `dist`) is type-checked and covered with the CLI (`pyproject.toml` lists `../../scripts`). - `evals/mass/runner.py` (QA-MASS-AC01): runs every CLI command on a copy of each fixture in `evals/mass/fixtures/` and compares `stack detect` and `init` with `expected.json`; output `specone.mass-run/1`. - Step 1.7 eval tools (design: `specs/features/qa-mass/design.md`, \"Step 1.7\"), all stdlib, sharing `run_specone` and `crash_reasons` of the mass runner: `evals/corpus/runner.py` (AC02, read-only corpus run, network clones only after approval, `--local` copies without secrets; `specone.corpus-run/1`), `evals/mass/fuzz.py` (AC03, seeded spec fuzz; `specone.fuzz-run/1`), `evals/mass/bench.py` (AC05, medians on a generated 200-spec project; `specone.bench-run/1`), `evals/agent/runner.py --dry-run` (AC04, cost plan, starts nothing), `evals/ab/runner.py` (AC06, dry run unless `--yes`; `specone.ab-run/2`) and `scripts/tool_check.py` (per-tool init + hand-written spec + validate, no model; `specone.tool-check/1`). ## ADOPT (Step 1.6) `adopt.py` works in four pure stages and one write stage: find sources (discovery or path arguments, resolved and checked against the root), parse (`visible_lines` drops fenced blocks and HTML comments; `parse_speckit`, `parse_superpowers`; line based, no Markdown library), assign IDs (`spec_id_for`; `match_items` pairs by fingerprint, anchor, position), render (`render_mapping`, `render_spec`: sorted keys, no run timestamp, so a re-run is byte for byte equal) and write (`apply_plan`). `plan_adopt` does every check before the first write: ownership of each target (listed in the mapping and equal to `generated_sha256`), the `specs_dir` clash, `mapping_invalid`, and `check_write_target`, the final guard that only `.specone/adopted.json` and `<specs_dir>/*/spec.md` are written. A run that changes something plans again under `state.locked(.specone/adopted.json)`; a dry run and a no-change run take no lock. `adopt(project, paths, cwd=..., dry_run=..., day=...)` returns the `specone.adopt/1` data for the host integrations (HOST-SPECKIT, HOST-SUPERPOWERS). Adopted ACs reach validate and trace only through the generated specs; neither module knows about adopt. ## HOST-SUPERPOWERS (Step 1.6) `plugin/hooks/hooks.json` has one `PostToolUse` handler for `Write|Edit`: `sh \"${CLAUDE_PLUGIN_ROOT}/hooks/superpowers-plan.sh\"`. The wrapper uses shell built-ins only, passes stdin to `cli/bin/specone superpowers hook` and always exits 0; if the CLI cannot run and the input names `docs/superpowers/plans/`, it prints one fixed `additionalContext` line (Python 3.11 missing, or \"run `specone adopt`\"). In Python, `superpowers.hook_context` does the rest: `plan_path` (a `.md` file whose parent folders are exactly `docs/superpowers/plans`, after `..`), `find_root` (nearest `.specone/config.toml` above the plan, which must be the plan folder\\'s own project; the hook\\'s `cwd` is not used, so a git worktree with its own config works), then `adopt.adopt(project, [rel], cwd=root)` and `context_text`. Every exception becomes one line (\"specone could not adopt ...\"), so the hook never blocks and never starts a subprocess. `newest_plan` orders by the `YYYY-MM-DD-` prefix, then mtime, then name. The command works without a config in the current folder (`hook` sets `needs_config=False`).'\n\n----------------------------------------------------------------------\nRan 13 tests in 1.605s\n\nFAILED (failures=3, errors=17)\nFAILED: 2 of 2 modules failed (2 modules, 40 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECRET-RULE-ONE",
+      "command_sha256": "7c909839d1a1d6048451181d0ce151851889b83de782f6ace2ebae819137f8f0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ca55c16d0a88fe104cb2c9cc6303ba03b67fa4c6",
+      "dirty": true,
+      "duration_s": 5.029,
+      "started_at": "2026-12-28T13:52:17Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECRET-RULE-ONE\"\nOK: 2 modules, 40 tests, 3 workers\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECRET-RULE-ONE",
+      "command_sha256": "7c909839d1a1d6048451181d0ce151851889b83de782f6ace2ebae819137f8f0",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "454911cd51911b47034c945d932ed69c2d92871e",
+      "dirty": false,
+      "duration_s": 10.027,
+      "started_at": "2026-12-28T13:54:15Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECRET-RULE-ONE\"\n==== FAILED cli: tests.test_secret_rule_one (exit 1) ====\n....FF........\n======================================================================\nFAIL: test_SECRET_RULE_ONE_AC04_bad_source_file_refuses (tests.test_secret_rule_one.RefuseAC04Test.test_SECRET_RULE_ONE_AC04_bad_source_file_refuses) (file='scripts/blocks/secret-files.md', args=(), kind='start twice')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_secret_rule_one.py\", line 273, in assert_refused\n    self.assertEqual(code, 1, out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : make skills: wrote 11 portable skills to plugin/cli/src/specone/templates/skills/\n\n\n======================================================================\nFAIL: test_SECRET_RULE_ONE_AC04_bad_source_file_refuses (tests.test_secret_rule_one.RefuseAC04Test.test_SECRET_RULE_ONE_AC04_bad_source_file_refuses) (file='scripts/blocks/secret-files.md', args=('--check',), kind='start twice')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_secret_rule_one.py\", line 274, in assert_refused\n    self.assertIn(name, out)\n    ~~~~~~~~~~~~~^^^^^^^^^^^\nAssertionError: 'scripts/blocks/secret-files.md' not found in 'make skills: plugin/agents/architect.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/agents/implementer.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/agents/knowledge-curator.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/agents/reviewer-security.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/agents/reviewer-spec-compliance.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/agents/spec-reviewer.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/agents/test-writer.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/skills/done/SKILL.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/skills/fix/SKILL.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/skills/help/SKILL.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/skills/implement/SKILL.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/skills/init/SKILL.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/skills/plan/SKILL.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/skills/review/SKILL.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/skills/security/SKILL.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/skills/spec/SKILL.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/skills/status/SKILL.md: has the list start `.env`, `.env.*`, more than once; run make skills\\nmake skills: plugin/skills/verify/SKILL.md: has the list start `.env`, `.env.*`, more than once; run make skills\\n'\n\n----------------------------------------------------------------------\nRan 13 tests in 4.293s\n\nFAILED (failures=2)\nFAILED: 1 of 2 modules failed (2 modules, 40 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECRET-RULE-ONE",
+      "command_sha256": "7c909839d1a1d6048451181d0ce151851889b83de782f6ace2ebae819137f8f0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "454911cd51911b47034c945d932ed69c2d92871e",
+      "dirty": true,
+      "duration_s": 8.082,
+      "started_at": "2026-12-28T13:54:48Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECRET-RULE-ONE\"\nOK: 2 modules, 40 tests, 3 workers\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "bd69ee8c939f4f26c0cbb3fbfd946a9c7bc03655",
+      "dirty": false,
+      "duration_s": 924.848,
+      "started_at": "2026-12-28T13:55:30Z",
+      "output_tail": "edge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/tools.py:562`, but none of the entry's terms is near that line; the nearest line that holds one is line 566\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:380: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/tools.py:562`, but none of the entry's terms is near that line; the nearest line that holds one is line 566\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 13 warning(s) in 251 spec(s)\n== coverage ==\n==== FAILED cli: tests.test_guard_shell (exit 1) ====\n...................................................F......\n======================================================================\nFAIL: test_GUARD_SHELL_AC06_separator_runs_are_linear (tests.test_guard_shell.ReviewFixesTwoTest.test_GUARD_SHELL_AC06_separator_runs_are_linear)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 430, in test_GUARD_SHELL_AC06_separator_runs_are_linear\n    self.assertLess(time.perf_counter() - start, 1.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1.0316505420487374 not less than 1.0\n\n----------------------------------------------------------------------\nRan 58 tests in 4.705s\n\nFAILED (failures=1)\nFAILED: 1 of 279 modules failed (279 modules, 6386 tests, 3 workers)\nmake[1]: *** [coverage] Error 1\nFAILED: coverage\nmake: *** [check] Error 1\n",
+      "move_index": 9,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECRET-RULE-ONE",
+      "command_sha256": "7c909839d1a1d6048451181d0ce151851889b83de782f6ace2ebae819137f8f0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5026b1185be464951cbb50e08d3de6613b600a65",
+      "dirty": false,
+      "duration_s": 6.854,
+      "started_at": "2026-12-28T14:22:48Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECRET-RULE-ONE\"\nOK: 2 modules, 40 tests, 3 workers\n",
+      "move_index": 10,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8b636d6860766b5370bdb87c33dd9b9de7600e5c",
+      "dirty": false,
+      "duration_s": 1554.799,
+      "started_at": "2026-12-28T14:23:44Z",
+      "output_tail": "_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/owner.py:379`, but none of the entry's terms is near that line; the nearest line that holds one is line 398\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:173: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `scripts/dist.py:508`, but none of the entry's terms is near that line; the nearest line that holds one is line 512\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:184: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/tools.py:1023`, but none of the entry's terms is near that line; the nearest line that holds one is line 1028\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:379: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/tools.py:562`, but none of the entry's terms is near that line; the nearest line that holds one is line 566\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:380: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/tools.py:562`, but none of the entry's terms is near that line; the nearest line that holds one is line 566\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 13 warning(s) in 251 spec(s)\n",
+      "move_index": 12,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "28ff54c2662e004c456de2ca68883c2bcd683f0e",
+      "dirty": false,
+      "duration_s": 699.481,
+      "started_at": "2026-12-28T14:53:25Z",
+      "output_tail": "  99%   109, 512\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     450     12    112      7    96%   189, 201, 490, 563->575, 647, 744->742, 1047-1053, 1130\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/secrets.py                 244     34    106     14    84%   167, 175, 256-258, 260-262, 267, 269-283, 285-287, 318->310, 330, 346, 388-389, 405, 407-408, 464->462, 466->462, 518\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5447    250   1504    128    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\n.specone/knowledge/apps/cli/patterns.md:173: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/owner.py:379`, but none of the entry's terms is near that line; the nearest line that holds one is line 398\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 9 warning(s) in 251 spec(s)\n",
+      "move_index": 12,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-28T13:24:02Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-28T13:26:01Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-28T13:42:47Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-28T13:46:19Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-28T13:46:24Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T13:52:28Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-28T13:54:06Z",
+      "by": "specone",
+      "note": "review fixes F1",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T13:54:57Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-28T13:55:18Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-28T14:11:43Z",
+      "by": "specone",
+      "note": "verify failed: check",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T14:22:55Z",
+      "by": "specone",
+      "note": "verify fix check, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-28T14:23:26Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-28T15:05:20Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+    "at": "2026-12-29T10:48:47Z"
+  },
+  "last_sync": {
+    "commit": "5026b1185be464951cbb50e08d3de6613b600a65",
+    "ac_sha256": "b15fef28afba92fc1ab216e1fe47d6f8948339ad92a5f765df2438e473e5ebfb",
+    "at": "2026-12-28T14:23:26Z"
+  },
+  "knowledge": {
+    "at": "2026-12-28T14:51:55Z",
+    "by": "specone",
+    "summary": "architecture.md: new entry, the secret-file list in agents and skills is generated from scripts/blocks/secret-files.md by make skills\npatterns.md: citation lines moved by this change updated (dist.py owner_only, tools.py outdated_copies and _sibling_links)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 12
+  }
+}

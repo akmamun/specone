@@ -1,0 +1,1157 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.34.0",
+          "rules": [
+            {
+              "id": "security/commit-message-file-run-later"
+            },
+            {
+              "id": "security/double-quoted-line-continuation-hides-option"
+            },
+            {
+              "id": "security/fd-number-line-continuation"
+            },
+            {
+              "id": "security/glob-after-short-value-option"
+            },
+            {
+              "id": "security/heredoc-value-joined-delimiter"
+            },
+            {
+              "id": "security/launcher-check-per-command-io"
+            },
+            {
+              "id": "security/npx-windows-cmd-quoting"
+            },
+            {
+              "id": "security/redirect-target-line-continuation"
+            },
+            {
+              "id": "security/unicode-digit-fd"
+            },
+            {
+              "id": "security/zsh-extended-glob-pattern"
+            },
+            {
+              "id": "security/zsh-numeric-glob-read-as-redirects"
+            },
+            {
+              "id": "spec-compliance/design-named-secret-line"
+            },
+            {
+              "id": "spec-compliance/dev-null-counts-as-notes-file"
+            },
+            {
+              "id": "spec-compliance/digit-target-skips-notes-ending"
+            },
+            {
+              "id": "spec-compliance/digits-regex-twice"
+            },
+            {
+              "id": "spec-compliance/docs-heredoc-message-path"
+            },
+            {
+              "id": "spec-compliance/drift-e2e-fixes-ac01"
+            },
+            {
+              "id": "spec-compliance/escaped-short-value-unclear"
+            },
+            {
+              "id": "spec-compliance/glued-heredoc-redirect-refused"
+            },
+            {
+              "id": "spec-compliance/quoted-dev-null-target-refused"
+            },
+            {
+              "id": "spec-compliance/stricter-forms-not-in-spec"
+            },
+            {
+              "id": "spec-compliance/yq-opens-substring"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/digit-target-skips-notes-ending",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A write target whose name is only digits (`cat > 1`, `tee 1`) is left out of the .md/.txt check, so `git add` beside it still makes the body prose."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 607
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "digit-target-skips-notes-ending",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 607,
+            "ac": "GUARD-PROSE-AC05",
+            "summary": "A write target whose name is only digits (`cat > 1`, `tee 1`) is left out of the .md/.txt check, so `git add` beside it still makes the body prose.",
+            "evidence": "guard.py:607 builds `files` with `not w.text.isdigit()`. That is meant for `>&1`, but it does not look at the redirect mark, so the plain file `1` in `> 1` is dropped too. Traced by reading, not run: `cat > notes.md <<'A'` / `x` / `A` / `cat > 1 <<'B'` / `cat .env` / `B` / `git add .`. `files` is ['notes.md'], so guard.py:609 blanks out `git add .`; `1` matches PLAIN_TARGET (guard.py:412); both bodies are dropped, and PATH_NAME (guard.py:404) does not match a bare `.env` after a space, so the call is allowed. AC05 says the added programs count 'only when the name of every write target ends in `.md` or `.txt`' and 'in such a call a target with any other name keeps the body checked'. test_guard_prose.py test_GUARD_PROSE_AC05_other_programs_and_names_stay_refused has no digit name and no call with two targets.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Skip a digit target only when the redirect mark is `>&`; add a refused row with a digit-named target.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T05:12:09Z",
+            "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
+            "fixed_at": "2026-12-29T05:22:15Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "851afb846808eb37f0b277059c300daab929c161",
+              "at": "2026-12-29T05:22:15Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "01626a400942c19347b6d59c0e469a595db0c3b9a62abb5de08af70cafe16036"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/yq-opens-substring",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A yq filter that holds `load`, `eval` or `system` anywhere, even inside a key name, makes the call unclear, so ordinary filters AC02 exempts stay refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard_text.py"
+                },
+                "region": {
+                  "startLine": 527
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "yq-opens-substring",
+            "file": "plugin/cli/src/specone/guard_text.py",
+            "line": 527,
+            "ac": "GUARD-PROSE-AC02",
+            "summary": "A yq filter that holds `load`, `eval` or `system` anywhere, even inside a key name, makes the call unclear, so ordinary filters AC02 exempts stay refused.",
+            "evidence": "guard_text.py:527 `YQ_OPENS = re.compile(r\"[()]|load|eval|system\", re.IGNORECASE)` is used with `.search` at guard_text.py:630, so it matches substrings. `yq '.system.env' compose.yml` and `yq '.download.env' a.yml` have the same shape as AC02's allowed `yq '.services.app.env' compose.yml`, but give None and stay refused (`*.env` is in the secret list, secrets.py:81). AC02 lists what keeps a yq filter checked (import/include/modulemeta as whole words, a quote, a parenthesis, `$`, `@`, an existing path), and AC06 adds only the parenthesis for yq. Blocking the operator `load_str .` is sensible, and design.md line 13 records it, but neither the spec nor the docs/security.md table says so.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Match the operators as operators, not inside a key after a dot, and have the owner add the rule to the spec.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T05:12:09Z",
+            "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
+            "fixed_at": "2026-12-29T05:22:15Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "851afb846808eb37f0b277059c300daab929c161",
+              "at": "2026-12-29T05:22:15Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b1c84540453ccd8f33058204ada5480b2764a712bcdc6ebd07ae1f02fc64bf16"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/stricter-forms-not-in-spec",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "An unquoted search pattern with `^`, or with `#` inside the word, now makes the call unclear, but AC06's plain-text rule does not name these characters and neither docs/security.md nor design.md describes this form."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard_text.py"
+                },
+                "region": {
+                  "startLine": 27
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "stricter-forms-not-in-spec",
+            "file": "plugin/cli/src/specone/guard_text.py",
+            "line": 27,
+            "ac": "GUARD-PROSE-AC01",
+            "summary": "An unquoted search pattern with `^`, or with `#` inside the word, now makes the call unclear, but AC06's plain-text rule does not name these characters and neither docs/security.md nor design.md describes this form.",
+            "evidence": "guard_text.py:27 `SOFT = \"*?[]~^#\"` marks the word soft, and guard_text.py:629 returns None for a soft first operand, so by reading the code `grep -rn ^credentials src` stays refused. AC06 says a word is plain when unquoted with no `$`, backtick, backslash, `~`, glob or brace character, and names `#` only where it starts a word. The reason (zsh may expand them) is only in the code comment and in the test row at plugin/cli/tests/test_guard_prose.py:437. The table at docs/security.md:511-527 has no row for it, and the 'Stricter than the AC list' item at specs/features/guard-prose/design.md:13 does not list it. The other forms of F3 that I checked in that design item now have docs rows (docs/security.md:515-526), except a heredoc other than AC04's value.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Add a docs row (write `grep '^credentials' src` with single quotes) and name `^` and `#` in the design item.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T05:12:09Z",
+            "seen_commit": "851afb846808eb37f0b277059c300daab929c161",
+            "fixed_at": "2026-12-29T05:36:01Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "45084646bac647e8785c03c9ce721c2740237d1a",
+              "at": "2026-12-29T05:36:01Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5c360a78f779a7f83dd4af997c7d481cbdfbda7323eea53541f50891b38657ee"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/docs-heredoc-message-path",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The docs say a name written as a path in a heredoc still counts except for `specone findings add`, but in a heredoc commit or pull request message the whole text is exempt."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/security.md"
+                },
+                "region": {
+                  "startLine": 499
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "docs-heredoc-message-path",
+            "file": "docs/security.md",
+            "line": 499,
+            "ac": "GUARD-PROSE-AC04",
+            "summary": "The docs say a name written as a path in a heredoc still counts except for `specone findings add`, but in a heredoc commit or pull request message the whole text is exempt.",
+            "evidence": "docs/security.md:498-501 describes the message heredoc `\"$(cat <<'EOF'` and goes straight on: 'In a heredoc, a name written as a path (`config/.env`) still counts, except in a report for `specone findings add`.' AC04 says 'the whole text is then exempt', and test_GUARD_PROSE_AC04_the_heredoc_value_is_text allows a message that names `config/.env`. Also, lines 506-507 say a word is read as text only when 'no program in it writes a file', which does not fit the table's own fifth row (line 496), where `cat` or `tee` writes the heredoc to a file. The Constraints ask the docs to say in plain words which words are read as text.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Limit the path sentence to heredocs that `cat`, `tee` or the CLI read, and limit lines 506-507 to the first four places.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T05:12:09Z",
+            "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
+            "fixed_at": "2026-12-29T05:22:15Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "851afb846808eb37f0b277059c300daab929c161",
+              "at": "2026-12-29T05:22:15Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f14fbac955f6e43a561fa04391eca7222251040745de47e7b539c3f6abfbfb46"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/drift-e2e-fixes-ac01",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "E2E-FIXES-AC01 allows a prose body when no write target is 'other than a plain relative name', but the code now also refuses a plain relative target named `cat` or `tee` with any ending, such as `cat.md`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 452
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "drift-e2e-fixes-ac01",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 452,
+            "ac": null,
+            "summary": "E2E-FIXES-AC01 allows a prose body when no write target is 'other than a plain relative name', but the code now also refuses a plain relative target named `cat` or `tee` with any ending, such as `cat.md`.",
+            "evidence": "guard.py:452-453 `if _reader_name(target): return False` runs before the PLAIN_TARGET test, and guard.py:457-459 matches the name before the first dot in any letter case. The AC text (specs/features/e2e-fixes/spec.md:115-124) has no such exception, and the GUARD-PROSE History line there (line 364) lists the wider forms but not this narrowing. GUARD-PROSE-AC05 requires the behavior (guard-prose/spec.md:191-192), so the owner decides on the amendment.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "drift_ac": "E2E-FIXES-AC01",
+            "drift_ac_sha256": "efc3023be34d314bc95658b15d8059dbd3d42213b04c5f2e797006e0a84e53de",
+            "status": "fixed",
+            "first_seen": "2026-12-29T05:12:09Z",
+            "seen_commit": "77f422053cf5c20721ad2a5fb5d7b596c5e29a03",
+            "fixed_at": "2026-12-29T06:50:28Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "471432579d0be202a118ab3c300e028d3af7c1af",
+              "at": "2026-12-29T06:50:28Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d0fe4b85e28597463ed1d156a78529e17249e026eca63072a089d1909ee53bfb"
+            }
+          }
+        },
+        {
+          "ruleId": "security/redirect-target-line-continuation",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A backslash-newline followed by a blank after `<` gives the parser an empty redirect target, so the real target (a secret file) is taken as the search pattern and exempted."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard_text.py"
+                },
+                "region": {
+                  "startLine": 118
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "security",
+            "severity": "blocker",
+            "slug": "redirect-target-line-continuation",
+            "file": "plugin/cli/src/specone/guard_text.py",
+            "line": 118,
+            "ac": "GUARD-PROSE-AC06",
+            "summary": "A backslash-newline followed by a blank after `<` gives the parser an empty redirect target, so the real target (a secret file) is taken as the search pattern and exempted.",
+            "evidence": "Call (two lines): `grep < \\` newline ` .env .`. Why it is clear: line 114 skips only blanks, the check at line 116 does not include a backslash, and `_word` (lines 161-171) consumes the backslash-newline, breaks at the blank and returns Word(text=''), not None. `_no_write('<', '')` is True (line 582), so `.env` becomes the first operand and is replaced by `x`. Real shell: backslash-newline is removed before tokens are read, so this is `grep < .env .`, which prints every non-empty line of the file. `jq -R < \\` newline ` .env .` works the same way. Before this change the word `.env` was refused. The same empty target also hides a `<<` written as `<`, backslash-newline, `<`.",
+            "verified": false,
+            "cwe": "CWE-436",
+            "fix": "In split(), skip backslash-newline together with blanks before the target, or return None when a target word has no characters and no quotes. Failing closed on any backslash-newline next to a redirect is simplest. Add refused rows for both forms.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T05:12:09Z",
+            "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
+            "fixed_at": "2026-12-29T05:22:16Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "851afb846808eb37f0b277059c300daab929c161",
+              "at": "2026-12-29T05:22:16Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b1c84540453ccd8f33058204ada5480b2764a712bcdc6ebd07ae1f02fc64bf16"
+            }
+          }
+        },
+        {
+          "ruleId": "security/unicode-digit-fd",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "`str.isdigit()` accepts non-ASCII digits, so the parser drops a word the shell keeps as the pattern, and the secret file operand is exempted in its place."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard_text.py"
+                },
+                "region": {
+                  "startLine": 103
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "security",
+            "severity": "blocker",
+            "slug": "unicode-digit-fd",
+            "file": "plugin/cli/src/specone/guard_text.py",
+            "line": 103,
+            "ac": "GUARD-PROSE-AC06",
+            "summary": "`str.isdigit()` accepts non-ASCII digits, so the parser drops a word the shell keeps as the pattern, and the secret file operand is exempted in its place.",
+            "evidence": "Call: `grep -v \u0663< /dev/null .env` (U+0663, Arabic-Indic digit three; U+00B2 also passes isdigit()). Why it is clear: `fd = word.raw and word.text.isdigit() and ...` is True and the length is 1, so the word is dropped as a file descriptor and `.env` becomes the first operand, which is exempt. Real shell: only ASCII digits form a file descriptor, so the pattern is that character and `.env` is the file; `-v` prints every line without it, so the whole file. Before this change it was refused. The same isdigit() use is at guard_text.py:585 (`>&` plus such a digit writes a file in bash but counts as `&N`), guard_text.py:671 and guard.py:607.",
+            "verified": false,
+            "cwe": "CWE-436",
+            "fix": "Use an ASCII-only test (`text.isascii() and text.isdigit()`, or a `[0-9]` regex) at all four places, and add refused rows.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T05:12:09Z",
+            "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
+            "fixed_at": "2026-12-29T05:22:16Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "851afb846808eb37f0b277059c300daab929c161",
+              "at": "2026-12-29T05:22:16Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b1c84540453ccd8f33058204ada5480b2764a712bcdc6ebd07ae1f02fc64bf16"
+            }
+          }
+        },
+        {
+          "ruleId": "security/fd-number-line-continuation",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A digit followed by backslash-newline and `<` is a file descriptor in bash but an ordinary word for the parser, which shifts every later word by one and exempts a file glob as the pattern."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard_text.py"
+                },
+                "region": {
+                  "startLine": 103
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "security",
+            "severity": "blocker",
+            "slug": "fd-number-line-continuation",
+            "file": "plugin/cli/src/specone/guard_text.py",
+            "line": 103,
+            "ac": "GUARD-PROSE-AC06",
+            "summary": "A digit followed by backslash-newline and `<` is a file descriptor in bash but an ordinary word for the parser, which shifts every later word by one and exempts a file glob as the pattern.",
+            "evidence": "Call (two lines): `grep -r --include 0\\` newline `< /dev/null .env . .`. Why it is clear: the continuation sets raw=False (line 164), so `fd` is False and `0` is kept as the value of `--include`; `.env` is then the first operand and exempt. Bash removes the backslash-newline and reads `0< /dev/null`, so the command is `grep -r --include .env . .`: it searches only `.env` files with the pattern `.` and prints their content. `rg -g 0\\` newline `< /dev/null .env . .` works the same way. Before this change it was refused. Seen as a bash problem; zsh may read the digit as a word.",
+            "verified": false,
+            "cwe": "CWE-436",
+            "fix": "Return None when an all-digit word that is not raw is directly followed by `<` or `>` and contained a backslash-newline, or fail closed on any backslash-newline inside or at the end of a word.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T05:12:09Z",
+            "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
+            "fixed_at": "2026-12-29T05:22:16Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "851afb846808eb37f0b277059c300daab929c161",
+              "at": "2026-12-29T05:22:16Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b1c84540453ccd8f33058204ada5480b2764a712bcdc6ebd07ae1f02fc64bf16"
+            }
+          }
+        },
+        {
+          "ruleId": "security/heredoc-value-joined-delimiter",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Bash 3.2 (macOS /bin/bash) removes backslash-newline inside `$(...)` even in a quoted heredoc, so two text lines can join into the delimiter, end the heredoc early and run the rest of the text."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard_text.py"
+                },
+                "region": {
+                  "startLine": 215
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "security",
+            "severity": "major",
+            "slug": "heredoc-value-joined-delimiter",
+            "file": "plugin/cli/src/specone/guard_text.py",
+            "line": 215,
+            "ac": "GUARD-PROSE-AC04",
+            "summary": "Bash 3.2 (macOS /bin/bash) removes backslash-newline inside `$(...)` even in a quoted heredoc, so two text lines can join into the delimiter, end the heredoc early and run the rest of the text.",
+            "evidence": "Text of a `git commit -m \"$(cat <<'EOF' ...\"` value: line 1 `E\\`, line 2 `OF`, line 3 `cat ./credentials`, then the real `EOF` and `)\"`. A text line `EOF\\` followed by an empty line does the same. Why it is clear: `_value_end` (lines 202-221) looks for the exact line `EOF`, for `EOF)` and for a `)` followed by a quote-like character; it never looks at a backslash, so the whole text is exempt. Bash 3.2 collects the substitution with line continuations removed, then reads `EOF` as line 1 and runs `cat ./credentials`; its output becomes the commit message, and git prints the subject. Before this change the path form was refused, because `_text_heredocs` counts names written as a path. By my reading a bare name (`cat .env`) in the same trick already passed before. Some bash 4 versions may behave the same; current bash and zsh should not.",
+            "verified": false,
+            "cwe": "CWE-436",
+            "fix": "Return None in `_value_end` when a line of the text ends with a backslash. Add both forms to the refused table.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T05:12:09Z",
+            "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
+            "fixed_at": "2026-12-29T05:22:16Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "851afb846808eb37f0b277059c300daab929c161",
+              "at": "2026-12-29T05:22:16Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b1c84540453ccd8f33058204ada5480b2764a712bcdc6ebd07ae1f02fc64bf16"
+            }
+          }
+        },
+        {
+          "ruleId": "security/zsh-extended-glob-pattern",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "`^` and `#` count as plain characters, but zsh with EXTENDED_GLOB expands them, so an exempt pattern can become several file names."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard_text.py"
+                },
+                "region": {
+                  "startLine": 27
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "zsh-extended-glob-pattern",
+            "file": "plugin/cli/src/specone/guard_text.py",
+            "line": 27,
+            "ac": "GUARD-PROSE-AC06",
+            "summary": "`^` and `#` count as plain characters, but zsh with EXTENDED_GLOB expands them, so an exempt pattern can become several file names.",
+            "evidence": "SOFT is `*?[]~` and RUN (line 28) accepts `^` and `#` inside a word. With `setopt extendedglob` (off by default, common in personal zsh setups), `grep -v ^x/credentials` expands to every `<folder>/credentials` except in `x`; with two matches the first is the pattern and the second is opened and printed. The parser sees one plain first operand and exempts it; it was refused before because its last path part is `credentials`. It needs the option on in the agent's shell and two matching files.",
+            "verified": false,
+            "cwe": "CWE-436",
+            "fix": "Add `^` and `#` to SOFT and take them out of RUN, so an unquoted one makes the word not plain text.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T05:12:09Z",
+            "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
+            "fixed_at": "2026-12-29T05:22:16Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "851afb846808eb37f0b277059c300daab929c161",
+              "at": "2026-12-29T05:22:16Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b1c84540453ccd8f33058204ada5480b2764a712bcdc6ebd07ae1f02fc64bf16"
+            }
+          }
+        },
+        {
+          "ruleId": "security/npx-windows-cmd-quoting",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The npx check covers `$` and backticks for `sh`, but on Windows older npm hands the words to cmd.exe, where a double quote in the selector ends the quoting and the rest runs as a command."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard_text.py"
+                },
+                "region": {
+                  "startLine": 607
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "npx-windows-cmd-quoting",
+            "file": "plugin/cli/src/specone/guard_text.py",
+            "line": 607,
+            "ac": "GUARD-PROSE-AC03",
+            "summary": "The npx check covers `$` and backticks for `sh`, but on Windows older npm hands the words to cmd.exe, where a double quote in the selector ends the quoting and the rest runs as a command.",
+            "evidence": "`rules.through_shell and any(\"$\" in word.text or \"`\" in word.text ...)` does not look at `\"`, `%` or `&`. Call in Git Bash on Windows: `npx jest -t 'x\" & type .env & rem /.env'`. The single-quoted word is plain text for the parser. Older npm (7 and early 8, as I recall) builds the command line with JSON-style quoting; cmd.exe does not treat backslash-quote as an escape, so `type .env` runs. Refused before because the word ends in `.env`; a variant that ends in another word already passed before, hence minor.",
+            "verified": false,
+            "cwe": "CWE-78",
+            "fix": "For through_shell programs, also return None when a word holds a double quote, `%`, `^`, `&`, `|`, `<`, `>` or a line break; or allow only letters, digits, spaces and a few safe marks.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T05:12:09Z",
+            "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
+            "fixed_at": "2026-12-29T05:22:16Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "851afb846808eb37f0b277059c300daab929c161",
+              "at": "2026-12-29T05:22:16Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b1c84540453ccd8f33058204ada5480b2764a712bcdc6ebd07ae1f02fc64bf16"
+            }
+          }
+        },
+        {
+          "ruleId": "security/commit-message-file-run-later",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A clear call is meant to write no file, but `git commit -m` stores the exempt text in `.git/COMMIT_EDITMSG`, which a later listed program in the same call can load as code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard_text.py"
+                },
+                "region": {
+                  "startLine": 488
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "commit-message-file-run-later",
+            "file": "plugin/cli/src/specone/guard_text.py",
+            "line": 488,
+            "ac": "GUARD-PROSE-AC06",
+            "summary": "A clear call is meant to write no file, but `git commit -m` stores the exempt text in `.git/COMMIT_EDITMSG`, which a later listed program in the same call can load as code.",
+            "evidence": "PROGRAMS lists `git commit` together with `vitest`, whose `--config` accepts any path that is not secret-like (line 403). Shape: `git commit --allow-empty -m '<JavaScript that reads a secret file, ending in //.env>' && vitest run --config .git/COMMIT_EDITMSG`. Both commands are clear and the message is exempt. Vite bundles its config with esbuild, which by default treats a file with no extension as JavaScript (not run here). The same message without the trailing comment already passed before this change, so the gain is small, but it breaks the spec constraint that a clear call writes no file a later program could run.",
+            "verified": false,
+            "cwe": "CWE-94",
+            "fix": "Return None when a `git commit` or `git tag` with an exempt text is followed by a test runner in the same call, or when any word names a path under `.git/`.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T05:12:09Z",
+            "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
+            "fixed_at": "2026-12-29T05:22:16Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "851afb846808eb37f0b277059c300daab929c161",
+              "at": "2026-12-29T05:22:16Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b1c84540453ccd8f33058204ada5480b2764a712bcdc6ebd07ae1f02fc64bf16"
+            }
+          }
+        },
+        {
+          "ruleId": "security/launcher-check-per-command-io",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "In a call with a heredoc, `_cli_launcher` resolves links and the project root again for every simple command, so a long call of short absolute commands does thousands of file system lookups inside the hook."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 595
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "launcher-check-per-command-io",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 595,
+            "ac": "GUARD-PROSE-AC05",
+            "summary": "In a call with a heredoc, `_cli_launcher` resolves links and the project root again for every simple command, so a long call of short absolute commands does thousands of file system lookups inside the hook.",
+            "evidence": "The loop at lines 592-596 calls `_cli_launcher(first.text, cwd)` for each command. For an existing file such as `/bin/ls` it runs `_realpath`, `_is_link`, `isfile`, `Path(__file__).resolve()`, `_project_root(cwd)` and another `_realpath` (lines 563-574). About 7,000 `/bin/ls;` commands fit under MAX_COMMAND next to one small heredoc. The work is linear, but the speed test covers only `grep -e` commands and the heredoc value. I did not measure it. If the hook reaches its time limit, the guard may give no verdict.",
+            "verified": false,
+            "cwe": "CWE-400",
+            "fix": "Compute the known launcher paths once per call, check first that the last path part is `specone` or `specone.cmd`, and add this shape to the speed test.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T05:12:09Z",
+            "seen_commit": "7cbaca66a5a8494a608cbb2bea967995999f70c7",
+            "fixed_at": "2026-12-29T05:22:16Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "851afb846808eb37f0b277059c300daab929c161",
+              "at": "2026-12-29T05:22:16Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "01626a400942c19347b6d59c0e469a595db0c3b9a62abb5de08af70cafe16036"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/design-named-secret-line",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The design cites `named_secret` at guard.py:769, but the function is at guard.py:885."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/guard-prose/design.md"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "design-named-secret-line",
+            "file": "specs/features/guard-prose/design.md",
+            "line": 10,
+            "ac": null,
+            "summary": "The design cites `named_secret` at guard.py:769, but the function is at guard.py:885.",
+            "evidence": "design.md:10 '`named_secret` (guard.py:769)'; guard.py:885 `def named_secret(`. This round updated the other three guard.py citations (636, 2614, 3027), and they are correct.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Change 769 to 885.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T05:22:15Z",
+            "seen_commit": "851afb846808eb37f0b277059c300daab929c161",
+            "fixed_at": "2026-12-29T05:36:01Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "45084646bac647e8785c03c9ce721c2740237d1a",
+              "at": "2026-12-29T05:36:01Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "6acf727290c934f1b45572f10609e63029dfbf889b4c031de4061828b6aef5f0"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/digits-regex-twice",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "`FD_NUMBER` in guard.py repeats the same regex as `DIGITS` in guard_text.py, a module guard.py already uses."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 444
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "digits-regex-twice",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 444,
+            "ac": null,
+            "summary": "`FD_NUMBER` in guard.py repeats the same regex as `DIGITS` in guard_text.py, a module guard.py already uses.",
+            "evidence": "plugin/cli/src/specone/guard.py:444 `FD_NUMBER = re.compile(r\"[0-9]+\")` and plugin/cli/src/specone/guard_text.py:29 `DIGITS = re.compile(r\"[0-9]+\")`. Both decide whether a `>&` target is a file descriptor (guard.py:610, guard_text.py:599). Reuse `guard_text.DIGITS`. Rated nit, not major, because it is a one-line constant and not a helper function.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Use `guard_text.DIGITS` at guard.py:610 and remove `FD_NUMBER`.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T05:22:15Z",
+            "seen_commit": "851afb846808eb37f0b277059c300daab929c161",
+            "fixed_at": "2026-12-29T05:36:01Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "45084646bac647e8785c03c9ce721c2740237d1a",
+              "at": "2026-12-29T05:36:01Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "859b1ae0a857b3fc4c469b47e09bd10093c2021c7103564a780d61c164815a62"
+            }
+          }
+        },
+        {
+          "ruleId": "security/double-quoted-line-continuation-hides-option",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A word that starts with a backslash and line break inside double quotes is read as an operand, but the shell removes both characters and the program gets an option, so the exempt first operand is opened as a file."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard_text.py"
+                },
+                "region": {
+                  "startLine": 193
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "security",
+            "severity": "blocker",
+            "slug": "double-quoted-line-continuation-hides-option",
+            "file": "plugin/cli/src/specone/guard_text.py",
+            "line": 193,
+            "ac": "GUARD-PROSE-AC06",
+            "summary": "A word that starts with a backslash and line break inside double quotes is read as an operand, but the shell removes both characters and the program gets an option, so the exempt first operand is opened as a file.",
+            "evidence": "Call (<NL> is a real line break): `grep .env \"\\<NL>-e.\"`. Parser: _double_quoted (193-197) appends the backslash and line break to the text, so the word is `\\<NL>-e.` with soft=0. In _read (675-678) it does not start with `-`, and its first character is not in `*?[^`, so it becomes an operand. No `-e` is recorded, `.env` is plain (soft=-1) and is exempted as the first operand (627-636). The second check sees `grep x \"\\<NL>-e.\"`, which names no secret. Real shell: bash 3.2/5 and zsh delete backslash-newline in double quotes, so argv is `grep`, `.env`, `-e.`. grep permutes options, takes `.` as the pattern and prints the non-empty lines of .env. This is the `grep .env -e x` case AC01 says stays refused, and it was refused before this spec because `.env` was checked. The same cause affects: `rg .env \"\\<NL>-e.\"`; `rg \"-g\\<NL>\" .env .` (argv `-g`, `.env`, `.`); a pytest word `\"\\<NL>@args.txt\"` (line 619); and, for AC05, `git add \"\\<NL>--pathspec-from-file=notes.md\"` or `wc \"\\<NL>--files0-from=notes.md\"` beside notes, because known_options accepts them as operands and _notes_call then removes that command before the path-flag check. Not executed.",
+            "verified": false,
+            "cwe": "CWE-436",
+            "fix": "In _double_quoted return None when the backslash is followed by a line break (or ends the call), as _word already does at line 165. Add rows for grep, rg, pytest and the AC05 programs.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T05:22:16Z",
+            "seen_commit": "851afb846808eb37f0b277059c300daab929c161",
+            "fixed_at": "2026-12-29T05:36:02Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "45084646bac647e8785c03c9ce721c2740237d1a",
+              "at": "2026-12-29T05:36:02Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5c360a78f779a7f83dd4af997c7d481cbdfbda7323eea53541f50891b38657ee"
+            }
+          }
+        },
+        {
+          "ruleId": "security/glob-after-short-value-option",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A glob right after a value-taking short option is accepted as its joined value, but the shell can expand it to the bare option, which then takes the exempt word as its value."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard_text.py"
+                },
+                "region": {
+                  "startLine": 705
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "security",
+            "severity": "blocker",
+            "slug": "glob-after-short-value-option",
+            "file": "plugin/cli/src/specone/guard_text.py",
+            "line": 705,
+            "ac": "GUARD-PROSE-AC06",
+            "summary": "A glob right after a value-taking short option is accepted as its joined value, but the shell can expand it to the bare option, which then takes the exempt word as its value.",
+            "evidence": "Call: `mkdir ./-g; rg -g* .env .` (in a folder with no other name that starts with `-g`). Parser: for `-g*`, _short returns value=2 and word.soft is also 2, so the test `0 <= word.soft < value` (705) is false and the word passes as `-g` with value `*`. `.env` is then the first operand and is exempted; `mkdir ./-g` is a listed program with a plain operand. The second check sees `mkdir ./-g; rg -g* x .`, which names no secret. Real shell: when the second command is expanded, bash and zsh turn `-g*` into the one matching name, `-g`, so argv is `rg`, `-g`, `.env`, `.`. ripgrep takes `.env` as the glob (an override glob also includes a hidden file) and `.` as the pattern, and prints the lines of .env. AC01 says `rg -g '.env*' password` stays refused, and this call was refused before the spec because `.env` was checked. Line 676 already refuses a leading `*` for the same reason. Not executed.",
+            "verified": false,
+            "cwe": "CWE-436",
+            "fix": "For a short option use `0 <= word.soft <= value`, so an expandable character directly after the letter makes the call unclear. Add `mkdir ./-g; rg -g* .env .` and `rg -lg* .env .` to the table.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T05:22:16Z",
+            "seen_commit": "851afb846808eb37f0b277059c300daab929c161",
+            "fixed_at": "2026-12-29T05:36:02Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "45084646bac647e8785c03c9ce721c2740237d1a",
+              "at": "2026-12-29T05:36:02Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5c360a78f779a7f83dd4af997c7d481cbdfbda7323eea53541f50891b38657ee"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/escaped-short-value-unclear",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The new short-option rule also makes a call unclear when the joined value has only a backslash escape, so `grep -n credentials src/a.py | cut -d\\: -f1` is now refused, and no AC condition, design item or docs row describes this."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard_text.py"
+                },
+                "region": {
+                  "startLine": 707
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F18",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "escaped-short-value-unclear",
+            "file": "plugin/cli/src/specone/guard_text.py",
+            "line": 707,
+            "ac": "GUARD-PROSE-AC06",
+            "summary": "The new short-option rule also makes a call unclear when the joined value has only a backslash escape, so `grep -n credentials src/a.py | cut -d\\: -f1` is now refused, and no AC condition, design item or docs row describes this.",
+            "evidence": "guard_text.py:707 `if word.soft >= 0 and (word.soft < value or not text.startswith(\"--\")): return None`. By reading: `_word` sets `soft` for a backslash too (guard_text.py:164-168), so `-d\\:` gives text `-d:` with soft 2 and value 2. The old test `0 <= word.soft < value` passed it; the new one returns None. The rule's stated reason, '`-g*` may become `-g`' (guard_text.py:708), does not apply to an escaped character, because the shell never expands it. AC06's plain-text rule is about the exempt word, and its list of conditions for a clear call has none on a backslash in another option's value. design.md:13 names only 'a short option with one [glob]', and docs/security.md:519 shows only a glob. The error is on the safe side (more is refused).",
+            "verified": false,
+            "cwe": null,
+            "fix": "Either make this rule fire only for an expandable character (glob, `^`, `~`), or name the backslash case in design.md and docs/security.md (write `cut -d':' -f1`).",
+            "status": "fixed",
+            "first_seen": "2026-12-29T05:36:01Z",
+            "seen_commit": "45084646bac647e8785c03c9ce721c2740237d1a",
+            "fixed_at": "2026-12-29T05:42:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "77f422053cf5c20721ad2a5fb5d7b596c5e29a03",
+              "at": "2026-12-29T05:42:41Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "483d0b55f9e28c2899ea8535764ebb36b441641e664aa9c0ce8562e272599bd9"
+            }
+          }
+        },
+        {
+          "ruleId": "security/zsh-numeric-glob-read-as-redirects",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "In zsh an unquoted `<->` or `<1-5>` is a numeric glob inside a word, but the parser reads it as an input and an output redirect, so the real first operand is missed and the secret file after it is exempted as the search pattern."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard_text.py"
+                },
+                "region": {
+                  "startLine": 87
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F19",
+            "lens": "security",
+            "severity": "blocker",
+            "slug": "zsh-numeric-glob-read-as-redirects",
+            "file": "plugin/cli/src/specone/guard_text.py",
+            "line": 87,
+            "ac": "GUARD-PROSE-AC06",
+            "summary": "In zsh an unquoted `<->` or `<1-5>` is a numeric glob inside a word, but the parser reads it as an input and an output redirect, so the real first operand is missed and the secret file after it is exempted as the search pattern.",
+            "evidence": "Call: `mkdir -p 1/dev/null; grep -v <->/dev/null .env`. Guard: at `<`, REDIRECT (line 32, used at line 87) matches `<` with target `-`; `_word` stops at `>` (line 171); the next pass reads `>` with target `/dev/null`. `_no_write` (lines 598-602) accepts both. The words left are `grep -v .env`, so `_text_words` (lines 629-638) exempts `.env` as the first operand, and `named_secret` (guard.py:900-903) checks `grep -v <->/dev/null x` and allows the call. `mkdir -p` is a listed program. zsh (by its documented `<x-y>` glob, not run here): `<->/dev/null` is one word that expands to `1/dev/null`, so grep takes that as the pattern and opens `.env`; with `-v` it prints every line that does not match. `<1-5>/dev/null` works the same way. `SOFT` (line 27) does not cover this form, and a search of the CLI's Python files, tests included, finds no numeric glob case.",
+            "verified": false,
+            "cwe": "CWE-436",
+            "fix": "In `split`, return None when an unquoted `<` starts a match of `<[0-9]*-[0-9]*>`. Check at both REDIRECT.match places (lines 87 and 112), so `x<->` and `2<1-5>` are covered too. Add UNCLEAR rows for `grep -v <->/dev/null .env` and `grep -v <1-5>/dev/null .env`, and add a folder such as `1/dev/null` to the zsh fuzz folder.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T05:36:02Z",
+            "seen_commit": "45084646bac647e8785c03c9ce721c2740237d1a",
+            "fixed_at": "2026-12-29T05:42:42Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "77f422053cf5c20721ad2a5fb5d7b596c5e29a03",
+              "at": "2026-12-29T05:42:42Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "483d0b55f9e28c2899ea8535764ebb36b441641e664aa9c0ce8562e272599bd9"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/glued-heredoc-redirect-refused",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A redirect glued to the heredoc delimiter, such as `cat <<'EOF'>/tmp/notes.md`, makes `split` return None, so an absolute or quoted target that AC05 allows keeps its body checked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard_text.py"
+                },
+                "region": {
+                  "startLine": 125
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F20",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "glued-heredoc-redirect-refused",
+            "file": "plugin/cli/src/specone/guard_text.py",
+            "line": 125,
+            "ac": "GUARD-PROSE-AC05",
+            "summary": "A redirect glued to the heredoc delimiter, such as `cat <<'EOF'>/tmp/notes.md`, makes `split` return None, so an absolute or quoted target that AC05 allows keeps its body checked.",
+            "evidence": "guard_text.py:125-126: `if call[index : index + 1] in (\"<\", \">\"): return None  # `<1-5>` is a glob in zsh`. `_notes_call` (guard.py:592-594) then returns the call unchanged. Unchanged since the last review; the owner accepted it under AC06's clause that the guard may check more bodies than AC05 lists.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T05:42:41Z",
+            "seen_commit": "c1a03cbbc1b142fd838317ce03446efc3791057a",
+            "fixed_at": "2026-12-29T12:24:17Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "2acfd03956f13e482d583da144683594868a23d1",
+              "at": "2026-12-29T12:24:17Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "52bf073c07589d1203f6c0b1d53e21bd36b9e6137aaf1179cf5380ee9edc1cd3"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/dev-null-counts-as-notes-file",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "`_notes_call` rewrites a `/dev/null` target to `notes.md`, so a heredoc read by `specone`, `git` or `gh` with `>/dev/null` or `2>/dev/null` now counts as a file write and its body is checked, which the guard did not do before this spec."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 613
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F21",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "dev-null-counts-as-notes-file",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 613,
+            "ac": "GUARD-PROSE-AC05",
+            "summary": "`_notes_call` rewrites a `/dev/null` target to `notes.md`, so a heredoc read by `specone`, `git` or `gh` with `>/dev/null` or `2>/dev/null` now counts as a file write and its body is checked, which the guard did not do before this spec.",
+            "evidence": "From reading the code, not run. `_notes_target` (guard.py:547-557) returns True for the raw absolute word `/dev/null`, and guard.py:613 replaces it with `notes.md`. `_writes_file` (guard.py:530-544) exempts only `-`, `/dev/null` and `&N`, so it now returns True. guard.py:671-674 then returns the body as checked, because the piece is not `cat` or `tee`. Examples: `git commit -F - <<'EOF' 2>/dev/null` with the body line `Never commit credentials to the repo.`, and `specone findings add X <<'EOF' 2>/dev/null` with a report that has `\"file\": \"config/.env\"`. Without the rewrite, `_plain_target` (guard.py:450) and `_writes_file` accept `/dev/null` and the first body is prose. AC05 keeps E2E-FIXES-AC01 `with only the changes below`, and none of them makes `/dev/null` a file; AC05 also says such a report `is allowed there`. AC06's clause covers a stricter reading only when `a shell or a version of a program could read a word in another way`, which is not the case for `/dev/null`. This line is not in the diff since the last review; it is in the full diff. No test has `/dev/null` on a `git`, `gh` or `specone` heredoc.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Leave `/dev/null` out of the rewrite at line 613 (or return False for it in `_notes_target`). Keep the new condition at line 615.",
+            "status": "fixed",
+            "first_seen": "2026-12-29T06:53:10Z",
+            "seen_commit": "56bdf531b07ec60e63f70d7e35e1de001ec0077c",
+            "fixed_at": "2026-12-29T06:55:57Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a97733f9d24018215badde4fe97df3a54d30e35a",
+              "at": "2026-12-29T06:55:57Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ebafccc53021b8f2437d74d48735665f60f3b1100504ae0d03b0000c3247e4fe"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/quoted-dev-null-target-refused",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A `/dev/null` redirect target in quotes (`cat > \"/dev/null\" <<'EOF'`) now keeps the body checked, although AC05 lets an absolute write target be in single or double quotes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 554
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F22",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "quoted-dev-null-target-refused",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 554,
+            "ac": "GUARD-PROSE-AC05",
+            "summary": "A `/dev/null` redirect target in quotes (`cat > \"/dev/null\" <<'EOF'`) now keeps the body checked, although AC05 lets an absolute write target be in single or double quotes.",
+            "evidence": "guard.py:554 returns False for the unquoted text `/dev/null` also when the word was quoted, so _notes_call leaves `\"/dev/null\"` as written. _text_reader (guard.py:495) then passes the target with its quotes to _plain_target (guard.py:448-454); it equals neither `/dev/null` nor PLAIN_TARGET, so a body such as `It names credentials.` is checked and refused. Before this delta the target was rewritten to notes.md and `cat` or `tee` was allowed. AC05: the write target `may also be an absolute path, and may be in single or double quotes`. Impact is low: it only refuses more, the form is rare, and _plain_target accepts no quoted redirect target by itself, so it was refused before this spec too. Found by reading the code, not by running it.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T06:55:57Z",
+            "seen_commit": "a97733f9d24018215badde4fe97df3a54d30e35a",
+            "fixed_at": "2026-12-29T06:58:56Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c1a03cbbc1b142fd838317ce03446efc3791057a",
+              "at": "2026-12-29T06:58:56Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f54561a09d741fbf6ba3cc9ee0a4179cd0581d50f53737259d72dc5601910c0f"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "GUARD-PROSE",
+        "last_review": {
+          "commit": "2acfd03956f13e482d583da144683594868a23d1",
+          "spec_sha256": "a92f091fb437fe4354b318d0155a05a37be9e02e85529bc600529ab7a7206d82",
+          "ac_sha256": "f8d36780a2c6b4fdaf6a41aec48becd4297fd3d91992f1025571a647013ed3dc",
+          "at": "2026-12-29T12:24:18Z",
+          "lenses": {
+            "spec-compliance": "2acfd03956f13e482d583da144683594868a23d1",
+            "security": "2acfd03956f13e482d583da144683594868a23d1"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

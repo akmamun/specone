@@ -32,7 +32,8 @@ setup once in each project. See [upgrade](install.md#upgrade).
 
 Yes, that is the usual case. The first `/specone:spec` or `/specone:fix`
 reads your project and records its stack and test commands. You confirm
-them. See the [use cases](USE_CASES.md).
+them. See [existing projects](existing-project.md) and the
+[use cases](USE_CASES.md).
 
 ## Can I use it with Spec Kit or Superpowers?
 
@@ -45,7 +46,9 @@ Yes. specone works next to them and does not change their files.
 
 Waive it. Give a reason type (false positive, accepted risk or won't fix)
 and your reason. Only a person can waive: use `/specone:waive` in Claude Code
-or `specone findings waive` in a terminal. See [commands](commands.md#skills).
+or `specone findings waive` in a terminal. See
+[decide on a finding](build-a-feature.md#decide-on-a-finding) and
+[commands](commands.md#skills).
 
 ## How do I remove specone?
 

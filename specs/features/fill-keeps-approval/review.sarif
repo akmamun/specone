@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.15.1",
+          "rules": [
+            {
+              "id": "spec-compliance/test-class-reruns-inherited-tests"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/test-class-reruns-inherited-tests",
+          "level": "warning",
+          "message": {
+            "text": "FillKeepsApprovalAC01Test subclasses the TestCase FillAC05Test, so every inherited CLI_MAP_AC05 test re-runs under this class (none approves the spec); only branch_project and fill are reused, no AC requires re-running them."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_fill_keeps_approval.py"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "test-class-reruns-inherited-tests",
+            "file": "plugin/cli/tests/test_fill_keeps_approval.py",
+            "line": 15,
+            "ac": "FILL-KEEPS-APPROVAL-AC01",
+            "summary": "FillKeepsApprovalAC01Test subclasses the TestCase FillAC05Test, so every inherited CLI_MAP_AC05 test re-runs under this class (none approves the spec); only branch_project and fill are reused, no AC requires re-running them.",
+            "evidence": "class FillKeepsApprovalAC01Test(FillAC05Test) inherits test_CLI_MAP_AC05_* from plugin/cli/tests/test_map.py:564-640; only branch_project (567) and fill (597) are needed. A mixin or module-level helper would reuse them without duplicate runs. Not a correctness problem; the new tests still prove both halves of AC01.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-08T14:55:49Z",
+            "fixed_at": "2026-12-08T15:02:04Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "69919333c83053292c39a02efab83abfda1002e8",
+              "at": "2026-12-08T15:02:04Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "6ae610aa7a227724a3dd21b390eb73d1a35fa7e80ec5f0cd392f3d4ef354a193"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "FILL-KEEPS-APPROVAL",
+        "last_review": {
+          "commit": "69919333c83053292c39a02efab83abfda1002e8",
+          "spec_sha256": "24c75e65a0f6261412eebbf3aa1f085ea575f5321cf99b1dfb45503eb34eae1c",
+          "ac_sha256": "91a5fd439fc57e8037b0b05ce8642c89d727a088388b316d6a5b19704dbb0270",
+          "at": "2026-12-08T15:02:05Z",
+          "lenses": {
+            "security": "69919333c83053292c39a02efab83abfda1002e8",
+            "spec-compliance": "69919333c83053292c39a02efab83abfda1002e8"
+          },
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

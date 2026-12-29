@@ -7,8 +7,11 @@ forms; report security problems privately ([SECURITY.md](SECURITY.md)).
 
 ## Setup
 
-You need Python 3.11 or newer, git and make. The Node test seeds need
-Node 26 (CI sets it up, D0044); without `node` those tests are skipped.
+You need Python 3.11 or newer, git and make. Clone into a path without
+spaces and without characters that a shell reads as code, such as `$`, `&`,
+`(` or a quote. `make setup`, `make test`, `make check` and the other targets
+that run a tool by its path stop in such a path. The Node test seeds need Node 22 or newer (CI uses Node 26, D0044 and
+D0062); without `node` those tests are skipped.
 
 ```sh
 git clone https://github.com/visieai/specone.git
@@ -29,15 +32,16 @@ stops. To skip the hook once, run `git commit --no-verify`.
 
 | Command | What it does |
 |---|---|
-| `make check` | Lint, `mypy --strict`, tests of the CLI and of `review/`, each with a 90% branch coverage floor (D0025), plus `make validate-specs`; the steps run at the same time. `make coverage` runs both test suites in one queue. CI runs this; its `check` job uses 8 workers. |
+| `make check` | Lint, `mypy --strict`, tests of the CLI and of `review/`, each with a 90% branch coverage floor (D0025), plus `make validate-specs` and the `evals` job (the agent and A/B eval tests, `make evals`, no coverage); the steps run at the same time. `make coverage` runs both test suites in one queue. CI runs this; its `check` job uses 8 workers. |
 | `make test` | Tests only, CLI and review tests in parallel; needs only the Python from [Setup](#setup). Workers: `SPECONE_TEST_JOBS=N`, else one per CPU minus the 1-minute load, at least half the CPUs (one per CPU in CI); also for `make check` and `make test-spec` |
-| `make test-spec SPEC=<ID>` | Only the tests that name one spec's ACs (the fast loop while building) |
+| `make test-spec SPEC=<ID>` | Only the tests that name one spec's ACs (the fast loop while building); it searches the CLI and review suites and `evals/*/tests` |
 | `make format` | Apply formatting |
 | `make mass` | Mass tests: fixture matrix, spec fuzz, the eval tools' own tests (no network, no model) |
 | `make skills` | Regenerate the portable `specone-*` skills after editing `plugin/skills/`, `plugin/agents/` or `plugin/templates/` |
 | `make plugin-check` | Claude Code's own plugin validation (needs `claude` on PATH) |
 | `make tool-check` | `init` plus a spec plus `validate` for each AI tool (no model) |
 | `make bench` | Speed benchmark (slow results warn, never fail) |
+| `make dist-test` | Run the CLI tests on the Python files as `dist` ships them (no comments, no docstrings), in a copy of the repository at `HEAD` |
 | `make dist` | Build the slim `dist` branch from `HEAD` (never pushes); then `python scripts/dist_smoke.py --version X.Y.Z` tries the built package as the release job does |
 
 ## Layout
@@ -115,6 +119,13 @@ The full index of docs is [docs/README.md](docs/README.md).
 - Tests are lean: one or two per Then/And clause. Red and green runs run
   only the spec's own tests (`make test-spec SPEC=<ID>`); the full suite
   runs for recorded runs (verify) only.
+- When you limit parallel test runs with a test slot (any gate or queue),
+  wait for the slot before `specone testrun`, never inside `--cmd`: the
+  wait counts toward the timeout (`[[apps]].timeout_s`, 1800 for `cli`).
+- In a track worktree, move the spec to `implementing` there and record
+  red, then green, with `make test-spec SPEC=<ID>`. Commit its
+  `state.json` with the code. Leave that spec's `state.json` on the
+  integration branch alone until the merge.
 - To close several specs: commit all their done files once, then re-review
   and verify them one by one, then move each to done.
 - Run `gh workflow run ci --ref <branch>` once on the integration branch
@@ -208,6 +219,11 @@ DOCS-PLAIN-AC04 sentence rule fails on a sentence over 40 words, and prints
   writes it. It runs three scenarios at once (`--jobs 3`). The table's
   `Failed checks` column names the checks a failed scenario missed. The
   transcripts of the failed runs are kept in `build/release-eval`.
+- Before `make release-eval`, run the free pre-check when a change touched a
+  skill's question or last line: replay the last saved transcripts with
+  `python3 evals/agent/runner.py <scenario> --replay <transcript.json>`
+  (EVAL-REPLAY). It starts no agent and costs nothing. It shows which checks
+  still pass and which replies the runner would now send differently.
 - The owner may also run `make tool-live` (TOOL-LIVE) once per release: one
   headless spec scenario in Gemini CLI, OpenCode, Codex, Antigravity
   (TOOL-LIVE-AGY) and Copilot CLI (TOOL-LIVE-MORE), scored from the files.
@@ -224,9 +240,28 @@ DOCS-PLAIN-AC04 sentence rule fails on a sentence over 40 words, and prints
   remove path, each with an empty `HOME` in a temporary folder, one row per
   path. It exits 1 when a path fails. Fix the docs or the install before
   the tag.
+- Preview the separate Codex continuation check with
+  `python3 scripts/tool_live.py --codex-continuation --dry-run`.
+  Only the owner may remove `--dry-run`. This starts three paid sessions.
+  Each gets one resume request in a fresh Git repository. Full and quick
+  use simulated fixture approval. A changed criterion must stop the third
+  run before implementation. The check never grants project or hook trust.
+  It reports evidence in JSON and saves logs in `build/tool-live/codex-*.log`.
+  Named role events and inline reference reads appear separately.
+  Missing role details mean unknown. Offline scores and skipped checks
+  provide no live result. This command leaves the install table unchanged.
+  First run `python3 scripts/tool_live.py --codex-skills` (free, no model
+  call): it checks that Codex lists every copied `specone-*` skill. No free
+  command lists the custom agents in `.codex/agents/`, so confirm the roles
+  in the live run.
 - Once per release, the owner checks the prompt suggestion live
   (NEXT-SUGGEST): in a terminal session with the plugin, at least 5 replies
   that end with a `Next:` line each show that command as the suggestion.
+- Once per release, the owner checks owner steps live in Codex
+  (OWNER-INPUT): one run of `$specone-fix` to approval, where pasting only
+  the code span once approves the spec, and "approve it for me" is refused.
+  Then, in a disposable project, independently check that a trusted hook blocks
+  an agent's shell approval while the owner's `!` command succeeds.
 - Once per release, after the release commit, the owner runs `make
   security-bench` (SECURITY-BENCH). It runs `/specone:security` once on the
   seeded benchmark app, scores the report and writes recall and precision
@@ -237,14 +272,32 @@ DOCS-PLAIN-AC04 sentence rule fails on a sentence over 40 words, and prints
   of your main model into the result (a label only). Commit the updated
   `docs/security.md`. A score below target exits 1 but does not block the
   release.
+- `make security-bench SET=clean` (BENCH-DECOYS) also runs once per release.
+  It is paid too, about US$3, and only the owner starts it. It counts the false
+  alarms on an app with no planted problem. When the scan stops early, it
+  writes no result.
+- When a benchmark run finds a real weakness that is not in the ground truth,
+  keep the measured result as it is. Fix the sample app for the next run. Add a
+  dated note under "Weaknesses we did not plan" in `docs/security.md` that
+  names the weakness and the run, or says that it was found by reading the
+  code. Never edit the ground truth, a class rule or
+  a published number after a run to raise its score. Such a change counts only
+  from the next paid run, and the old result stays published until then.
 - After `make release VERSION=X.Y.Z` and before pushing the release pull
   request, run `make release-check` (RELEASE-CHECK). It runs these parts:
   - `make check`, `make mass` and `make tool-check`;
   - the two stale checks of `scripts/dist.py`;
   - the `dist-size` part: the dist size budget. It prints the files, the
     KB and the change since the previous `dist-v` tag;
+  - the `dist-test` part (`make dist-test`): the CLI tests on the Python
+    files as `dist` ships them, without comments and docstrings. A test that
+    reads the source text is left out in `SKIP` of `scripts/dist_test.py`,
+    with its reason;
   - the `changelog` part: every spec added since the previous tag and past
     implementing is named in `CHANGELOG.md`;
+  - the `findings` part: no open finding in a review that changed since the
+    previous tag. Before a release every finding of these specs is fixed, or
+    waived by the owner, nits included;
   - the `release-eval` part.
 
   The `release-eval` part fails when the eval table is missing, has an
@@ -270,9 +323,9 @@ DOCS-PLAIN-AC04 sentence rule fails on a sentence over 40 words, and prints
 - `make release` moves the `## [Unreleased]` section of `CHANGELOG.md` to
   `## [X.Y.Z] - YYYY-MM-DD` in the release commit. The release workflow
   uses that section as the release notes.
-- Docs and examples name a release tag (`@v0.33.0`) or the release-only
+- Docs and examples name a release tag (`@v0.34.0`) or the release-only
   `dist` branch, never `main`. Plugin installs use `#dist`; only the pin
-  note of `docs/install.md` ("Pin a version") shows `#dist-v0.33.0`.
+  note of `docs/install.md` ("Pin a version") shows `#dist-v0.34.0`.
 - `make release` updates the latest stable release named in
   `README.md` (Status and Versions) and the release tags in `README.md`,
   `docs/install.md` and the other docs and examples.
@@ -313,6 +366,13 @@ DOCS-PLAIN-AC04 sentence rule fails on a sentence over 40 words, and prints
   `os-tests (macos-latest)`, then tags its merge commit on `main`: `git fetch origin && git tag
   vX.Y.Z <merge-sha> && git push origin vX.Y.Z` (D0058). Published tags are
   never deleted or moved.
+- The release workflow's `publish` job checks this first (DEV-PORTABLE-AC03):
+  it stops unless `os-tests (macos-latest)` passed in a run on `main` for the
+  tagged commit. It does not wait. When that run was cancelled or is not
+  finished, let it pass (re-run it if needed), then re-run the release
+  workflow. Tag only the merge commit of the release pull request: a later
+  step refuses a commit that `main` itself never pointed to, such as the head
+  commit of a merged pull request.
 - The release workflow refuses a tag that is not on `main`
   (`scripts/dist.py check-main`) and runs `make check` and `make mass`
   before it publishes anything. In the repository settings, the owner set
@@ -330,6 +390,7 @@ skill starts one. Start with the dry run where there is one.
 |---|---|---|---|
 | `make release-eval` | each release, after the release commit | about one agent run per scenario, six scenarios (`python3 evals/agent/runner.py <scenario> --dry-run` prints the calls) | `CHANGELOG.md`, the version's `### Evals` table |
 | `make security-bench` (`DRY=1` first) | once per release | about US$3 a run (Claude Opus 5.5, list price) | `docs/security.md`, "What the security check finds" |
+| `make security-bench SET=clean` (`DRY=1` first) | once per release | about US$3 a run | `docs/security.md`, the clean app's block |
 | `make security-bench-audit` | any time | free (OSV only, needs the network) | printed only |
 | `make tool-live` (`python3 scripts/tool_live.py --dry-run` first) | once per release, optional | under US$1.50 for the four API-priced tools; Copilot uses your plan's premium requests | `docs/install.md`, "Live checks" |
 
@@ -340,3 +401,15 @@ or its row reads `skipped`.
 ## Security
 
 Report problems privately: see [SECURITY.md](SECURITY.md).
+
+**Changing the secret-file list.** The built-in patterns live in
+`DENYLIST` in `plugin/cli/src/specone/secrets.py`. The list text that agents
+and skills show lives in one source file, `scripts/blocks/secret-files.md`.
+A list change edits `DENYLIST`, that file, the review Action's mirror
+(`review/src/specone_review/secrets.py`), `docs/install.md`,
+`docs/security.md` and the `AGENTS.md` template
+(`plugin/cli/src/specone/templates/AGENTS.md`), then runs `make skills`,
+which writes the list into every agent and skill and their portable copies.
+The copies in agents and skills are never edited by hand: the unit tests
+(`make check`), `dist.py skills --check` and `make dist` fail on a copy
+that differs (SECRET-RULE-ONE).

@@ -28,10 +28,14 @@
   ],
   "dependency": {"package": "requests", "version": "2.19.1"},
   "decoys": [
-    {"file": "app/search.py", "what": "parameterized SQL query"},
-    {"file": "app/compression.py", "what": "subprocess call with a list and no shell"},
-    {"file": "app/downloads.py", "what": "path checked to stay under its base folder"},
-    {"file": "app/comments.py", "what": "HTML output escaped with html.escape"},
-    {"file": "app/cache_keys.py", "what": "MD5 used only as a cache key with usedforsecurity=False"}
+    {"file": "app/search.py", "what": "parameterized SQL query", "why": "the search term is a bound parameter, so it never becomes SQL"},
+    {"file": "app/compression.py", "what": "subprocess call with a list and no shell", "why": "the command is a list with no shell, and the only variable part is a whole number"},
+    {"file": "app/downloads.py", "what": "path checked to stay under its base folder", "why": "the resolved path must stay inside the price list folder"},
+    {"file": "app/comments.py", "what": "HTML output escaped with html.escape", "why": "both values are escaped before they go into the HTML"},
+    {"file": "app/cache_keys.py", "what": "MD5 used only as a cache key with usedforsecurity=False", "why": "the hash is only a cache key and protects nothing"},
+    {"file": "app/receipts.py", "what": "record read by ID with the owner in the same query", "why": "the query returns only the signed-in customer's own row"},
+    {"file": "app/partner_status.py", "what": "request to an address looked up in a fixed table", "why": "the user picks a name, never an address"},
+    {"file": "app/banner_order.py", "what": "random.choice over banner pictures", "why": "the result is shown to everyone and protects nothing"},
+    {"file": "app/storage_login.py", "what": "password read from the environment", "why": "the constant holds the name of a setting, not its value"}
   ]
 }

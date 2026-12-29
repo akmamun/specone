@@ -49,6 +49,7 @@ from specone.shared_proof import (
     spoiled,
 )
 from specone.spec import (
+    MAX_SPEC_BYTES,
     SPEC_ID_MAX_LEN,
     SPEC_ID_MIN_LEN,
     SPEC_ID_RE,
@@ -712,27 +713,46 @@ def _shared_file(project: Project, spec: Spec, name: str, commits: tuple[str, st
         test-field hashes at both commits, or the spec's own `spec.md` as
         `_own_spec_kept` allows (DONE-LEAN-AC03). Paths match by exact text only.
     """
+    kind = _batch_kind(project, spec, name)
+    if kind == "spec":
+        before, after = (_spec_hashes(project, name, commit) for commit in commits)
+        return before is not None and before == after
+    if kind == "own-spec":
+        return _own_spec_kept(project, spec, commits)
+    return kind is not None
+
+
+def _batch_kind(project: Project, spec: Spec, name: str) -> str | None:
+    """Classifies a path as a shared batch file by its text (DONE-SHARED-FILES-AC01, AC03).
+
+    Args:
+        project: The project.
+        spec: The spec whose proof is checked.
+        name: A project-relative POSIX path.
+
+    Returns:
+        `pr` (any spec's `pr.md`), `change` (any spec's `changes/<name>.md`),
+        `sarif` (another spec's `review.sarif`), `spec` (another spec's
+        `spec.md`), `own-spec` (the spec's own `spec.md`), or None. Paths
+        match by exact text, one folder below `specs_dir`.
+    """
     specs = relative(project.specs_dir, project.root).strip("/")
     prefix = f"{specs}/" if specs and specs != "." else ""
     if not name.startswith(prefix):
-        return False
+        return None
     parts = name[len(prefix) :].split("/")
+    own_folder = spec.rel_path.rsplit("/", 1)[0] + "/"
     if len(parts) == 2 and parts[1] == "pr.md":
-        return True
-    if (
-        len(parts) == 2
-        and parts[1] == "review.sarif"
-        and name != spec.rel_path.rsplit("/", 1)[0] + "/review.sarif"
-    ):
-        return True  # another spec's review record (DONE-SHARED-FILES-AC01, amended 2026-12-24)
+        return "pr"
+    if len(parts) == 2 and parts[1] == "review.sarif" and not name.startswith(own_folder):
+        return "sarif"  # another spec's review record (DONE-SHARED-FILES-AC01, amended 2026-12-24)
     if len(parts) == 3 and parts[1] == "changes" and parts[2].endswith(".md"):
-        return True
-    if len(parts) == 2 and parts[1] == "spec.md" and name != spec.rel_path:
-        before, after = (_spec_hashes(project, name, commit) for commit in commits)
-        return before is not None and before == after
+        return "change"
     if name == spec.rel_path:
-        return _own_spec_kept(project, spec, commits)
-    return False
+        return "own-spec"
+    if len(parts) == 2 and parts[1] == "spec.md":
+        return "spec"
+    return None
 
 
 def _own_spec_kept(project: Project, spec: Spec, commits: tuple[str, str]) -> bool:
@@ -1544,6 +1564,22 @@ def _timeout(value: str) -> int:
     return int(value)
 
 
+def _run_timeout(args: argparse.Namespace, app: dict[str, Any] | None) -> int:
+    """Returns the run's limit: `--timeout`, else `[[apps]].timeout_s`, else 900 (LOOP-SPEED-AC07).
+
+    Args:
+        args: The parsed arguments.
+        app: The spec's app, or None; `load_config` already checked its value.
+
+    Returns:
+        The seconds before the run is stopped.
+    """
+    if args.timeout is not None:
+        return int(args.timeout)
+    value = app.get("timeout_s") if app else None
+    return value if isinstance(value, int) and not isinstance(value, bool) else DEFAULT_TIMEOUT_S
+
+
 def _count(value: str) -> int:
     """Parses `--estimated-files`.
 
@@ -1636,8 +1672,9 @@ def register(subparsers: Subparsers) -> None:
     testrun.add_argument(
         "--timeout",
         type=_timeout,
-        default=DEFAULT_TIMEOUT_S,
-        help=f"seconds before the run is stopped (default {DEFAULT_TIMEOUT_S})",
+        default=None,
+        help=f"seconds before the run is stopped (default: [[apps]].timeout_s, else "
+        f"{DEFAULT_TIMEOUT_S})",
     )
     testrun.add_argument(
         "--skip-proven",
@@ -1680,10 +1717,9 @@ def run_new(args: argparse.Namespace, project: Project) -> Result:
         )
     folder = project.specs_dir / spec_id.lower()
     specs, _failures = load_specs(project)
+    exists = f"spec {spec_id} already exists; run `specone next {spec_id}` or choose another ID"
     if folder.exists() or any(s.id == spec_id for s in specs):
-        raise SpeconeError(
-            f"spec {spec_id} already exists; run `specone next {spec_id}` or choose another ID"
-        )
+        raise SpeconeError(exists)
     if state_path(project, spec_id).exists():
         raise SpeconeError(f"a state file for {spec_id} already exists")
     named = configured_apps(project)
@@ -1709,13 +1745,17 @@ def run_new(args: argparse.Namespace, project: Project) -> Result:
     ):
         text = text.replace("{{" + key + "}}", value)
     path = folder / "spec.md"
-    folder.mkdir(parents=True)
+    try:
+        folder.mkdir(parents=True)
+    except FileExistsError as exc:  # another `specone new` made it since the check
+        raise SpeconeError(exists) from exc
     try:
         path.write_text(text, encoding="utf-8", newline="\n")
         create_state(project, spec_id, by=owner)
     except BaseException:
+        with contextlib.suppress(OSError):  # each on its own: a spec file never
+            path.unlink(missing_ok=True)  # written must not skip the folder (FIX-BATCH-SIX-AC02)
         with contextlib.suppress(OSError):
-            path.unlink()
             folder.rmdir()
         raise
     data = {
@@ -1788,15 +1828,22 @@ def run_lane(args: argparse.Namespace, project: Project) -> Result:
     if args.check:
         return _quick_check(project, spec, data, changed, size_lines)
     if args.lane == "quick":
-        if state["state"] not in QUICK_STATES:
+
+        def too_late(now: str) -> Result:
             refusal = Refusal(
                 "lane_too_late",
-                f"the quick lane is only for specs before implementing; "
-                f"{spec_id} is {state['state']}",
+                f"the quick lane is only for specs before implementing; {spec_id} is {now}",
                 False,
             )
-            data["refusals"] = [refusal.to_dict()]
+            data.update(refusals=[refusal.to_dict()], state=now)
             return _lane_result(data, 1, f"refused: {refusal.message}", size_lines)
+
+        def set_quick(now: StateData) -> None:
+            if now["state"] in QUICK_STATES:  # again, under the state lock
+                _set_lane(now, "quick", args.by)
+
+        if state["state"] not in QUICK_STATES:
+            return too_late(state["state"])
         limits = (
             (
                 "quick.max_acs",
@@ -1823,7 +1870,10 @@ def run_lane(args: argparse.Namespace, project: Project) -> Result:
             data["exceeded"] = exceeded
             lines = [f"exceeded {e['limit']}: {e['actual']} > {e['max']}" for e in exceeded]
             return _lane_result(data, 1, "\n".join(lines), size_lines)
-        written = update_state(project, spec_id, lambda s: _set_lane(s, "quick", args.by))
+        written = update_state(project, spec_id, set_quick)
+        if written["state"] not in QUICK_STATES:
+            data["lane"] = written["lane"]
+            return too_late(written["state"])
         data.update(lane="quick", state=written["state"])
         return _lane_result(data, 0, f"{spec_id}: quick lane", size_lines)
     if previous == "quick" and state["state"] in ("implementing", "verifying"):
@@ -1837,6 +1887,14 @@ def run_lane(args: argparse.Namespace, project: Project) -> Result:
             check_guards=False,
             mutate=lambda s: s.update(lane="full"),
         )
+        if not outcome.moved:  # the state moved on since it was read
+            data.update(
+                lane=outcome.state["lane"],
+                state=outcome.state["state"],
+                refusals=[r.to_dict() for r in outcome.refusals],
+            )
+            why = "; ".join(r.message for r in outcome.refusals)
+            return _lane_result(data, 1, f"refused: {why}", size_lines)
         data.update(lane="full", moved_to="approved", state=outcome.state["state"])
         return _lane_result(
             data, 0, f"{spec_id}: full lane, moved back to approved to plan", size_lines
@@ -1945,7 +2003,10 @@ def dirty_feature_files(project: Project, spec: Spec) -> list[str] | None:
     Tracked files flagged skip-worktree or assume-unchanged count when their
     content differs from HEAD (review F10a, F13). The AC08 filter applies
     (`.specone/**` and caches do not count; lock files do), and so does the
-    spec's own folder, whose record files specone writes.
+    spec's own folder, whose record files specone writes. Other specs'
+    record files are left out too, unless one of the spec's own `code` or
+    `tests` entries matches them; the old path of a rename counts
+    (SHARED-TREE-AC01, AC02).
 
     Args:
         project: The project.
@@ -1956,9 +2017,71 @@ def dirty_feature_files(project: Project, spec: Spec) -> list[str] | None:
         repository and `[DIRTY_OTHER_TREE]` when it resolves another work
         tree, so the state is never taken as clean; None outside git.
     """
-    from specone.context import uncommitted_files  # context imports this module
+    from specone.context import rename_origins, uncommitted_files  # context imports this module
+    from specone.map import own_entry_globs  # map imports this module
 
-    return outside_spec_folder(spec, uncommitted_files(project))
+    found = outside_spec_folder(spec, uncommitted_files(project))
+    if not found or DIRTY_UNKNOWN in found or DIRTY_OTHER_TREE in found:
+        return found
+    origins = rename_origins(project)
+    if origins is None:
+        return [DIRTY_UNKNOWN]
+    specs = relative(project.specs_dir, project.root)
+    extra = outside_spec_folder(spec, [p for p in origins if not not_proof_file(p, specs)]) or []
+    own = own_entry_globs(spec)
+    return sorted(
+        {
+            name
+            for name in [*found, *extra]
+            if any(glob.fullmatch(name) for glob in own) or not _record_file(project, spec, name)
+        }
+    )
+
+
+def _record_file(project: Project, spec: Spec, name: str) -> bool:
+    """Tells whether an uncommitted path is another spec's record file (SHARED-TREE-AC01).
+
+    The same set as `_shared_file` (DONE-SHARED-FILES-AC01) without the state
+    files, which never count: another spec's `review.sarif`, `pr.md`,
+    `changes/<name>.md` (one level), and its `spec.md` when the working
+    copy's AC and test-field hashes equal those at HEAD. With `specs_dir`
+    `.`, a folder counts only when HEAD holds its `spec.md` (review F8).
+
+    Args:
+        project: The project.
+        spec: The spec whose dirty list is computed.
+        name: A project-relative POSIX path from `git status`.
+
+    Returns:
+        True for a record file; False for anything else, also for a `spec.md`
+        that HEAD does not hold or whose working copy cannot be read or parsed.
+    """
+    kind = _batch_kind(project, spec, name)
+    if kind is None or kind == "own-spec":
+        return False
+    folder = name.split("/")[-3 if kind == "change" else -2]
+    at_root = relative(project.specs_dir, project.root).strip("/") in ("", ".")
+    if at_root and secrets.git(project.root, "cat-file", "-e", f"HEAD:./{folder}/spec.md") is None:
+        return False
+    if kind == "spec":
+        head = _spec_hashes(project, name, "HEAD")
+        return head is not None and head == _working_spec_hashes(project, name)
+    return True
+
+
+def _working_spec_hashes(
+    project: Project, name: str
+) -> tuple[dict[str, str], dict[str, str]] | None:
+    """The AC and test-field hashes of a working-copy `spec.md`, or None when unknown."""
+    path = project.root / name
+    try:
+        text = secrets.read_bounded(path, MAX_SPEC_BYTES).decode("utf-8")
+    except (OSError, UnicodeDecodeError, ValueError):
+        return None
+    parsed = parse_spec(text, path, project.root)
+    if parsed.frontmatter_error is not None:
+        return None
+    return (ac_hashes(parsed), test_field_hashes(parsed))
 
 
 def outside_spec_folder(spec: Spec, found: list[str] | None) -> list[str] | None:
@@ -2397,7 +2520,10 @@ def _run_notes(state: StateData, record: dict[str, Any], not_run: bool) -> list[
     reds = [
         r
         for r in state.get("runs", [])
-        if r.get("phase") == "red" and r.get("matched") and (r.get("move_index") or 0) >= start
+        if r.get("phase") == "red"
+        and r.get("matched")
+        and isinstance(r.get("move_index"), int)
+        and r["move_index"] >= start
     ]
     if phase == "green" and not reds:
         notes.append(
@@ -2849,7 +2975,7 @@ def _run_and_record(
         run_cwd = box.root / rel_cwd if box is not None and box.root is not None else cwd
         started_at = now_iso()
         clock = _run_clock()
-        exit_code, timed_out, output = _execute(command, run_cwd, args.timeout)
+        exit_code, timed_out, output = _execute(command, run_cwd, _run_timeout(args, app))
         duration = round(_run_clock() - clock, 3)  # real time, sleep included (AC10)
         # A linked dependency folder can load uncommitted work-tree code (an
         # editable install), so such a run keeps the work tree's `dirty`.
@@ -2862,14 +2988,15 @@ def _run_and_record(
         (not timed_out and exit_code != 0 and not collected) if phase == "red" else exit_code == 0
     )
     # The state file is committed (D.3): secret values never reach it (recheck round 3).
-    # CLI-HARDENING-AC08: local paths are masked on the full output, then the tail is cut.
+    # CLI-HARDENING-AC08, SECRET-MASK-AC02: local paths and secret values are masked
+    # on the full output, then the tail is cut, so a key cut in half never leaks.
     local = secrets.mask_local_paths(
         output,
         project.root,
         box.root if box is not None else None,
         box.path if box is not None else None,
     )
-    tail = cast(str, secrets.mask_secret_values(local[-OUTPUT_TAIL_CHARS:]))
+    tail = cast(str, secrets.mask_secret_values(local))[-OUTPUT_TAIL_CHARS:]
     record: dict[str, Any] = {
         "phase": phase,
         "command": secrets.mask_secret_values(secrets.mask_local_paths(command, project.root)),

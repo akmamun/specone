@@ -255,7 +255,10 @@ class CommandMatrixTests(Case):
             ("findings", ["findings", "list", SPEC], ""),
             ("findings-scope", ["findings", "scope", SPEC], ""),
             ("findings-sync", ["findings", "synced", SPEC], ""),
+            # REVIEW-COST-AC04: since = HEAD (set below); DEMO is not implementing.
+            ("findings-fixcheck", ["findings", "fixcheck", SPEC, "--since"], ""),
             ("version", ["--version"], ""),  # INPUT-ROBUST-AC07
+            ("upgrade", ["upgrade", "--dry-run"], ""),  # UPGRADE-CMD: no network (stub below)
         ]
         spec = self.root / spec_rel(SPEC)
         ran: set[str] = set()
@@ -266,7 +269,10 @@ class CommandMatrixTests(Case):
             if name == "findings-sync":  # a sync needs the spec's files committed
                 git(self.root, "add", "-A")
                 git(self.root, "commit", "-qm", "c")
-            with self.subTest(schema=name):
+            if name == "findings-fixcheck":  # a real commit for `--since`
+                argv = [*argv, git(self.root, "rev-parse", "HEAD")]
+            offline = mock.patch("specone.update.fetch_latest", return_value=(None, "network"))
+            with self.subTest(schema=name), offline:
                 _code, payload = self.cli(argv, stdin)
                 if name == "owner":  # prints the payload of the command it runs
                     self.assertEqual(check(payload, load_schema("owner-1")), [])

@@ -5,12 +5,13 @@
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-25T05:01:51Z",
-    "hash": "328f3ae0e4701a9207f2428959bd5b696d8c366cfa9cd95e89221e769f9d2205",
+    "at": "2026-12-29T11:43:17Z",
+    "hash": "25900b90e811ea350b086af39a64ebdb43a44d8c6368d97d9132794b97b65853",
     "ac_hashes": {
       "DIST-SIZE-AC01": "820812602b0cdd43969290ae623b8c7a71bc676ada0a0830dab445a31a93a791",
       "DIST-SIZE-AC03": "088d06b9a505be20992a539b3d71b07ff9c7784afbb6e16f4a27e95926bc07b8",
-      "DIST-SIZE-AC05": "8f517a68e8157fe3aa5d4783cdbbdf1a1edb51b20cb8d2749b1991972cac172d"
+      "DIST-SIZE-AC05": "8f517a68e8157fe3aa5d4783cdbbdf1a1edb51b20cb8d2749b1991972cac172d",
+      "DIST-SIZE-AC06": "4becf0887f6ed582d8501119c7b29cfa3a7fd48fc9b6de22dd9cb2c68425fbad"
     },
     "hash_version": 2,
     "test_hash": "dff3f3a4b08f89a468862f4ce6ec6d7c3a96a992c8349494c5e4c1f91652f76e",
@@ -188,6 +189,105 @@
       "started_at": "2026-12-25T05:27:00Z",
       "output_tail": "t/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/release-eval-debug/spec.md:35: warning untested_ac: RELEASE-EVAL-DEBUG-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC01.\nspecs/features/release-eval-debug/spec.md:43: warning untested_ac: RELEASE-EVAL-DEBUG-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC02.\nspecs/features/remove-unused/spec.md:84: warning untested_ac: REMOVE-UNUSED-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC01.\nspecs/features/remove-unused/spec.md:95: warning untested_ac: REMOVE-UNUSED-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC02.\nspecs/features/remove-unused/spec.md:111: warning untested_ac: REMOVE-UNUSED-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC03.\nspecs/features/remove-unused/spec.md:123: warning untested_ac: REMOVE-UNUSED-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC04.\nspecs/features/remove-unused/spec.md:145: warning untested_ac: REMOVE-UNUSED-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC05.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/security-harden/spec.md:100: warning untested_ac: SECURITY-HARDEN-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC01.\nspecs/features/security-harden/spec.md:120: warning untested_ac: SECURITY-HARDEN-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC02.\nspecs/features/security-harden/spec.md:139: warning untested_ac: SECURITY-HARDEN-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC03.\nspecs/features/security-harden/spec.md:168: warning untested_ac: SECURITY-HARDEN-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC04.\nspecs/features/security-harden/spec.md:182: warning untested_ac: SECURITY-HARDEN-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC05.\nspecs/features/security-harden/spec.md:204: warning untested_ac: SECURITY-HARDEN-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC06.\nspecs/features/security-harden/spec.md:212: warning untested_ac: SECURITY-HARDEN-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC07.\nspecs/features/security-harden/spec.md:243: warning untested_ac: SECURITY-HARDEN-AC08 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC08.\nspecs/features/security-harden/spec.md:276: warning untested_ac: SECURITY-HARDEN-AC09 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC09.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 81 warning(s) in 229 spec(s)\n",
       "move_index": 21,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DIST-SIZE",
+      "command_sha256": "e3a0ec6c543d009d334986d61156618335cf012a81ed5c5567deb67faa4fc90d",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "81fdea70016657082d289fffe993dd40529a2587",
+      "dirty": false,
+      "duration_s": 70.21,
+      "started_at": "2026-12-29T11:45:57Z",
+      "output_tail": " module = dist_test_module()\n  File \"<project>/plugin/cli/tests/test_dist_python.py\", line 40, in dist_test_module\n    spec.loader.exec_module(module)\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"<frozen importlib._bootstrap_external>\", line 747, in exec_module\n  File \"<frozen importlib._bootstrap_external>\", line 880, in get_code\n  File \"<frozen importlib._bootstrap_external>\", line 926, in get_data\nFileNotFoundError: [Errno 2] No such file or directory: '<project>/scripts/dist_test.py'\n\n======================================================================\nERROR: test_DIST_SIZE_AC06_each_left_out_test_has_a_reason (tests.test_dist_python.DistTestTargetTest.test_DIST_SIZE_AC06_each_left_out_test_has_a_reason)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist_python.py\", line 260, in test_DIST_SIZE_AC06_each_left_out_test_has_a_reason\n    for name, reason in dist_test_module().SKIP.items():\n                        ~~~~~~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_dist_python.py\", line 40, in dist_test_module\n    spec.loader.exec_module(module)\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"<frozen importlib._bootstrap_external>\", line 747, in exec_module\n  File \"<frozen importlib._bootstrap_external>\", line 880, in get_code\n  File \"<frozen importlib._bootstrap_external>\", line 926, in get_data\nFileNotFoundError: [Errno 2] No such file or directory: '<project>/scripts/dist_test.py'\n\n======================================================================\nFAIL: test_DIST_SIZE_AC06_a_refused_file_makes_no_dist_commit (tests.test_dist_python.DistPythonBuildTest.test_DIST_SIZE_AC06_a_refused_file_makes_no_dist_commit)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist_python.py\", line 192, in test_DIST_SIZE_AC06_a_refused_file_makes_no_dist_commit\n    self.assertEqual(code, 1, out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : make dist: created branch dist at 41162a41b5fc from eaa46597b4be (159 files; tree in build/dist/).\nNothing was pushed. To publish (owner): git push origin dist\n\n\n======================================================================\nFAIL: test_DIST_SIZE_AC06_dist_ships_the_form_and_size_measures_it (tests.test_dist_python.DistPythonBuildTest.test_DIST_SIZE_AC06_dist_ships_the_form_and_size_measures_it)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist_python.py\", line 165, in test_DIST_SIZE_AC06_dist_ships_the_form_and_size_measures_it\n    self.assertEqual(comments(shipped), [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['# Filled on first use, so the guard hook[1551 chars]it.'] != []\n\nFirst list contains 24 additional elements.\nFirst extra element 0:\n'# Filled on first use, so the guard hook (run before every tool call) does not'\n\nDiff is 1699 characters long. Set self.maxDiff to None to see it.\n\n======================================================================\nFAIL: test_DIST_SIZE_AC06_make_dist_test_runs_the_script (tests.test_dist_python.DistTestTargetTest.test_DIST_SIZE_AC06_make_dist_test_runs_the_script)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist_python.py\", line 273, in test_DIST_SIZE_AC06_make_dist_test_runs_the_script\n    self.assertEqual(done.returncode, 0, done.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : make[1]: *** No rule to make target `dist-test'.  Stop.\n\n\n----------------------------------------------------------------------\nRan 10 tests in 15.831s\n\nFAILED (failures=3, errors=66)\nFAILED: 3 of 5 modules failed (5 modules, 54 tests, 5 workers (load 39.8 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 27,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DIST-SIZE",
+      "command_sha256": "e3a0ec6c543d009d334986d61156618335cf012a81ed5c5567deb67faa4fc90d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "150e1928623d5bcca0493b252359e488f30577d4",
+      "dirty": false,
+      "duration_s": 125.384,
+      "started_at": "2026-12-29T11:59:39Z",
+      "output_tail": "python3 scripts/test_spec.py \"DIST-SIZE\"\nOK: 5 modules, 55 tests, 5 workers (load 36.2 on 10 CPUs)\n",
+      "move_index": 27,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DIST-SIZE",
+      "command_sha256": "e3a0ec6c543d009d334986d61156618335cf012a81ed5c5567deb67faa4fc90d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "21055b176e976e5b6903b57749542a647f7e6a25",
+      "dirty": false,
+      "duration_s": 119.397,
+      "started_at": "2026-12-29T12:03:48Z",
+      "output_tail": "python3 scripts/test_spec.py \"DIST-SIZE\"\nOK: 5 modules, 55 tests, 5 workers (load 44.2 on 10 CPUs)\n",
+      "move_index": 27,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "653887fafba72de7b4adbd92b3d19b9937415a5a",
+      "duration_s": 1145.88,
+      "started_at": "2026-12-29T13:46:55Z",
+      "output_tail": "36    122     15    86%   225, 282-283, 300, 385-387, 389-391, 396, 398-412, 414-416, 447->439, 459, 475, 517-518, 534, 536-537, 593->591, 595->591, 652\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             138      5     38      4    95%   79->82, 110, 223-224, 226, 231\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5592    253   1552    131    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/guard-self/spec.md: warning forced_move: GUARD-SELF: forced move reviewing -> implementing at 2026-12-29T10:34:31Z by akmamun: Owner: round 4, close F66 to F68 and allow ordinary copies again\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-cost/spec.md: warning forced_move: REVIEW-COST: forced move reviewing -> implementing at 2026-12-28T16:39:24Z by akmamun: Owner: round 4 to add the task field so AC03 re-reviews get only task N findings\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 10 warning(s) in 264 spec(s)\n== evals ==\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/par_tests.py evals/agent evals/ab\nOK: 3 modules, 77 tests, 6 workers\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 29,
+      "proven_by": "GUARD-CLOSE"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "b99bd1324de389447c094aec33e05a6af7cf3938",
+      "duration_s": 500.877,
+      "started_at": "2026-12-29T15:11:27Z",
+      "output_tail": "36    122     15    86%   225, 282-283, 300, 385-387, 389-391, 396, 398-412, 414-416, 447->439, 459, 475, 517-518, 534, 536-537, 593->591, 595->591, 652\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             138      5     38      4    95%   79->82, 110, 223-224, 226, 231\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5592    253   1552    131    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/guard-self/spec.md: warning forced_move: GUARD-SELF: forced move reviewing -> implementing at 2026-12-29T10:34:31Z by akmamun: Owner: round 4, close F66 to F68 and allow ordinary copies again\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-cost/spec.md: warning forced_move: REVIEW-COST: forced move reviewing -> implementing at 2026-12-28T16:39:24Z by akmamun: Owner: round 4 to add the task field so AC03 re-reviews get only task N findings\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 10 warning(s) in 265 spec(s)\n== evals ==\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/par_tests.py evals/agent evals/ab\nOK: 3 modules, 78 tests, 7 workers\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 29,
+      "proven_by": "GUARD-CLOSE"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=DIST-SIZE",
+      "command_sha256": "e3a0ec6c543d009d334986d61156618335cf012a81ed5c5567deb67faa4fc90d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b99bd1324de389447c094aec33e05a6af7cf3938",
+      "dirty": false,
+      "duration_s": 44.179,
+      "started_at": "2026-12-29T15:21:40Z",
+      "output_tail": "python3 scripts/test_spec.py \"DIST-SIZE\"\nOK: 5 modules, 55 tests, 5 workers (load 7.4 on 10 CPUs)\n",
+      "move_index": 29,
       "collection_error": false,
       "checkout": "clean"
     }
@@ -392,26 +492,98 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-29T11:39:28Z",
+      "by": "specone",
+      "note": "AC06 new: dist ships Python without comments and docstrings, proven to be the same program (about 507 KB less)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-29T11:39:28Z",
+      "by": "specone",
+      "note": "AC06 new: dist ships Python without comments and docstrings, proven to be the same program (about 507 KB less)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-29T11:43:17Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-29T11:45:54Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-29T11:45:54Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T12:06:01Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-29T12:06:06Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-29T15:22:28Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "0b061d2396ab94b0c614d3056ffd316e00f8377d",
   "previous_ac_hashes": {
-    "DIST-SIZE-AC01": "248109f59a04e1a59260cf9d3ec89f3a5f50ae3bb3cfe0a1f6beec731376e4aa",
+    "DIST-SIZE-AC01": "820812602b0cdd43969290ae623b8c7a71bc676ada0a0830dab445a31a93a791",
     "DIST-SIZE-AC03": "088d06b9a505be20992a539b3d71b07ff9c7784afbb6e16f4a27e95926bc07b8",
     "DIST-SIZE-AC05": "8f517a68e8157fe3aa5d4783cdbbdf1a1edb51b20cb8d2749b1991972cac172d"
   },
   "previous_hash_version": 2,
   "last_review": {
-    "commit": "ec9eb59676a4893ca60b70d3a157d04dfa1d0d5d",
-    "at": "2026-12-25T05:26:37Z"
+    "commit": "b99bd1324de389447c094aec33e05a6af7cf3938",
+    "at": "2026-12-29T15:21:20Z"
   },
   "knowledge": {
-    "at": "2026-12-25T05:35:15Z",
+    "at": "2026-12-29T14:18:33Z",
     "by": "specone",
-    "summary": "integrations.md: make dist drops DROP_FILES (plugin/README.md); dist.py size checks the 185 files / 2250 KB budget, local dist-v tags only; release-check part dist-size (scripts/dist.py:105)\nintegrations.md: the team submodule is a shallow clone of dist that git submodule add adopts, plus shallow = true; why --depth with -b fails (docs/install.md:87)",
+    "summary": "integrations.md and patterns.md updated",
     "nothing_new": false,
     "reason": null,
-    "move_index": 21
+    "move_index": 29
   },
   "last_sync": {
     "commit": "ec9eb59676a4893ca60b70d3a157d04dfa1d0d5d",

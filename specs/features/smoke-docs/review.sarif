@@ -1,0 +1,238 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.29.0",
+          "rules": [
+            {
+              "id": "spec-compliance/change-note-still-describes-sarif-check"
+            },
+            {
+              "id": "spec-compliance/git-cannot-run-untested"
+            },
+            {
+              "id": "spec-compliance/link-check-root-absolute-paths"
+            },
+            {
+              "id": "spec-compliance/raw-steps-duplicates-steps-helper"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/raw-steps-duplicates-steps-helper",
+          "level": "error",
+          "message": {
+            "text": "raw_steps is a near-copy of the steps helper the ci-hygiene pattern says to use for reading a CI job."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_smoke_docs.py"
+                },
+                "region": {
+                  "startLine": 40
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "raw-steps-duplicates-steps-helper",
+            "file": "plugin/cli/tests/test_smoke_docs.py",
+            "line": 40,
+            "ac": "SMOKE-DOCS-AC01",
+            "summary": "raw_steps is a near-copy of the steps helper the ci-hygiene pattern says to use for reading a CI job.",
+            "evidence": "test_smoke_docs.py:40 def raw_steps repeats the loop of test_ci_tool_check.py:37 def steps; design.md task 1.1 says reuse: job_block, steps.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T12:23:15Z",
+            "fixed_at": "2026-12-20T12:27:47Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "6db108b5cfc1f614b11d4c4410dea3155ee5e86d",
+              "at": "2026-12-20T12:27:47Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "4ed74dce80244839621dd94cfe3db92eb7d972ee2f3b57a3ca3773caabd083ae"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/link-check-root-absolute-paths",
+          "level": "warning",
+          "message": {
+            "text": "The link checker resolves '/'-leading targets from the repo root; the spec says targets resolve from the file's folder."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_smoke_docs.py"
+                },
+                "region": {
+                  "startLine": 241
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "link-check-root-absolute-paths",
+            "file": "plugin/cli/tests/test_smoke_docs.py",
+            "line": 241,
+            "ac": "SMOKE-DOCS-AC02",
+            "summary": "The link checker resolves '/'-leading targets from the repo root; the spec says targets resolve from the file's folder.",
+            "evidence": "test_smoke_docs.py:241 base = root if path.startswith(\"/\") else source.parent.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T12:23:15Z",
+            "fixed_at": "2026-12-20T12:27:47Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "6db108b5cfc1f614b11d4c4410dea3155ee5e86d",
+              "at": "2026-12-20T12:27:47Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "4ed74dce80244839621dd94cfe3db92eb7d972ee2f3b57a3ca3773caabd083ae"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/git-cannot-run-untested",
+          "level": "warning",
+          "message": {
+            "text": "The case where git ls-files cannot run (OSError) has no test."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_smoke_docs.py"
+                },
+                "region": {
+                  "startLine": 526
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "git-cannot-run-untested",
+            "file": "plugin/cli/tests/test_smoke_docs.py",
+            "line": 526,
+            "ac": "SMOKE-DOCS-AC02",
+            "summary": "The case where git ls-files cannot run (OSError) has no test.",
+            "evidence": "test_smoke_docs.py:526 covers only a non-repo folder; the except OSError branch at :261 is not exercised.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T12:23:15Z",
+            "fixed_at": "2026-12-20T12:27:47Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "6db108b5cfc1f614b11d4c4410dea3155ee5e86d",
+              "at": "2026-12-20T12:27:47Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "4ed74dce80244839621dd94cfe3db92eb7d972ee2f3b57a3ca3773caabd083ae"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/change-note-still-describes-sarif-check",
+          "level": "warning",
+          "message": {
+            "text": "The change note and pr.md still say the smoke check needs a SARIF file with a non-empty runs list, which contradicts revised AC01."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/smoke-docs/changes/2026-12-20-smoke-docs.md"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "change-note-still-describes-sarif-check",
+            "file": "specs/features/smoke-docs/changes/2026-12-20-smoke-docs.md",
+            "line": 10,
+            "ac": "SMOKE-DOCS-AC01",
+            "summary": "The change note and pr.md still say the smoke check needs a SARIF file with a non-empty runs list, which contradicts revised AC01.",
+            "evidence": "change note line 10 and pr.md line 5: 'a SARIF file that parses as JSON with a non-empty `runs` list'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-20T12:50:17Z",
+            "fixed_at": "2026-12-20T12:50:17Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "267e7c8b379b219ae31fd288a220db6887e8a06e",
+              "at": "2026-12-20T12:50:17Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "38d628ebee86eb94653a4ed427633f8cd8ae944189e316a8f271cdd6848eb874"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "SMOKE-DOCS",
+        "last_review": {
+          "commit": "267e7c8b379b219ae31fd288a220db6887e8a06e",
+          "spec_sha256": "54bcf97ba1e28a4665dcf0f4a1cefa5962e13355402d5df0b0c9ca10bfb3504a",
+          "ac_sha256": "ec1c98e3c42630ecaef05e4a44618455209f5694ea9eff99821e6a5b45bb9332",
+          "at": "2026-12-20T12:50:18Z",
+          "lenses": {
+            "spec-compliance": "267e7c8b379b219ae31fd288a220db6887e8a06e",
+            "security": "267e7c8b379b219ae31fd288a220db6887e8a06e"
+          },
+          "dirty_lenses": [],
+          "task_reviews": {
+            "1.3": "1950ddf986cb6edb457f63478c43e8ad47325c64",
+            "2.3": "1950ddf986cb6edb457f63478c43e8ad47325c64",
+            "1.4": "267e7c8b379b219ae31fd288a220db6887e8a06e",
+            "2.4": "267e7c8b379b219ae31fd288a220db6887e8a06e"
+          }
+        }
+      }
+    }
+  ]
+}

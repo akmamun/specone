@@ -64,6 +64,27 @@ class KeepAC01Test(ScopeCase):
                 self.assertIn("'mine'", diff)
                 self.assertNotIn("'other'", diff)
 
+    def test_REVIEW_SCOPE_AC01_moved_file_shows_both_paths(self) -> None:
+        # REVIEW-SCOPE-AC01: a committed, then a staged, move lists both paths and shows
+        # a line dropped on the way, whatever `diff.renames` is.
+        body = "".join(f"line_{n} = {n}\n" for n in range(30))
+        root = self.repo()
+        self.commit(root, {"src/old.py": body + "check_admin()\n"})
+        git(root, "checkout", "-q", "-b", "feat/demo")
+        git(root, "mv", "src/old.py", "src/new.py")
+        (root / "src/new.py").write_text(body, encoding="utf-8")
+        git(root, "add", "-A")
+        for step in ("staged", "committed"):
+            if step == "committed":
+                git(root, "commit", "-q", "-m", f"feat({SPEC}): move")
+            for value in ("false", "true", "copies"):
+                git(root, "config", "diff.renames", value)
+                with self.subTest(step=step, renames=value):
+                    payload = self.scope(root)
+                    self.assertEqual(payload["changed_files"], ["src/new.py", "src/old.py"])
+                    diff = (root / str(payload["diff_file"])).read_text("utf-8")
+                    self.assertIn("-check_admin()", diff)
+
     def test_REVIEW_SCOPE_AC01_text_line_only_above_zero(self) -> None:
         # REVIEW-SCOPE-AC01: the text line names the count, and is absent at 0.
         root = self.two_specs()

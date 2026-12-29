@@ -57,7 +57,8 @@ findings, and tests pass a stub one built on `StubLlm`.
   and returns the ACs not reviewed (the stopped AC and every later one);
   `run.py` adds the partial note through `limits` with those AC IDs.
   `LlmRequest.max_tokens` is already a required field, so every call sets
-  its output cap.
+  its output cap (AC04's `max_tokens` is this field; `api.openai.com` gets
+  it as `max_completion_tokens`, amended 2026-12-29).
 - **Only what is needed (AC05):** `prompts.build(instructions, spec_text,
   ac, hunks, tests, stack) -> LlmRequest`. `system` = the fixed
   instructions (with `PROMPT_VERSION`); `prefix` = the AC's own

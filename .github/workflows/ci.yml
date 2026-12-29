@@ -50,7 +50,7 @@ jobs:
           python-version: ${{ matrix.python }}
           cache: pip
           cache-dependency-path: requirements-dev.txt
-      # Node 26: the Node test seeds run `node --test <folder>` (eval Dockerfile).
+      # Node 26: the Node test seeds run `node --test` with two globs (eval Dockerfile).
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
@@ -59,7 +59,7 @@ jobs:
       - name: Install dev tools
         run: python -m pip install --require-hashes -r requirements-dev.txt
       # CI-DEDUP-AC01: lint and validate-specs do not depend on the Python
-      # version, so only 3.11 runs them (`make check`: all four in parallel,
+      # version, so only 3.11 runs them (`make check`: all five in parallel,
       # TEST-FAST-AC02); 3.15 runs typecheck and coverage in parallel. The
       # coverage floor (pyproject.toml, D0025) applies on both.
       - name: Lint, type check, tests with branch coverage and this repository's specs (docs/install.md "CI")

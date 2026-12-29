@@ -90,3 +90,4 @@ In the implement step's full lane, a code task's commit is already reviewed in t
 
 - 2026-12-23: Created (owner decision 2026-12-23: task reviews run next to the coding of the next task; blocker and major findings are fixed in a loop of at most 3 rounds, then the owner is asked; the CLI counts the rounds).
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-review-loop.md.
+- 2026-12-28: Amended by REVIEW-COST-AC03: REVIEW-LOOP-AC03: task N's re-review uses `findings scope --task N --fixes` and gets task N's open findings; a re-review with no findings is recorded as `[]`. AC text unchanged.

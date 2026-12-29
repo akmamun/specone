@@ -322,10 +322,13 @@ class UpgradeFromPreviousReleaseTest(unittest.TestCase):
         # UPGRADE-TEST-AC01 (amended 2026-12-23): `.specone/.gitignore` may change too,
         # since INIT-CONFLICT-HELP-AC02 adds `backup/` to it, and
         # `.claude/settings.json`, where SECRET-LIST-AC08 appends the new deny rules,
-        # and `.gitattributes`, where STATE-MERGE-AC04 adds the state.json merge line.
+        # and `.gitattributes`, where STATE-MERGE-AC04 adds the state.json merge line,
+        # and the Codex, Copilot CLI and Gemini CLI guard hook files (OWNER-INPUT-AC06).
         allowed = re.compile(
             r"^(\.claude/skills/|\.agents/skills/|\.specone/config\.toml$"
-            r"|\.specone/\.gitignore$|\.claude/settings\.json$|\.gitattributes$)"
+            r"|\.specone/\.gitignore$|\.claude/settings\.json$|\.gitattributes$"
+            r"|\.codex/(hooks\.json)?$|\.github/(hooks/(specone\.json)?)?$"
+            r"|\.gemini/(settings\.json)?$)"
         )
         stray = [path for path in changed if not allowed.match(path.strip('"'))]
         self.assertEqual(stray, [], f"{note}: init changed more than skills, config and gitignore")

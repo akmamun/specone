@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.34.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "BENCH-DECOYS",
+        "last_review": {
+          "commit": "b99bd1324de389447c094aec33e05a6af7cf3938",
+          "spec_sha256": "11e44d70ec3dd5a820576f66f50545a6ea92c7b11b3231735c9b0df1d622bc55",
+          "ac_sha256": "50b6b592235a00c47743354374044df1a2db1b71db7f31e8758cf78458e5f32d",
+          "at": "2026-12-29T15:21:32Z",
+          "lenses": {
+            "spec-compliance": "b99bd1324de389447c094aec33e05a6af7cf3938",
+            "security": "b99bd1324de389447c094aec33e05a6af7cf3938"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

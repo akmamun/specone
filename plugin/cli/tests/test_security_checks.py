@@ -27,6 +27,7 @@ from types import ModuleType
 from typing import Any
 from unittest import mock
 
+from tests import SLOW_MACHINE
 from tests import test_audit as audit_tests
 from tests.flow_support import portable_skill_text
 from tests.git_support import git, git_env
@@ -252,7 +253,7 @@ class SecretValuesAC02(ChecksCase):
         text = PRIVATE_KEY + "\n" + header * 20_000
         start = time.monotonic()
         found = checks_module().find_values(text)
-        self.assertLess(time.monotonic() - start, 5)
+        self.assertLess(time.monotonic() - start, 5 * SLOW_MACHINE)
         self.assertEqual(found, [("private-key", 0)])
 
     def test_SECURITY_CHECKS_AC02_named_lockfiles_are_listed_files_too(self) -> None:
@@ -373,6 +374,48 @@ class WorkflowRulesAC03(ChecksCase):
             ],
         )
 
+    def test_SECURITY_CHECKS_AC03_unpinned_uses_in_flow_style_steps(self) -> None:
+        # SECURITY-CHECKS-AC03: a step or job written as `{...}` counts too.
+        rule = "workflow/unpinned-uses"
+        unpinned = (
+            "- {uses: a/b@v1}",
+            "- { name: x, uses: 'a/b@v1' }",
+            '- {"uses": "a/b@v1", with: {ref: x}}',
+            "steps: [{uses: ./local}, {uses: a/b@v1}]",
+            "call: {uses: org/flows/.github/workflows/w.yml@main}",
+            "- {name: x,\n   uses: a/b@v1}",
+        )
+        for text in unpinned:
+            with self.subTest(unpinned=text):
+                self.assertEqual(self.found(text), [(rule, text.count("\n") + 1)])
+        fine = (
+            f"- {{uses: a/b@{SHA}}}",
+            f"- {{name: x,\n   uses: a/b@{SHA}}}",
+            f"- {{uses: docker://alpine@sha256:{DIGEST}, name: x}}",
+            "- {uses: ./local}  # {uses: a/b@v1}",
+            '- {name: "x, uses: a/b@v1"}',
+            "# - {uses: a/b@v1}",
+            "- run: echo '{uses: a/b@v1}'",
+            "- name: this step, uses: a/b@v1",
+        )
+        for text in fine:
+            with self.subTest(fine=text):
+                self.assertEqual(self.found(text), [])
+
+    def test_SECURITY_CHECKS_AC03_quoted_keys_and_a_space_before_the_colon(self) -> None:
+        # SECURITY-CHECKS-AC03: YAML reads a quoted key as the plain one.
+        for text in ('- "uses": a/b@v1', "- name: x\n  'uses': a/b@v1", "- uses : a/b@v1"):
+            with self.subTest(text):
+                want = [("workflow/unpinned-uses", text.count("\n") + 1)]
+                self.assertEqual(self.found(text), want)
+        self.assertEqual(self.found(f'- "uses": a/b@{SHA}'), [])
+        for key in ('"run"', "run "):
+            run = f"- {key}: echo ${{{{ github.event.issue.title }}}}"
+            self.assertEqual(self.found(run), [("workflow/template-injection", 1)])
+        text = PR_TARGET.format(sha=SHA)
+        for key in ('"ref"', "ref "):
+            self.assertEqual(self.found(text.replace("ref:", f"{key}:")), self.found(text))
+
     def test_SECURITY_CHECKS_AC03_pr_target_checkout_of_the_head(self) -> None:
         text = PR_TARGET.format(sha=SHA)
         got = [line for rule, line in self.found(text) if rule == "workflow/pr-target-checkout"]
@@ -429,7 +472,7 @@ class WorkflowRulesAC03(ChecksCase):
         line = "      - run: echo " + "${{ " * 30_000 + "\n"
         start = time.monotonic()
         self.assertEqual(self.found("on: push\njobs:\n  a:\n    steps:\n" + line), [])
-        self.assertLess(time.monotonic() - start, 5)
+        self.assertLess(time.monotonic() - start, 5 * SLOW_MACHINE)
 
     def test_SECURITY_CHECKS_AC03_symlinked_workflow_folder_not_followed(self) -> None:
         # Review F4: outside git, a linked `.github` or `.github/workflows` is not read.

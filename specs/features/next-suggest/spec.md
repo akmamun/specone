@@ -386,3 +386,4 @@ count of replies whose suggestion equals that command.
   follow with that section. ACs unchanged.
 - 2026-12-26: NEXT-SUGGEST-AC01, NEXT-SUGGEST-AC04, NEXT-SUGGEST-AC07 amended: review fixes F14 F15: AC04 names .specone/knowledge/apps/cli/patterns.md (KNOWLEDGE-FRESH-AC03 merged rules-guard.md into it); AC07 adds README.md, the two no-mod causes and the 2.1.287 minimum in docs/install.md and README.md; AC01 adds the done skill's "Without subagents or hooks" agent-file wording. All already built and tested by the 2026-12-25 reopen fix
 - 2026-12-26: Done (full lane); change note changes/2026-12-26-next-suggest.md.
+- 2026-12-27: Amended by OWNER-INPUT-AC03: NEXT-SUGGEST-AC05: answers and answer templates in a `Next:` code span are offered as well as known commands. AC text unchanged.

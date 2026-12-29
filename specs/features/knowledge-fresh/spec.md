@@ -295,3 +295,4 @@ at verify; the counts shown were taken on 2026-12-25 with the AC01 rule
   limits a `replace` or `drop` item's `file` to a `.md` file inside the
   app's knowledge folder.
 - 2026-12-25: Done (full lane); change note changes/2026-12-25-knowledge-fresh.md.
+- 2026-12-27: Amended by LOOP-SPEED: KNOWLEDGE-FRESH-AC02, KNOWLEDGE-FRESH-AC03: on `patterns_over_budget` after writing, the done step merges the app's per-spec pattern files into `patterns.md` and shortens or drops entries (LOOP-SPEED-AC02); the AC03 repo test drops its per-spec-file check (LOOP-SPEED-AC03). AC text unchanged.
