@@ -520,9 +520,10 @@ class BoundedPatternsTest(unittest.TestCase):
         crafted = "*a" * 8 + "b"
         secrets.use_entries([crafted, "/" + crafted, "a" * 257])
         self.addCleanup(secrets.use_entries, [])
-        started = time.process_time()
+        started = time.perf_counter()
         self.assertFalse(secrets.is_secret("x/" + "a" * 50 + "/" + "a" * 50))
-        self.assertLess(time.process_time() - started, 0.5)
+        # TEST-HYGIENE-AC02: a 10 s floor, whatever the machine.
+        self.assertLess(time.perf_counter() - started, 10)
         self.assertTrue(secrets.is_secret("a" * 20 + "b"))
         self.assertFalse(secrets.is_secret("a" * 257))
 

@@ -28,6 +28,7 @@ from tests.osv_records import FakeOsv
 from tests.support import make_project, run_cli
 from tests.test_audit import AuditTestCase
 from tests.test_full_diff import FullDiffCase
+from tests.test_human_only import MAX_SECONDS
 from tests.test_workflow import SPEC
 
 REPO = Path(__file__).resolve().parents[3]
@@ -362,9 +363,10 @@ class FailSafeAC05Test(unittest.TestCase):
             for entry in (crafted, "/" + crafted, "x/**/" + crafted + "/"):
                 rules = rules_for(root, [entry])
                 self.assertIsNone(rules.error)
-                started = time.process_time()
+                started = time.perf_counter()
                 self.assertFalse(secrets.is_secret("x/" + "a" * 50 + "/" + "a" * 50, rules))
-                self.assertLess(time.process_time() - started, 0.5, entry)
+                # TEST-HYGIENE-AC02: a 10 s floor, whatever the machine.
+                self.assertLess(time.perf_counter() - started, MAX_SECONDS, entry)
             self.assertTrue(secrets.is_secret("a" * 20 + "b", rules_for(root, [crafted])))
 
     def test_SECRET_LIST_AC05_bad_entry_turns_off_every_allow(self) -> None:

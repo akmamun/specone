@@ -23,7 +23,7 @@ from specone import codex_agents
 from tests.flow_support import json_out, spec_md, spec_rel, state_file, write_state
 from tests.git_support import git, git_env
 from tests.schema_check import check, load_schema
-from tests.support import run_cli
+from tests.support import rmtree_force, run_cli
 from tests.test_approve import path_to
 from tests.test_findings import AC1, SPEC, FindingsCase
 
@@ -580,7 +580,7 @@ class FixcheckAC04Test(FixcheckCase):
     def project_in_subfolder(self) -> Path:
         """Moves the project to `proj/` of a new repo with `outside/lib.py`; returns the repo."""
         repo = self.root
-        shutil.rmtree(repo / ".git")
+        rmtree_force(repo / ".git")
         proj = repo / "proj"
         proj.mkdir()
         for child in list(repo.iterdir()):
