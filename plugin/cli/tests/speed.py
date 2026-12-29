@@ -23,6 +23,8 @@ from tests.timing import MIN_TIME, RATIO_LIMIT, RUNS, SIZE_FACTOR
 # The CPU clock of Windows moves in steps of 1/64 s, so a short call reads 0 or one step.
 CLOCK_NEEDS = 0.1 if sys.platform == "win32" else 0.0
 MAX_CALLS = 1000
+# GitHub's Windows machine is up to 16 times slower than a laptop: the growth decides there.
+SLOW_MACHINE = 6 if sys.platform == "win32" else 1
 
 
 @contextmanager
@@ -57,7 +59,7 @@ def assert_same_cost(
     large: object,
     timer: Callable[[], float] = time.process_time,
 ) -> None:
-    """Fails when `func(large)` takes 10 s, or 8 times as long as `func(small)`.
+    """Fails when `func(large)` takes 10 s (60 s on Windows), or 8 times as long as `func(small)`.
 
     TEST-HYGIENE-AC02: a pair over the ratio is timed up to 3 times and the
     fastest run of each counts, so load that came and went does not fail it.
@@ -71,13 +73,14 @@ def assert_same_cost(
     """
     from tests.test_human_only import MAX_SECONDS  # here: that module imports many others
 
+    limit = MAX_SECONDS * SLOW_MACHINE
     small_s = large_s = float("inf")
     for _ in range(RUNS):
         small_s = min(small_s, _seconds(func, small, timer))
         large_s = min(large_s, _seconds(func, large, timer))
-        if large_s >= MAX_SECONDS or large_s < RATIO_LIMIT * small_s:
+        if large_s >= limit or large_s < RATIO_LIMIT * small_s:
             break
-    case.assertLess(large_s, MAX_SECONDS)
+    case.assertLess(large_s, limit)
     case.assertLess(large_s / small_s, RATIO_LIMIT, f"{large_s:.4f} s, small {small_s:.4f} s")
 
 

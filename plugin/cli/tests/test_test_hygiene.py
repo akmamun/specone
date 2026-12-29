@@ -28,7 +28,7 @@ from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from unittest import mock
 
-from tests.speed import assert_linear
+from tests.speed import SLOW_MACHINE, assert_linear
 from tests.support import run_cli
 
 REPO = Path(__file__).resolve().parents[3]
@@ -277,7 +277,8 @@ class SpeedHelperTest(unittest.TestCase):
                 self.assertEqual(self.check(functools.partial(operator.mul, machine * 1e-6)), "")
                 squared = functools.partial(lambda m, n: m * n * n * 1e-9, machine)
                 self.assertIn("not less than 8", self.check(squared))
-        self.assertIn("not less than 10", self.check(lambda n: n * 3e-3))
+        too_long = self.check(lambda n: n * 3e-3 * SLOW_MACHINE)
+        self.assertIn(f"not less than {10 * SLOW_MACHINE}", too_long)
 
 
 class NoMadeUpAcIdsTest(unittest.TestCase):
