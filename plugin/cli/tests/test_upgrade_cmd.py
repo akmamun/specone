@@ -147,7 +147,8 @@ class UpgradeCase(unittest.TestCase):
 
     def runs_from(self, where: Path) -> None:
         where.mkdir(parents=True, exist_ok=True)
-        self.enterContext(mock.patch.object(self.mod, "PACKAGE", where))
+        cli = where.parents[1] / "bin" / "specone"
+        self.enterContext(mock.patch.multiple(self.mod, PACKAGE=where, CLI=cli))
 
     def plugin(self, *rows: dict[str, Any], **market: Any) -> None:
         version = self.home / ".claude" / "plugins" / "cache" / "specone" / "specone" / "0.1.0"
@@ -348,7 +349,7 @@ class FailureAC02Test(UpgradeCase):
 
     def test_UPGRADE_CMD_AC02_a_command_that_cannot_start(self) -> None:
         with mock.patch.object(self.mod.subprocess, "Popen", side_effect=OSError("no exec")):
-            result = self.mod.run_command(["/nowhere/claude", "x"], self.root)
+            result = self.mod.run_command(["claude", "x"], self.root)
         self.assertIsNotNone(result)
         self.assertIn("could not start", result)
 

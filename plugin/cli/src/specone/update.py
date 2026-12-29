@@ -47,21 +47,14 @@ QUIET_DAYS = 7
 def enabled(config: dict[str, Any]) -> bool:
     """Whether the check may run (UPDATE-NOTICE-AC02).
 
-    Args:
-        config: The project config.
-
-    Returns:
-        False when `SPECONE_NO_UPDATE_CHECK` is set (not `0`), `CI` is set (not
-        `false`) or `[updates] check = false`; else True.
+    Off when `SPECONE_NO_UPDATE_CHECK` is set (not `0`), `CI` is set (not
+    `false`) or `[updates] check = false`.
     """
-    off = os.environ.get("SPECONE_NO_UPDATE_CHECK", "")
-    ci = os.environ.get("CI", "")
+    off = os.environ.get("SPECONE_NO_UPDATE_CHECK") or "0"
+    ci = os.environ.get("CI") or "false"
     updates = config.get("updates")
-    if off and off != "0":
-        return False
-    if ci and ci != "false":
-        return False
-    return not (isinstance(updates, dict) and updates.get("check") is False)
+    stopped = isinstance(updates, dict) and updates.get("check") is False
+    return off == "0" and ci == "false" and not stopped
 
 
 def parse(version: object) -> tuple[int, int, int] | None:
@@ -69,41 +62,26 @@ def parse(version: object) -> tuple[int, int, int] | None:
     if not isinstance(version, str):
         return None
     match = _TAG_RE.fullmatch(version.strip())
-    if match is None:
-        return None
-    return int(match.group(1)), int(match.group(2)), int(match.group(3))
+    return (int(match[1]), int(match[2]), int(match[3])) if match else None
 
 
 def cache_file() -> Path:
     """The cache file in the user cache folder (UPDATE-NOTICE constraints)."""
-    if os.name == "nt" and os.environ.get("LOCALAPPDATA"):
-        base = Path(os.environ["LOCALAPPDATA"])
-    elif os.environ.get("XDG_CACHE_HOME"):
-        base = Path(os.environ["XDG_CACHE_HOME"])
-    else:
-        base = Path.home() / ".cache"
-    return base / "specone" / "latest-release.json"
+    local = os.environ.get("LOCALAPPDATA") if os.name == "nt" else None
+    base = local or os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache"
+    return Path(base) / "specone" / "latest-release.json"
 
 
 @dataclass(frozen=True)
 class _Cache:
-    """What the cache file holds (UPDATE-NOTICE-AC01, AC05).
-
-    Attributes:
-        checked_at: When GitHub was last asked.
-        latest: The latest release tag; None after a failed check.
-        failed_days: Days with a failed check since the last success.
-        failed_on: The last of them.
-        cause: Why the last check failed, a key of `CAUSES`.
-        shown_on: The day the failure line was last shown first.
-    """
+    """What the cache file holds (UPDATE-NOTICE-AC01, AC05)."""
 
     checked_at: float
-    latest: str | None
-    failed_days: int = 0
-    failed_on: datetime.date | None = None
-    cause: str | None = None
-    shown_on: datetime.date | None = None
+    latest: str | None  # None after a failed check
+    failed_days: int = 0  # since the last success
+    failed_on: datetime.date | None = None  # the last of them
+    cause: str | None = None  # a key of `CAUSES`
+    shown_on: datetime.date | None = None  # when the failure line was last shown first
 
     def fresh(self, now: float) -> bool:
         """Whether no new request is due."""
@@ -193,11 +171,10 @@ def fetch_latest(seconds: float, timeout: float = TIMEOUT_S) -> tuple[str | None
     """`_fetch` stopped after `seconds` in all (UPDATE-NOTICE-AC01, review F1).
 
     The socket timeout bounds each read, not the name lookup or a body that
-    trickles in, so the request runs in a daemon thread and is left behind,
-    as a network failure, when the time is up.
+    trickles in, so it runs in a daemon thread that is left behind, as a
+    network failure, when the time is up.
 
-    Returns:
-        The release tag and "", or None and a key of `CAUSES`.
+    Returns the release tag and "", or None and a key of `CAUSES`.
     """
     found: list[tuple[str | None, str]] = []
     worker = threading.Thread(target=lambda: found.append(_fetch(timeout)), daemon=True)
@@ -207,10 +184,9 @@ def fetch_latest(seconds: float, timeout: float = TIMEOUT_S) -> tuple[str | None
 
 
 def _checked(now: float) -> tuple[Path, _Cache] | None:
-    """The cache, after a new request when one is due.
+    """The cache, after a new request when one is due (UPDATE-NOTICE-AC01).
 
-    None when there is no cache folder (no home folder) or the cache cannot be
-    written (UPDATE-NOTICE-AC01: any failure shows no notice).
+    None when there is no home folder or the cache cannot be written.
     """
     try:
         path = cache_file()
@@ -230,22 +206,14 @@ def _checked(now: float) -> tuple[Path, _Cache] | None:
 
 
 def in_plugin(cli: Path, env: Mapping[str, str]) -> bool:
-    """Tells whether a CLI runs from an installed Claude Code plugin.
-
-    Shared by `init` (launcher choice) and the update notice.
+    """Whether a CLI runs from an installed Claude Code plugin.
 
     Plugins are copied to `<plugins root>/cache/<marketplace>/<plugin>/<version>/`;
     the root is `~/.claude/plugins` unless `CLAUDE_CODE_PLUGIN_CACHE_DIR` moves
     it (code.claude.com plugins loading reference, read 2026-12-01).
     `CLAUDE_PLUGIN_ROOT` is not set in the Bash tool, so the cache layout
     itself is checked too: the version folder holds a specone manifest.
-
-    Args:
-        cli: The resolved `cli/bin/specone` path.
-        env: The environment.
-
-    Returns:
-        True for a plugin install, False for a checkout or a copy.
+    `cli` is the resolved `cli/bin/specone` path.
     """
     if "/.claude/plugins/" in cli.as_posix():
         return True
@@ -264,10 +232,9 @@ def in_plugin(cli: Path, env: Mapping[str, str]) -> bool:
 
 
 def in_checkout(where: Path, root: Path) -> bool:
-    """Tells whether specone runs from a copy in the project (UPDATE-NOTICE-AC04).
+    """Whether specone runs from a repo copy in the project (UPDATE-NOTICE-AC04).
 
-    The copy keeps the repo layout `<folder>/plugin/cli/src/specone`, which
-    `.specone/bin/specone` runs; a venv install has `site-packages/specone`.
+    `.specone/bin/specone` runs such a copy; a venv has `site-packages/specone`.
     """
     parts = where.parts
     return where.is_relative_to(root) and parts[-4:] == ("plugin", "cli", "src", "specone")
@@ -285,17 +252,7 @@ def _launcher_mode(root: Path) -> str | None:
 
 
 def notice_text(latest: str, current: str, where: Path, root: Path) -> str:
-    """The notice line for the install type (UPDATE-NOTICE-AC04).
-
-    Args:
-        latest: The newer version, `X.Y.Z`.
-        current: The running version.
-        where: The folder of the running specone package.
-        root: The project root.
-
-    Returns:
-        `specone <latest> is out (you have <current>). Update: <how>`.
-    """
+    """The notice line for the install type of the package in `where` (UPDATE-NOTICE-AC04)."""
     plugin = in_plugin(where.parent.parent / "bin" / "specone", os.environ)
     mode = _launcher_mode(root)
     if mode == "plugin" if plugin else mode is not None and in_checkout(where, root):
@@ -314,14 +271,8 @@ def notice_text(latest: str, current: str, where: Path, root: Path) -> str:
 def check(config: dict[str, Any], root: Path, now: float | None = None) -> dict[str, str] | None:
     """The `update` field of `specone next` (UPDATE-NOTICE-AC03, AC05).
 
-    Args:
-        config: The project config.
-        root: The project root.
-        now: The time of the check (None: the clock).
-
-    Returns:
-        `{current, latest, text}` when a higher release is out, the same with
-        `check_failed` when checks fail for days, else None.
+    `{current, latest, text}` when a higher release is out, the same with
+    `check_failed` when checks fail for days, else None.
     """
     if not enabled(config):
         return None
@@ -354,7 +305,7 @@ def _failure(path: Path, cache: _Cache, today: datetime.date) -> dict[str, str] 
         "https://visieai.github.io/specone/install/#update-check-fails "
         "or turn it off: SPECONE_NO_UPDATE_CHECK=1"
     )
-    # `latest` stays a required string: no newer release is known.
+    # `latest` is a required string.
     return {
         "current": __version__,
         "latest": __version__,

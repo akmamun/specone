@@ -1,9 +1,7 @@
 """`specone upgrade`: updates specone the way it was installed (UPGRADE-CMD).
 
-Human-only: the guard refuses it for agents. It finds the install type, then
-makes a plan of fixed argument lists, then runs them. Whatever it is not sure
-about ends in a refusal before anything runs. (`upgrade.py` is another module:
-it updates old state files.)
+It plans fixed argument lists, then runs them; when it is not sure, it refuses
+before anything runs. (`upgrade.py` updates old state files.)
 """
 
 from __future__ import annotations
@@ -21,7 +19,7 @@ import tempfile
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 from specone import __version__, secrets, update
 from specone.command import Result, Subparsers, add_command
@@ -29,6 +27,7 @@ from specone.project import Project
 
 SCHEMA = "specone.upgrade/1"
 PACKAGE = Path(__file__).resolve().parent
+CLI = PACKAGE.parents[1] / "bin" / "specone"
 WINDOWS = os.name == "nt"
 FETCH_S = 10
 COMMAND_TIMEOUT_S: float = 600
@@ -48,42 +47,31 @@ PLAIN_RE = re.compile(r"[\w.@+:/=-]+")
 CONTROL_RE = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
 MARKET: Command = ("claude", "plugin", "marketplace", "update", "specone")
 PLUGIN_UPDATE: Command = ("claude", "plugin", "update", "specone@specone")
-# docs/install.md "Upgrade": a pinned install moves to `#dist` once.
+INIT = "run `{}init` once in each project"
+UNREADABLE = "the answer of `claude plugin {} --json` cannot be read"
 UNPIN = (
     "claude plugin marketplace remove specone",
     "/plugin install specone --marketplace visieai/specone#dist",
 )
-# The file each tool keeps in its environment (sources: the design's Stack check).
+# The file each tool keeps in its environment.
 VENV_TOOLS = {"uv": "uv-receipt.toml", "pipx": "pipx_metadata.json"}
 
 
 @dataclass(frozen=True)
 class Plan:
-    """What `specone upgrade` will do.
-
-    Attributes:
-        install: `plugin`, `uv`, `pipx`, `submodule` or `unknown`.
-        commands: The commands to run, in order.
-        left: What the person does afterwards.
-        cwd: The folder the commands run in.
-        newest: Nothing to upgrade.
-        refusal: Why nothing is run, in one line, or None.
-        by_hand: The commands to show with a refusal; None shows `commands`.
-    """
+    """What `specone upgrade` will do."""
 
     install: str
     commands: tuple[Command, ...] = ()
-    left: tuple[str, ...] = ()
+    left: tuple[str, ...] = ()  # what the person does afterwards
     cwd: Path = PACKAGE
     newest: bool = False
-    refusal: str | None = None
-    by_hand: tuple[str, ...] | None = None
+    refusal: str | None = None  # why nothing is run
+    by_hand: tuple[str, ...] = ()  # shown with a refusal instead of `commands`
 
     def shown(self) -> list[str]:
         """The commands as a person types them."""
-        if self.refusal is not None and self.by_hand is not None:
-            return list(self.by_hand)
-        return [shown(command) for command in self.commands]
+        return list(self.by_hand) or [shown(command) for command in self.commands]
 
 
 def register(subparsers: Subparsers) -> None:
@@ -99,99 +87,72 @@ def register(subparsers: Subparsers) -> None:
 
 
 def shown(command: Sequence[str]) -> str:
-    """One command line that sh, PowerShell and cmd.exe read the same way."""
+    """A command line that sh, PowerShell and cmd.exe read the same way."""
     return " ".join(w if PLAIN_RE.fullmatch(w) else f'"{w}"' for w in command)
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone upgrade` (UPGRADE-CMD-AC01 to AC04).
-
-    Args:
-        args: The parsed arguments (`dry_run`).
-        project: The project, or the current folder outside one.
-
-    Returns:
-        The `specone.upgrade/1` result.
-    """
+    """Runs `specone upgrade` (UPGRADE-CMD-AC01 to AC04)."""
     tag, cause = update.fetch_latest(FETCH_S, FETCH_S)
     latest = tag[1:] if tag is not None and TAG_RE.fullmatch(tag) else None
     plan = make_plan(project, latest)
     if latest is None and plan.refusal is None:
-        why = (
-            f"GitHub gave no answer ({update.CAUSES.get(cause, update.CAUSES['other'])})"
-            if tag is None
-            else "the latest release on GitHub is not named vX.Y.Z"
-        )
+        why = "the latest release on GitHub is not named vX.Y.Z"
+        if tag is None:
+            why = f"GitHub gave no answer ({update.CAUSES[cause]})"
         plan = replace(plan, refusal=why)
     note = None
     if WINDOWS and plan.install in VENV_TOOLS and not plan.newest and plan.refusal is None:
-        note = "Windows cannot replace a program while it runs, so run the command yourself"
+        note = "Windows cannot replace a running program; run the command yourself"
         if not args.dry_run:
             plan = replace(plan, refusal=note)
-    head = [f"install: {plan.install}", f"current: {__version__}", f"latest: {latest or 'unknown'}"]
     commands = plan.shown()
 
-    def result(status: str, reason: str | None, left: Sequence[str], text: list[str]) -> Result:
-        data = {
-            "install": plan.install,
-            "current": __version__,
-            "latest": latest,
-            "commands": commands,
-            "status": status,
-            "reason": reason,
-            "left": list(left),
-        }
+    def result(status: str, reason: str | None, left: Sequence[str], *text: str) -> Result:
+        data: dict[str, Any] = {"install": plan.install, "current": __version__, "latest": latest}
+        data |= {"commands": commands, "status": status, "reason": reason, "left": [*left]}
         return Result(SCHEMA, data, int(status in ("refused", "failed")), "\n".join(text))
 
-    if plan.refusal is not None:
-        by_hand = ["run by hand:", *_lines(commands)] if commands else []
-        text = [*head, f"nothing was changed: {plan.refusal}", *by_hand, f"see {DOCS}"]
-        return result("refused", plan.refusal, (), text)
     if plan.newest:
-        return result("newest", None, (), [f"specone {__version__} is the newest release"])
-    head += ["commands:", *_lines(commands)]
-    left = ["left to do:", *_lines(plan.left)]
+        return result("newest", None, (), f"specone {__version__} is the newest release")
+    head = f"install: {plan.install}\ncurrent: {__version__}\nlatest: {latest or 'unknown'}"
+    if plan.refusal is not None:
+        text = (f"nothing was changed: {plan.refusal}", *_list("run by hand:", commands))
+        return result("refused", plan.refusal, (), head, *text, f"see {DOCS}")
+    head = "\n".join((head, *_list("commands:", commands)))
+    left = _list("left to do:", plan.left)
     if args.dry_run:
-        extra = [note] if note else []
-        return result(
-            "dry_run", note, plan.left, [*head, *left, *extra, "dry run: nothing was run"]
-        )
+        text = (*left, *([note] if note else ()), "dry run: nothing was run")
+        return result("dry_run", note, plan.left, head, *text)
     if not getattr(args, "json", False):
-        print("\n".join(head), flush=True)
-    # A command may replace specone's own files: from here on nothing is imported.
+        print(head, flush=True)
+    # A command may replace specone's own files: import nothing from here on.
     for index, command in enumerate(plan.commands):
-        failure = run_command(command, plan.cwd)
-        if failure is not None:
+        if failure := run_command(command, plan.cwd):
             rest = commands[index + 1 :]
             reason = f"`{commands[index]}` failed: {failure}"
-            not_run = ["not run:", *_lines(rest)] if rest else []
-            return result("failed", reason, rest, [reason, *not_run])
-    return result("upgraded", None, plan.left, ["done", *left])
+            return result("failed", reason, rest, reason, *_list("not run:", rest))
+    return result("upgraded", None, plan.left, "done", *left)
 
 
-def _lines(items: Sequence[str]) -> list[str]:
-    return [f"  {item}" for item in items]
+def _list(title: str, items: Sequence[str]) -> list[str]:
+    return [title, *(f"  {item}" for item in items)] if items else []
 
 
 def run_command(command: Sequence[str], cwd: Path) -> str | None:
-    """Runs one command with no shell and no input (UPGRADE-CMD-AC02).
+    """Runs one command with no shell and no input; returns how it failed (AC02).
 
-    The output goes to a file, so a process that outlives the command cannot
-    hold a pipe open.
-
-    Returns:
-        None on success, else the exit code or "timed out" and the masked output.
+    The output goes to a file: a process left behind cannot hold a pipe open.
     """
-    program = _found(command[0])
+    program = secrets.find_program(command[0])
     if program is None:
         return "could not start"
-    env = os.environ | {"GIT_TERMINAL_PROMPT": "0"}
     with tempfile.TemporaryFile() as out:
         try:
             process = subprocess.Popen(  # noqa: S603 - fixed arguments, no shell
                 [program, *command[1:]],
                 cwd=cwd,
-                env=env,
+                env=os.environ | {"GIT_TERMINAL_PROMPT": "0"},
                 stdin=subprocess.DEVNULL,
                 stdout=out,
                 stderr=subprocess.STDOUT,
@@ -203,65 +164,50 @@ def run_command(command: Sequence[str], cwd: Path) -> str | None:
             code = process.wait(COMMAND_TIMEOUT_S)
         except subprocess.TimeoutExpired:
             code = None
-        finally:  # also when the person stops it with Ctrl-C
+        finally:  # also on Ctrl-C
             _stop(process)
         if code == 0:
             return None
         out.seek(max(0, out.seek(0, os.SEEK_END) - MAX_OUTPUT_BYTES))
         text = CONTROL_RE.sub("", out.read().decode("utf-8", errors="replace"))
-    masked = cast(str, secrets.mask_secret_values(text)).strip()[-SHOWN_CHARS:]
+    masked = str(secrets.mask_secret_values(text)).strip()[-SHOWN_CHARS:]
     how = "timed out" if code is None else f"exit code {code}"
-    return f"{how}\n{masked}" if masked else how
+    return f"{how}\n{masked}".strip()
 
 
 def _stop(process: subprocess.Popen[bytes]) -> None:
-    """Ends a command that still runs, on POSIX with the programs it started."""
-    if process.poll() is not None:
-        return
-    if sys.platform == "win32" or WINDOWS:
-        process.kill()
-    else:
-        with contextlib.suppress(OSError):
-            os.killpg(process.pid, signal.SIGKILL)
-    process.wait()
-
-
-def _found(name: str) -> str | None:
-    """A tool's full path; tools already given by full path stay."""
-    return name if os.path.isabs(name) else secrets.find_program(name)
+    """Ends a command that still runs (on POSIX its whole group)."""
+    if process.poll() is None:
+        if sys.platform == "win32" or WINDOWS:
+            process.kill()
+        else:
+            with contextlib.suppress(OSError):
+                os.killpg(process.pid, signal.SIGKILL)
+        process.wait()
 
 
 def _missing(name: str, project: Project) -> str | None:
     """Why a tool cannot be used; one inside the project counts as missing (AC03)."""
-    path = secrets.find_program(name)
-    if path is not None and project.has_config:
-        root = project.root.resolve()
-        places = (Path(path), Path(path).resolve())
-        if any(place.is_relative_to(base) for place in places for base in (root, project.root)):
-            path = None
-    return None if path is not None else f"`{name}` was not found on PATH outside this project"
+    path = Path(secrets.find_program(name) or "")
+    roots = (project.root, project.root.resolve()) if project.has_config else ()
+    if path.name and not any(p.is_relative_to(r) for p in (path, path.resolve()) for r in roots):
+        return None
+    return f"`{name}` was not found on PATH outside this project"
 
 
 def make_plan(project: Project, latest: str | None) -> Plan:
-    """Finds the install type and plans the upgrade (UPGRADE-CMD-AC01, AC03).
-
-    Args:
-        project: The project, or the current folder outside one.
-        latest: The latest version, or None when it is not known.
-    """
-    newest = _reached(__version__, latest)
-    if update.in_plugin(PACKAGE.parent.parent / "bin" / "specone", os.environ):
+    """Finds the install type and plans the upgrade (AC01, AC03)."""
+    if update.in_plugin(CLI, os.environ):
         return _plugin(project, latest)
-    if newest:
-        kind = "submodule" if _submodule_folder(project.root) else _venv_tool() or "unknown"
-        return Plan(kind, newest=True)
     folder = _submodule_folder(project.root)
-    if folder is not None:
+    tool = None if folder else _venv_tool()
+    if _reached(__version__, latest):
+        return Plan("submodule" if folder else tool or "unknown", newest=True)
+    if folder:
         return _submodule(project, folder)
-    tool = _venv_tool()
-    if tool is not None:
+    if tool:
         return _venv(project, tool, latest or "X.Y.Z")
-    return Plan("unknown", refusal="how specone was installed is not known", by_hand=())
+    return Plan("unknown", refusal="how specone was installed is not known")
 
 
 def _reached(version: object, latest: str | None) -> bool:
@@ -270,11 +216,8 @@ def _reached(version: object, latest: str | None) -> bool:
     return have is not None and new is not None and have >= new
 
 
-# Claude Code plugin
-
-
 def _claude_rows(root: Path, *words: str) -> list[dict[str, Any]] | None:
-    """The rows of a `claude plugin ... --json` list, or None when unreadable."""
+    """The rows of a `claude plugin` list, or None when unreadable."""
     program = secrets.find_program("claude")
     done = secrets.run_quietly([program, "plugin", *words, "--json"], root) if program else None
     if done is None or done[0] != 0:
@@ -283,59 +226,51 @@ def _claude_rows(root: Path, *words: str) -> list[dict[str, Any]] | None:
         rows = json.loads(done[1])
     except (ValueError, RecursionError):
         return None
-    good = isinstance(rows, list) and all(isinstance(row, dict) for row in rows)
-    return cast("list[dict[str, Any]]", rows) if good else None
+    return rows if isinstance(rows, list) and all(isinstance(r, dict) for r in rows) else None
 
 
 def _same_folder(path: object, root: Path) -> bool:
-    if not isinstance(path, str) or not os.path.isabs(path):
-        return False
-    return os.path.normcase(os.path.realpath(path)) == os.path.normcase(os.path.realpath(root))
+    absolute = isinstance(path, str) and os.path.isabs(path)
+    return absolute and Path(str(path)).resolve() == root.resolve()
 
 
 def _plugin(project: Project, latest: str | None) -> Plan:
     plan = Plan(
         "plugin",
         (MARKET, PLUGIN_UPDATE),
-        ("restart Claude Code", "run `/specone:init` once in each project"),
+        ("restart Claude Code", INIT.format("/specone:")),
         project.root,
     )
     if why := _missing("claude", project):
         return replace(plan, refusal=why)
     rows = _claude_rows(project.root, "list")
     if rows is None:
-        return replace(plan, refusal="the answer of `claude plugin list --json` cannot be read")
-    versions: dict[str, object] = {}
-    for row in rows:
-        scope = row.get("scope")
-        here = scope in ("project", "local") and _same_folder(row.get("projectPath"), project.root)
-        if row.get("id") == "specone@specone" and (scope == "user" or here):
-            versions[str(scope)] = row.get("version")
+        return replace(plan, refusal=UNREADABLE.format("list"))
+    versions = {
+        scope: row.get("version")
+        for scope in ("user", "project", "local")
+        for row in rows
+        if row.get("id") == "specone@specone" and row.get("scope") == scope
+        if scope == "user" or _same_folder(row.get("projectPath"), project.root)
+    }
     if _reached(__version__, latest) and all(_reached(v, latest) for v in versions.values()):
         return replace(plan, newest=True)
     if not versions:
-        why = "Claude Code lists no specone install for you or for this project"
-        return replace(plan, refusal=why)
-    scopes = [scope for scope in ("user", "project", "local") if scope in versions]
-    plan = replace(plan, commands=(MARKET, *((*PLUGIN_UPDATE, "--scope", s) for s in scopes)))
+        return replace(plan, refusal="Claude Code lists no specone install for you or this project")
+    plan = replace(plan, commands=(MARKET, *((*PLUGIN_UPDATE, "--scope", s) for s in versions)))
     markets = _claude_rows(project.root, "marketplace", "list")
     if markets is None:
-        why = "the answer of `claude plugin marketplace list --json` cannot be read"
-        return replace(plan, refusal=why)
+        return replace(plan, refusal=UNREADABLE.format("marketplace list"))
     found = [row for row in markets if row.get("name") == "specone"]
     source = found[0] if len(found) == 1 else {}
-    ours = source.get("source") == "github" and source.get("repo") == "visieai/specone"
-    ref = source.get("ref")
-    if ours and ref == "dist":
-        return plan
-    if ours and isinstance(ref, str) and TAG_RE.fullmatch(ref.removeprefix("dist-")):
-        why = f"the plugin is pinned to `#{ref}`"
-    else:
-        why = "the plugin's marketplace is not `visieai/specone#dist`"
+    why = "the plugin's marketplace is not `visieai/specone#dist`"
+    if (source.get("source"), source.get("repo")) == ("github", "visieai/specone"):
+        ref = str(source.get("ref"))
+        if ref == "dist":
+            return plan
+        if TAG_RE.fullmatch(ref.removeprefix("dist-")):
+            why = f"the plugin is pinned to `#{ref}`"
     return replace(plan, refusal=why, by_hand=UNPIN)
-
-
-# uv and pipx
 
 
 def _venv_tool() -> str | None:
@@ -348,16 +283,14 @@ def _venv_tool() -> str | None:
 
 
 def _revision() -> str | None:
-    """The git revision the package was installed from; None unless it is ours (PEP 610)."""
+    """The git revision installed from our repo, or None (PEP 610)."""
     try:
-        for dist in importlib.metadata.distributions(name="specone", path=[str(PACKAGE.parent)]):
-            data = json.loads(dist.read_text("direct_url.json") or "null")
-            if data["subdirectory"] == "plugin/cli" and REPO_RE.fullmatch(data["url"]):
-                return str(data["vcs_info"]["requested_revision"])
-            return None
-    except (OSError, ValueError, TypeError, KeyError, RecursionError):
+        dists = importlib.metadata.distributions(name="specone", path=[str(PACKAGE.parent)])
+        data = json.loads(next(iter(dists)).read_text("direct_url.json") or "null")
+        ours = data["subdirectory"] == "plugin/cli" and REPO_RE.fullmatch(data["url"])
+        return str(data["vcs_info"]["requested_revision"]) if ours else None
+    except (StopIteration, OSError, ValueError, TypeError, KeyError, RecursionError):
         return None
-    return None
 
 
 def _venv(project: Project, tool: str, latest: str) -> Plan:
@@ -366,40 +299,33 @@ def _venv(project: Project, tool: str, latest: str) -> Plan:
     plan = Plan(
         tool,
         ((*words, "install", "--force", source),),
-        ("run `specone init` once in each project",),
+        (INIT.format("specone "),),
         # Not the project: its own uv or Python settings must not apply.
         Path.home(),
     )
-    revision = _revision()
+    revision, why = _revision(), _missing(tool, project)
     if revision == "dist":
         plan = replace(plan, commands=((*words, "upgrade", "specone"),))
-    elif revision is None or not TAG_RE.fullmatch(revision):
+    elif not TAG_RE.fullmatch(revision or ""):
         why = f"this {tool} install is not from a release tag or `dist` of visieai/specone"
-        return replace(plan, refusal=why)
-    return replace(plan, refusal=_missing(tool, project))
-
-
-# git submodule
+    return replace(plan, refusal=why)
 
 
 def _submodule_folder(root: Path) -> Path | None:
-    """The specone submodule that holds the running package, found as init finds it."""
+    """The submodule that holds the running package, found as init finds it."""
     from specone.init import submodule_cli
 
-    if not update.in_checkout(PACKAGE, root.resolve()):
-        return None
-    cli = submodule_cli(root)
-    return PACKAGE.parents[3] if cli == PACKAGE.parents[1] / "bin" / "specone" else None
+    return PACKAGE.parents[3] if submodule_cli(root) == CLI else None
 
 
 def _git(folder: Path, *args: str) -> str | None:
     """One git read as text, or None when git fails."""
     raw = secrets.git(folder, *args)
-    return None if raw is None else raw.decode("utf-8", errors="replace")
+    return raw if raw is None else raw.decode("utf-8", errors="replace")
 
 
 def _config(folder: Path, *args: str) -> dict[str, str]:
-    """Git config keys and their last value; empty when git fails."""
+    """Git config, the last value of each key; empty when git fails."""
     text = _git(folder, "config", *args, "--null", "--list") or ""
     return {key: value for key, _, value in (e.partition("\n") for e in text.split("\0")) if key}
 
@@ -408,45 +334,38 @@ def _submodule(project: Project, folder: Path) -> Plan:
     root = project.root.resolve()
     rel = folder.relative_to(root).as_posix()
     if not PATH_RE.fullmatch(rel):
-        why = "the submodule's path has characters this command does not handle"
-        return Plan("submodule", refusal=why, by_hand=())
+        return Plan("submodule", refusal="the submodule's path has unusual characters")
     commit = shown(("git", "add", rel)) + ' && git commit -m "chore: update specone"'
-    plan = Plan(
+    return Plan(
         "submodule",
         (("git", "submodule", "update", "--remote", "--", rel),),
-        (
-            f"check and commit it: `{commit}`",
-            "run `.specone/bin/specone init` once in each project",
-        ),
+        (f"check and commit it: `{commit}`", INIT.format(".specone/bin/specone ")),
         root,
+        refusal=_missing("git", project) or _submodule_problem(root, folder, rel),
     )
-    return replace(plan, refusal=_missing("git", project) or _submodule_problem(root, folder, rel))
 
 
 def _submodule_problem(root: Path, folder: Path, rel: str) -> str | None:
     """Why the submodule is not updated, or None (UPGRADE-CMD-AC03)."""
     listed = _config(root, "-f", ".gitmodules")
-    names = [
-        key.removeprefix("submodule.").removesuffix(".path")
+    keys = [
+        key.removesuffix("path")
         for key, value in listed.items()
-        if key.startswith("submodule.") and key.endswith(".path") and value.rstrip("/") == rel
+        if re.fullmatch(r"(?s)submodule\..+\.path", key) and value.rstrip("/") == rel
     ]
-    top = _git(folder, "rev-parse", "--show-toplevel")
-    if len(names) != 1 or top is None or not _same_folder(top.rstrip("\r\n"), folder):
+    top = (_git(folder, "rev-parse", "--show-toplevel") or "").rstrip("\r\n")
+    if len(keys) != 1 or not _same_folder(top, folder):
         return f"git does not know {rel} as one submodule"
-    # Git reads the clone's own config after .gitmodules, so its values win.
-    used = listed | _config(root)
-    key = f"submodule.{names[0]}."
+    # The clone's own config wins over .gitmodules.
+    used, key = listed | _config(root), keys[0]
     urls = (used.get(f"{key}url", ""), _config(folder).get("remote.origin.url", ""))
     if not all(REPO_RE.fullmatch(url) for url in urls) or used.get(f"{key}branch") != "dist":
         return "the submodule does not follow the `dist` branch of visieai/specone"
     if used.get(f"{key}update", "checkout") != "checkout":
         return f"git's setting `{key}update` changes how the submodule is updated"
-    status = _git(folder, "status", "--porcelain", "--untracked-files=normal")
-    if status is None or status.strip():
+    if _git(folder, "status", "--porcelain", "--untracked-files=normal") != "":
         return "the submodule has changed or untracked files"
-    head = _git(folder, "rev-parse", "HEAD")
-    row = _git(root, "ls-files", "-s", "-z", "--", rel)
-    if not head or row is None or row.split("\t")[0] != f"160000 {head.strip()} 0":
+    head = (_git(folder, "rev-parse", "HEAD") or "none").strip()
+    if not (_git(root, "ls-files", "-s", "--", rel) or "").startswith(f"160000 {head} 0\t"):
         return "the submodule is at another commit than the one the project records"
     return None
