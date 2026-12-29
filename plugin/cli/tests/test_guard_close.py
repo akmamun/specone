@@ -8,6 +8,8 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 from time import process_time
@@ -354,6 +356,42 @@ class PatchesAC04Test(CloseCase):
         with mock.patch.object(guard, "MAX_CHECK_SECONDS", -1.0):
             self.check(COMPLEX, "cp a b", "git apply ok.patch")
 
+    def test_GUARD_CLOSE_AC04_a_slow_check_ends_in_a_refusal(self) -> None:
+        # final review: any loop, also one that never asks for the time
+        code = (
+            "import io, sys, time\n"
+            "from specone import guard\n"
+            "guard.MAX_HOOK_SECONDS = 0.2\n"
+            "def slow(*args):\n"
+            "    while True: pass\n"
+            "guard.hook_main = slow\n"
+            "host = sys.argv[1] if sys.argv[1:] else None\n"
+            "guard.hook_process(io.StringIO('{}'), sys.stdout, host)\n"
+        )
+        for host in ([], ["codex"], ["copilot"], ["gemini"]):
+            with self.subTest(host=host):
+                done = subprocess.run(
+                    [sys.executable, "-c", code, *host],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                    check=False,
+                    env={**os.environ, "PYTHONPATH": str(REPO / "plugin/cli/src")},
+                )
+                self.assertEqual((done.returncode, done.stderr), (0, ""))
+                self.assertIn('"deny"', json.dumps(json.loads(done.stdout)))
+                self.assertIn(COMPLEX, done.stdout)
+
+    def test_GUARD_CLOSE_AC04_a_long_grep_glob_is_split_in_one_pass(self) -> None:
+        for value, parts in (
+            ("a,b c", ["a", "b", "c"]),
+            ("*.{a,b},c", ["*.{a,b}", "c"]),
+            ("{a,{b,c},d}", ["{a", "{b,c},d}"]),
+            ("a,{b", ["a", "{b"]),
+        ):
+            self.assertEqual(guard._glob_list(value), parts)
+        assert_linear(self, guard._glob_list, lambda n: "," * n, 50_000, process_time)
+
     def test_GUARD_CLOSE_AC04_a_path_is_looked_up_once_per_call(self) -> None:
         with mock.patch("os.path.realpath", wraps=os.path.realpath) as real:
             self.judge("cp a .;" * 2_000)
@@ -419,7 +457,8 @@ class PatchesAC04Test(CloseCase):
         text = (headers("src/a.py") * 12_000)[: 1024 * 1024 - 1]
         (Path(self.cwd) / "big.patch").write_text(text, encoding="utf-8")
         moves = " && ".join(f"cd d{index}" for index in range(15))
-        self.check("", "git apply big.patch", "cd packages/app && git apply ../../big.patch")
+        with untraced():  # coverage's C tracer alone would use up the guard's own time limit
+            self.check("", "git apply big.patch", "cd packages/app && git apply ../../big.patch")
         self.check(COMPLEX, f"{moves} && git apply {self.cwd}/big.patch")
 
 

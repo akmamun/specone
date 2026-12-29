@@ -397,15 +397,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     if raw == ["guard"]:
         # The PreToolUse hook (SECRET-GUARD-AC03): no project loading, so a broken
         # config can never become exit 2, which Claude Code reads as "block".
-        from specone.guard import hook_main
+        from specone.guard import hook_process
 
-        return hook_main(sys.stdin, sys.stdout)
+        return hook_process(sys.stdin, sys.stdout)
     if raw[:2] == ["guard", "--host"] and len(raw) == 3:
         # OWNER-INPUT-AC06: the same hook path for Codex, Copilot CLI and Gemini CLI.
-        from specone.guard import HOSTS, hook_main
+        from specone.guard import HOSTS, hook_process
 
         if raw[2] in HOSTS:
-            return hook_main(sys.stdin, sys.stdout, raw[2])
+            return hook_process(sys.stdin, sys.stdout, raw[2])
     want_json = _wants_json(raw)
     try:
         parser = _build(None if COMMANDS is not None else _only_command(raw))[0]

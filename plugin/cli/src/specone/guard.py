@@ -38,6 +38,7 @@ import re
 import shlex
 import stat
 import sys
+import threading
 import time
 import tomllib
 from collections.abc import Callable, Container, Iterable, Iterator
@@ -262,7 +263,25 @@ def _folder_glob(base: str, rules: SecretRules) -> str | None:
     return None
 
 
-GLOB_LIST = re.compile(r"\s+|,(?![^{]*\})")  # white space, or a comma outside braces
+GLOB_MARKS = re.compile(r"\s+|[,{}]")
+
+
+def _glob_list(value: str) -> list[str]:
+    """The globs of one Grep `glob`: split at white space and at commas outside braces.
+
+    A comma is inside braces when the next brace after it is `}`. Read from the
+    end, so a long value stays linear.
+    """
+    parts, end, closing = [], len(value), False
+    for mark in reversed(list(GLOB_MARKS.finditer(value))):
+        if mark[0] in "{}":
+            closing = mark[0] == "}"
+        elif mark[0] != "," or not closing:
+            parts.append(value[mark.end() : end])
+            end = mark.start()
+    return [value[:end], *reversed(parts)]
+
+
 JOINED_FLAG = re.compile(r"-[A-Za-z]")  # a short flag with its value joined: `-T<file>`
 
 
@@ -973,7 +992,7 @@ def _named_secret(
         for value, allow, is_folder in list(paths):
             if isinstance(value, str) and not allow and tool == "Grep":
                 # Grep may split `glob` into several globs (final audit re-check).
-                parts = GLOB_LIST.split(value)
+                parts = _glob_list(value)
                 paths += [(part, allow, is_folder) for part in parts if part and part != value]
             if not isinstance(value, str) or "{" not in value or allow:
                 continue
@@ -3699,6 +3718,7 @@ def _link_made(words: list[str], cwd: str) -> tuple[str, str] | None:
 # each path longer than the last; past this sum the call is too complex.
 MAX_FOLDER_STEPS = 500_000
 MAX_CHECK_SECONDS = 6.0  # the hook's own limit is 10 s; past that the call would go through
+MAX_HOOK_SECONDS = 7.0  # then `hook_process` refuses, whatever the check is doing
 MAX_KEPT_PATH = 4096  # a longer path is not kept, so the memory stays small
 TARGET_STEPS = 16  # the least one target costs, so many short names end too (audit N-1)
 
@@ -5693,6 +5713,35 @@ def hook_main(stdin: IO[str], stdout: IO[str], host: str | None = None) -> int:
     except Exception:  # a hook must never break the session (AC03)
         return 0
     return 0
+
+
+def hook_process(stdin: IO[str], stdout: IO[str], host: str | None = None) -> int:
+    """`hook_main` as the hook's own process, with a refusal before the hook's time limit.
+
+    Past that limit the call would go through. So a timer refuses it and ends the
+    process, whatever loop the check is in (GUARD-CLOSE-AC04).
+    """
+    try:
+        text = io.StringIO(stdin.read())
+    except ValueError:  # not UTF-8: a hook must never break the session (AC03)
+        return 0
+    out, lock = io.StringIO(), threading.Lock()
+
+    def refuse() -> None:
+        with lock:  # held to the end of the process, so only one answer is written
+            found = deny(human_only_reason(TOO_COMPLEX, "", host, ""))
+            stdout.write(json.dumps(host_deny(host, found) if host else found) + "\n")
+            stdout.flush()
+            os._exit(0)
+
+    timer = threading.Timer(MAX_HOOK_SECONDS, refuse)
+    timer.daemon = True
+    timer.start()
+    code = hook_main(text, out, host)
+    with lock:
+        timer.cancel()
+        stdout.write(out.getvalue())
+    return code
 
 
 def _decision(payload: dict[str, Any], host: str | None, began: float) -> dict[str, Any] | None:
