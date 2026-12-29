@@ -492,7 +492,7 @@ those in `[audit] private_packages`, or Go modules matching `GOPRIVATE` (also re
 from `go env`) ([details](security.md#what-the-audit-checks)).
 `specone approve --pr` reads the spec pull request from GitHub through `gh`,
 with your login. `specone next` asks GitHub's releases API at most once a
-day and sends no project data. `specone upgrade` asks it too, then starts
+day (4 hours after a failure) and sends no project data. `specone upgrade` asks it too, then starts
 `claude`, `uv`, `pipx` or `git`, which download the release. `specone pr`, only after your yes, pushes the
 spec branch and opens a pull request through `gh`. More:
 [SECURITY.md](https://github.com/visieai/specone/blob/main/SECURITY.md).

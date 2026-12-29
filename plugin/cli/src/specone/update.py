@@ -1,9 +1,8 @@
 """Tells the user when a newer specone release is out (UPDATE-NOTICE).
 
 Only `specone next` calls `check`. It asks GitHub at most once a day (4 hours
-after a failure), waits at most 2 seconds and sends no project or user data. A
-failure is silent until checks failed on 3 days (AC05). `specone upgrade` uses
-`fetch_latest` too (UPGRADE-CMD).
+after a failure), waits at most 2 seconds and sends no project or user data.
+`specone upgrade` uses `fetch_latest` too (UPGRADE-CMD).
 """
 
 from __future__ import annotations
@@ -32,7 +31,7 @@ DEADLINE_S: float = TIMEOUT_S
 MAX_AGE_S = 24 * 3600
 RETRY_S = 4 * 3600  # after a failed check
 MAX_RESPONSE_BYTES = 1024 * 1024
-_TAG_RE = re.compile(r"v?(\d+)\.(\d+)\.(\d+)")
+_TAG_RE = re.compile(r"v?(\d{1,9})\.(\d{1,9})\.(\d{1,9})")
 # UPDATE-NOTICE-AC05: the causes of a failed check and their fixed words.
 CAUSES = {
     "certificate": "certificate problem",
@@ -103,10 +102,7 @@ def _past_day(value: object, today: datetime.date) -> datetime.date | None:
 
 
 def _read_cache(path: Path, now: float) -> _Cache | None:
-    """Reads the cache; None when it is missing, broken or dated in the future.
-
-    A bad failure field counts as not set (UPDATE-NOTICE-AC05).
-    """
+    """The cache, without its bad failure fields; None when broken or of the future."""
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
         checked = float(data["checked_at"])
@@ -131,9 +127,13 @@ def _write_cache(path: Path, cache: _Cache) -> bool:
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         handle, tmp = tempfile.mkstemp(dir=path.parent, prefix=".latest-", suffix=".tmp")
-        with os.fdopen(handle, "w", encoding="utf-8") as out:
-            json.dump(vars(cache), out, default=str)  # a date as YYYY-MM-DD
-        os.replace(tmp, path)
+        try:
+            with os.fdopen(handle, "w", encoding="utf-8") as out:
+                json.dump(vars(cache), out, default=str)  # a date as YYYY-MM-DD
+            os.replace(tmp, path)
+        except OSError:
+            os.unlink(tmp)
+            return False
     except OSError:
         return False
     return True
@@ -170,11 +170,9 @@ def _fetch(timeout: float) -> tuple[str | None, str]:
 def fetch_latest(seconds: float, timeout: float = TIMEOUT_S) -> tuple[str | None, str]:
     """`_fetch` stopped after `seconds` in all (UPDATE-NOTICE-AC01, review F1).
 
-    The socket timeout bounds each read, not the name lookup or a body that
-    trickles in, so it runs in a daemon thread that is left behind, as a
-    network failure, when the time is up.
-
-    Returns the release tag and "", or None and a key of `CAUSES`.
+    The socket timeout does not bound the name lookup or a slow body, so it
+    runs in a daemon thread, left behind when the time is up. Returns the
+    release tag and "", or None and a key of `CAUSES`.
     """
     found: list[tuple[str | None, str]] = []
     worker = threading.Thread(target=lambda: found.append(_fetch(timeout)), daemon=True)
@@ -208,12 +206,11 @@ def _checked(now: float) -> tuple[Path, _Cache] | None:
 def in_plugin(cli: Path, env: Mapping[str, str]) -> bool:
     """Whether a CLI runs from an installed Claude Code plugin.
 
-    Plugins are copied to `<plugins root>/cache/<marketplace>/<plugin>/<version>/`;
-    the root is `~/.claude/plugins` unless `CLAUDE_CODE_PLUGIN_CACHE_DIR` moves
-    it (code.claude.com plugins loading reference, read 2026-12-01).
-    `CLAUDE_PLUGIN_ROOT` is not set in the Bash tool, so the cache layout
-    itself is checked too: the version folder holds a specone manifest.
-    `cli` is the resolved `cli/bin/specone` path.
+    `cli` is the resolved `cli/bin/specone` path. Plugins are copied to
+    `<plugins root>/cache/<marketplace>/<plugin>/<version>/`; the root is
+    `~/.claude/plugins` or `CLAUDE_CODE_PLUGIN_CACHE_DIR` (plugins loading
+    reference, read 2026-12-01). `CLAUDE_PLUGIN_ROOT` is not set in the Bash
+    tool, so the layout is checked too, with the specone manifest in it.
     """
     if "/.claude/plugins/" in cli.as_posix():
         return True
@@ -231,7 +228,7 @@ def in_plugin(cli: Path, env: Mapping[str, str]) -> bool:
     return isinstance(manifest, dict) and manifest.get("name") == "specone"
 
 
-def in_checkout(where: Path, root: Path) -> bool:
+def _in_checkout(where: Path, root: Path) -> bool:
     """Whether specone runs from a repo copy in the project (UPDATE-NOTICE-AC04).
 
     `.specone/bin/specone` runs such a copy; a venv has `site-packages/specone`.
@@ -242,20 +239,19 @@ def in_checkout(where: Path, root: Path) -> bool:
 
 def _launcher_mode(root: Path) -> str | None:
     """The mode of the project's `.specone/bin/specone`, or None (UPDATE-NOTICE-AC04)."""
-    from specone.init import LAUNCHER_PATH, MODE_RE  # init imports this module
+    from specone.init import LAUNCHER_PATH, MODE_RE, _json_value  # init imports this module
 
     try:
-        match = MODE_RE.search((root / LAUNCHER_PATH).read_text(encoding="utf-8"))
+        return _json_value(MODE_RE, (root / LAUNCHER_PATH).read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError):
         return None
-    return match.group(1).strip('"') if match else None
 
 
 def notice_text(latest: str, current: str, where: Path, root: Path) -> str:
     """The notice line for the install type of the package in `where` (UPDATE-NOTICE-AC04)."""
     plugin = in_plugin(where.parent.parent / "bin" / "specone", os.environ)
     mode = _launcher_mode(root)
-    if mode == "plugin" if plugin else mode is not None and in_checkout(where, root):
+    if mode == "plugin" if plugin else mode == "relative" and _in_checkout(where, root):
         how = "`.specone/bin/specone upgrade`"
     elif plugin:
         how = (

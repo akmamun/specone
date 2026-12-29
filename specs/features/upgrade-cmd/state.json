@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "UPGRADE-CMD",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -61,6 +61,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
+      "dirty": true,
+      "duration_s": 51.103,
+      "started_at": "2026-12-29T11:18:04Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\nOK: 1 modules, 31 tests, 5 workers (load 9.9 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -117,6 +134,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T11:12:12Z",
+      "by": "specone",
+      "note": "review fixes",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
+    "at": "2026-12-29T11:12:11Z"
+  }
 }

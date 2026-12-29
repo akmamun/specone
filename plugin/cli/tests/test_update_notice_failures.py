@@ -48,6 +48,21 @@ class RetryAC01Test(UpdateCase):
         self.assertEqual(opener.call_count, 1)
 
 
+class BadValuesAC01Test(UpdateCase):
+    def test_UPDATE_NOTICE_AC01_huge_version_shows_no_notice(self) -> None:
+        with mock.patch("urllib.request.urlopen", answering(f"v{'9' * 5000}.0.0")):
+            for _again in range(2):  # from GitHub, then from the cache
+                self.assertIsNone(update.check({}, self.root, NOON))
+
+    def test_UPDATE_NOTICE_AC01_failed_write_leaves_no_file(self) -> None:
+        with (
+            mock.patch("urllib.request.urlopen", answering(NEWER)),
+            mock.patch.object(os, "replace", side_effect=OSError("denied")),
+        ):
+            self.assertIsNone(update.check({}, self.root, NOON))
+        self.assertEqual(list(update.cache_file().parent.iterdir()), [])
+
+
 def http_error(code: int) -> urllib.error.HTTPError:
     return urllib.error.HTTPError(update.URL, code, "raw detail", Message(), None)
 
@@ -212,6 +227,8 @@ class HowAC04Test(UpdateCase):
         self.assertEqual(self.how(where), "`specone upgrade`")  # no launcher to run
         self.launcher("relative")
         self.assertEqual(self.how(where), "`.specone/bin/specone upgrade`")
+        self.launcher("plugin")  # it runs the plugin, not this copy
+        self.assertEqual(self.how(where), "`specone upgrade`")
 
     def test_UPDATE_NOTICE_AC04_other_installs_name_the_command(self) -> None:
         self.launcher("module")

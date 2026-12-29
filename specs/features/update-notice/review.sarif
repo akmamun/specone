@@ -6,13 +6,34 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.32.0",
+          "version": "0.34.0",
           "rules": [
+            {
+              "id": "security/cache-temp-file-left"
+            },
             {
               "id": "security/update-timeout-per-op"
             },
             {
+              "id": "security/version-digits-unbounded"
+            },
+            {
               "id": "spec-compliance/ac03-notice-not-directly-above-next"
+            },
+            {
+              "id": "spec-compliance/docs-still-say-once-a-day"
+            },
+            {
+              "id": "spec-compliance/drift-install-dist-ac03"
+            },
+            {
+              "id": "spec-compliance/duplicate-launcher-mode-reader"
+            },
+            {
+              "id": "spec-compliance/in-checkout-made-public"
+            },
+            {
+              "id": "spec-compliance/project-copy-any-launcher-mode"
             },
             {
               "id": "spec-compliance/skills-test-docstring-names-help"
@@ -164,18 +185,314 @@
               "file_sha256": "95bea0f264af817c3da5d36c25fed93ffb50d312391eeb56c778bef014888f8b"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/duplicate-launcher-mode-reader",
+          "level": "error",
+          "message": {
+            "text": "`_launcher_mode` parses the launcher's MODE value its own way (`match.group(1).strip('\"')`) although init.py already has `_json_value(MODE_RE, text)` for exactly this; reuse the init.py helper."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/update.py"
+                },
+                "region": {
+                  "startLine": 251
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "duplicate-launcher-mode-reader",
+            "file": "plugin/cli/src/specone/update.py",
+            "line": 251,
+            "ac": "UPDATE-NOTICE-AC04",
+            "summary": "`_launcher_mode` parses the launcher's MODE value its own way (`match.group(1).strip('\"')`) although init.py already has `_json_value(MODE_RE, text)` for exactly this; reuse the init.py helper.",
+            "evidence": "plugin/cli/src/specone/update.py:248-251 runs `MODE_RE.search(...)`, then strips quotes. plugin/cli/src/specone/init.py:800 `_json_value` ('Reads a JSON string assigned on a launcher line, or None') does the same with json.loads, and init uses it for MODE at init.py:825, 1544 and 1550. update.py:245 already imports MODE_RE from init. The two differ on malformed values: `_json_value` returns None, while strip returns a non-None mode, which then passes the `mode is not None` test at update.py:258. Reuse init.py:800.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T11:12:08Z",
+            "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "78eb326dfab4be90b5996353106093ef73279f628b58d5cfd0ceaab7faf99220"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/docs-still-say-once-a-day",
+          "level": "warning",
+          "message": {
+            "text": "The docs still say `specone next` asks GitHub 'at most once a day', but after a failed check it now asks again after 4 hours, so up to about 6 requests a day."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/install.md"
+                },
+                "region": {
+                  "startLine": 494
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "docs-still-say-once-a-day",
+            "file": "docs/install.md",
+            "line": 494,
+            "ac": "UPDATE-NOTICE-AC01",
+            "summary": "The docs still say `specone next` asks GitHub 'at most once a day', but after a failed check it now asks again after 4 hours, so up to about 6 requests a day.",
+            "evidence": "docs/install.md:494-495 'asks GitHub's releases API at most once a day'. The same claim without the exception is at docs/cli-json.md:80 (the specone.audit/1 row), README.md:189, SECURITY.md:42 and docs/security.md:56. Code: update.py:33 `RETRY_S = 4 * 3600`, used in `_Cache.fresh` (update.py:88). AC01: 'the next request comes no sooner than 4 hours later'. docs/cli-json.md:981-984 and plugin/cli/ARCHITECTURE.md do state the 4-hour retry. These are the network and privacy statements, so they should be exact.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T11:12:08Z",
+            "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "db61931d34c475346b3ecfa2cd5df1db829e155e85f4f3d1576189680805dca8"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/project-copy-any-launcher-mode",
+          "level": "warning",
+          "message": {
+            "text": "For a copy inside the project, any launcher mode gives `.specone/bin/specone upgrade`, even when that launcher runs the plugin or another install and not this copy, so the shown command would upgrade a different specone."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/update.py"
+                },
+                "region": {
+                  "startLine": 258
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "project-copy-any-launcher-mode",
+            "file": "plugin/cli/src/specone/update.py",
+            "line": 258,
+            "ac": "UPDATE-NOTICE-AC04",
+            "summary": "For a copy inside the project, any launcher mode gives `.specone/bin/specone upgrade`, even when that launcher runs the plugin or another install and not this copy, so the shown command would upgrade a different specone.",
+            "evidence": "The non-plugin branch is `mode is not None and in_checkout(where, root)`; the mode value is not checked, although the plugin branch does require `mode == \"plugin\"`. The spec's Glossary defines this install type as 'a project copy run through `.specone/bin/specone`'. Inferred from the code, not run: a project first set up with the plugin and later given a submodule keeps its `plugin` launcher, because init.py:1539-1556 rewrites only broken launchers, specone-written `absolute` ones, or ones with the same MODE and TARGET. Running `tools/specone/specone next` there would name a launcher that runs the plugin. The test covers only `relative` and no launcher (test_update_notice_failures.py, `test_UPDATE_NOTICE_AC04_project_copy_names_the_launcher`).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T11:12:08Z",
+            "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "78eb326dfab4be90b5996353106093ef73279f628b58d5cfd0ceaab7faf99220"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/drift-install-dist-ac03",
+          "level": "warning",
+          "message": {
+            "text": "INSTALL-DIST-AC03 says the plugin notice's `<how>` is the two `claude plugin` commands and that it ends with '(pinned `#dist-v...` install: `claude plugin marketplace remove specone`, then `/plugin install specone --marketplace visieai/specone#dist`)'; the code now shows `.specone/bin/specone upgrade` when the launcher runs the plugin, and otherwise ends with '(docs/install.md)'."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/update.py"
+                },
+                "region": {
+                  "startLine": 259
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "drift-install-dist-ac03",
+            "file": "plugin/cli/src/specone/update.py",
+            "line": 259,
+            "ac": null,
+            "summary": "INSTALL-DIST-AC03 says the plugin notice's `<how>` is the two `claude plugin` commands and that it ends with '(pinned `#dist-v...` install: `claude plugin marketplace remove specone`, then `/plugin install specone --marketplace visieai/specone#dist`)'; the code now shows `.specone/bin/specone upgrade` when the launcher runs the plugin, and otherwise ends with '(docs/install.md)'.",
+            "evidence": "specs/features/install-dist/spec.md:140-149 still has the old AC text ('the notice prints both paths'). Code: update.py:258-265. The change is intended: the UPDATE-NOTICE constraint says 'Amends INSTALL-DIST-AC03', and install-dist/spec.md:263 has a History line that ends 'AC text unchanged'. So the frozen AC text is now untrue, while the tests citing it (plugin/cli/tests/test_install_dist.py, class NoticeAC03Test) assert the new ending `NOTICE_END` instead. The owner decides whether to amend the AC text.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "drift_ac": "INSTALL-DIST-AC03",
+            "drift_ac_sha256": "10b57e94faf441200622b42b5276af1f4c3b37e09541d5f89a179f24854ff0af",
+            "status": "open",
+            "first_seen": "2026-12-29T11:12:08Z",
+            "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "78eb326dfab4be90b5996353106093ef73279f628b58d5cfd0ceaab7faf99220"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/in-checkout-made-public",
+          "level": "note",
+          "message": {
+            "text": "`_in_checkout` was renamed to the public `in_checkout`, but nothing outside update.py uses it; no AC requires it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/update.py"
+                },
+                "region": {
+                  "startLine": 234
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "in-checkout-made-public",
+            "file": "plugin/cli/src/specone/update.py",
+            "line": 234,
+            "ac": null,
+            "summary": "`_in_checkout` was renamed to the public `in_checkout`, but nothing outside update.py uses it; no AC requires it.",
+            "evidence": "A search of plugin/cli/src/specone finds the function only at update.py:234 (definition) and update.py:258 (its one call); the `in_checkout` in workflow.py:2983 is an unrelated local variable. self_upgrade.py uses only `fetch_latest`, `CAUSES`, `in_plugin` and `parse` from update.py, and no test refers to `in_checkout`. The public name suggests a shared helper that is not shared.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T11:12:08Z",
+            "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "78eb326dfab4be90b5996353106093ef73279f628b58d5cfd0ceaab7faf99220"
+            }
+          }
+        },
+        {
+          "ruleId": "security/version-digits-unbounded",
+          "level": "warning",
+          "message": {
+            "text": "A release tag or cached `latest` with a very long run of digits makes `parse` raise an uncaught ValueError, so `specone next` exits 1 instead of ignoring the bad value, and keeps failing while that cache entry is fresh (up to 24 hours)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/update.py"
+                },
+                "region": {
+                  "startLine": 65
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "version-digits-unbounded",
+            "file": "plugin/cli/src/specone/update.py",
+            "line": 65,
+            "ac": "UPDATE-NOTICE-AC01",
+            "summary": "A release tag or cached `latest` with a very long run of digits makes `parse` raise an uncaught ValueError, so `specone next` exits 1 instead of ignoring the bad value, and keeps failing while that cache entry is fresh (up to 24 hours).",
+            "evidence": "Line 35: `_TAG_RE = re.compile(r\"v?(\\d+)\\.(\\d+)\\.(\\d+)\")` has no length limit. Line 65: `int(match[1])` raises ValueError above Python's default limit of 4300 digits. The response cap is 1 MB (line 34), and `_fetch` (line 167) and `_read_cache` (line 121) accept any string. `_checked` stores the tag (line 205) before `check` parses it at line 286, outside any try. `context.py:1886` calls `update.check` without a guard, and `cli.py:442-444` turns the exception into `internal error`, exit 1. Inferred from the code, not run. It needs a bad upstream tag or a changed user cache file, so the harm is limited to a broken command.",
+            "verified": false,
+            "cwe": "CWE-1284",
+            "fix": "Bound the digits in `_TAG_RE`, for example `\\d{1,9}` per part, so an oversized version counts as not three numbers.",
+            "status": "open",
+            "first_seen": "2026-12-29T11:12:09Z",
+            "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "78eb326dfab4be90b5996353106093ef73279f628b58d5cfd0ceaab7faf99220"
+            }
+          }
+        },
+        {
+          "ruleId": "security/cache-temp-file-left",
+          "level": "note",
+          "message": {
+            "text": "When writing or renaming the cache temp file fails, the temp file is never removed, so repeated failures slowly fill the user cache folder."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/update.py"
+                },
+                "region": {
+                  "startLine": 137
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "cache-temp-file-left",
+            "file": "plugin/cli/src/specone/update.py",
+            "line": 137,
+            "ac": "UPDATE-NOTICE-AC01",
+            "summary": "When writing or renaming the cache temp file fails, the temp file is never removed, so repeated failures slowly fill the user cache folder.",
+            "evidence": "`_write_cache` creates a uniquely named file with `tempfile.mkstemp(dir=path.parent, prefix=\".latest-\", suffix=\".tmp\")` (line 133), then `os.replace(tmp, path)` (line 136). `except OSError: return False` (lines 137-138) does not unlink `tmp`. As the cache was not stored, the next `specone next` with a due check tries again and can leave another file.",
+            "verified": false,
+            "cwe": "CWE-459",
+            "fix": "Unlink the temp file, ignoring errors, when the write or the rename fails.",
+            "status": "open",
+            "first_seen": "2026-12-29T11:12:09Z",
+            "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "78eb326dfab4be90b5996353106093ef73279f628b58d5cfd0ceaab7faf99220"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "UPDATE-NOTICE",
         "last_review": {
-          "commit": "bc3c4e8da6142acdde6df164d56f9971328b335f",
-          "spec_sha256": "99ebeefc563a30dc78b77359db489b157208277f1d0a1780b530a88b3b2fd07a",
-          "ac_sha256": "baf6cdf29a81d8aaa84d3da93d0f775e5b8ae27203112b11eee72a54d20aa3e9",
-          "at": "2026-12-26T08:36:27Z",
+          "commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
+          "spec_sha256": "d4a5449b35f7e568af5377daa186f70cd73c8510cb9fbe49937543843d44c715",
+          "ac_sha256": "0e980758fe50797cefe104a33386638ec80f60d5b145c90f56303cbfe4b1c205",
+          "at": "2026-12-29T11:12:09Z",
           "lenses": {
-            "spec-compliance": "bc3c4e8da6142acdde6df164d56f9971328b335f",
-            "security": "bc3c4e8da6142acdde6df164d56f9971328b335f"
+            "spec-compliance": "45600b8b9734b053d32a0ebae783c127655d60a5",
+            "security": "45600b8b9734b053d32a0ebae783c127655d60a5"
           },
           "base_from": "last_review",
           "dirty_lenses": []

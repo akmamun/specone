@@ -10,6 +10,7 @@ from __future__ import annotations
 import importlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -20,6 +21,7 @@ from typing import Any
 from unittest import mock
 
 from specone import __version__, update
+from specone.project import Project
 from specone.secrets import find_program
 from tests.git_support import git_env
 from tests.schema_check import check, load_schema
@@ -97,6 +99,7 @@ class UpgradeCase(unittest.TestCase):
             mock.patch.object(update, "fetch_latest", side_effect=self.latest)
         )
         self.mod = load()
+        self.enterContext(mock.patch.object(self.mod, "WINDOWS", False))
 
     def latest(self, *_args: object) -> tuple[str | None, str]:
         return self.tag, self.cause
@@ -326,13 +329,14 @@ class FailureAC02Test(UpgradeCase):
         self.plugin({"scope": "user"})
 
     def test_UPGRADE_CMD_AC02_stops_at_the_first_failure(self) -> None:
-        self.answer(self.FIRST, code=7, out='no access, password = "northwest12"')
+        self.answer(self.FIRST, code=7, out='no access\u202e, password = "northwest12"')
         code, out = self.upgrade()
         self.assertEqual(code, 1)
         self.assertEqual(self.changes(), [["claude", *MARKET]])
         after = out[out.index("no access") - 200 :]
         self.assertIn("exit code 7", after)
         self.assertNotIn("northwest12", out)
+        self.assertNotIn("\u202e", out)
         self.assertIn(f"claude plugin update {PLUGIN} --scope user", after)
         code, payload = self.upgrade_json()
         self.assertEqual((code, payload["status"]), (1, "failed"))
@@ -421,6 +425,12 @@ class NotSureAC03Test(UpgradeCase):
         payload = self.refused()
         self.assertEqual((payload["install"], payload["commands"]), ("unknown", []))
 
+    def test_UPGRADE_CMD_AC03_submodule_with_an_odd_path_is_unknown(self) -> None:
+        with mock.patch.object(self.mod, "PATH_RE", re.compile("x")):
+            self.submodule()
+            payload = self.refused()
+        self.assertEqual((payload["install"], payload["commands"]), ("unknown", []))
+
     def test_UPGRADE_CMD_AC03_submodule_with_changes_or_another_commit(self) -> None:
         folder = self.submodule()
         extra = folder / "notes.txt"
@@ -437,6 +447,15 @@ class NotSureAC03Test(UpgradeCase):
                 self.setUp()
                 self.submodule(url, branch)
                 self.refused("dist")
+        # Git fetches from the rewritten URL, or from the remote the branch names.
+        for key, value in (
+            ("url.https://x.example/.insteadOf", "https://github.com/"),
+            ("branch.main.remote", "https://x.example/specone.git"),
+        ):
+            with self.subTest(key=key):
+                self.setUp()
+                git(self.submodule(), "config", key, value)
+                self.refused("does not follow the `dist` branch")
         # The clone's own config wins over .gitmodules in git, so it is read too.
         for key, value in (("branch", "main"), ("update", "!touch owned"), ("update", "merge")):
             with self.subTest(key=key, value=value):
@@ -464,6 +483,28 @@ class NotSureAC03Test(UpgradeCase):
                 self.refused(f"`{name}`", "not found")
                 self.assertEqual(self.calls(), [])
 
+    def test_UPGRADE_CMD_AC03_missing_git(self) -> None:
+        self.submodule()
+        for tool in self.tools.glob("git*"):
+            tool.unlink()
+        self.assertEqual(self.refused("`git`", "not found")["install"], "submodule")
+
+    def test_UPGRADE_CMD_AC03_a_repository_supplies_no_tool(self) -> None:
+        # Also without a config, for the tools a tool starts, and with a relative PATH entry.
+        self.submodule()
+        (self.root / ".specone" / "config.toml").unlink()
+        inside = self.root / "bin"
+        inside.mkdir()
+        self.add_tool("git", inside)
+        os.environ["PATH"] = os.pathsep.join((str(inside), "bin", str(self.tools)))
+        self.assertEqual(self.mod._safe_path(Project(self.root, {}, False)), str(self.tools))
+        self.upgrade("--dry-run")
+        self.assertEqual(os.environ["PATH"], str(self.tools))
+        self.assertEqual(os.environ["NODEFAULTCURRENTDIRECTORYINEXEPATH"], "1")
+        (self.home / ".git").mkdir()  # a home folder kept in git keeps its own tools
+        project = Project(self.home / "app", {}, True)
+        self.assertEqual(self.mod._safe_path(project), str(self.tools))
+
     def test_UPGRADE_CMD_AC03_no_usable_release(self) -> None:
         for tag, cause, words in (
             (None, "certificate", "certificate problem"),
@@ -488,7 +529,11 @@ class NotSureAC03Test(UpgradeCase):
     def test_UPGRADE_CMD_AC03_docs_name_the_same_commands(self) -> None:
         text = (SRC.parents[2] / "docs" / "install.md").read_text(encoding="utf-8")
         section = " ".join(text.split("## Upgrade\n", 1)[1].split("\n## ", 1)[0].split())
-        for words in ("specone upgrade", "--dry-run", " ".join(["claude", *MARKET])):
+        plugin = f"claude plugin update {PLUGIN}"
+        shown = [" ".join(["claude", *MARKET]), plugin, f"{plugin} --scope project"]
+        shown += [*self.mod.UNPIN, "uv tool install", "pipx install", "--force"]
+        shown += ["uv tool upgrade specone", "pipx upgrade specone"]
+        for words in ("specone upgrade", "--dry-run", *shown, "git submodule update --remote"):
             self.assertIn(words, section)
 
 
@@ -500,10 +545,12 @@ class WindowsAC04Test(UpgradeCase):
                 self.venv(marker, "v0.34.0")
                 with mock.patch.object(self.mod, "WINDOWS", True):
                     code, payload = self.upgrade_json()
-                    dry, _out = self.upgrade("--dry-run")
+                    dry, out = self.upgrade("--dry-run")
                 self.assertEqual((code, payload["status"], dry), (1, "refused", 0))
                 self.assertIn("Windows", payload["reason"])
                 self.assertIn(f'"{SPEC_URL}"', payload["commands"][0])
+                for words in (payload["reason"], payload["commands"][0]):
+                    self.assertIn(words, out)
                 self.assertEqual(self.calls(), [])
 
     def test_UPGRADE_CMD_AC04_plugin_and_submodule_work_there(self) -> None:
@@ -557,9 +604,16 @@ class PersonOnlyAC05Test(unittest.TestCase):
             "uv tool upgrade specone",
             "pipx upgrade specone",
             "git commit -m 'docs: how to upgrade specone'",
+            '"$BREW" upgrade',
+            "$ALEMBIC upgrade head",
         ):
             with self.subTest(command=command):
                 self.assertEqual(denied(bash(command)), (False, ""))
+
+    def test_UPGRADE_CMD_AC05_the_cli_in_a_variable(self) -> None:
+        for command in ("S=specone; $S upgrade", "S=specone\n$S upgrade 'x"):
+            with self.subTest(command=command):
+                self.assertTrue(denied(bash(command))[0])
 
 
 if __name__ == "__main__":

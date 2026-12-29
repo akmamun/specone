@@ -53,7 +53,7 @@ Next: /specone:fix Stripe key committed in code (src/pay.py:12)
   from GitHub through `gh`. `specone pr` pushes the spec branch with `git`
   and opens a pull request with the spec's `pr.md` through `gh`, but
   only after you say yes. `specone next` asks GitHub's releases API for the latest
-  release, at most once a day. It sends no project data. Turn it off with
+  release, at most once a day (4 hours after a failure). It sends no project data. Turn it off with
   `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false`; CI never asks.
   `specone upgrade`, which only a person runs, asks the same API, then starts
   `claude`, `uv`, `pipx` or `git` to download the release.
@@ -691,8 +691,8 @@ These gaps remain. Each one has a control that holds when the tool does not.
   can look changed to specone; set that filter with `git config --global`.
 - These still use the repository's git config as it is: a submodule's own
   config, a partial clone that loads missing files, the checkouts you ask
-  for (`specone branch` and `clean_run`), the push of `specone pr`, and
-  `gh`. Read `.git/config` of a repository you did not clone yourself.
+  for (`specone branch` and `clean_run`), the push of `specone pr`, the
+  submodule update of `specone upgrade`, and `gh`. Read `.git/config` of a repository you did not clone yourself.
 - The guard does not read patch text piped to `git apply` or `patch` (from
   `echo`, `printf` or any other pipe); it reads heredocs, here-strings and
   patch files inside the project. The pull request diff of proof files is the control.

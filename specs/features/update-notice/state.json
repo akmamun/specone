@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "UPDATE-NOTICE",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -544,6 +544,23 @@
       "move_index": 46,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPDATE-NOTICE",
+      "command_sha256": "53e34681385ac498ce314c2b6017a3336b12244620242f228ebed08dad641f0c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
+      "dirty": true,
+      "duration_s": 52.869,
+      "started_at": "2026-12-29T11:17:11Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPDATE-NOTICE\"\nOK: 5 modules, 87 tests, 5 workers (load 10.5 on 10 CPUs)\n",
+      "move_index": 48,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -975,6 +992,15 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T11:12:11Z",
+      "by": "specone",
+      "note": "review fixes",
+      "rework": true,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -984,8 +1010,8 @@
     "UPDATE-NOTICE-AC04": "91e97aaa06b539628f3ccee3255d62cf9218c38f95cd34dafb35666c4f7204af"
   },
   "last_review": {
-    "commit": "bc3c4e8da6142acdde6df164d56f9971328b335f",
-    "at": "2026-12-26T08:36:27Z"
+    "commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
+    "at": "2026-12-29T11:12:09Z"
   },
   "knowledge": {
     "at": "2026-12-26T09:15:47Z",

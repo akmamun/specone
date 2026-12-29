@@ -31,7 +31,7 @@ Copilot, Cursor and seven more ([what works where](#supported-ai-tools)).
 
 ## Quick start
 
-Python, Node and Go projects are each tested end to end in CI on fixture
+Python, Node and Go projects are tested end to end in CI on fixture
 projects.
 
 ### Claude Code
@@ -183,12 +183,12 @@ alongside Spec Kit and Superpowers ([docs/install.md](docs/install.md)).
 
 ## Security and privacy
 
-The hook that guards [secret files](docs/install.md#secret-files) and
+The hook guarding [secret files](docs/install.md#secret-files) and
 human-only steps is a safety net, not a sandbox. specone has no runtime
-dependencies, pushes only after your yes, and never merges or deploys. It
-sends no telemetry. It checks GitHub for a release at most once a day
-([turn it off](docs/install.md#one-person-uv-or-pipx)), `specone audit` asks
-OSV, and the review Action sends the diff to your LLM provider. Details:
+dependencies, pushes only after your yes, never merges or deploys and sends
+no telemetry. It asks GitHub for releases at most once a day (4 hours after a
+failure; [turn it off](docs/install.md#one-person-uv-or-pipx)), `specone audit`
+asks OSV and the review Action sends the diff to your LLM provider.
 [docs/security.md](docs/security.md), [SECURITY.md](SECURITY.md),
 [performance](docs/security.md#performance), [network use](docs/install.md#network-use), [settings](docs/guide.md#optional-settings).
 

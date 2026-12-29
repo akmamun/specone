@@ -984,7 +984,7 @@ HUMAN_ONLY = {
     ("owner",): "owner",  # OWNER-COMMANDS-AC01: the owner skills' own command
     # STATE-MERGE: git runs the merge driver; an agent running it writes any state.json.
     ("state", "merge"): MERGE_DRIVER,
-    ("upgrade",): "upgrade",  # UPGRADE-CMD-AC05: it installs software
+    ("upgrade",): "upgrade",  # UPGRADE-CMD-AC05
 }
 # OWNER-COMMANDS-AC04: the slash command a person types for each human-only command.
 SLASH_COMMANDS = {
@@ -2108,9 +2108,9 @@ def _human_only_words(words: list[str]) -> str | None:
     if command is not None and force_from(command) is not None and help_from(command) is None:
         return "--force"  # only the specone command's own `--force` (FIX-BATCH-FOUR-AC07)
     starts = _cli_starts(words)
+    variables = [start for start in variables if start not in starts]
     for start in variables:  # also after a CLI word that was an option value (review F11)
-        if start not in starts:
-            bisect.insort(starts, start)
+        bisect.insort(starts, start)
     for position, start in enumerate(starts):
         end = starts[position + 1] - 1 if position + 1 < len(starts) else len(words)
         names = _command_words(words, start, end)
@@ -2126,6 +2126,8 @@ def _human_only_words(words: list[str]) -> str | None:
             continue
         key = tuple(word for _index, word in names[:2])
         found = HUMAN_ONLY.get(key[:1]) or HUMAN_ONLY.get(key)
+        if found == "upgrade" and start in variables:
+            continue  # `"$BREW" upgrade`; VARIABLE_CLI covers the CLI
         if found:
             return found
     return None
@@ -2228,6 +2230,7 @@ def _part_human_only(
         return (
             _raw_human_only(part)
             or _raw_variable_human_only(part)
+            or ("upgrade" if cli_names and re.search(r"\bupgrade\b", part) else None)
             or (GH_REVIEW if _raw_gh_review(part) else None)
             or (GH_API if _http_approves_text(part) else None)  # GUARD-SHELL review F15
         )

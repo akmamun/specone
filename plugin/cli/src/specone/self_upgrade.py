@@ -7,12 +7,10 @@ before anything runs. (`upgrade.py` updates old state files.)
 from __future__ import annotations
 
 import argparse
-import contextlib
 import importlib.metadata
 import json
 import os
 import re
-import signal
 import subprocess
 import sys
 import tempfile
@@ -31,12 +29,11 @@ CLI = PACKAGE.parents[1] / "bin" / "specone"
 WINDOWS = os.name == "nt"
 FETCH_S = 10
 COMMAND_TIMEOUT_S: float = 600
-MAX_OUTPUT_BYTES = 1_000_000
-SHOWN_CHARS = 4000
+MARK = f"SPECONE_UPGRADE_{os.getpid()}"
 DOCS = "https://visieai.github.io/specone/install/#upgrade"
 
 Command = tuple[str, ...]
-# No text from the network enters a command unless it is exactly this.
+# The only text from the network that enters a command.
 TAG_RE = re.compile(r"v[0-9]{1,9}\.[0-9]{1,9}\.[0-9]{1,9}")
 REPO_RE = re.compile(
     r"(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)visieai/specone(?:\.git)?/?",
@@ -44,11 +41,11 @@ REPO_RE = re.compile(
 )
 PATH_RE = re.compile(r"[\w.@+][\w.@+/ -]*")
 PLAIN_RE = re.compile(r"[\w.@+:/=-]+")
-CONTROL_RE = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
+CONTROL_RE = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f\u200e\u200f\u202a-\u202e\u2066-\u2069]")
 MARKET: Command = ("claude", "plugin", "marketplace", "update", "specone")
 PLUGIN_UPDATE: Command = ("claude", "plugin", "update", "specone@specone")
 INIT = "run `{}init` once in each project"
-UNREADABLE = "the answer of `claude plugin {} --json` cannot be read"
+UNREADABLE = "the answer of `claude plugin` cannot be read"
 UNPIN = (
     "claude plugin marketplace remove specone",
     "/plugin install specone --marketplace visieai/specone#dist",
@@ -93,6 +90,9 @@ def shown(command: Sequence[str]) -> str:
 
 def run(args: argparse.Namespace, project: Project) -> Result:
     """Runs `specone upgrade` (UPGRADE-CMD-AC01 to AC04)."""
+    # For every tool started here and what it starts; the second is for cmd.exe.
+    os.environ |= {"PATH": _safe_path(project), "NODEFAULTCURRENTDIRECTORYINEXEPATH": "1"}
+    os.environ |= {"GIT_TERMINAL_PROMPT": "0", MARK: "1"}
     tag, cause = update.fetch_latest(FETCH_S, FETCH_S)
     latest = tag[1:] if tag is not None and TAG_RE.fullmatch(tag) else None
     plan = make_plan(project, latest)
@@ -126,7 +126,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         return result("dry_run", note, plan.left, head, *text)
     if not getattr(args, "json", False):
         print(head, flush=True)
-    # A command may replace specone's own files: import nothing from here on.
+    # A command may replace specone's own files: import nothing after the first one.
     for index, command in enumerate(plan.commands):
         if failure := run_command(command, plan.cwd):
             rest = commands[index + 1 :]
@@ -142,8 +142,10 @@ def _list(title: str, items: Sequence[str]) -> list[str]:
 def run_command(command: Sequence[str], cwd: Path) -> str | None:
     """Runs one command with no shell and no input; returns how it failed (AC02).
 
-    The output goes to a file: a process left behind cannot hold a pipe open.
+    Its output goes to a file, since a process left behind can hold a pipe open.
     """
+    from specone.workflow import _kill_group
+
     program = secrets.find_program(command[0])
     if program is None:
         return "could not start"
@@ -152,7 +154,6 @@ def run_command(command: Sequence[str], cwd: Path) -> str | None:
             process = subprocess.Popen(  # noqa: S603 - fixed arguments, no shell
                 [program, *command[1:]],
                 cwd=cwd,
-                env=os.environ | {"GIT_TERMINAL_PROMPT": "0"},
                 stdin=subprocess.DEVNULL,
                 stdout=out,
                 stderr=subprocess.STDOUT,
@@ -165,32 +166,33 @@ def run_command(command: Sequence[str], cwd: Path) -> str | None:
         except subprocess.TimeoutExpired:
             code = None
         finally:  # also on Ctrl-C
-            _stop(process)
+            if process.poll() is None:
+                _kill_group(process, f"{MARK}=1")
+                process.wait()
         if code == 0:
             return None
-        out.seek(max(0, out.seek(0, os.SEEK_END) - MAX_OUTPUT_BYTES))
+        out.seek(max(0, out.seek(0, os.SEEK_END) - 1_000_000))
         text = CONTROL_RE.sub("", out.read().decode("utf-8", errors="replace"))
-    masked = str(secrets.mask_secret_values(text)).strip()[-SHOWN_CHARS:]
+    masked = str(secrets.mask_secret_values(text)).strip()[-4000:]
     how = "timed out" if code is None else f"exit code {code}"
     return f"{how}\n{masked}".strip()
 
 
-def _stop(process: subprocess.Popen[bytes]) -> None:
-    """Ends a command that still runs (on POSIX its whole group)."""
-    if process.poll() is None:
-        if sys.platform == "win32" or WINDOWS:
-            process.kill()
-        else:
-            with contextlib.suppress(OSError):
-                os.killpg(process.pid, signal.SIGKILL)
-        process.wait()
+def _safe_path(project: Project) -> str:
+    """PATH without relative entries and those inside the project or its git tree (AC03)."""
+    here, home = project.root.resolve(), Path.home().resolve()
+    tops = [p for p in (here, *here.parents) if p == here or (p / ".git").exists()]
+    tops = [p for p in tops if not home.is_relative_to(p)]
+
+    def ours(entry: str) -> bool:
+        return any(q.is_relative_to(p) for q in (Path(entry), Path(entry).resolve()) for p in tops)
+
+    entries = os.environ.get("PATH", "").split(os.pathsep)
+    return os.pathsep.join(e for e in entries if os.path.isabs(e) and not ours(e))
 
 
-def _missing(name: str, project: Project) -> str | None:
-    """Why a tool cannot be used; one inside the project counts as missing (AC03)."""
-    path = Path(secrets.find_program(name) or "")
-    roots = (project.root, project.root.resolve()) if project.has_config else ()
-    if path.name and not any(p.is_relative_to(r) for p in (path, path.resolve()) for r in roots):
+def _missing(name: str) -> str | None:
+    if secrets.find_program(name):
         return None
     return f"`{name}` was not found on PATH outside this project"
 
@@ -204,16 +206,16 @@ def make_plan(project: Project, latest: str | None) -> Plan:
     if _reached(__version__, latest):
         return Plan("submodule" if folder else tool or "unknown", newest=True)
     if folder:
-        return _submodule(project, folder)
+        return _submodule(project.root.resolve(), folder)
     if tool:
-        return _venv(project, tool, latest or "X.Y.Z")
+        return _venv(tool, latest or "X.Y.Z")
     return Plan("unknown", refusal="how specone was installed is not known")
 
 
 def _reached(version: object, latest: str | None) -> bool:
     """Whether a version is the latest or higher."""
     have, new = update.parse(version), update.parse(latest)
-    return have is not None and new is not None and have >= new
+    return bool(have and new and have >= new)
 
 
 def _claude_rows(root: Path, *words: str) -> list[dict[str, Any]] | None:
@@ -241,11 +243,11 @@ def _plugin(project: Project, latest: str | None) -> Plan:
         ("restart Claude Code", INIT.format("/specone:")),
         project.root,
     )
-    if why := _missing("claude", project):
+    if why := _missing("claude"):
         return replace(plan, refusal=why)
     rows = _claude_rows(project.root, "list")
     if rows is None:
-        return replace(plan, refusal=UNREADABLE.format("list"))
+        return replace(plan, refusal=UNREADABLE)
     versions = {
         scope: row.get("version")
         for scope in ("user", "project", "local")
@@ -260,7 +262,7 @@ def _plugin(project: Project, latest: str | None) -> Plan:
     plan = replace(plan, commands=(MARKET, *((*PLUGIN_UPDATE, "--scope", s) for s in versions)))
     markets = _claude_rows(project.root, "marketplace", "list")
     if markets is None:
-        return replace(plan, refusal=UNREADABLE.format("marketplace list"))
+        return replace(plan, refusal=UNREADABLE)
     found = [row for row in markets if row.get("name") == "specone"]
     source = found[0] if len(found) == 1 else {}
     why = "the plugin's marketplace is not `visieai/specone#dist`"
@@ -276,10 +278,8 @@ def _plugin(project: Project, latest: str | None) -> Plan:
 def _venv_tool() -> str | None:
     """The tool whose environment holds the running package, or None."""
     prefix = Path(sys.prefix).resolve()
-    if not PACKAGE.is_relative_to(prefix):
-        return None
     found = [tool for tool, name in VENV_TOOLS.items() if (prefix / name).is_file()]
-    return found[0] if len(found) == 1 else None
+    return found[0] if len(found) == 1 and PACKAGE.is_relative_to(prefix) else None
 
 
 def _revision() -> str | None:
@@ -293,17 +293,17 @@ def _revision() -> str | None:
         return None
 
 
-def _venv(project: Project, tool: str, latest: str) -> Plan:
+def _venv(tool: str, latest: str) -> Plan:
     source = f"git+https://github.com/visieai/specone.git@v{latest}#subdirectory=plugin/cli"
     words = ("uv", "tool") if tool == "uv" else ("pipx",)
     plan = Plan(
         tool,
         ((*words, "install", "--force", source),),
         (INIT.format("specone "),),
-        # Not the project: its own uv or Python settings must not apply.
+        # The project's uv or Python settings must not apply.
         Path.home(),
     )
-    revision, why = _revision(), _missing(tool, project)
+    revision, why = _revision(), _missing(tool)
     if revision == "dist":
         plan = replace(plan, commands=((*words, "upgrade", "specone"),))
     elif not TAG_RE.fullmatch(revision or ""):
@@ -312,36 +312,31 @@ def _venv(project: Project, tool: str, latest: str) -> Plan:
 
 
 def _submodule_folder(root: Path) -> Path | None:
-    """The submodule that holds the running package, found as init finds it."""
+    """The submodule that holds the running package, or None (also for an odd path)."""
     from specone.init import submodule_cli
 
-    return PACKAGE.parents[3] if submodule_cli(root) == CLI else None
-
-
-def _git(folder: Path, *args: str) -> str | None:
-    """One git read as text, or None when git fails."""
-    raw = secrets.git(folder, *args)
-    return raw if raw is None else raw.decode("utf-8", errors="replace")
+    if submodule_cli(root) != CLI:
+        return None
+    folder = PACKAGE.parents[3]
+    plain = PATH_RE.fullmatch(folder.relative_to(root.resolve()).as_posix())
+    return folder if plain else None
 
 
 def _config(folder: Path, *args: str) -> dict[str, str]:
     """Git config, the last value of each key; empty when git fails."""
-    text = _git(folder, "config", *args, "--null", "--list") or ""
+    text = os.fsdecode(secrets.git(folder, "config", *args, "--null", "--list") or b"")
     return {key: value for key, _, value in (e.partition("\n") for e in text.split("\0")) if key}
 
 
-def _submodule(project: Project, folder: Path) -> Plan:
-    root = project.root.resolve()
+def _submodule(root: Path, folder: Path) -> Plan:
     rel = folder.relative_to(root).as_posix()
-    if not PATH_RE.fullmatch(rel):
-        return Plan("submodule", refusal="the submodule's path has unusual characters")
     commit = shown(("git", "add", rel)) + ' && git commit -m "chore: update specone"'
     return Plan(
         "submodule",
         (("git", "submodule", "update", "--remote", "--", rel),),
         (f"check and commit it: `{commit}`", INIT.format(".specone/bin/specone ")),
         root,
-        refusal=_missing("git", project) or _submodule_problem(root, folder, rel),
+        refusal=_missing("git") or _submodule_problem(root, folder, rel),
     )
 
 
@@ -353,19 +348,24 @@ def _submodule_problem(root: Path, folder: Path, rel: str) -> str | None:
         for key, value in listed.items()
         if re.fullmatch(r"(?s)submodule\..+\.path", key) and value.rstrip("/") == rel
     ]
-    top = (_git(folder, "rev-parse", "--show-toplevel") or "").rstrip("\r\n")
+    top = secrets.git_text(folder, "rev-parse", "--show-toplevel")
     if len(keys) != 1 or not _same_folder(top, folder):
         return f"git does not know {rel} as one submodule"
-    # The clone's own config wins over .gitmodules.
-    used, key = listed | _config(root), keys[0]
-    urls = (used.get(f"{key}url", ""), _config(folder).get("remote.origin.url", ""))
-    if not all(REPO_RE.fullmatch(url) for url in urls) or used.get(f"{key}branch") != "dist":
+    used, key = listed | _config(root), keys[0]  # the clone's own config wins
+    # `remote -v` shows what git really fetches; a branch can name another remote.
+    remotes = (secrets.git_text(folder, "remote", "-v") or "").splitlines()
+    fetch = [line.split()[:2] for line in remotes if "(fetch)" in line]
+    names = {v for k, v in _config(folder).items() if re.fullmatch(r"(?s)branch\..+\.remote", k)}
+    names |= {name for name, _url in fetch}
+    urls = [used.get(f"{key}url", ""), *(url for _name, url in fetch)]
+    good = names == {"origin"} and len(fetch) == 1 and all(map(REPO_RE.fullmatch, urls))
+    good = good and used.get(f"{key}update", "checkout") == "checkout"
+    if not good or used.get(f"{key}branch") != "dist":
         return "the submodule does not follow the `dist` branch of visieai/specone"
-    if used.get(f"{key}update", "checkout") != "checkout":
-        return f"git's setting `{key}update` changes how the submodule is updated"
-    if _git(folder, "status", "--porcelain", "--untracked-files=normal") != "":
+    if secrets.git(folder, "status", "--porcelain", "--untracked-files=normal") != b"":
         return "the submodule has changed or untracked files"
-    head = (_git(folder, "rev-parse", "HEAD") or "none").strip()
-    if not (_git(root, "ls-files", "-s", "--", rel) or "").startswith(f"160000 {head} 0\t"):
+    head = secrets.git_text(folder, "rev-parse", "HEAD")
+    row = secrets.git_text(root, "ls-files", "-s", "--", rel) or ""
+    if not row.startswith(f"160000 {head} 0\t"):
         return "the submodule is at another commit than the one the project records"
     return None

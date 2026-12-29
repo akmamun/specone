@@ -39,7 +39,7 @@ specone is at 0.x, and every documented part is stable
   request and its reviews from GitHub through `gh`, with your `gh` login.
   `specone next` asks GitHub's releases API
   (`https://api.github.com/repos/visieai/specone/releases/latest`) for the
-  latest release at most once a day; it sends no project data (only the
+  latest release at most once a day (4 hours after a failure); it sends no project data (only the
   header `User-Agent: specone/<version>`) and stays silent on failure. Turn
   it off with `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false`; it
   is off in CI. `specone upgrade`, which only a person runs, asks the same
