@@ -554,6 +554,26 @@ class CodeNameAC06Test(unittest.TestCase):
         ps_call = call("PowerShell", self.folder, command="Select-String process.env app.js")
         self.assertEqual(hook(ps_call), "")
 
+    def test_GUARD_SHELL_AC06_code_name_at_the_end_of_a_sentence(self) -> None:
+        # PR 165 review: the Windows form of `process.env.` is `process.env`.
+        for command in (
+            'git commit -m "docs: use process.env."',
+            'echo "reads process.env."',
+            "echo 'uses import.meta.env...'",
+            "echo 'three names in process.env:'",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(hook(bash(command, self.folder)), "")
+        for command in ("cat prod.env.", "cat PROCESS.ENV.", "cat 'x/process.env.'"):
+            with self.subTest(command=command):
+                self.assertIn(REFUSED_FILE, reason(bash(command, self.folder)))
+        for name in ("process.env", "process.env."):
+            with self.subTest(name=name):
+                file = Path(self.folder, name)
+                file.write_text("x\n", encoding="utf-8")
+                self.assertIn(REFUSED_FILE, reason(bash("cat process.env.", self.folder)))
+                file.unlink()
+
     def test_GUARD_SHELL_AC06_real_env_files_stay_refused(self) -> None:
         for command in ("cat prod.env", "cat PROCESS.ENV", "cd sub && cat process.env"):
             with self.subTest(command=command):
@@ -582,7 +602,12 @@ class ReviewFixesSevenTest(unittest.TestCase):
     def test_GUARD_SHELL_AC06_code_name_only_at_the_end(self) -> None:
         # review F30: a code name in the middle of a word is not exempt.
         env = "." + "env"
-        for command in (f"cat 'a=process.env=/../{env}'", f"cat process.env=/../{env}"):
+        for command in (
+            f"cat 'a=process.env=/../{env}'",
+            f"cat process.env=/../{env}",
+            f"git show process.env:{env}",  # SECRETS-HARDEN-TWO review: a git ref, then a file
+            f"git show process.env.:{env}",
+        ):
             with self.subTest(command=command):
                 self.assertIn(REFUSED_FILE, reason(bash(command, self.folder)))
 

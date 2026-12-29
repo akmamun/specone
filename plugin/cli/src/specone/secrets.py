@@ -195,12 +195,19 @@ SECRET_VALUE_RE = re.compile("|".join(pattern for _kind, pattern in SECRET_VALUE
 # name is bounded and has no inner alternation, so matching stays linear on long
 # text (for example `key-key-...`); `_SECRET_NAME_RE` then checks that the name
 # has key, secret, token or password in it. The name stays, the value becomes `***`.
-SECRET_ASSIGN_RE = re.compile(r"""(?<![\w.-])([\w.-]{1,128})(\s*[:=]\s*)(["'])[^"'\r\n]{8,}\3""")
+# The separator may start with the name's closing quote: `"api_key": "..."`
+# (SECRETS-HARDEN-TWO-AC01).
+SECRET_ASSIGN_RE = re.compile(
+    r"""(?<![\w.-])([\w.-]{1,128})(["']?\s*[:=]\s*)(["'])[^"'\r\n]{8,}\3"""
+)
 _SECRET_NAME_RE = re.compile(r"(?i)key|secret|token|password")
 # An unquoted value of 8+ characters up to the next whitespace (CLI-FINDINGS-AC04):
 # `PASSWORD=<value>`, `password: <value>`. It never starts with a quote (the
 # quoted form above) or `*` (already masked). Bounded name, one greedy run: linear.
 SECRET_UNQUOTED_RE = re.compile(r"""(?<![\w.-])([\w.-]{1,128})(\s*[:=][ \t]*)([^\s"'*]\S{7,})""")
+# A `Bearer` token of 16+ token characters (SECRETS-HARDEN-TWO-AC02). Masking
+# only, not an audit kind.
+BEARER_RE = re.compile(r"(?i)\b(bearer[ \t]+)[A-Za-z0-9._~+/-]{16,}=*")
 
 
 # SECRET-MASK-AC01: more value forms, each with a bounded name and no nested
@@ -286,6 +293,7 @@ _MASK_PASSES: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], str] | str]
     (SECRET_VALUE_RE, "***"),
     (PRIVATE_KEY_OPEN_RE, _mask_open_key),
     (AUTH_HEADER_RE, r"\1***"),
+    (BEARER_RE, r"\1***"),
     (URL_PASSWORD_RE, r"\1***"),
     (SECRET_QUOTED_KEY_RE, _mask_quoted_key),
     (SECRET_XML_RE, _mask_xml),
@@ -500,14 +508,18 @@ def active(rules: SecretRules) -> Iterator[SecretRules]:
         The rules.
     """
     _ACTIVE.append(rules)
-    _FOLDER_REAL.clear()
-    _MATCHES.clear()
+    _clear_caches()
     try:
         yield rules
     finally:
         _ACTIVE.pop()
-        _FOLDER_REAL.clear()
-        _MATCHES.clear()
+        _clear_caches()
+
+
+def _clear_caches() -> None:
+    """Forgets what one command cached about files and git config."""
+    for cache in (_FOLDER_REAL, _MATCHES, _SHIELDS):
+        cache.clear()
 
 
 def current_rules() -> SecretRules:
@@ -903,6 +915,15 @@ def _specone_file(low: list[str], specs_dir: str) -> bool:
     return low[-1] in PROTECTED_NAMES and low[: len(folder)] == folder and len(low) > len(folder)
 
 
+def windows_name(part: str) -> str:
+    """A path part as Windows opens it (SECRETS-HARDEN-TWO-AC04).
+
+    The part up to its first `:` (an NTFS stream such as `::$DATA`), without
+    trailing dots and spaces; the part itself when that leaves nothing.
+    """
+    return part.split(":", 1)[0].rstrip(". ") or part
+
+
 def _plain_name(text: str) -> bool:
     """Whether the built-in list surely misses a path, decided from its text.
 
@@ -911,10 +932,13 @@ def _plain_name(text: str) -> bool:
     anywhere in the text; anything else takes the full match.
     """
     low = text.lower()
-    name = low.replace("\\", "/").rsplit("/", 1)[-1]
-    if name in ("", ".", "..") or name in _PATH_ENDS or _FOLDER_RE.search(low):
+    if _FOLDER_RE.search(low):
         return False
-    return not _name_hit(name)
+    name = low.replace("\\", "/").rsplit("/", 1)[-1]
+    for form in {name, windows_name(name)}:  # both: the Windows form only adds (AC04)
+        if form in ("", ".", "..") or form in _PATH_ENDS or _name_hit(form):
+            return False
+    return True
 
 
 def secret_match(
@@ -957,11 +981,28 @@ def _secret_match(path: str | os.PathLike[str], rules: SecretRules, allow: bool)
     parts, inside = _split(path, rules)
     if not parts:
         return None
+    # specone's own files are known by their name as written; the Windows form
+    # (SECRETS-HARDEN-TWO-AC04) is a second check, never a replacement.
+    own = (
+        bool(rules.entries)
+        and inside
+        and _specone_file([p.lower() for p in parts], rules.specs_dir)
+    )
+    hit = _parts_match(parts, inside, own, rules, allow)
+    windows = [windows_name(part) for part in parts]
+    if hit is None and windows != parts:
+        hit = _parts_match(windows, inside, own, rules, allow)
+    return hit
+
+
+def _parts_match(
+    parts: list[str], inside: bool, own: bool, rules: SecretRules, allow: bool
+) -> str | None:
+    """The secret file or path one form of a path's parts names, or None."""
     low = [part.lower() for part in parts]
     hit = _built_in(low, parts)
     if not rules.entries:
         return hit
-    own = inside and _specone_file(low, rules.specs_dir)
     joined = "/".join(low)
     for entry in rules.entries:
         if entry.allow:
@@ -1209,14 +1250,127 @@ def git(root: Path, *args: str) -> bytes | None:
 
 
 def _git(root: Path, *args: str) -> bytes | None:
-    """Runs git once (see `git`)."""
+    """Runs git once (see `git`); a read starts no program the repository names (AC05)."""
     program = find_program("git")
     if program is None:
         return None
-    result = run_quietly([program, "-c", "core.quotepath=off", *args], root)
+    argv = [program, "-c", "core.quotepath=off"]
+    checkout = args[:1] == ("switch",) or args[:2] == ("worktree", "add")
+    if checkout:  # the user asked for it: git runs as if typed by hand
+        argv += args
+        _SHIELDS.clear()  # the new branch may include other config
+    else:
+        shield = _git_shield(program, root)
+        if shield is None:
+            return None
+        argv += [*GIT_READ, *shield, *args]
+        verb = next((arg for arg in args if not arg.startswith("-")), "")
+        if shield and verb in ("status", "diff"):  # git in a submodule reads its own config
+            argv.insert(argv.index(verb, len(argv) - len(args)) + 1, "--ignore-submodules=dirty")
+    result = run_quietly(argv, root)
     if result is None or result[0] != 0:
         return None
     return result[1]
+
+
+# Every read (SECRETS-HARDEN-TWO-AC05): no file monitor, hooks folder or signature program.
+GIT_READ: tuple[str, ...] = (
+    "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
+    "-c", "log.showSignature=false",
+)  # fmt: skip
+_LFS_FILTER = {
+    "clean": ("git-lfs clean -- %f",),
+    "smudge": ("git-lfs smudge -- %f", "git-lfs smudge --skip -- %f"),
+    "process": ("git-lfs filter-process", "git-lfs filter-process --skip"),
+}
+"""What `git lfs install --local` writes; these run from a repository's own config too."""
+_LFS_COMMAND_RE = re.compile(r"\bgit\S*[- ]+lfs\b", re.IGNORECASE)
+_SHIELDS: dict[str, tuple[str, ...]] = {}
+"""The `-c` settings per folder, for one command: cleared by `active`."""
+
+
+def _git_shield(program: str, root: Path) -> tuple[str, ...] | None:
+    """The `-c` settings that turn off the repository's own filters and config hooks.
+
+    A filter command goes back to the user's own value, or to none; then
+    `required` goes off too, so git reads the file as it is. The config is
+    read once per command and folder. None when it cannot be read, or when
+    `-c` cannot turn a filter off (a name with `=`, or a `process` next to
+    the user's `clean`): then no git may run.
+    """
+    if str(root) in _SHIELDS:
+        return _SHIELDS[str(root)]
+    entries = _git_config(program, root)
+    if entries is None:
+        return None
+    filters: dict[str, tuple[bool, str]] = {}
+    users: dict[str, str] = {}
+    settings: dict[str, str] = {}
+    for own, key, value in entries:
+        section, _dot, rest = key.partition(".")
+        name, _dot, variable = rest.rpartition(".")
+        if section == "filter" and variable in _LFS_FILTER:
+            filters[key] = (own, value)
+            if not own:
+                users[key] = value
+        elif own and section == "hook":
+            settings[f"hook.{name}.enabled"] = "false"
+    # git-lfs starts the programs of `lfs.extension.<name>` itself, so no LFS filter runs.
+    extension = any(own and key.startswith("lfs.extension.") for own, key, _value in entries)
+    for key, (own, value) in filters.items():
+        name, _dot, variable = key.rpartition(".")
+        standard = name == "filter.lfs" and value in _LFS_FILTER[variable]
+        safe = users.get(key, "") if own and not standard else value
+        if extension and (name == "filter.lfs" or _LFS_COMMAND_RE.search(safe)):
+            safe = ""
+        elif own and variable == "process" and not safe and users.get(f"{name}.clean"):
+            return None  # git skips the user's `clean` once `process` is set, even empty
+        if safe != value:
+            settings[key] = safe
+            if not safe:
+                settings[f"{name}.required"] = "false"
+    if extension:  # also a user filter this git does not list (before 2.26)
+        settings |= {f"filter.lfs.{variable}": "" for variable in _LFS_FILTER}
+        settings["filter.lfs.required"] = "false"
+    if any("=" in key for key in settings):
+        return None
+    shield = tuple(part for key, value in settings.items() for part in ("-c", f"{key}={value}"))
+    _SHIELDS[str(root)] = shield
+    return shield
+
+
+def _git_config(program: str, root: Path) -> list[tuple[bool, str, str]] | None:
+    """Reads git's config, included files too: (the repository's own, key, value) in order.
+
+    Git before 2.26 has no `--show-scope`; then only the repository's own
+    config is read. `git config --list` starts no program.
+    """
+    if "GIT_CONFIG" in os.environ:  # only `git config` reads that file, so the list is wrong
+        return None
+    listing = [program, "config", "--list", "-z", "--includes"]
+    result = run_quietly([*listing, "--show-scope"], root)
+    scoped = result is not None and result[0] == 0
+    if not scoped:
+        result = run_quietly([*listing, "--local"], root)
+    if result is None or result[0] != 0:
+        return None
+    raw = result[1]
+    if not scoped:  # fails without a config of its own per work tree
+        extra = run_quietly([*listing, "--worktree"], root)
+        raw += extra[1] if extra is not None and extra[0] == 0 else b""
+    try:
+        parts = [os.fsdecode(part) for part in raw.split(b"\0")[:-1]]
+    except UnicodeDecodeError:  # Windows cannot pass such a name back to git
+        return None
+    scopes = parts[::2] if scoped else ["local"] * len(parts)
+    items = parts[1::2] if scoped else parts
+    if len(scopes) != len(items):
+        return None
+    pairs = [item.partition("\n") for item in items]
+    return [
+        (scope not in ("system", "global", "command"), key, value)
+        for scope, (key, _sep, value) in zip(scopes, pairs, strict=True)
+    ]
 
 
 def git_text(root: Path | None, *args: str) -> str | None:

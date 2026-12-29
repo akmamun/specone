@@ -7,8 +7,10 @@ forms; report security problems privately ([SECURITY.md](SECURITY.md)).
 
 ## Setup
 
-You need Python 3.11 or newer, git and make. The Node test seeds need
-Node 26 (CI sets it up, D0044); without `node` those tests are skipped.
+You need Python 3.11 or newer, git and make. Clone into a path without
+spaces: `make setup`, `make test` and `make check` stop in a path that has
+one. The Node test seeds need Node 22 or newer (CI uses Node 26, D0044 and
+D0062); without `node` those tests are skipped.
 
 ```sh
 git clone https://github.com/visieai/specone.git
@@ -344,6 +346,11 @@ DOCS-PLAIN-AC04 sentence rule fails on a sentence over 40 words, and prints
   `os-tests (macos-latest)`, then tags its merge commit on `main`: `git fetch origin && git tag
   vX.Y.Z <merge-sha> && git push origin vX.Y.Z` (D0058). Published tags are
   never deleted or moved.
+- The release workflow's `publish` job checks this first (DEV-PORTABLE-AC03):
+  it stops unless `os-tests (macos-latest)` passed in a run on `main` for the
+  tagged commit. It does not wait. When that run was cancelled or is not
+  finished, let it pass (re-run it if needed), then re-run the release
+  workflow.
 - The release workflow refuses a tag that is not on `main`
   (`scripts/dist.py check-main`) and runs `make check` and `make mass`
   before it publishes anything. In the repository settings, the owner set

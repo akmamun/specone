@@ -97,6 +97,11 @@ The detailed log of how 0.1.0 was built is in
   older specone release wrote, so an upgrade keeps the roles current
   without a warning; an edited role file is still kept, with the warning
   (CODEX-ROLE-UPGRADE).
+- Maintainers: `make setup`, `make test` and `make check` stop with one
+  message when the repository path has a space; the Node test seeds name
+  their test files with two double-quoted globs instead of a folder (D0062);
+  the release workflow publishes only after `os-tests (macos-latest)` passed
+  on `main` for the tagged commit (DEV-PORTABLE).
 - `make test-spec` also finds the eval tools' tests (`evals/*/tests`),
   `make check` runs the agent and A/B eval tests as a fifth job, `evals`,
   and the spec skill asks drafts of a guard or parser to name their
@@ -116,6 +121,9 @@ The detailed log of how 0.1.0 was built is in
   dirty check (SHARED-TREE).
 - A `\|` in a search pattern is no longer read as a Windows path and
   refused (GUARD-SHELL).
+- A failed `specone new` no longer leaves an empty spec folder that blocks
+  the ID; two `specone audit waive` runs at once keep both waivers; file
+  writes no longer set the process umask to 0 (FIX-BATCH-SIX).
 - The review Action maps a very large pull request in batches, so its job no
   longer fails on the system's command-line limit (PARTIAL-RUNS).
 - Open minor review findings closed: a lone PowerShell `=#` no longer hides code, init skips file links, the review summary notes text cut at an open key line, and docs, skill and knowledge slips (MINOR-CLEANUP).
@@ -130,7 +138,16 @@ The detailed log of how 0.1.0 was built is in
   `review.sarif` and the text the review Action sends: quoted JSON and YAML
   keys, XML elements, `Authorization` headers, passwords in URLs, private
   keys with no end line and secret-named environment variables. A test run
-  masks its whole output before it keeps the tail (SECRET-MASK).
+  masks its whole output before it keeps the tail (SECRET-MASK). `Bearer`
+  tokens are masked outside an `Authorization` header too
+  (SECRETS-HARDEN-TWO).
+- The secret-file check catches the Windows forms that open a secret file:
+  an NTFS stream (`.env::$DATA`) and trailing dots or spaces (`server.pem.`)
+  (SECRETS-HARDEN-TWO).
+- When specone reads a repository with git, it starts no file monitor,
+  filter, hook or signature program that the repository's own git config
+  names. Your own filters and the standard Git LFS commands still run
+  (SECRETS-HARDEN-TWO).
 - The built-in secret list grows from 45 to 55 patterns, including
   `*.env`, `.dev.vars`, `local.settings.json`, Google application default
   credentials and `.codex/auth.json`; allow a harmless file with `!<path>`

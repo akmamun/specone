@@ -957,7 +957,7 @@ class ScenarioTest(unittest.TestCase):
         self.assertEqual(
             {k: package["scripts"][k] for k in ("test", "lint", "typecheck")},
             {
-                "test": "node --test src/todos/",
+                "test": 'node --test "src/todos/**/*.test.js" "src/todos/**/*_test.js"',
                 "lint": "node scripts/lint-todos.mjs",
                 "typecheck": "node --check src/todos/important.js",
             },
@@ -982,7 +982,7 @@ class SeedNodeTest(unittest.TestCase):
             shutil.copytree(SEEDS / seed, tmp, dirs_exist_ok=True)
         codes = []
         for argv in (
-            ["--test", "src/todos/"],
+            ["--test", "src/todos/**/*.test.js", "src/todos/**/*_test.js"],
             ["scripts/lint-todos.mjs"],
             ["--check", "src/todos/important.js"],
         ):

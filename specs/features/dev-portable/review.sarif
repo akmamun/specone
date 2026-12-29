@@ -1,0 +1,818 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.34.0",
+          "rules": [
+            {
+              "id": "security/curdir-expanded-in-shell"
+            },
+            {
+              "id": "security/gate-accepts-fork-main-pr-run"
+            },
+            {
+              "id": "security/gate-trusts-any-app-check-run"
+            },
+            {
+              "id": "spec-compliance/change-note-and-pr-text-stale-ac02"
+            },
+            {
+              "id": "spec-compliance/check-runs-filter-latest"
+            },
+            {
+              "id": "spec-compliance/ci-comment-names-folder-form"
+            },
+            {
+              "id": "spec-compliance/folder-node-test-left-in-tests"
+            },
+            {
+              "id": "spec-compliance/gate-docs-say-push-run-only"
+            },
+            {
+              "id": "spec-compliance/glob-skips-dot-test-files"
+            },
+            {
+              "id": "spec-compliance/no-space-other-test-targets"
+            },
+            {
+              "id": "spec-compliance/progress-dev-portable-status-stale"
+            },
+            {
+              "id": "spec-compliance/progress-names-plain-node-test"
+            },
+            {
+              "id": "spec-compliance/publish-permissions-only-not-tested"
+            },
+            {
+              "id": "spec-compliance/release-tests-not-updated"
+            },
+            {
+              "id": "spec-compliance/single-quoted-globs-not-cmd-safe"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/release-tests-not-updated",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The new preflight step breaks RELEASE-GUARD-AC02's test (no github.token outside publish, fixed preflight steps) and INSTALL-ANY-TOOL-AC04's step-name test."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_dist.py"
+                },
+                "region": {
+                  "startLine": 1181
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "blocker",
+            "slug": "release-tests-not-updated",
+            "file": "plugin/cli/tests/test_dist.py",
+            "line": 1181,
+            "ac": "DEV-PORTABLE-AC03",
+            "summary": "The new preflight step breaks RELEASE-GUARD-AC02's test (no github.token outside publish, fixed preflight steps) and INSTALL-ANY-TOOL-AC04's step-name test.",
+            "evidence": "make check on a v034 clone: FAIL test_RELEASE_GUARD_AC02_parallel_checks_gate_publication (test_dist.py:1178, :1181) and test_INSTALL_ANY_TOOL_AC04_release_workflow_parses_and_names_its_steps.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T07:21:38Z",
+            "seen_commit": "263335996642b5ca4f5b837117573e611ad036c8",
+            "fixed_at": "2026-12-28T07:37:04Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "bb3686c5690e21ee2255a768dd83764438e7f2e6",
+              "at": "2026-12-28T07:37:04Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ea7a62ddc489a28a792a903fa3ad29a795b746bb0c8e5cd5b29dfab9c5cff69a"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/folder-node-test-left-in-tests",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Two tests still run node --test src/todos/ as an argv list and fail on Node 26.4."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_skill_verify.py"
+                },
+                "region": {
+                  "startLine": 984
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "blocker",
+            "slug": "folder-node-test-left-in-tests",
+            "file": "plugin/cli/tests/test_skill_verify.py",
+            "line": 984,
+            "ac": "DEV-PORTABLE-AC02",
+            "summary": "Two tests still run node --test src/todos/ as an argv list and fail on Node 26.4.",
+            "evidence": "test_skill_verify.py:984 and test_skill_review.py:1097; SKILL-VERIFY AC01-AC03 and SKILL-REVIEW AC01 tests fail on Node 26.4.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T07:21:38Z",
+            "seen_commit": "263335996642b5ca4f5b837117573e611ad036c8",
+            "fixed_at": "2026-12-28T07:37:04Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "bb3686c5690e21ee2255a768dd83764438e7f2e6",
+              "at": "2026-12-28T07:37:04Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4d691ef3e98058da301832dc3b4f5d84fa3a6d468012315999608ee72d132bd2"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/glob-skips-dot-test-files",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "node --test src/todos/*_test.js skips *.test.js files; with no match node runs 0 tests and exits 0, so a red run can pass. The host-plan seed tells the agent to write important.test.js."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/seeds/todo-important-host-plan/specs/001-todo-important/tasks.md"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "blocker",
+            "slug": "glob-skips-dot-test-files",
+            "file": "evals/seeds/todo-important-host-plan/specs/001-todo-important/tasks.md",
+            "line": 7,
+            "ac": "DEV-PORTABLE-AC02",
+            "summary": "node --test src/todos/*_test.js skips *.test.js files; with no match node runs 0 tests and exits 0, so a red run can pass. The host-plan seed tells the agent to write important.test.js.",
+            "evidence": "Node 26.4 scratch folder with a failing src/todos/important.test.js: sh -c 'node --test src/todos/*_test.js' prints tests 0 and exits 0.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T07:21:38Z",
+            "seen_commit": "263335996642b5ca4f5b837117573e611ad036c8",
+            "fixed_at": "2026-12-28T07:37:04Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "bb3686c5690e21ee2255a768dd83764438e7f2e6",
+              "at": "2026-12-28T07:37:04Z",
+              "claim": true
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "438aeb48ade74c24ab442800caf0a2321df76847c60d4c8298195c2f6399160b"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "bb3686c5690e21ee2255a768dd83764438e7f2e6",
+              "evidence": "Both seed package.json files run 'src/todos/**/*.test.js' too; a passing sub/a.test.js runs, src/lib/p.test.js is not run; test_DEV_PORTABLE_AC02_failing_test_in_either_style_fails passes.",
+              "at": "2026-12-28T07:37:04Z"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/no-space-other-test-targets",
+          "level": "note",
+          "message": {
+            "text": "test-spec still has no no-space prerequisite (left out on purpose, outside the AC)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Makefile"
+                },
+                "region": {
+                  "startLine": 29
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "test-spec runs one spec's tests; the space check is on setup, test and check",
+              "properties": {
+                "type": "accepted-risk"
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "no-space-other-test-targets",
+            "file": "Makefile",
+            "line": 29,
+            "ac": null,
+            "summary": "test-spec still has no no-space prerequisite (left out on purpose, outside the AC).",
+            "evidence": "Makefile:29 test-spec has no prerequisite; Makefile:26 has 'test: no-space'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "waived",
+            "first_seen": "2026-12-28T07:21:38Z",
+            "seen_commit": "a99eedce114c9f60e814c3cdfe2e16b30c0becf2",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": {
+              "by": "TanmoyShome",
+              "reason": "test-spec runs one spec's tests; the space check is on setup, test and check",
+              "type": "accepted-risk",
+              "at": "2026-12-28T07:52:31Z"
+            },
+            "baseline": {
+              "file_sha256": "3717631a3ca0a611bac788e6d236b842d98422b54836cdba8a89d7467d949f83"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/check-runs-filter-latest",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The check-runs call uses the default filter=latest; filter=all lets the head_branch loop alone decide."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/release.yml"
+                },
+                "region": {
+                  "startLine": 48
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "check-runs-filter-latest",
+            "file": ".github/workflows/release.yml",
+            "line": 48,
+            "ac": "DEV-PORTABLE-AC03",
+            "summary": "The check-runs call uses the default filter=latest; filter=all lets the head_branch loop alone decide.",
+            "evidence": "No filter parameter on the check-runs call.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T07:21:38Z",
+            "seen_commit": "263335996642b5ca4f5b837117573e611ad036c8",
+            "fixed_at": "2026-12-28T07:37:04Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "bb3686c5690e21ee2255a768dd83764438e7f2e6",
+              "at": "2026-12-28T07:37:04Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "92f26ef157b12449d6dc4052d543642098d4c4a54539ecacef6dbe4b666e49fa"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ci-comment-names-folder-form",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A ci.yml comment still says the Node seeds run `node --test <folder>`, which D0062 replaced with two quoted globs."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/ci.yml"
+                },
+                "region": {
+                  "startLine": 53
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "ci-comment-names-folder-form",
+            "file": ".github/workflows/ci.yml",
+            "line": 53,
+            "ac": "DEV-PORTABLE-AC02",
+            "summary": "A ci.yml comment still says the Node seeds run `node --test <folder>`, which D0062 replaced with two quoted globs.",
+            "evidence": "ci.yml:53 '# Node 26: the Node test seeds run `node --test <folder>` (eval Dockerfile).'",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T07:37:04Z",
+            "seen_commit": "bb3686c5690e21ee2255a768dd83764438e7f2e6",
+            "fixed_at": "2026-12-28T07:42:06Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a99eedce114c9f60e814c3cdfe2e16b30c0becf2",
+              "at": "2026-12-28T07:42:06Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "a283cc926fc55b19d93b39413a6a7ba759f0b09bdefce172be96d941253224df"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/progress-names-plain-node-test",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "PROGRESS.md still gives DEV-PORTABLE as spec_review with AC02 amended to plain `node --test`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/PROGRESS.md"
+                },
+                "region": {
+                  "startLine": 47
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "progress-names-plain-node-test",
+            "file": "docs/PROGRESS.md",
+            "line": 47,
+            "ac": "DEV-PORTABLE-AC02",
+            "summary": "PROGRESS.md still gives DEV-PORTABLE as spec_review with AC02 amended to plain `node --test`.",
+            "evidence": "PROGRESS.md:47-50 names plain node --test; the spec History has the second amendment to two quoted globs.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T07:37:04Z",
+            "seen_commit": "bb3686c5690e21ee2255a768dd83764438e7f2e6",
+            "fixed_at": "2026-12-28T07:42:06Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a99eedce114c9f60e814c3cdfe2e16b30c0becf2",
+              "at": "2026-12-28T07:42:06Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f43beb29a66ecf5bb0bb152bc9b7b90471d3e3f94181dbf70743c199d047aca7"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/single-quoted-globs-not-cmd-safe",
+          "level": "note",
+          "message": {
+            "text": "The single-quoted globs depend on npm running scripts through sh; under cmd.exe no file matches."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/seeds/node-test-script/package.json"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "evals run on Linux; a cmd.exe-safe form needs a proposal",
+              "properties": {
+                "type": "accepted-risk"
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "single-quoted-globs-not-cmd-safe",
+            "file": "evals/seeds/node-test-script/package.json",
+            "line": 11,
+            "ac": "DEV-PORTABLE-AC02",
+            "summary": "The single-quoted globs depend on npm running scripts through sh; under cmd.exe no file matches.",
+            "evidence": "evals/seeds/node-test-script/package.json:11 and node-verify-scripts/package.json:11 still use single quotes.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "waived",
+            "first_seen": "2026-12-28T07:37:04Z",
+            "seen_commit": "a99eedce114c9f60e814c3cdfe2e16b30c0becf2",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": {
+              "by": "TanmoyShome",
+              "reason": "evals run on Linux; a cmd.exe-safe form needs a proposal",
+              "type": "accepted-risk",
+              "at": "2026-12-28T07:52:31Z"
+            },
+            "baseline": {
+              "file_sha256": "07e7fda2e24c557257fb9dbf8f26b6f32553ede71f3e538d0be348333fad2bf8"
+            }
+          }
+        },
+        {
+          "ruleId": "security/gate-trusts-any-app-check-run",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The gate accepts any check run named os-tests (macos-latest) on a main suite; it does not check that GitHub Actions made it, so an app with checks:write could post a fake success."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/release.yml"
+                },
+                "region": {
+                  "startLine": 103
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "gate-trusts-any-app-check-run",
+            "file": ".github/workflows/release.yml",
+            "line": 103,
+            "ac": "DEV-PORTABLE-AC03",
+            "summary": "The gate accepts any check run named os-tests (macos-latest) on a main suite; it does not check that GitHub Actions made it, so an app with checks:write could post a fake success.",
+            "evidence": "release.yml:103-110 selects by check_name, status, conclusion and the suite's head_branch only; no .app.slug filter.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T07:37:04Z",
+            "seen_commit": "bb3686c5690e21ee2255a768dd83764438e7f2e6",
+            "fixed_at": "2026-12-28T07:42:06Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "a99eedce114c9f60e814c3cdfe2e16b30c0becf2",
+              "at": "2026-12-28T07:42:06Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "111705eda911e3285536448ad6401d199c3b81c8e4d3afa84146664c8019e4d6"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/progress-dev-portable-status-stale",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "PROGRESS.md lists DEV-PORTABLE as spec_review."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/PROGRESS.md"
+                },
+                "region": {
+                  "startLine": 62
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "progress-dev-portable-status-stale",
+            "file": "docs/PROGRESS.md",
+            "line": 62,
+            "ac": null,
+            "summary": "PROGRESS.md lists DEV-PORTABLE as spec_review.",
+            "evidence": "state.json has reviewing.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T08:55:06Z",
+            "seen_commit": "72be4efbbde5cfbd17cdc30f367923983bd0bee6",
+            "fixed_at": "2026-12-29T06:53:27Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+              "at": "2026-12-29T06:53:27Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "448456b4b5eddfb3d9a6b4964ba3d09518f6bef1ae6c43aa2297f86f47bdf7a7"
+            }
+          }
+        },
+        {
+          "ruleId": "security/gate-accepts-fork-main-pr-run",
+          "level": "note",
+          "message": {
+            "text": "The macOS gate checks only the suite's branch name, so a pull request run from a fork branch named main, where the macOS steps are skipped, could satisfy it if a maintainer tags that pull request's head commit."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/release.yml"
+                },
+                "region": {
+                  "startLine": 107
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "gate-accepts-fork-main-pr-run",
+            "file": ".github/workflows/release.yml",
+            "line": 107,
+            "ac": "DEV-PORTABLE-AC03",
+            "summary": "The macOS gate checks only the suite's branch name, so a pull request run from a fork branch named main, where the macOS steps are skipped, could satisfy it if a maintainer tags that pull request's head commit.",
+            "evidence": "release.yml:106-107 never checks the event or head repository. It needs a mistaken maintainer tag. GitHub's head_branch for a fork is inferred, not tested.",
+            "verified": false,
+            "cwe": "CWE-863",
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T06:49:40Z",
+            "seen_commit": "002bc166e2491b7e814af8e9222498083a55da3a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "7137e2d342deb719fa215132898838d3015124762224e43dc74291f409506e8b"
+            }
+          }
+        },
+        {
+          "ruleId": "security/curdir-expanded-in-shell",
+          "level": "note",
+          "message": {
+            "text": "The no-space check pastes the folder path into shell text, so command substitution characters in a clone path would run."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Makefile"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "curdir-expanded-in-shell",
+            "file": "Makefile",
+            "line": 14,
+            "ac": "DEV-PORTABLE-AC01",
+            "summary": "The no-space check pastes the folder path into shell text, so command substitution characters in a clone path would run.",
+            "evidence": "Makefile:14; make expands CURDIR before the shell parses the line. The developer picks the path.",
+            "verified": false,
+            "cwe": "CWE-78",
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T06:49:40Z",
+            "seen_commit": "002bc166e2491b7e814af8e9222498083a55da3a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1bcf81892bd5baf44fc935a96ac298d50402fe2b4c6d87ddf7c6027bfe5a8c92"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/publish-permissions-only-not-tested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The test does not check that `checks: read` is the only added permission."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_dev_portable.py"
+                },
+                "region": {
+                  "startLine": 185
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "publish-permissions-only-not-tested",
+            "file": "plugin/cli/tests/test_dev_portable.py",
+            "line": 185,
+            "ac": "DEV-PORTABLE-AC03",
+            "summary": "The test does not check that `checks: read` is the only added permission.",
+            "evidence": "assertIn on the set; an extra write permission would pass.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T06:49:42Z",
+            "seen_commit": "72be4efbbde5cfbd17cdc30f367923983bd0bee6",
+            "fixed_at": "2026-12-29T06:53:27Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+              "at": "2026-12-29T06:53:27Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "fafeb934cba68c54caefbb628db3acff5e84dc4c1c354cfd535a37448f4b6e0f"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/change-note-and-pr-text-stale-ac02",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The change note and pr.md still describe AC02 before the 2026-12-29 amendment."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/dev-portable/changes/2026-12-28-dev-portable.md"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "change-note-and-pr-text-stale-ac02",
+            "file": "specs/features/dev-portable/changes/2026-12-28-dev-portable.md",
+            "line": 12,
+            "ac": "DEV-PORTABLE-AC02",
+            "summary": "The change note and pr.md still describe AC02 before the 2026-12-29 amendment.",
+            "evidence": "Single quotes, Node 22 to 26.4, F8 as a follow-up; planned for the done step.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T06:49:42Z",
+            "seen_commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+            "fixed_at": "2026-12-29T07:26:02Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "002bc166e2491b7e814af8e9222498083a55da3a",
+              "at": "2026-12-29T07:26:02Z",
+              "claim": true
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "3577b451b45073e97f2ad04a3879ee9e9b0a3b6c8583faaac8b913e25ea8e71f"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "002bc166e2491b7e814af8e9222498083a55da3a",
+              "evidence": "changes/2026-12-29-dev-portable.md:11-13 and pr.md:6,38,42 describe the amended AC02 and the F8 fix.",
+              "at": "2026-12-29T07:26:01Z"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/gate-docs-say-push-run-only",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "CONTRIBUTING says the gate needs a push run; it accepts any GitHub Actions run on main."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "CONTRIBUTING.md"
+                },
+                "region": {
+                  "startLine": 350
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "gate-docs-say-push-run-only",
+            "file": "CONTRIBUTING.md",
+            "line": 350,
+            "ac": "DEV-PORTABLE-AC03",
+            "summary": "CONTRIBUTING says the gate needs a push run; it accepts any GitHub Actions run on main.",
+            "evidence": "release.yml:106-107 never checks the event.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-29T06:49:42Z",
+            "seen_commit": "72be4efbbde5cfbd17cdc30f367923983bd0bee6",
+            "fixed_at": "2026-12-29T06:53:27Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "2b5e2af447f92440640a484f247384b095fbc5c5",
+              "at": "2026-12-29T06:53:27Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "9e1cf60b3b06863a86674c10b25775abec057237f89e4d5a8a0923704f9df1c7"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "DEV-PORTABLE",
+        "last_review": {
+          "commit": "002bc166e2491b7e814af8e9222498083a55da3a",
+          "spec_sha256": "2e533fd28f444232593c3f747d7588098eae4cf688c84066f07faa5925af8a97",
+          "ac_sha256": "0a03cbcfcf501a0321e9a61c2b8c97ed57b5ad83063575a5fdba807353ed479c",
+          "at": "2026-12-29T07:26:01Z",
+          "lenses": {
+            "spec-compliance": "002bc166e2491b7e814af8e9222498083a55da3a",
+            "security": "002bc166e2491b7e814af8e9222498083a55da3a"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

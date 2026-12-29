@@ -113,10 +113,15 @@ SECRET_VALUE_RE = re.compile(
 
 # A quoted value of 8+ characters assigned to a name whose name has key,
 # secret, token or password in it; the name stays, the value becomes `***`.
-SECRET_ASSIGN_RE = re.compile(r"""(?<![\w.-])([\w.-]{1,128})(\s*[:=]\s*)(["'])[^"'\r\n]{8,}\3""")
+# The separator may start with the name's closing quote: `"api_key": "..."`.
+SECRET_ASSIGN_RE = re.compile(
+    r"""(?<![\w.-])([\w.-]{1,128})(["']?\s*[:=]\s*)(["'])[^"'\r\n]{8,}\3"""
+)
 _SECRET_NAME_RE = re.compile(r"(?i)key|secret|token|password")
 # An unquoted value of 8+ characters up to the next whitespace.
 SECRET_UNQUOTED_RE = re.compile(r"""(?<![\w.-])([\w.-]{1,128})(\s*[:=][ \t]*)([^\s"'*]\S{7,})""")
+# A `Bearer` token (the CLI's rule, SECRETS-HARDEN-TWO-AC02).
+BEARER_RE = re.compile(r"(?i)\b(bearer[ \t]+)[A-Za-z0-9._~+/-]{16,}=*")
 
 
 # SECRET-MASK-AC01: more value forms, each with a bounded name and no nested
@@ -201,6 +206,7 @@ _MASK_PASSES: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], str] | str]
     (SECRET_VALUE_RE, "***"),
     (PRIVATE_KEY_OPEN_RE, _mask_open_key),
     (AUTH_HEADER_RE, r"\1***"),
+    (BEARER_RE, r"\1***"),
     (URL_PASSWORD_RE, r"\1***"),
     (SECRET_QUOTED_KEY_RE, _mask_quoted_key),
     (SECRET_XML_RE, _mask_xml),
@@ -512,6 +518,11 @@ def _specone_file(low: list[str]) -> bool:
     )
 
 
+def _windows_name(part: str) -> str:
+    """A path part as Windows opens it: up to the first `:`, no trailing dots or spaces."""
+    return part.split(":", 1)[0].rstrip(". ") or part
+
+
 def is_secret(path: str) -> bool:
     """Tells whether a file is on the secret list (the CLI's rules, SECRET-LIST-AC07).
 
@@ -524,6 +535,9 @@ def is_secret(path: str) -> bool:
     low = [part.lower() for part in path.replace("\\", "/").split("/") if part not in ("", ".")]
     if not low:
         return False
-    if _built_in(low):
+    windows = [_windows_name(part) for part in low]  # a second check, never a replacement
+    forms = [low] if windows == low else [low, windows]
+    if any(_built_in(form) for form in forms):
         return True
-    return not _specone_file(low) and any(_entry_hit(entry, low) for entry in _ENTRIES)
+    own = _specone_file(low)  # specone's own files: by the name as written
+    return not own and any(_entry_hit(entry, form) for entry in _ENTRIES for form in forms)

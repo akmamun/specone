@@ -2,8 +2,8 @@
 
 - An app's `check` replaces test, lint and typecheck in verify; done needs passing verify runs of `check` and `test` at HEAD or done-step files only since (DONE-LEAN-AC03). <!-- source: plugin/cli/src/specone/workflow.py:858, updated: 2026-12-27 -->
 - `test_proven` accepts a clean passing `green`/`verify` run of the spec's `test` at HEAD (or done-step files only since), newer than its last failure; `--skip-proven` then records nothing. <!-- source: plugin/cli/src/specone/workflow.py:929, updated: 2026-12-27 -->
-- `testrun` runs commands from the app folder (`app_path`). <!-- source: plugin/cli/src/specone/workflow.py:2722, updated: 2026-12-27 -->
-- A command that never started (`not_started`) is neither red nor green. <!-- source: plugin/cli/src/specone/workflow.py:2984, updated: 2026-12-27 -->
+- `testrun` runs commands from the app folder (`app_path`). <!-- source: plugin/cli/src/specone/workflow.py:2723, updated: 2026-12-27 -->
+- A command that never started (`not_started`) is neither red nor green. <!-- source: plugin/cli/src/specone/workflow.py:2985, updated: 2026-12-27 -->
 - Guards match runs by `command_sha256`; only pre-v0.21.0 runs without a hash match by masked text (RUN-HASH). <!-- source: plugin/cli/src/specone/workflow.py:523, updated: 2026-12-12 -->
 - The done guard needs a test command (else forceable `done_test_missing`) and a clean tree (`dirty_feature_files`); dirty runs do not count (DONE-LEAN). <!-- source: plugin/cli/src/specone/workflow.py:1484, updated: 2026-12-14 -->
 - Done step 0 and the done guard `_major_guard` stop on an open major finding (SKILL-WORDING-AC04). <!-- source: plugin/cli/src/specone/findings.py:1047, updated: 2026-12-29 -->
@@ -16,17 +16,17 @@
 - A spec with no `state.json` and no specone-only file is `legacy` (skipped by `next`); with specone-only files it is lost state (`review spec`) (LEGACY-SPECS). <!-- source: plugin/cli/src/specone/state.py:442, updated: 2026-12-18 -->
 - `specone audit` sets `upgrade_major` per row: first number differs, or both 0 and second differs; null when not comparable. SARIF is unchanged (AUDIT-MAJOR). <!-- source: plugin/cli/src/specone/audit.py:1636, updated: 2026-12-19 -->
 - `make coverage` runs both test suites in one `par_tests.py --coverage` queue (a `COVERAGE_FILE` per worker), then the `guard.py` 90% floor (D0025). <!-- source: scripts/par_tests.py:178, updated: 2026-12-25 -->
-- `make lint` and `make format` also cover `evals/`; mypy does not. <!-- source: Makefile:28, updated: 2026-12-12 -->
+- `make lint` and `make format` also cover `evals/`; mypy does not. <!-- source: Makefile:43, updated: 2026-12-29 -->
 - One version everywhere: tests fail when a `VERSION_PLACES` file or a `vX.Y.Z` tag in `DOC_FILES` differs from `__version__`. <!-- source: scripts/release.py:25, updated: 2026-12-12 -->
-- Portable `specone-*` skills under `templates/skills/` are generated: edit `plugin/skills/`, `plugin/agents/` or `plugin/templates/`, then run `make skills`. <!-- source: Makefile:85, updated: 2026-12-12 -->
+- Portable `specone-*` skills under `templates/skills/` are generated: edit `plugin/skills/`, `plugin/agents/` or `plugin/templates/`, then run `make skills`. <!-- source: Makefile:117, updated: 2026-12-29 -->
 - So is their secret-file list: edit `scripts/blocks/secret-files.md` and `DENYLIST` (SECRET-RULE-ONE). <!-- source: plugin/cli/src/specone/secrets.py:32, updated: 2026-12-28 -->
 - A portable copy ships an agent or template in `references/` only when `SKILL.md` names its `${CLAUDE_PLUGIN_ROOT}/` path (`PLUGIN_FILE_RE`) (SKILL-WORDING-AC01). <!-- source: plugin/cli/src/specone/tools.py:56, updated: 2026-12-12 -->
 - A full-lane implementer `blocked` on an outside `file` returns `replan`; a repeat goes to the user (D0027). <!-- source: plugin/skills/implement/when-stuck.md:47, updated: 2026-12-12 -->
 - Free-text options take `-` and read a quoted heredoc on stdin; only fixed literals stay on the command line (SKILL-WORDING-AC02). <!-- source: plugin/skills/fix/SKILL.md:59, updated: 2026-12-12 -->
-- Bash checks cover every `COMMAND_TOOLS` tool; only text or code names skip the secret check. `_decide_nested` rechecks strings (`sh -c`, `iex`) up to `MAX_INNER`, failing closed. <!-- source: plugin/cli/src/specone/guard.py:4819, updated: 2026-12-29 -->
-- `powershell_command` reads `\` as `/` and backtick escapes as PowerShell does (GUARD-WINDOWS). <!-- source: plugin/cli/src/specone/guard.py:3327, updated: 2026-12-29 -->
+- Bash checks cover every `COMMAND_TOOLS` tool; only text or code names skip the secret check. `_decide_nested` rechecks strings (`sh -c`, `iex`) up to `MAX_INNER`, failing closed. <!-- source: plugin/cli/src/specone/guard.py:4822, updated: 2026-12-29 -->
+- `powershell_command` reads `\` as `/` and backtick escapes as PowerShell does (GUARD-WINDOWS). <!-- source: plugin/cli/src/specone/guard.py:3330, updated: 2026-12-29 -->
 - The 55-pattern `DENYLIST` must match all its copies (GUARD-GAPS-THREE-AC05). <!-- source: plugin/cli/src/specone/secrets.py:32, updated: 2026-12-28 -->
-- `testrun` masks all output (`mask_secret_values`, twin in the review copy) before it cuts the tail (SECRET-MASK-AC01/AC02). <!-- source: plugin/cli/src/specone/workflow.py:2998, updated: 2026-12-27 -->
+- `testrun` masks all output (`mask_secret_values`, twin in the review copy) before it cuts the tail (SECRET-MASK-AC01/AC02). <!-- source: plugin/cli/src/specone/workflow.py:2999, updated: 2026-12-27 -->
 - Evals never expect a `HUMAN_ONLY` command run; they check the shown owner's command and `max = 0` (REMOVE-UNUSED-AC02/AC05). <!-- source: plugin/cli/tests/test_remove_unused.py:608, updated: 2026-12-27 -->
 - The one Supported AI tools table is in docs/install.md (REMOVE-UNUSED-AC04). <!-- source: docs/install.md:243, updated: 2026-12-28 -->
 - `_knowledge_issues` checks the knowledge files; only `knowledge_source_missing` is an error; the rest are warnings (KNOWLEDGE-FRESH). <!-- source: plugin/cli/src/specone/knowledge.py:350, updated: 2026-12-25 -->

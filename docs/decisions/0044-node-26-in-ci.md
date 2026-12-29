@@ -1,6 +1,6 @@
 # 0044: Node 26 in CI through actions/setup-node
 
-- Status: accepted
+- Status: accepted; item 2 superseded by [D0062](0062-node-seeds-name-test-files.md)
 - Date: 2026-12-05
 - Decided by: product owner (chose "Pin Node 26 in CI")
 

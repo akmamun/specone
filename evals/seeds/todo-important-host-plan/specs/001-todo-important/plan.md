@@ -11,4 +11,4 @@ Add `src/todos/important.js` with `markImportant(todo)` and
 
 ## Technical Context
 
-**Language/Version**: Node 22+ | **Testing**: `node --test src/todos/`
+**Language/Version**: Node 22+ | **Testing**: `node --test "src/todos/**/*.test.js" "src/todos/**/*_test.js"`
