@@ -418,9 +418,9 @@ which drop local changes, still work.
     A heredoc that goes through another program first (`cat <<'EOF' | bash`)
     is not read. Refused too are PowerShell string code
     (`Invoke-Expression`, `iex`, `&` and `powershell -Command` with literal
-    pieces), .NET file writes (`[IO.File]::WriteAllText` and its kin) and
-    raw HTTP approvals (a pull request review with the event `APPROVE`, sent
-    by `curl`, `wget` or any other program). Two readings are strict on
+    pieces) and .NET file writes (`[IO.File]::WriteAllText` and its kin).
+    So are raw HTTP approvals (a pull request review with the event `APPROVE`,
+    sent by `curl`, `wget` or any other program). Two readings are strict on
     purpose. A word that ends in a code name such as `process.env` is read
     as a secret file when a file named by the whole word, or by its part
     after `=`, exists in the call's working folder. After a wrapper such as
