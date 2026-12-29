@@ -435,7 +435,10 @@ which drop local changes, still work.
     rollback from a revision whose path starts with `:` (git pathspec
     magic), or with `--icase-pathspecs` or `GIT_ICASE_PATHSPECS` set, is
     refused, whatever it selects. Also not checked: a patch the guard cannot read (a patch file outside the
-    project, over 1 MB, or made by a command). In `relative` mode the
+    project, over 1 MB, or made by a command). Not caught on
+    a proof file: a name in a variable (`F=<file>; echo x >
+    "$F"`), `yq -i`, `awk -i inplace`, `sponge`, `curl -o`, `wget -O`, `sort -o`,
+    `find -delete`, `unlink`, `shred` and `prettier --write`. In `relative` mode the
     launcher runs specone code inside the project, such as a `tools/specone`
     submodule; the guard does not protect that code, so an agent that
     changes it changes the guard in Codex, Copilot CLI and Gemini CLI. In
@@ -679,6 +682,11 @@ These gaps remain. Each one has a control that holds when the tool does not.
   folders, is allowed, so `chmod 000` can stop Codex or Gemini CLI from
   loading the specone hook. The pull request diff and `specone init` (which
   adds the hook again) are the control.
+- The guard reads `chmod` and `patch` after `sudo`, `doas`, `env`, `time`,
+  `command` and `nohup`, but not in `find -exec chmod`, `busybox chmod` or
+  `busybox patch`. It also misses `xargs chmod` when the file name comes from
+  standard input, and `git checkout` or `git restore` with
+  `--pathspec-from-file`. The pull request diff is the control.
 - `chmod` on a folder that holds the launcher or `.github/hooks/specone.json`
   (such as `.github/hooks`) is allowed; only `chmod` on those
   files and on `.specone/bin/` is refused. `ls -ld` shows a changed mode.

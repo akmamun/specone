@@ -158,6 +158,12 @@ The detailed log of how 0.1.0 was built is in
   simple command, and a successful approve or waive ends with
   `Next: tell your agent "continue <IDs>"` (GUARD-HINT).
 
+- The guard refuses a proof-file rollback with every source flag git takes
+  (`git restore -Ws <rev>`, `--sour=<rev>`), reads `chmod` and `patch`
+  behind `sudo`, `env`, `time`, `command` and `nohup`, and refuses a very
+  long run of folder changes as too complex instead of running past the
+  hook's time limit (GUARD-SELF, GUARD-SHELL).
+
 ### Evals
 
 Built dist from 858cfdd2c209, 1 run per scenario, a failed scenario run once more, model main.

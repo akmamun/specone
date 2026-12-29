@@ -14,6 +14,7 @@ from __future__ import annotations
 import contextlib
 import fnmatch
 import functools
+import itertools
 import os
 import posixpath
 import re
@@ -777,13 +778,27 @@ def parse_rules(
     )
 
 
-def find_project(start: str | os.PathLike[str]) -> Path | None:
-    """The nearest folder, from `start` upward, that holds `.specone/config.toml`."""
+def find_project(
+    start: str | os.PathLike[str], known: dict[Path, Path | None] | None = None
+) -> Path | None:
+    """The nearest folder, from `start` upward, that holds `.specone/config.toml`.
+
+    `known` keeps the answer for each folder passed, so a caller with many
+    folders below each other looks at each one once (GUARD-SELF-AC01).
+    """
+    known = {} if known is None else known
     folder = Path(os.path.abspath(os.fspath(start)))
-    for candidate in (folder, *folder.parents):
+    found, passed = None, []
+    for candidate in itertools.chain((folder,), folder.parents):
+        if candidate in known:
+            found = known[candidate]
+            break
+        passed.append(candidate)
         if (candidate / CONFIG_FILE).is_file():
-            return candidate
-    return None
+            found = candidate
+            break
+    known.update(dict.fromkeys(passed, found))
+    return found
 
 
 def load_rules(start: str | os.PathLike[str]) -> SecretRules:
