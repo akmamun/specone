@@ -342,7 +342,10 @@ MOVES: dict[tuple[str, str], tuple[str, str]] = {
 
 
 # The README's logo and badges are HTML (centered); they are a heading and links too.
-HTML_H1 = re.compile(r'<h1\b[^>]*>\s*<img\b[^>]*\balt="([^"]*)"[^>]*>\s*</h1>')
+HTML_H1 = re.compile(
+    r"<h1\b[^>]*>\s*(?:<picture>\s*(?:<source\b[^>]*>\s*)*)?"
+    r'<img\b[^>]*\balt="([^"]*)"[^>]*>\s*(?:</picture>\s*)?</h1>'
+)
 HTML_TARGET = re.compile(r'<(?:a|img)\b[^>]*\b(?:href|src)="([^"]*)"')
 
 

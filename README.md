@@ -1,5 +1,8 @@
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/visieai/specone/main/docs/assets/logo.png" alt="specone" width="500">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/visieai/specone/main/docs/assets/logo.png">
+    <img src="https://raw.githubusercontent.com/visieai/specone/main/docs/assets/logo-light.png" alt="specone" width="500">
+  </picture>
 </h1>
 
 <p align="center">
