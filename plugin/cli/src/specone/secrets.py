@@ -1284,6 +1284,7 @@ _LFS_FILTER = {
     "process": ("git-lfs filter-process", "git-lfs filter-process --skip"),
 }
 """What `git lfs install --local` writes; these run from a repository's own config too."""
+_LFS_COMMAND_RE = re.compile(r"\bgit\S*[- ]+lfs\b", re.IGNORECASE)
 _SHIELDS: dict[str, tuple[str, ...]] = {}
 """The `-c` settings per folder, for one command: cleared by `active`."""
 
@@ -1320,7 +1321,7 @@ def _git_shield(program: str, root: Path) -> tuple[str, ...] | None:
         name, _dot, variable = key.rpartition(".")
         standard = name == "filter.lfs" and value in _LFS_FILTER[variable]
         safe = users.get(key, "") if own and not standard else value
-        if extension and (name == "filter.lfs" or "lfs" in safe):
+        if extension and (name == "filter.lfs" or _LFS_COMMAND_RE.search(safe)):
             safe = ""
         elif own and variable == "process" and not safe and users.get(f"{name}.clean"):
             return None  # git skips the user's `clean` once `process` is set, even empty
