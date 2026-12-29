@@ -191,8 +191,7 @@ one commit per branch tip, not one commit in all); and this spec's tests.
   `Amended by DIST-SIZE` History line, written by the build.
 - AC06: files without a `.py` name, such as `plugin/cli/bin/specone` and
   `launcher.tmpl`, ship as they are. The docstring is not empty, because
-  Python builds a text of its own for a dataclass with an empty one, which
-  slows the start.
+  Python builds a text of its own for a dataclass with an empty one.
 - AC06 changes no prompt: skills, agents, templates and other text files
   ship as they are. The full Python source is on the release tag, and each
   `dist` commit names the commit it was built from. The budget stays 185
