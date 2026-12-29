@@ -21,7 +21,22 @@
               "id": "security/old-assign-mask-starts-at-closing-quote"
             },
             {
+              "id": "security/quoted-re-quadratic"
+            },
+            {
+              "id": "security/unquoted-pass-breaks-value-match"
+            },
+            {
+              "id": "spec-compliance/change-note-says-forms-not-masked"
+            },
+            {
               "id": "spec-compliance/changelog-misses-audit-fixes"
+            },
+            {
+              "id": "spec-compliance/default-equal-to-name-masks-name"
+            },
+            {
+              "id": "spec-compliance/new-forms-value-partly-readable"
             },
             {
               "id": "spec-compliance/uncommitted-doc-says-checked-the-same-way"
@@ -180,7 +195,8 @@
         },
         {
           "ruleId": "security/old-assign-mask-starts-at-closing-quote",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "When a string ends in a secret word and a colon, the older assignment pattern takes that string's closing quote as the start of a value, so the password after it on the same line stays readable. Older than this build."
           },
@@ -209,11 +225,16 @@
             "verified": false,
             "cwe": "CWE-200",
             "fix": "Do not start a value at the closing quote of a string that is open on the line, in both copies.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T03:33:06Z",
             "seen_commit": "d3f8059e5b7ee685b7ab28c9127eaa4893a17a06",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:06:14Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "e25ae3fc5d6b146dab280698003cf415571543f7",
+              "at": "2026-12-29T11:06:14Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "8dfa414a60dd7a4581eebaef310858a59843d51ab321c57bde4c93dffd9cd597"
@@ -318,7 +339,8 @@
         },
         {
           "ruleId": "spec-compliance/changelog-misses-audit-fixes",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "CHANGELOG.md never names AUDIT-FIXES, though the spec has user-visible changes; CONTRIBUTING.md asks for a line and make release-check would fail without it."
           },
@@ -347,14 +369,229 @@
             "verified": false,
             "cwe": null,
             "fix": "Add lines that name AUDIT-FIXES to the 0.34.0 changelog text (Fixed and Security).",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T07:39:48Z",
             "seen_commit": "d3f8059e5b7ee685b7ab28c9127eaa4893a17a06",
+            "fixed_at": "2026-12-29T11:06:15Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e25ae3fc5d6b146dab280698003cf415571543f7",
+              "at": "2026-12-29T11:06:15Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "11126832a51a294584abadae98ceda0bfc8460254d17a0e88633735d77812159"
+            }
+          }
+        },
+        {
+          "ruleId": "security/quoted-re-quadratic",
+          "level": "error",
+          "message": {
+            "text": "QUOTED_RE takes quadratic time on one long line of escaped quotes, so untrusted text can hang masking in both copies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 282
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "security",
+            "severity": "major",
+            "slug": "quoted-re-quadratic",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 282,
+            "ac": "AUDIT-FIXES-AC04",
+            "summary": "QUOTED_RE takes quadratic time on one long line of escaped quotes, so untrusted text can hang masking in both copies.",
+            "evidence": "Reproduced by running: one const line, then a line of n escaped quotes takes 0.03 s, 0.13 s and 0.49 s for n = 1000, 2000 and 4000.",
+            "verified": false,
+            "cwe": "CWE-1333",
+            "fix": "Track the masks by position instead of searching for quoted text; add the text to the 1 MB test.",
+            "status": "open",
+            "first_seen": "2026-12-29T11:06:14Z",
+            "seen_commit": "e25ae3fc5d6b146dab280698003cf415571543f7",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "11126832a51a294584abadae98ceda0bfc8460254d17a0e88633735d77812159"
+              "file_sha256": "8e37edfd05a78ee55e47c2ef56c715ad33a79149b18c62f43f44e1105a2e98fe"
+            }
+          }
+        },
+        {
+          "ruleId": "security/unquoted-pass-breaks-value-match",
+          "level": "error",
+          "message": {
+            "text": "A value with spaces of the new forms stays partly readable when the unquoted pass takes one of its quotes first, because the last step then no longer finds the whole quoted value."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 326
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "security",
+            "severity": "major",
+            "slug": "unquoted-pass-breaks-value-match",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 326,
+            "ac": "AUDIT-FIXES-AC04",
+            "summary": "A value with spaces of the new forms stays partly readable when the unquoted pass takes one of its quotes first, because the last step then no longer finds the whole quoted value.",
+            "evidence": "Reproduced by running with a type str|None and no space around the sign, and with os.environ.get given to a secret name with no space after the comma: the words after the first one stay readable. The old code left these readable too.",
+            "verified": false,
+            "cwe": "CWE-532",
+            "fix": "Track the masks by position and add the inputs as tests in both copies.",
+            "status": "open",
+            "first_seen": "2026-12-29T11:06:14Z",
+            "seen_commit": "e25ae3fc5d6b146dab280698003cf415571543f7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "8e37edfd05a78ee55e47c2ef56c715ad33a79149b18c62f43f44e1105a2e98fe"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/new-forms-value-partly-readable",
+          "level": "error",
+          "message": {
+            "text": "Part of a value of the three new forms stays readable when an older pass already changed the value's text or took its opening quote."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 325
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "new-forms-value-partly-readable",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 325,
+            "ac": "AUDIT-FIXES-AC04",
+            "summary": "Part of a value of the three new forms stays readable when an older pass already changed the value's text or took its opening quote.",
+            "evidence": "Reproduced by running the reviewer's three inputs in both copies.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Track the masks by position and add the three inputs as tests.",
+            "status": "open",
+            "first_seen": "2026-12-29T11:06:15Z",
+            "seen_commit": "e25ae3fc5d6b146dab280698003cf415571543f7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "8e37edfd05a78ee55e47c2ef56c715ad33a79149b18c62f43f44e1105a2e98fe"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/default-equal-to-name-masks-name",
+          "level": "warning",
+          "message": {
+            "text": "When a default is the same text as the variable name, the name is masked too; AC04 says the name stays readable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 326
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "default-equal-to-name-masks-name",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 326,
+            "ac": "AUDIT-FIXES-AC04",
+            "summary": "When a default is the same text as the variable name, the name is masked too; AC04 says the name stays readable.",
+            "evidence": "Reproduced by running os.environ.get(\"***\", \"***\"): both arguments become ***.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Mask by position.",
+            "status": "open",
+            "first_seen": "2026-12-29T11:06:15Z",
+            "seen_commit": "e25ae3fc5d6b146dab280698003cf415571543f7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "8e37edfd05a78ee55e47c2ef56c715ad33a79149b18c62f43f44e1105a2e98fe"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/change-note-says-forms-not-masked",
+          "level": "note",
+          "message": {
+            "text": "The change note of the first round still says that the three new forms are not masked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/audit-fixes/changes/2026-12-29-audit-fixes.md"
+                },
+                "region": {
+                  "startLine": 30
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "change-note-says-forms-not-masked",
+            "file": "specs/features/audit-fixes/changes/2026-12-29-audit-fixes.md",
+            "line": 30,
+            "ac": "AUDIT-FIXES-AC04",
+            "summary": "The change note of the first round still says that the three new forms are not masked.",
+            "evidence": "Line 30 lists them under Known gaps; docs/security.md no longer does.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Correct it when the spec closes again.",
+            "status": "open",
+            "first_seen": "2026-12-29T11:06:15Z",
+            "seen_commit": "e25ae3fc5d6b146dab280698003cf415571543f7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "239e087eb7d027994a000c87188c63bc4354fc9bd807892ae0aaa5b4f436f1a9"
             }
           }
         }
@@ -362,13 +599,13 @@
       "properties": {
         "spec_id": "AUDIT-FIXES",
         "last_review": {
-          "commit": "d3f8059e5b7ee685b7ab28c9127eaa4893a17a06",
-          "spec_sha256": "941ce6e9f0daf4f5b168fb68676f2743531d5f5eaf19a237fe221ee188ef5095",
-          "ac_sha256": "0cbee3a7647628cf83b9da4ee61d8feec6a2df6d2ac90fca6a5dc9de4c4226fa",
-          "at": "2026-12-29T07:39:49Z",
+          "commit": "e25ae3fc5d6b146dab280698003cf415571543f7",
+          "spec_sha256": "0ee70edf3f28119d41887b38dc176d502faff87454042273ed77455935d0f37f",
+          "ac_sha256": "6a76b802875a9416821421654309647cc04b99eb8f24757e23d8aedbed6b47d3",
+          "at": "2026-12-29T11:06:15Z",
           "lenses": {
-            "security": "d3f8059e5b7ee685b7ab28c9127eaa4893a17a06",
-            "spec-compliance": "d3f8059e5b7ee685b7ab28c9127eaa4893a17a06"
+            "security": "e25ae3fc5d6b146dab280698003cf415571543f7",
+            "spec-compliance": "e25ae3fc5d6b146dab280698003cf415571543f7"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

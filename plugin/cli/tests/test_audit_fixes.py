@@ -396,6 +396,34 @@ class CodeFormsAC04Test(unittest.TestCase):
         self.assert_masked(f'password = os.getenv("PW", "{VALUE}")', 'password = *** "***")')
         self.assert_masked(f'password = os.environ.get("PW", "{VALUE}")', 'password = *** "***")')
 
+    def test_AUDIT_FIXES_AC04_a_value_with_spaces_is_masked_whole(self) -> None:
+        # The pass for unquoted values may take a quote or a part of the value first.
+        words = "correct horse battery"
+        for text, want in (
+            (f'password: str|None="{words}"', "password: ***"),
+            (f'password=os.environ.get("PW","{words}")', "password=***)"),
+            (
+                'const password string = "abc token=12345678 rest"',
+                'const password string = "***"',
+            ),
+            (
+                'x = os.environ.get("API_KEY", "Zm9vkeyYmFyZm9v==").strip()',
+                'x = os.environ.get("API_KEY", "***',
+            ),
+        ):
+            for copy, func in (("cli", mask), ("action", _action_secrets().mask_secret_values)):
+                with self.subTest(copy=copy, text=text):
+                    masked = func(text)
+                    self.assertTrue(masked.startswith(want.rstrip(")")), masked)
+                    for word in ("horse", "battery", "rest", "Zm9v"):
+                        self.assertNotIn(word, masked)
+
+    def test_AUDIT_FIXES_AC04_a_default_equal_to_the_name_keeps_the_name(self) -> None:
+        for call in ("os.environ.get", "os.getenv"):
+            self.assert_masked(
+                f'{call}("SECRET_KEY", "SECRET_KEY")', f'{call}("SECRET_KEY", "***")'
+            )
+
     def test_AUDIT_FIXES_AC04_the_same_text_on_another_line_stays(self) -> None:
         self.assert_masked(
             'const password string = "northwest12"\nregion = "northwest12"',
@@ -481,6 +509,7 @@ class CodeFormsAC04Test(unittest.TestCase):
             line * (1_000_000 // len(line)),  # one line
             "password: " + " " * 1_000_000,
             "key-" * 250_000,
+            'const key string = "northwest12"\n' + '\\"' * 20_000,  # 12 s when quadratic
             'key="' * 200_000,
             'key="abcdefgh key=' * 55_000,
             'key="' + "token: a|" * 110_000,
