@@ -1,10 +1,10 @@
 ---
 id: GUARD-PROSE
 title: The guard reads text as text, not as secret file names
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/guard.py, docs/security.md]
+code: [plugin/cli/src/specone/guard.py, docs/security.md, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/guard_text.py]
 tests: [plugin/cli/tests/]
 depends_on: [E2E-FIXES, SECRET-GUARD, SECRET-LIST, GUARD-SHELL, GUARD-GAPS-THREE, GUARD-SELF, HUMAN-ONLY]
 last_reviewed: 2026-12-29
@@ -420,3 +420,4 @@ The guard reads options as the program does:
   SEC-06, PL-06) and its re-audit; the owner approved the narrow forms in
   principle on 2026-12-29.
 - 2026-12-29: Amended by GUARD-PROSE: GUARD-PROSE-AC06 amended: AC06: the guard may refuse more unclear calls than listed; the build is stricter in rare forms (spec sync)
+- 2026-12-29: Done (full lane); change note changes/2026-12-29-guard-prose.md.

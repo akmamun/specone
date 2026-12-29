@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-PROSE",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -590,6 +590,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-29T07:22:06Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -610,5 +619,13 @@
     "commit": "c1a03cbbc1b142fd838317ce03446efc3791057a",
     "ac_sha256": "f8d36780a2c6b4fdaf6a41aec48becd4297fd3d91992f1025571a647013ed3dc",
     "at": "2026-12-29T06:59:04Z"
+  },
+  "knowledge": {
+    "at": "2026-12-29T07:21:38Z",
+    "by": "specone",
+    "summary": "New patterns/guard-prose.md: how the guard proves a word is text (guard_text.py)\npatterns.md: human-only entry merged with the CLI-in-a-variable entry; prose heredoc entry updated; long-command entry dropped\narchitecture.md: Bash checks line updated",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 26
   }
 }
