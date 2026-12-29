@@ -3674,7 +3674,6 @@ def hook_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str
             found = _shared_hook_file(plain, where)
             return found if found and _holds_hook(found) else None
 
-        icase = tool_input.get(ICASE_KEY) is True  # GUARD-HINT-AC03 (review F3)
         if tool == "PowerShell":
             return _bash_writes(
                 powershell_command(command),
@@ -3688,10 +3687,9 @@ def hook_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str
                 ],
                 targets=_powershell_writes,
                 folder=_ps_folder,
-                icase=icase,
             )
         more = lambda words: [*_self_targets(words), *_folder_targets(words)]  # noqa: E731
-        return _bash_writes(command, cwd, shared, SHARED_HOOK_NAMES, more, icase=icase)
+        return _bash_writes(command, cwd, shared, SHARED_HOOK_NAMES, more)
     if tool not in ("Edit", "Write", "MultiEdit"):
         return None
     value = tool_input.get("file_path")
