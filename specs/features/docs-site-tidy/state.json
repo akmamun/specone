@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-SITE-TIDY",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -291,6 +291,23 @@
       "move_index": 25,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DOCS-SITE-TIDY",
+      "command_sha256": "2aa89161168b2adf7c4daa7234b5d23736388666914d1b8a7575545264afd374",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "170886e862366976291c0c72592784ce5f55b2f1",
+      "dirty": false,
+      "duration_s": 5.064,
+      "started_at": "2026-12-29T12:24:25Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-SITE-TIDY\"\nOK: 7 modules, 200 tests, 5 workers (load 53.7 on 10 CPUs)\n",
+      "move_index": 27,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -541,6 +558,16 @@
       "note": "review fixes F11 F12",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T12:24:32Z",
+      "by": "specone",
+      "note": "review fix, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
