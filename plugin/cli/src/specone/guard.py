@@ -796,7 +796,7 @@ def _brace_hit(word: str, rules: SecretRules) -> str | None:
         free = part.count("*") + part.count("{")
         if len(part) > MAX_BRACE_PART or free > MAX_BRACE_FREE:
             # SECRET-GUARD-AC03: no regex; over-match instead
-            flat = part.translate(BRACE_MARKS)
+            flat = INNER_BRACES.sub(_range_star, part).translate(BRACE_MARKS)
             hit = next((s for s in samples if _in_order(s, flat)), None)
         else:
             # An item may lead into a folder (`{a/.e,b}nv`): its last part counts too.
@@ -817,6 +817,12 @@ def _brace_hit(word: str, rules: SecretRules) -> str | None:
 
 
 BRACE_MARKS = str.maketrans("", "", "{},")
+INNER_BRACES = re.compile(r"\{[^{}]*\}")
+
+
+def _range_star(braces: re.Match[str]) -> str:
+    """`{a..z}` as `*`, the way `_brace_regex` reads it; any other list as it is."""
+    return "*" if ".." in braces[0] else braces[0]
 
 
 def _in_order(sample: str, text: str) -> bool:
@@ -5856,7 +5862,7 @@ def host_payloads(host: str, payload: dict[str, Any]) -> list[dict[str, Any]]:
 
 APPLY_PATCH_FILE = re.compile(r"^\*\*\* (Add|Update|Delete) File: (.*\S)\s*$")
 APPLY_PATCH_MOVE = re.compile(r"^\*\*\* Move to: (.*\S)\s*$")
-TOML_TABLE = re.compile(r"^\s*\[\[?\s*([^\]]+?)\s*\]\]?\s*(?:#.*)?$")
+TOML_TABLE = re.compile(r"^\s*\[\[?\s*([^\]\s](?:[^\]]*[^\]\s])?)\s*\]\]?\s*(?:#.*)?$")
 
 
 def _apply_patch_files(patch: str, padded: bool) -> list[dict[str, Any]]:

@@ -390,6 +390,8 @@ class PatchesAC04Test(CloseCase):
         for tool, command in (
             ("Bash", "cat {b,c} " + braces + "*?" * 100 + "{a,b}z" + rest),
             ("Bash", "cat " + braces + "{,}" * 200 + "z" + rest),
+            ("Bash", "cat .{a..z}nv{,}{,}{,}{,}"),  # 416 words, all the same secret name
+            ("Bash", "cat .{a,{a..z}}nv{,}{,}{,}{,}{,}"),
             ("Bash", "timeout " + "1" * 60_000 + "x ls" + rest),
             ("Bash", "cp {" + "," * 60_000 + " ." + rest),
             ("PowerShell", "pwsh " + "-/pwsh " * 9_000 + rest),
