@@ -2031,19 +2031,18 @@ def _variable_command(words: list[str], seen: list[int] | None = None) -> int | 
 
 
 def _runs_variable(words: list[str], names: Container[str], prefix: list[str]) -> bool:
-    """Tells whether a simple command's command word expands one of `names` (review F6).
+    """Tells whether a simple command may run a variable that is one of `names` (review F6).
 
     A `prefix` name the same command assigns counts only after `eval`, which
     expands its words again with the prefix in effect (review F14).
     """
-    index = _variable_command(words)
-    if index is None:
-        return False
-    name = _variable_name(words[index])
-    if name in names:
-        return True
-    return name in prefix and any(
-        word.replace("\\", "/").rsplit("/", 1)[-1] == "eval" for word in words[:index]
+    seen: list[int] = []
+    _variable_command(words, seen)  # every expansion counts, as in `_human_only_words`
+    evals = (i for i, w in enumerate(words) if w.replace("\\", "/").rsplit("/", 1)[-1] == "eval")
+    first = next(evals, len(words))
+    return any(
+        (name := _variable_name(words[index])) in names or (name in prefix and first < index)
+        for index in seen
     )
 
 
@@ -2094,7 +2093,8 @@ def _human_only_words(words: list[str], named: bool = True) -> str | None:
     # word: `sudo -u "$U" -E "$P" approve "$ID"` (final review of v0.34).
     seen: list[int] = []
     _variable_command(words, seen)
-    variables = [index + 1 for index in seen]
+    # The value of `--root` is not a start: it would split `findings --root "$D" waive`.
+    variables = [i + 1 for i in seen if i == 0 or words[i - 1] not in VALUE_FLAGS]
     # Bash reads `$"approve"` as the plain word; shlex keeps the `$` (GUARD-GAPS
     # review F2), so it is dropped before matching. `_ansi_c` already rewrote
     # each closed `$'...'`.
@@ -2131,7 +2131,8 @@ def _human_only_words(words: list[str], named: bool = True) -> str | None:
     if command is not None and force_from(command) is not None and help_from(command) is None:
         return "--force"  # only the specone command's own `--force` (FIX-BATCH-FOUR-AC07)
     starts = _cli_starts(words)
-    variables = [start for start in variables if start not in starts]
+    known = set(starts)
+    variables = [start for start in variables if start not in known]
     for start in variables:  # also after a CLI word that was an option value (review F11)
         bisect.insort(starts, start)
     for position, start in enumerate(starts):

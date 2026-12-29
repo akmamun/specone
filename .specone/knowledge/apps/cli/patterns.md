@@ -134,7 +134,7 @@
 
 ## How the guard finds human-only commands
 
-<!-- source: plugin/cli/src/specone/guard.py:2188, updated: 2026-12-29 -->
+<!-- source: plugin/cli/src/specone/guard.py:2189, updated: 2026-12-29 -->
 - Use: `plugin/cli/src/specone/guard.py:991` (`HUMAN_ONLY`; a new human-only command needs an entry)
 - Helper: `_human_only` reads the parts once, in order; `_CliNames` tracks the CLI kept in a shell variable, as a view, never copied. Keep `_raw_human_only` and `_gh_review_approves` linear (CWE-407); the CLI sets `allow_abbrev` off
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/cli.py`
@@ -375,7 +375,7 @@
 
 ## How the guard hooks into Codex, Copilot CLI and Gemini CLI
 
-- Use: `plugin/cli/src/specone/guard.py:5700` (`host_payloads` maps via `HOST_SHELLS` to Claude Code payloads, one per `apply_patch` path; `host_deny` writes the deny form)
+- Use: `plugin/cli/src/specone/guard.py:5701` (`host_payloads` maps via `HOST_SHELLS` to Claude Code payloads, one per `apply_patch` path; `host_deny` writes the deny form)
 - Helper: `guard_hook_file` (`plugin/cli/src/specone/init.py:1205`) adds or updates one entry (`GUARD_HOOK_MATCHERS`, fail-open). A new tool needs `HOST_SHELLS`, a matcher, documented fields
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_host_file_tools.py`
 

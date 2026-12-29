@@ -198,6 +198,8 @@ class VariableCliTest(unittest.TestCase):
             'P=specone; x="$("$P" map)"',
             "P=specone eval \\$P map",
             'P=specone; sudo -E "$P"',
+            'P=specone; sudo -u "$U" -E "$P" next',
+            'P=specone; A=next; sudo -E "$P" "$A" X',
             'x="$("$P" map)"; P=specone; y="$("$P" map)"',  # review F16: each copy
         ):
             self.assertIn(VARIABLE_REASON, reason(bash(command)), command)
@@ -237,6 +239,8 @@ class VariableCliTest(unittest.TestCase):
             'sudo -u "$U" -E "$P" --json approve "$ID"': "approve",
             'env -u "$X" -i "$P" findings waive "$ID" F1': "findings waive",
             'stdbuf -oL "$P" -- approve "$ID"': "approve",
+            'stdbuf -oL "$P" -- findings --root "$D" waive "$ID" F1': "findings waive",
+            'sudo -E specone --json findings --root "$D" waive "$ID" F1': "findings waive",
         }
         for command, name in cases.items():
             got = reason(bash(command))
