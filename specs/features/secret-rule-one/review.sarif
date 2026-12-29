@@ -71,7 +71,8 @@
         },
         {
           "ruleId": "spec-compliance/check-hint-unclear-list",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "skills --check appends 'run make skills' also to unclear-list errors (no list, start twice, bad source), which make skills cannot fix."
           },
@@ -100,11 +101,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T13:53:54Z",
             "seen_commit": "a34e660437c2d0e37eea53bf5ee162c3b9ca084e",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:46Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:46Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "917b68657eeaac978534e672c3080634cfdfb18b46a536429a6f6a588f1172d5"
@@ -113,7 +119,8 @@
         },
         {
           "ruleId": "spec-compliance/plugin-base-history-stale",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The PLUGIN-BASE History amendment line says the spec block is checked equal to scripts/blocks/secret-files.md, but SECRET-RULE-ONE's Constraints (after the fresh spec review) say the block's list part is no longer checked."
           },
@@ -142,11 +149,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T13:53:54Z",
             "seen_commit": "a34e660437c2d0e37eea53bf5ee162c3b9ca084e",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:46Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:46Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "081a75224bc2b2e9a9b9bdc9928b5744e15394dd0006ab0b682339fcb1cc19cb"
@@ -157,13 +169,13 @@
       "properties": {
         "spec_id": "SECRET-RULE-ONE",
         "last_review": {
-          "commit": "28ff54c2662e004c456de2ca68883c2bcd683f0e",
+          "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
           "spec_sha256": "cc57144e6e476fa37a464f997c99527ead3682eb9cbc18ccde99c0ff64fdcdd6",
           "ac_sha256": "b15fef28afba92fc1ab216e1fe47d6f8948339ad92a5f765df2438e473e5ebfb",
-          "at": "2026-12-28T14:53:12Z",
+          "at": "2026-12-29T10:48:47Z",
           "lenses": {
-            "security": "28ff54c2662e004c456de2ca68883c2bcd683f0e",
-            "spec-compliance": "28ff54c2662e004c456de2ca68883c2bcd683f0e"
+            "security": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+            "spec-compliance": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98"
           },
           "base_from": "last_review",
           "dirty_lenses": []

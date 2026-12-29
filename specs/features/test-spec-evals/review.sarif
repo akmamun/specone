@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/ci-comment-four-jobs",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The ci.yml comment still says `make check` runs all four jobs in parallel; it now runs five (evals added)."
           },
@@ -46,11 +47,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T13:52:44Z",
             "seen_commit": "363f267530b954faba5808206fa92403c2e4176a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:52Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:52Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "a283cc926fc55b19d93b39413a6a7ba759f0b09bdefce172be96d941253224df"
@@ -61,13 +67,13 @@
       "properties": {
         "spec_id": "TEST-SPEC-EVALS",
         "last_review": {
-          "commit": "363f267530b954faba5808206fa92403c2e4176a",
+          "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
           "spec_sha256": "18f13f254dc645544fbf774eacc0189c8cc84bec7f0d3c810df1a64f3ac1aebd",
           "ac_sha256": "fb57e574e7ca10a58d6a045a3d314b00a05e987effabd2d97966149f77708317",
-          "at": "2026-12-28T14:30:54Z",
+          "at": "2026-12-29T10:48:53Z",
           "lenses": {
-            "spec-compliance": "363f267530b954faba5808206fa92403c2e4176a",
-            "security": "363f267530b954faba5808206fa92403c2e4176a"
+            "spec-compliance": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+            "security": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98"
           },
           "base_from": "last_review",
           "dirty_lenses": []

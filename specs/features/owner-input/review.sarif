@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.33.0",
+          "version": "0.34.0",
           "rules": [
             {
               "id": "security/guard-launcher-tamper"
@@ -128,7 +128,8 @@
         },
         {
           "ruleId": "spec-compliance/host-force-refusal-terminal-only",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "With --host, refusals for `--force` and gh PR approval are left out of the host form, so they always say to run the command in a terminal, even in hosts with verified `!` shell mode."
           },
@@ -157,11 +158,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T11:46:55Z",
             "seen_commit": "334770f8ca0ab4705950efc852f22af7b8f6fadd",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:40Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:40Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "c4c48864be8775aabc4c741a3cf6c604ff917e6b3738b54709a5cf651194960d"
@@ -172,7 +178,7 @@
           "ruleId": "security/guard-launcher-tamper",
           "level": "warning",
           "message": {
-            "text": "The Codex, Copilot CLI and Gemini CLI guard hook runs the project launcher `.specone/bin/specone`, a file in the repo that an agent can rewrite to turn the guard off. The owner accepted this as documented only (docs/security.md)."
+            "text": "The Codex, Copilot CLI and Gemini CLI hook still runs the project launcher; the guard now refuses direct agent writes to it, but a write form the guard does not read can still replace it."
           },
           "locations": [
             {
@@ -181,7 +187,7 @@
                   "uri": "plugin/cli/src/specone/init.py"
                 },
                 "region": {
-                  "startLine": 1121
+                  "startLine": 1154
                 }
               }
             }
@@ -192,21 +198,21 @@
             "severity": "minor",
             "slug": "guard-launcher-tamper",
             "file": "plugin/cli/src/specone/init.py",
-            "line": 1121,
+            "line": 1154,
             "ac": null,
-            "summary": "The Codex, Copilot CLI and Gemini CLI guard hook runs the project launcher `.specone/bin/specone`, a file in the repo that an agent can rewrite to turn the guard off. The owner accepted this as documented only (docs/security.md).",
-            "evidence": "init.py:1121 builds the hook command running \"$top\"/.specone/bin/specone guard --host <tool>; init.py:1125 appends `|| true` for copilot.",
+            "summary": "The Codex, Copilot CLI and Gemini CLI hook still runs the project launcher; the guard now refuses direct agent writes to it, but a write form the guard does not read can still replace it.",
+            "evidence": "init.py:1154-1159; direct writes refused at guard.py:2312-2367 (GUARD-SELF); docs/security.md lists the forms that pass. By reading only.",
             "verified": false,
-            "cwe": "CWE-494",
+            "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T11:46:55Z",
-            "seen_commit": "334770f8ca0ab4705950efc852f22af7b8f6fadd",
+            "seen_commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "b87f04eea5dfe0823332734a8a8b72e58825191aed514ce3cc865e79d6936269"
+              "file_sha256": "8d70fc8292871b9ec5d3cfdfbb1792b12221dc20bbdf5f52ae990b9883f6171c"
             }
           }
         },
@@ -260,7 +266,8 @@
         },
         {
           "ruleId": "spec-compliance/hook-folder-not-dir-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The new AC06 And line covers a hook folder that is 'a symlink or not a real folder', but the test only uses symlinks, so the not-a-real-folder case (for example a regular file at .gemini) is never tested."
           },
@@ -289,11 +296,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T12:54:45Z",
             "seen_commit": "334770f8ca0ab4705950efc852f22af7b8f6fadd",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:40Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:40Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "abe9c8793edf483cfc7f6880310c395a7d3fdfffcf5c55a6a284f4f0313d5248"
@@ -304,13 +316,13 @@
       "properties": {
         "spec_id": "OWNER-INPUT",
         "last_review": {
-          "commit": "baedeeab946140cbdca697e53ebcd016cce105e9",
-          "spec_sha256": "3c8277d882662fffe17e6c62bafbe25b149902f0f488e5099b6e7f7377aab143",
+          "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+          "spec_sha256": "f9475ee4ecc131e17859961572d05497719434792fd58dbdf53e6d02e197c082",
           "ac_sha256": "078f7f36f3cb9015fe4dea36f07803a7e7ea11cc1a8340b35a1e858cb4c94ce1",
-          "at": "2026-12-27T13:18:04Z",
+          "at": "2026-12-29T10:48:41Z",
           "lenses": {
-            "spec-compliance": "baedeeab946140cbdca697e53ebcd016cce105e9",
-            "security": "baedeeab946140cbdca697e53ebcd016cce105e9"
+            "spec-compliance": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+            "security": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98"
           },
           "base_from": "last_review",
           "dirty_lenses": []

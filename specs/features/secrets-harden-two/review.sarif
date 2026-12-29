@@ -1095,7 +1095,8 @@
         },
         {
           "ruleId": "security/lfs-command-regex-misses-git-options",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "With an lfs.extension in the repository's config, a user filter not named lfs that runs Git LFS with git options before lfs, or through a wrapper script, stays on, so Git LFS can start the extension program."
           },
@@ -1124,11 +1125,16 @@
             "verified": false,
             "cwe": "CWE-78",
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T06:58:45Z",
             "seen_commit": "29ce17affbe67335e1562572b708356d1556a640",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:49Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:49Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "149c90b34706701fab8b76a765ee784a620cc7a9b1137fe3574977eb300c684e"
@@ -1139,13 +1145,13 @@
       "properties": {
         "spec_id": "SECRETS-HARDEN-TWO",
         "last_review": {
-          "commit": "29ce17affbe67335e1562572b708356d1556a640",
-          "spec_sha256": "010ba059f46c3764cc1425c1b27fefd5114c95664c9382c306c12c5af6591ccc",
+          "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+          "spec_sha256": "c68d53a6879c68e7d4d09138a5e571fe3badbecb37f6c40655f24750c8e7706f",
           "ac_sha256": "17af4936ba82aba13ef5fda1e660ae13f3fe55c5b7de4359f2af68780d57abb9",
-          "at": "2026-12-29T06:58:45Z",
+          "at": "2026-12-29T10:48:48Z",
           "lenses": {
-            "spec-compliance": "29ce17affbe67335e1562572b708356d1556a640",
-            "security": "29ce17affbe67335e1562572b708356d1556a640"
+            "spec-compliance": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+            "security": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98"
           },
           "base_from": "last_review",
           "dirty_lenses": []

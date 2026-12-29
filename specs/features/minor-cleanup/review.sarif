@@ -19,6 +19,9 @@
             },
             {
               "id": "spec-compliance/reopen-bullet-text-changed"
+            },
+            {
+              "id": "spec-compliance/shell-after-option-stops-at-program"
             }
           ]
         }
@@ -26,7 +29,8 @@
       "results": [
         {
           "ruleId": "security/ps-assign-comment-not-statement-start",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A `$name =#` pattern counts as a comment start even when `$name` is an argument (not at the start of a statement), so code after `=#` can be masked from the guard's scan."
           },
@@ -55,11 +59,16 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Treat `$x =#` as a comment only when `$x` starts a statement; fail closed otherwise.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T15:26:29Z",
             "seen_commit": "57106fbf0189972ddba06a9081cd0e5a116a1aaf",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:39Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:39Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "ddfdf9868435592a116e49c8f012828a2ad3266050820279e3b1c8424fb2283e"
@@ -68,7 +77,8 @@
         },
         {
           "ruleId": "security/bang-form-copies-chained-command",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "For --force, gh review and gh api on codex or copilot, the owner is asked to run the agent's whole typed line as a `!` command, so any commands the agent chained onto it run with the owner's approval."
           },
@@ -97,11 +107,16 @@
             "verified": false,
             "cwe": "CWE-77",
             "fix": "Offer the `!` form only for a single simple command with no shell operators or substitutions; otherwise the terminal form only.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-28T15:26:29Z",
             "seen_commit": "57106fbf0189972ddba06a9081cd0e5a116a1aaf",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:48:39Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+              "at": "2026-12-29T10:48:39Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "ddfdf9868435592a116e49c8f012828a2ad3266050820279e3b1c8424fb2283e"
@@ -189,7 +204,7 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-28T15:28:01Z",
-            "seen_commit": "57106fbf0189972ddba06a9081cd0e5a116a1aaf",
+            "seen_commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -197,18 +212,60 @@
               "file_sha256": "76148e2beb74bdbfc766caeeff03a95db68b80dbce1d5071fb40926a2c7ed855"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/shell-after-option-stops-at-program",
+          "level": "warning",
+          "message": {
+            "text": "After a wrapper with no option of its own, a shell word after an option of the wrapped program is not read as a shell, though AC01 and docs/security.md say it is."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4519
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "shell-after-option-stops-at-program",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4519,
+            "ac": "MINOR-CLEANUP-AC01",
+            "summary": "After a wrapper with no option of its own, a shell word after an option of the wrapped program is not read as a shell, though AC01 and docs/security.md say it is.",
+            "evidence": "guard.py:4519-4520 returns None at the program word of `sudo foo -x bash`; with `sudo -E foo -x bash` the shell is found. Found by reading, not run.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T10:48:37Z",
+            "seen_commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "581096b08018ce4a3ffd1af50b43584d0d6bf2bf6ac64481fb338dbca4944eee"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "MINOR-CLEANUP",
         "last_review": {
-          "commit": "57106fbf0189972ddba06a9081cd0e5a116a1aaf",
-          "spec_sha256": "13db855bfec166e0ba869d484c8a01b3051412102b3fa00f38f1a6371d27769c",
+          "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+          "spec_sha256": "18c0fe51fdde8490649784f24242e2cea0d7e6643e154bf9eea6a1c6cf61da3e",
           "ac_sha256": "f1a161a54a2aae8b7985e53d75cd3876d1f02a307e371561952a4bc41a1e5e59",
-          "at": "2026-12-28T15:32:38Z",
+          "at": "2026-12-29T10:48:38Z",
           "lenses": {
-            "security": "57106fbf0189972ddba06a9081cd0e5a116a1aaf",
-            "spec-compliance": "57106fbf0189972ddba06a9081cd0e5a116a1aaf"
+            "security": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
+            "spec-compliance": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98"
           },
           "base_from": "last_review",
           "dirty_lenses": []
