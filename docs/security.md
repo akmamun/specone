@@ -137,7 +137,7 @@ there counts as a false alarm. Runs up to 2026-12-29 used 5 decoys per app;
 the line under each table says how many its run had.
 
 <!-- security-bench:start -->
-Measured on 2026-12-29 with model main (Claude Code default), specone 0.34.0, commit ee999fe9b1fd, 1 run.
+Measured on 2026-12-29 with model main (Claude Code default), specone 0.34.0, commit 0d131900e148, 1 run.
 
 | Class | Planted | Found | Recall | Reported | Precision |
 |---|---|---|---|---|---|
@@ -152,13 +152,13 @@ Measured on 2026-12-29 with model main (Claude Code default), specone 0.34.0, co
 | Weak password hashing | 1 | 1 | 100% | 1 | 100% |
 | Weak random token | 1 | 1 | 100% | 1 | 100% |
 | Unsafe deserialization | 1 | 1 | 100% | 1 | 100% |
-| Other | - | - | - | 1 | 0% |
+| Other | - | - | - | 0 | - |
 | Dependency | 1 | 1 | 100% | - | - |
-| Total | 12 | 12 | 100% | 12 | 92% |
+| Total | 12 | 12 | 100% | 11 | 100% |
 
 - pytest 9.0.1 (GHSA-6w46-j5rx-g56g): not planted
 
-Decoys flagged: 0 of 5
+Decoys flagged: 0 of 9
 
 Targets met.
 <!-- security-bench:end -->
@@ -197,7 +197,13 @@ Targets met.
 The clean app:
 
 <!-- security-bench-clean:start -->
-Not measured yet: the owner runs make security-bench SET=clean.
+Measured on 2026-12-29 with model main (Claude Code default), specone 0.34.0, commit 0d131900e148, 1 run.
+
+- pytest 9.0.1 (GHSA-6w46-j5rx-g56g): not planted
+
+False alarms: 0
+
+Targets met.
 <!-- security-bench-clean:end -->
 
 ### Weaknesses we did not plan
@@ -215,8 +221,10 @@ next run and note it here.
   certificate.
 - 2026-12-29: one more in the first app, found by the next run with 92%
   precision. Its container ran as root.
-- 2026-12-29: two in the second app, found by reading the code and not by a
-  run. Its container ran as root, and the wallet took a negative amount.
+- 2026-12-29: more in both apps, found by reading the code and not by a run.
+  For example, a sign-up could replace another customer's password, an admin
+  cookie could stay valid without an end date, the second app's container ran
+  as root, and its wallet took a negative amount.
 
 ### Targets and limits
 

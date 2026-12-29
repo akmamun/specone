@@ -56,6 +56,11 @@ The detailed log of how 0.1.0 was built is in
 - An `[[apps]]` row in `.specone/config.toml` can set `timeout_s` for its
   test runs; `--timeout` still wins (LOOP-SPEED).
 
+- The security benchmark measures false alarms better: 9 harmless decoys per
+  sample app instead of 5, and a small clean app where every code finding
+  counts as a false alarm. `docs/security.md` shows the results and lists the
+  weaknesses that got into our sample apps by accident (BENCH-DECOYS).
+
 ### Changed
 
 - When the update check has failed on 3 or more days, `specone next` says so
@@ -254,13 +259,13 @@ The detailed log of how 0.1.0 was built is in
 
 ### Evals
 
-Built dist from 21528be3a1d6, 1 run per scenario, a failed scenario run once more, model main.
+Built dist from 0d131900e148, 1 run per scenario, a failed scenario run once more, model main.
 
 | Scenario | Result | Agent calls | Previous result | Previous calls | Failed checks |
 |---|---|---|---|---|---|
 | init/01-confirm-stack | pass | 3 | pass | 3 | - |
 | spec/05-valid-draft | pass | 3 | pass | 3 | - |
-| spec-review/01-po-review | pass | 3 | pass | 4 | - |
+| spec-review/01-po-review | pass | 4 | pass | 4 | - |
 | fix/01-new-owning-spec | pass | 2 | pass | 2 | - |
 | secure/01-no-spec-needed | pass | 2 | pass | 3 | - |
 | build/13-go-quick-lane | skipped | 0 | skipped | 0 | - |

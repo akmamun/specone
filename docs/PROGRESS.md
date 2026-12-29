@@ -13,10 +13,11 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 
 - **Batch v0.34: release commit made, not pushed** (details in the next
   section). All specs of the batch are `done` and merged into `track/integrate`, with
-  PR #165 and PR #166. The final audit has no open blocker or major. Next:
-  the owner's `make release-eval`, commit its table, `make release-check`,
-  push to PR #163 (approved by the owner on 2026-12-29), CI, then the owner
-  merges and tags.
+  PR #165 and PR #166. The final audit has no open blocker or major.
+  `make release-eval` passed (5 of 5, Go skipped). The benchmark found 12 of
+  12 with 100% precision and 0 of 9 decoys flagged; 0 false alarms on the
+  clean app. Next: `make release-check`, push to PR #163, CI, merge and tag
+  (all approved by the owner on 2026-12-29).
 - **Release:** v0.33.0 (2026-12-27, PR #161, tag on `754c66cf`; `dist` and
   `dist-v0.33.0` pushed by the release workflow; `make install-check` 8 of 8).
   Earlier releases: the [CHANGELOG](../CHANGELOG.md). Exceptions to "tags are
@@ -48,6 +49,7 @@ CHANGELOG `[0.34.0]` section lists each user-visible change.
 |---|---|---|
 | OWNER-INPUT | done | merged (`track/owner-input`) |
 | QUESTIONS-ONCE | done | merged (`track/questions-once`) |
+| BENCH-DECOYS | done | merged (`track/bench-decoys`) |
 | CODEX-AGENTS | done | merged (`feat/codex-agents`) |
 | BANG-SPACE, SHARED-TREE, SYNC-AMEND | done | merged (`track/v034-fixes`) |
 | SECURITY-CLAIMS | done | merged (`track/v034-claims`) |
