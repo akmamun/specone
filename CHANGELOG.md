@@ -261,6 +261,10 @@ The detailed log of how 0.1.0 was built is in
   `sudo -u "$U" -E "$P" approve` or `sudo -E specone $"approve"`. Calls such
   as `sudo -E git --root "$D" approve` are no longer refused by mistake
   (GUARD-GAPS-TWO).
+- The guard hook looks up each path once per call, which is much faster on
+  Windows, and refuses a call it cannot check in 6 seconds. Before, a very
+  long command could run past the hook's 10 second limit and go through
+  (GUARD-CLOSE).
 
 ### Evals
 

@@ -38,6 +38,7 @@ import re
 import shlex
 import stat
 import sys
+import time
 import tomllib
 from collections.abc import Callable, Container, Iterable, Iterator
 from pathlib import Path
@@ -144,6 +145,19 @@ def _home(path: str) -> str:
     return path
 
 
+def _real(path: str) -> str:
+    """`os.path.realpath`, asked once per path in one hook call (slow on Windows)."""
+    work = FOLDER_WORK.get()
+    if work is None:
+        return os.path.realpath(path)
+    work.tick()
+    if len(path) > MAX_KEPT_PATH:
+        return os.path.realpath(path)
+    if path not in work.real:
+        work.real[path] = os.path.realpath(path)
+    return work.real[path]
+
+
 def _realpath(path: str, cwd: str = "") -> str | None:
     """A path with links followed, or None when it cannot be resolved.
 
@@ -163,7 +177,7 @@ def _realpath(path: str, cwd: str = "") -> str | None:
                 path = path.replace("\\", "/")
                 if not os.path.lexists(os.path.join(cwd, path[:2])):
                     return posixpath.normpath(path)
-        real = os.path.realpath(os.path.join(cwd, path))
+        real = _real(os.path.join(cwd, path))
     except (OSError, ValueError):
         return None
     return real.replace("\\", "/") if WINDOWS else real
@@ -828,7 +842,7 @@ def _resolved(words: list[str], cwd: str) -> list[str]:
             continue
         full = _home(_full(path, cwd))
         try:
-            real = os.path.realpath(full)
+            real = _real(full)
         except (OSError, ValueError):
             continue
         if real != os.path.normpath(os.path.abspath(full)):
@@ -3160,6 +3174,7 @@ def _patch_write(command: str, cwd: str) -> str | None:
         if (real, *roots) in work.patches:
             continue
         work.patches.add((real, *roots))
+        work.tick()
         read = _read_project_file(real, base, MAX_PATCH)
         found = _patch_header_hit(read[0], roots, depth) if read else None
         if found:
@@ -3178,7 +3193,7 @@ def _project_base(cwd: str) -> str:
 def _project_real(name: str, cwd: str) -> str:
     """The real path a file name a command gives stands for, from `cwd`."""
     with contextlib.suppress(OSError, ValueError):
-        return os.path.realpath(os.path.join(cwd, _home(name)))
+        return _real(os.path.join(cwd, _home(name)))
     return ""  # no file: `_read_project_file` gives None
 
 
@@ -3683,6 +3698,8 @@ def _link_made(words: list[str], cwd: str) -> tuple[str, str] | None:
 # call (GUARD-SHELL constraint: one bounded pass). A long run of `cd a; cp b c;` makes
 # each path longer than the last; past this sum the call is too complex.
 MAX_FOLDER_STEPS = 500_000
+MAX_CHECK_SECONDS = 6.0  # the hook's own limit is 10 s; past that the call would go through
+MAX_KEPT_PATH = 4096  # a longer path is not kept, so the memory stays small
 TARGET_STEPS = 16  # the least one target costs, so many short names end too (audit N-1)
 
 
@@ -3703,11 +3720,19 @@ class FolderWork:
     tops: dict[Any, tuple[str | None, dict[str, str]]] = dataclasses.field(default_factory=dict)
     hooks: dict[str, bool] = dataclasses.field(default_factory=dict)  # `_holds_hook` by path
     patch_left: int = dataclasses.field(default_factory=lambda: MAX_PATCHES)
+    real: dict[str, str] = dataclasses.field(default_factory=dict)  # `_real` by path
+    began: float = dataclasses.field(default_factory=time.monotonic)
 
     def spend(self, steps: int) -> None:
         """Counts `steps` folders; raises `TooComplexError` past the bound."""
         self.left -= max(0, steps)
         if self.left < 0:
+            raise TooComplexError
+        self.tick()
+
+    def tick(self) -> None:
+        """Raises `TooComplexError` before the hook's time limit runs out (GUARD-CLOSE-AC04)."""
+        if time.monotonic() - self.began > MAX_CHECK_SECONDS:
             raise TooComplexError
 
 
@@ -5652,13 +5677,14 @@ def hook_main(stdin: IO[str], stdout: IO[str], host: str | None = None) -> int:
     Returns:
         Always 0 (AC03): a refusal is the JSON decision, never an exit code.
     """
+    began = time.monotonic()  # every payload of the call shares one time limit
     try:
         payload = json.loads(stdin.read() or "null")
         if not isinstance(payload, dict):
             return 0
         # HOST-FILE-TOOLS-AC01: one host call may stand for several Claude Code calls.
         for one in host_payloads(host, payload) if host is not None else [payload]:
-            found = _decision(one, host)
+            found = _decision(one, host, began)
             if found:
                 if host is not None:
                     found = host_deny(host, found)
@@ -5669,7 +5695,7 @@ def hook_main(stdin: IO[str], stdout: IO[str], host: str | None = None) -> int:
     return 0
 
 
-def _decision(payload: dict[str, Any], host: str | None) -> dict[str, Any] | None:
+def _decision(payload: dict[str, Any], host: str | None, began: float) -> dict[str, Any] | None:
     """The Claude Code deny decision for one payload, or None when the call goes on."""
     tool, tool_input = payload.get("tool_name"), payload.get("tool_input")
     if not isinstance(tool, str) or not isinstance(tool_input, dict):
@@ -5678,7 +5704,7 @@ def _decision(payload: dict[str, Any], host: str | None) -> dict[str, Any] | Non
     where = cwd if isinstance(cwd, str) else ""
     # SECRET-LIST-AC06: the project's rules, from the one config found from `cwd`.
     rules = secrets.load_rules(where) if where else secrets.BUILT_IN
-    token = FOLDER_WORK.set(FolderWork())
+    token = FOLDER_WORK.set(FolderWork(began=began))
     try:
         with secrets.active(rules):
             return _decide_nested(tool, tool_input, where, rules, host)  # GUARD-SHELL

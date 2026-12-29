@@ -744,7 +744,9 @@ class LauncherCase(unittest.TestCase):
         text = text.replace("{{MODE}}", '"module"').replace("{{TARGET}}", "None")
         body, _sep, _rest = text.rpartition("\nmain()")
         namespace: dict[str, Any] = {"__name__": "launcher_under_test"}
-        exec(compile(body + "\n", "launcher.tmpl", "exec"), namespace)  # noqa: S102
+        # it takes the script's folder off `sys.path`: not off the one of the tests
+        with mock.patch.object(sys, "path", ["", *sys.path]):
+            exec(compile(body + "\n", "launcher.tmpl", "exec"), namespace)  # noqa: S102
 
         def fake_run(argv: list[str]) -> None:
             raise StartedError(list(argv))
@@ -790,7 +792,7 @@ class LauncherAC10Test(LauncherCase):
         for name in ("specone.bat", "specone.cmd", "SPECONE.BAT", "Specone.Cmd"):
             with self.subTest(name=name):
                 argv = self.started([self.folder(name)], module=True)
-                self.assertEqual(argv, [sys.executable, "-m", "specone", "status"])
+                self.assertEqual(argv, [sys.executable, "-P", "-m", "specone", "status"])
 
     def test_FIX_BATCH_THREE_AC10_exe_same_or_later_folder_used(self) -> None:
         # FIX-BATCH-THREE-AC10: a specone.exe in the same or a later PATH folder.

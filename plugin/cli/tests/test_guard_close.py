@@ -14,7 +14,7 @@ from time import process_time
 from unittest import mock
 
 from specone import guard
-from tests.speed import assert_linear
+from tests.speed import assert_linear, untraced
 from tests.test_guard_self import REPO, SELF_REASON, specone_hook
 from tests.test_guard_self_audit import LAUNCHER, PROOF, STATE, AuditCase
 
@@ -326,13 +326,14 @@ class PatchesAC04Test(CloseCase):
     def test_GUARD_CLOSE_AC04_a_deep_folder_costs_its_depth(self) -> None:
         # review: the hook's time limit must not run out
         deep = "cd /" + "a/" * 15_000
-        begin = process_time()
-        self.check(
-            COMPLEX,
+        for command in (
             f"{deep} && git apply " + "".join(f"{n} " for n in range(5_500)),
             f"{deep} && " + "cd . && " * 3_000 + "git apply ok.patch",
-        )
-        self.assertLess(process_time() - begin, 5)
+        ):
+            begin = process_time()
+            with untraced():
+                self.check(COMPLEX, command)
+            self.assertLess(process_time() - begin, 10)
 
     def test_GUARD_CLOSE_AC04_many_different_names_end_in_time(self) -> None:
         # second review: 8 MB of names took 25 s, past the hook's time limit
@@ -340,8 +341,23 @@ class PatchesAC04Test(CloseCase):
             text = "".join(f"Index: d{at}x{n}/e{n}/f{n}\n" for n in range(35_000))
             (Path(self.cwd) / f"p{at}.patch").write_text(text, encoding="utf-8")
         begin = process_time()
-        self.judge("git apply " + " ".join(f"p{at}.patch" for at in range(8)))
-        self.assertLess(process_time() - begin, 8)
+        with untraced():
+            self.judge("git apply " + " ".join(f"p{at}.patch" for at in range(8)))
+        self.assertLess(process_time() - begin, 10)
+
+    def test_GUARD_CLOSE_AC04_stops_before_the_hook_time_limit(self) -> None:
+        # Windows CI: past the hook's limit the call would go through, so refuse before it
+        hooks = json.loads((REPO / "plugin/hooks/hooks.json").read_text(encoding="utf-8"))
+        limit = hooks["hooks"]["PreToolUse"][0]["hooks"][0]["timeout"]
+        self.assertLessEqual(guard.MAX_CHECK_SECONDS, limit - 3)
+        self.check("", "cp a b")
+        with mock.patch.object(guard, "MAX_CHECK_SECONDS", -1.0):
+            self.check(COMPLEX, "cp a b", "git apply ok.patch")
+
+    def test_GUARD_CLOSE_AC04_a_path_is_looked_up_once_per_call(self) -> None:
+        with mock.patch("os.path.realpath", wraps=os.path.realpath) as real:
+            self.judge("cp a .;" * 2_000)
+        self.assertLess(real.call_count, 100)
 
     def test_GUARD_CLOSE_AC04_many_folders_are_too_complex(self) -> None:
         moves = " && ".join(f"cd d{index}" for index in range(17))

@@ -41,6 +41,7 @@ READS = (MARKETS.split(), PLUGINS.split())
 # One script for every fake tool: it logs its arguments, then answers from a file.
 FAKE = """\
 import json, pathlib, shutil, subprocess, sys, time
+sys.stdout.reconfigure(encoding="utf-8")
 here, name, args = pathlib.Path(__file__).parent, sys.argv[1], sys.argv[2:]
 answers = json.loads((here / "answers.json").read_text("utf-8"))
 if name == "git" and "submodule" not in args:

@@ -49,7 +49,11 @@ def make(folder: Path, *args: str) -> subprocess.CompletedProcess[str]:
     outer = ("MAKEFLAGS", "MFLAGS", "MAKEOVERRIDES", "MAKELEVEL", "BIN", "PY")
     env = {name: value for name, value in os.environ.items() if name not in outer}
     return subprocess.run(
-        ["make", "-C", str(folder), *args], capture_output=True, text=True, check=False, env=env
+        ["make", "--no-print-directory", "-C", str(folder), *args],
+        capture_output=True,
+        text=True,
+        check=False,
+        env=env,
     )
 
 

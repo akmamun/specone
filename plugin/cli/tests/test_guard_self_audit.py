@@ -178,7 +178,7 @@ class BoundedPassTest(AuditCase):
             "cd x && cp a b && cd ../..\n",
             "(cd packages/web && cp a b)\n",
             "cd x && mkdir -p out && cp a out/ && rm -f b && cd ..\n",
-            f"cd {self.cwd}/packages/web && cp a b && rm c\n",
+            f"cd {Path(self.cwd).as_posix()}/packages/web && cp a b && rm c\n",
         ):
             with self.subTest(step=step):
                 self.assertEqual(self.judge(step * 160), "")
