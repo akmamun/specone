@@ -1,0 +1,898 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.34.0",
+          "rules": [
+            {
+              "id": "security/fixcheck-reads-untracked-outside-project"
+            },
+            {
+              "id": "security/fixcheck-size-ignores-outside-project"
+            },
+            {
+              "id": "security/small-fix-undo-rolls-back-proof"
+            },
+            {
+              "id": "spec-compliance/fixcheck-commit-ignores-outside-project"
+            },
+            {
+              "id": "spec-compliance/fixcheck-fix-reason-codes-unchecked"
+            },
+            {
+              "id": "spec-compliance/fixcheck-git-failed-untested"
+            },
+            {
+              "id": "task/fixcheck-numstat-not-relative"
+            },
+            {
+              "id": "task/fixcheck-spec-test-command-accepted"
+            },
+            {
+              "id": "task/fixcheck-test-reason-codes-unchecked"
+            },
+            {
+              "id": "task/fixcheck-untracked-git-fail-open"
+            },
+            {
+              "id": "task/fixes-git-failed-untested"
+            },
+            {
+              "id": "task/fixes-git-failure-no-fallback"
+            },
+            {
+              "id": "task/open-findings-no-task-field"
+            },
+            {
+              "id": "task/small-fix-blocked-fix-ok-commits-partial"
+            },
+            {
+              "id": "task/small-fix-envelope-task-field"
+            },
+            {
+              "id": "task/small-fix-no-context-step"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/fixes-git-failure-no-fallback",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "On the narrow `--fixes` path a failed git call does not fall back to the whole task with `git_failed`: a failed per-commit `_range_diff` silently drops that commit's changes from the diff file while `changed_files` still lists its files, and a failed `git log` in `_task_commits` is reported as `no_fix_commits`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 3079
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "major",
+            "slug": "fixes-git-failure-no-fallback",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 3079,
+            "ac": "REVIEW-COST-AC02",
+            "summary": "On the narrow `--fixes` path a failed git call does not fall back to the whole task with `git_failed`: a failed per-commit `_range_diff` silently drops that commit's changes from the diff file while `changed_files` still lists its files, and a failed `git log` in `_task_commits` is reported as `no_fix_commits`.",
+            "evidence": "findings.py:3079-3084 joins `_range_diff` per step; `_range_diff` returns `os.fsdecode(out or b\"\")`; `_task_commits` returns [] when `git log` fails so `_fix_commits` returns no_fix_commits.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T15:40:34Z",
+            "seen_commit": "273a459f9ff6225c16bdc26e2185ea8f192f34e0",
+            "fixed_at": "2026-12-28T15:50:00Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.2",
+              "commit": "bbd344dce061fa36c48a71216e735efaca04f6c4",
+              "at": "2026-12-28T15:50:00Z"
+            },
+            "waiver": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "ea8439a71e6a65289b77072d09ab984ceeebf704cbfa54f0a81d498cc51582e8"
+            }
+          }
+        },
+        {
+          "ruleId": "task/fixes-git-failed-untested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "No test covers the AC02 case 'a git call fails', and none checks the git_failed fallback code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_review_cost.py"
+                },
+                "region": {
+                  "startLine": 140
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "fixes-git-failed-untested",
+            "file": "plugin/cli/tests/test_review_cost.py",
+            "line": 140,
+            "ac": "REVIEW-COST-AC02",
+            "summary": "No test covers the AC02 case 'a git call fails', and none checks the git_failed fallback code.",
+            "evidence": "test_REVIEW_COST_AC02_each_case_falls_back_with_its_own_code collects only missing, no_commits, not_commit, not_ancestor and merge; no git_failed in the file.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T15:40:34Z",
+            "seen_commit": "bbd344dce061fa36c48a71216e735efaca04f6c4",
+            "fixed_at": "2026-12-28T16:25:30Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.2",
+              "commit": "36af065895b008628f21084a6be633de95faf171",
+              "at": "2026-12-28T16:25:30Z"
+            },
+            "waiver": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "8ee4bb2b8bd0175f55dce8f7686252c063bb8f529f080a7276c5d131af850c92"
+            }
+          }
+        },
+        {
+          "ruleId": "task/fixcheck-numstat-not-relative",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The fix-size diff runs `git diff --numstat HEAD` without `--relative`, so in a project inside a subfolder of its repo the spec's uncommitted state.json is counted as a fix file, and changes outside the project count too."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 3320
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "task",
+            "severity": "major",
+            "slug": "fixcheck-numstat-not-relative",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 3320,
+            "ac": "REVIEW-COST-AC04",
+            "summary": "The fix-size diff runs `git diff --numstat HEAD` without `--relative`, so in a project inside a subfolder of its repo the spec's uncommitted state.json is counted as a fix file, and changes outside the project count too.",
+            "evidence": "findings.py:3319-3321 numstat without --relative; commit_files passes --relative; _untracked uses ls-files -- .",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T15:47:23Z",
+            "seen_commit": "ba7b4e794543e9679509c8d12e97f9d49916d183",
+            "fixed_at": "2026-12-28T15:52:08Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.2",
+              "commit": "f5320a5475a4a2d581988472e6be1e4fea2444d7",
+              "at": "2026-12-28T15:52:08Z"
+            },
+            "waiver": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "43381e499c6de9417a4ddf0444804417d02ab1db6a070dc630b6a4783eab808e"
+            }
+          }
+        },
+        {
+          "ruleId": "task/fixcheck-untracked-git-fail-open",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "`_fix_size_reasons` gets untracked files from `_untracked`, which returns an empty set when `git ls-files` fails, so a failed git call can still give `fix_ok` true."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 3331
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "task",
+            "severity": "major",
+            "slug": "fixcheck-untracked-git-fail-open",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 3331,
+            "ac": "REVIEW-COST-AC04",
+            "summary": "`_fix_size_reasons` gets untracked files from `_untracked`, which returns an empty set when `git ls-files` fails, so a failed git call can still give `fix_ok` true.",
+            "evidence": "findings.py:2302-2303 `(out or b\"\")`; findings.py:3331 no None check. AC04: a failed git call gives both flags false.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T15:47:23Z",
+            "seen_commit": "ba7b4e794543e9679509c8d12e97f9d49916d183",
+            "fixed_at": "2026-12-28T15:52:08Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.2",
+              "commit": "f5320a5475a4a2d581988472e6be1e4fea2444d7",
+              "at": "2026-12-28T15:52:08Z"
+            },
+            "waiver": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "43381e499c6de9417a4ddf0444804417d02ab1db6a070dc630b6a4783eab808e"
+            }
+          }
+        },
+        {
+          "ruleId": "task/fixcheck-test-reason-codes-unchecked",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The broken-proof subtests check only that reasons is not empty, not each case's own rule code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_review_cost.py"
+                },
+                "region": {
+                  "startLine": 419
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "fixcheck-test-reason-codes-unchecked",
+            "file": "plugin/cli/tests/test_review_cost.py",
+            "line": 419,
+            "ac": "REVIEW-COST-AC04",
+            "summary": "The broken-proof subtests check only that reasons is not empty, not each case's own rule code.",
+            "evidence": "test_review_cost.py:419 assert_failed only checks assertTrue(reasons).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T15:47:23Z",
+            "seen_commit": "f5320a5475a4a2d581988472e6be1e4fea2444d7",
+            "fixed_at": "2026-12-28T16:25:30Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.2",
+              "commit": "36af065895b008628f21084a6be633de95faf171",
+              "at": "2026-12-28T16:25:30Z"
+            },
+            "waiver": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "8ee4bb2b8bd0175f55dce8f7686252c063bb8f529f080a7276c5d131af850c92"
+            }
+          }
+        },
+        {
+          "ruleId": "task/fixcheck-spec-test-command-accepted",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The run-command rule accepts the spec's own `test` command as well as the app's."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 3305
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "fixcheck-spec-test-command-accepted",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 3305,
+            "ac": "REVIEW-COST-AC04",
+            "summary": "The run-command rule accepts the spec's own `test` command as well as the app's.",
+            "evidence": "findings.py:3305 configured_tests(project, spec); workflow.py:494-495.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T15:47:23Z",
+            "seen_commit": "f5320a5475a4a2d581988472e6be1e4fea2444d7",
+            "fixed_at": "2026-12-28T16:25:30Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.2",
+              "commit": "36af065895b008628f21084a6be633de95faf171",
+              "at": "2026-12-28T16:25:30Z"
+            },
+            "waiver": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "f7adcc2c7aac0d61a1f28dc050bfee72dd0ea1bbc59cb65b1cfa19287a9e034c"
+            }
+          }
+        },
+        {
+          "ruleId": "task/open-findings-no-task-field",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The skill gives the re-reviewer task N's open findings from `open_findings`, but scope output has no `task` field, so task N's findings cannot be told apart from other tasks' task-lens findings."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/implement/full-lane.md"
+                },
+                "region": {
+                  "startLine": 87
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "open-findings-no-task-field",
+            "file": "plugin/skills/implement/full-lane.md",
+            "line": 87,
+            "ac": "REVIEW-COST-AC03",
+            "summary": "The skill gives the re-reviewer task N's open findings from `open_findings`, but scope output has no `task` field, so task N's findings cannot be told apart from other tasks' task-lens findings.",
+            "evidence": "full-lane.md:87-88; findings.py keep = (id, lens, severity, slug, file, line, summary).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T15:57:33Z",
+            "seen_commit": "e98545872e0dfdb9596bd87ae3f6cbcdeb2d5039",
+            "fixed_at": "2026-12-28T16:25:30Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.2",
+              "commit": "36af065895b008628f21084a6be633de95faf171",
+              "at": "2026-12-28T16:25:30Z"
+            },
+            "waiver": null,
+            "task": "3.2",
+            "baseline": {
+              "file_sha256": "7fe741bab5e2bd41163737a8e9800be4a6b59d458e85cdbe3a0b40d9fc7b116b"
+            }
+          }
+        },
+        {
+          "ruleId": "task/small-fix-blocked-fix-ok-commits-partial",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "When the small-fix implementer returns blocked after a valid red run, fixcheck can still give fix_ok true for an empty or partial change, which is then committed; the green-run loop recovers it later."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/implement/when-stuck.md"
+                },
+                "region": {
+                  "startLine": 118
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "small-fix-blocked-fix-ok-commits-partial",
+            "file": "plugin/skills/implement/when-stuck.md",
+            "line": 118,
+            "ac": "REVIEW-COST-AC05",
+            "summary": "When the small-fix implementer returns blocked after a valid red run, fixcheck can still give fix_ok true for an empty or partial change, which is then committed; the green-run loop recovers it later.",
+            "evidence": "when-stuck.md:110 and 118-119; AC05 as written.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T15:57:33Z",
+            "seen_commit": "e98545872e0dfdb9596bd87ae3f6cbcdeb2d5039",
+            "fixed_at": "2026-12-28T16:25:30Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.2",
+              "commit": "36af065895b008628f21084a6be633de95faf171",
+              "at": "2026-12-28T16:25:30Z"
+            },
+            "waiver": null,
+            "task": "3.2",
+            "baseline": {
+              "file_sha256": "487c6816a6ffd7b8153d22fcb7da812bf29704e74fe31267285f8a8a22473c2b"
+            }
+          }
+        },
+        {
+          "ruleId": "task/small-fix-no-context-step",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Small-fix mode gets no task number but does not say which `specone context` call to run for the AC text and test command."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/agents/implementer.md"
+                },
+                "region": {
+                  "startLine": 37
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "small-fix-no-context-step",
+            "file": "plugin/agents/implementer.md",
+            "line": 37,
+            "ac": "REVIEW-COST-AC06",
+            "summary": "Small-fix mode gets no task number but does not say which `specone context` call to run for the AC text and test command.",
+            "evidence": "implementer.md:37-38 and Step 1 at line 18 needs --task <n>.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T15:57:33Z",
+            "seen_commit": "e98545872e0dfdb9596bd87ae3f6cbcdeb2d5039",
+            "fixed_at": "2026-12-28T16:25:30Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.2",
+              "commit": "36af065895b008628f21084a6be633de95faf171",
+              "at": "2026-12-28T16:25:30Z"
+            },
+            "waiver": null,
+            "task": "3.2",
+            "baseline": {
+              "file_sha256": "40276870cb5350750d7ebfcf33149b7fc7580fb8556c8456844eb0f144dc7a77"
+            }
+          }
+        },
+        {
+          "ruleId": "task/small-fix-envelope-task-field",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Return envelope requires `task`, which small-fix mode does not have."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/agents/implementer.md"
+                },
+                "region": {
+                  "startLine": 108
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "small-fix-envelope-task-field",
+            "file": "plugin/agents/implementer.md",
+            "line": 108,
+            "ac": "REVIEW-COST-AC06",
+            "summary": "The Return envelope requires `task`, which small-fix mode does not have.",
+            "evidence": "implementer.md:108.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T15:57:33Z",
+            "seen_commit": "e98545872e0dfdb9596bd87ae3f6cbcdeb2d5039",
+            "fixed_at": "2026-12-28T16:25:30Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.2",
+              "commit": "36af065895b008628f21084a6be633de95faf171",
+              "at": "2026-12-28T16:25:30Z"
+            },
+            "waiver": null,
+            "task": "3.2",
+            "baseline": {
+              "file_sha256": "40276870cb5350750d7ebfcf33149b7fc7580fb8556c8456844eb0f144dc7a77"
+            }
+          }
+        },
+        {
+          "ruleId": "security/small-fix-undo-rolls-back-proof",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The skill says to undo the small-fix agent's commit and changes; that commit includes the spec's state.json and the guard does not cover a whole-tree reset, so the undo can roll back recorded runs."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/implement/when-stuck.md"
+                },
+                "region": {
+                  "startLine": 115
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "small-fix-undo-rolls-back-proof",
+            "file": "plugin/skills/implement/when-stuck.md",
+            "line": 115,
+            "ac": "REVIEW-COST-AC05",
+            "summary": "The skill says to undo the small-fix agent's commit and changes; that commit includes the spec's state.json and the guard does not cover a whole-tree reset, so the undo can roll back recorded runs.",
+            "evidence": "when-stuck.md:112 and 115-116; implementer small-fix step 2 commits state.json; guard.py:2369-2410 covers only checkout/restore with a revision.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Say the undo keeps the spec folder's state.json and metrics.json.",
+            "status": "fixed",
+            "first_seen": "2026-12-28T16:01:49Z",
+            "seen_commit": "9e92385836489eb6f89c8139376fd187d3d14dc0",
+            "fixed_at": "2026-12-28T16:25:29Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "36af065895b008628f21084a6be633de95faf171",
+              "at": "2026-12-28T16:25:29Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "487c6816a6ffd7b8153d22fcb7da812bf29704e74fe31267285f8a8a22473c2b"
+            }
+          }
+        },
+        {
+          "ruleId": "security/fixcheck-size-ignores-outside-project",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "fixcheck counts fix size only inside the project folder and skips gitignored files, so changes outside a subfolder project are not counted."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 3327
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "fixcheck-size-ignores-outside-project",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 3327,
+            "ac": "REVIEW-COST-AC04",
+            "summary": "fixcheck counts fix size only inside the project folder and skips gitignored files, so changes outside a subfolder project are not counted.",
+            "evidence": "findings.py:3319-3332 diff --relative HEAD -- . and ls-files --others --exclude-standard -- .",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Count changed paths outside the project too.",
+            "status": "fixed",
+            "first_seen": "2026-12-28T16:01:49Z",
+            "seen_commit": "9e92385836489eb6f89c8139376fd187d3d14dc0",
+            "fixed_at": "2026-12-28T16:25:29Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "36af065895b008628f21084a6be633de95faf171",
+              "at": "2026-12-28T16:25:29Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f7adcc2c7aac0d61a1f28dc050bfee72dd0ea1bbc59cb65b1cfa19287a9e034c"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/fixcheck-git-failed-untested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "No test checks that a failed `git` call in fixcheck exits 0 with proof_ok and fix_ok false."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_review_cost.py"
+                },
+                "region": {
+                  "startLine": 420
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "fixcheck-git-failed-untested",
+            "file": "plugin/cli/tests/test_review_cost.py",
+            "line": 420,
+            "ac": "REVIEW-COST-AC04",
+            "summary": "No test checks that a failed `git` call in fixcheck exits 0 with proof_ok and fix_ok false.",
+            "evidence": "Only not-implementing and unreadable state are tested.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T16:01:56Z",
+            "seen_commit": "9e92385836489eb6f89c8139376fd187d3d14dc0",
+            "fixed_at": "2026-12-28T16:25:29Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "36af065895b008628f21084a6be633de95faf171",
+              "at": "2026-12-28T16:25:29Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1e24992ca569fe64a32a8b9bb9b002060d97ff96cd28aa811a9aa89817211176"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/fixcheck-fix-reason-codes-unchecked",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The fix-too-big subtests check only that reasons is not empty, not the expected fix code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_review_cost.py"
+                },
+                "region": {
+                  "startLine": 455
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "fixcheck-fix-reason-codes-unchecked",
+            "file": "plugin/cli/tests/test_review_cost.py",
+            "line": 455,
+            "ac": "REVIEW-COST-AC04",
+            "summary": "The fix-too-big subtests check only that reasons is not empty, not the expected fix code.",
+            "evidence": "test_review_cost.py:455 assertTrue(payload.get('reasons')).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T16:01:56Z",
+            "seen_commit": "9e92385836489eb6f89c8139376fd187d3d14dc0",
+            "fixed_at": "2026-12-28T16:25:29Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "36af065895b008628f21084a6be633de95faf171",
+              "at": "2026-12-28T16:25:29Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1e24992ca569fe64a32a8b9bb9b002060d97ff96cd28aa811a9aa89817211176"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/fixcheck-commit-ignores-outside-project",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The test-commit rule reads the commit's files with `git log --relative`, so in a project inside a subfolder of its repo a test commit that also changes files outside the project still passes the one-test-file rule."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 3261
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "fixcheck-commit-ignores-outside-project",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 3261,
+            "ac": "REVIEW-COST-AC04",
+            "summary": "The test-commit rule reads the commit's files with `git log --relative`, so in a project inside a subfolder of its repo a test commit that also changes files outside the project still passes the one-test-file rule.",
+            "evidence": "findings.py:3261 commit_files(root, since..HEAD); branch.py:78 uses --relative; findings.py:3279 other_files_in_commit never sees outside paths.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-28T16:25:29Z",
+            "seen_commit": "36af065895b008628f21084a6be633de95faf171",
+            "fixed_at": "2026-12-28T16:29:53Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9eb2688a281b676091caccda24dee350a4201131",
+              "at": "2026-12-28T16:29:53Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f30c3156a95d0cf3e6bfefd0c2ef19c8aeff34c72008bbaa07d58946c7cbb424"
+            }
+          }
+        },
+        {
+          "ruleId": "security/fixcheck-reads-untracked-outside-project",
+          "level": "note",
+          "message": {
+            "text": "fixcheck opens every untracked, non-ignored file in the whole git repo to count lines; outside the project only the built-in secret list guards the read (only line counts are kept)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 3360
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "fixcheck-reads-untracked-outside-project",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 3360,
+            "ac": null,
+            "summary": "fixcheck opens every untracked, non-ignored file in the whole git repo to count lines; outside the project only the built-in secret list guards the read (only line counts are kept).",
+            "evidence": "findings.py:3348 ls-files --others at repo top; 3360 secrets.read_bounded(top / rel).",
+            "verified": false,
+            "cwe": "CWE-552",
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-28T16:25:29Z",
+            "seen_commit": "80cbe425bd348cf8b449eb3dd84f0a6f5ca8c637",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "335804c1d5dfa42d50def1cbc78b2ec11970a0b5f12786a4d5262c0d13f5ad32"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "REVIEW-COST",
+        "last_review": {
+          "commit": "80cbe425bd348cf8b449eb3dd84f0a6f5ca8c637",
+          "spec_sha256": "3608077c6a17434a315a2b30aae30bd85b0ec2dc6b96f86b814b7386fd220454",
+          "ac_sha256": "83e088f435dc66ced6038a18aa7a9f3b0bf54f690c99385e165e724c6a9bfef9",
+          "at": "2026-12-28T17:14:18Z",
+          "lenses": {
+            "security": "80cbe425bd348cf8b449eb3dd84f0a6f5ca8c637",
+            "spec-compliance": "80cbe425bd348cf8b449eb3dd84f0a6f5ca8c637"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "1.2": "36af065895b008628f21084a6be633de95faf171",
+            "2.2": "36af065895b008628f21084a6be633de95faf171",
+            "3.2": "36af065895b008628f21084a6be633de95faf171"
+          },
+          "task_rounds": {
+            "1.2": [
+              {
+                "commit": "273a459f9ff6225c16bdc26e2185ea8f192f34e0",
+                "at": "2026-12-28T15:40:34Z"
+              },
+              {
+                "commit": "bbd344dce061fa36c48a71216e735efaca04f6c4",
+                "at": "2026-12-28T15:50:00Z"
+              },
+              {
+                "commit": "36af065895b008628f21084a6be633de95faf171",
+                "at": "2026-12-28T16:25:29Z"
+              }
+            ],
+            "2.2": [
+              {
+                "commit": "ba7b4e794543e9679509c8d12e97f9d49916d183",
+                "at": "2026-12-28T15:47:23Z"
+              },
+              {
+                "commit": "f5320a5475a4a2d581988472e6be1e4fea2444d7",
+                "at": "2026-12-28T15:52:08Z"
+              },
+              {
+                "commit": "36af065895b008628f21084a6be633de95faf171",
+                "at": "2026-12-28T16:25:30Z"
+              }
+            ],
+            "3.2": [
+              {
+                "commit": "e98545872e0dfdb9596bd87ae3f6cbcdeb2d5039",
+                "at": "2026-12-28T15:57:33Z"
+              },
+              {
+                "commit": "36af065895b008628f21084a6be633de95faf171",
+                "at": "2026-12-28T16:25:30Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -26,10 +26,31 @@
       ]
     },
     "base_from": {
+      "description": "Where `base` came from: `option`, `last_review`, `merge_base:<branch>`, `first_red_run`, `task:N` with `--task N`, or `task:N:fixes` with `--task N --fixes` (REVIEW-COST-AC01).",
       "type": [
         "string",
         "null"
       ]
+    },
+    "fix_scope_fallback": {
+      "description": "Optional; only with `--task N --fixes` when the narrow scope cannot be used and the output is the whole task's (`base_from` `task:N`): `code` names the case: `no_task_review`, `not_a_commit`, `not_an_ancestor`, `no_fix_commits`, `merge_commit` or `git_failed` (REVIEW-COST-AC02).",
+      "type": "object",
+      "properties": {
+        "code": {
+          "enum": [
+            "no_task_review",
+            "not_a_commit",
+            "not_an_ancestor",
+            "no_fix_commits",
+            "merge_commit",
+            "git_failed"
+          ]
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "additionalProperties": false
     },
     "task": {
       "type": [
@@ -175,6 +196,13 @@
           },
           "summary": {
             "type": "string"
+          },
+          "task": {
+            "description": "The plan task a task-lens finding was recorded with (`findings add --lens task --task N`); null for other findings (REVIEW-COST-AC03).",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [

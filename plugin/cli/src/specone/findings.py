@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any, cast
 
-from specone import __version__, secrets
+from specone import __version__, secrets, trace
 from specone.branch import branch_start, commit_files, scope_re, spec_branches
 from specone.command import (
     Result,
@@ -34,9 +34,9 @@ from specone.command import (
     global_flags,
 )
 from specone.knowledge import _TEST_TASK_RE
-from specone.project import Project
+from specone.project import Project, app_for
 from specone.secrets import read_text_bounded
-from specone.spec import SARIF_NAME, Spec, relative
+from specone.spec import SARIF_NAME, Spec, load_specs, relative
 from specone.state import (
     REVIEW_ROUND_LIMIT,
     Move,
@@ -59,11 +59,13 @@ from specone.workflow import (
     DIRTY_OTHER_TREE,
     DIRTY_UNKNOWN,
     END_REVIEW_LENSES,
+    command_sha256,
     committed_tasks,
     dirty_feature_files,
     implementing_start,
     load_design,
     outside_spec_folder,
+    same_command,
 )
 
 SEVERITIES = ("blocker", "major", "minor", "nit")
@@ -1183,7 +1185,9 @@ def _blocker_guard(move: Move) -> list[Refusal]:
 
 
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone findings add|waive|list|scope`; `accept` only refuses (WAIVE-ONE-AC03).
+    """Registers `specone findings add|waive|list|scope|fixcheck|synced`.
+
+    `accept` only refuses (WAIVE-ONE-AC03).
 
     Args:
         subparsers: The top-level subparsers object.
@@ -1250,6 +1254,23 @@ def register(subparsers: Subparsers) -> None:
             "matched red run), without secret files; with no base it exits 1"
         ),
     )
+    scope.add_argument(
+        "--fixes",
+        action="store_true",
+        help=(
+            "with --task: only the task's commits since its last task review, each "
+            "against its parent; else the whole task, with the reason"
+        ),
+    )
+    fixcheck = actions.add_parser(
+        "fixcheck",
+        parents=[global_flags()],
+        help="check a small fix: one failing-test commit after --since, then a small fix",
+    )
+    fixcheck.add_argument("id", metavar="ID", help="spec ID or folder name")
+    fixcheck.add_argument(
+        "--since", required=True, metavar="COMMIT", help="HEAD when the small-fix agent started"
+    )
     synced = actions.add_parser(
         "synced",
         parents=[global_flags()],
@@ -1314,9 +1335,15 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             raise UsageError(f"--full and {other} cannot be used together")  # FULL-DIFF-AC03
         if task is not None and args.base is not None:
             raise UsageError("--task and --base cannot be used together")
-        return _scope(project, find_spec(project, args.id), args.base, task, full=args.full)
+        if args.fixes and task is None:
+            raise UsageError("--fixes needs --task N")  # REVIEW-COST-AC02
+        return _scope(
+            project, find_spec(project, args.id), args.base, task, full=args.full, fixes=args.fixes
+        )
     if action == "synced":
         return _record_sync(project, find_spec(project, args.id))
+    if action == "fixcheck":  # REVIEW-COST-AC04
+        return _fixcheck(project, find_spec(project, args.id), args.since)
     if args.type not in WAIVER_TYPES:  # WAIVE-ONE-AC01: checked before anything is read
         shown = "missing" if args.type is None else repr(args.type)
         raise UsageError(f"--type is {shown}; use one of {', '.join(WAIVER_TYPES)}")
@@ -2297,8 +2324,12 @@ def _new_file_diff(root: Path, rel: str) -> str:
     return f"new file {rel}\n{text}"
 
 
-def _range_diff(root: Path, base: str, end: str, files: Sequence[str]) -> str:
-    """Builds the diff of some files between two commits (CLI-FINDINGS-AC05)."""
+def _range_diff(root: Path, base: str, end: str, files: Sequence[str]) -> str | None:
+    """Builds the diff of some files between two commits (CLI-FINDINGS-AC05).
+
+    Returns:
+        The diff text, or None when `git diff` fails.
+    """
     out = secrets.git(
         root,
         "--literal-pathspecs",
@@ -2311,7 +2342,7 @@ def _range_diff(root: Path, base: str, end: str, files: Sequence[str]) -> str:
         "--",
         *files,
     )
-    return os.fsdecode(out or b"")
+    return None if out is None else os.fsdecode(out)
 
 
 def _mask_config_diff(text: str) -> str:
@@ -2401,24 +2432,105 @@ def task_range(project: Project, spec: Spec, task: str) -> tuple[str, str]:
     Raises:
         SpeconeError: When no commit of the task is found.
     """
+    found = _task_commits(project, spec, task) or []
+    if not found:
+        raise SpeconeError(
+            f"no commit for task {task} of {spec.id}: expected a subject like "
+            f"`feat({spec.id}): ...` and a `Task: {task}` line"
+        )
+    oldest_parents = found[-1][1]
+    return oldest_parents[0] if oldest_parents else EMPTY_TREE, found[0][0]
+
+
+def _task_commits(project: Project, spec: Spec, task: str) -> list[tuple[str, list[str]]] | None:
+    """Lists the commits of one plan task, newest first, with their parents.
+
+    Args:
+        project: The project.
+        spec: The spec.
+        task: The task number.
+
+    Returns:
+        (commit, parents) pairs from the newest 2,000 commits of HEAD (empty
+        when there are none), or None when `git log` fails.
+    """
     out = secrets.git(project.root, "log", "-n", "2000", "--format=%H%x00%P%x00%B%x1e", "HEAD")
+    if out is None:
+        return None
     subject_re = scope_re(str(spec.id))
     trailer = f"Task: {task}"
-    found: list[tuple[str, str]] = []
-    for record in os.fsdecode(out or b"").split("\x1e"):
+    found: list[tuple[str, list[str]]] = []
+    for record in os.fsdecode(out).split("\x1e"):
         parts = record.strip("\n").split("\0")
         if len(parts) < 3:
             continue
         commit, parents, body = parts[0].strip(), parts[1].split(), parts[2]
         lines = [line.strip() for line in body.splitlines()]
         if lines and subject_re.match(lines[0]) and trailer in lines[1:]:
-            found.append((commit, parents[0] if parents else EMPTY_TREE))
-    if not found:
-        raise SpeconeError(
-            f"no commit for task {task} of {spec.id}: expected a subject like "
-            f"`feat({spec.id}): ...` and a `{trailer}` line"
-        )
-    return found[-1][1], found[0][0]
+            found.append((commit, parents))
+    return found
+
+
+FIX_SCOPE_FALLBACKS = {
+    "no_task_review": "no task review is stored for this task",
+    "not_a_commit": "the stored task review commit is not a commit",
+    "not_an_ancestor": "the stored task review commit is not an ancestor of HEAD",
+    "no_fix_commits": "no commit of this task comes after its last task review",
+    "merge_commit": "a commit of this task after its last task review is a merge commit",
+    "git_failed": "a git call failed",
+}
+
+
+def _fix_commits(
+    project: Project, spec: Spec, task: str, last: dict[str, Any] | None
+) -> tuple[str, list[tuple[str, str, list[str]]]] | str:
+    """Finds task N's commits since its last task review (REVIEW-COST-AC01, AC02).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        task: The task number.
+        last: The last review record, or None.
+
+    Returns:
+        (reviewed commit, [(parent, commit, files)] oldest first), or a
+        `FIX_SCOPE_FALLBACKS` code when the narrow scope cannot be used.
+    """
+    root = project.root
+    reviews = last.get("task_reviews") if last else None
+    reviewed = reviews.get(task) if isinstance(reviews, dict) else None
+    if not isinstance(reviewed, str):
+        return "no_task_review"
+    if not secrets.COMMIT_RE.fullmatch(reviewed):
+        return "not_a_commit"
+    # Each git call below exits 0 for a yes or a no, so None is a failure.
+    found = secrets.git(root, "rev-list", "--no-walk", "--ignore-missing", f"{reviewed}^{{commit}}")
+    if found is None:
+        return "git_failed"
+    if not found.strip():
+        return "not_a_commit"
+    ahead = secrets.git(root, "rev-list", "-n", "1", f"HEAD..{reviewed}")
+    if ahead is None:
+        return "git_failed"
+    if ahead.strip():
+        return "not_an_ancestor"
+    since = secrets.git(root, "rev-list", f"{reviewed}..HEAD")
+    task_commits = _task_commits(project, spec, task)
+    if since is None or task_commits is None:
+        return "git_failed"
+    after = set(os.fsdecode(since).split())
+    commits = [(c, p) for c, p in task_commits if c in after]
+    if not commits:
+        return "no_fix_commits"
+    if any(len(parents) != 1 for _c, parents in commits):
+        return "merge_commit"
+    steps: list[tuple[str, str, list[str]]] = []
+    for commit, parents in reversed(commits):
+        names = secrets.git(root, "diff", "--name-only", "-z", "--relative", parents[0], commit)
+        if names is None:
+            return "git_failed"
+        steps.append((parents[0], commit, [os.fsdecode(r) for r in names.split(b"\0") if r]))
+    return reviewed, steps
 
 
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
@@ -2880,6 +2992,8 @@ def _scope(
     task: str | None = None,
     *,
     full: bool = False,
+    fixes: bool = False,
+    git_failed: bool = False,
 ) -> Result:
     """Decides what a review covers and writes the diff file (SKILL-REVIEW-AC01).
 
@@ -2890,6 +3004,10 @@ def _scope(
         task: The plan task of a per-task review (CLI-FINDINGS-AC05), or None.
         full: The whole branch since it left main, for verify's spec sync
             (FULL-DIFF-AC01, AC02).
+        fixes: With `task`, only the task's commits since its last task
+            review, else the whole task and a fallback code (REVIEW-COST-AC01, AC02).
+        git_failed: With `task`, the whole task and the `git_failed` code,
+            after a git call of the narrow scope failed (REVIEW-COST-AC02).
 
     Returns:
         The `specone.findings-scope/1` result.
@@ -2908,6 +3026,10 @@ def _scope(
     sarif_rel = _sarif_rel(spec)
     spec_changed = last is None or not same_review_spec(last, spec)
     end = head
+    narrow = fixes and not git_failed and task is not None
+    fixed = _fix_commits(project, spec, cast(str, task), last) if narrow else None
+    steps: list[tuple[str, str, list[str]]] | None = None
+    fallback: str | None = "git_failed" if git_failed else fixed if isinstance(fixed, str) else None
     if full:
         # FULL-DIFF-AC01: the merge base on the spec's branch, else the first
         # matched red run; never the last review.
@@ -2929,6 +3051,16 @@ def _scope(
         ]
         reuse_ok = option is None  # REVIEW-REUSE-AC02: `--base` never reuses
         name = f"{spec_id}.review.diff"
+    elif isinstance(fixed, tuple):
+        # REVIEW-COST-AC01: from the task's last review, only its own commits.
+        base, steps = fixed
+        end = steps[-1][1]
+        base_from = f"task:{task}:fixes"
+        found = {f for _parent, _commit, files in steps for f in files}
+        specs = relative(project.specs_dir, root)
+        changed = sorted(p for p in found if p != sarif_rel and not not_proof_file(p, specs))
+        reuse_ok = False
+        name = f"{spec_id}.task-{task}.review.diff"
     else:
         base, end = task_range(project, spec, task)
         base_from = f"task:{task}"
@@ -2941,7 +3073,15 @@ def _scope(
     from specone.context import secret_renames  # context imports this module
 
     # HARDENING-AC01: a rename or copy touching a secret file hides both paths.
-    renamed = secret_renames(project, base, end if task is not None else None, changed)
+    if steps is None:
+        renamed = secret_renames(project, base, end if task is not None else None, changed)
+    else:
+        renamed = set().union(
+            *(
+                secret_renames(project, par, com, [f for f in changed if f in files])
+                for par, com, files in steps
+            )
+        )
     changed = sorted(set(changed) | renamed)
     secret = [p for p in changed if p in renamed or secrets.is_secret(p)]
     left_out = 0
@@ -2969,11 +3109,19 @@ def _scope(
     text = ""
     if shown:
         diff_path.parent.mkdir(parents=True, exist_ok=True)
-        text = (
-            _diff_text(root, base, shown, head is not None)
-            if task is None
-            else _range_diff(root, cast(str, base), cast(str, end), shown)
-        )
+        if steps is not None:  # REVIEW-COST-AC01: each commit against its parent, oldest first
+            parts = [
+                _range_diff(root, par, com, [f for f in shown if f in files])
+                for par, com, files in steps
+                if any(f in files for f in shown)
+            ]
+            if None in parts:  # REVIEW-COST-AC02: the whole task instead
+                return _scope(project, spec, option, task, git_failed=True)
+            text = "".join(cast(list[str], parts))
+        elif task is None:
+            text = _diff_text(root, base, shown, head is not None)
+        else:
+            text = _range_diff(root, cast(str, base), cast(str, end), shown) or ""
         if not diff_path.parent.resolve().is_relative_to(root.resolve()):
             raise SpeconeError(
                 f"{diff_path.parent} is outside the project; review diff not written"
@@ -2987,7 +3135,7 @@ def _scope(
     other_specs = _other_specs(project, spec, shown, text) if not full and task is None else []
     # EARLY-SYNC-AC01: reuse a clean sync while no own file and no AC changed.
     sync_reuse = full and _sync_reuse(project, spec, spec_ac_sha256(spec))
-    keep = ("id", "lens", "severity", "slug", "file", "line", "summary")
+    keep = ("id", "lens", "severity", "slug", "file", "line", "summary", "task")  # REVIEW-COST-AC03
     open_findings = [
         {key: f.get(key) for key in keep} for f in load_findings(spec) if f["status"] == "open"
     ]
@@ -3011,9 +3159,13 @@ def _scope(
         "other_specs": other_specs,
         "warnings": warnings,
     }
+    if fallback is not None:  # REVIEW-COST-AC02
+        data["fix_scope_fallback"] = {"code": fallback}
     lines = [f"{spec_id}: review from {base or 'uncommitted changes only'}"]
     if base_from:
         lines[0] += f" ({base_from})"
+    if fallback is not None:
+        lines.append(f"whole task reviewed: {FIX_SCOPE_FALLBACKS[fallback]} ({fallback})")
     if reuse and (changed or left_out):
         lines.append("no change to this spec's files since the last review; reuse its result")
     elif reuse:
@@ -3034,3 +3186,192 @@ def _scope(
         lines.append(f"open findings: {', '.join(str(f['id']) for f in open_findings)}")
     lines += [f"warning: {w['code']}: {w['message']}" for w in warnings]
     return Result("specone.findings-scope/1", data, 0, "\n".join(lines))
+
+
+FIX_MAX_FILES = 2  # files a small fix may change besides tests (REVIEW-COST-AC04)
+FIX_MAX_LINES = 40  # added plus deleted lines of a small fix (REVIEW-COST-AC04)
+
+
+def _fixcheck(project: Project, spec: Spec, since_ref: str) -> Result:
+    """Checks a small fix's proof order and size, changing no file (REVIEW-COST-AC04).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        since_ref: The commit that was HEAD when the small-fix agent started.
+
+    Returns:
+        The `specone.findings-fixcheck/1` result: `proof_ok`, `fix_ok` and the
+        failed rules in `reasons`; every failure but a bad `since` exits 0.
+
+    Raises:
+        SpeconeError: When git does not accept `since_ref` as a commit.
+    """
+    root = project.root
+    since = secrets.git_text(root, "rev-parse", "--verify", "-q", f"{since_ref}^{{commit}}")
+    if not since:
+        raise SpeconeError(f"--since {since_ref!r} is not a commit")
+    spec_id = cast(str, spec.id)
+    reasons: list[str] = []
+    state: dict[str, Any] | None
+    try:
+        state = load_state(project, spec_id, spec=spec)
+    except SpeconeError:
+        state = None
+        reasons.append("state_unreadable")
+    if state is not None and state.get("state") != "implementing":
+        reasons.append("not_implementing")
+    state_file = state_path(project, spec_id, spec=spec)
+    globs = trace._test_globs(load_specs(project)[0])
+    commit = _fix_commit_reasons(root, spec_id, since, state_file, globs, reasons)
+    if state is not None:
+        reasons += _fix_run_reasons(project, spec, state, commit)
+    fix_reasons = _fix_size_reasons(root, state_file, globs)
+    proof_ok = not reasons and "git_failed" not in fix_reasons
+    reasons += [code for code in fix_reasons if code not in reasons]
+    fix_ok = proof_ok and not fix_reasons
+    data = {
+        "id": spec_id,
+        "since": since,
+        "commit": commit,
+        "proof_ok": proof_ok,
+        "fix_ok": fix_ok,
+        "reasons": reasons,
+    }
+    text = f"{spec_id}: proof {'ok' if proof_ok else 'failed'}, fix {'ok' if fix_ok else 'failed'}"
+    if reasons:
+        text += f" ({', '.join(reasons)})"
+    return Result("specone.findings-fixcheck/1", data, 0, text)
+
+
+def _fix_commit_reasons(
+    root: Path,
+    spec_id: str,
+    since: str,
+    state_file: Path,
+    globs: trace.GlobSet,
+    reasons: list[str],
+) -> str | None:
+    """Checks the one test commit after `since`; adds failed rules to `reasons`.
+
+    Lists the commit's files from the git repo's top, so a path outside a
+    subfolder project counts too; the spec folder's state.json and
+    metrics.json are compared by repo-relative path, test globs by
+    project-relative path.
+
+    Returns:
+        The commit, or None when there is not exactly one.
+    """
+    top_text = secrets.git_text(root, "rev-parse", "--show-toplevel")
+    top = Path(top_text).resolve() if top_text else None
+    commits = commit_files(top, f"{since}..HEAD") if top else None
+    head = secrets.git_text(root, "rev-parse", "--verify", "-q", "HEAD")
+    if top is None or commits is None or not head:
+        reasons.append("git_failed")
+        return None
+    spec_dir = state_file.resolve().parent
+    allowed = {relative(spec_dir / name, top) for name in ("state.json", "metrics.json")}
+    if len(commits) != 1:
+        reasons.append("commit_count")
+        return None
+    merged, subject, files = commits[0]
+    if merged:
+        reasons.append("merge_commit")
+    if secrets.git_text(root, "rev-parse", "--verify", "-q", "HEAD^") != since:
+        reasons.append("parent_not_since")
+    if not subject.startswith(f"test({spec_id}):"):
+        reasons.append("subject")
+    here = root.resolve()
+    # Test globs are project-relative; a path outside the project never matches.
+    tests = [rel for rel in files if trace.is_test_file(relative(top / rel, here), globs)]
+    if len(tests) != 1:
+        reasons.append("test_files")
+    if any(rel not in allowed and rel not in tests for rel in files):
+        reasons.append("other_files_in_commit")
+    return head
+
+
+def _fix_run_reasons(
+    project: Project, spec: Spec, state: dict[str, Any], commit: str | None
+) -> list[str]:
+    """Checks the spec's newest red run, of any round, against the app's `test`."""
+    runs = [r for r in state.get("runs") or [] if isinstance(r, dict) and r.get("phase") == "red"]
+    if not runs:
+        return ["no_red_run"]
+    run = runs[-1]
+    out: list[str] = []
+    if commit is None or run.get("commit") != commit:
+        out.append("run_commit")
+    if run.get("dirty") is not False:
+        out.append("run_dirty")
+    app = app_for(project, spec)
+    test = app.get("test") if app else None
+    if not isinstance(test, str) or not test.strip():
+        out.append("run_command")
+    else:
+        masked = cast(str, secrets.mask_secret_values(test))
+        if not same_command(run, masked, command_sha256(test)):
+            out.append("run_command")
+    code = run.get("exit_code")
+    if not isinstance(code, int) or isinstance(code, bool) or code in (0, 127):
+        out.append("run_exit_code")
+    if run.get("collection_error") not in (None, False):
+        out.append("run_collection_error")
+    if run.get("timed_out") not in (None, False):
+        out.append("run_timed_out")
+    return out
+
+
+def _fix_size_reasons(root: Path, state_file: Path, globs: trace.GlobSet) -> list[str]:
+    """Checks the uncommitted fix: no test file, few files and lines, no binary.
+
+    Counts changes across the whole git repo, also outside a subfolder
+    project; only the spec folder's state.json and metrics.json are left out.
+    """
+    top_text = secrets.git_text(root, "rev-parse", "--show-toplevel")
+    if not top_text:
+        return ["git_failed"]
+    top = Path(top_text).resolve()
+    here = root.resolve()
+    spec_dir = state_file.resolve().parent
+    allowed = {relative(spec_dir / name, top) for name in ("state.json", "metrics.json")}
+    out = secrets.git(
+        top,
+        "diff",
+        "--no-renames",
+        "--no-ext-diff",
+        "--no-textconv",
+        "--numstat",
+        "-z",
+        "HEAD",
+    )
+    others = secrets.git(top, "ls-files", "--others", "--exclude-standard", "-z")
+    if out is None or others is None:
+        return ["git_failed"]
+    lines: dict[str, int | None] = {}
+    for record in os.fsdecode(out).split("\0"):
+        added, _, rest = record.partition("\t")
+        deleted, _, rel = rest.partition("\t")
+        if rel:
+            both = f"{added}{deleted}"
+            lines[rel] = int(added) + int(deleted) if both.isdigit() else None
+    for rel in {os.fsdecode(raw) for raw in others.split(b"\0") if raw}:
+        try:
+            text = secrets.read_bounded(top / rel, secrets.MAX_TEXT_BYTES)
+            binary = b"\0" in text or len(text) > secrets.MAX_TEXT_BYTES
+            lines[rel] = None if binary else len(text.decode("utf-8").splitlines())
+        except (OSError, UnicodeDecodeError):
+            lines[rel] = None
+    # Test globs are project-relative; a path outside the project never matches.
+    changed = {relative(top / rel, here): n for rel, n in lines.items() if rel not in allowed}
+    reasons: list[str] = []
+    if any(trace.is_test_file(rel, globs) for rel in changed):
+        reasons.append("fix_test_file")
+    if sum(not trace.is_test_file(rel, globs) for rel in changed) > FIX_MAX_FILES:
+        reasons.append("fix_files")
+    counts = list(changed.values())
+    if None in counts:
+        reasons.append("fix_binary")
+    elif sum(n for n in counts if n is not None) > FIX_MAX_LINES:
+        reasons.append("fix_lines")
+    return reasons
