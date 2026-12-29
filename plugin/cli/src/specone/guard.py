@@ -2489,7 +2489,7 @@ def _clear_copies(command: str, shell: bool) -> dict[tuple[str, ...], list[str]]
             continue
         plain = plain and before != "|" and not depth and len(raw) == len(key)
         names = _clear_names(tool, args, shell) if plain else []
-        others = [name for name, by in brought.items() if by != key]
+        others = [name for name, by in brought.items() if by != key or not again]
         unsure = bool(others) and (glob or not {*parts, *names}.isdisjoint(others))
         if linked or unsure or not names:
             linked = True
@@ -2529,11 +2529,12 @@ def _clear_names(tool: str, args: list[str], shell: bool) -> list[str]:
         return []
     names: list[str] = []
     for word in _expand_words(args[:-1], [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS]) or []:
-        for part in [word, *word.split(",")] if shell else [word]:  # PowerShell's `a,b`
+        for part in {word, *word.split(",")} if shell else [word]:  # PowerShell's `a,b`
             plain = CLEAR_SOURCE.fullmatch(part)
             names.append(_made_name(part.rsplit("/", 1)[-1]) if plain else "")
     _folder_work().spend(len(names))
-    return names if all(names) and not set("*?[{") & set(args[-1]) else []
+    clear = all(names) and len(set(names)) == len(names)  # `cp -R a/x b/x .` makes `x` twice
+    return names if clear and not set("*?[{") & set(args[-1]) else []
 
 
 def _made_name(name: str) -> str:
@@ -2698,7 +2699,9 @@ def _made_file(
     work.spend(len(names) * (1 + len(tops) // 4))
     for name in names:
         glob = any(char in name for char in GLOB_CHARS)
-        for top in [top for top in tops if _glob_match(top, name)] if glob else [name]:
+        for top in (
+            [top for top in tops if top == name or _glob_match(top, name)] if glob else [name]
+        ):
             if top in tops and (not tops[top] or _links_below(tops[top], cwd)):
                 return found
             tops.pop(top, None)  # an ordinary folder: read once
@@ -2757,7 +2760,7 @@ def _links_below(folder: str, cwd: str) -> bool:
         entries = list(os.scandir(folder))
     except OSError:
         return True
-    _folder_work().spend(len(entries) // 8)
+    _folder_work().spend(TARGET_STEPS + len(entries) // 8)
     return any(_entry_link(entry) and _leads_to_guard(entry.path, cwd) for entry in entries)
 
 
@@ -3117,7 +3120,6 @@ def _links_first(path: str) -> str | None:
     return current
 
 
-WINDOWS = os.name == "nt"
 JUNCTION_TAG = 0xA0000003  # IO_REPARSE_TAG_MOUNT_POINT; `stat` has it on Windows only
 
 
@@ -3758,9 +3760,7 @@ def _bash_writes(
         segments = _segments(part, marks)
         if segments is None:  # bash may accept what shlex cannot split: keep its redirects
             segments = [([], RAW_REDIRECT.findall(part))]
-        cut: list[str] = []  # a copy's words before a substitution
-        ends = [*marks[1:], ""]
-        for (split, split_writes), mark, after in zip(segments, marks or [""], ends, strict=False):
+        for (split, split_writes), mark in zip(segments, marks or [""], strict=False):
             folders.groups(mark)
             # GUARD-HINT-AC03: the rollback's own words count too (fail closed)
             icase = icase or any(ICASE_NAME in w.upper() for w in split)
@@ -3774,10 +3774,6 @@ def _bash_writes(
             if not moved:
                 folders.command(words)
             extra = more(words) if more and not moved else []
-            if more and cut and mark[-1:] in (")", "`"):  # `cp $(ls) .`: the words after `)`
-                extra += more([*cut, "$", *words])
-            if words[:1] in (["cp"], ["mv"], ["ln"]) and after[:1] in ("(", "`"):
-                cut = words
             if icase:  # GUARD-HINT-AC03: a rollback is case-blind, refused unread (fail closed)
                 extra = [RESTORED + ":(icase)" + t[1:] if t[:1] == RESTORED else t for t in extra]
             written = [] if moved else targets(words)

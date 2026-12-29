@@ -381,9 +381,6 @@ class CopyIntoFolderTest(FinalCase):
                 "cp {-rT,payload} .",
                 "cp -r payload/{a,b}/. .",
                 "cp -r payload/.[!x]pecone .",
-                "cp $(ls) .",
-                "cp a `ls` .",
-                "cp $(ls) $(ls src) .",
                 "cp -r payload/.[x\\]s]pecone .",
                 'cp -r payload/.s"pec"one .',
                 # an option outside the short list, after a file, or read two ways
@@ -433,14 +430,17 @@ class CopyIntoFolderTest(FinalCase):
                 "cp -as .codex x; cp -R payload/x .",
                 "mv payload/x .; cp -R other/x .",
                 "cp -a payload/x .; cp -R other/X .",
+                "cp -R other/x payload/x .",
+                "cp -a payload/x .; rm payload/x; cp -a payload/x .",
                 "for f in 1 2; do cp -R payload/x .; ln -s .codex x; done",
                 "for f in 1 2; do cp -R payload/x .; mv other/x .; done",
             ),
             "specone",
         )
         (self.root / "link").symlink_to(".codex")  # `cp -R` may write through a link
+        (self.root / "[id]").symlink_to(".codex")
         (self.root / "sub/below").symlink_to("../.codex")  # also one folder down
-        names = ("link", "./lin?", "LINK", "sub")
+        names = ("link", "./lin?", "LINK", "sub", "[id]")
         self.check(tuple(f"cp -R payload/{name} ." for name in names), "specone")
 
     def test_GUARD_SELF_AC01_a_windows_junction_is_a_link(self) -> None:

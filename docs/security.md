@@ -380,12 +380,14 @@ links to a guarded file. Only copies the hook can read for sure count:
 ordinary file names (also quoted, from `~/`, or with `*`, `?`, `[1]` or
 `{a,b}` in the last part) after a few options without a value, such as `-r`,
 `-f` and `-v`. Most other copies into such a folder are refused: with a
-variable or a command (`"$F"`, `$(ls)`), from `dir/`, `dir/.` or `dir/*`, with
+variable or a quoted command (`"$F"`, `"$(ls)"`), from `dir/`, `dir/.` or `dir/*`, with
 a source that starts with `*` or `?` (except `*.json` and the like), with
 `mv -t`, behind `xargs` or `sudo -u`, inside `( )`, in a loop that changes the
 folder, or after a link made in the same call. Write such a copy as its own
-plain command. Known gaps: PowerShell's named `-Destination .` is not checked,
-nor is a link more than one folder below the target.
+plain command. Known gaps: an unquoted command before the folder
+(`cp $(ls) .`), a `cd` in the condition of a `while` loop, PowerShell's named
+`-Destination .`, and a link more than one folder below the target are not
+caught.
 These git forms that bring back an old
 proof file or guard file are refused: `git checkout <rev> --` with a path
 (also without `--`), `git restore --source` with a revision, and a readable
