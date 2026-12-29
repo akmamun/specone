@@ -1354,7 +1354,8 @@
         },
         {
           "ruleId": "spec-compliance/review-llm-data-list-incomplete",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The list of what the review Action sends to the LLM provider leaves out the rest of the spec, which is also sent."
           },
@@ -1383,11 +1384,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Name the spec in the list, also in review/README.md:100.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T12:23:43Z",
             "seen_commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:25:30Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f491ad40a7acfdfd59c6eff4570d2f5b291bd104",
+              "at": "2026-12-29T12:25:30Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "81da66b869ded8e5827ac4da7d5029f69a5b3da24a5a05ed7ed1e79f5fad34b6"
@@ -1398,13 +1404,13 @@
       "properties": {
         "spec_id": "DOCS-PLAIN",
         "last_review": {
-          "commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
+          "commit": "f491ad40a7acfdfd59c6eff4570d2f5b291bd104",
           "spec_sha256": "aa6001498fd6f6937fb4e2dd99ecb1499ca3cb5db4af46be8fc6065f016b32f6",
           "ac_sha256": "c6cc008375cf0f8c0d831bf3c8b9d44f11bd44905ef2d7793d95a1968502b783",
-          "at": "2026-12-29T12:23:45Z",
+          "at": "2026-12-29T12:25:31Z",
           "lenses": {
-            "spec-compliance": "b4b43d452a418c26185c95b4014203e6a9593fcc",
-            "security": "b4b43d452a418c26185c95b4014203e6a9593fcc"
+            "spec-compliance": "f491ad40a7acfdfd59c6eff4570d2f5b291bd104",
+            "security": "f491ad40a7acfdfd59c6eff4570d2f5b291bd104"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

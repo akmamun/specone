@@ -321,7 +321,7 @@
             "fix": "The owner amends the spec to describe both tables, or they are removed.",
             "status": "open",
             "first_seen": "2026-12-29T12:21:13Z",
-            "seen_commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
+            "seen_commit": "f491ad40a7acfdfd59c6eff4570d2f5b291bd104",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -524,7 +524,8 @@
         },
         {
           "ruleId": "security/llm-data-list-omits-spec-text",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The list of what goes to the LLM provider leaves out the rest of the spec text, which every request also carries."
           },
@@ -553,11 +554,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Name the spec in both lists.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T12:23:41Z",
             "seen_commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:25:29Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "f491ad40a7acfdfd59c6eff4570d2f5b291bd104",
+              "at": "2026-12-29T12:25:29Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "81da66b869ded8e5827ac4da7d5029f69a5b3da24a5a05ed7ed1e79f5fad34b6"
@@ -566,7 +572,8 @@
         },
         {
           "ruleId": "security/secret-masking-stated-as-absolute",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "\"Secret values are masked\" reads as a guarantee, but masking works by known patterns and names."
           },
@@ -595,11 +602,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Say that values that look like secrets are masked.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T12:23:41Z",
             "seen_commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:25:29Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "f491ad40a7acfdfd59c6eff4570d2f5b291bd104",
+              "at": "2026-12-29T12:25:29Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "81da66b869ded8e5827ac4da7d5029f69a5b3da24a5a05ed7ed1e79f5fad34b6"
@@ -610,13 +622,13 @@
       "properties": {
         "spec_id": "DOCS-SITE-TIDY",
         "last_review": {
-          "commit": "b4b43d452a418c26185c95b4014203e6a9593fcc",
+          "commit": "f491ad40a7acfdfd59c6eff4570d2f5b291bd104",
           "spec_sha256": "4c97575539e2364a684fd012cca0f7956d21e41b453a9a4b631f582425b84294",
           "ac_sha256": "54fa319eb0465acca174d6b59c98eff0d5322503af3920422694c5f9789d76f5",
-          "at": "2026-12-29T12:23:41Z",
+          "at": "2026-12-29T12:25:29Z",
           "lenses": {
-            "spec-compliance": "b4b43d452a418c26185c95b4014203e6a9593fcc",
-            "security": "b4b43d452a418c26185c95b4014203e6a9593fcc"
+            "spec-compliance": "f491ad40a7acfdfd59c6eff4570d2f5b291bd104",
+            "security": "f491ad40a7acfdfd59c6eff4570d2f5b291bd104"
           },
           "base_from": "last_review",
           "dirty_lenses": []
