@@ -546,8 +546,8 @@ class AmendedClausesTest(unittest.TestCase):
             bash("mv .specone .x", self.cwd),
             bash("rm -rf .specone", self.cwd),
             bash("rm -rf .github", self.cwd),
-            bash("cp -r x .github", self.cwd),
-            bash("ln -s x .github/hooks", self.cwd),
+            bash("cp -r x/hooks .github", self.cwd),
+            bash("ln -s x/specone.json .github/hooks", self.cwd),
             bash("rm -rf .", self.cwd),
             bash("mv .spec* /tmp", self.cwd),
             bash("rm -rf .SPECONE", self.cwd),
@@ -570,12 +570,16 @@ class AmendedClausesTest(unittest.TestCase):
         ):
             with self.subTest(command=command):
                 self.assertIn(SELF_REASON, reason(bash(command, self.cwd)))
-        for command in ("cp -rt .github x/hooks", "ln -st .specone/bin x", "cp --targ=.github x"):
+        for command in (
+            "cp -rt .github x/hooks",
+            "ln -st .specone/bin x",
+            "cp --targ=.github x/hooks",
+        ):
             with self.subTest(command=command):  # review round 2: bundled and shortened `-t`
                 self.assertIn(SELF_REASON, reason(bash(command, self.cwd)))
         for command in (  # review round 3: moves with `-t`, values bundled before `t`
-            "mv --target-directory=.github x",
-            "mv -ft.github x",
+            "mv --target-directory=.github x/hooks",
+            "mv -ft.github x/hooks",
             "install -gstaff evil .specone/bin/specone",
             "cp -Sxt evil .specone/bin/specone",
             "cp -S -t x/specone .specone/bin/",  # review F26: `-t` is the suffix value
@@ -697,7 +701,7 @@ class AmendedClausesTest(unittest.TestCase):
             bash("mv .codex x", self.cwd),
             bash("rm -rf ./.Gemini/", self.cwd),
             bash("git rm -r .codex", self.cwd),
-            bash("cp -r x .gemini", self.cwd),
+            bash("cp -r x/settings.json .gemini", self.cwd),
             call("PowerShell", self.cwd, command="Remove-Item -Recurse .gemini"),
         ):
             with self.subTest(data=data["tool_input"]):
