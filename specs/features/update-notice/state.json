@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "UPDATE-NOTICE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -1044,6 +1044,15 @@
       "note": "review fixes, green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-29T12:03:03Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -1053,8 +1062,8 @@
     "UPDATE-NOTICE-AC04": "91e97aaa06b539628f3ccee3255d62cf9218c38f95cd34dafb35666c4f7204af"
   },
   "last_review": {
-    "commit": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7",
-    "at": "2026-12-29T11:42:07Z"
+    "commit": "f9d8c0e2ade565f2dbcadd416c335d3726a2d893",
+    "at": "2026-12-29T12:02:45Z"
   },
   "knowledge": {
     "at": "2026-12-26T09:15:47Z",

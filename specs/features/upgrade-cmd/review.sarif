@@ -1198,7 +1198,8 @@
         },
         {
           "ruleId": "spec-compliance/security-md-line-only-on-failure",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "SECURITY.md now says the update check 'shows a line only when it failed on 3 or more days', which read literally says it never shows the line about a newer release, its main purpose."
           },
@@ -1227,11 +1228,16 @@
             "verified": false,
             "cwe": null,
             "fix": "For example: 'and reports a failure only after it failed on 3 or more days'.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:42:09Z",
             "seen_commit": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:02:50Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f9d8c0e2ade565f2dbcadd416c335d3726a2d893",
+              "at": "2026-12-29T12:02:50Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "a16a79ca48f3ccf020fa15a2b060ef60465891d51945ddb0fd7acf0bcaa1e349"
@@ -1240,7 +1246,8 @@
         },
         {
           "ruleId": "spec-compliance/cli-names-docstring-stale",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The `_CliNames` docstring still says 'Only `in` and truth are read', but the new `named` attribute is now read as well."
           },
@@ -1269,11 +1276,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Name `named` in the docstring.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:42:09Z",
             "seen_commit": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:02:50Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f9d8c0e2ade565f2dbcadd416c335d3726a2d893",
+              "at": "2026-12-29T12:02:50Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "641f01cb5e82c857e6e14e0244eab51066742188a995ca2880b0dd4601592a35"
@@ -1282,7 +1294,8 @@
         },
         {
           "ruleId": "security/submodule-remote-check-branch-name",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The submodule source check can read the wrong remote, so with unusual local git config `specone upgrade` can approve `origin` while git fetches and checks out code from another remote, such as a fork."
           },
@@ -1311,11 +1324,16 @@
             "verified": false,
             "cwe": "CWE-345",
             "fix": "Read the full ref with `git symbolic-ref --quiet HEAD` and strip only `refs/heads/`; when there is no such ref (detached HEAD), do not look up any `branch.*.remote` and use `origin`. Add a test with a tag named like the branch.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:42:11Z",
             "seen_commit": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:02:53Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "f9d8c0e2ade565f2dbcadd416c335d3726a2d893",
+              "at": "2026-12-29T12:02:53Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "1f0052777787a24500796d650da86750800bb390cdcc59427a6bab63924fadc1"
@@ -1326,13 +1344,13 @@
       "properties": {
         "spec_id": "UPGRADE-CMD",
         "last_review": {
-          "commit": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7",
+          "commit": "f9d8c0e2ade565f2dbcadd416c335d3726a2d893",
           "spec_sha256": "88a462daa8d31a2248957889bc86e30ab097bb6ceb921f742737c7d8b1ca7fa8",
           "ac_sha256": "d4ab70e4d03d4020a217b12a1c5ccc554bc0f2e1eeb6301ea1bd9613bc68e0d9",
-          "at": "2026-12-29T11:42:10Z",
+          "at": "2026-12-29T12:02:52Z",
           "lenses": {
-            "spec-compliance": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7",
-            "security": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7"
+            "spec-compliance": "f9d8c0e2ade565f2dbcadd416c335d3726a2d893",
+            "security": "f9d8c0e2ade565f2dbcadd416c335d3726a2d893"
           },
           "base_from": "last_review",
           "dirty_lenses": []
