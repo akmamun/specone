@@ -748,6 +748,11 @@ These gaps remain. Each one has a control that holds when the tool does not.
       `curl -:`
     - `tar` options without a dash (`tar xCf <folder> a.tar`), a shortened long
       option of `curl`, and a tool named with `.exe` (`curl.exe`)
+    - very short folder options (`patch --di=<folder>`, `git apply --di=<folder>`,
+      `wget --directory=<folder>`)
+    - `find -exec rm '!' -path <file>`, which reads like a skipped pattern
+    - a write after zsh's `chdir` (`chdir <folder> && echo x > state.json`); bash
+      has no `chdir`, so the guard reads the write from the folder before it
     - a write through a link that a copy or move in the same call brought in
       (`mv ../x/link . && echo x > link/hooks.json`)
 - A patch is read from the folder the call starts in and from each folder that

@@ -292,16 +292,17 @@ class PatchesAC04Test(CloseCase):
         self.check(SELF_REASON, f"git apply --directory=.specone <<'EOF'\n{patch}EOF\n")
 
     def test_GUARD_CLOSE_AC04_chdir_and_short_folder_options_count(self) -> None:
-        # audit: `chdir` is zsh's `cd`
+        # audit: `chdir` is zsh's `cd`; bash has none and stays in the old folder
         name = "+++ b/state.json"
         self.check(
             PROOF,
             f"chdir specs/features/demo && git apply <<'EOF'\n{name}\nEOF",
             f"git apply --direc=specs/features/demo <<'EOF'\n{name}\nEOF",
             f"patch --dir=specs/features/demo -p1 <<'EOF'\n{name}\nEOF",
-            "chdir specs/features/demo && echo x > state.json",
+            "chdir src; git checkout HEAD~1 -- specs",
         )
-        self.check(SELF_REASON, "chdir .specone/bin && cp ../../src/a.py specone")
+        self.check(SELF_REASON, f"chdir /tmp; rm {LAUNCHER}")
+        self.assertNotEqual(self.judge("chdir /tmp; rm -rf .specone"), "")
 
     def test_GUARD_CLOSE_AC04_more_headers_count(self) -> None:
         for name in ("ren", "copy", "index", "quoted", "plus"):
@@ -373,6 +374,11 @@ class PatchesAC04Test(CloseCase):
         assert_linear(self, self.judge, many, 1000, process_time)
         assert_linear(self, self.judge, urls, 400, process_time)
         assert_linear(self, self.judge, mentions, 2500, process_time)
+
+    def test_GUARD_CLOSE_AC02_a_long_option_word_is_linear(self) -> None:
+        # last re-check: a word that does not match took 19.8 s
+        for end in (".", "="):
+            assert_linear(self, self.judge, lambda n, end=end: f"curl -{'O' * n}{end}", 8_000)
 
     def test_GUARD_CLOSE_AC04_headers_and_copies_cost_the_same_each(self) -> None:
         # audit: 8 MB of headers took 24.7 s, and 9,130 copies looked at all copies before them

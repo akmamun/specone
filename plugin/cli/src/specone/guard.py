@@ -204,7 +204,7 @@ def _glob_match(name: str, glob: str) -> bool:
     in the rest of the word each time: a word full of `[` took seconds.
     """
     if not any(char in glob for char in GLOB_CHARS):
-        return name == glob  # fnmatch is slow
+        return name == glob
     glob = glob.replace("[^", "[!")  # bash's `[^x]` is fnmatch's `[!x]` (final audit)
     last = glob.rfind("]")
     if "[" in glob[last + 1 :]:
@@ -2948,7 +2948,7 @@ def _restore_paths(rest: list[str]) -> list[str]:
 
 MODE_TOOLS = ("chmod", "chown", "chgrp", "setfacl", "chflags", "chattr")
 NONE = "(?!)"
-# GUARD-CLOSE-AC02: a tool's options that name a file it writes, and a folder it writes in.
+# GUARD-CLOSE-AC02: a tool's options that name a file or a folder it writes.
 # Not in WRITE_TOOLS, where a new name could hide a tool after an unclear option.
 PATCH_FOLDER = r"-[\w#]*?[dC]|--dir\w*"  # also git's `-C`
 OUTPUT_OPTIONS = {
@@ -2962,7 +2962,7 @@ OUTPUT_OPTIONS = {
     "patch": ("", PATCH_FOLDER),
     "find": ("", NONE),
 }
-REMOTE_NAME = re.compile(r"-[\w#]*O[\w#]*|--remote-name")
+REMOTE_NAME = re.compile(r"-(?:[^\WO]|#)*O[\w#]*|--remote-name")
 # what `find` leaves alone
 FIND_LEFT = re.compile(r"(?<!\0!)(?<!\0-not)\0(!|-not)\0-i?(path|wholename|name)\0[^\0]*")
 FIND_WRITES = frozenset({"-delete", "rm", "mv", "cp", "ln", "tee", "sed", "truncate", "chmod"})
@@ -3110,9 +3110,10 @@ def _patch_write(command: str, cwd: str) -> str | None:
         for split, _ in _segments(part) or []:
             words = list(itertools.dropwhile(KEYWORDS.__contains__, split))
             moved, patch = _bash_folder(words), _patch_tool(words)
+            moved = moved or _cd_folder(words) * (words[:1] == ["chdir"])  # zsh
             at = here
             for folder in [moved] if moved else _option_values(PATCH_FOLDER, words) * patch:
-                if len(named) <= MAX_ROOTS:  # past it no longer path is built
+                if len(named) <= MAX_ROOTS:
                     at = posixpath.normpath(_join(at, folder))
                     named.update({posixpath.normpath(_join(root, folder)): None, at: None})
                     work.spend(_path_steps(at) + _path_steps(folder))
@@ -4200,7 +4201,7 @@ def _powershell_changes(words: list[str]) -> list[str]:
 
 def _bash_folder(words: list[str]) -> str:
     """The folder a Bash `cd` or `pushd` goes to ("" for another command)."""
-    return _cd_folder(words) if words[:1] in (["cd"], ["chdir"], ["pushd"]) else ""
+    return _cd_folder(words) if words[:1] in (["cd"], ["pushd"]) else ""
 
 
 def _cd_folder(words: list[str]) -> str:

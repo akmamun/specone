@@ -163,6 +163,23 @@
       "move_index": 9,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-CLOSE",
+      "command_sha256": "d99122713b6fe6449fe5d2c7be0882c6751b448052131919bdef1c33b73abbea",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6bdc92ee16b7cdf21439e5f65ff967e61c220fa8",
+      "dirty": true,
+      "duration_s": 74.23,
+      "started_at": "2026-12-29T12:42:06Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-CLOSE\"\n==== FAILED cli: tests.test_guard_close (exit 1) ====\n.F....FF...........................\n======================================================================\nFAIL: test_GUARD_CLOSE_AC02_a_long_option_word_is_linear (tests.test_guard_close.PatchesAC04Test.test_GUARD_CLOSE_AC02_a_long_option_word_is_linear)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 381, in test_GUARD_CLOSE_AC02_a_long_option_word_is_linear\n    assert_linear(self, self.judge, lambda n, end=end: f\"curl -{'O' * n}{end}\", 8_000)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/speed.py\", line 93, in assert_linear\n    assert_same_cost(case, func, shape(n), shape(SIZE_FACTOR * n), timer)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/speed.py\", line 70, in assert_same_cost\n    case.assertLess(large_s, MAX_SECONDS)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 10.785562 not less than 10\n\n======================================================================\nFAIL: test_GUARD_CLOSE_AC04_chdir_and_short_folder_options_count (tests.test_guard_close.PatchesAC04Test.test_GUARD_CLOSE_AC04_chdir_and_short_folder_options_count) (command='chdir src; git checkout HEAD~1 -- specs')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 69, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in ''\n\n======================================================================\nFAIL: test_GUARD_CLOSE_AC04_chdir_and_short_folder_options_count (tests.test_guard_close.PatchesAC04Test.test_GUARD_CLOSE_AC04_chdir_and_short_folder_options_count)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 305, in test_GUARD_CLOSE_AC04_chdir_and_short_folder_options_count\n    self.assertNotEqual(self.judge(\"chdir /tmp; rm -rf .specone\"), \"\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' == ''\n\n----------------------------------------------------------------------\nRan 34 tests in 68.795s\n\nFAILED (failures=3)\nFAILED: 1 of 1 modules failed (1 modules, 34 tests, 5 workers (load 30.0 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
