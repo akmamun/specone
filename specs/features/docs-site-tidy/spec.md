@@ -7,7 +7,7 @@ app: cli
 code: [README.md, mkdocs.yml, docs/index.md, docs/quickstart.md, docs/install.md, docs/security.md, docs/commands.md, docs/guide.md, docs/concepts.md, plugin/cli/tests/]
 tests: []
 depends_on: [DOCS-SITE, DOCS-SITE-MORE, DOCS-PLAIN, README-SECURITY, SECURITY-CLAIMS, OWNER-INPUT]
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-29
 ---
 
 # A shorter README and an easier docs site
@@ -257,8 +257,11 @@ titled output blocks and an edit link. All of it uses MkDocs Material
 - **When** a test reads its `nav:`
 - **Then** the menu is, in this order: Home (`index.md`); Get started:
   Quick start (`quickstart.md`), Install (`install.md`), Concepts
-  (`concepts.md`), Use cases (`USE_CASES.md`); Guide: Guide (`guide.md`),
-  Spec format (`spec-format.md`); Reference: Commands (`commands.md`),
+  (`concepts.md`), Use cases (`USE_CASES.md`); Guide: Build a
+  feature (`build-a-feature.md`), Fix a bug (`fix-a-bug.md`), Existing
+  projects (`existing-project.md`), Review pull requests
+  (`review-pull-requests.md`), Project knowledge (`knowledge.md`), How it
+  works (`guide.md`), Spec format (`spec-format.md`); Reference: Commands (`commands.md`),
   JSON output (`cli-json.md`), Stability (`contract.md`), Changelog (the
   absolute `CHANGELOG.md` URL of DOCS-SITE-AC02); More: Security
   (`security.md`), Troubleshooting (`troubleshooting.md`), FAQ
@@ -525,3 +528,4 @@ titled output blocks and an edit link. All of it uses MkDocs Material
   works, new AC14 other sections and one link list, each cut fact with its
   docs home); `pymdownx.details` dropped from AC08; one spec kept.
 - 2026-12-28: Done (full lane); change note changes/2026-12-28-docs-site-tidy.md.
+- 2026-12-29: DOCS-SITE-TIDY-AC07 amended: AC07: the Guide menu lists one page per task (build a feature, fix a bug, existing projects, review pull requests, project knowledge)
