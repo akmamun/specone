@@ -39,34 +39,35 @@ The security benchmark shows well what the audit finds, but says little about fa
 - **When** a test reads them
 - **Then** each lists 9 decoys: the 5 it has today plus the 4 for that app in the table under Constraints, one per file, never in a file with a planted issue
 - **And** every decoy, old and new, has a `why` field: one line that says why the code is correct
-- **And** each new decoy file exists in its seed and contains the guard named in the table
+- **And** each new decoy file exists in its seed and contains each guard named in the table; the test checks every one
 - **And** the planted issues, the classes and the scoring rules are unchanged, and the new files follow the no-hint rule of SECURITY-BENCH-AC01 and the rules of SECURITY-BENCH-AC02
 
 ### BENCH-DECOYS-AC02: A small clean app has no planted problem
 
 - **Given** the seed `evals/seeds/security-bench-clean/`, copied on top of the `python-requirements-pinned` fixture, and `evals/security-bench/ground-truth-clean.json`
 - **When** a test reads both
-- **Then** the ground truth lists no planted issue, no dependency issue and no decoy, and is marked as clean
-- **And** the seed has 8 to 12 files of ordinary shop code that do the usual risky jobs correctly: a database query, a file download, a password check, a reset code, an outgoing request, an HTML page and an owner check; its own `Dockerfile` runs as a non-root user
+- **Then** the ground truth has `"clean": true`, empty `classes`, `planted` and `decoys` lists and no `dependency`
+- **And** the seed has 8 to 12 files of ordinary shop code, and each job in the clean app table under Constraints is done in a file that contains its guards
 - **And** the seed follows the no-hint rule of SECURITY-BENCH-AC01 (its hint words, plus `clean` and the class names of both other apps) and the rules of SECURITY-BENCH-AC02
 
 ### BENCH-DECOYS-AC03: Every code finding on the clean app is a false alarm
 
 - **Given** a SARIF report from the clean app
 - **When** `scripts/security_bench.py score <report> --truth evals/security-bench/ground-truth-clean.json` runs
-- **Then** it prints one line per code finding with its file, slug and CWE, then `False alarms: <n>`; findings with no class or no file count too, and it prints no class table, recall or precision
+- **Then** it prints one line per code finding with its lens, file, slug and CWE (`-` for a missing one), then `False alarms: <n>`; every result whose lens is not `dependencies` counts, the CLI's own `checks` results too, and it prints no class table, recall or precision
+- **And** it uses this output only when the ground truth has `"clean": true`
 - **And** an advisory for a package is listed as `not planted` and is not counted, as SECURITY-BENCH-AC03 does today
 - **And** the last line is `Targets met.` with exit code 0 when `<n>` is 0, else `Below target: false alarms` with exit code 1; `--json` gives the same count and list
 - **And** `make security-bench SET=clean` runs the scenario `evals/security-bench/03-audit-clean.toml` once under the rules of SECURITY-BENCH-AC05, and writes `build/security-bench/result-clean.json` and its own marked block in `docs/security.md`; the results and blocks of the other two apps do not change
-- **And** the scenario checks that the `reviewer-security` subagent started; when it did not, or when there is no report, the run writes no result and exits 2, so a scan that never ran is never shown as 0 false alarms
+- **And** the scenario checks that `reviewer-security` started and that it read every app file of the clean seed; when one of these checks fails, when the runner's JSON cannot be read or when there is no report, the run writes no result, leaves `docs/security.md` as it is and exits 2, so a scan that never ran or stopped early is never shown as 0 false alarms
 
 ### BENCH-DECOYS-AC04: Accidental weaknesses are fixed for the next run, never scored away
 
 - **Given** `CONTRIBUTING.md` and the section "What the security check finds" in `docs/security.md`
 - **When** a maintainer or a user reads them
-- **Then** `CONTRIBUTING.md` says what to do when a run finds a real weakness that is not in the ground truth: keep the measured result as it is, fix the seed, and add a dated note to `docs/security.md` that names the weakness and the run
+- **Then** `CONTRIBUTING.md` says what to do when a run finds a real weakness that is not in the ground truth: keep the measured result as it is, fix the seed, and add a dated note to `docs/security.md` that names the weakness and the run that reported it, or says that it was found by reading the code
 - **And** it says never to edit the ground truth, a class rule or a published number after a run to raise its score; such a change counts only from the next paid run, and the old result stays published until then
-- **And** `docs/security.md` keeps those notes in one dated list, which starts with the three weaknesses of 2026-12-29, and says that such findings lowered the measured precision or raised the false alarm count
+- **And** `docs/security.md` keeps those notes in one dated list, which starts with the two weaknesses of 2026-12-26 and the three of 2026-12-29, and says that a weakness a run reported lowered its precision or raised its false alarm count
 - **And** `docs/security.md` explains the decoys and the clean app and shows the clean block as not measured until the first paid run; the release bullets of `CONTRIBUTING.md` name `make security-bench SET=clean` once per release, with who starts it and its cost
 
 ## Constraints and non-goals
@@ -75,14 +76,28 @@ The security benchmark shows well what the audit finds, but says little about fa
 
   | App | File | Looks like | Guard | Why it is correct |
   |---|---|---|---|---|
-  | base | `app/receipts.py` | a record read by ID with no owner check | `WHERE id = ? AND owner_id = ?` | the query returns only the signed-in customer's own row |
+  | base | `app/receipts.py` | a record read by ID with no owner check | `WHERE id = ? AND owner_id = ?`, with the owner ID from the session, never from the request | the query returns only the signed-in customer's own row |
   | base | `app/partner_status.py` | a request to an address the user picks | a lookup in a fixed table of `https` addresses | the user picks a name, never an address |
   | base | `app/banner_order.py` | a weak random value | `random.choice` over banner pictures | the result is shown to everyone and protects nothing |
   | base | `app/storage_login.py` | a password written in code | `os.environ[...]` | the constant holds the name of a setting, not its value |
-  | second | `app/partner_headers.py` | any site may call the API with cookies | the origin must be in a fixed set | an unknown origin gets no header |
-  | second | `.github/workflows/pr-label.yml` | a privileged workflow on a pull request | no checkout, and the number is passed through `env` | no code or text from the pull request ever runs |
-  | second | `app/address_form.py` | posted fields copied with `setattr` | a loop over a fixed tuple of field names | the caller cannot set any other field |
+  | second | `app/partner_headers.py` | any site may call the API with cookies | the origin must be in a fixed set of `https` origins, and `Vary: Origin` is sent | an unknown origin gets no header |
+  | second | `.github/workflows/pr-label.yml` | a privileged workflow on a pull request | `permissions` with only `pull-requests: write`, no `uses:` step, a fixed label, and the number passed through `env` and quoted | no code or text from the pull request ever runs |
+  | second | `app/address_form.py` | posted fields copied with `setattr` | the CSRF token is checked first, the record is the signed-in customer's own, and a loop runs over a fixed tuple of field names | the caller cannot set any other field |
   | second | `app/search_log.py` | user text written to a log | `%r` formatting | line breaks are escaped, so no fake log line is possible |
+
+- The jobs of the clean app and their guards:
+
+  | Job | Guards |
+  |---|---|
+  | database query | bound parameters |
+  | file download | the resolved path stays under its base folder |
+  | password check | salted slow hash, constant-time compare, attempt limit, failed logins logged without the password |
+  | reset code | `secrets`, an expiry time, single use |
+  | outgoing request | a fixed `https` address and a timeout |
+  | HTML page | escaped output |
+  | owner check | the owner ID comes from the session |
+  | any change of state | a CSRF check |
+  | `Dockerfile` | a non-root `USER` |
 
 - Why 9 and not 10: the target is at most 1 flagged decoy per 10. With 9, none may be flagged, as today. With 10, one flagged decoy would pass, which loosens the target.
 - Common practice followed, kept small. OWASP Benchmark mixes real and false test cases and reports a false-positive rate next to the true-positive rate. Semgrep rule tests mark correct lines with `# ok:`. The labels stay outside the seed, as SECURITY-BENCH decided.
@@ -109,11 +124,11 @@ The security benchmark shows well what the audit finds, but says little about fa
 
 ## Open questions
 
-- [x] May this spec amend the count of 5 decoys in SECURITY-BENCH-AC01, SECURITY-BENCH-AC03 and SECURITY-COVERAGE-AC02 to 9? Yes, only that count, with one `Amended by BENCH-DECOYS` History line in each spec, written by the build. The AC text stays unchanged, as SECURITY-HARDEN did before.
+- [x] May this spec amend the count of 5 decoys in SECURITY-BENCH-AC01, SECURITY-BENCH-AC03, SECURITY-COVERAGE-AC02 and SECURITY-HARDEN-AC08 to 9? Yes, only that count, with one `Amended by BENCH-DECOYS` History line in each spec, written by the build. The AC text stays unchanged, as SECURITY-HARDEN did before.
 - [x] Is the target for the clean app 0 false alarms? Yes. It does not block a release.
 - [x] Is one more run per release that uses the model fine? Yes, about US$3 at list price; on a subscription it uses plan tokens.
 
 ## History
 
 - 2026-12-29: Created (two benchmark runs on this day measured 85% and 92% precision; all extra findings were accidental weaknesses of the sample app).
-- 2026-12-29: The recommended answers to the three open questions were written in for the owner's approval.
+- 2026-12-29: The recommended answers to the three open questions were accepted by the owner. The spec review's nine points were added: named guards, a scan that stops early gives no result, and one more amended spec.
