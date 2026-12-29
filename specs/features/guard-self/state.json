@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SELF",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -573,6 +573,23 @@
       "move_index": 41,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "58d4442f23ac24e69ccc34a4452fd5def6e1af8c",
+      "dirty": false,
+      "duration_s": 35.847,
+      "started_at": "2026-12-29T09:41:39Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SELF\"\nOK: 5 modules, 137 tests, 5 workers (load 49.2 on 10 CPUs)\n",
+      "move_index": 41,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -943,6 +960,15 @@
       "by": "specone",
       "note": "review fixes: findings of the copy review",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T09:42:17Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
       "forced": false
     }
   ],
