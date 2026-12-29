@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SELF",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -675,6 +675,23 @@
       "move_index": 47,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "729a045ca9cb80d98589eb63bf90da8ac3f88c2a",
+      "dirty": false,
+      "duration_s": 26.959,
+      "started_at": "2026-12-29T10:50:04Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SELF\"\nOK: 5 modules, 143 tests, 5 workers (load 16.1 on 10 CPUs)\n",
+      "move_index": 47,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -1100,6 +1117,15 @@
       "note": "Owner: round 4, close F66 to F68 and allow ordinary copies again",
       "rework": true,
       "forced": true
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T10:50:32Z",
+      "by": "specone",
+      "note": "green, round 4",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
