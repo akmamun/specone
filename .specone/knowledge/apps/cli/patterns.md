@@ -134,13 +134,13 @@
 
 ## How the guard finds human-only commands
 
-- Use: `plugin/cli/src/specone/guard.py:842` (`HUMAN_ONLY`; a new human-only command needs an entry)
+- Use: `plugin/cli/src/specone/guard.py:845` (`HUMAN_ONLY`; a new human-only command needs an entry)
 - Helper: `_raw_human_only` (`RAW_KEYWORD`) and `_gh_review_approves` (skips `GH_VALUE_FLAGS` values) stay linear (CWE-407); the CLI sets `allow_abbrev` off
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/cli.py`
 
 ## How the guard reads the CLI kept in a shell variable
 
-- Use: `plugin/cli/src/specone/guard.py:2008` (`_human_only` reads the parts in order once; `_CliNames` keeps the CLI variables set so far, as a view over the outer call, never copied)
+- Use: `plugin/cli/src/specone/guard.py:2011` (`_human_only` reads the parts in order once; `_CliNames` keeps the CLI variables set so far, as a view over the outer call, never copied)
 - Helper: each quoted substitution is checked against the names set by then; an unquoted heredoc body gets all the call's names (fail closed). Keep it linear (test counted work)
 - Paths: `plugin/cli/src/specone/guard.py`
 
@@ -157,7 +157,7 @@
 
 ## How the guard reads word forms and drive paths
 
-- Use: `plugin/cli/src/specone/guard.py:1059` (`_expand_words` with one budget per command; past it a specone command is too complex)
+- Use: `plugin/cli/src/specone/guard.py:1062` (`_expand_words` with one budget per command; past it a specone command is too complex)
 - Helper: limits `MAX_BRACE_WORDS`, `MAX_BRACE_STEPS`, `MAX_BRACE_MARKS`; `_ansi_c` decodes `$'...'`; `_cli_name` matches any case and `.exe`/`.cmd`; drive paths via `_absolute`, never `posixpath.isabs`
 - Paths: `plugin/cli/src/specone/guard.py`
 
