@@ -180,6 +180,23 @@
       "move_index": 11,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e77716d67387795b607a09f308aee68c91281e76",
+      "dirty": true,
+      "duration_s": 61.369,
+      "started_at": "2026-12-29T12:33:30Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\n==== FAILED cli: tests.test_upgrade_cmd (exit 1) ====\n...........FF....................\n======================================================================\nFAIL: test_UPGRADE_CMD_AC03_specone_inside_another_tools_folder_is_unknown (tests.test_upgrade_cmd.NotSureAC03Test.test_UPGRADE_CMD_AC03_specone_inside_another_tools_folder_is_unknown) (marker='uv-receipt.toml')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 431, in test_UPGRADE_CMD_AC03_specone_inside_another_tools_folder_is_unknown\n    self.assertEqual(self.refused()[\"install\"], \"unknown\")\n                     ~~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 366, in refused\n    self.assertEqual(self.upgrade_json(\"--dry-run\")[0], 1)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC03_specone_inside_another_tools_folder_is_unknown (tests.test_upgrade_cmd.NotSureAC03Test.test_UPGRADE_CMD_AC03_specone_inside_another_tools_folder_is_unknown) (marker='pipx_metadata.json')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 431, in test_UPGRADE_CMD_AC03_specone_inside_another_tools_folder_is_unknown\n    self.assertEqual(self.refused()[\"install\"], \"unknown\")\n                     ~~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 366, in refused\n    self.assertEqual(self.upgrade_json(\"--dry-run\")[0], 1)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1\n\n----------------------------------------------------------------------\nRan 32 tests in 60.215s\n\nFAILED (failures=2)\nFAILED: 1 of 1 modules failed (1 modules, 32 tests, 5 workers (load 10.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 14,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
