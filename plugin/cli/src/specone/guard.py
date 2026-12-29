@@ -2066,7 +2066,7 @@ def _command_words(words: list[str], start: int, end: int) -> list[tuple[int, st
     return names
 
 
-def _human_only_words(words: list[str]) -> str | None:
+def _human_only_words(words: list[str], named: bool = True) -> str | None:
     """Returns the human-only command one simple command runs, or None."""
     # GUARD-GAPS-TWO-AC05: a command word that is a variable expansion may hold
     # the CLI; its words are read as `specone`'s. Found before the `$` goes.
@@ -2126,8 +2126,8 @@ def _human_only_words(words: list[str]) -> str | None:
             continue
         key = tuple(word for _index, word in names[:2])
         found = HUMAN_ONLY.get(key[:1]) or HUMAN_ONLY.get(key)
-        if found == "upgrade" and start in variables:
-            continue  # `"$BREW" upgrade`; VARIABLE_CLI covers the CLI
+        if found == "upgrade" and start in variables and not named:
+            continue  # UPGRADE-CMD-AC05: `"$BREW" upgrade`
         if found:
             return found
     return None
@@ -2153,6 +2153,7 @@ class _CliNames:
     def __init__(self, outer: _CliNames | None = None) -> None:
         self.own: set[str] = set()
         self.outer = outer
+        self.named: bool = outer is not None and outer.named  # the call has the word `specone`
 
     def __contains__(self, name: object) -> bool:
         return name in self.own or (self.outer is not None and name in self.outer)
@@ -2187,6 +2188,7 @@ def _human_only(command: str, depth: int = 0, outer: _CliNames | None = None) ->
         return _raw_variable_human_only(command)  # GUARD-GAPS-TWO-AC05 by text
     budget = [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS]  # shared by the command
     cli_names = _CliNames(outer)  # GUARD-GAPS-TWO-AC05: variables assigned the CLI
+    cli_names.named = cli_names.named or SPECONE_WORD.search(command) is not None
     state = [False]  # whether a part runs a CLI variable (AC05)
     checked: dict[str, int] = {}  # substitutions checked in their part, by text
     for part in _parts(_ansi_c(command)):
@@ -2230,7 +2232,11 @@ def _part_human_only(
         return (
             _raw_human_only(part)
             or _raw_variable_human_only(part)
-            or ("upgrade" if cli_names and re.search(r"\bupgrade\b", part) else None)
+            or (
+                "upgrade"
+                if cli_names.named and RAW_VARIABLE.search(part) and re.search(r"\bupgrade\b", part)
+                else None
+            )
             or (GH_REVIEW if _raw_gh_review(part) else None)
             or (GH_API if _http_approves_text(part) else None)  # GUARD-SHELL review F15
         )
@@ -2241,7 +2247,7 @@ def _part_human_only(
             return TOO_COMPLEX
         words = split if expanded is None else expanded
         approves = gh_in_part and _gh_review_approves(words, gh_in_part)
-        found = _human_only_words(words) or (GH_REVIEW if approves else None)
+        found = _human_only_words(words, cli_names.named) or (GH_REVIEW if approves else None)
         if found:
             return found
         if _raw_http_approves(words):  # GUARD-SHELL-AC04

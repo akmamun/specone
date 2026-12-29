@@ -23,7 +23,18 @@ None.
 - Running: `Popen` with a full path, no shell, no input, output to a temporary
   file (a child that keeps a pipe open cannot block it), 10 minutes, then the
   process group is stopped. All modules it needs are loaded before the run.
-- Guard: one `HUMAN_ONLY` entry and the owner's typed form for it.
+- Before any tool starts, `PATH` loses its relative entries and those inside
+  the project or the git repository around it (AC03: "so a repository cannot
+  supply it"), also for the tools these tools start. A repository that holds
+  the home folder does not count. On Windows cmd.exe is told not to look in the
+  current folder, and git never asks for a password.
+- What a submodule update fetches is git's own answer: the remote its branch
+  names, with `insteadOf` applied. An `update` setting other than `checkout`
+  (merge, rebase, none, a command) does not follow `dist`. A path with unusual
+  characters is an unknown install.
+- Guard: one `HUMAN_ONLY` entry and the owner's typed form for it. A program
+  in a variable (`"$BREW" upgrade`) is refused only when the call also names
+  specone.
 - Help group: "used by the skills" with "(human-only)" in its text, as
   `owner`. CLI-CORE-AC05 and FINISH-TOUCHES-AC03 fix the other two groups.
 
@@ -34,7 +45,7 @@ None.
 | plugin/cli/src/specone/self_upgrade.py | the command | UPGRADE-CMD-AC01, UPGRADE-CMD-AC02, UPGRADE-CMD-AC03, UPGRADE-CMD-AC04 |
 | plugin/cli/src/specone/guard.py | `HUMAN_ONLY` entry, typed form | UPGRADE-CMD-AC05 |
 | docs/schemas/upgrade-1.schema.json, docs/cli-json.md | JSON output | UPGRADE-CMD-AC01 |
-| docs/install.md, docs/commands.md, docs/security.md, SECURITY.md | how to use it, network use | UPGRADE-CMD-AC03 |
+| docs/install.md, docs/commands.md, docs/security.md, docs/troubleshooting.md, SECURITY.md | how to use it, network use, the refusal | UPGRADE-CMD-AC03 |
 | plugin/skills/help/SKILL.md, plugin/cli/src/specone/templates/skills/specone-help/SKILL.md, plugin/cli/src/specone/templates/skill-releases.json | human-only list | UPGRADE-CMD-AC05 |
 | plugin/cli/ARCHITECTURE.md | module row and imports | UPGRADE-CMD-AC01 |
 

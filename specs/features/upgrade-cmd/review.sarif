@@ -21,6 +21,12 @@
               "id": "security/guard-raw-variable-misses-upgrade"
             },
             {
+              "id": "security/guard-variable-upgrade-allowed"
+            },
+            {
+              "id": "security/linked-tool-into-project-accepted"
+            },
+            {
               "id": "security/project-tool-check-needs-config"
             },
             {
@@ -34,6 +40,9 @@
             },
             {
               "id": "spec-compliance/cli-json-network-stale"
+            },
+            {
+              "id": "spec-compliance/design-lags-code"
             },
             {
               "id": "spec-compliance/drift-owner-commands-ac04"
@@ -54,6 +63,9 @@
               "id": "spec-compliance/submodule-refusals-not-in-spec"
             },
             {
+              "id": "spec-compliance/tool-lookup-wider-than-spec"
+            },
+            {
               "id": "spec-compliance/uv-pipx-test-fails-on-windows"
             },
             {
@@ -71,7 +83,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/uv-pipx-test-fails-on-windows",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The uv/pipx AC01 test expects the upgrade to run and exit 0 but never sets WINDOWS to False, so on a Windows runner the AC04 refusal applies and the test fails."
           },
@@ -100,11 +113,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Patch the module's WINDOWS to False in this test.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:10Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "455ca60e896f025a277ee0b790413af654984a7559ddffdbad083da40a0d2eef"
@@ -113,7 +131,8 @@
         },
         {
           "ruleId": "spec-compliance/windows-timeout-leaves-tree",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "On Windows a timed-out command is stopped with process.kill() only, so the real tool behind claude.cmd can keep running and change the install after specone reports 'timed out'; the existing tree kill is not reused."
           },
@@ -142,11 +161,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Reuse the taskkill branch of workflow.py:2152, for example as a shared helper loaded before the first command.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:10Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "58843f2fd3cf7a5c7b50af050111d3fb05c375dab11e98cdb01bc214f81713ec"
@@ -155,7 +179,8 @@
         },
         {
           "ruleId": "spec-compliance/second-git-text-helper",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "self_upgrade._git is a second helper that decodes git output, next to secrets.git_text, which patterns.md names as the way to read git output as text; reuse secrets.git_text."
           },
@@ -184,11 +209,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Drop `_git`; use secrets.git_text for the text reads and secrets.git for the config and status reads.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:10Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "58843f2fd3cf7a5c7b50af050111d3fb05c375dab11e98cdb01bc214f81713ec"
@@ -199,7 +229,7 @@
           "ruleId": "spec-compliance/submodule-refusals-not-in-spec",
           "level": "warning",
           "message": {
-            "text": "Two submodule refusals are not among the AC03 cases (a path with unusual characters, and a `submodule.<name>.update` setting other than checkout), and the path refusal shows no command to run by hand."
+            "text": "A submodule that follows `dist` of visieai/specone is still refused for reasons AC03 does not list (a `submodule.<name>.update` setting other than checkout, and now also a second remote or a branch whose remote is not `origin`), and the message then wrongly says it does not follow the `dist` branch."
           },
           "locations": [
             {
@@ -208,7 +238,7 @@
                   "uri": "plugin/cli/src/specone/self_upgrade.py"
                 },
                 "region": {
-                  "startLine": 336
+                  "startLine": 361
                 }
               }
             }
@@ -219,27 +249,28 @@
             "severity": "minor",
             "slug": "submodule-refusals-not-in-spec",
             "file": "plugin/cli/src/specone/self_upgrade.py",
-            "line": 336,
+            "line": 361,
             "ac": "UPGRADE-CMD-AC03",
-            "summary": "Two submodule refusals are not among the AC03 cases (a path with unusual characters, and a `submodule.<name>.update` setting other than checkout), and the path refusal shows no command to run by hand.",
-            "evidence": "self_upgrade.py:336-337 returns `Plan(\"submodule\", refusal=\"the submodule's path has unusual characters\")` with empty `commands` and `by_hand`, so the text has no 'run by hand' list, only the docs link. AC03: 'shows the commands to run by hand for this install type ...; for an unknown type it shows the link'. self_upgrade.py:364-365 refuses on the `update` setting. The AC03 submodule cases are: changed or untracked files, another commit, not the specone repo, does not follow `dist`.",
+            "summary": "A submodule that follows `dist` of visieai/specone is still refused for reasons AC03 does not list (a `submodule.<name>.update` setting other than checkout, and now also a second remote or a branch whose remote is not `origin`), and the message then wrongly says it does not follow the `dist` branch.",
+            "evidence": "Lines 358-364: `good = names == {\"origin\"} and len(fetch) == 1 and all(map(REPO_RE.fullmatch, urls))`, then `good and used.get(f\"{key}update\", \"checkout\") == \"checkout\"`; any failure returns `the submodule does not follow the `dist` branch of visieai/specone`. Example, read from the code and not run: a submodule on `dist` with an extra `fork` remote gets that message although origin and branch are right. AC03 lists only 'a submodule that is not the specone repo or does not follow `dist`' and asks that the refusal 'names the case in one line'; AC01 says a submodule following `dist` is updated. The first half of the old finding is fixed: an odd path now counts as an unknown install and shows the docs link (lines 314-322). The refusals themselves may be wanted for safety; then the spec should list them and the message should name the real reason.",
             "verified": false,
             "cwe": null,
-            "fix": "Name both cases in AC03 and show the by-hand command in the path case.",
+            "fix": null,
             "status": "open",
             "first_seen": "2026-12-29T11:12:10Z",
-            "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
+            "seen_commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "58843f2fd3cf7a5c7b50af050111d3fb05c375dab11e98cdb01bc214f81713ec"
+              "file_sha256": "c40e5d38c156618e1e83a1c03dbb3fe4f4460739c9707476019e217a2ba44291"
             }
           }
         },
         {
           "ruleId": "spec-compliance/project-tool-check-needs-config",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A tool inside the project folder counts as missing only when .specone/config.toml exists, so a submodule upgrade in a repository without that config accepts a `git` found inside the repository."
           },
@@ -268,11 +299,16 @@
             "verified": false,
             "cwe": null,
             "fix": "For a submodule install, always check against project.root.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:10Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "58843f2fd3cf7a5c7b50af050111d3fb05c375dab11e98cdb01bc214f81713ec"
@@ -281,7 +317,8 @@
         },
         {
           "ruleId": "spec-compliance/variable-upgrade-refused",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The new HUMAN_ONLY entry also refuses any program kept in a shell variable that is followed by `upgrade`, such as `\"$BREW\" upgrade` or `$ALEMBIC upgrade head`, which no AC describes."
           },
@@ -310,11 +347,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Skip the `upgrade` entry when the start comes only from a variable command word, or describe the behavior in the spec.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:10Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0bab90aaebde2b0745c96cc5b1279302000e002859c756b20e639c52cff5d421"
@@ -323,7 +365,8 @@
         },
         {
           "ruleId": "spec-compliance/by-hand-docs-test-weak",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The test named docs_name_the_same_commands checks only `specone upgrade`, `--dry-run` and the marketplace update line, so the plugin update, unpin, uv, pipx and submodule commands could differ from docs/install.md unnoticed."
           },
@@ -352,11 +395,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Check each install type's by-hand command words against the Upgrade section.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:10Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "455ca60e896f025a277ee0b790413af654984a7559ddffdbad083da40a0d2eef"
@@ -365,7 +413,8 @@
         },
         {
           "ruleId": "spec-compliance/missing-git-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The missing-tool test covers claude, uv and pipx but not git, which AC03 also names."
           },
@@ -394,11 +443,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:10Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "455ca60e896f025a277ee0b790413af654984a7559ddffdbad083da40a0d2eef"
@@ -407,7 +461,8 @@
         },
         {
           "ruleId": "spec-compliance/windows-dry-run-output-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The Windows dry-run test checks only the exit code and discards the output, so 'prints the same' is not proven."
           },
@@ -436,11 +491,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Assert that the dry-run output holds the command and the Windows reason.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:10Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "455ca60e896f025a277ee0b790413af654984a7559ddffdbad083da40a0d2eef"
@@ -449,7 +509,8 @@
         },
         {
           "ruleId": "spec-compliance/cli-json-network-stale",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The `specone audit` row still says the network is used only by audit, approve --pr, pr and next, which is no longer true now that `specone upgrade` uses it."
           },
@@ -478,11 +539,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Add `specone upgrade` to that sentence.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:10Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4d1748c223eddb11554d9f267c678a26a5db4a2b9ff36bc0fb2a5f806a22b0ff"
@@ -491,7 +557,8 @@
         },
         {
           "ruleId": "spec-compliance/human-only-docs-list-stale",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The user docs that list what the guard refuses do not name `specone upgrade`: the troubleshooting entry for this exact refusal, and the guard row of docs/cli-json.md."
           },
@@ -520,11 +587,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Add `specone upgrade` to both lists.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:10Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "9fad26ae9d3d3387ed23bfe9ba69389daf9bb7944068a68bd04b1497a881d34f"
@@ -533,7 +605,8 @@
         },
         {
           "ruleId": "spec-compliance/drift-owner-commands-ac04",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "OWNER-COMMANDS-AC04 says 'no skill, refusal or user doc tells a Claude Code user to type `! specone ...` or `! .specone/bin/specone ...`', but the guard's refusal of `specone upgrade` in Claude Code now does exactly that."
           },
@@ -564,11 +637,16 @@
             "fix": null,
             "drift_ac": "OWNER-COMMANDS-AC04",
             "drift_ac_sha256": "ddb4c017e6c200a09e7536d27d4f2babf4caf85e7a2bf0f9ef975d781b0e86e3",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:10Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0bab90aaebde2b0745c96cc5b1279302000e002859c756b20e639c52cff5d421"
@@ -577,7 +655,8 @@
         },
         {
           "ruleId": "security/windows-claude-cmd-cwd-lookup",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "On Windows a `claude.cmd` shim is started with the project folder as its current folder, and cmd.exe looks there before PATH, so a hostile project could supply the `node` program the shim calls by bare name, even with `--dry-run`."
           },
@@ -606,11 +685,16 @@
             "verified": false,
             "cwe": "CWE-427",
             "fix": "Set NoDefaultCurrentDirectoryInExePath=1 in the environment of every tool started here, the read-only claude calls included, and run calls that do not need the project from another folder.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:11Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:33Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:33Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "58843f2fd3cf7a5c7b50af050111d3fb05c375dab11e98cdb01bc214f81713ec"
@@ -619,7 +703,8 @@
         },
         {
           "ruleId": "security/child-tools-from-project-path",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Only the first program is checked for being inside the project; helper programs it starts (git for uv and pipx, node for claude) still come from the unfiltered PATH, so a project folder on PATH can supply them."
           },
@@ -648,11 +733,16 @@
             "verified": false,
             "cwe": "CWE-426",
             "fix": "Pass a PATH without relative entries and without entries inside the project, for the read calls and for run_command; or refuse when git (uv, pipx) resolves inside the project.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:11Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:33Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:33Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "58843f2fd3cf7a5c7b50af050111d3fb05c375dab11e98cdb01bc214f81713ec"
@@ -661,7 +751,8 @@
         },
         {
           "ruleId": "security/project-tool-check-needs-config",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The check that refuses a tool from inside the project is off when the folder has no `.specone/config.toml`, so in a cloned repository that is not set up, a tool from that repository on PATH is run."
           },
@@ -690,11 +781,16 @@
             "verified": false,
             "cwe": "CWE-426",
             "fix": "Also check against the enclosing git work tree, or the current folder when there is none, with an exception for a home folder that would exclude the person's own tools.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:11Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:33Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:33Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "58843f2fd3cf7a5c7b50af050111d3fb05c375dab11e98cdb01bc214f81713ec"
@@ -703,7 +799,8 @@
         },
         {
           "ruleId": "security/submodule-source-check-gap",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The submodule source check can pass while git fetches from somewhere else, because it reads only the last `remote.origin.url` and ignores URL rewrites and the remote git really uses; the update then runs with the repository's own git config and hooks."
           },
@@ -732,11 +829,16 @@
             "verified": false,
             "cwe": "CWE-346",
             "fix": "Refuse when `remote.origin.url` has more than one value, when a repository-scoped `url.*.insteadOf` exists, or when the submodule has a remote other than origin; turn off hooks and repository filters for the update, or add this command to the list in docs/security.md.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:11Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:33Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:33Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "58843f2fd3cf7a5c7b50af050111d3fb05c375dab11e98cdb01bc214f81713ec"
@@ -745,7 +847,8 @@
         },
         {
           "ruleId": "security/gitmodules-key-terminal-escape",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The submodule name from `.gitmodules` is printed raw in a refusal, so a hostile project can put terminal escape sequences in it and change what the person sees."
           },
@@ -774,11 +877,16 @@
             "verified": false,
             "cwe": "CWE-150",
             "fix": "Name the setting without the submodule name, or remove control characters from `key` before it goes into the reason.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:11Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:33Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:33Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "58843f2fd3cf7a5c7b50af050111d3fb05c375dab11e98cdb01bc214f81713ec"
@@ -787,7 +895,8 @@
         },
         {
           "ruleId": "security/guard-raw-variable-misses-upgrade",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "`upgrade` was added to RAW_KEYWORD but not to RAW_HUMAN_WORD, so when the CLI is in a shell variable and the line cannot be split into words, the guard misses `upgrade` where it refuses `approve`."
           },
@@ -816,11 +925,16 @@
             "verified": false,
             "cwe": "CWE-693",
             "fix": "Add `upgrade` to RAW_HUMAN_WORD, or, to avoid refusing other tools' `upgrade`, count it there only when the call also names specone; add a test with a variable and a broken quote.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:11Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:33Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:33Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0bab90aaebde2b0745c96cc5b1279302000e002859c756b20e639c52cff5d421"
@@ -829,7 +943,8 @@
         },
         {
           "ruleId": "security/bidi-characters-in-tool-output",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The output cleaner removes control characters but not Unicode direction marks, so output of a failed tool can still show text in a misleading order."
           },
@@ -858,14 +973,187 @@
             "verified": false,
             "cwe": "CWE-451",
             "fix": "Also remove U+200E, U+200F, U+202A to U+202E and U+2066 to U+2069.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:11Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
+            "fixed_at": "2026-12-29T11:25:33Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:33Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "58843f2fd3cf7a5c7b50af050111d3fb05c375dab11e98cdb01bc214f81713ec"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/tool-lookup-wider-than-spec",
+          "level": "warning",
+          "message": {
+            "text": "The spec says a tool inside the project folder counts as missing, but the code now also leaves out tools anywhere in a parent git repository, makes an exception when that folder holds the home folder, and gives the changed PATH to every program it starts; the spec describes none of this."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/self_upgrade.py"
+                },
+                "region": {
+                  "startLine": 184
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F20",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "tool-lookup-wider-than-spec",
+            "file": "plugin/cli/src/specone/self_upgrade.py",
+            "line": 184,
+            "ac": "UPGRADE-CMD-AC03",
+            "summary": "The spec says a tool inside the project folder counts as missing, but the code now also leaves out tools anywhere in a parent git repository, makes an exception when that folder holds the home folder, and gives the changed PATH to every program it starts; the spec describes none of this.",
+            "evidence": "Lines 183-185: `tops` holds the project root and every parent with a `.git` entry, minus those that contain the home folder; line 94 writes the filtered PATH to os.environ, so child programs get it too. In a monorepo with the project in a subfolder, a tool in the repository root's own environment is refused with '`uv` was not found on PATH outside this project' (line 197), although it is outside the project folder. Spec, Constraints: 'A tool found inside the project folder counts as missing, so a repository cannot supply it.' The behavior fits the stated purpose; the constraint text needs the wider rule.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T11:25:31Z",
+            "seen_commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "58843f2fd3cf7a5c7b50af050111d3fb05c375dab11e98cdb01bc214f81713ec"
+              "file_sha256": "c40e5d38c156618e1e83a1c03dbb3fe4f4460739c9707476019e217a2ba44291"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/design-lags-code",
+          "level": "note",
+          "message": {
+            "text": "design.md does not describe three things the fixes added: the filtered PATH and environment set before any tool starts, the guard's exception for `upgrade` after a shell variable, and the change to docs/troubleshooting.md."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/upgrade-cmd/design.md"
+                },
+                "region": {
+                  "startLine": 23
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F21",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "design-lags-code",
+            "file": "specs/features/upgrade-cmd/design.md",
+            "line": 23,
+            "ac": null,
+            "summary": "design.md does not describe three things the fixes added: the filtered PATH and environment set before any tool starts, the guard's exception for `upgrade` after a shell variable, and the change to docs/troubleshooting.md.",
+            "evidence": "design.md:23-26 describes running as a full path, no shell, no input and a stopped process group, and the guard as 'one `HUMAN_ONLY` entry and the owner's typed form for it'. The code also sets PATH, NODEFAULTCURRENTDIRECTORYINEXEPATH, GIT_TERMINAL_PROMPT and a marker (plugin/cli/src/specone/self_upgrade.py:94-95) and has special cases in plugin/cli/src/specone/guard.py:2129 and 2233. The file table (design.md:32-39) and the `code` list (spec.md:7) do not name docs/troubleshooting.md, which names the command at line 137. The rest of the design matches the code.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T11:25:31Z",
+            "seen_commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "465af9bdb78ac9d2d2ab3634b7bcd31e29c626a36ed79fb383aae40aa089bb1e"
+            }
+          }
+        },
+        {
+          "ruleId": "security/guard-variable-upgrade-allowed",
+          "level": "warning",
+          "message": {
+            "text": "An agent can run the person-only `specone upgrade` through a shell variable whenever the guard does not recognise how the variable got the CLI, because the new exception skips `upgrade` after any variable, while `approve` in the same form is still refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2129
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F22",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "guard-variable-upgrade-allowed",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2129,
+            "ac": "UPGRADE-CMD-AC05",
+            "summary": "An agent can run the person-only `specone upgrade` through a shell variable whenever the guard does not recognise how the variable got the CLI, because the new exception skips `upgrade` after any variable, while `approve` in the same form is still refused.",
+            "evidence": "guard.py:2129-2130 `if found == \"upgrade\" and start in variables: continue`, with the comment that VARIABLE_CLI covers the CLI. VARIABLE_CLI depends on _cli_assignments (guard.py:1939-1958), and _cli_value (guard.py:1961-1963) accepts only a literal value whose last path part is exactly `specone`. A value from a command substitution such as `P=$(command -v specone)`, a `.specone/bin/specone.cmd` value, a `for` loop variable, a positional parameter, or a variable set outside the call is not recorded, so `\"$P\" upgrade` passes. GUARD-GAPS-TWO-AC05 refuses a variable followed by a human-only command 'also when the variable was set outside the call'. Before this diff the `upgrade` entry was refused in this form too. Harm is limited: it installs the official release without the owner's yes. Inferred from the code, not run.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Skip `upgrade` after a variable only when the whole call has no `specone` word (SPECONE_WORD). `\"$BREW\" upgrade` then stays allowed and the same-call forms are refused. Name the variable set outside the call as a known gap in docs/security.md.",
+            "status": "open",
+            "first_seen": "2026-12-29T11:25:33Z",
+            "seen_commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b6f90c23342011f78ba07e71cc24c1e590cf1aa63db3a9b10ce49db19479c15f"
+            }
+          }
+        },
+        {
+          "ruleId": "security/linked-tool-into-project-accepted",
+          "level": "warning",
+          "message": {
+            "text": "A tool that is a link in a PATH folder outside the project but points to a program inside the project is now accepted and run, so files of the repository can supply `git`, `claude`, `uv` or `pipx` in that setup."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/self_upgrade.py"
+                },
+                "region": {
+                  "startLine": 195
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F23",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "linked-tool-into-project-accepted",
+            "file": "plugin/cli/src/specone/self_upgrade.py",
+            "line": 195,
+            "ac": "UPGRADE-CMD-AC03",
+            "summary": "A tool that is a link in a PATH folder outside the project but points to a program inside the project is now accepted and run, so files of the repository can supply `git`, `claude`, `uv` or `pipx` in that setup.",
+            "evidence": "_missing (self_upgrade.py:194-197) only tests `secrets.find_program(name)`, and _safe_path (lines 187-191) resolves only the PATH folders, not the program file. The removed code compared both `path` and `path.resolve()` of the found program with the project root. The spec says 'A tool found inside the project folder counts as missing, so a repository cannot supply it'. It needs a link the user made earlier, for example a development link in a personal bin folder, so a cloned repository cannot cause it alone. Inferred from the code, not run.",
+            "verified": false,
+            "cwe": "CWE-426",
+            "fix": "In _missing, also resolve the program that was found and count it as missing when it lies inside one of the folders _safe_path uses.",
+            "status": "open",
+            "first_seen": "2026-12-29T11:25:33Z",
+            "seen_commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c40e5d38c156618e1e83a1c03dbb3fe4f4460739c9707476019e217a2ba44291"
             }
           }
         }
@@ -873,15 +1161,15 @@
       "properties": {
         "spec_id": "UPGRADE-CMD",
         "last_review": {
-          "commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
+          "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
           "spec_sha256": "88a462daa8d31a2248957889bc86e30ab097bb6ceb921f742737c7d8b1ca7fa8",
           "ac_sha256": "d4ab70e4d03d4020a217b12a1c5ccc554bc0f2e1eeb6301ea1bd9613bc68e0d9",
-          "at": "2026-12-29T11:12:11Z",
+          "at": "2026-12-29T11:25:32Z",
           "lenses": {
-            "spec-compliance": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "security": "45600b8b9734b053d32a0ebae783c127655d60a5"
+            "spec-compliance": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+            "security": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }

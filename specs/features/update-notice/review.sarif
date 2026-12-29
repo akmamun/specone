@@ -36,6 +36,12 @@
               "id": "spec-compliance/project-copy-any-launcher-mode"
             },
             {
+              "id": "spec-compliance/readme-pinned-sentence-changed"
+            },
+            {
+              "id": "spec-compliance/security-md-says-silent-on-failure"
+            },
+            {
               "id": "spec-compliance/skills-test-docstring-names-help"
             }
           ]
@@ -188,7 +194,8 @@
         },
         {
           "ruleId": "spec-compliance/duplicate-launcher-mode-reader",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "`_launcher_mode` parses the launcher's MODE value its own way (`match.group(1).strip('\"')`) although init.py already has `_json_value(MODE_RE, text)` for exactly this; reuse the init.py helper."
           },
@@ -217,11 +224,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:08Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:28Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:28Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "78eb326dfab4be90b5996353106093ef73279f628b58d5cfd0ceaab7faf99220"
@@ -230,7 +242,8 @@
         },
         {
           "ruleId": "spec-compliance/docs-still-say-once-a-day",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The docs still say `specone next` asks GitHub 'at most once a day', but after a failed check it now asks again after 4 hours, so up to about 6 requests a day."
           },
@@ -259,11 +272,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:08Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:28Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:28Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "db61931d34c475346b3ecfa2cd5df1db829e155e85f4f3d1576189680805dca8"
@@ -272,7 +290,8 @@
         },
         {
           "ruleId": "spec-compliance/project-copy-any-launcher-mode",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "For a copy inside the project, any launcher mode gives `.specone/bin/specone upgrade`, even when that launcher runs the plugin or another install and not this copy, so the shown command would upgrade a different specone."
           },
@@ -301,11 +320,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:08Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:28Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:28Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "78eb326dfab4be90b5996353106093ef73279f628b58d5cfd0ceaab7faf99220"
@@ -314,7 +338,8 @@
         },
         {
           "ruleId": "spec-compliance/drift-install-dist-ac03",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "INSTALL-DIST-AC03 says the plugin notice's `<how>` is the two `claude plugin` commands and that it ends with '(pinned `#dist-v...` install: `claude plugin marketplace remove specone`, then `/plugin install specone --marketplace visieai/specone#dist`)'; the code now shows `.specone/bin/specone upgrade` when the launcher runs the plugin, and otherwise ends with '(docs/install.md)'."
           },
@@ -345,11 +370,16 @@
             "fix": null,
             "drift_ac": "INSTALL-DIST-AC03",
             "drift_ac_sha256": "10b57e94faf441200622b42b5276af1f4c3b37e09541d5f89a179f24854ff0af",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:08Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:28Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:28Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "78eb326dfab4be90b5996353106093ef73279f628b58d5cfd0ceaab7faf99220"
@@ -358,7 +388,8 @@
         },
         {
           "ruleId": "spec-compliance/in-checkout-made-public",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "`_in_checkout` was renamed to the public `in_checkout`, but nothing outside update.py uses it; no AC requires it."
           },
@@ -387,11 +418,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:08Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:28Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:28Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "78eb326dfab4be90b5996353106093ef73279f628b58d5cfd0ceaab7faf99220"
@@ -400,7 +436,8 @@
         },
         {
           "ruleId": "security/version-digits-unbounded",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A release tag or cached `latest` with a very long run of digits makes `parse` raise an uncaught ValueError, so `specone next` exits 1 instead of ignoring the bad value, and keeps failing while that cache entry is fresh (up to 24 hours)."
           },
@@ -429,11 +466,16 @@
             "verified": false,
             "cwe": "CWE-1284",
             "fix": "Bound the digits in `_TAG_RE`, for example `\\d{1,9}` per part, so an oversized version counts as not three numbers.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:09Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:25:30Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:30Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "78eb326dfab4be90b5996353106093ef73279f628b58d5cfd0ceaab7faf99220"
@@ -442,7 +484,8 @@
         },
         {
           "ruleId": "security/cache-temp-file-left",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "When writing or renaming the cache temp file fails, the temp file is never removed, so repeated failures slowly fill the user cache folder."
           },
@@ -471,14 +514,103 @@
             "verified": false,
             "cwe": "CWE-459",
             "fix": "Unlink the temp file, ignoring errors, when the write or the rename fails.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:09Z",
             "seen_commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
+            "fixed_at": "2026-12-29T11:25:30Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+              "at": "2026-12-29T11:25:30Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "78eb326dfab4be90b5996353106093ef73279f628b58d5cfd0ceaab7faf99220"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/readme-pinned-sentence-changed",
+          "level": "error",
+          "message": {
+            "text": "The README Quick start sentence was changed from 'are each tested end to end' to 'are tested end to end', but GO-FIXTURE-AC06 and DOCS-SITE-TIDY-AC04 pin the old sentence and two existing tests match it literally, so those tests must fail."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 34
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "readme-pinned-sentence-changed",
+            "file": "README.md",
+            "line": 34,
+            "ac": null,
+            "summary": "The README Quick start sentence was changed from 'are each tested end to end' to 'are tested end to end', but GO-FIXTURE-AC06 and DOCS-SITE-TIDY-AC04 pin the old sentence and two existing tests match it literally, so those tests must fail.",
+            "evidence": "README.md:34-35 now reads 'Python, Node and Go projects are tested end to end in CI on fixture projects.' plugin/cli/tests/test_go_fixture_docs.py:46-49 does assertRegex with 'Python, Node and Go projects are each tested end to end in CI on fixture projects', and plugin/cli/tests/test_docs_site_tidy.py:285 needs the same string in the Quick start (checked at line 303). Both tests normalize whitespace only, so the missing word is not tolerated. specs/features/docs-site-tidy/spec.md:157-159 quotes the sentence with 'each', and specs/features/go-fixture/spec.md:81 says 'are each tested end to end in CI on fixture projects'. Found by reading; the tests were not run.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Put 'each' back in the sentence; if the word was cut for the 1,200-word README cap (DOCS-SITE-TIDY-AC05), cut an unpinned word instead.",
+            "status": "open",
+            "first_seen": "2026-12-29T11:25:28Z",
+            "seen_commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "78eb326dfab4be90b5996353106093ef73279f628b58d5cfd0ceaab7faf99220"
+              "file_sha256": "e9200c3cf31ece3d1ecab31dc181fea9cf3b51f0461521e3fb292b5454b5dbf0"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/security-md-says-silent-on-failure",
+          "level": "warning",
+          "message": {
+            "text": "SECURITY.md still says the update check 'stays silent on failure', but after failures on 3 or more days `specone next` now shows a line about it on one day a week."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                },
+                "region": {
+                  "startLine": 43
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "security-md-says-silent-on-failure",
+            "file": "SECURITY.md",
+            "line": 43,
+            "ac": "UPDATE-NOTICE-AC05",
+            "summary": "SECURITY.md still says the update check 'stays silent on failure', but after failures on 3 or more days `specone next` now shows a line about it on one day a week.",
+            "evidence": "SECURITY.md:42-43, in the sentence this change edited: 'at most once a day (4 hours after a failure); it sends no project data (...) and stays silent on failure.' AC05: when the check has failed on 3 or more days, `text` is 'specone could not check for updates (<words>)...'; the code is plugin/cli/src/specone/update.py:290-310. docs/cli-json.md:983-987 already describes both the silent case and the repeated-failure line.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Say that a single failure is silent and that failures on 3 or more days are shown in one line, on one day a week.",
+            "status": "open",
+            "first_seen": "2026-12-29T11:25:28Z",
+            "seen_commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d9f16e28aa1bcd12e38be621318841d71505fbf9ccd244a6066ee01e8994cb45"
             }
           }
         }
@@ -486,13 +618,13 @@
       "properties": {
         "spec_id": "UPDATE-NOTICE",
         "last_review": {
-          "commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
+          "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
           "spec_sha256": "d4a5449b35f7e568af5377daa186f70cd73c8510cb9fbe49937543843d44c715",
           "ac_sha256": "0e980758fe50797cefe104a33386638ec80f60d5b145c90f56303cbfe4b1c205",
-          "at": "2026-12-29T11:12:09Z",
+          "at": "2026-12-29T11:25:29Z",
           "lenses": {
-            "spec-compliance": "45600b8b9734b053d32a0ebae783c127655d60a5",
-            "security": "45600b8b9734b053d32a0ebae783c127655d60a5"
+            "spec-compliance": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+            "security": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f"
           },
           "base_from": "last_review",
           "dirty_lenses": []

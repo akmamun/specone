@@ -413,7 +413,8 @@ which drop local changes, still work.
     is not checked, nor is a file that other programs or other curl options
     (`--data-urlencode`, `-F`, `--upload-file`) send. A shell variable that
     holds the CLI is caught when it is set in the same call or comes before
-    a human-only command (`"$P" approve`), but not through command
+    a human-only command (`"$P" approve`; `"$P" upgrade` only when the
+    call also names `specone`), but not through command
     substitution (`$(command -v specone) approve`), a default value
     (`${P:-specone}`) or a variable that holds `python3 -m specone`. In
     Codex, Copilot CLI and Gemini CLI the hook checks only the tools each

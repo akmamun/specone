@@ -454,8 +454,13 @@ class NotSureAC03Test(UpgradeCase):
         ):
             with self.subTest(key=key):
                 self.setUp()
-                git(self.submodule(), "config", key, value)
+                folder = self.submodule()
+                git(folder, "checkout", "-q", "-B", "main")
+                git(folder, "config", key, value)
                 self.refused("does not follow the `dist` branch")
+        self.setUp()  # a remote git does not fetch from does not matter
+        git(self.submodule(), "remote", "add", "fork", "https://github.com/x/specone.git")
+        self.assertEqual(self.upgrade_json("--dry-run")[0], 0)
         # The clone's own config wins over .gitmodules in git, so it is read too.
         for key, value in (("branch", "main"), ("update", "!touch owned"), ("update", "merge")):
             with self.subTest(key=key, value=value):
@@ -497,13 +502,17 @@ class NotSureAC03Test(UpgradeCase):
         inside.mkdir()
         self.add_tool("git", inside)
         os.environ["PATH"] = os.pathsep.join((str(inside), "bin", str(self.tools)))
-        self.assertEqual(self.mod._safe_path(Project(self.root, {}, False)), str(self.tools))
+        self.assertEqual(
+            self.mod._outside(Project(self.root, {}, False), os.environ["PATH"]), str(self.tools)
+        )
         self.upgrade("--dry-run")
         self.assertEqual(os.environ["PATH"], str(self.tools))
         self.assertEqual(os.environ["NODEFAULTCURRENTDIRECTORYINEXEPATH"], "1")
+        with mock.patch.object(self.mod.secrets, "find_program", return_value=str(inside / "git")):
+            self.refused("`git`", "not found")  # a link outside that ends in the project
         (self.home / ".git").mkdir()  # a home folder kept in git keeps its own tools
         project = Project(self.home / "app", {}, True)
-        self.assertEqual(self.mod._safe_path(project), str(self.tools))
+        self.assertEqual(self.mod._outside(project, os.environ["PATH"]), str(self.tools))
 
     def test_UPGRADE_CMD_AC03_no_usable_release(self) -> None:
         for tag, cause, words in (
@@ -611,7 +620,12 @@ class PersonOnlyAC05Test(unittest.TestCase):
                 self.assertEqual(denied(bash(command)), (False, ""))
 
     def test_UPGRADE_CMD_AC05_the_cli_in_a_variable(self) -> None:
-        for command in ("S=specone; $S upgrade", "S=specone\n$S upgrade 'x"):
+        for command in (
+            "S=specone; $S upgrade",
+            "S=specone\n$S upgrade 'x",
+            'P=$(command -v specone); "$P" upgrade',
+            'for P in x/specone.cmd; do "$P" upgrade; done',
+        ):
             with self.subTest(command=command):
                 self.assertTrue(denied(bash(command))[0])
 

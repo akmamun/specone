@@ -112,6 +112,40 @@
       "move_index": 7,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+      "dirty": true,
+      "duration_s": 40.91,
+      "started_at": "2026-12-29T11:37:20Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\n==== FAILED cli: tests.test_upgrade_cmd (exit 1) ====\n...E.......F................FF..\n======================================================================\nERROR: test_UPGRADE_CMD_AC03_a_repository_supplies_no_tool (tests.test_upgrade_cmd.NotSureAC03Test.test_UPGRADE_CMD_AC03_a_repository_supplies_no_tool)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 506, in test_UPGRADE_CMD_AC03_a_repository_supplies_no_tool\n    self.mod._outside(Project(self.root, {}, False), os.environ[\"PATH\"]), str(self.tools)\n    ^^^^^^^^^^^^^^^^^\nAttributeError: module 'specone.self_upgrade' has no attribute '_outside'\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC03_submodule_that_is_not_ours_or_not_dist (tests.test_upgrade_cmd.NotSureAC03Test.test_UPGRADE_CMD_AC03_submodule_that_is_not_ours_or_not_dist)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 463, in test_UPGRADE_CMD_AC03_submodule_that_is_not_ours_or_not_dist\n    self.assertEqual(self.upgrade_json(\"--dry-run\")[0], 0)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC05_the_cli_in_a_variable (tests.test_upgrade_cmd.PersonOnlyAC05Test.test_UPGRADE_CMD_AC05_the_cli_in_a_variable) (command='P=$(command -v specone); \"$P\" upgrade')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 630, in test_UPGRADE_CMD_AC05_the_cli_in_a_variable\n    self.assertTrue(denied(bash(command))[0])\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC05_the_cli_in_a_variable (tests.test_upgrade_cmd.PersonOnlyAC05Test.test_UPGRADE_CMD_AC05_the_cli_in_a_variable) (command='for P in x/specone.cmd; do \"$P\" upgrade; done')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 630, in test_UPGRADE_CMD_AC05_the_cli_in_a_variable\n    self.assertTrue(denied(bash(command))[0])\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 31 tests in 40.210s\n\nFAILED (failures=3, errors=1)\nFAILED: 1 of 1 modules failed (1 modules, 31 tests, 5 workers (load 12.7 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+      "dirty": true,
+      "duration_s": 59.597,
+      "started_at": "2026-12-29T11:38:22Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\nOK: 1 modules, 31 tests, 5 workers (load 10.7 on 10 CPUs)\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -186,10 +220,28 @@
       "note": "review fixes, green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T11:37:19Z",
+      "by": "specone",
+      "note": "review fixes, round 2",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T11:39:23Z",
+      "by": "specone",
+      "note": "review fixes, round 2, green",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "45600b8b9734b053d32a0ebae783c127655d60a5",
-    "at": "2026-12-29T11:12:11Z"
+    "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+    "at": "2026-12-29T11:25:32Z"
   }
 }

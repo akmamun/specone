@@ -134,7 +134,7 @@
 
 ## How the guard finds human-only commands
 
-<!-- source: plugin/cli/src/specone/guard.py:2164, updated: 2026-12-29 -->
+<!-- source: plugin/cli/src/specone/guard.py:2165, updated: 2026-12-29 -->
 - Use: `plugin/cli/src/specone/guard.py:979` (`HUMAN_ONLY`; a new human-only command needs an entry)
 - Helper: `_human_only` reads the parts once, in order; `_CliNames` tracks the CLI kept in a shell variable, as a view, never copied. Keep `_raw_human_only` and `_gh_review_approves` linear (CWE-407); the CLI sets `allow_abbrev` off
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/cli.py`
@@ -165,13 +165,13 @@
 
 ## How we replace an installed folder and undo a failed swap
 
-- Use: `plugin/cli/src/specone/tools.py:1183` (`_update`: stage in `tempfile.mkdtemp`, re-check hashes, `os.replace`, put the old copy back on failure)
+- Use: `plugin/cli/src/specone/tools.py:1187` (`_update`: stage in `tempfile.mkdtemp`, re-check hashes, `os.replace`, put the old copy back on failure)
 - Helper: when the undo fails too, `_leftover_staging` makes it a conflict next run; build messages with `_restore_how`
 - Paths: `plugin/cli/src/specone/tools.py`
 
 ## How we tell that skill copies are older than the CLI
 
-- Use: `plugin/cli/src/specone/tools.py:1044` (`outdated_copies`: init's own `plan_tools` plan without `--replace-skills`; counts `update`/`remove`, and `copy`/`link` only where a `specone-*` entry already is)
+- Use: `plugin/cli/src/specone/tools.py:1048` (`outdated_copies`: init's own `plan_tools` plan without `--replace-skills`; counts `update`/`remove`, and `copy`/`link` only where a `specone-*` entry already is)
 - Helper: `skills_outdated` (`plugin/cli/src/specone/context.py:1958`) wraps it for `specone next` (None on a read error); add no version stamp, the release hash list knows each release
 - Paths: `plugin/cli/src/specone/tools.py`, `plugin/cli/src/specone/context.py`
 
@@ -363,7 +363,7 @@
 
 ## How skills share one file across a skill tree
 
-- Use: `plugin/cli/src/specone/tools.py:574` (`_sibling_links` rewrites `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/<f>` to `../specone-<skill>/<f>`)
+- Use: `plugin/cli/src/specone/tools.py:575` (`_sibling_links` rewrites `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/<f>` to `../specone-<skill>/<f>`)
 - Helper: keep one copy (`plugin/skills/spec/questions.md`), named in code form, never as a link
 - Paths: `plugin/cli/src/specone/tools.py`, `plugin/skills/spec/questions.md`, `plugin/cli/tests/test_questions_once.py`
 
@@ -375,8 +375,8 @@
 
 ## How the guard hooks into Codex, Copilot CLI and Gemini CLI
 
-<!-- source: plugin/cli/src/specone/guard.py:5294, updated: 2026-12-29 -->
-- Use: `plugin/cli/src/specone/guard.py:5294` (`host_payloads` maps via `HOST_SHELLS` to Claude Code payloads, one per `apply_patch` path; `host_deny` writes the deny form)
+<!-- source: plugin/cli/src/specone/guard.py:5300, updated: 2026-12-29 -->
+- Use: `plugin/cli/src/specone/guard.py:5300` (`host_payloads` maps via `HOST_SHELLS` to Claude Code payloads, one per `apply_patch` path; `host_deny` writes the deny form)
 - Helper: `guard_hook_file` (`plugin/cli/src/specone/init.py:1205`) adds or updates one entry (`GUARD_HOOK_MATCHERS`, fail-open). A new tool needs `HOST_SHELLS`, a matcher, documented fields
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_host_file_tools.py`
 

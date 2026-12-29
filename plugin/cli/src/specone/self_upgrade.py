@@ -91,7 +91,10 @@ def shown(command: Sequence[str]) -> str:
 def run(args: argparse.Namespace, project: Project) -> Result:
     """Runs `specone upgrade` (UPGRADE-CMD-AC01 to AC04)."""
     # For every tool started here and what it starts; the second is for cmd.exe.
-    os.environ |= {"PATH": _safe_path(project), "NODEFAULTCURRENTDIRECTORYINEXEPATH": "1"}
+    os.environ |= {
+        "PATH": _outside(project, os.environ.get("PATH", "")),
+        "NODEFAULTCURRENTDIRECTORYINEXEPATH": "1",
+    }
     os.environ |= {"GIT_TERMINAL_PROMPT": "0", MARK: "1"}
     tag, cause = update.fetch_latest(FETCH_S, FETCH_S)
     latest = tag[1:] if tag is not None and TAG_RE.fullmatch(tag) else None
@@ -178,8 +181,8 @@ def run_command(command: Sequence[str], cwd: Path) -> str | None:
     return f"{how}\n{masked}".strip()
 
 
-def _safe_path(project: Project) -> str:
-    """PATH without relative entries and those inside the project or its git tree (AC03)."""
+def _outside(project: Project, path: str) -> str:
+    """A PATH without relative entries and those inside the project or its git tree (AC03)."""
     here, home = project.root.resolve(), Path.home().resolve()
     tops = [p for p in (here, *here.parents) if p == here or (p / ".git").exists()]
     tops = [p for p in tops if not home.is_relative_to(p)]
@@ -187,14 +190,14 @@ def _safe_path(project: Project) -> str:
     def ours(entry: str) -> bool:
         return any(q.is_relative_to(p) for q in (Path(entry), Path(entry).resolve()) for p in tops)
 
-    entries = os.environ.get("PATH", "").split(os.pathsep)
-    return os.pathsep.join(e for e in entries if os.path.isabs(e) and not ours(e))
+    return os.pathsep.join(e for e in path.split(os.pathsep) if os.path.isabs(e) and not ours(e))
 
 
-def _missing(name: str) -> str | None:
-    if secrets.find_program(name):
+def _missing(name: str, project: Project) -> str | None:
+    found = secrets.find_program(name)
+    if found and _outside(project, found):  # not a link into the project
         return None
-    return f"`{name}` was not found on PATH outside this project"
+    return f"`{name}` was not found on PATH outside this project and its repository"
 
 
 def make_plan(project: Project, latest: str | None) -> Plan:
@@ -206,9 +209,9 @@ def make_plan(project: Project, latest: str | None) -> Plan:
     if _reached(__version__, latest):
         return Plan("submodule" if folder else tool or "unknown", newest=True)
     if folder:
-        return _submodule(project.root.resolve(), folder)
+        return _submodule(project, folder)
     if tool:
-        return _venv(tool, latest or "X.Y.Z")
+        return _venv(project, tool, latest or "X.Y.Z")
     return Plan("unknown", refusal="how specone was installed is not known")
 
 
@@ -243,7 +246,7 @@ def _plugin(project: Project, latest: str | None) -> Plan:
         ("restart Claude Code", INIT.format("/specone:")),
         project.root,
     )
-    if why := _missing("claude"):
+    if why := _missing("claude", project):
         return replace(plan, refusal=why)
     rows = _claude_rows(project.root, "list")
     if rows is None:
@@ -293,7 +296,7 @@ def _revision() -> str | None:
         return None
 
 
-def _venv(tool: str, latest: str) -> Plan:
+def _venv(project: Project, tool: str, latest: str) -> Plan:
     source = f"git+https://github.com/visieai/specone.git@v{latest}#subdirectory=plugin/cli"
     words = ("uv", "tool") if tool == "uv" else ("pipx",)
     plan = Plan(
@@ -303,7 +306,7 @@ def _venv(tool: str, latest: str) -> Plan:
         # The project's uv or Python settings must not apply.
         Path.home(),
     )
-    revision, why = _revision(), _missing(tool)
+    revision, why = _revision(), _missing(tool, project)
     if revision == "dist":
         plan = replace(plan, commands=((*words, "upgrade", "specone"),))
     elif not TAG_RE.fullmatch(revision or ""):
@@ -328,7 +331,8 @@ def _config(folder: Path, *args: str) -> dict[str, str]:
     return {key: value for key, _, value in (e.partition("\n") for e in text.split("\0")) if key}
 
 
-def _submodule(root: Path, folder: Path) -> Plan:
+def _submodule(project: Project, folder: Path) -> Plan:
+    root = project.root.resolve()
     rel = folder.relative_to(root).as_posix()
     commit = shown(("git", "add", rel)) + ' && git commit -m "chore: update specone"'
     return Plan(
@@ -336,7 +340,7 @@ def _submodule(root: Path, folder: Path) -> Plan:
         (("git", "submodule", "update", "--remote", "--", rel),),
         (f"check and commit it: `{commit}`", INIT.format(".specone/bin/specone ")),
         root,
-        refusal=_missing("git") or _submodule_problem(root, folder, rel),
+        refusal=_missing("git", project) or _submodule_problem(root, folder, rel),
     )
 
 
@@ -352,14 +356,16 @@ def _submodule_problem(root: Path, folder: Path, rel: str) -> str | None:
     if len(keys) != 1 or not _same_folder(top, folder):
         return f"git does not know {rel} as one submodule"
     used, key = listed | _config(root), keys[0]  # the clone's own config wins
-    # `remote -v` shows what git really fetches; a branch can name another remote.
-    remotes = (secrets.git_text(folder, "remote", "-v") or "").splitlines()
-    fetch = [line.split()[:2] for line in remotes if "(fetch)" in line]
-    names = {v for k, v in _config(folder).items() if re.fullmatch(r"(?s)branch\..+\.remote", k)}
-    names |= {name for name, _url in fetch}
-    urls = [used.get(f"{key}url", ""), *(url for _name, url in fetch)]
-    good = names == {"origin"} and len(fetch) == 1 and all(map(REPO_RE.fullmatch, urls))
-    good = good and used.get(f"{key}update", "checkout") == "checkout"
+    if used.get(f"{key}update", "checkout") != "checkout":
+        return "git's `update` setting keeps the submodule from following `dist`"
+    # What git fetches: the remote its branch names, with `insteadOf` applied.
+    branch = secrets.git_text(folder, "rev-parse", "--abbrev-ref", "HEAD")
+    remote = _config(folder).get(f"branch.{branch}.remote", "origin")
+    lines = (secrets.git_text(folder, "remote", "-v") or "").splitlines()
+    urls = [
+        line.split()[1] for line in lines if line.startswith(f"{remote}\t") and "(fetch)" in line
+    ]
+    good = len(urls) == 1 and all(map(REPO_RE.fullmatch, (*urls, used.get(f"{key}url", ""))))
     if not good or used.get(f"{key}branch") != "dist":
         return "the submodule does not follow the `dist` branch of visieai/specone"
     if secrets.git(folder, "status", "--porcelain", "--untracked-files=normal") != b"":

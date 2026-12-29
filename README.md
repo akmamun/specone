@@ -19,7 +19,7 @@ checks that every acceptance criterion has a test that failed first and
 passes now.
 
 **Why:** AI agents write code fast, but nothing checks that it does what
-you asked. specone checks it by code and asks you only for decisions ([why spec-driven](#why-spec-driven)).
+you asked. specone checks it by code and asks only for decisions ([why spec-driven](#why-spec-driven)).
 
 **Agents:** Claude Code (native plugin, the verified path), plus Codex,
 Copilot, Cursor and seven more ([what works where](#supported-ai-tools)).
@@ -31,7 +31,7 @@ Copilot, Cursor and seven more ([what works where](#supported-ai-tools)).
 
 ## Quick start
 
-Python, Node and Go projects are tested end to end in CI on fixture
+Python, Node and Go projects are each tested end to end in CI on fixture
 projects.
 
 ### Claude Code
