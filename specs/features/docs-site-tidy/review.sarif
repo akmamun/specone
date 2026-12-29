@@ -27,6 +27,9 @@
               "id": "spec-compliance/ac06-edit-sentence-check-weakened"
             },
             {
+              "id": "spec-compliance/amended-by-lines-omit-task-table"
+            },
+            {
               "id": "spec-compliance/docs-readme-menu-names"
             },
             {
@@ -34,6 +37,9 @@
             },
             {
               "id": "spec-compliance/from-state-command-second-home"
+            },
+            {
+              "id": "spec-compliance/history-omits-ac05-amendment"
             },
             {
               "id": "spec-compliance/install-os-fact-repeated"
@@ -290,7 +296,8 @@
         },
         {
           "ruleId": "spec-compliance/task-tables-not-in-spec",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The README section \"What you can do\" and the home page table \"Choose a task\" are not described in the spec; no AC requires them."
           },
@@ -319,11 +326,16 @@
             "verified": false,
             "cwe": null,
             "fix": "The owner amends the spec to describe both tables, or they are removed.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T12:21:13Z",
             "seen_commit": "f491ad40a7acfdfd59c6eff4570d2f5b291bd104",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T12:43:56Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "77fce18f7487e8d2aed85ac10c9a90a906d883e8",
+              "at": "2026-12-29T12:43:56Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f3b5a877a3c702ab348fdb7e4df21d77eb6d6d8acbdef16ac368de3a0833d363"
@@ -617,18 +629,102 @@
               "file_sha256": "81da66b869ded8e5827ac4da7d5029f69a5b3da24a5a05ed7ed1e79f5fad34b6"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/amended-by-lines-omit-task-table",
+          "level": "note",
+          "message": {
+            "text": "The Amended by DOCS-SITE-TIDY History lines of DOCS-SITE and DOCS-SITE-MORE give the old home page link list, without the pages of the Choose a task table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/docs-site/spec.md"
+                },
+                "region": {
+                  "startLine": 268
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "amended-by-lines-omit-task-table",
+            "file": "specs/features/docs-site/spec.md",
+            "line": 268,
+            "ac": "DOCS-SITE-TIDY-AC06",
+            "summary": "The Amended by DOCS-SITE-TIDY History lines of DOCS-SITE and DOCS-SITE-MORE give the old home page link list, without the pages of the Choose a task table.",
+            "evidence": "specs/features/docs-site/spec.md:268 and specs/features/docs-site-more/spec.md:327 against the amended Constraints (docs-site-tidy/spec.md:414-419).",
+            "verified": false,
+            "cwe": null,
+            "fix": "Name the Choose a task pages in the History of both specs.",
+            "status": "open",
+            "first_seen": "2026-12-29T12:43:56Z",
+            "seen_commit": "77fce18f7487e8d2aed85ac10c9a90a906d883e8",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "6c73e6e6cfbdaf023ae2f630622d0e629f94eea7f7b40b0184715c53a24b34eb"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/history-omits-ac05-amendment",
+          "level": "note",
+          "message": {
+            "text": "The History line for the task-table amendment does not name AC05, whose text also changed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/docs-site-tidy/spec.md"
+                },
+                "region": {
+                  "startLine": 535
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "history-omits-ac05-amendment",
+            "file": "specs/features/docs-site-tidy/spec.md",
+            "line": 535,
+            "ac": "DOCS-SITE-TIDY-AC05",
+            "summary": "The History line for the task-table amendment does not name AC05, whose text also changed.",
+            "evidence": "spec.md:535 names AC06 and the first requirement only; the What you can do clause was added to AC05.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Record the AC05 change in History too.",
+            "status": "open",
+            "first_seen": "2026-12-29T12:43:56Z",
+            "seen_commit": "77fce18f7487e8d2aed85ac10c9a90a906d883e8",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "a8da34640b62fbc41a1daa86e81b9083f8b498902fa89d1070484058eb6918da"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "DOCS-SITE-TIDY",
         "last_review": {
-          "commit": "f491ad40a7acfdfd59c6eff4570d2f5b291bd104",
-          "spec_sha256": "4c97575539e2364a684fd012cca0f7956d21e41b453a9a4b631f582425b84294",
-          "ac_sha256": "54fa319eb0465acca174d6b59c98eff0d5322503af3920422694c5f9789d76f5",
-          "at": "2026-12-29T12:25:29Z",
+          "commit": "77fce18f7487e8d2aed85ac10c9a90a906d883e8",
+          "spec_sha256": "a8da34640b62fbc41a1daa86e81b9083f8b498902fa89d1070484058eb6918da",
+          "ac_sha256": "b6cd26bf2376469bef514224691fe352ec026edafe01d8e21c43ca65e1fa3321",
+          "at": "2026-12-29T12:43:57Z",
           "lenses": {
-            "spec-compliance": "f491ad40a7acfdfd59c6eff4570d2f5b291bd104",
-            "security": "f491ad40a7acfdfd59c6eff4570d2f5b291bd104"
+            "spec-compliance": "77fce18f7487e8d2aed85ac10c9a90a906d883e8",
+            "security": "77fce18f7487e8d2aed85ac10c9a90a906d883e8"
           },
           "base_from": "last_review",
           "dirty_lenses": []
