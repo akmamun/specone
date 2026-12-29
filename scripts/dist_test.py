@@ -31,10 +31,14 @@ import dist
 from dist_smoke import DROP_ENV  # the variables that point git or the CLI elsewhere
 
 CLI = Path("plugin/cli")
-# `module.Class.test` below plugin/cli: why it cannot run on the dist form.
+# `module.Class.test` in plugin/cli/tests: why it cannot run on the dist form.
 SKIP: dict[str, str] = {
-    "tests.test_minor_cleanup.KnowledgeAC12Test.test_MINOR_CLEANUP_AC12_patterns_citation_current": (
+    "test_minor_cleanup.KnowledgeAC12Test.test_MINOR_CLEANUP_AC12_patterns_citation_current": (
         "compares the text of source files with the hashes in the knowledge file"
+    ),
+    "test_remove_unused.DeadGuardFunctionAC01Test."
+    "test_REMOVE_UNUSED_AC01_green_missing_note_docstring_stands_alone": (
+        "reads the docstring of a function in the source"
     ),
 }
 
@@ -71,7 +75,7 @@ def leave_out(copy: Path, skip: Mapping[str, str]) -> None:
     """
     for name, reason in skip.items():
         module, case, test = name.rsplit(".", 2)
-        path = copy / CLI / Path(*module.split(".")).with_suffix(".py")
+        path = copy / CLI / "tests" / Path(*module.split(".")).with_suffix(".py")
         if not path.is_file():
             raise dist.DistError(f"SKIP names {name}, but {module} does not exist; remove it")
         with path.open("a", encoding="utf-8") as out:
@@ -116,7 +120,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="make dist-test", description=__doc__.splitlines()[0])
     parser.add_argument("--repo", default=".", help="a folder inside the specone repository")
     args = parser.parse_args(argv)
-    for name in DROP_ENV:  # git and the tests must use the copy, never this checkout
+    for name in (
+        *DROP_ENV,
+        "GIT_COMMON_DIR",
+    ):  # git and the tests must use the copy, never this checkout
         os.environ.pop(name, None)
     old = signal.signal(signal.SIGTERM, _term)
     try:

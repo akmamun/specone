@@ -243,7 +243,7 @@ class DistTestTargetTest(DistTestCase):
         repo = self.small_repo()
         (repo / "plugin/cli/src/specone/a.py").write_text("broken(", encoding="utf-8")  # not HEAD
         before = git(repo, "status", "--porcelain", "--ignored")
-        code, out = self.run_it(repo, {"tests.test_a.ATest.test_source": "reads a docstring"})
+        code, out = self.run_it(repo, {"test_a.ATest.test_source": "reads a docstring"})
         self.assertEqual(code, 0, out)
         self.assertIn("2 tests", out)
         code, out = self.run_it(repo, {})
@@ -255,7 +255,7 @@ class DistTestTargetTest(DistTestCase):
     def test_DIST_SIZE_AC06_git_variables_of_the_caller_do_not_reach_the_copy(self) -> None:
         # Review finding dist-test-inherits-git-env: a git hook sets GIT_DIR.
         repo, other = self.small_repo(), self.small_repo()
-        skip = {"tests.test_a.ATest.test_source": "reads a docstring"}
+        skip = {"test_a.ATest.test_source": "reads a docstring"}
         code, out = self.run_it(repo, skip, git_dir=str(other / ".git"))
         self.assertEqual(code, 0, out)
         for folder in (repo, other):
@@ -263,11 +263,13 @@ class DistTestTargetTest(DistTestCase):
             self.assertEqual(git(folder, "status", "--porcelain"), "")
 
     def test_DIST_SIZE_AC06_a_left_out_test_that_is_gone_fails_the_run(self) -> None:
-        for name in ("tests.test_a.ATest.test_gone", "tests.test_gone.ATest.test_a"):
+        for name in ("test_a.ATest.test_gone", "test_gone.ATest.test_a"):
             with self.subTest(name=name):
                 code, out = self.run_it(self.small_repo(), {name: "why"})
                 self.assertEqual(code, 1, out)
-                self.assertIn(name.rsplit(".", 1)[1] if "test_a." in name else "test_gone", out)
+                self.assertIn(
+                    name.rsplit(".", 1)[1] if name.startswith("test_a.") else "test_gone", out
+                )
 
     def test_DIST_SIZE_AC06_each_left_out_test_has_a_reason(self) -> None:
         for name, reason in dist_test_module().SKIP.items():

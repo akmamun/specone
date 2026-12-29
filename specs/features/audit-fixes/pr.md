@@ -32,11 +32,11 @@ Known gap: code forms that stay unmasked are listed in `docs/security.md`; the o
 
 ## Review
 
-Review: 7 findings; by severity: blocker 0, major 1, minor 4, nit 2; by lens: security 4, spec-compliance 2, task 1; open 2, fixed 5, waived 0.
+Review: 17 findings; by severity: blocker 0, major 6, minor 7, nit 4; by lens: security 8, spec-compliance 8, task 1; open 0, fixed 15, waived 2.
 
 ## Waivers
 
-Waivers: none
+Waivers: F16 (nit) and F17 (minor), by the owner as accepted risk: rare code forms
 
 ## Change note
 
