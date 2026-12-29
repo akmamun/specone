@@ -722,12 +722,9 @@ These gaps remain. Each one has a control that holds when the tool does not.
   password (not a known token format) can stay readable in forms such as the
   ones below. Never put a real password in a test or a pull request; use
   made-up values.
-    - A default inside a call:
-      `password = os.environ.get("DB_PASSWORD", "<value>")`.
-    - A Go constant with a type: `const dbPassword string = "<value>"`.
-    - A type written with `|` and no spaces: `password: str|None = "<value>"`.
-    - A label that ends in a colon inside quotes, earlier on the same line:
-      `log("token:", user, password="<value>")`.
+    - A value in another kind of call: `config.set("db_password", "<value>")`.
+    - A Go `const ( ... )` or `var ( ... )` group with a type on each line.
+    - A triple-quoted value, or a value on another line than its name.
 
 ### Narrow secret reads with the Claude Code sandbox
 

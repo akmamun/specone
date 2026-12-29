@@ -396,6 +396,12 @@ class CodeFormsAC04Test(unittest.TestCase):
         self.assert_masked(f'password = os.getenv("PW", "{VALUE}")', 'password = *** "***")')
         self.assert_masked(f'password = os.environ.get("PW", "{VALUE}")', 'password = *** "***")')
 
+    def test_AUDIT_FIXES_AC04_the_same_text_on_another_line_stays(self) -> None:
+        self.assert_masked(
+            'const password string = "northwest12"\nregion = "northwest12"',
+            'const password string = "***"\nregion = "northwest12"',
+        )
+
     def test_AUDIT_FIXES_AC04_value_with_the_other_or_an_escaped_quote(self) -> None:
         for form in (
             'password: str = "{}"',

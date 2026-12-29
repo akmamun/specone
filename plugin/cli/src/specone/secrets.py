@@ -267,6 +267,19 @@ SECRET_ESCAPED_RE = re.compile(
     r"(?P=q)(?:(?!(?P=q))[^\r\n]){8,}(?P=q)"
 )
 _MASK_CODE = r"\g<head>\g<q>***\g<q>"
+# Every assignment above and these: a default in `os.environ.get("API_KEY", "<v>")`,
+# Go's `const password string = "<v>"` and a type such as `str|None`. The value is
+# only looked at, so a match can start inside the value before it.
+_ANY_TYPE = _TYPE.replace(r" \| ", r" ?\| ?")
+_CALL = r"(?:getenv|environ\.(?:get|setdefault))\([ \t]*"
+_LONG = r"(?:\\.|(?!(?P=q))[^\\\r\n]){8,}"
+SECRET_ANY_RE = re.compile(
+    rf"""(?:(?P<code>(?:{_NAME}[ \t]*(?::(?:[ \t]*{_ANY_TYPE})?[ \t]*)?=[ \t]*(?:os\.)?{_CALL}"""
+    rf"""["'][\w.-]{{1,128}}|\b{_CALL}["']{_NAME})["'][ \t]*,[ \t]*"""
+    rf"""|(?:\b(?:var|const)[ \t]+{_NAME}[ \t]+{_ANY_TYPE}|{_NAME}[ \t]*:(?:[ \t]*{_ANY_TYPE})?)"""
+    rf"""[ \t]*=[ \t]*)|{_NAME}["']?\s*[:=]\s*)(?=(?P<q>["'])(?P<value>{_LONG})(?P=q))"""
+)
+QUOTED_RE = re.compile(rf"""(?P<q>["'])(?=(?P<value>{_LONG})(?P=q))""")
 # An XML element: `<password><v></password>`.
 SECRET_XML_RE = re.compile(r"<([\w.-]{1,128})>[^<\r\n]{8,}</\1>")
 # Environment variables whose values are never masked, whatever their names.
@@ -280,6 +293,40 @@ def _mask_assign(match: re.Match[str]) -> str:
     if not _SECRET_NAME_RE.search(name):
         return match.group(0)
     return f"{name}{sep}{quote}***{quote}"
+
+
+def _values(pattern: re.Pattern[str], text: str) -> Iterator[tuple[re.Match[str], tuple[int, str]]]:
+    """Each match of `pattern` with the line number and text of its value."""
+    line = last = 0
+    for match in pattern.finditer(text):
+        start = match.start("value")
+        line += text.count("\n", last, start)
+        last = start
+        yield match, (line, match["value"])
+
+
+def _mask_left(before: str, masked: str) -> str:
+    """Masks the values the passes left readable in `masked`; they got `before`.
+
+    That is each value of a code form of `SECRET_ANY_RE`, and each one whose
+    assignment starts inside another value (review F4): in `log("token:", user,
+    password="<v>")` the quote after `token:` reads as the start of a value.
+    Last and on the finished text, so nothing a pass masked gets readable again.
+    A value is masked on its own line only; the passes keep every line break.
+    """
+    left: set[tuple[int, str]] = set()
+    end = 0
+    for match, value in _values(SECRET_ANY_RE, before):
+        if match["code"] or match.start() < end:
+            left.add(value)
+        end = max(end, match.end("value"))
+    out: list[str] = []
+    end = 0
+    for match, value in _values(QUOTED_RE, masked) if left else ():
+        if value in left and match.start("value") > end:
+            out += [masked[end : match.start("value")], "***"]
+            end = match.end("value")
+    return "".join([*out, masked[end:]])
 
 
 def _mask_unquoted(match: re.Match[str]) -> str:
@@ -339,9 +386,12 @@ def _mask_text(text: str) -> str:
     masked = text
     for value in _secret_env_values():
         masked = masked.replace(value, "***")
+    before = masked
     for pattern, substitute in _MASK_PASSES:
+        if pattern is SECRET_ASSIGN_RE:
+            before = masked
         masked = pattern.sub(substitute, masked)
-    return masked
+    return _mask_left(before, masked)
 
 
 def mask_secret_values(text: object) -> object:
