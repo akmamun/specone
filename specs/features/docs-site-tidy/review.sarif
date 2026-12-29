@@ -9,13 +9,34 @@
           "version": "0.34.0",
           "rules": [
             {
+              "id": "security/budget-cap-overstated"
+            },
+            {
               "id": "security/readme-proof-claim-caveat-moved"
+            },
+            {
+              "id": "security/review-page-omits-llm-data-sharing"
+            },
+            {
+              "id": "spec-compliance/ac06-edit-sentence-check-weakened"
+            },
+            {
+              "id": "spec-compliance/docs-readme-menu-names"
             },
             {
               "id": "spec-compliance/dup-non-empty-helper"
             },
             {
+              "id": "spec-compliance/from-state-command-second-home"
+            },
+            {
               "id": "spec-compliance/install-os-fact-repeated"
+            },
+            {
+              "id": "spec-compliance/readme-review-row-command"
+            },
+            {
+              "id": "spec-compliance/task-tables-not-in-spec"
             }
           ]
         }
@@ -164,18 +185,312 @@
               "file_sha256": "2a22bd29bf1db9a869b55fb672526118794bf8e27beed367e826fc2b353c11ba"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/ac06-edit-sentence-check-weakened",
+          "level": "warning",
+          "message": {
+            "text": "The narrowed AC06 check matches only three fixed phrases, so a differently worded sentence about editing docs/ in a pull request now passes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_docs_site_tidy.py"
+                },
+                "region": {
+                  "startLine": 484
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac06-edit-sentence-check-weakened",
+            "file": "plugin/cli/tests/test_docs_site_tidy.py",
+            "line": 484,
+            "ac": "DOCS-SITE-TIDY-AC06",
+            "summary": "The narrowed AC06 check matches only three fixed phrases, so a differently worded sentence about editing docs/ in a pull request now passes.",
+            "evidence": "\"Fix a typo in docs/ and open a pull request\" passes now and failed before. The only \"pull request\" text in docs/index.md is the menu link at line 41.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Remove Markdown links from the text, then keep the old assertNotIn check.",
+            "status": "open",
+            "first_seen": "2026-12-29T12:21:13Z",
+            "seen_commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "586e948bf62eb0771c326cf9efaf0f68f5d0298623cb78e670d773be66bca4db"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/from-state-command-second-home",
+          "level": "warning",
+          "message": {
+            "text": "The new page writes out the --from-state implementing command, which AC14 says is only in docs/install.md#ci."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/review-pull-requests.md"
+                },
+                "region": {
+                  "startLine": 48
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "from-state-command-second-home",
+            "file": "docs/review-pull-requests.md",
+            "line": 48,
+            "ac": "DOCS-SITE-TIDY-AC14",
+            "summary": "The new page writes out the --from-state implementing command, which AC14 says is only in docs/install.md#ci.",
+            "evidence": "This change adds it at docs/review-pull-requests.md:48. docs/guide.md:325 and docs/USE_CASES.md:128 had it before; the home is docs/install.md:375.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Describe the need in words and link install.md#ci.",
+            "status": "open",
+            "first_seen": "2026-12-29T12:21:13Z",
+            "seen_commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "be6ffe6c59261d30370ba75278c8805211d02a9506cf1bd4b276c4f242904185"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/task-tables-not-in-spec",
+          "level": "warning",
+          "message": {
+            "text": "The README section \"What you can do\" and the home page table \"Choose a task\" are not described in the spec; no AC requires them."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 30
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "task-tables-not-in-spec",
+            "file": "README.md",
+            "line": 30,
+            "ac": null,
+            "summary": "The README section \"What you can do\" and the home page table \"Choose a task\" are not described in the spec; no AC requires them.",
+            "evidence": "README.md:30-39 and docs/index.md:33-45 are new. The Requirements list the README parts and AC06 lists the home page parts; neither names a task table.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Add both tables to the spec with the owner's approval, or remove them.",
+            "status": "open",
+            "first_seen": "2026-12-29T12:21:13Z",
+            "seen_commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "35c40dec359c5ec144e370a92b372ba011b7b58b03a817a5727cf1055f66e83c"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/readme-review-row-command",
+          "level": "note",
+          "message": {
+            "text": "The README row \"Review pull requests\" gives specone init --pr-check, which adds a spec and test check, not a review."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 37
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "readme-review-row-command",
+            "file": "README.md",
+            "line": 37,
+            "ac": null,
+            "summary": "The README row \"Review pull requests\" gives specone init --pr-check, which adds a spec and test check, not a review.",
+            "evidence": "plugin/cli/src/specone/templates/specone-check.yml.tmpl:42-43 runs only specone validate --require-tests.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Name the row \"Check pull requests\".",
+            "status": "open",
+            "first_seen": "2026-12-29T12:21:13Z",
+            "seen_commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "35c40dec359c5ec144e370a92b372ba011b7b58b03a817a5727cf1055f66e83c"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/docs-readme-menu-names",
+          "level": "note",
+          "message": {
+            "text": "Three pages in docs/README.md have names that differ from the menu, although design.md says this file uses the menu names."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/README.md"
+                },
+                "region": {
+                  "startLine": 25
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "docs-readme-menu-names",
+            "file": "docs/README.md",
+            "line": 25,
+            "ac": null,
+            "summary": "Three pages in docs/README.md have names that differ from the menu, although design.md says this file uses the menu names.",
+            "evidence": "docs/README.md:25, 26 and 31 against mkdocs.yml:96, 99 and 95 (Stability, Security, JSON output).",
+            "verified": false,
+            "cwe": null,
+            "fix": "Use the menu labels for these three links.",
+            "status": "open",
+            "first_seen": "2026-12-29T12:21:13Z",
+            "seen_commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "710513bb6cccdade76ea67eca8671dc116ac79e83fab5a224c0cf36f7c42a49f"
+            }
+          }
+        },
+        {
+          "ruleId": "security/review-page-omits-llm-data-sharing",
+          "level": "warning",
+          "message": {
+            "text": "The page never says that the review Action sends pull request code to the LLM provider."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/review-pull-requests.md"
+                },
+                "region": {
+                  "startLine": 55
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "review-page-omits-llm-data-sharing",
+            "file": "docs/review-pull-requests.md",
+            "line": 55,
+            "ac": null,
+            "summary": "The page never says that the review Action sends pull request code to the LLM provider.",
+            "evidence": "review/README.md:98-100 says a request to the LLM provider holds the AC text and the changed code; docs/review-pull-requests.md:55-57 only says it runs in your own GitHub Actions.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Say what is sent and link review/README.md#what-the-model-sees.",
+            "status": "open",
+            "first_seen": "2026-12-29T12:21:14Z",
+            "seen_commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "be6ffe6c59261d30370ba75278c8805211d02a9506cf1bd4b276c4f242904185"
+            }
+          }
+        },
+        {
+          "ruleId": "security/budget-cap-overstated",
+          "level": "note",
+          "message": {
+            "text": "budget-usd is shown as a hard cap, but an OpenAI-compatible run may pass it by one call, and only max-input-tokens limits a model with no known price."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/review-pull-requests.md"
+                },
+                "region": {
+                  "startLine": 80
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "budget-cap-overstated",
+            "file": "docs/review-pull-requests.md",
+            "line": 80,
+            "ac": null,
+            "summary": "budget-usd is shown as a hard cap, but an OpenAI-compatible run may pass it by one call, and only max-input-tokens limits a model with no known price.",
+            "evidence": "review/README.md:107-108 and 135-136.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Say both limits.",
+            "status": "open",
+            "first_seen": "2026-12-29T12:21:14Z",
+            "seen_commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "be6ffe6c59261d30370ba75278c8805211d02a9506cf1bd4b276c4f242904185"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "DOCS-SITE-TIDY",
         "last_review": {
-          "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
-          "spec_sha256": "477940b4dcb5cc4a8db20cb8a77bea8b0b5f1c7c8133c86fca20460ca0e677bc",
-          "ac_sha256": "efb7c2838d26248c8b545b32de3979cd73d2535929d41dc7693c0c22c08de459",
-          "at": "2026-12-29T10:48:23Z",
+          "commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
+          "spec_sha256": "4c97575539e2364a684fd012cca0f7956d21e41b453a9a4b631f582425b84294",
+          "ac_sha256": "54fa319eb0465acca174d6b59c98eff0d5322503af3920422694c5f9789d76f5",
+          "at": "2026-12-29T12:21:14Z",
           "lenses": {
-            "spec-compliance": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
-            "security": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98"
+            "spec-compliance": "737b4ae4861bc53a77f168a762e03ba3f726abae",
+            "security": "737b4ae4861bc53a77f168a762e03ba3f726abae"
           },
           "base_from": "last_review",
           "dirty_lenses": []

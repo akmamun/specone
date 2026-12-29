@@ -22,13 +22,13 @@
 - [Spec format](spec-format.md): version 1 of the open spec format, its
   [JSON Schema](schemas/spec-format-1.schema.json) and the commit format
 - [Commands](commands.md): every `specone` command and skill
-- [What semver covers](contract.md): the public contract
-- [Security checks](security.md): what `specone audit` checks and how to
+- [Stability](contract.md): the public contract, what semver covers
+- [Security](security.md): what `specone audit` checks and how to
   run it on every pull request
 - [Troubleshooting](troubleshooting.md): common setup problems and fixes
 - [FAQ](faq.md): common questions
 - [Comparison](comparison.md): specone next to similar tools
-- [CLI JSON output](cli-json.md) and the [JSON schemas](schemas/): for
+- [JSON output](cli-json.md) and the [JSON schemas](schemas/): for
   scripts and CI jobs that read `specone --json`
 - [Security policy](../SECURITY.md), [Code of Conduct](../CODE_OF_CONDUCT.md)
   and [Changelog](../CHANGELOG.md)

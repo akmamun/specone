@@ -4,8 +4,8 @@ Knowledge is what specone tells agents about your code: your versions, your
 rules and how you do things. With it, an agent can use your helpers and your
 real library versions instead of guessing.
 
-If your terminal does not find `specone`, use `.specone/bin/specone` from the
-project root (Windows `.specone\bin\specone.cmd`). Setup creates it.
+If your terminal does not find `specone`, see
+[CLI commands](commands.md#cli-commands).
 
 ## Where it lives
 
@@ -72,6 +72,6 @@ has its own pattern file: [the guide](guide.md#rules-that-keep-agents-honest).
 
 - **Knowledge for each module:** run `specone init --knowledge apps`. It adds
   one file for each module it finds in an app.
-- **Size limits:** each file has a limit of about 1,500 tokens, because agents
-  read it often. Change `file_token_budget` in
-  [the settings](guide.md#optional-settings).
+- **Size limits:** each file except the pattern files has a limit of about
+  1,500 tokens, because agents read it often. An app's pattern files share one
+  larger limit. Change both in [the settings](guide.md#optional-settings).

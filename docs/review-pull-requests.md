@@ -8,8 +8,8 @@ specone can add three checks to a GitHub repository. Use one or all of them.
 | [Review Action](#ai-review-of-each-pull-request) | Code that does not match the ACs | Yes, for the AI part |
 | [Weekly dependency check](#weekly-dependency-check) | Packages with known vulnerabilities | No |
 
-If your terminal does not find `specone`, use `.specone/bin/specone` from the
-project root (Windows `.specone\bin\specone.cmd`). Setup creates it.
+If your terminal does not find `specone`, see
+[CLI commands](commands.md#cli-commands).
 
 ## Pull request check
 
@@ -41,20 +41,19 @@ specs/features/csvexport/spec.md:25: error untested_ac: CSVEXPORT-AC02 has no te
 This check also fails for a draft spec, which has no tests yet. If you merge
 draft specs, for example in
 [a spec pull request](guide.md#in-a-team-someone-else-approves-the-spec-engineers-build),
-write your own job with this command. It reports untested ACs as errors only
-from the build on:
-
-```sh
-specone validate --require-tests --from-state implementing
-```
-
-A full job is in [Install: CI](install.md#ci).
+write your own job that reports untested ACs as errors only from the build on.
+The command and a full job are in [Install: CI](install.md#ci).
 
 ## AI review of each pull request
 
 The review Action is free and runs in your own GitHub Actions with your own
 LLM key. It says which ACs the change touches, whether they are tested, and
 where the code and the spec disagree.
+
+It sends the AC text, the spec's changed code, the linked tests and a summary
+of your stack to your LLM provider. Secret files are left out and secret values
+are masked
+([what the model sees](https://github.com/visieai/specone/blob/main/review/README.md#what-the-model-sees)).
 
 1. In your repository settings, add the secret `SPECONE_REVIEW_API_KEY` and
    the variable `SPECONE_REVIEW_LLM_MODEL`. The default provider is Anthropic;
@@ -77,8 +76,10 @@ These inputs matter most
 |---|---|---|
 | `fail-on` | `blocker` | The lowest severity that fails the job, or `never` |
 | `min-severity` | `major` | The lowest severity posted as a comment on a line |
-| `budget-usd` | `1.00` | The most one run may spend, for a model with a known price |
+| `budget-usd` | `1.00` | The most one run may spend, for a model with a known price. With `llm-provider: openai`, a run may pass it by one call |
 | `correctness` | `false` | Also look for likely bugs |
+
+For a model with no known price, only `max-input-tokens` limits the spend.
 
 Pull requests from forks need a setup with two workflow files
 ([how](https://github.com/visieai/specone/blob/main/review/README.md#fork-pull-requests)).

@@ -17,8 +17,8 @@ page explains each step, and what to do when something changes.
 The examples use Claude Code. In Codex, type `$specone-spec <idea>`. In other
 tools, ask for the skill `specone-spec`.
 
-If your terminal does not find `specone`, use `.specone/bin/specone` from the
-project root (Windows `.specone\bin\specone.cmd`). Setup creates it.
+If your terminal does not find `specone`, see
+[CLI commands](commands.md#cli-commands).
 
 ## 1. Describe the feature
 

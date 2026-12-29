@@ -34,7 +34,7 @@ you asked. specone checks it by code and asks you only for decisions ([why spec-
 | [Build a feature](docs/build-a-feature.md) | `/specone:spec <idea>` |
 | [Fix a bug](docs/fix-a-bug.md) | `/specone:fix <problem>` |
 | [Check security](docs/security.md#run-the-security-check) | `/specone:security` |
-| [Review pull requests](docs/review-pull-requests.md) | `specone init --pr-check` |
+| [Check pull requests](docs/review-pull-requests.md) | `specone init --pr-check` |
 | [See status](docs/build-a-feature.md#see-where-you-are) | `/specone:status` |
 | [Upgrade](docs/install.md#upgrade) | `specone upgrade` |
 

@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.33.0",
+          "version": "0.34.0",
           "rules": [
             {
               "id": "spec-compliance/change-note-fixed-count-premature"
@@ -31,6 +31,12 @@
             },
             {
               "id": "spec-compliance/decisions-readme-latest-stale"
+            },
+            {
+              "id": "spec-compliance/knowledge-size-limit-each-file"
+            },
+            {
+              "id": "spec-compliance/launcher-sentence-repeated"
             },
             {
               "id": "spec-compliance/purpose-stale-before-numbers"
@@ -1246,18 +1252,102 @@
               "file_sha256": "908c61f8e381b7c6e7cba2af0df16f319aa3b8053926ee61a54231ea7349225d"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/knowledge-size-limit-each-file",
+          "level": "warning",
+          "message": {
+            "text": "\"Each file has a limit of about 1,500 tokens\" is not true for pattern files, which this page also describes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/knowledge.md"
+                },
+                "region": {
+                  "startLine": 75
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F25",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "knowledge-size-limit-each-file",
+            "file": "docs/knowledge.md",
+            "line": 75,
+            "ac": "DOCS-PLAIN-AC05",
+            "summary": "\"Each file has a limit of about 1,500 tokens\" is not true for pattern files, which this page also describes.",
+            "evidence": "plugin/cli/src/specone/context.py:373-376 skips pattern files; docs/guide.md:310 says the per-file limit does not apply to them.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Say each file except the pattern files.",
+            "status": "open",
+            "first_seen": "2026-12-29T12:21:16Z",
+            "seen_commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "a1b486faf1485316e97d2b6db5aa2e17679180ce5e653ca842710928b57fe1e7"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/launcher-sentence-repeated",
+          "level": "warning",
+          "message": {
+            "text": "The same launcher paragraph is written out on three new pages, although docs/commands.md already holds this fact."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/build-a-feature.md"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F26",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "launcher-sentence-repeated",
+            "file": "docs/build-a-feature.md",
+            "line": 20,
+            "ac": "DOCS-PLAIN-AC05",
+            "summary": "The same launcher paragraph is written out on three new pages, although docs/commands.md already holds this fact.",
+            "evidence": "docs/build-a-feature.md:20-21, docs/knowledge.md:7-8, docs/review-pull-requests.md:11-12; the home is docs/commands.md:28-29.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Keep the text in commands.md and link it.",
+            "status": "open",
+            "first_seen": "2026-12-29T12:21:16Z",
+            "seen_commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "46b25207c4b1da213d5a617f223284f81018a9d68a9dd60ed14c77be7f949763"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "DOCS-PLAIN",
         "last_review": {
-          "commit": "75456dc538699870307b1d86ee293434bfaa5955",
-          "spec_sha256": "aaada4e88f91f7523cf42df0a8c645f5b5837b3c9f421ef60c0e9969b15bf061",
-          "ac_sha256": "45673bb0f7ac22ce67129a8737a55512e5cff2ff4cdc748c56a65fcd25b6ebb5",
-          "at": "2026-12-26T18:16:02Z",
+          "commit": "737b4ae4861bc53a77f168a762e03ba3f726abae",
+          "spec_sha256": "aa6001498fd6f6937fb4e2dd99ecb1499ca3cb5db4af46be8fc6065f016b32f6",
+          "ac_sha256": "c6cc008375cf0f8c0d831bf3c8b9d44f11bd44905ef2d7793d95a1968502b783",
+          "at": "2026-12-29T12:21:16Z",
           "lenses": {
-            "spec-compliance": "75456dc538699870307b1d86ee293434bfaa5955",
-            "security": "75456dc538699870307b1d86ee293434bfaa5955"
+            "spec-compliance": "737b4ae4861bc53a77f168a762e03ba3f726abae",
+            "security": "737b4ae4861bc53a77f168a762e03ba3f726abae"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
