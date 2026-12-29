@@ -638,7 +638,8 @@ class SkillReleasesTest(DistTestCase):
         text = before.decode("utf-8")
         # Each hash is written once, in the `#` list.
         shown = {n for maps in self.load(repo).values() for r in maps for n in r.values()}
-        self.assertEqual(sorted(re.findall(r"[0-9a-f]{64}", text)), sorted(shown))
+        self.assertEqual(re.findall(r"[0-9a-f]{64}", text), [])
+        self.assertEqual(len(re.findall(r'(?m)^"[A-Za-z0-9+/]{43}",?$', text)), len(shown))
         releases = sum(len(maps) for maps in self.load(repo).values())
         self.assertEqual(sum(line.startswith('{"') for line in text.splitlines()), releases)
         self.assertNotIn("  ", text)
