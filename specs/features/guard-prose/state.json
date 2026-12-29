@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-PROSE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -148,6 +148,23 @@
       "move_index": 11,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-PROSE",
+      "command_sha256": "318a9aa6c611c76ad94d933cb81efdfcdf6ac56811bcbe71efa594c90d8e1170",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e0bae9ce175c7e55477dd2d0b4feca698fddc93f",
+      "dirty": false,
+      "duration_s": 4.196,
+      "started_at": "2026-12-29T05:41:20Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-PROSE\"\nOK: 1 modules, 28 tests, 5 workers (load 15.3 on 10 CPUs)\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -248,6 +265,15 @@
       "by": "specone",
       "note": "review fixes round 3: F18 F19",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T05:41:26Z",
+      "by": "specone",
+      "note": "round 3 fixed",
+      "rework": false,
       "forced": false
     }
   ],
