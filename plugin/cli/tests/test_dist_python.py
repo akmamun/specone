@@ -171,7 +171,7 @@ class DistPythonBuildTest(DistTestCase):
         for path in ls_tree(repo, "dist"):  # every other file ships as it is
             if not path.endswith((".py", "README.md")):
                 blobs = [git(repo, "rev-parse", f"{ref}:{path}") for ref in ("HEAD", "dist")]
-                self.assertEqual(*blobs, path)
+                self.assertEqual(blobs[0], blobs[1], path)
         files, kb = tree_measure(repo, "dist")
         code, out = run_size(repo)
         self.assertIn(f"dist: {files} files, {kb} KB (", out)

@@ -120,3 +120,4 @@ The release pull request of v0.31.0 failed its first CI run on stale eval data t
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-release-check.md.
 - 2026-12-25: Amended by DIST-SIZE-AC01: RELEASE-CHECK-AC01, RELEASE-CHECK-AC02: a part `dist-size` (scripts/dist.py size: the dist size budget) runs after `releases-stale` and before `changelog`, in the run order and the summary order. AC text unchanged.
 - 2026-12-29: RELEASE-CHECK-AC05 amended: AC05 new: make release-check fails while a spec of the release has an open finding
+- 2026-12-29: Amended by DIST-SIZE-AC06: RELEASE-CHECK-AC01, RELEASE-CHECK-AC02: a part `dist-test` (`make dist-test`: the CLI tests on the Python that dist ships) runs after `dist-size` and before `changelog`, in the run order and the summary order. AC text unchanged.
