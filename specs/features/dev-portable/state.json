@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DEV-PORTABLE",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -574,6 +574,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T06:51:00Z",
+      "by": "specone",
+      "note": "review fixes F10 F13 F15 (test and docs only)",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "6fbbfdf2f7fe2b6fdf6b959b28ea34b0103d6033",

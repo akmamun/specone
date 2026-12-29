@@ -180,9 +180,11 @@ class ReleaseGateTest(unittest.TestCase):
         steps = publish[publish.index("    steps:") :].splitlines()[1:]
         first = next(line.strip() for line in steps if not line.strip().startswith("#"))
         self.assertEqual(first, GATE_STEP)
-        block = publish[publish.index("    permissions:") : publish.index("    steps:")]
+        block = publish[publish.index("    permissions:") : publish.index("    env:")]
         perms = {line.split("#")[0].strip() for line in block.splitlines()[1:] if line.strip()}
-        self.assertIn("checks: read", perms)
+        self.assertEqual(
+            perms, {"contents: write", "id-token: write", "attestations: write", "checks: read"}
+        )
         self.assertIn("filter=all", gate_script())
         others = text[: text.index("\n  publish:")]
         self.assertNotIn(GATE_STEP, others)

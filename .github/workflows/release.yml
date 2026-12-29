@@ -89,8 +89,8 @@ jobs:
     env:
       TAG: ${{ github.ref_name }}
     steps:
-      # DEV-PORTABLE-AC03: macOS tests run only on the push to main
-      # (CI-QUEUE-LINUX); this is publish's first step, so nothing is built
+      # DEV-PORTABLE-AC03: macOS tests run on a push to main or by
+      # hand, not on a PR or the queue (CI-QUEUE-LINUX); this is publish's first step, so nothing is built
       # or pushed before it passes. The merge queue reports the same check name on the
       # same commit with its steps skipped, so only a check run whose suite
       # ran on `main` and that GitHub Actions made counts.
