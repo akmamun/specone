@@ -2,26 +2,14 @@ feat(DOCS-SITE-TIDY): A shorter README and an easier docs site
 
 ## What changed
 
-- The README is about half as long: 1,195 words, down from 2,480 (cap
-  1,200). The stale "What's new in v0.32" section is gone, and the small
-  settings, security and privacy sections are merged into one "Security
-  and privacy" section. The Commands section keeps only the table and the
-  pinned lines, the security check is a few lines with a link, and the
-  quick start, example, "How it works" and "Why spec-driven" are shorter.
-  The README ends in one "Learn more" link list.
-- Each fact cut from the README now lives on the docs page that owns it
-  (`docs/security.md`, `docs/install.md`, `docs/guide.md`,
-  `docs/concepts.md`, `docs/commands.md`, `docs/quickstart.md`).
-- The docs site home page shows what specone is, how to install it and the
-  first command, instead of a list of links that repeats the menu.
-- The menu has 5 top-level items, starts with "Get started", and uses
-  short labels (Home, Get started, Guide, Reference, More).
-- Built-in MkDocs Material features are on: edit link, footer navigation,
-  back to top, search suggestions and highlighting, and a table of
-  contents that follows the page. No plugin or package was added.
-- Existing callouts are admonitions; Quick start output blocks are titled
-  "CLI output" instead of showing an internal file path; the Install tools
-  table fits a phone. The site still builds with `mkdocs build --strict`.
+- DOCS-SITE-TIDY-AC07: the Guide menu lists one page per task: Build a feature, Fix a bug, Existing projects, Review pull requests and Project knowledge, then How it works and Spec format.
+- DOCS-SITE-TIDY-AC05: the README keeps a "What you can do" table with one row per task, a link and a command.
+- DOCS-SITE-TIDY-AC06: the home page has a "Choose a task" table that links the same pages.
+- "Review pull requests" now says what the review Action sends to the LLM provider (the spec, its changed code, the linked tests and a stack summary) and when a run can pass `budget-usd` by one call.
+
+Known limits:
+
+- Not tested: the published site in a browser or on a phone after this change. The tests read `mkdocs.yml` and the pages.
 
 ## Acceptance criteria
 
@@ -44,18 +32,17 @@ feat(DOCS-SITE-TIDY): A shorter README and an easier docs site
 
 ## Red and green
 
+The last red and green runs of this round; earlier ones are in `state.json`.
+
 | Phase | Command | Exit code | Time |
 |---|---|---|---|
-| red | `make -C ../.. test-spec SPEC=DOCS-SITE-TIDY` | 2 | 1.7 s (2026-12-27T17:12:17Z, 04ad4d1a) |
-| green | `make -C ../.. test-spec SPEC=DOCS-SITE-TIDY` | 0 | 1.1 s (2026-12-27T17:21:01Z, 4c0c837b) |
-| green (full suite, last) | `make -C ../.. test` | 0 | 393 s (2026-12-28T00:51:28Z, e83e8519) |
-| verify | `make -C ../.. check` | 0 | 664 s (2026-12-28T01:01:05Z, a9cb7393) |
+| red | `make -C ../.. test-spec SPEC=DOCS-SITE-TIDY` | 2 | 2026-12-29T12:41:31Z (9.0 s) |
+| green | `make -C ../.. test-spec SPEC=DOCS-SITE-TIDY` | 0 | 2026-12-29T12:44:08Z (2.4 s) |
+| verify | see `state.json` | see `state.json` | see `state.json` |
 
 ## Review
 
-Review: 3 findings; by severity: blocker 0, major 1, minor 1, nit 1; by lens: security 1, spec-compliance 2; open 1, fixed 2, waived 0.
-
-- F3 nit `README.md:156` readme-proof-claim-caveat-moved: open.
+Review: 14 findings; by severity: blocker 0, major 1, minor 6, nit 7; by lens: security 5, spec-compliance 9; open 0, fixed 14, waived 0.
 
 ## Waivers
 
@@ -63,4 +50,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-28-docs-site-tidy.md](changes/2026-12-28-docs-site-tidy.md)
+[changes/2026-12-29-docs-site-tidy.md](changes/2026-12-29-docs-site-tidy.md)

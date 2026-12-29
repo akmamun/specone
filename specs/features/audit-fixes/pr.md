@@ -5,7 +5,7 @@ feat(AUDIT-FIXES): fix the small-fix check, raised waived findings, unmasked cod
 - AUDIT-FIXES-AC01: `specone findings fixcheck` accepts the red run that `specone testrun` makes for the spec itself (`test_spec`, or `test` narrowed to the spec's test files). An uncommitted change to `.specone/config.toml` or `spec.md` still fails the check.
 - AUDIT-FIXES-AC02: the size check of a small fix leaves out the uncommitted `review.sarif` in the spec's own folder.
 - AUDIT-FIXES-AC03: when a review reports a waived finding again with a higher severity, a new open finding appears and the waived one stays as it was.
-- AUDIT-FIXES-AC04: more secret values in code are masked, in the CLI and in the review Action: names with a type, Go `:=`, `os.environ["API_KEY"] = ...`, `os.getenv` defaults, `=>` and escaped JSON.
+- AUDIT-FIXES-AC04: more secret values in code are masked, in the CLI and in the review Action: names with a type, Go `:=`, `os.environ["API_KEY"] = ...`, `os.getenv` defaults, `=>`, escaped JSON, the default in `os.environ.get(...)`, Go `const` with a type and a type such as `str|None`.
 - AUDIT-FIXES-AC05: a file such as `re.py` next to the project launcher no longer breaks it. `specone init` updates an older unchanged launcher.
 
 Known gap: some code forms stay unmasked; `docs/security.md` lists the main ones, and the owner accepted the rare ones of F16 and F17.
@@ -36,14 +36,18 @@ Known gap: some code forms stay unmasked; `docs/security.md` lists the main ones
 | red (AC04 amend and review) | `make -C ../.. test-spec SPEC=AUDIT-FIXES` | 2 | 2026-12-29T11:16:40Z (34.7 s) |
 | red (AC04 amend and review) | `make -C ../.. test-spec SPEC=AUDIT-FIXES` | 2 | 2026-12-29T11:18:49Z (40.3 s) |
 | green (AC04 amend and review) | `make -C ../.. test-spec SPEC=AUDIT-FIXES` | 0 | 2026-12-29T11:20:08Z (44.7 s) |
+| verify (after the AC04 amend) | see `state.json` | see `state.json` | see `state.json` |
 
 ## Review
 
-Review: 17 findings; by severity: blocker 0, major 6, minor 7, nit 4; by lens: security 8, spec-compliance 8, task 1; open 0, fixed 15, waived 2.
+Review: 17 findings; by severity: blocker 0, major 6, minor 7, nit 4; by lens: security 8, spec-compliance 8, task 1; open 0, fixed 15, waived 2. Waived: false-positive 0, accepted-risk 2, wont-fix 0.
 
 ## Waivers
 
-Waivers: F16 (nit) and F17 (minor), by the owner as accepted risk: rare code forms
+| ID | Slug | Type | Reason | By |
+|---|---|---|---|---|
+| F16 | value-ending-in-key-equals-hides-next-name | accepted-risk | Rare forms, older versions have the same gap or it hides too much | akmamun |
+| F17 | any-pass-misses-value-ending-in-backslash | accepted-risk | Rare forms, older versions have the same gap or it hides too much | akmamun |
 
 ## Change note
 

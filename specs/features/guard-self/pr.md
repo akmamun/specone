@@ -2,43 +2,43 @@ feat(GUARD-SELF): The guard protects its own launcher and hook files
 
 ## What changed
 
-The guard now protects its own files. Agents can no longer write, delete,
-move or `chmod` the project launcher (`.specone/bin/`) or
-`.github/hooks/specone.json`, or remove a folder that holds one; only
-`specone init` writes them. In `.codex/hooks.json` and
-`.gemini/settings.json` an agent may change other settings, but not remove,
-change or hide the specone hook. `git checkout <rev> --`,
-`git restore --source` and readable patches that touch a guarded file are
-refused. Owner steps run the project launcher only when it equals the one
-`specone init` would write, and run that exact text with `python -I`;
-otherwise they warn and run in the plugin's CLI. `specone init` rewrites a
-launcher an older specone shipped and keeps any other one with a
-`launcher_kept` warning. The docs list what is protected and the gaps that
-stay open.
+- GUARD-SELF-AC01, GUARD-SELF-AC02: an ordinary copy or move into a folder is allowed again. `cp a.json .`, `mv src/a.py .`, `cp -r ../x .` and `cp *.json .` were refused before, because the target folder holds the launcher or a hook file. Now only the paths the copy makes there count.
+- Such a copy stays refused when a name it makes is, holds or links to a guarded file, or when the guard cannot read the names for sure: a variable, a quoted command, `dir/`, `dir/.` or `dir/*`, `mv -t`, `xargs`, or a copy inside `( )`. `docs/security.md` lists these forms.
+- Fixes from the v0.34 audit, with no AC change: the guard also reads bundled and shortened restore flags, `chmod` and `patch` behind a wrapper such as `sudo`, and `patch` after a shell keyword. The folder and patch work of one hook call now has a limit; past it the call is refused as too complex.
+
+Known limits:
+
+- F72 (major, open): a `cd` in the condition of a `while` loop is followed once, but the shell runs it on every pass. `docs/security.md` lists it as not caught. An open major stops the done step, so it must be fixed or waived by the owner first.
+- F71 (minor, open): an unquoted command as the source of a copy (`cp $(ls) .`) is not caught. `docs/security.md` lists it.
+- F73 (minor, open): a plain copy into a link to another project that has a launcher is refused.
+- Not caught either, from `docs/security.md`: PowerShell's named `-Destination .` and a link more than one folder below the target.
+- Not tested: Windows. No run on Windows is recorded for this change. The Windows junction fix (F70) and the PowerShell forms have unit tests only.
 
 ## Acceptance criteria
 
 | AC | Title | Tests |
 |---|---|---|
-| GUARD-SELF-AC01 | Agents cannot write the launcher or the specone hook file | `plugin/cli/tests/test_guard_self.py` |
-| GUARD-SELF-AC02 | Shared hook files keep the specone hook | `plugin/cli/tests/test_guard_self.py` |
-| GUARD-SELF-AC03 | Proof files cannot be restored or patched from git | `plugin/cli/tests/test_guard_self.py` |
-| GUARD-SELF-AC04 | Owner steps run only the launcher specone writes | `plugin/cli/tests/test_guard_self.py`, `plugin/cli/tests/test_owner_commands_cli.py`, `plugin/cli/tests/test_flow_trim.py` |
+| GUARD-SELF-AC01 | Agents cannot write the launcher or the specone hook file | `plugin/cli/tests/test_guard_self.py`, `plugin/cli/tests/test_guard_self_audit.py`, `plugin/cli/tests/test_guard_self_final.py` |
+| GUARD-SELF-AC02 | Shared hook files keep the specone hook | `plugin/cli/tests/test_guard_self.py`, `plugin/cli/tests/test_guard_self_final.py` |
+| GUARD-SELF-AC03 | Proof files cannot be restored or patched from git | `plugin/cli/tests/test_guard_self.py`, `plugin/cli/tests/test_guard_self_audit.py`, `plugin/cli/tests/test_guard_self_final.py` |
+| GUARD-SELF-AC04 | Owner steps run only the launcher specone writes | `plugin/cli/tests/test_flow_trim.py`, `plugin/cli/tests/test_guard_self.py`, `plugin/cli/tests/test_owner_commands_cli.py` |
 | GUARD-SELF-AC05 | init still writes the launcher and the hooks | `plugin/cli/tests/test_guard_self.py` |
-| GUARD-SELF-AC06 | The docs say what is protected and what is not | `plugin/cli/tests/test_guard_self.py` |
+| GUARD-SELF-AC06 | The docs say what is protected and what is not | `plugin/cli/tests/test_guard_self.py`, `plugin/cli/tests/test_guard_self_audit.py` |
 | GUARD-SELF-AC07 | init rewrites a launcher an older specone wrote | `plugin/cli/tests/test_guard_self.py` |
 
 ## Red and green
 
+The last red and green runs of this round; earlier ones are in `state.json`.
+
 | Phase | Command | Exit code | Time |
 |---|---|---|---|
-| red | `make -C ../.. test-spec SPEC=GUARD-SELF` | 2 | 2026-12-27T14:13:53Z |
-| green | `make -C ../.. test-spec SPEC=GUARD-SELF` | 0 | 2026-12-28T00:41:09Z |
-| verify | `make -C ../.. check` | 0 | 2026-12-28T04:55:06Z |
+| red | `make -C ../.. test-spec SPEC=GUARD-SELF` | 2 | 2026-12-29T10:37:35Z (42.2 s) |
+| green | `make -C ../.. test-spec SPEC=GUARD-SELF` | 0 | 2026-12-29T10:50:04Z (27.0 s) |
+| verify | see `state.json` | see `state.json` | see `state.json` |
 
 ## Review
 
-Review: 34 findings; by severity: blocker 0, major 18, minor 13, nit 3; by lens: security 20, spec-compliance 14; open 1, fixed 31, waived 2. Waived: false-positive 0, accepted-risk 2, wont-fix 0.
+Review: 73 findings; by severity: blocker 2, major 38, minor 30, nit 3; by lens: security 47, spec-compliance 26; open 3, fixed 68, waived 2. Waived: false-positive 0, accepted-risk 2, wont-fix 0.
 
 ## Waivers
 
@@ -49,4 +49,4 @@ Review: 34 findings; by severity: blocker 0, major 18, minor 13, nit 3; by lens:
 
 ## Change note
 
-[changes/2026-12-28-guard-self.md](changes/2026-12-28-guard-self.md)
+[changes/2026-12-29-guard-self.md](changes/2026-12-29-guard-self.md)
