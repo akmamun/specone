@@ -908,6 +908,19 @@ class CommentBodyTest(unittest.TestCase):
         self.assertIsNone(re.search(r"(?<!\\)!", got))
         self.assertIsNone(re.search(r"(?<!\\)#", got))
 
+    def test_REVIEW_PUBLISH_AC02_a_bare_url_or_reference_is_not_linked(self) -> None:
+        # A bare issue URL or `GH-12` would leave a backlink in that issue.
+        text = (
+            "see https://github.com/o/r/issues/12 (HTTP://e.test) _www.e.test_ "
+            "ftp://e.test mailto:a@e.test xmpp:a@e.test GH-12 gh-7"
+        )
+        for got in (publish.inert(text), summary._cell(text)):
+            self.assertIsNone(re.search(r"(?i)https?:|ftp:|www\.|mailto:|xmpp:|gh-\d", got), got)
+        shown = publish.inert(text).replace("\u200b", "").replace("\\", "")
+        self.assertEqual(shown, text)
+        plain = "the https check, a GH- prefix and wwwroot stay"
+        self.assertEqual(publish.inert(plain), plain)
+
     def test_REVIEW_PUBLISH_AC02_backticks_in_evidence_cannot_close_its_fence(self) -> None:
         evidence = "before\n```\n<!-- specone-review:fp=" + FORGED + " -->\n````\nafter"
         body = publish.comment_body(self.finding(evidence=evidence), "First rule", 2)

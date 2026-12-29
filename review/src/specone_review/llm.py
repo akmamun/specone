@@ -14,6 +14,7 @@ from __future__ import annotations
 import http.client
 import json
 import math
+import re
 import threading
 import time
 import urllib.error
@@ -232,6 +233,9 @@ def post_json(url: str, headers: Mapping[str, str], body: Mapping[str, Any]) -> 
 Post = Callable[[str, Mapping[str, str], Mapping[str, Any]], Any]
 """POSTs a JSON body and returns the parsed reply (`post_json`; injected in tests)."""
 
+OPENAI_API_RE = re.compile(r"https://api\.openai\.com(?::\d+)?(?:/|$)", re.IGNORECASE)
+"""OpenAI's own API: its reasoning models refuse `max_tokens`, and its reference names
+`max_completion_tokens` instead. Other compatible endpoints may know only `max_tokens`."""
 OPENAI_BYTES_PER_TOKEN = 3
 """Bytes per input token in the OpenAI estimate (REVIEW-HARDEN-AC05)."""
 ANTHROPIC_VERSION = "2026-10-21"
@@ -326,7 +330,9 @@ class OpenAICompatibleClient:
     """`LlmClient` for an OpenAI-compatible Chat Completions endpoint.
 
     `POST {base}/chat/completions` with a system message, then one user
-    message: the prefix, then the user text. There is no count endpoint, so
+    message: the prefix, then the user text. The output cap is sent as
+    `max_completion_tokens` to OpenAI itself (`OPENAI_API_RE`), else as
+    `max_tokens` (COST-NOISE-AC04). There is no count endpoint, so
     the count is an estimate: the UTF-8 bytes of the request divided by 3,
     rounded up (REVIEW-HARDEN-AC05; COST-NOISE-AC04 changed by D0056 item 5).
     Token mapping (COST-NOISE-AC06): `prompt_tokens - cached_tokens`, 0,
@@ -344,6 +350,8 @@ class OpenAICompatibleClient:
         """
         self._headers = {"Authorization": f"Bearer {api_key}"}
         self._base = base_url.rstrip("/")
+        own = OPENAI_API_RE.match(self._base)
+        self._cap = "max_completion_tokens" if own else "max_tokens"
         self._model = model
         self._post = post
 
@@ -352,7 +360,7 @@ class OpenAICompatibleClient:
         user = f"{request.prefix}\n\n{request.user}" if request.prefix else request.user
         return {
             "model": self._model,
-            "max_tokens": request.max_tokens,
+            self._cap: request.max_tokens,
             "messages": [
                 {"role": "system", "content": request.system},
                 {"role": "user", "content": user},

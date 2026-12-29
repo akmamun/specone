@@ -56,6 +56,9 @@ def no_specs(specs_path: str) -> str:
 
 _MARKDOWN_PUNCT_RE = re.compile(r"([\[\]()!#])")
 _ZWSP = "\u200b"
+# What GitHub links without any Markdown: a bare URL (one to an issue leaves a backlink
+# there) and a `GH-12` reference. A zero-width space after the match breaks it.
+_AUTOLINK_RE = re.compile(r"(?i)(?:https?|ftp|mailto|xmpp)(?=:)|www(?=\.)|gh(?=-\d)")
 
 
 def inert(text: str) -> str:
@@ -65,7 +68,7 @@ def inert(text: str) -> str:
     broken (`markers.escape`), and Markdown link and image syntax
     (`[ ] ( ) !`) and `#` get a backslash, so the text cannot form a live
     link, an image, an issue backlink, a marker or a mention
-    (REVIEW-PUBLISH-AC02). Bare URLs still autolink on GitHub.
+    (REVIEW-PUBLISH-AC02). A bare URL and `GH-12` get a zero-width space.
 
     Args:
         text: Untrusted text.
@@ -74,6 +77,7 @@ def inert(text: str) -> str:
         Markdown that shows the same characters.
     """
     text = markers.escape(html.escape(text.replace("\\", "\\\\"), quote=False))
+    text = _AUTOLINK_RE.sub(lambda m: f"{m.group(0)}{_ZWSP}", text)
     return _MARKDOWN_PUNCT_RE.sub(r"\\\1", text)
 
 

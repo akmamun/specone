@@ -27,7 +27,9 @@ import io
 import json
 import os
 import re
+import subprocess
 import tempfile
+import textwrap
 import tomllib
 import unittest
 from collections.abc import Iterator, Mapping, Sequence
@@ -403,6 +405,43 @@ class ActionPackagingTest(unittest.TestCase):
     def test_ACTION_IO_AC01_sets_up_python(self) -> None:
         refs = USES_RE.findall(action_text())
         self.assertTrue(any(ref.startswith("actions/setup-python@") for ref in refs))
+
+    def test_ACTION_IO_AC01_leaves_the_python_of_the_users_job_alone(self) -> None:
+        # setup-python changes PATH for every later step of the job by default.
+        step = action_text().split("actions/setup-python@", 1)[1].split("\n    - ", 1)[0]
+        self.assertRegex(step, r"(?m)^\s+update-environment: false$")
+
+    @unittest.skipIf(os.name == "nt", "stub programs are shell scripts")
+    def test_ACTION_IO_AC01_both_steps_run_the_python_of_the_action(self) -> None:
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for folder in ("action python", "user"):
+            (root / folder).mkdir()
+            for name in ("python", "specone-review"):
+                stub = root / folder / name
+                stub.write_text(f"#!/bin/sh\necho '{folder}' {name}\n", encoding="utf-8")
+                stub.chmod(0o755)
+        env = {
+            "PATH": f"{root / 'user'}{os.pathsep}{os.environ['PATH']}",
+            "SPECONE_PYTHON": str(root / "action python" / "python"),
+            "GITHUB_ACTION_PATH": "/action",
+        }
+        self.assertEqual(
+            action_text().count("SPECONE_PYTHON: ${{ steps.python.outputs.python-path }}"), 2
+        )
+        blocks = run_blocks(action_text())
+        self.assertEqual(len(blocks), 2)
+        for block, want in zip(
+            blocks, (["action python python"] * 3, ["action python specone-review"]), strict=True
+        ):
+            done = subprocess.run(
+                ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", textwrap.dedent(block)],
+                env=env,
+                cwd=root,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(done.stdout.splitlines(), want, done.stderr)
 
     def test_ACTION_IO_AC01_installs_specone_review_from_action_checkout(self) -> None:
         scripts = "\n".join(run_blocks(action_text()))
