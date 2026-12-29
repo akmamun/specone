@@ -58,8 +58,8 @@ CHANGELOG `[Unreleased]` section lists each user-visible change.
 | DOCS-SITE-TIDY | done | merged (`track/v034-docs`) |
 | LOOP-SPEED | done | merged (`track/v034-speed`) |
 | FIX-BATCH-SIX | done | PR #165, merged (`track/v034-pr165`) |
-| SECRETS-HARDEN-TWO | in review (AC03, AC05 amended) | PR #165, `track/v034-pr165` |
-| DEV-PORTABLE | in review (AC02 amended) | PR #165, `track/v034-pr165` |
+| SECRETS-HARDEN-TWO | done | PR #165, `track/v034-pr165` |
+| DEV-PORTABLE | done | PR #165, `track/v034-pr165` |
 
 Integration: branch `track/integrate`, worktree `~/specone-wt/integrate`
 (the coordinator merges finished tracks here). Merged track worktrees can
@@ -120,8 +120,8 @@ be removed once nothing runs in them (`git worktree remove`, `git branch
   double-quoted globs in the Node seeds (D0062); specone's git reads start no
   program that a repository's own git config names; submodule configs,
   partial clones and checkouts stay known gaps (SECRETS-HARDEN-TWO-AC05).
-- After the approvals: red and green runs, review and a full verify for both
-  specs. F8 of DEV-PORTABLE keeps its waiver record; the
+- Both specs are done: approved, reviewed and verified. Open for the owner:
+  F22 (SECRETS-HARDEN-TWO) and F11, F12 (DEV-PORTABLE). F8 of DEV-PORTABLE keeps its waiver record; the
   double-quoted globs fixed it (named in the change note).
 
 ### Decisions made 2026-12-27
