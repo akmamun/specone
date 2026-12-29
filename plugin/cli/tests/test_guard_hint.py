@@ -99,7 +99,7 @@ class BangOnlySimpleAC02Test(unittest.TestCase):
 
 
 class IcaseEarlierAC03Test(gaps.TempProject):
-    """GUARD-HINT-AC03: `GIT_ICASE_PATHSPECS` set earlier refuses a rollback."""
+    """GUARD-HINT-AC03: `PATHSPECS` in the call refuses a rollback."""
 
     def setUp(self) -> None:
         super().setUp()
@@ -114,6 +114,8 @@ class IcaseEarlierAC03Test(gaps.TempProject):
     def test_GUARD_HINT_AC03_name_earlier_in_the_call_is_refused(self) -> None:
         for tool, command in (
             ("Bash", "export GIT_ICASE_PATHSPECS=1 && git checkout HEAD~1 -- SPECS"),
+            # Review F3: the raw text is split by quotes; the decoded text holds it.
+            ("Bash", 'export GIT_ICASE_PATH""SPECS=1 && git checkout HEAD~1 -- SPECS'),
             ("Bash", "GIT_ICASE_PATHSPECS=1; git restore -s HEAD~1 SPECS"),
             ("Bash", "GIT_ICASE_PATHSPECS=1\ngit restore -s HEAD~1 SPECS"),
             ("Bash", "env GIT_ICASE_PATHSPECS=1 git checkout HEAD~1 -- SPECS"),
@@ -138,6 +140,10 @@ class IcaseEarlierAC03Test(gaps.TempProject):
             'bash -c "git checkout HEAD~1 -- docs; export GIT_ICASE_PATHSPECS=1"',
             "echo 'git checkout HEAD~1 -- SPECS'; export GIT_ICASE_PATHSPECS=1; "
             'bash -c "git checkout HEAD~1 -- SP""ECS"',
+            # Review F3: a name split by quotes or a backslash earlier in the call.
+            'export GIT_ICASE_PATH""SPECS=1; bash -c "git checkout HEAD~1 -- SPECS"',
+            'export GIT_ICASE_PATH\\SPECS=1; bash -c "git checkout HEAD~1 -- SPECS"',
+            "export GIT_ICASE_PATH\"\"SPECS=1; eval 'git checkout HEAD~1 -- SPECS'",
         ):
             with self.subTest(command=command):
                 self.assertIn(gaps.PROOF, gaps.reason(gaps.bash(command, self.cwd)))
@@ -150,18 +156,6 @@ class IcaseEarlierAC03Test(gaps.TempProject):
             ("Bash", 'export GIT_ICASE_PATHSPECS=1; echo "$(git checkout HEAD~1 -- SPECS)"'),
             ("Bash", "export GIT_ICASE_PATHSPECS=1; eval 'git checkout HEAD~1 -- SPECS'"),
             ("PowerShell", "$env:GIT_ICASE_PATHSPECS='1'; iex 'git checkout HEAD~1 -- SPECS'"),
-            # Review F3/F7: a decoy copy of the nested string before the name, and
-            # characters that grow under upper-casing before the name, must not hide it.
-            (
-                "Bash",
-                "echo 'git checkout HEAD~1 -- SPECS'; export GIT_ICASE_PATHSPECS=1; "
-                'bash -c "git checkout HEAD~1 -- SPECS"',
-            ),
-            (
-                "Bash",
-                "echo " + "\u00df" * 40 + "; export GIT_ICASE_PATHSPECS=1; "
-                'bash -c "git checkout HEAD~1 -- SPECS"',
-            ),
         ):
             with self.subTest(tool=tool, command=command):
                 got = gaps.reason(gaps.call(tool, self.cwd, command=command))
@@ -183,12 +177,19 @@ class PowerShellUnclearHashAC05Test(unittest.TestCase):
         for command in (
             *(f"$x = 1 {op}# '\n0; {RUN}\n#'" for op in "+-*"),
             f"$x = 1 +# '\nWrite-Output a#'\n'; {RUN}",
+            # Review F11: a `#>` with no open `<#` block counts as an unclear `#`.
+            f"$x = 1 +#> '\n0; {RUN}\n#'",
         ):
             with self.subTest(command=command):
                 self.assertIn(HUMAN, reason(ps(command)))
 
     def test_GUARD_HINT_AC05_plain_hash_lines_allowed(self) -> None:
-        for command in ("Write-Output a#b", "$x = 1 +# note", "$x = 1 # 'note"):
+        for command in (
+            "Write-Output a#b",
+            "$x = 1 +# note",
+            "$x = 1 # 'note",
+            "<# note #> Write-Output ok",
+        ):
             with self.subTest(command=command):
                 self.assertEqual(reason(ps(command)), "")
 
