@@ -759,15 +759,17 @@ def locked(path: Path, *, wait: bool = True) -> Iterator[None]:
                 fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
 
 
-def _umask() -> int:
-    """Returns the process umask without changing it.
-
-    Returns:
-        The current umask.
-    """
+def _read_umask() -> int:
+    """Returns the process umask; Python can read it only by setting it."""
     mask = os.umask(0)
     os.umask(mask)
     return mask
+
+
+# Read once, when the module loads and before any thread starts: setting the
+# umask later, even for a moment, gives another thread's new files mode 0666
+# (FIX-BATCH-SIX-AC04).
+_UMASK = _read_umask()
 
 
 def write_text_atomic(
@@ -799,7 +801,7 @@ def write_text_atomic(
             handle.flush()
             os.fsync(handle.fileno())
         # mkstemp gives 0600; match normal files
-        os.chmod(tmp, 0o666 & ~_umask() if mode is None else mode)
+        os.chmod(tmp, 0o666 & ~_UMASK if mode is None else mode)
         if check is not None:
             check()
         os.replace(tmp, path)

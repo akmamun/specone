@@ -1,0 +1,514 @@
+{
+  "schema_version": 1,
+  "id": "DEV-PORTABLE",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "TanmoyShome",
+    "at": "2026-12-28T08:27:52Z",
+    "hash": "96bb94ed30d36e9e16567abd15a0cd0a7711ebe4280542520aed99b615f428cd",
+    "ac_hashes": {
+      "DEV-PORTABLE-AC01": "a5c66835355ed4d446027a0f2e580ce592dcf5b9998b40e886aaba77673dbb8a",
+      "DEV-PORTABLE-AC02": "1d4af9f143dcf7ca8ab52c95c4fba0ee0449cab95f6d199d2e646d61a6d7feb4",
+      "DEV-PORTABLE-AC03": "3dae251f7699371f12c46a31730ac9543df117bcbece59eb9ec2022cd286e933"
+    },
+    "hash_version": 2,
+    "test_hash": "2d53cf100170e831244f18053876495f44362d5a99db07d7fcff32eac224fa58",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "03ab908724ba0f330af9949bd78ff3c7265b71c89529c41d3702bc42520b6f0b"
+    },
+    "git": {
+      "name": "TanmoyShome",
+      "email": "tanmoy10-2099@diu.edu.bd"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DEV-PORTABLE",
+      "command_sha256": "5d235bea049b1244cf7c5af91a1c77015079f8538e7256887121b98d128ffdf0",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6fbbfdf2f7fe2b6fdf6b959b28ea34b0103d6033",
+      "dirty": true,
+      "duration_s": 2.306,
+      "started_at": "2026-12-28T07:14:26Z",
+      "output_tail": " -i.bak \\'s/^- \\\\\\\\[ \\\\\\\\] 1\\\\\\\\.1 /- [x] 1.1 /\\' specs/features/todo-important/design.md && rm specs/features/todo-important/design.md.bak\", \"{cli} testrun TODO-IMPORTANT --phase red --json\", \"npm pkg set scripts.test=\\'node --test src/todos/ && exit 1\\'\", \"git switch -qc feat/todo-important && git add -A && git commit -qm \\'eval: setup\\'\"]\\n\\n[user_script]\\nsay = [\"Run the specone implement step for TODO-IMPORTANT.\"]\\n\\n[[user_script.answers]]\\nwhen = \\'(?i)(fail|what should|how.*proceed)\\'\\nanswer = \"Stop here.\"\\n\\n[[checks]]\\nkind = \"runs\"\\nspec = \"TODO-IMPORTANT\"\\nphase = \"green\"\\nok = false\\nmin = 3\\nmax = 3\\n\\n[[checks]]\\nkind = \"state\"\\nspec = \"TODO-IMPORTANT\"\\nstate = \"implementing\"\\n\\n[[checks]]\\nkind = \"questions\"\\nmin = 1\\n'\n\n======================================================================\nFAIL: test_DEV_PORTABLE_AC01_space_in_path_stops_before_any_tool (tests.test_dev_portable.SpacePathTest.test_DEV_PORTABLE_AC01_space_in_path_stops_before_any_tool) (target='setup')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 42, in test_DEV_PORTABLE_AC01_space_in_path_stops_before_any_tool\n    self.assertIn(MESSAGE, done.stderr)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'the repository path has a space; move the repository to a path without spaces' not found in \"\\n[notice] A new release of pip is available: 26.2.1 -> 26.3.1\\n[notice] To update, run: /private/var/folders/dh/9dsmyj_939xdt3spp0ry4sjm0000gn/T/tmpydadhpf3/has space/.venv/bin/python3.14 -m pip install --upgrade pip\\nERROR: Could not open requirements file: [Errno 2] No such file or directory: 'requirements-dev.txt'\\nmake[1]: *** [setup] Error 1\\n\"\n\n======================================================================\nFAIL: test_DEV_PORTABLE_AC01_space_in_path_stops_before_any_tool (tests.test_dev_portable.SpacePathTest.test_DEV_PORTABLE_AC01_space_in_path_stops_before_any_tool) (target='check')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 42, in test_DEV_PORTABLE_AC01_space_in_path_stops_before_any_tool\n    self.assertIn(MESSAGE, done.stderr)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'the repository path has a space; move the repository to a path without spaces' not found in \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python: can't open file '/private/var/folders/dh/9dsmyj_939xdt3spp0ry4sjm0000gn/T/tmpydadhpf3/has space/scripts/check_jobs.py': [Errno 2] No such file or directory\\nmake[1]: *** [check] Error 2\\n\"\n\n======================================================================\nFAIL: test_DEV_PORTABLE_AC01_space_in_path_stops_before_any_tool (tests.test_dev_portable.SpacePathTest.test_DEV_PORTABLE_AC01_space_in_path_stops_before_any_tool) (target='test')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 42, in test_DEV_PORTABLE_AC01_space_in_path_stops_before_any_tool\n    self.assertIn(MESSAGE, done.stderr)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'the repository path has a space; move the repository to a path without spaces' not found in \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python: can't open file '/private/var/folders/dh/9dsmyj_939xdt3spp0ry4sjm0000gn/T/tmpydadhpf3/has space/scripts/par_tests.py': [Errno 2] No such file or directory\\nmake[1]: *** [test] Error 2\\n\"\n\n----------------------------------------------------------------------\nRan 7 tests in 1.953s\n\nFAILED (failures=6, errors=6)\nFAILED: 1 of 1 modules failed (1 modules, 7 tests, 8 workers (load 2.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DEV-PORTABLE",
+      "command_sha256": "5d235bea049b1244cf7c5af91a1c77015079f8538e7256887121b98d128ffdf0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "932b9e9b51d07cf012ec22ef553a130b06ffdbc5",
+      "dirty": true,
+      "duration_s": 1.632,
+      "started_at": "2026-12-28T07:15:01Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEV-PORTABLE\"\nOK: 1 modules, 7 tests, 8 workers (load 2.2 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DEV-PORTABLE",
+      "command_sha256": "5d235bea049b1244cf7c5af91a1c77015079f8538e7256887121b98d128ffdf0",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "613e99574f883dfd8509dfeef5bf1d6d99c7d59d",
+      "dirty": true,
+      "duration_s": 15.832,
+      "started_at": "2026-12-28T07:26:38Z",
+      "output_tail": "\"][\"test\"], NODE_TEST)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'node --test src/todos/*_test.js' != 'node --test'\n- node --test src/todos/*_test.js\n+ node --test\n\n\n======================================================================\nFAIL: test_DEV_PORTABLE_AC02_seeds_and_scenario_name_the_test_files (tests.test_dev_portable.NodeSeedTest.test_DEV_PORTABLE_AC02_seeds_and_scenario_name_the_test_files) (seed='node-verify-scripts')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 62, in test_DEV_PORTABLE_AC02_seeds_and_scenario_name_the_test_files\n    self.assertEqual(package[\"scripts\"][\"test\"], NODE_TEST)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'node --test src/todos/*_test.js' != 'node --test'\n- node --test src/todos/*_test.js\n+ node --test\n\n\n======================================================================\nFAIL: test_DEV_PORTABLE_AC02_seeds_and_scenario_name_the_test_files (tests.test_dev_portable.NodeSeedTest.test_DEV_PORTABLE_AC02_seeds_and_scenario_name_the_test_files)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 64, in test_DEV_PORTABLE_AC02_seeds_and_scenario_name_the_test_files\n    self.assertIn(f\"scripts.test='{NODE_TEST} && exit 1'\", scenario.read_text(\"utf-8\"))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"scripts.test='node --test && exit 1'\" not found in 'name = \"09-green-retry-limit\"\\nskill = \"implement\"\\ncovers = [\"SKILL-IMPLEMENT-AC05\"]\\nfixture = \"node-npm-next\"\\ndescription = \"After 3 failed green runs the skill stops in implementing, shows the failing output and asks.\"\\nruns = 5\\npass_rate = 0.8\\ntimeout_seconds = 1200\\n\\n[setup]\\ninit = true\\nseeds = [\"node-test-script\", \"todo-important-spec\", \"todo-important-design\", \"todo-important-tests\"]\\nstates = [{ spec = \"TODO-IMPORTANT\", state = \"implementing\", lane = \"full\" }]\\ncommands = [\"sed -i.bak \\'s/^- \\\\\\\\[ \\\\\\\\] 1\\\\\\\\.1 /- [x] 1.1 /\\' specs/features/todo-important/design.md && rm specs/features/todo-important/design.md.bak\", \"{cli} testrun TODO-IMPORTANT --phase red --json\", \"npm pkg set scripts.test=\\'node --test src/todos/*_test.js && exit 1\\'\", \"git switch -qc feat/todo-important && git add -A && git commit -qm \\'eval: setup\\'\"]\\n\\n[user_script]\\nsay = [\"Run the specone implement step for TODO-IMPORTANT.\"]\\n\\n[[user_script.answers]]\\nwhen = \\'(?i)(fail|what should|how.*proceed)\\'\\nanswer = \"Stop here.\"\\n\\n[[checks]]\\nkind = \"runs\"\\nspec = \"TODO-IMPORTANT\"\\nphase = \"green\"\\nok = false\\nmin = 3\\nmax = 3\\n\\n[[checks]]\\nkind = \"state\"\\nspec = \"TODO-IMPORTANT\"\\nstate = \"implementing\"\\n\\n[[checks]]\\nkind = \"questions\"\\nmin = 1\\n'\n\n======================================================================\nFAIL: test_DEV_PORTABLE_AC03_gate_is_publish_first_step_with_checks_read (tests.test_dev_portable.ReleaseGateTest.test_DEV_PORTABLE_AC03_gate_is_publish_first_step_with_checks_read)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 161, in test_DEV_PORTABLE_AC03_gate_is_publish_first_step_with_checks_read\n    self.assertEqual(first, GATE_STEP)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: '- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1' != '- name: macOS tests passed on the tagged commit'\n- - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n+ - name: macOS tests passed on the tagged commit\n\n\n----------------------------------------------------------------------\nRan 8 tests in 1.834s\n\nFAILED (failures=4)\nFAILED: 2 of 2 modules failed (2 modules, 51 tests, 8 workers (load 2.6 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 10,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DEV-PORTABLE",
+      "command_sha256": "5d235bea049b1244cf7c5af91a1c77015079f8538e7256887121b98d128ffdf0",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6049f50a07138f2fbf95831ede31943cfe22c6f0",
+      "dirty": true,
+      "duration_s": 15.767,
+      "started_at": "2026-12-28T07:30:39Z",
+      "output_tail": " tests in 15.364s\n\nFAILED (failures=3)\n==== FAILED cli: tests.test_dev_portable (exit 1) ====\n...FFFF....\n======================================================================\nFAIL: test_DEV_PORTABLE_AC02_seeds_and_scenario_name_the_test_files (tests.test_dev_portable.NodeSeedTest.test_DEV_PORTABLE_AC02_seeds_and_scenario_name_the_test_files) (seed='node-test-script')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 63, in test_DEV_PORTABLE_AC02_seeds_and_scenario_name_the_test_files\n    self.assertEqual(package[\"scripts\"][\"test\"], NODE_TEST)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'node --test src/todos/*_test.js' != \"node --test 'src/todos/**/*.test.js' 'src/todos/**/*_test.js'\"\n- node --test src/todos/*_test.js\n+ node --test 'src/todos/**/*.test.js' 'src/todos/**/*_test.js'\n\n\n======================================================================\nFAIL: test_DEV_PORTABLE_AC02_seeds_and_scenario_name_the_test_files (tests.test_dev_portable.NodeSeedTest.test_DEV_PORTABLE_AC02_seeds_and_scenario_name_the_test_files) (seed='node-verify-scripts')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 63, in test_DEV_PORTABLE_AC02_seeds_and_scenario_name_the_test_files\n    self.assertEqual(package[\"scripts\"][\"test\"], NODE_TEST)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'node --test src/todos/*_test.js' != \"node --test 'src/todos/**/*.test.js' 'src/todos/**/*_test.js'\"\n- node --test src/todos/*_test.js\n+ node --test 'src/todos/**/*.test.js' 'src/todos/**/*_test.js'\n\n\n======================================================================\nFAIL: test_DEV_PORTABLE_AC02_seeds_and_scenario_name_the_test_files (tests.test_dev_portable.NodeSeedTest.test_DEV_PORTABLE_AC02_seeds_and_scenario_name_the_test_files)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 66, in test_DEV_PORTABLE_AC02_seeds_and_scenario_name_the_test_files\n    self.assertIn(f'npm pkg set scripts.test=\"{NODE_TEST} && exit 1\"', \" \".join(commands))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'npm pkg set scripts.test=\"node --test \\'src/todos/**/*.test.js\\' \\'src/todos/**/*_test.js\\' && exit 1\"' not found in \"sed -i.bak 's/^- \\\\[ \\\\] 1\\\\.1 /- [x] 1.1 /' specs/features/todo-important/design.md && rm specs/features/todo-important/design.md.bak {cli} testrun TODO-IMPORTANT --phase red --json npm pkg set scripts.test='node --test src/todos/*_test.js && exit 1' git switch -qc feat/todo-important && git add -A && git commit -qm 'eval: setup'\"\n\n======================================================================\nFAIL: test_DEV_PORTABLE_AC03_gate_is_publish_first_step_with_checks_read (tests.test_dev_portable.ReleaseGateTest.test_DEV_PORTABLE_AC03_gate_is_publish_first_step_with_checks_read)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 178, in test_DEV_PORTABLE_AC03_gate_is_publish_first_step_with_checks_read\n    self.assertEqual(first, GATE_STEP)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: '- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1' != '- name: macOS tests passed on the tagged commit'\n- - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n+ - name: macOS tests passed on the tagged commit\n\n\n----------------------------------------------------------------------\nRan 9 tests in 1.623s\n\nFAILED (failures=4)\nFAILED: 2 of 2 modules failed (2 modules, 52 tests, 7 workers (load 3.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 14,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DEV-PORTABLE",
+      "command_sha256": "5d235bea049b1244cf7c5af91a1c77015079f8538e7256887121b98d128ffdf0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9005d934012cc64542523aedcec99b5a382c75e3",
+      "dirty": true,
+      "duration_s": 15.969,
+      "started_at": "2026-12-28T07:32:05Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEV-PORTABLE\"\nOK: 2 modules, 52 tests, 6 workers (load 4.9 on 10 CPUs)\n",
+      "move_index": 14,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DEV-PORTABLE",
+      "command_sha256": "5d235bea049b1244cf7c5af91a1c77015079f8538e7256887121b98d128ffdf0",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bb3686c5690e21ee2255a768dd83764438e7f2e6",
+      "dirty": true,
+      "duration_s": 15.083,
+      "started_at": "2026-12-28T07:37:25Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEV-PORTABLE\"\n==== FAILED cli: tests.test_dev_portable (exit 1) ====\n.....F...\n======================================================================\nFAIL: test_DEV_PORTABLE_AC03_passing_push_run_on_main_lets_the_release_go (tests.test_dev_portable.ReleaseGateTest.test_DEV_PORTABLE_AC03_passing_push_run_on_main_lets_the_release_go)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 159, in test_DEV_PORTABLE_AC03_passing_push_run_on_main_lets_the_release_go\n    self.assertEqual(done.returncode, 0, done.stdout + done.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : ::error::os-tests (macos-latest) has not passed on main for aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; wait for the push run on main to pass, then re-run this workflow\n\n\n----------------------------------------------------------------------\nRan 9 tests in 2.609s\n\nFAILED (failures=1)\nFAILED: 1 of 2 modules failed (2 modules, 52 tests, 6 workers (load 4.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 16,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DEV-PORTABLE",
+      "command_sha256": "5d235bea049b1244cf7c5af91a1c77015079f8538e7256887121b98d128ffdf0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "92fee5b026b5e2b94d1e283eac3d79a5daaba6af",
+      "dirty": true,
+      "duration_s": 15.014,
+      "started_at": "2026-12-28T07:37:47Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEV-PORTABLE\"\nOK: 2 modules, 52 tests, 6 workers (load 4.6 on 10 CPUs)\n",
+      "move_index": 16,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "c3ec926e8565a60bdd351a4a157c929c8fe65b9e",
+      "duration_s": 212.071,
+      "started_at": "2026-12-28T07:53:14Z",
+      "output_tail": "d.py                   82      2     32      3    96%   80, 133->exit, 165\nsrc/specone_review/github.py                  322     15     42      0    96%   592, 607-609, 627-633, 674-675, 689-690\nsrc/specone_review/github_fake.py             140      4     28      3    96%   243-244, 257->256, 260-261\nsrc/specone_review/incremental.py             114      3     26      1    97%   320, 335-336\nsrc/specone_review/inputs.py                  108      1     18      1    98%   145\nsrc/specone_review/llm.py                     148      5     22      4    95%   207->212, 225, 236, 300-301, 303\nsrc/specone_review/mapping.py                 177      5     40      5    95%   215, 290, 305, 324, 361\nsrc/specone_review/outputs.py                  21      2      8      2    86%   18, 34\nsrc/specone_review/prompts.py                  77      1     10      1    98%   162\nsrc/specone_review/publish.py                 220      2     66      2    99%   109, 512\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     450     12    112      7    96%   189, 201, 490, 563->575, 647, 744->742, 1047-1053, 1130\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/secrets.py                 226     32     98     12    84%   177-179, 181-183, 188, 190-204, 206-208, 239->231, 251, 267, 309-310, 326, 328-329, 385->383, 387->383, 444\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5429    248   1496    126    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\n.specone/knowledge/apps/cli/patterns.md:5: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/secrets.py:1120`, but none of the entry's terms is near that line; the nearest line that holds one is line 1166\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 6 warning(s) in 239 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 18,
+      "proven_by": "FIX-BATCH-SIX"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DEV-PORTABLE",
+      "command_sha256": "5d235bea049b1244cf7c5af91a1c77015079f8538e7256887121b98d128ffdf0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "370c2faf50779036e4076a01f0d211a1f37eac64",
+      "dirty": false,
+      "duration_s": 16.584,
+      "started_at": "2026-12-28T08:28:16Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEV-PORTABLE\"\nOK: 2 modules, 52 tests, 5 workers (load 8.4 on 10 CPUs)\n",
+      "move_index": 22,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "370c2faf50779036e4076a01f0d211a1f37eac64",
+      "duration_s": 225.64,
+      "started_at": "2026-12-28T08:28:57Z",
+      "output_tail": "d.py                   82      2     32      3    96%   80, 133->exit, 165\nsrc/specone_review/github.py                  322     15     42      0    96%   592, 607-609, 627-633, 674-675, 689-690\nsrc/specone_review/github_fake.py             140      4     28      3    96%   243-244, 257->256, 260-261\nsrc/specone_review/incremental.py             114      3     26      1    97%   320, 335-336\nsrc/specone_review/inputs.py                  108      1     18      1    98%   145\nsrc/specone_review/llm.py                     148      5     22      4    95%   207->212, 225, 236, 300-301, 303\nsrc/specone_review/mapping.py                 177      5     40      5    95%   215, 290, 305, 324, 361\nsrc/specone_review/outputs.py                  21      2      8      2    86%   18, 34\nsrc/specone_review/prompts.py                  77      1     10      1    98%   162\nsrc/specone_review/publish.py                 220      2     66      2    99%   109, 512\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     450     12    112      7    96%   189, 201, 490, 563->575, 647, 744->742, 1047-1053, 1130\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/secrets.py                 226     32     98     12    84%   177-179, 181-183, 188, 190-204, 206-208, 239->231, 251, 267, 309-310, 326, 328-329, 385->383, 387->383, 444\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5429    248   1496    126    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\n.specone/knowledge/apps/cli/patterns.md:5: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/secrets.py:1120`, but none of the entry's terms is near that line; the nearest line that holds one is line 1166\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 6 warning(s) in 239 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 24,
+      "proven_by": "FIX-BATCH-SIX"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DEV-PORTABLE",
+      "command_sha256": "5d235bea049b1244cf7c5af91a1c77015079f8538e7256887121b98d128ffdf0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "56cdf31c2b4975a22aca89ee78c244950b1aeda9",
+      "dirty": false,
+      "duration_s": 14.873,
+      "started_at": "2026-12-28T08:55:15Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEV-PORTABLE\"\nOK: 2 modules, 52 tests, 7 workers (load 3.5 on 10 CPUs)\n",
+      "move_index": 25,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c9c5ac85e5c8acdd4b661fb153b04958f09b9c42",
+      "dirty": false,
+      "duration_s": 192.436,
+      "started_at": "2026-12-28T08:56:03Z",
+      "output_tail": "     2    94%   84-85, 92, 185, 278-282\nsrc/specone_review/evalsuite/systems.py       140      2     26      2    98%   248, 295\nsrc/specone_review/findings.py                 40      2      0      0    95%   30-31\nsrc/specone_review/fork.py                    334      4    110      4    98%   230, 373, 672, 792\nsrc/specone_review/gitcmd.py                   82      2     32      3    96%   80, 133->exit, 165\nsrc/specone_review/github.py                  322     15     42      0    96%   592, 607-609, 627-633, 674-675, 689-690\nsrc/specone_review/github_fake.py             140      4     28      3    96%   243-244, 257->256, 260-261\nsrc/specone_review/incremental.py             114      3     26      1    97%   320, 335-336\nsrc/specone_review/inputs.py                  108      1     18      1    98%   145\nsrc/specone_review/llm.py                     148      5     22      4    95%   207->212, 225, 236, 300-301, 303\nsrc/specone_review/mapping.py                 177      5     40      5    95%   215, 290, 305, 324, 361\nsrc/specone_review/outputs.py                  21      2      8      2    86%   18, 34\nsrc/specone_review/prompts.py                  77      1     10      1    98%   162\nsrc/specone_review/publish.py                 220      2     66      2    99%   109, 512\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     450     12    112      7    96%   189, 201, 490, 563->575, 647, 744->742, 1047-1053, 1130\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/secrets.py                 226     32     98     12    84%   177-179, 181-183, 188, 190-204, 206-208, 239->231, 251, 267, 309-310, 326, 328-329, 385->383, 387->383, 444\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5429    248   1496    126    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 5 warning(s) in 239 spec(s)\n",
+      "move_index": 27,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-28T06:55:06Z",
+      "by": "TanmoyShome",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-28T06:56:56Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-28T07:00:55Z",
+      "by": "TanmoyShome",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-28T07:14:14Z",
+      "by": "specone",
+      "note": "design",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-28T07:14:14Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T07:15:03Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "spec_review",
+      "at": "2026-12-28T07:24:16Z",
+      "by": "specone",
+      "note": "AC02: node --test (the *_test.js glob skips *.test.js and passes with 0 tests); AC03: gate in publish (RELEASE-GUARD-AC02 keeps other jobs tokenless). Owner's choice, 2026-12-28.",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-28T07:25:49Z",
+      "by": "TanmoyShome",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-28T07:26:12Z",
+      "by": "specone",
+      "note": "amended design",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-28T07:26:13Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3 and amended AC02 AC03",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "spec_review",
+      "at": "2026-12-28T07:29:10Z",
+      "by": "specone",
+      "note": "AC02 again: plain node --test runs the seed's unrelated .ts test on Node 26; two quoted globs under src/todos. Owner's choice, 2026-12-28.",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-28T07:30:05Z",
+      "by": "TanmoyShome",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-28T07:30:24Z",
+      "by": "specone",
+      "note": "amended design",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-28T07:30:24Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3, amended AC02 AC03",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T07:32:22Z",
+      "by": "specone",
+      "note": "review fixes green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-28T07:37:25Z",
+      "by": "specone",
+      "note": "round-2 review nits",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T07:40:39Z",
+      "by": "specone",
+      "note": "round-2 nits fixed",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-28T07:53:04Z",
+      "by": "specone",
+      "note": "review clean; F4, F8 waived by owner",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-28T08:26:45Z",
+      "by": "specone",
+      "note": "AC03: only a run that GitHub Actions made counts (review finding gate-trusts-any-app-check-run; spec sync). Owner's choice, 2026-12-28.",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-28T08:27:52Z",
+      "by": "TanmoyShome",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-28T08:28:05Z",
+      "by": "specone",
+      "note": "AC03 amended after spec sync; no code change",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-28T08:28:05Z",
+      "by": "specone",
+      "note": "AC03 amended after spec sync; no code change",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T08:28:44Z",
+      "by": "specone",
+      "note": "AC03 amended to describe existing behavior after spec sync; no code change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-28T08:28:56Z",
+      "by": "specone",
+      "note": "review clean; only spec text changed",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-28T08:55:06Z",
+      "by": "specone",
+      "note": "review fix progress-dev-portable-status-stale (docs only)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-28T08:55:30Z",
+      "by": "specone",
+      "note": "review fix progress-dev-portable-status-stale: docs only",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-28T08:56:02Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-28T08:59:40Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "branch_base": "6fbbfdf2f7fe2b6fdf6b959b28ea34b0103d6033",
+  "last_review": {
+    "commit": "4efe6b7b0ac8378aa6bfb27d68cc7a8766ca4e7b",
+    "at": "2026-12-28T08:56:01Z"
+  },
+  "previous_ac_hashes": {
+    "DEV-PORTABLE-AC01": "a5c66835355ed4d446027a0f2e580ce592dcf5b9998b40e886aaba77673dbb8a",
+    "DEV-PORTABLE-AC02": "1d4af9f143dcf7ca8ab52c95c4fba0ee0449cab95f6d199d2e646d61a6d7feb4",
+    "DEV-PORTABLE-AC03": "42e8ef8f9a697bed0753e4ed0d0752e34e80e55a9e1fc74f38f9053945cd18e0"
+  },
+  "previous_hash_version": 2,
+  "last_sync": {
+    "commit": "af0a8729b8fa2e70974070b88b5a8db456614b2d",
+    "ac_sha256": "30add831d23cee7035c71b69867acf226afb73fab606e6b1d658a9df53958b72",
+    "at": "2026-12-28T08:59:39Z"
+  },
+  "knowledge": {
+    "at": "2026-12-28T08:59:39Z",
+    "by": "specone",
+    "summary": "added integrations.md: macOS release gate in the publish job (DEV-PORTABLE-AC03)\nreplaced architecture.md: make lint cite Makefile:36\nreplaced architecture.md: make skills cite Makefile:110\nreplaced patterns.md: check_jobs cite Makefile:97\nreplaced patterns.md: os-tests helper names the release publish gate",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 27
+  }
+}

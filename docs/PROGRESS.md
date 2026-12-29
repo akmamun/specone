@@ -57,6 +57,9 @@ CHANGELOG `[Unreleased]` section lists each user-visible change.
 | GUARD-SHELL | done | merged (`track/v034-gshell`) |
 | DOCS-SITE-TIDY | done | merged (`track/v034-docs`) |
 | LOOP-SPEED | done | merged (`track/v034-speed`) |
+| FIX-BATCH-SIX | done | PR #165, merged (`track/v034-pr165`) |
+| SECRETS-HARDEN-TWO | done | PR #165, merged (`track/v034-pr165`) |
+| DEV-PORTABLE | done | PR #165, merged (`track/v034-pr165`) |
 
 Integration: branch `track/integrate`, worktree `~/specone-wt/integrate`
 (the coordinator merges finished tracks here). Merged track worktrees can
@@ -101,6 +104,15 @@ be removed once nothing runs in them (`git worktree remove`, `git branch
   `docs/security.md`).
 - GUARD-SHELL F33, F41, F43.
 - DOCS-SITE-TIDY F3.
+
+### Left for later from PR #165 (proposals needed, frozen ACs)
+
+- The guard failing open when a check crashes (SECRET-GUARD-AC03); the
+  security skill's deterministic work moving into `specone audit --json`;
+  dropping the Action's copy of the secret rules (REVIEW-HARDEN-AC01).
+- Also open from that review: the Action's `setup-python`
+  `update-environment`, OpenAI `max_completion_tokens` and bare URLs in
+  `inert`.
 
 ### Decisions made 2026-12-27
 

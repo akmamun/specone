@@ -195,12 +195,19 @@ SECRET_VALUE_RE = re.compile("|".join(pattern for _kind, pattern in SECRET_VALUE
 # name is bounded and has no inner alternation, so matching stays linear on long
 # text (for example `key-key-...`); `_SECRET_NAME_RE` then checks that the name
 # has key, secret, token or password in it. The name stays, the value becomes `***`.
-SECRET_ASSIGN_RE = re.compile(r"""(?<![\w.-])([\w.-]{1,128})(\s*[:=]\s*)(["'])[^"'\r\n]{8,}\3""")
+# The separator may start with the name's closing quote: `"api_key": "..."`
+# (SECRETS-HARDEN-TWO-AC01).
+SECRET_ASSIGN_RE = re.compile(
+    r"""(?<![\w.-])([\w.-]{1,128})(["']?\s*[:=]\s*)(["'])[^"'\r\n]{8,}\3"""
+)
 _SECRET_NAME_RE = re.compile(r"(?i)key|secret|token|password")
 # An unquoted value of 8+ characters up to the next whitespace (CLI-FINDINGS-AC04):
 # `PASSWORD=<value>`, `password: <value>`. It never starts with a quote (the
 # quoted form above) or `*` (already masked). Bounded name, one greedy run: linear.
 SECRET_UNQUOTED_RE = re.compile(r"""(?<![\w.-])([\w.-]{1,128})(\s*[:=][ \t]*)([^\s"'*]\S{7,})""")
+# A `Bearer` token of 16+ token characters (SECRETS-HARDEN-TWO-AC02). Masking
+# only, not an audit kind.
+BEARER_RE = re.compile(r"(?i)\b(bearer[ \t]+)[A-Za-z0-9._~+/-]{16,}=*")
 
 
 # SECRET-MASK-AC01: more value forms, each with a bounded name and no nested
@@ -286,6 +293,7 @@ _MASK_PASSES: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], str] | str]
     (SECRET_VALUE_RE, "***"),
     (PRIVATE_KEY_OPEN_RE, _mask_open_key),
     (AUTH_HEADER_RE, r"\1***"),
+    (BEARER_RE, r"\1***"),
     (URL_PASSWORD_RE, r"\1***"),
     (SECRET_QUOTED_KEY_RE, _mask_quoted_key),
     (SECRET_XML_RE, _mask_xml),
@@ -903,6 +911,15 @@ def _specone_file(low: list[str], specs_dir: str) -> bool:
     return low[-1] in PROTECTED_NAMES and low[: len(folder)] == folder and len(low) > len(folder)
 
 
+def _windows_name(part: str) -> str:
+    """A path part as Windows opens it (SECRETS-HARDEN-TWO-AC04).
+
+    The part up to its first `:` (an NTFS stream such as `::$DATA`), without
+    trailing dots and spaces; the part itself when that leaves nothing.
+    """
+    return part.split(":", 1)[0].rstrip(". ") or part
+
+
 def _plain_name(text: str) -> bool:
     """Whether the built-in list surely misses a path, decided from its text.
 
@@ -911,10 +928,13 @@ def _plain_name(text: str) -> bool:
     anywhere in the text; anything else takes the full match.
     """
     low = text.lower()
-    name = low.replace("\\", "/").rsplit("/", 1)[-1]
-    if name in ("", ".", "..") or name in _PATH_ENDS or _FOLDER_RE.search(low):
+    if _FOLDER_RE.search(low):
         return False
-    return not _name_hit(name)
+    name = low.replace("\\", "/").rsplit("/", 1)[-1]
+    for form in {name, _windows_name(name)}:  # both: the Windows form only adds (AC04)
+        if form in ("", ".", "..") or form in _PATH_ENDS or _name_hit(form):
+            return False
+    return True
 
 
 def secret_match(
@@ -957,11 +977,28 @@ def _secret_match(path: str | os.PathLike[str], rules: SecretRules, allow: bool)
     parts, inside = _split(path, rules)
     if not parts:
         return None
+    # specone's own files are known by their name as written; the Windows form
+    # (SECRETS-HARDEN-TWO-AC04) is a second check, never a replacement.
+    own = (
+        bool(rules.entries)
+        and inside
+        and _specone_file([p.lower() for p in parts], rules.specs_dir)
+    )
+    hit = _parts_match(parts, inside, own, rules, allow)
+    windows = [_windows_name(part) for part in parts]
+    if hit is None and windows != parts:
+        hit = _parts_match(windows, inside, own, rules, allow)
+    return hit
+
+
+def _parts_match(
+    parts: list[str], inside: bool, own: bool, rules: SecretRules, allow: bool
+) -> str | None:
+    """The secret file or path one form of a path's parts names, or None."""
     low = [part.lower() for part in parts]
     hit = _built_in(low, parts)
     if not rules.entries:
         return hit
-    own = inside and _specone_file(low, rules.specs_dir)
     joined = "/".join(low)
     for entry in rules.entries:
         if entry.allow:
@@ -1213,7 +1250,9 @@ def _git(root: Path, *args: str) -> bytes | None:
     program = find_program("git")
     if program is None:
         return None
-    result = run_quietly([program, "-c", "core.quotepath=off", *args], root)
+    # core.fsmonitor=false: a repository's config never runs a command (SECRETS-HARDEN-TWO-AC05).
+    argv = [program, "-c", "core.quotepath=off", "-c", "core.fsmonitor=false", *args]
+    result = run_quietly(argv, root)
     if result is None or result[0] != 0:
         return None
     return result[1]
