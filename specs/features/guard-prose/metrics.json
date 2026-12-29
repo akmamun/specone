@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "GUARD-PROSE",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "Spec sync, one decision: the build refuses more than AC01 to AC07 list, each time so that no file can be opened by a shell or program quirk, and every example in the ACs has its verdict. Change the spec (AC06 gets one clause: the guard may treat a call as unclear in further cases when a shell or a program version could read a word in another way; docs/security.md lists them) or change the code to the letter of the ACs? Recommended: change the spec.",
+      "step": "verify",
+      "at": "2026-12-29T05:57:48Z"
+    }
+  ],
+  "summary": null
+}

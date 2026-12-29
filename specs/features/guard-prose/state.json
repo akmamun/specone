@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-PROSE",
-  "state": "verifying",
+  "state": "blocked",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -27,8 +27,8 @@
       "email": "10064901+akmamun@users.noreply.github.com"
     }
   },
-  "blocked_from": null,
-  "question": null,
+  "blocked_from": "verifying",
+  "question": "Spec sync, one decision: the build refuses more than AC01 to AC07 list, each time so that no file can be opened by a shell or program quirk, and every example in the ACs has its verdict. Change the spec (AC06 gets one clause: the guard may treat a call as unclear in further cases when a shell or a program version could read a word in another way; docs/security.md lists them) or change the code to the letter of the ACs? Recommended: change the spec.",
   "runs": [
     {
       "phase": "red",
@@ -165,6 +165,23 @@
       "move_index": 11,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "cf0d4127edc737bedf83656f81d1b90ebf3bf886",
+      "dirty": false,
+      "duration_s": 884.816,
+      "started_at": "2026-12-29T05:42:48Z",
+      "output_tail": "---------------------------------------\nTOTAL                                        5514    251   1532    130    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/audit-fixes/spec.md:65: warning untested_ac: AUDIT-FIXES-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains AUDIT-FIXES-AC01.\nspecs/features/audit-fixes/spec.md:89: warning untested_ac: AUDIT-FIXES-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains AUDIT-FIXES-AC02.\nspecs/features/audit-fixes/spec.md:102: warning untested_ac: AUDIT-FIXES-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains AUDIT-FIXES-AC03.\nspecs/features/audit-fixes/spec.md:136: warning untested_ac: AUDIT-FIXES-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains AUDIT-FIXES-AC04.\nspecs/features/audit-fixes/spec.md:172: warning untested_ac: AUDIT-FIXES-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains AUDIT-FIXES-AC05.\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-cost/spec.md: warning forced_move: REVIEW-COST: forced move reviewing -> implementing at 2026-12-28T16:39:24Z by akmamun: Owner: round 4 to add the task field so AC03 re-reviews get only task N findings\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 14 warning(s) in 259 spec(s)\n== evals ==\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/par_tests.py evals/agent evals/ab\nOK: 3 modules, 76 tests, 3 workers\n",
+      "move_index": 13,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -282,6 +299,15 @@
       "at": "2026-12-29T05:42:43Z",
       "by": "specone",
       "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "blocked",
+      "at": "2026-12-29T05:57:48Z",
+      "by": "specone",
+      "note": "",
       "rework": false,
       "forced": false
     }
