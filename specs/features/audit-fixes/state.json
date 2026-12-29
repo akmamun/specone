@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-FIXES",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -163,6 +163,23 @@
       "move_index": 15,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-FIXES",
+      "command_sha256": "907486b3f8a6957644429ad49ff4499790f10ba0dd04ec751dae4f6fbbb7a46e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d812478a57b76bbbd868d5e2d3af066742385087",
+      "dirty": false,
+      "duration_s": 51.984,
+      "started_at": "2026-12-29T11:11:19Z",
+      "output_tail": "python3 scripts/test_spec.py \"AUDIT-FIXES\"\nOK: 1 modules, 28 tests, 3 workers\n",
+      "move_index": 15,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -299,6 +316,15 @@
       "by": "specone",
       "note": "review fixes",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T11:12:28Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
       "forced": false
     }
   ],
