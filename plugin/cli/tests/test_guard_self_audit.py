@@ -136,7 +136,7 @@ class BoundedPassTest(AuditCase):
     def test_GUARD_SHELL_AC01_past_the_bound_is_too_complex(self) -> None:
         end = f"cd {self.cwd};echo x > {STATE}"
         self.assertIn("too complex", self.judge("cd a;cp b c;" * 1500 + end))
-        strings = "bash -c '" + "cd a;cp b c;" * 60 + "';"  # one bound for every string
+        strings = "bash -c '" + "cd a;cp b c;" * 30 + "';"  # one bound for every string
         script = "cd a;Set-Content b c;" * 500
         with mock.patch.object(guard_mod, "MAX_FOLDER_STEPS", 50_000):
             for command in ("cd a;ln b c;" * 500, "cd a/../a;mv b c;" * 500, strings * 20):

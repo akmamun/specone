@@ -192,8 +192,12 @@ The detailed log of how 0.1.0 was built is in
 - The guard refuses a proof-file rollback with every source flag git takes
   (`git restore -Ws <rev>`, `--sour=<rev>`), reads `chmod` and `patch`
   behind `sudo`, `env`, `time`, `command` and `nohup`, and refuses a very
-  long run of folder changes as too complex instead of running past the
-  hook's time limit (GUARD-SELF, GUARD-SHELL).
+  long run of folder changes or file names as too complex instead of running
+  past the hook's time limit. Behind a wrapper only the program it runs
+  counts (`time grep -rn rm .` is allowed), a `cd` in a group, a pipe or one
+  that can fail no longer hides a write, and a patch is read from the folder
+  it applies in, with quoted, renamed and `Index:` names (GUARD-SELF,
+  GUARD-SHELL).
 
 ### Evals
 
