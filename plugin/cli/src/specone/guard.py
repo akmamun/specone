@@ -2977,6 +2977,10 @@ def _bash_writes(
     links: dict[str, str] = {}  # links this command makes: link path -> source
     start = icase  # GUARD-HINT-AC03: `PATHSPECS` in an outer call
     for part in _parts(_ansi_c(command)):  # `$'...'` read as bash does (final audit)
+        # GUARD-HINT-AC03 (review F17, F19, F23): also decoded, in a comment and in a
+        # backtick substitution that `_segments` splits off (`PATH``SPECS`), and
+        # before this part's own rollback is read
+        icase = icase or _names_pathspecs(part)
         segments = _segments(part)
         if segments is None:  # bash may accept what shlex cannot split: keep its redirects
             segments = [([], RAW_REDIRECT.findall(part))]
@@ -3010,9 +3014,6 @@ def _bash_writes(
             made = _link_made(words, cwd)
             if made:
                 links[made[0]] = made[1]
-        # GUARD-HINT-AC03 (review F17, F19): also decoded, in a comment and in a
-        # backtick substitution that `_segments` splits off (`PATH``SPECS`)
-        icase = icase or _names_pathspecs(part)
     if depth < MAX_NESTING:  # `"$(echo x > <file>)"`: bash runs it (final audit)
         for inner in quoted_substitutions(command):
             # GUARD-HINT-AC03 (review F3): anywhere, also once quotes are gone

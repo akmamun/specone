@@ -401,6 +401,23 @@
       "move_index": 33,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-HINT",
+      "command_sha256": "d6f08bac645155271f14eb282c9967a19b473035e87cfee68b6e1622372170e7",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "931ccdf9983f361687caf2351217b9cf24de849c",
+      "dirty": false,
+      "duration_s": 4.635,
+      "started_at": "2026-12-29T03:12:56Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-HINT\"\n==== FAILED cli: tests.test_guard_hint (exit 1) ====\n...........FF..........\n======================================================================\nFAIL: test_GUARD_HINT_AC03_name_earlier_in_the_call_is_refused (tests.test_guard_hint.IcaseEarlierAC03Test.test_GUARD_HINT_AC03_name_earlier_in_the_call_is_refused) (tool='Bash', command='env GIT_ICASE_PATH``SPECS=1 git checkout HEAD~1 -- SPECS')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_hint.py\", line 145, in test_GUARD_HINT_AC03_name_earlier_in_the_call_is_refused\n    self.assertIn(gaps.PROOF, got)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in ''\n\n======================================================================\nFAIL: test_GUARD_HINT_AC03_name_earlier_in_the_call_is_refused (tests.test_guard_hint.IcaseEarlierAC03Test.test_GUARD_HINT_AC03_name_earlier_in_the_call_is_refused) (tool='Bash', command='git checkout HEAD~1 -- \"docs/PATH\\\\SPECS\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_hint.py\", line 145, in test_GUARD_HINT_AC03_name_earlier_in_the_call_is_refused\n    self.assertIn(gaps.PROOF, got)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in ''\n\n----------------------------------------------------------------------\nRan 22 tests in 2.113s\n\nFAILED (failures=2)\nFAILED: 1 of 2 modules failed (2 modules, 48 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 34,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
