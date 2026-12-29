@@ -51,7 +51,8 @@ titled output blocks and an edit link. All of it uses MkDocs Material
 ## Requirements
 
 - When a person reads the README, the system shall show only the overview,
-  install and quick start, a short example, the "Where you type what"
+  the "What you can do" table (one row per task, with its docs page and
+  command), install and quick start, a short example, the "Where you type what"
   table, a short how-it-works paragraph, security and privacy, links, and
   the short sections approved ACs pin, each linking the docs page with the
   details.
@@ -244,7 +245,8 @@ titled output blocks and an edit link. All of it uses MkDocs Material
   `docs/install.md` and the README, and one sentence that other agents
   install the CLI from `install.md` and run `specone init --tools <name>`;
   one sample `/specone:spec` line; then links to `install.md` and
-  `commands.md`, and a separate paragraph that links the README on GitHub
+  `commands.md`, a "Choose a task" table (one row per task, with a link to
+  its docs page), and a separate paragraph that links the README on GitHub
   for the overview only
 - **And** it has no "On this site" list and no sentence about editing
   `docs/` in a pull request (AC08 adds the edit button)
@@ -529,3 +531,4 @@ titled output blocks and an edit link. All of it uses MkDocs Material
   docs home); `pymdownx.details` dropped from AC08; one spec kept.
 - 2026-12-28: Done (full lane); change note changes/2026-12-28-docs-site-tidy.md.
 - 2026-12-29: DOCS-SITE-TIDY-AC07 amended: AC07: the Guide menu lists one page per task (build a feature, fix a bug, existing projects, review pull requests, project knowledge)
+- 2026-12-29: DOCS-SITE-TIDY-AC06 amended: AC06 and the first requirement name the task tables of the home page and the README (review F6)
