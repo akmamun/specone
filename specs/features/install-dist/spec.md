@@ -260,3 +260,4 @@ None.
   timeout is a `FAIL` row), and the check refuses to start (exit 1) when the
   temporary folder lies under the real `HOME`.
 - 2026-12-25: Done (full lane); change note changes/2026-12-25-install-dist.md.
+- 2026-12-29: Amended by UPDATE-NOTICE: INSTALL-DIST-AC03: the plugin notice names `specone upgrade`; the two `claude plugin` commands stay for a project without a plugin launcher, and the pinned-install commands move to `specone upgrade` (UPGRADE-CMD). AC text unchanged.

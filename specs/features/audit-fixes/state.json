@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
   "id": "AUDIT-FIXES",
-  "state": "done",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-29T02:00:00Z",
-    "hash": "fefb8885d5cf0ea50da3286a9a7813f9614735ea08041beecda55779e3215c90",
+    "at": "2026-12-29T10:24:55Z",
+    "hash": "f65411cc84964fd51f66a1a49e406a295e539db9ef564ed9fe43f6804cff5cc0",
     "ac_hashes": {
       "AUDIT-FIXES-AC01": "7490208723ff9aeddd67f69d5280df23ba76828828e323029006c0b72ad7404e",
       "AUDIT-FIXES-AC02": "bab1e0c70a931611cd4d76364fbf19033db234d211c49034a27a6a8f845fb244",
       "AUDIT-FIXES-AC03": "570f220c0cc8ca0e9151c5f0e48098fe18a73a4800550f7dec58d652a6a2a827",
-      "AUDIT-FIXES-AC04": "970ba32692ca5ce37124a4e2af0fd4e3ca1ee044635b851fcfe3385dd8f6a7cd",
+      "AUDIT-FIXES-AC04": "576be3b256d36d3155e7b319cbde820b2041cfa09c228936d0e12db8b165f7aa",
       "AUDIT-FIXES-AC05": "22df83f107c04bbefc1de6063b8bba1af7d0166b19c864a318e6a5a557c41797"
     },
     "hash_version": 2,
@@ -112,6 +112,125 @@
       "move_index": 7,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-FIXES",
+      "command_sha256": "907486b3f8a6957644429ad49ff4499790f10ba0dd04ec751dae4f6fbbb7a46e",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "042e7c66d1d6bdb1f2d8c6cebe7b430a56bcdc15",
+      "dirty": false,
+      "duration_s": 33.587,
+      "started_at": "2026-12-29T10:28:07Z",
+      "output_tail": "cret\n    self.assertNotIn(VALUE, masked)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 'hunter2hunter2' unexpectedly found in 'log(\"token:\"***\"hunter2hunter2\")'\n\n======================================================================\nFAIL: test_CLI_FINDINGS_AC04_a_label_that_ends_in_a_colon_hides_no_secret (tests.test_audit_fixes.CodeFormsAC04Test.test_CLI_FINDINGS_AC04_a_label_that_ends_in_a_colon_hides_no_secret) (copy='action', form='log(\"token:\"***\"{}\")')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 453, in test_CLI_FINDINGS_AC04_a_label_that_ends_in_a_colon_hides_no_secret\n    self.assertNotIn(VALUE, masked)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 'hunter2hunter2' unexpectedly found in 'log(\"token:\"***\"hunter2hunter2\")'\n\n======================================================================\nFAIL: test_CLI_FINDINGS_AC04_a_label_that_ends_in_a_colon_hides_no_secret (tests.test_audit_fixes.CodeFormsAC04Test.test_CLI_FINDINGS_AC04_a_label_that_ends_in_a_colon_hides_no_secret) (copy='cli', form='log(\"token:\"***\"API_KEY\", \"{}\"))')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 453, in test_CLI_FINDINGS_AC04_a_label_that_ends_in_a_colon_hides_no_secret\n    self.assertNotIn(VALUE, masked)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 'hunter2hunter2' unexpectedly found in 'log(\"token:\"***\"API_KEY\", \"hunter2hunter2\"))'\n\n======================================================================\nFAIL: test_CLI_FINDINGS_AC04_a_label_that_ends_in_a_colon_hides_no_secret (tests.test_audit_fixes.CodeFormsAC04Test.test_CLI_FINDINGS_AC04_a_label_that_ends_in_a_colon_hides_no_secret) (copy='action', form='log(\"token:\"***\"API_KEY\", \"{}\"))')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 453, in test_CLI_FINDINGS_AC04_a_label_that_ends_in_a_colon_hides_no_secret\n    self.assertNotIn(VALUE, masked)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 'hunter2hunter2' unexpectedly found in 'log(\"token:\"***\"API_KEY\", \"hunter2hunter2\"))'\n\n======================================================================\nFAIL: test_CLI_FINDINGS_AC04_a_label_that_ends_in_a_colon_hides_no_secret (tests.test_audit_fixes.CodeFormsAC04Test.test_CLI_FINDINGS_AC04_a_label_that_ends_in_a_colon_hides_no_secret) (copy='cli', form='log(\"key=\"***\"secret:\"***\"{}\")')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 453, in test_CLI_FINDINGS_AC04_a_label_that_ends_in_a_colon_hides_no_secret\n    self.assertNotIn(VALUE, masked)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 'hunter2hunter2' unexpectedly found in 'log(\"key=\"***\"secret:\"***\"hunter2hunter2\")'\n\n======================================================================\nFAIL: test_CLI_FINDINGS_AC04_a_label_that_ends_in_a_colon_hides_no_secret (tests.test_audit_fixes.CodeFormsAC04Test.test_CLI_FINDINGS_AC04_a_label_that_ends_in_a_colon_hides_no_secret) (copy='action', form='log(\"key=\"***\"secret:\"***\"{}\")')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 453, in test_CLI_FINDINGS_AC04_a_label_that_ends_in_a_colon_hides_no_secret\n    self.assertNotIn(VALUE, masked)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 'hunter2hunter2' unexpectedly found in 'log(\"key=\"***\"secret:\"***\"hunter2hunter2\")'\n\n----------------------------------------------------------------------\nRan 25 tests in 31.776s\n\nFAILED (failures=28)\nFAILED: 1 of 1 modules failed (1 modules, 25 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 13,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-FIXES",
+      "command_sha256": "907486b3f8a6957644429ad49ff4499790f10ba0dd04ec751dae4f6fbbb7a46e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9e35c96426a943d4900d3ff50e0115f4f3e91f2e",
+      "dirty": false,
+      "duration_s": 59.017,
+      "started_at": "2026-12-29T10:57:55Z",
+      "output_tail": "python3 scripts/test_spec.py \"AUDIT-FIXES\"\nOK: 1 modules, 26 tests, 3 workers\n",
+      "move_index": 13,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-FIXES",
+      "command_sha256": "907486b3f8a6957644429ad49ff4499790f10ba0dd04ec751dae4f6fbbb7a46e",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b212f4c12db48ac09137c0bf967a261c64f04659",
+      "dirty": false,
+      "duration_s": 65.068,
+      "started_at": "2026-12-29T11:06:35Z",
+      "output_tail": "tswith(want.rstrip(\")\")), masked)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : const password string = \"***\"\n\n======================================================================\nFAIL: test_AUDIT_FIXES_AC04_a_value_with_spaces_is_masked_whole (tests.test_audit_fixes.CodeFormsAC04Test.test_AUDIT_FIXES_AC04_a_value_with_spaces_is_masked_whole) (copy='action', text='const password string = \"abc token=*** rest\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 417, in test_AUDIT_FIXES_AC04_a_value_with_spaces_is_masked_whole\n    self.assertTrue(masked.startswith(want.rstrip(\")\")), masked)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : const password string = \"***\"\n\n======================================================================\nFAIL: test_AUDIT_FIXES_AC04_a_value_with_spaces_is_masked_whole (tests.test_audit_fixes.CodeFormsAC04Test.test_AUDIT_FIXES_AC04_a_value_with_spaces_is_masked_whole) (copy='cli', text='x = os.environ.get(\"API_KEY\", \"Zm9vkeyYmFyZm9v=***\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 417, in test_AUDIT_FIXES_AC04_a_value_with_spaces_is_masked_whole\n    self.assertTrue(masked.startswith(want.rstrip(\")\")), masked)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : x = os.environ.get(\"API_KEY\", \"Zm9vkeyYmFyZm9v=***\n\n======================================================================\nFAIL: test_AUDIT_FIXES_AC04_a_value_with_spaces_is_masked_whole (tests.test_audit_fixes.CodeFormsAC04Test.test_AUDIT_FIXES_AC04_a_value_with_spaces_is_masked_whole) (copy='action', text='x = os.environ.get(\"API_KEY\", \"Zm9vkeyYmFyZm9v=***\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 417, in test_AUDIT_FIXES_AC04_a_value_with_spaces_is_masked_whole\n    self.assertTrue(masked.startswith(want.rstrip(\")\")), masked)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : x = os.environ.get(\"API_KEY\", \"Zm9vkeyYmFyZm9v=***\n\n======================================================================\nFAIL: test_AUDIT_FIXES_AC04_one_megabyte_of_near_matches_within_five_seconds (tests.test_audit_fixes.CodeFormsAC04Test.test_AUDIT_FIXES_AC04_one_megabyte_of_near_matches_within_five_seconds) (copy='cli', text=4)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 523, in test_AUDIT_FIXES_AC04_one_megabyte_of_near_matches_within_five_seconds\n    self.assertLess(time.process_time() - start, 5.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 11.814756 not less than 5.0\n\n======================================================================\nFAIL: test_AUDIT_FIXES_AC04_one_megabyte_of_near_matches_within_five_seconds (tests.test_audit_fixes.CodeFormsAC04Test.test_AUDIT_FIXES_AC04_one_megabyte_of_near_matches_within_five_seconds) (copy='action', text=4)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 523, in test_AUDIT_FIXES_AC04_one_megabyte_of_near_matches_within_five_seconds\n    self.assertLess(time.process_time() - start, 5.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 11.692777 not less than 5.0\n\n----------------------------------------------------------------------\nRan 28 tests in 64.164s\n\nFAILED (failures=14)\nFAILED: 1 of 1 modules failed (1 modules, 28 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 15,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-FIXES",
+      "command_sha256": "907486b3f8a6957644429ad49ff4499790f10ba0dd04ec751dae4f6fbbb7a46e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d812478a57b76bbbd868d5e2d3af066742385087",
+      "dirty": false,
+      "duration_s": 51.984,
+      "started_at": "2026-12-29T11:11:19Z",
+      "output_tail": "python3 scripts/test_spec.py \"AUDIT-FIXES\"\nOK: 1 modules, 28 tests, 3 workers\n",
+      "move_index": 15,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-FIXES",
+      "command_sha256": "907486b3f8a6957644429ad49ff4499790f10ba0dd04ec751dae4f6fbbb7a46e",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5b62a126b0da559a7a1c012fd650cb80c8332066",
+      "dirty": false,
+      "duration_s": 34.691,
+      "started_at": "2026-12-29T11:16:40Z",
+      "output_tail": "python3 scripts/test_spec.py \"AUDIT-FIXES\"\n==== FAILED cli: tests.test_audit_fixes (exit 1) ====\n....F........................\n======================================================================\nFAIL: test_AUDIT_FIXES_AC04_no_text_before_a_form_uncovers_its_value (tests.test_audit_fixes.CodeFormsAC04Test.test_AUDIT_FIXES_AC04_no_text_before_a_form_uncovers_its_value)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 445, in test_AUDIT_FIXES_AC04_no_text_before_a_form_uncovers_its_value\n    self.fail(f\"{copy}: {text!r} gives {masked!r}\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: cli: \"let password: &str = 'it's a horse battery';\" gives \"let password: &str = 'it's a horse battery';\"\n\n----------------------------------------------------------------------\nRan 29 tests in 33.674s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 29 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 17,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-FIXES",
+      "command_sha256": "907486b3f8a6957644429ad49ff4499790f10ba0dd04ec751dae4f6fbbb7a46e",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7366b480dceaa8ba3633201894bdab9e884dd437",
+      "dirty": false,
+      "duration_s": 40.295,
+      "started_at": "2026-12-29T11:18:49Z",
+      "output_tail": "python3 scripts/test_spec.py \"AUDIT-FIXES\"\n==== FAILED cli: tests.test_audit_fixes (exit 1) ====\n....F........................\n======================================================================\nFAIL: test_AUDIT_FIXES_AC04_no_text_before_a_form_uncovers_its_value (tests.test_audit_fixes.CodeFormsAC04Test.test_AUDIT_FIXES_AC04_no_text_before_a_form_uncovers_its_value)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_fixes.py\", line 446, in test_AUDIT_FIXES_AC04_no_text_before_a_form_uncovers_its_value\n    self.fail(f\"{copy}: {text!r} gives {masked!r}\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: cli: 'echo \"token:\"***\"password\\\\\": \\\\\"hunter2hunter2\\\\\"}' gives 'echo \"token:\"***\"password\\\\\": \\\\\"hunter2hunter2\\\\\"}'\n\n----------------------------------------------------------------------\nRan 29 tests in 39.403s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 29 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 17,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-FIXES",
+      "command_sha256": "907486b3f8a6957644429ad49ff4499790f10ba0dd04ec751dae4f6fbbb7a46e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4c9c71134c3f7d02476e58f08b602ccb224ced67",
+      "dirty": false,
+      "duration_s": 44.664,
+      "started_at": "2026-12-29T11:20:08Z",
+      "output_tail": "python3 scripts/test_spec.py \"AUDIT-FIXES\"\nOK: 1 modules, 29 tests, 3 workers\n",
+      "move_index": 17,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -186,11 +305,110 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-29T10:14:55Z",
+      "by": "specone",
+      "note": "v0.34: also mask the default in os.environ.get, a Go const with a type and a type such as str|None (known gaps in docs/security.md)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-29T10:14:56Z",
+      "by": "specone",
+      "note": "v0.34: also mask the default in os.environ.get, a Go const with a type and a type such as str|None (known gaps in docs/security.md)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-29T10:24:55Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-29T10:28:05Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-29T10:28:06Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T10:59:10Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T11:06:16Z",
+      "by": "specone",
+      "note": "review fixes",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T11:12:28Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T11:16:39Z",
+      "by": "specone",
+      "note": "review fixes",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T11:20:54Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-29T11:24:10Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
-    "at": "2026-12-29T10:48:10Z"
+    "commit": "89c2508c6896d55671de28bf75de47719d1097ba",
+    "at": "2026-12-29T11:24:02Z"
   },
   "last_sync": {
     "commit": "bf76b043ef5cf01f37e8531056c1daf19718dbe8",
@@ -204,5 +422,13 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 7
-  }
+  },
+  "previous_ac_hashes": {
+    "AUDIT-FIXES-AC01": "7490208723ff9aeddd67f69d5280df23ba76828828e323029006c0b72ad7404e",
+    "AUDIT-FIXES-AC02": "bab1e0c70a931611cd4d76364fbf19033db234d211c49034a27a6a8f845fb244",
+    "AUDIT-FIXES-AC03": "570f220c0cc8ca0e9151c5f0e48098fe18a73a4800550f7dec58d652a6a2a827",
+    "AUDIT-FIXES-AC04": "970ba32692ca5ce37124a4e2af0fd4e3ca1ee044635b851fcfe3385dd8f6a7cd",
+    "AUDIT-FIXES-AC05": "22df83f107c04bbefc1de6063b8bba1af7d0166b19c864a318e6a5a557c41797"
+  },
+  "previous_hash_version": 2
 }

@@ -1,17 +1,18 @@
 {
   "schema_version": 1,
   "id": "UPDATE-NOTICE",
-  "state": "done",
+  "state": "approved",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-26T01:06:31Z",
-    "hash": "49b176fbc73d725157941f56e336a32f0243404de9cae0b5ac7321a8b1fb1201",
+    "at": "2026-12-29T10:24:55Z",
+    "hash": "3f2f3734041d44107873275396d0a353c10348f23d687c10c40d4c72ca4e9073",
     "ac_hashes": {
-      "UPDATE-NOTICE-AC01": "b99a540d16ffff5b885573c7e01b7ee66e07aae3280537d0e50490db420cd677",
-      "UPDATE-NOTICE-AC02": "a6118dda9a7f0fd2737faf4ec0a54e9e0b99b70917fb9ccbabf4e112cd4a0786",
-      "UPDATE-NOTICE-AC03": "2feffe0d6a01276519b679303e78b8ca439b63da1824f1cf29c4c1d82237391a",
-      "UPDATE-NOTICE-AC04": "91e97aaa06b539628f3ccee3255d62cf9218c38f95cd34dafb35666c4f7204af"
+      "UPDATE-NOTICE-AC01": "3da1a0926dc07f2cf185e8bb283a0f69873b68858ca10c5db957e9ac58250157",
+      "UPDATE-NOTICE-AC02": "5f4d73344b15429a58c44c6a5fb9be7d39ba9102c6610689567b6336dc499517",
+      "UPDATE-NOTICE-AC03": "b0d02c77bf58f73a4e2f2bd09378630e4e86958c9884522534f93b85b2bd4781",
+      "UPDATE-NOTICE-AC04": "ef997f97095a205cff559aac72a08a0b8d326250066f0933a8ca7e56c60107b6",
+      "UPDATE-NOTICE-AC05": "81654805edfcca2840eb1be5a6025b40091dc4a853cd22d2d48685654864770d"
     },
     "hash_version": 2,
     "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
@@ -886,12 +887,39 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-29T10:14:54Z",
+      "by": "specone",
+      "note": "v0.34: a check that fails on 3 days is shown in one line with its cause (new AC05), a failed check is retried after 4 hours, and the notice names specone upgrade (UPGRADE-CMD)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-29T10:14:54Z",
+      "by": "specone",
+      "note": "v0.34: a check that fails on 3 days is shown in one line with its cause (new AC05), a failed check is retried after 4 hours, and the notice names specone upgrade (UPGRADE-CMD)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-29T10:24:55Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
     "UPDATE-NOTICE-AC01": "b99a540d16ffff5b885573c7e01b7ee66e07aae3280537d0e50490db420cd677",
     "UPDATE-NOTICE-AC02": "a6118dda9a7f0fd2737faf4ec0a54e9e0b99b70917fb9ccbabf4e112cd4a0786",
-    "UPDATE-NOTICE-AC03": "e992624eade72c0b95eec6b1ddff9fefa659604665620be89c8423fc018860ce",
+    "UPDATE-NOTICE-AC03": "2feffe0d6a01276519b679303e78b8ca439b63da1824f1cf29c4c1d82237391a",
     "UPDATE-NOTICE-AC04": "91e97aaa06b539628f3ccee3255d62cf9218c38f95cd34dafb35666c4f7204af"
   },
   "last_review": {

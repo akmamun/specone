@@ -206,10 +206,11 @@ The detailed log of how 0.1.0 was built is in
   file is refused. `docs/security.md` lists what stays refused and what to
   write instead (GUARD-PROSE).
 - More secret values in code are masked, in the CLI and in the review
-  Action: names with a type, Go `:=`, `os.environ["API_KEY"] = ...`,
-  `os.getenv` defaults, `=>` and escaped JSON. A file next to the project
-  launcher, such as `re.py`, can no longer stop it or the guard hook that
-  runs it (AUDIT-FIXES).
+  Action: names with a type (also `str|None`), Go `:=` and `const` with a
+  type, `os.environ["API_KEY"] = ...`, `os.getenv` and `os.environ.get`
+  defaults, `=>` and escaped JSON. A file next to the project launcher,
+  such as `re.py`, can no longer stop it or the guard hook that runs it
+  (AUDIT-FIXES).
 - The guard refuses a proof-file rollback with every source flag git takes
   (`git restore -Ws <rev>`, `--sour=<rev>`), reads `chmod` and `patch`
   behind `sudo`, `env`, `time`, `command` and `nohup`, and refuses a very

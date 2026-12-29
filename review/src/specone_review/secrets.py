@@ -15,6 +15,7 @@ import fnmatch
 import os
 import re
 import tomllib
+from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -180,6 +181,20 @@ SECRET_ESCAPED_RE = re.compile(
     r"(?P=q)(?:(?!(?P=q))[^\r\n]){8,}(?P=q)"
 )
 _MASK_CODE = r"\g<head>\g<q>***\g<q>"
+# Every quoted form above but escaped JSON, and these: a default in
+# `os.environ.get("API_KEY", "<v>")`, Go's `const password string = "<v>"` and a type
+# such as `str|None`. The value is only looked at, so a match can start inside the
+# value before it.
+_ANY_TYPE = _TYPE.replace(r" \| ", r" ?\| ?")
+_CALL = r"(?:getenv|environ\.(?:get|setdefault))\([ \t]*"
+SECRET_ANY_RE = re.compile(
+    rf"""(?:(?:{_NAME}[ \t]*(?::(?:[ \t]*{_ANY_TYPE})?[ \t]*)?=[ \t]*(?:os\.)?{_CALL}"""
+    rf"""["'][\w.-]{{1,128}}|\b{_CALL}["']{_NAME})["'][ \t]*,[ \t]*"""
+    rf"""|(?:\b(?:var|const)[ \t]+{_NAME}[ \t]+{_ANY_TYPE}|{_NAME}[ \t]*:(?:[ \t]*{_ANY_TYPE})?)"""
+    rf"""[ \t]*=[ \t]*|(?P<k>["']){_NAME}(?P=k)[ \t]*(?:=>|\][ \t]*=)[ \t]*"""
+    rf"""|{_NAME}["']?\s*[:=]\s*)"""
+    r"""(?=(?P<q>["'])(?P<value>(?:\\.|(?!(?P=q))[^\\\r\n]){8,})(?P=q))"""
+)
 # An XML element: `<password><v></password>`.
 SECRET_XML_RE = re.compile(r"<([\w.-]{1,128})>[^<\r\n]{8,}</\1>")
 # Environment variables whose values are never masked, whatever their names.
@@ -228,6 +243,64 @@ def _secret_env_values() -> list[str]:
     return sorted(values, key=len, reverse=True)
 
 
+_Span = tuple[int, int]
+
+
+def _shown(text: str, masks: list[_Span]) -> str:
+    """`text` with each masked span as `***`."""
+    out: list[str] = []
+    end = 0
+    for start, stop in masks:
+        out += [text[end:start], "***"]
+        end = stop
+    return "".join([*out, text[end:]])
+
+
+def _merged(spans: list[_Span]) -> list[_Span]:
+    """Spans in order, with overlapping ones joined."""
+    out: list[_Span] = []
+    for start, stop in sorted(spans):
+        if out and start < out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], stop))
+        else:
+            out.append((start, stop))
+    return out
+
+
+def _in_text(spans: list[_Span], masks: list[_Span]) -> list[_Span]:
+    """Spans of `_shown(text, masks)` as spans of `text`; one that cuts a `***` takes it whole."""
+    at: list[int] = []  # where each `***` starts in the shown text
+    cut = 0
+    for start, stop in masks:
+        at.append(start - cut)
+        cut += stop - start - 3
+
+    def place(pos: int, before: int, side: int) -> int:
+        """`pos` in `text`; inside the `***` before it, that mask's start (0) or end (1)."""
+        if before < 0:
+            return pos
+        past = pos - at[before] - 3
+        return masks[before][side] if past < 0 else masks[before][1] + past
+
+    return [
+        (place(a, bisect_right(at, a) - 1, 0), place(b, bisect_left(at, b) - 1, 1))
+        for a, b in spans
+    ]
+
+
+def _any_values(text: str) -> list[_Span]:
+    """Every quoted value given to a secret name, found in the text as it is (AC04).
+
+    A pass can take a quote or a name that the next value needs (review F4, F9): in
+    `log("token:", user, password="<v>")` the quote after `token:` reads as the start
+    of a value. Here no value hides the next one.
+    """
+    spans = [match.span("value") for match in SECRET_ANY_RE.finditer(text)]
+    for match in SECRET_ESCAPED_RE.finditer(text):
+        spans.append((match.end("head") + 2, match.end() - 2))
+    return spans
+
+
 # The mask passes after the environment values, in the CLI's order (SECRET-MASK-AC01).
 _MASK_PASSES: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], str] | str], ...] = (
     (SECRET_VALUE_RE, "***"),
@@ -266,9 +339,20 @@ def mask_secret_values(text: str) -> str:
     masked = text
     for value in _secret_env_values():
         masked = masked.replace(value, "***")
+    # Every mask is a span of `text`, so the last step only adds to them: nothing a
+    # pass masked gets readable again.
+    text, masks = masked, list[_Span]()
     for pattern, replace in _MASK_PASSES:
-        masked = pattern.sub(replace, masked)
-    return masked
+        spans: list[_Span] = []
+        for match in pattern.finditer(masked):
+            new = match.expand(replace) if isinstance(replace, str) else replace(match)
+            if new != match[0]:
+                head = new.rindex("***")
+                spans.append((match.start() + head, match.end() - (len(new) - head - 3)))
+        if spans:
+            masks = _merged(masks + _in_text(spans, masks))
+            masked = _shown(text, masks)
+    return _shown(text, _merged(masks + _any_values(text)))
 
 
 @dataclass(frozen=True)

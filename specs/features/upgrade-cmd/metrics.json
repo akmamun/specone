@@ -1,0 +1,32 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "UPGRADE-CMD",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "edge-case (major): newest looked only at the running version, not at an older project scope",
+      "step": null,
+      "at": "2026-12-29T10:14:51Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction (major): newest (exit 0) and the refusal cases (exit 1) overlapped with no order",
+      "step": null,
+      "at": "2026-12-29T10:14:52Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: failure with one command, init command per type, Next form and JSON fields were open",
+      "step": null,
+      "at": "2026-12-29T10:14:52Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: security docs count the network uses",
+      "step": null,
+      "at": "2026-12-29T10:14:52Z"
+    }
+  ],
+  "summary": null
+}
