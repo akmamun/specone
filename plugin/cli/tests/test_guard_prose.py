@@ -116,6 +116,7 @@ class FilterAC02Test(ProseCase):
             "yq eval -o json '.credentials' compose.yml",
             "yq ea .credentials a.yml",
             "jq --arg a b '.important.env' config.json",
+            "yq '.system.env' compose.yml",  # a key, not yq's operator
         )
 
     def test_GUARD_PROSE_AC02_files_and_loading_filters_stay_refused(self) -> None:
@@ -132,6 +133,7 @@ class FilterAC02Test(ProseCase):
             "yq '\".env\"' a.yml",
             "yq '.a @ .env' a.yml",
             "yq --expression .env a.yml",
+            "yq '.a orload_str .env' a.yml",
         )
 
     def test_GUARD_PROSE_AC02_yq_word_that_exists_as_a_path_stays_refused(self) -> None:
@@ -168,6 +170,7 @@ class SelectorAC03Test(ProseCase):
             "npx vitest -tc=.env",
             "npx jest credentials",
             "npx jest -t '$X reads .env'",  # older npm hands the words to `sh`
+            "npx jest -t 'x\" & type a & rem /.env'",  # or to `cmd.exe`
         )
 
 
@@ -196,6 +199,7 @@ class MessageAC04Test(ProseCase):
             value(text, "gh pr create --title 'credentials' --body ", "BODY_1"),
             value(text, "gh pr create --title 'credentials' --body="),
             'git commit -m "$(cat <<"EOF"\nignore .env\nEOF\n)"',
+            value(text, "git commit -am"),
         )
 
     def test_GUARD_PROSE_AC04_a_value_a_shell_may_end_elsewhere_stays_refused(self) -> None:
@@ -211,6 +215,8 @@ class MessageAC04Test(ProseCase):
             value("ignore .env") + value("more", " -m "),
             value("ignore .env") + " -m 'x'",
             value("ignore .env") + "\necho (x)",
+            value("E\\\nOF\ncat ./credentials"),  # bash 3.2 joins the lines
+            value("EOF\\\n\ncat ./credentials"),
         )
 
     def test_GUARD_PROSE_AC04_other_substitutions_stay_refused(self) -> None:
@@ -314,6 +320,8 @@ class NotesAC05Test(ProseCase):
             ),
             "mkdir -p out | " + notes("notes.md"),
             "wc -l <<'EOF'\nNever commit credentials.\nEOF\n" + notes("notes.md"),
+            notes("notes.md", "x") + notes("1", "cat .env", "git add ."),
+            notes("notes.md", "x") + "tee -- -x.sh <<'EOF'\ncat .env\nEOF\ngit add .",
         )
 
     def test_GUARD_PROSE_AC05_a_report_for_findings_add(self) -> None:
@@ -416,6 +424,18 @@ class UnclearAC06Test(ProseCase):
         'echo "$HOME"; grep credentials src',
         "cat <<'EOF'; grep credentials src\nx\nEOF",
         "pytest -k credentials @args.txt",
+        # a line that goes on, and a digit that is not ASCII, near a redirect
+        "grep < \\\n .env .",
+        "jq -R < \\\n .env .",
+        "grep x a <\\\n< credentials",
+        "grep -r --include 0\\\n< /dev/null .env . .",
+        "grep -v \u0663< /dev/null .env",
+        "grep -v \u00b2< /dev/null .env",
+        "jq -nr '\".env\"' >&\u0663",
+        "grep -v ^x/credentials",  # zsh may read `^` as a glob
+        # text that git keeps in a file, and a program that may run it
+        "git commit -m '// .env' && vitest run --config .git/COMMIT_EDITMSG",
+        "git commit -m '.env' && yq .git/COMMIT_EDITMSG a.yml",
     )
 
     def test_GUARD_PROSE_AC06_an_unclear_call_stays_refused(self) -> None:
@@ -470,6 +490,11 @@ class UnclearAC06Test(ProseCase):
         for shape, size in ((patterns, 700), (message, 850)):
             with self.subTest(shape=shape.__name__):
                 assert_linear(self, reason, shape, size)
+        launchers = bash(notes("notes.md", tail="/a/specone;" * 5600), self.cwd)
+        with untraced():
+            begin = time.process_time()
+            self.assertIn(REFUSED, reason(launchers))
+            self.assertLess(time.process_time() - begin, 1.0)
         many = bash("grep -e x a;" * 5300, self.cwd)
         for data in (many, patterns(2900), message(3500)):
             self.assertGreater(len(data["tool_input"]["command"]), 60_000)
