@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-PROSE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -216,6 +216,23 @@
       "move_index": 18,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-PROSE",
+      "command_sha256": "318a9aa6c611c76ad94d933cb81efdfcdf6ac56811bcbe71efa594c90d8e1170",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3ca9d8330432bf14f918f7033d3e0adbebc82c91",
+      "dirty": false,
+      "duration_s": 2.643,
+      "started_at": "2026-12-29T06:47:06Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-PROSE\"\nOK: 1 modules, 28 tests, 5 workers (load 12.6 on 10 CPUs)\n",
+      "move_index": 18,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -381,6 +398,15 @@
       "by": "specone",
       "note": "spec sync: GUARD-PROSE-AC06, GUARD-PROSE-AC01: options after an operand of git grep, escaped shell characters; docs examples",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T06:47:09Z",
+      "by": "specone",
+      "note": "spec sync fixes",
+      "rework": false,
       "forced": false
     }
   ],
