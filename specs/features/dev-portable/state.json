@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DEV-PORTABLE",
-  "state": "approved",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -229,6 +229,40 @@
       "move_index": 27,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DEV-PORTABLE",
+      "command_sha256": "5d235bea049b1244cf7c5af91a1c77015079f8538e7256887121b98d128ffdf0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": false,
+      "commit": "08344f35ae1845247ed7ef7169c6f25a2c719da5",
+      "dirty": false,
+      "duration_s": 39.436,
+      "started_at": "2026-12-29T06:42:00Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEV-PORTABLE\"\nOK: 2 modules, 51 tests, 5 workers (load 12.4 on 10 CPUs)\n",
+      "move_index": 33,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DEV-PORTABLE",
+      "command_sha256": "5d235bea049b1244cf7c5af91a1c77015079f8538e7256887121b98d128ffdf0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "08344f35ae1845247ed7ef7169c6f25a2c719da5",
+      "dirty": false,
+      "duration_s": 36.817,
+      "started_at": "2026-12-29T06:42:40Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEV-PORTABLE\"\nOK: 2 modules, 51 tests, 5 workers (load 14.3 on 10 CPUs)\n",
+      "move_index": 33,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -512,6 +546,34 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-29T06:41:58Z",
+      "by": "specone",
+      "note": "amended design",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-29T06:41:59Z",
+      "by": "specone",
+      "note": "start; the amended code and tests are already in",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T06:43:41Z",
+      "by": "specone",
+      "note": "No code change in this round: the AC02 seed scripts and tests were written before this approval (52baa465), so the tests passed on red and no failing red run is recorded",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "6fbbfdf2f7fe2b6fdf6b959b28ea34b0103d6033",

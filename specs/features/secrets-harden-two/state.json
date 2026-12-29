@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRETS-HARDEN-TWO",
-  "state": "approved",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -231,6 +231,40 @@
       "move_index": 20,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECRETS-HARDEN-TWO",
+      "command_sha256": "d43b750c67f9fe143772cbf7aa834200a6cf1881afd0b2f5f68839a293929cb5",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": false,
+      "commit": "08344f35ae1845247ed7ef7169c6f25a2c719da5",
+      "dirty": false,
+      "duration_s": 11.957,
+      "started_at": "2026-12-29T06:41:32Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECRETS-HARDEN-TWO\"\nOK: 2 modules, 53 tests, 5 workers (load 11.1 on 10 CPUs)\n",
+      "move_index": 26,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECRETS-HARDEN-TWO",
+      "command_sha256": "d43b750c67f9fe143772cbf7aa834200a6cf1881afd0b2f5f68839a293929cb5",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "08344f35ae1845247ed7ef7169c6f25a2c719da5",
+      "dirty": false,
+      "duration_s": 12.062,
+      "started_at": "2026-12-29T06:41:45Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECRETS-HARDEN-TWO\"\nOK: 2 modules, 53 tests, 5 workers (load 11.0 on 10 CPUs)\n",
+      "move_index": 26,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -451,6 +485,34 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-29T06:41:30Z",
+      "by": "specone",
+      "note": "amended design",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-29T06:41:31Z",
+      "by": "specone",
+      "note": "start; the amended code and tests are already in",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T06:43:41Z",
+      "by": "specone",
+      "note": "No code change in this round: the AC03 and AC05 code and tests were written before this approval (0a37d9e2, 52baa465, 9a47b07e), so the tests passed on red and no failing red run is recorded",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "280b4a1cd3b87fc290a9776f09c91d9e6b2b5317",
