@@ -132,7 +132,7 @@ issues found. Precision is the share of findings that match a planted
 issue. A decoy with any finding counts as flagged.
 
 <!-- security-bench:start -->
-Measured on 2026-12-29 with model main (Claude Code default), specone 0.34.0, commit 21528be3a1d6, 1 run.
+Measured on 2026-12-29 with model main (Claude Code default), specone 0.34.0, commit ee999fe9b1fd, 1 run.
 
 | Class | Planted | Found | Recall | Reported | Precision |
 |---|---|---|---|---|---|
@@ -147,9 +147,9 @@ Measured on 2026-12-29 with model main (Claude Code default), specone 0.34.0, co
 | Weak password hashing | 1 | 1 | 100% | 1 | 100% |
 | Weak random token | 1 | 1 | 100% | 1 | 100% |
 | Unsafe deserialization | 1 | 1 | 100% | 1 | 100% |
-| Other | - | - | - | 2 | 0% |
+| Other | - | - | - | 1 | 0% |
 | Dependency | 1 | 1 | 100% | - | - |
-| Total | 12 | 12 | 100% | 13 | 85% |
+| Total | 12 | 12 | 100% | 12 | 92% |
 
 - pytest 9.0.1 (GHSA-6w46-j5rx-g56g): not planted
 
@@ -158,10 +158,11 @@ Decoys flagged: 0 of 5
 Targets met.
 <!-- security-bench:end -->
 
-The two findings in the `Other` row are real problems that the sample app had
-by accident: a reset code that never expires, and a mail connection that does
-not check the server's certificate. Both were removed from the app after this
-run.
+The finding in the `Other` row is a real problem that the sample app had by
+accident: its container runs as root. An earlier run on the same day found two
+more, a reset code that never expires and a mail connection that does not check
+the server's certificate; it measured 85% precision. All three are now removed
+from the app.
 
 <!-- security-bench-more:start -->
 Measured on 2026-12-26 with model main (Claude Code default), specone 0.33.0, commit d23e926e9712, 1 run.
