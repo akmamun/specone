@@ -375,8 +375,8 @@
 
 ## How the guard hooks into Codex, Copilot CLI and Gemini CLI
 
-<!-- source: plugin/cli/src/specone/guard.py:5563, updated: 2026-12-29 -->
-- Use: `plugin/cli/src/specone/guard.py:5563` (`host_payloads` maps via `HOST_SHELLS` to Claude Code payloads, one per `apply_patch` path; `host_deny` writes the deny form)
+<!-- source: plugin/cli/src/specone/guard.py:5564, updated: 2026-12-29 -->
+- Use: `plugin/cli/src/specone/guard.py:5564` (`host_payloads` maps via `HOST_SHELLS` to Claude Code payloads, one per `apply_patch` path; `host_deny` writes the deny form)
 - Helper: `guard_hook_file` (`plugin/cli/src/specone/init.py:1205`) adds or updates one entry (`GUARD_HOOK_MATCHERS`, fail-open). A new tool needs `HOST_SHELLS`, a matcher, documented fields
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_host_file_tools.py`
 

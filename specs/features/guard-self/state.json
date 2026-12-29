@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SELF",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -1124,6 +1124,15 @@
       "at": "2026-12-29T10:50:32Z",
       "by": "specone",
       "note": "green, round 4",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-29T11:04:42Z",
+      "by": "specone",
+      "note": "round 4 reviewed; F-major while-cd is a documented known gap",
       "rework": false,
       "forced": false
     }
