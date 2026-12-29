@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-CACHE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -321,6 +321,56 @@
       "output_tail": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.017s\n\nOK\n",
       "move_index": 24,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_ci_cache",
+      "command_sha256": "89c9b2a5d6ec8cca882eece60ef04676e4b80356a9a1d97c20001fe5eafdb09f",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4e27afef486efcb77ffb78b4195a286726020811",
+      "dirty": false,
+      "duration_s": 0.409,
+      "started_at": "2026-12-29T11:52:19Z",
+      "output_tail": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.025s\n\nOK\n",
+      "move_index": 24,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=CI-CACHE",
+      "command_sha256": "1382767f41f66f0864b48891f81fc6660062b2030e7ff7dc1e429719441d17ee",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4e27afef486efcb77ffb78b4195a286726020811",
+      "dirty": true,
+      "duration_s": 2.465,
+      "started_at": "2026-12-29T11:52:39Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-CACHE\"\n==== FAILED cli: tests.test_ci_cache (exit 1) ====\n.F..F.....\n======================================================================\nFAIL: test_CI_CACHE_AC02_warm_entries_match_ci_cached_setups (tests.test_ci_cache.CiCacheKeysTest.test_CI_CACHE_AC02_warm_entries_match_ci_cached_setups)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 318, in test_CI_CACHE_AC02_warm_entries_match_ci_cached_setups\n    self.assertEqual(sorted(set(warm) - ci), [], \"the warm job warms setups ci.yml never reads\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [('macos-latest', '3.11', 'pip', 'requirements-dev.txt')] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n('macos-latest', '3.11', 'pip', 'requirements-dev.txt')\n\n- [('macos-latest', '3.11', 'pip', 'requirements-dev.txt')]\n+ [] : the warm job warms setups ci.yml never reads\n\n======================================================================\nFAIL: test_CI_CACHE_AC01_one_job_with_the_ci_cached_matrix (tests.test_ci_cache.CiCacheWorkflowTest.test_CI_CACHE_AC01_one_job_with_the_ci_cached_matrix)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 238, in test_CI_CACHE_AC01_one_job_with_the_ci_cached_matrix\n    self.assertEqual(set(found), WARMED)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the first set but not the second:\n('macos-latest', '3.11', 'pip', 'requirements-dev.txt')\n\n----------------------------------------------------------------------\nRan 10 tests in 0.166s\n\nFAILED (failures=2)\nFAILED: 1 of 1 modules failed (1 modules, 10 tests, 5 workers (load 47.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 24,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CI-CACHE",
+      "command_sha256": "1382767f41f66f0864b48891f81fc6660062b2030e7ff7dc1e429719441d17ee",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4e27afef486efcb77ffb78b4195a286726020811",
+      "dirty": false,
+      "duration_s": 1.522,
+      "started_at": "2026-12-29T11:52:43Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-CACHE\"\nOK: 1 modules, 10 tests, 5 workers (load 45.3 on 10 CPUs)\n",
+      "move_index": 24,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -541,6 +591,15 @@
       "at": "2026-12-29T11:51:50Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T11:52:46Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
