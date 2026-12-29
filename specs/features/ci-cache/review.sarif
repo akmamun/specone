@@ -173,7 +173,8 @@
         },
         {
           "ruleId": "spec-compliance/warm-comment-omits-manual-run",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The header comment says only the push run of ci.yml uses the macOS cache, but the manual run uses and saves it too."
           },
@@ -202,20 +203,33 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:54:04Z",
             "seen_commit": "31f3e8644776ff87e89aac44423427cd45a17c84",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:54:57Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "f7500427d11f355703a788e76582ca8312d31f15",
+              "at": "2026-12-29T11:54:57Z",
+              "claim": true
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "5dc12f92181471aa4cd40c790b329f98ae8d8ecb05dca377a10d3c99471f0d8d"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "f7500427d11f355703a788e76582ca8312d31f15",
+              "evidence": "cache-warm.yml:7-8 now says the push and manual runs of ci.yml use that cache and save it themselves (reviewer re-check 2026-12-29)",
+              "at": "2026-12-29T11:54:56Z"
             }
           }
         },
         {
           "ruleId": "spec-compliance/constraints-stale-after-macos-removal",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Two constraints were not updated with the amendment: cache-warm.yml 'stays unchanged', and the matrix rule without the macOS exception."
           },
@@ -244,14 +258,26 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:54:04Z",
             "seen_commit": "31f3e8644776ff87e89aac44423427cd45a17c84",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:54:57Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "f7500427d11f355703a788e76582ca8312d31f15",
+              "at": "2026-12-29T11:54:57Z",
+              "claim": true
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "19b44229a2bcfe9738e1994be09b3b216ff95ae8bb92f9b25e152d1842ce667d"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "f7500427d11f355703a788e76582ca8312d31f15",
+              "evidence": "spec.md:46 dates the statement and names the 2026-12-29 removal; spec.md:48 says (except macOS) (reviewer re-check 2026-12-29)",
+              "at": "2026-12-29T11:54:56Z"
             }
           }
         }
@@ -259,18 +285,16 @@
       "properties": {
         "spec_id": "CI-CACHE",
         "last_review": {
-          "commit": "ab1269b88297702d2408559f08992bd62d9caf8b",
+          "commit": "f7500427d11f355703a788e76582ca8312d31f15",
           "spec_sha256": "19b44229a2bcfe9738e1994be09b3b216ff95ae8bb92f9b25e152d1842ce667d",
           "ac_sha256": "7a8219634112eb33954c06630745a5532ae10c7d2fe889650cb12d5375ed9376",
-          "at": "2026-12-29T11:54:39Z",
+          "at": "2026-12-29T11:54:57Z",
           "lenses": {
-            "security": "410a23172d2736ca5ee9a31d5034c8653c973ec1",
-            "spec-compliance": "ab1269b88297702d2408559f08992bd62d9caf8b"
+            "security": "f7500427d11f355703a788e76582ca8312d31f15",
+            "spec-compliance": "f7500427d11f355703a788e76582ca8312d31f15"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
