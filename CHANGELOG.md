@@ -256,6 +256,11 @@ The detailed log of how 0.1.0 was built is in
   from another folder; an unreadable path word no longer skips the secret
   check. A quoted heredoc joined to its redirect (`cat <<'EOF'>notes.md`) is
   read as notes. `docs/security.md` lists the gaps that stay (GUARD-CLOSE).
+- The guard hook refuses more forms of the commands only a person runs, when
+  the CLI is a variable behind a wrapper: `stdbuf -oL "$P" --json approve`,
+  `sudo -u "$U" -E "$P" approve` or `sudo -E specone $"approve"`. Calls such
+  as `sudo -E git --root "$D" approve` are no longer refused by mistake
+  (GUARD-GAPS-TWO).
 
 ### Evals
 
