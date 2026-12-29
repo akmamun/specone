@@ -6,7 +6,6 @@ owner: akmamun
 app: cli
 code:
   - plugin/skills/
-  - scripts/dist.py
   - plugin/cli/src/specone/templates/skills/specone-done/SKILL.md
   - plugin/cli/src/specone/templates/skills/specone-done/change-note-rules.md
   - plugin/cli/src/specone/templates/skills/specone-done/knowledge.md
@@ -133,3 +132,4 @@ change is made in one place.
   2250 KB budget; owner chose dedupe.
 - 2026-12-27: Done (full lane); change note changes/2026-12-27-questions-once.md.
 - 2026-12-28: Amended by owner decision 2026-12-28 (docs/proposals/2026-12-28-dist-budget.md): `DIST_MAX_KB` is 2400 KB (was 2250), for the v0.34 guard code; AC text unchanged otherwise.
+- 2026-12-29: design.md names `plugin/cli/src/specone/tools.py`, where the link rewrite is, not `scripts/dist.py` (review F1). The plugin's part files also say where `${CLAUDE_PLUGIN_ROOT}` is, because Claude Code fills it in only in `SKILL.md` (audit PL-07). AC text unchanged.

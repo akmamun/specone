@@ -84,6 +84,20 @@ class OneFileAC01(unittest.TestCase):
                     with self.subTest(file=str(path.relative_to(REPO)), ref=ref):
                         self.assertTrue(resolve(ref, path.parent).is_file())
 
+    def test_QUESTIONS_ONCE_AC01_part_files_say_where_the_plugin_folder_is(self) -> None:
+        # Audit PL-07: Claude Code fills `${CLAUDE_PLUGIN_ROOT}` in SKILL.md only, so a
+        # part file that names it says where it is; the copies do not hold that line.
+        note = "Here `${CLAUDE_PLUGIN_ROOT}` is `../..` from this file's folder."
+        parts = [p for p in SKILLS.rglob("*.md") if p.name != "SKILL.md"]
+        naming = [p for p in parts if "${CLAUDE_PLUGIN_ROOT}/" in p.read_text(encoding="utf-8")]
+        self.assertTrue(naming)
+        for path in naming:
+            with self.subTest(file=str(path.relative_to(REPO))):
+                self.assertIn(f"\n{note}\n", path.read_text(encoding="utf-8"))
+                self.assertEqual((path.parent / "../..").resolve(), PLUGIN)
+        for path in PORTABLE.rglob("*.md"):
+            self.assertNotIn(note, path.read_text(encoding="utf-8"), path.name)
+
 
 class InitLinkAC02(unittest.TestCase):
     def test_QUESTIONS_ONCE_AC02_codex_copies_resolve_the_link(self) -> None:

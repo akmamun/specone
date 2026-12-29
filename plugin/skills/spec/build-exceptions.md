@@ -6,6 +6,8 @@ written there.
 Ask every question as [questions.md](questions.md) says: with the
 AskUserQuestion tool when it is present, else as lettered text.
 
+Here `${CLAUDE_PLUGIN_ROOT}` is `../..` from this file's folder.
+
 ## Step status
 
 A step returned a `status` other than `ok`:

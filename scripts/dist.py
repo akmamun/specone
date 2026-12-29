@@ -628,6 +628,10 @@ def with_source(files: Mapping[str, bytes], source: bytes | None) -> dict[str, b
     return {**files, secret_rule.SOURCE: source} if source is not None else dict(files)
 
 
+LIST_DRIFT = f"its secret-file list differs from {secret_rule.SOURCE}"
+"""The one problem of these lists that `make skills` fixes."""
+
+
 def secret_list_problems(files: Mapping[str, bytes]) -> list[str]:
     """Names each target whose secret-file list is unclear or differs from the source.
 
@@ -638,8 +642,7 @@ def secret_list_problems(files: Mapping[str, bytes]) -> list[str]:
         One `path: reason` line per problem; empty when every copy is equal.
     """
     result = secret_rule.sync(files)
-    drift = f"its secret-file list differs from {secret_rule.SOURCE}"
-    return [*result.errors, *(f"{path}: {drift}" for path in result.drifted)]
+    return [*result.errors, *(f"{path}: {LIST_DRIFT}" for path in result.drifted)]
 
 
 def write_skills(repo: Path) -> int:
@@ -1073,7 +1076,8 @@ def skills_main(path: Path, *, check: bool) -> int:
             files = worktree_files(repo, [*RENDER_DIRS, PORTABLE_DIR])
             problems = secret_list_problems(with_source(files, worktree_source(repo)))
             for problem in problems:  # SECRET-RULE-ONE-AC03, AC04
-                print(f"make skills: {problem}; run make skills", file=sys.stderr)
+                fix = "; run make skills" if problem.endswith(LIST_DRIFT) else ""
+                print(f"make skills: {problem}{fix}", file=sys.stderr)
             if problems:
                 return 1
             stale = stale_skills(files)

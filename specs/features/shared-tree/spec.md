@@ -97,3 +97,4 @@ How measured: CLI tests for AC01 to AC03; in the next batch, count `dirty_lenses
 
 - 2026-12-27: Created (owner: v0.34 fixes; closing several v0.33 specs in one worktree marked reviews dirty and blocked verify reuse).
 - 2026-12-27: Done (full lane); change note changes/2026-12-27-shared-tree.md.
+- 2026-12-29: Constraints, for AC01 with `specs_dir` `.` (review F9): a folder is another spec's folder only when HEAD holds its `spec.md`, because any root folder may hold a `changes/` or `pr.md` of its own; without it the file still counts as dirty (fail closed). The done guard's shared files (DONE-SHARED-FILES-AC01) compare two commits and do not ask this. No code or AC text changed.

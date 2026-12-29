@@ -14,6 +14,7 @@ from __future__ import annotations
 import http.client
 import json
 import math
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -152,6 +153,34 @@ def _read_body(response: Any, deadline: float) -> bytes:
     return bytes(body)
 
 
+def _open(request: urllib.request.Request, seconds: float) -> Any:
+    """Opens the request; the wait for the response headers ends after `seconds`.
+
+    The socket timeout starts again at each header byte, so the call runs in a
+    daemon thread that is left behind when the time is up (PARTIAL-RUNS-AC01).
+
+    Raises:
+        TimeoutError: No response headers in time.
+    """
+    replies: list[Any] = []
+    errors: list[BaseException] = []
+
+    def call() -> None:
+        try:
+            replies.append(urllib.request.urlopen(request, timeout=seconds))  # noqa: S310
+        except BaseException as err:  # raised again in the caller's thread
+            errors.append(err)
+
+    thread = threading.Thread(target=call, daemon=True)
+    thread.start()
+    thread.join(seconds)
+    if errors:
+        raise errors[0]
+    if not replies:
+        raise TimeoutError("no response headers in time")
+    return replies[0]
+
+
 def post_json(url: str, headers: Mapping[str, str], body: Mapping[str, Any]) -> Any:
     """POSTs a JSON body and returns the parsed JSON reply.
 
@@ -184,7 +213,7 @@ def post_json(url: str, headers: Mapping[str, str], body: Mapping[str, Any]) -> 
         request.add_unredirected_header(name, value)
     deadline = time.monotonic() + LLM_TIMEOUT_S
     try:
-        with urllib.request.urlopen(request, timeout=LLM_TIMEOUT_S) as response:  # noqa: S310
+        with _open(request, LLM_TIMEOUT_S) as response:
             if getattr(response, "url", url) != url:
                 raise _malformed()
             return json.loads(_read_body(response, deadline) or b"null")

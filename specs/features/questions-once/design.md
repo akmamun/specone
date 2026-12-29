@@ -28,7 +28,7 @@ proves the link resolves after `specone init --tools codex`. Rejected: a
 |---|---|---|
 | plugin/skills/{fix,security,init,implement,plan,review,verify,done}/questions.md | deleted | AC01 |
 | plugin/skills/**/*.md | point to the one file | AC01 |
-| scripts/dist.py | rewrite the reference for portable copies | AC01 |
+| plugin/cli/src/specone/tools.py | rewrite the reference for portable copies (`make skills` calls it) | AC01 |
 | plugin/cli/src/specone/templates/skills/specone-*/ | regenerated | AC01 |
 | plugin/cli/tests/test_questions_once.py | New | AC01, AC02, AC03 |
 | plugin/cli/tests/test_clear_questions.py | one-file form | AC01 |

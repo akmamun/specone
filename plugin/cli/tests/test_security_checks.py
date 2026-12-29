@@ -401,6 +401,16 @@ class WorkflowRulesAC03(ChecksCase):
             with self.subTest(fine=text):
                 self.assertEqual(self.found(text), [])
 
+    def test_SECURITY_CHECKS_AC03_quoted_block_keys(self) -> None:
+        # SECURITY-CHECKS-AC03: YAML reads a quoted key as the plain one.
+        for text in ('- "uses": a/b@v1', "- name: x\n  'uses': a/b@v1"):
+            with self.subTest(text):
+                want = [("workflow/unpinned-uses", text.count("\n") + 1)]
+                self.assertEqual(self.found(text), want)
+        self.assertEqual(self.found(f'- "uses": a/b@{SHA}'), [])
+        run = '- "run": echo ${{ github.event.issue.title }}'
+        self.assertEqual(self.found(run), [("workflow/template-injection", 1)])
+
     def test_SECURITY_CHECKS_AC03_pr_target_checkout_of_the_head(self) -> None:
         text = PR_TARGET.format(sha=SHA)
         got = [line for rule, line in self.found(text) if rule == "workflow/pr-target-checkout"]
