@@ -343,7 +343,11 @@ class NotesAC05Test(ProseCase):
         )
         other = f" state set X blocked --question - <<'EOF'\n{self.REPORT}\nEOF"
         prose = " state set X blocked --question - <<'EOF'\nIt names credentials.\nEOF"
-        self.allowed(launcher + prose)
+        self.allowed(
+            launcher + prose,
+            "specone" + tail.replace(" <<", " 2>/dev/null <<"),  # no file is written
+            "git commit -F - 2>/dev/null <<'EOF'\nIt names credentials.\nEOF",
+        )
         self.refused(
             launcher + other,
             f"cat <<'EOF' | specone findings add X\n{self.REPORT}\nEOF",

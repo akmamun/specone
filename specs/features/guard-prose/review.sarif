@@ -45,6 +45,9 @@
               "id": "spec-compliance/design-named-secret-line"
             },
             {
+              "id": "spec-compliance/dev-null-counts-as-notes-file"
+            },
+            {
               "id": "spec-compliance/digit-target-skips-notes-ending"
             },
             {
@@ -990,7 +993,7 @@
           "ruleId": "spec-compliance/glued-heredoc-redirect-refused",
           "level": "warning",
           "message": {
-            "text": "A heredoc delimiter with a redirect glued to it (`cat <<'EOF'>/tmp/notes.md`) makes `split` give None, so AC05's new target forms are not applied and the body stays checked; the owner accepts this under AC06's new clause."
+            "text": "A redirect glued to the heredoc delimiter (`cat <<'EOF'>/tmp/notes.md`) makes `split` return None, so AC05's wider forms do not apply and the body stays checked."
           },
           "locations": [
             {
@@ -1012,14 +1015,14 @@
             "file": "plugin/cli/src/specone/guard_text.py",
             "line": 125,
             "ac": "GUARD-PROSE-AC05",
-            "summary": "A heredoc delimiter with a redirect glued to it (`cat <<'EOF'>/tmp/notes.md`) makes `split` give None, so AC05's new target forms are not applied and the body stays checked; the owner accepts this under AC06's new clause.",
-            "evidence": "guard_text.py:125-126: `if call[index : index + 1] in (\"<\", \">\"): return None`, reached after the `<<` target is read. guard.py:592-594 (`_notes_call`) then returns the call unchanged, so an absolute or quoted target is not rewritten to the plain form. AC05: 'the write target of `cat` or `tee` may also be an absolute path'. AC06 (amended): 'the guard may ... check more bodies than AC05 lists'. Found by reading the code, not by running it.",
+            "summary": "A redirect glued to the heredoc delimiter (`cat <<'EOF'>/tmp/notes.md`) makes `split` return None, so AC05's wider forms do not apply and the body stays checked.",
+            "evidence": "guard_text.py:125-126: `if call[index : index + 1] in (\"<\", \">\"): return None`, reached after any redirect target, also a `<<` delimiter. `_notes_call` (guard.py:593-594) then returns the call as it is. Unchanged since the last review; the caller says the owner accepted it under AC06's clause.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-29T05:42:41Z",
-            "seen_commit": "471432579d0be202a118ab3c300e028d3af7c1af",
+            "seen_commit": "56bdf531b07ec60e63f70d7e35e1de001ec0077c",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -1027,24 +1030,63 @@
               "file_sha256": "52bf073c07589d1203f6c0b1d53e21bd36b9e6137aaf1179cf5380ee9edc1cd3"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/dev-null-counts-as-notes-file",
+          "level": "error",
+          "message": {
+            "text": "`_notes_call` rewrites a `/dev/null` target to `notes.md`, so a heredoc read by `specone`, `git` or `gh` with `>/dev/null` or `2>/dev/null` now counts as a file write and its body is checked, which the guard did not do before this spec."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 613
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F21",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "dev-null-counts-as-notes-file",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 613,
+            "ac": "GUARD-PROSE-AC05",
+            "summary": "`_notes_call` rewrites a `/dev/null` target to `notes.md`, so a heredoc read by `specone`, `git` or `gh` with `>/dev/null` or `2>/dev/null` now counts as a file write and its body is checked, which the guard did not do before this spec.",
+            "evidence": "From reading the code, not run. `_notes_target` (guard.py:547-557) returns True for the raw absolute word `/dev/null`, and guard.py:613 replaces it with `notes.md`. `_writes_file` (guard.py:530-544) exempts only `-`, `/dev/null` and `&N`, so it now returns True. guard.py:671-674 then returns the body as checked, because the piece is not `cat` or `tee`. Examples: `git commit -F - <<'EOF' 2>/dev/null` with the body line `Never commit credentials to the repo.`, and `specone findings add X <<'EOF' 2>/dev/null` with a report that has `\"file\": \"config/.env\"`. Without the rewrite, `_plain_target` (guard.py:450) and `_writes_file` accept `/dev/null` and the first body is prose. AC05 keeps E2E-FIXES-AC01 `with only the changes below`, and none of them makes `/dev/null` a file; AC05 also says such a report `is allowed there`. AC06's clause covers a stricter reading only when `a shell or a version of a program could read a word in another way`, which is not the case for `/dev/null`. This line is not in the diff since the last review; it is in the full diff. No test has `/dev/null` on a `git`, `gh` or `specone` heredoc.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Leave `/dev/null` out of the rewrite at line 613 (or return False for it in `_notes_target`). Keep the new condition at line 615.",
+            "status": "open",
+            "first_seen": "2026-12-29T06:53:10Z",
+            "seen_commit": "56bdf531b07ec60e63f70d7e35e1de001ec0077c",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ebafccc53021b8f2437d74d48735665f60f3b1100504ae0d03b0000c3247e4fe"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "GUARD-PROSE",
         "last_review": {
-          "commit": "471432579d0be202a118ab3c300e028d3af7c1af",
+          "commit": "56bdf531b07ec60e63f70d7e35e1de001ec0077c",
           "spec_sha256": "34489dbfc840a3b2d92c33f1d8999b0f58f58dfcebcaca682b10f8b8c051b2f6",
           "ac_sha256": "f8d36780a2c6b4fdaf6a41aec48becd4297fd3d91992f1025571a647013ed3dc",
-          "at": "2026-12-29T06:50:29Z",
+          "at": "2026-12-29T06:53:10Z",
           "lenses": {
-            "spec-compliance": "471432579d0be202a118ab3c300e028d3af7c1af",
-            "security": "471432579d0be202a118ab3c300e028d3af7c1af"
+            "spec-compliance": "56bdf531b07ec60e63f70d7e35e1de001ec0077c",
+            "security": "56bdf531b07ec60e63f70d7e35e1de001ec0077c"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
