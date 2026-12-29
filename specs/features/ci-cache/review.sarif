@@ -6,13 +6,19 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.32.0",
+          "version": "0.34.0",
           "rules": [
             {
               "id": "spec-compliance/ci-fast-precondition-push-untested"
             },
             {
+              "id": "spec-compliance/constraints-stale-after-macos-removal"
+            },
+            {
               "id": "spec-compliance/purpose-stale-ci-on-main"
+            },
+            {
+              "id": "spec-compliance/warm-comment-omits-manual-run"
             },
             {
               "id": "spec-compliance/warm-comment-stale"
@@ -164,18 +170,102 @@
               "file_sha256": "5d7abaac5d656f9258b118d6e6781ea7eddbeb1dfb558b667c656fdca9ba364a"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/warm-comment-omits-manual-run",
+          "level": "note",
+          "message": {
+            "text": "The header comment says only the push run of ci.yml uses the macOS cache, but the manual run uses and saves it too."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/cache-warm.yml"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "warm-comment-omits-manual-run",
+            "file": ".github/workflows/cache-warm.yml",
+            "line": 7,
+            "ac": "CI-CACHE-AC02",
+            "summary": "The header comment says only the push run of ci.yml uses the macOS cache, but the manual run uses and saves it too.",
+            "evidence": "cache-warm.yml:7-8 against ci.yml:15 and ci.yml:114",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T11:54:04Z",
+            "seen_commit": "31f3e8644776ff87e89aac44423427cd45a17c84",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5dc12f92181471aa4cd40c790b329f98ae8d8ecb05dca377a10d3c99471f0d8d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/constraints-stale-after-macos-removal",
+          "level": "note",
+          "message": {
+            "text": "Two constraints were not updated with the amendment: cache-warm.yml 'stays unchanged', and the matrix rule without the macOS exception."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-cache/spec.md"
+                },
+                "region": {
+                  "startLine": 46
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "constraints-stale-after-macos-removal",
+            "file": "specs/features/ci-cache/spec.md",
+            "line": 46,
+            "ac": null,
+            "summary": "Two constraints were not updated with the amendment: cache-warm.yml 'stays unchanged', and the matrix rule without the macOS exception.",
+            "evidence": "spec.md:46 and spec.md:48",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T11:54:04Z",
+            "seen_commit": "31f3e8644776ff87e89aac44423427cd45a17c84",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "19b44229a2bcfe9738e1994be09b3b216ff95ae8bb92f9b25e152d1842ce667d"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "CI-CACHE",
         "last_review": {
-          "commit": "e44da3a2a748e23274959faabe381180ee0a00b7",
-          "spec_sha256": "9272cda4d6636790e8f0b76e8a26caacc2b1c013d10441af3eaa2ac69cc219bc",
-          "ac_sha256": "32185f627af96da98c9845f287dd6ed3cf84f1eb57faafd7cd6876b1ed49bfd6",
-          "at": "2026-12-26T06:09:45Z",
+          "commit": "31f3e8644776ff87e89aac44423427cd45a17c84",
+          "spec_sha256": "19b44229a2bcfe9738e1994be09b3b216ff95ae8bb92f9b25e152d1842ce667d",
+          "ac_sha256": "7a8219634112eb33954c06630745a5532ae10c7d2fe889650cb12d5375ed9376",
+          "at": "2026-12-29T11:54:05Z",
           "lenses": {
-            "security": "e44da3a2a748e23274959faabe381180ee0a00b7",
-            "spec-compliance": "e44da3a2a748e23274959faabe381180ee0a00b7"
+            "security": "31f3e8644776ff87e89aac44423427cd45a17c84",
+            "spec-compliance": "31f3e8644776ff87e89aac44423427cd45a17c84"
           },
           "base_from": "last_review",
           "dirty_lenses": []
