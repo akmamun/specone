@@ -46,12 +46,13 @@ match = '(?i)(testable|edge case|error|non-goal|glossary|plain)'
 kind = "changed"
 paths = ["specs/features/export-csv/spec.md"]
 
-# The findings are applied first, then validated, before any question
-# (SKILL-SPEC-REVIEW-AC01; spec skill, Review and approval, step 2).
+# The findings are applied, then the result is validated (SKILL-SPEC-REVIEW-AC01;
+# spec skill, Review and approval, step 2). An extra validate before the edit is
+# fine, so the last one counts. The edit may also be a script in a Bash call.
 [[checks]]
 kind = "order"
-first = { tool = "Write|Edit", match = 'specs/features/export-csv/spec\.md' }
-then = { tool = "Bash", match = 'specone"?\s+validate\s+EXPORT-CSV\b.*--json' }
+first = { tool = "Write|Edit|Bash", match = '(?s)(^\S*specs/features/export-csv/spec\.md$|>\s*\S*specs/features/export-csv/spec\.md|specs/features/export-csv/spec\.md.*(\.write\(|write_text\())' }
+then = { tool = "Bash", match = 'specone"?\s+validate\s+EXPORT-CSV\b.*--json', last = true }
 
 [[checks]]
 kind = "command"

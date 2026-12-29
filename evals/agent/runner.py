@@ -1292,23 +1292,27 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
         return _count_ok(len(asked), check, default_min=int(check.get("min", 0)))
     if kind == "order":
 
-        def first(spec: dict[str, Any]) -> int | None:
+        def place(spec: dict[str, Any]) -> tuple[int, int] | None:
+            """(tool call, place in its text) of the first match, or of the last with `last`."""
             position = 0
+            found: tuple[int, int] | None = None
             for turn in run.turns:
                 for name, data, _p in turn.tools:
                     position += 1
-                    if (
-                        "tool" in spec
-                        and _tool_is(spec["tool"], name)
-                        and re.search(str(spec.get("match", "")), _tool_text(name, data))
-                    ):
-                        return position
+                    if "tool" not in spec or not _tool_is(spec["tool"], name):
+                        continue
+                    for hit in re.finditer(str(spec.get("match", "")), _tool_text(name, data)):
+                        found = (position, hit.start())
+                        if not spec.get("last"):
+                            return found
                 position += 1
                 if "answer" in spec and turn.answered_by == spec["answer"]:
-                    return position
-            return None
+                    found = (position, 0)
+                    if not spec.get("last"):
+                        return found
+            return found
 
-        a, b = first(dict(check["first"])), first(dict(check["then"]))
+        a, b = place(dict(check["first"])), place(dict(check["then"]))
         return a is not None and (b is None or a < b)
     if kind == "next_step":
         args = ["next", str(check["spec"])] if check.get("spec") else ["next"]
