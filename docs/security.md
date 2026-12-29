@@ -409,8 +409,10 @@ which drop local changes, still work.
     it stops the forms agents normally type for the human-only commands, for
     writes to the proof files and the guard's own files, and for secret
     files. These are refused like the plain command: shell `-c` strings,
-    `eval` with literal words, and text piped into a shell (from `echo` or
-    `printf`, a here-string or a heredoc). So are PowerShell string code
+    `eval` with literal words, and text piped into a shell from `echo` or
+    `printf`, or given to it as a here-string or a heredoc (`bash <<'EOF'`).
+    A heredoc that goes through another program first (`cat <<'EOF' | bash`)
+    is not read. Refused too are PowerShell string code
     (`Invoke-Expression`, `iex`, `&` and `powershell -Command` with literal
     pieces), .NET file writes (`[IO.File]::WriteAllText` and its kin) and
     raw HTTP approvals (a pull request review with the event `APPROVE`, sent
@@ -426,7 +428,7 @@ which drop local changes, still work.
     variable, a script file, `python -c` and other interpreters (also one
     that writes a guarded file), or `tmux` or `screen` command strings. Also
     not caught: PowerShell `-EncodedCommand`, `printf` formats or `echo -e`
-    escapes, other shells such as `fish` and `tcsh`, and a renamed spec
+    escapes, other shells such as `fish`, `tcsh` and `ash`, and a renamed spec
     folder. An HTTP body that curl or wget reads from a file (`-d
     @review.json`, `--post-file`) is checked when the file is inside the
     project and at most 1 MB, or when the call's own text holds the
@@ -730,20 +732,26 @@ These gaps remain. Each one has a control that holds when the tool does not.
   as `rm`. These ways to change a proof file or one of the guard's own files
   are not caught, and the pull request diff is the control:
     - `find` that picks the file by `-name`, or from a folder above it, or runs
-      a tool by its path (`-exec /bin/rm`)
+      a tool that is not in the guard's list (`-exec unlink`)
+    - `find` that skips a path with `-not -path` (or `!`) and still reaches it,
+      such as after `-o`; the skipped pattern is not read as an argument
     - `xargs`, when the file name comes from standard input
     - the content of an archive that `tar` or `unzip` unpacks
     - other write options: `tar -cf`, `wget -o`, `curl -D`, `curl -c`,
       `curl --remote-name-all` and `find -fprint`
-    - a shortened long option (`sort --out=<file>`) and `tar` options without a
-      dash (`tar xCf <folder> a.tar`)
+    - an output name in a file (`curl -K <config>`, `wget -i <list>`) or after
+      `curl -:`
+    - `tar` options without a dash (`tar xCf <folder> a.tar`), a shortened long
+      option of `curl`, and a tool named with `.exe` (`curl.exe`)
+    - a write through a link that a copy or move in the same call brought in
+      (`mv ../x/link . && echo x > link/hooks.json`)
 - A patch is read from the folder the call starts in and from each folder that
   a `cd` before it, or a folder option of the patch command, names. These
   patches are not caught, and the pull request diff is the control:
     - a patch file named by a glob, a brace list or a variable
     - a patch after a `cd` to a folder in a variable, or in a `bash -c` string
       after a `cd` outside it
-    - a patch with `git --work-tree=<folder>`
+    - a patch with `git --work-tree=<folder>`, `GIT_WORK_TREE` or `GIT_DIR`
     - a quoted name with backslash escapes in a patch header
 - `chmod` on a folder that holds the launcher or `.github/hooks/specone.json`
   (such as `.github/hooks`) is allowed; only `chmod` on those

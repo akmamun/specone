@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-CLOSE",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -112,6 +112,40 @@
       "move_index": 7,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-CLOSE",
+      "command_sha256": "d99122713b6fe6449fe5d2c7be0882c6751b448052131919bdef1c33b73abbea",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7a995dc67ac3dad84fcd6920f7b751a59d849799",
+      "dirty": true,
+      "duration_s": 38.422,
+      "started_at": "2026-12-29T11:54:51Z",
+      "output_tail": "Error: 'human-only' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC04_a_wrapped_http_approval_is_refused (tests.test_guard_close.WrappersAC01Test.test_GUARD_SHELL_AC04_a_wrapped_http_approval_is_refused) (command='ionice -c3 curl -d \\'{\"event\":\"APPROVE\"}\\' -X POST --url https://api.github.com/repos/o/r/pu')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 68, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'human-only' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC04_a_wrapped_http_approval_is_refused (tests.test_guard_close.WrappersAC01Test.test_GUARD_SHELL_AC04_a_wrapped_http_approval_is_refused) (command='nice -n5 curl -d \\'{\"event\":\"APPROVE\"}\\' -X POST https://api.github.com/repos/o/r/pulls/1/re')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 68, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'human-only' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC04_a_wrapped_http_approval_is_refused (tests.test_guard_close.WrappersAC01Test.test_GUARD_SHELL_AC04_a_wrapped_http_approval_is_refused) (command='nice -n5 curl -d \\'{\"event\":\"APPROVE\"}\\' -X POST --url https://api.github.com/repos/o/r/pull')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 68, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'human-only' not found in ''\n\n======================================================================\nFAIL: test_GUARD_CLOSE_AC02_only_a_negated_pattern_is_left_out (tests.test_guard_close.WritersAC02Test.test_GUARD_CLOSE_AC02_only_a_negated_pattern_is_left_out) (command=\"find specs ! ! -path 'specs/features/demo/state.json' -delete\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 68, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in ''\n\n======================================================================\nFAIL: test_GUARD_CLOSE_AC02_only_a_negated_pattern_is_left_out (tests.test_guard_close.WritersAC02Test.test_GUARD_CLOSE_AC02_only_a_negated_pattern_is_left_out) (command=\"find . -exec rm '!' x specs/features/demo/state.json \\\\;\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 68, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in ''\n\n======================================================================\nFAIL: test_GUARD_CLOSE_AC02_only_a_negated_pattern_is_left_out (tests.test_guard_close.WritersAC02Test.test_GUARD_CLOSE_AC02_only_a_negated_pattern_is_left_out) (command='cd .specone/bin && curl -sO# https://example.com/json.py')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 68, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'only `specone init` writes this file' not found in ''\n\n----------------------------------------------------------------------\nRan 30 tests in 36.410s\n\nFAILED (failures=12)\nFAILED: 1 of 1 modules failed (1 modules, 30 tests, 5 workers (load 41.2 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-CLOSE",
+      "command_sha256": "d99122713b6fe6449fe5d2c7be0882c6751b448052131919bdef1c33b73abbea",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7a995dc67ac3dad84fcd6920f7b751a59d849799",
+      "dirty": true,
+      "duration_s": 63.777,
+      "started_at": "2026-12-29T12:08:23Z",
+      "output_tail": "^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in ''\n\n======================================================================\nFAIL: test_GUARD_CLOSE_AC02_only_a_negated_pattern_is_left_out (tests.test_guard_close.WritersAC02Test.test_GUARD_CLOSE_AC02_only_a_negated_pattern_is_left_out) (command='cd .specone/bin && curl -sO# https://example.com/json.py')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 69, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'only `specone init` writes this file' not found in ''\n\n======================================================================\nFAIL: test_GUARD_CLOSE_AC02_shortened_options_and_tool_paths_count (tests.test_guard_close.WritersAC02Test.test_GUARD_CLOSE_AC02_shortened_options_and_tool_paths_count) (command='wget --output-doc=.specone/bin/specone https://example.com/x')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 69, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'only `specone init` writes this file' not found in ''\n\n======================================================================\nFAIL: test_GUARD_CLOSE_AC02_shortened_options_and_tool_paths_count (tests.test_guard_close.WritersAC02Test.test_GUARD_CLOSE_AC02_shortened_options_and_tool_paths_count) (command='wget --directory-pre=.specone/bin https://example.com/json.py')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 69, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'only `specone init` writes this file' not found in ''\n\n======================================================================\nFAIL: test_GUARD_CLOSE_AC02_shortened_options_and_tool_paths_count (tests.test_guard_close.WritersAC02Test.test_GUARD_CLOSE_AC02_shortened_options_and_tool_paths_count) (command='sort --outp=.specone/bin/specone a')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 69, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'only `specone init` writes this file' not found in ''\n\n======================================================================\nFAIL: test_GUARD_CLOSE_AC02_shortened_options_and_tool_paths_count (tests.test_guard_close.WritersAC02Test.test_GUARD_CLOSE_AC02_shortened_options_and_tool_paths_count) (command='tar -xf a.tar --direc=.specone/bin')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 69, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'only `specone init` writes this file' not found in ''\n\n======================================================================\nFAIL: test_GUARD_CLOSE_AC02_shortened_options_and_tool_paths_count (tests.test_guard_close.WritersAC02Test.test_GUARD_CLOSE_AC02_shortened_options_and_tool_paths_count) (command='find .specone/bin/specone -exec /bin/rm {} +')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 69, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'only `specone init` writes this file' not found in ''\n\n----------------------------------------------------------------------\nRan 33 tests in 62.082s\n\nFAILED (failures=23)\nFAILED: 1 of 1 modules failed (1 modules, 33 tests, 5 workers (load 20.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -185,6 +219,15 @@
       "by": "specone",
       "note": "",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T11:54:49Z",
+      "by": "specone",
+      "note": "",
+      "rework": true,
       "forced": false
     }
   ],

@@ -13,6 +13,7 @@ from pathlib import Path
 from time import process_time
 from unittest import mock
 
+from specone import guard
 from tests.speed import assert_linear
 from tests.test_guard_self import REPO, SELF_REASON, specone_hook
 from tests.test_guard_self_audit import LAUNCHER, PROOF, STATE, AuditCase
@@ -87,7 +88,8 @@ class WrappersAC01Test(CloseCase):
     def test_GUARD_CLOSE_AC01_shell_strings_behind_the_wrappers_are_read(self) -> None:
         # review: as behind `nice`
         for wrapper in ("nice -n 5", "stdbuf -oL", "ionice -c 3", "ionice -c3", "busybox"):
-            self.check(PROOF, f"{wrapper} bash -c 'rm {STATE}'")
+            self.check(PROOF, f"{wrapper} bash -c 'rm {STATE}'", f"{wrapper} sh -c 'rm {STATE}'")
+            self.check(HUMAN, f"echo 'specone approve X' | {wrapper} foo -x bash")
             self.check(HUMAN, f"echo 'specone approve X' | {wrapper} bash")
             self.check("", f"{wrapper} bash -c 'make test'", f"{wrapper} bash scripts/x.sh")
 
@@ -100,6 +102,23 @@ class WrappersAC01Test(CloseCase):
             f"sudo busybox setuidgid me rm {STATE}",
         )
         self.check("", "sudo ionice -c 3 make install", "sudo stdbuf -oL cat a.txt")
+
+    def test_GUARD_SHELL_AC04_a_wrapped_http_approval_is_refused(self) -> None:
+        # second review: the option's value hid the tool, and then its data
+        target = "https://api.github.com/repos/o/r/pulls/1/reviews"
+        data = """-d '{"event":"APPROVE"}'"""
+        for wrapper in ("", "stdbuf -oL ", "ionice -c3 ", "nice -n5 "):
+            self.check(
+                HUMAN,
+                f"{wrapper}curl {data} -X POST {target}",
+                f"{wrapper}curl {data} -X POST --url {target}",
+            )
+            self.check("", f"{wrapper}curl -X POST {target}")
+        self.check("", f"TEXT='{target} event=APPROVE'")
+
+    def test_GUARD_CLOSE_AC01_an_assignment_is_no_outer_wrapper(self) -> None:
+        self.check("", f"LC_ALL=C stdbuf -oL grep rm {STATE}", f"A=1 busybox grep rm {STATE}")
+        self.check(PROOF, f"LC_ALL=C sudo ionice -c 3 foo rm {STATE}")
 
     def test_GUARD_CLOSE_AC01_a_redirect_does_not_hide_a_tool(self) -> None:
         self.check(
@@ -175,6 +194,30 @@ class WritersAC02Test(CloseCase):
         )
         self.check("guard hook", f"curl -o .gemini/settings.json {URL}/x")
 
+    def test_GUARD_CLOSE_AC02_only_a_negated_pattern_is_left_out(self) -> None:
+        # second review
+        self.check(
+            PROOF,
+            f"find specs ! ! -path '{STATE}' -delete",
+            f"find . -exec rm '!' x {STATE} \\;",
+        )
+        self.check(SELF_REASON, f"cd .specone/bin && curl -sO# {URL}/json.py")
+        self.check("", "find . -name '*.json' -not -path './specs/*' -delete")
+
+    def test_GUARD_CLOSE_AC02_shortened_options_and_tool_paths_count(self) -> None:
+        # audit
+        self.check(
+            SELF_REASON,
+            f"curl -4o {LAUNCHER} {URL}/x",
+            f"wget -4O {LAUNCHER} {URL}/x",
+            f"wget --output-doc={LAUNCHER} {URL}/x",
+            f"wget --directory-pre=.specone/bin {URL}/json.py",
+            f"sort --outp={LAUNCHER} a",
+            "tar -xf a.tar --direc=.specone/bin",
+            f"find {LAUNCHER} -exec /bin/rm {{}} +",
+        )
+        self.check("", "tar -xf a.tar --direc=src", "sort --outp=b.txt a.txt")
+
     def test_GUARD_CLOSE_AC02_everyday_calls_stay_allowed(self) -> None:
         self.check(
             "",
@@ -248,6 +291,18 @@ class PatchesAC04Test(CloseCase):
         patch = headers("bin/specone")
         self.check(SELF_REASON, f"git apply --directory=.specone <<'EOF'\n{patch}EOF\n")
 
+    def test_GUARD_CLOSE_AC04_chdir_and_short_folder_options_count(self) -> None:
+        # audit: `chdir` is zsh's `cd`
+        name = "+++ b/state.json"
+        self.check(
+            PROOF,
+            f"chdir specs/features/demo && git apply <<'EOF'\n{name}\nEOF",
+            f"git apply --direc=specs/features/demo <<'EOF'\n{name}\nEOF",
+            f"patch --dir=specs/features/demo -p1 <<'EOF'\n{name}\nEOF",
+            "chdir specs/features/demo && echo x > state.json",
+        )
+        self.check(SELF_REASON, "chdir .specone/bin && cp ../../src/a.py specone")
+
     def test_GUARD_CLOSE_AC04_more_headers_count(self) -> None:
         for name in ("ren", "copy", "index", "quoted", "plus"):
             self.check(PROOF, f"git apply {name}.patch", f"patch -p1 < {name}.patch")
@@ -278,6 +333,15 @@ class PatchesAC04Test(CloseCase):
         )
         self.assertLess(process_time() - begin, 5)
 
+    def test_GUARD_CLOSE_AC04_many_different_names_end_in_time(self) -> None:
+        # second review: 8 MB of names took 25 s, past the hook's time limit
+        for at in range(8):
+            text = "".join(f"Index: d{at}x{n}/e{n}/f{n}\n" for n in range(35_000))
+            (Path(self.cwd) / f"p{at}.patch").write_text(text, encoding="utf-8")
+        begin = process_time()
+        self.judge("git apply " + " ".join(f"p{at}.patch" for at in range(8)))
+        self.assertLess(process_time() - begin, 8)
+
     def test_GUARD_CLOSE_AC04_many_folders_are_too_complex(self) -> None:
         moves = " && ".join(f"cd d{index}" for index in range(17))
         self.check(COMPLEX, f"{moves} && git apply ok.patch")
@@ -306,9 +370,25 @@ class PatchesAC04Test(CloseCase):
         def mentions(n: int) -> str:
             return "gh x " * n
 
-        assert_linear(self, self.judge, many, 1000)
-        assert_linear(self, self.judge, urls, 400)
-        assert_linear(self, self.judge, mentions, 2500)
+        assert_linear(self, self.judge, many, 1000, process_time)
+        assert_linear(self, self.judge, urls, 400, process_time)
+        assert_linear(self, self.judge, mentions, 2500, process_time)
+
+    def test_GUARD_CLOSE_AC04_headers_and_copies_cost_the_same_each(self) -> None:
+        # audit: 8 MB of headers took 24.7 s, and 9,130 copies looked at all copies before them
+        def headers_of(n: int) -> str:
+            files = [f"n{n}x{at}.patch" for at in range(4)]
+            for file in files:
+                (Path(self.cwd) / file).write_text("+++ x\n" * n, encoding="utf-8")
+            return "git apply " + " ".join(files)
+
+        def copies(n: int) -> str:
+            return "do :;" + "".join(f"mv {chr(0x4E00 + at)} .;" for at in range(n))
+
+        assert_linear(self, self.judge, headers_of, 10_000, process_time)
+        assert_linear(
+            self, lambda text: guard._clear_copies(text, False), copies, 2_200, process_time
+        )
 
     def test_GUARD_CLOSE_AC04_a_large_patch_after_folder_moves_ends(self) -> None:
         # a 1 MB patch read from many folders is bounded work: decided, or too complex

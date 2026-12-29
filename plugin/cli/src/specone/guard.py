@@ -203,6 +203,8 @@ def _glob_match(name: str, glob: str) -> bool:
     Such a `[` is a plain character either way, but fnmatch looks for its `]`
     in the rest of the word each time: a word full of `[` took seconds.
     """
+    if not any(char in glob for char in GLOB_CHARS):
+        return name == glob  # fnmatch is slow
     glob = glob.replace("[^", "[!")  # bash's `[^x]` is fnmatch's `[!x]` (final audit)
     last = glob.rfind("]")
     if "[" in glob[last + 1 :]:
@@ -1884,9 +1886,9 @@ def _command_index(
     The command word comes after variable assignments and the wrappers;
     a wrapper's option words and one value after each are skipped, and so is
     the duration of `timeout`, failing closed. One pass (FIX-BATCH-FOUR-AC07).
-    With `variables`, a variable expansion stops the scan too, and `doas`,
-    `setsid` and `ionice` are wrappers too; `wrapped` starts the scan inside
-    a wrapper's options, as after `uv ... run` (GUARD-GAPS-TWO-AC05, review
+    With `variables`, a variable expansion stops the scan too, and `doas` and
+    `setsid` count too; `wrapped` starts the scan inside a wrapper's
+    options, as after `uv ... run` (GUARD-GAPS-TWO-AC05, review
     F9, F10). An expansion where an option value can stand is skipped, but
     is the command word when no expansion, CLI or runner follows, failing
     closed (`sudo -E "$P" approve`).
@@ -1975,18 +1977,15 @@ def _cli_value(value: str) -> bool:
 
 # GUARD-GAPS-AC01 prefixes that run the next word as the command; `flock`
 # takes a lock file first, and some of its options take a value.
-RUNNER_PREFIXES = frozenset({"eval", "stdbuf", "flock"})
-RUNNER_VALUE_FLAGS = {
-    "flock": frozenset({"-w", "--wait", "--timeout", "-E", "--conflict-exit-code"}),
-    "stdbuf": frozenset({"-i", "-o", "-e", "--input", "--output", "--error"}),  # spec sync
-}
+RUNNER_PREFIXES = frozenset({"eval", "flock"})
+FLOCK_VALUE_FLAGS = ("-w", "--wait", "--timeout", "-E", "--conflict-exit-code")
 
 
 def _variable_command(words: list[str]) -> int | None:
     """The index of a command word that is a variable expansion, or None (GUARD-GAPS-TWO-AC05).
 
     The command word comes after the assignments, keywords and wrappers that
-    `_command_index` skips, after `eval`, `stdbuf` or `flock` with their
+    `_command_index` skips, after `eval` or `flock` with their
     options (and `flock`'s lock file), and after `uv`, `pipx` or `poetry`
     options up to `run` (GUARD-GAPS-AC01); the wrappers count again after
     each of these (review F6, F7, F8). A variable that is an argument of some
@@ -2010,7 +2009,7 @@ def _variable_command(words: list[str]) -> int | None:
             while index < len(words) and (words[index].startswith("-") or lock):
                 if not words[index].startswith("-"):
                     lock = False  # the lock file
-                elif words[index] in RUNNER_VALUE_FLAGS.get(runner, ()):
+                elif runner == "flock" and words[index] in FLOCK_VALUE_FLAGS:
                     index += 1
                 index += 1
         else:
@@ -2500,8 +2499,8 @@ def _clear_copies(command: str, shell: bool) -> dict[tuple[str, ...], list[str]]
             continue
         plain = plain and before != "|" and not depth and len(raw) == len(key)
         names = _clear_names(tool, args, shell) if plain else []
-        others = [name for name, by in brought.items() if by != key or not again]
-        unsure = bool(others) and (glob or not {*parts, *names}.isdisjoint(others))
+        made = brought.values() if glob else map(brought.get, {*parts, *names})
+        unsure = any(by and (by != key or not again) for by in made)
         if linked or unsure or not names:
             linked = True
             clear.pop(key, None)
@@ -2940,19 +2939,21 @@ MODE_TOOLS = ("chmod", "chown", "chgrp", "setfacl", "chflags", "chattr")
 NONE = "(?!)"
 # GUARD-CLOSE-AC02: a tool's options that name a file it writes, and a folder it writes in.
 # Not in WRITE_TOOLS, where a new name could hide a tool after an unclear option.
-PATCH_FOLDER = r"-[\w#]*?[dC]|--directory"  # also git's `-C`
+PATCH_FOLDER = r"-[\w#]*?[dC]|--dir\w*"  # also git's `-C`
 OUTPUT_OPTIONS = {
     "curl": (r"-[\w#]*?o|--output", "--output-dir"),
-    "wget": (r"-[\w#]*?O|--output-document", r"-[\w#]*?P|--directory-prefix"),
-    "sort": (r"-[\w#]*?o|--output", NONE),
-    "tar": (NONE, r"-[\w#]*?C|--directory"),
+    "wget": (r"-[\w#]*?O|--output-d\w*", r"-[\w#]*?P|--directory-p\w*"),
+    "sort": (r"-[\w#]*?o|--o\w*", NONE),
+    "tar": (NONE, r"-[\w#]*?C|--dir\w*"),
     "unzip": (NONE, r"-[\w#]*?d"),
     "mkdir": ("", NONE),  # every argument
     "mktemp": ("", NONE),
     "patch": ("", PATCH_FOLDER),
     "find": ("", NONE),
 }
-REMOTE_NAME = re.compile(r"-[\w#]*O\w*|--remote-name")
+REMOTE_NAME = re.compile(r"-[\w#]*O[\w#]*|--remote-name")
+# what `find` leaves alone
+FIND_LEFT = re.compile(r"(?<!\0!)(?<!\0-not)\0(!|-not)\0-i?(path|wholename|name)\0[^\0]*")
 FIND_WRITES = frozenset({"-delete", "rm", "mv", "cp", "ln", "tee", "sed", "truncate", "chmod"})
 
 
@@ -2966,12 +2967,9 @@ def _option_values(pattern: str, args: list[str]) -> list[str]:
 def _output_targets(tool: str, args: list[str]) -> list[str]:
     """The paths a tool writes by its options or arguments (GUARD-CLOSE-AC02)."""
     if tool == "find":
-        if FIND_WRITES.isdisjoint(args):
+        if FIND_WRITES.isdisjoint(word.rsplit("/", 1)[-1] for word in args):
             return []
-        # `-not -path <pattern>` names what `find` leaves alone
-        args = [
-            word for a, word in zip(["", "", *args], args, strict=False) if a not in ("!", "-not")
-        ]
+        args = FIND_LEFT.sub("", "\0".join(["", *args])).split("\0")
     file_options, folder_options = OUTPUT_OPTIONS[tool]
     files = _option_values(file_options or r"-\w*?o|-\w|--[a-z-]+", args)
     files += [] if file_options else args
@@ -3116,7 +3114,7 @@ def _patch_write(command: str, cwd: str) -> str | None:
     if not tools:
         return None
     top = _path_steps(root)
-    depth = sum(1 + max(0, _path_steps(at) - top) for at in roots[1:])
+    depth = 3 + sum(1 + max(0, _path_steps(at) - top) for at in roots[1:])
     texts = [command[h[2] : h[3]] for h in _heredoc_scan(command)[2]]
     texts += [text for part, _files in tools for text in _here_strings(part)]
     found = next(filter(None, (_patch_header_hit(text, roots, depth) for text in texts)), None)
@@ -3504,14 +3502,14 @@ def _hidden_program(word: str) -> bool:
 
 def _program_index(words: list[str], index: int) -> int | None:
     """The index of the program the wrappers at `index` run, or None when that is not sure."""
-    first, inner = index, False
+    outer = inner = False
     while index < len(words):
         word = words[index]
         name = word.replace("\\", "/").rsplit("/", 1)[-1].lower()
         if word in KEYWORDS or ASSIGNMENT.fullmatch(word):
             index += 1
         elif name in WRAPPER_OPTIONS:
-            inner = inner or (index > first and name in RUNNERS)
+            outer, inner = True, inner or (outer and name in RUNNERS)
             after = _past_options(words, index + 1, name)
             if after is None:
                 return None
@@ -4191,7 +4189,7 @@ def _powershell_changes(words: list[str]) -> list[str]:
 
 def _bash_folder(words: list[str]) -> str:
     """The folder a Bash `cd` or `pushd` goes to ("" for another command)."""
-    return _cd_folder(words) if words[:1] in (["cd"], ["pushd"]) else ""
+    return _cd_folder(words) if words[:1] in (["cd"], ["chdir"], ["pushd"]) else ""
 
 
 def _cd_folder(words: list[str]) -> str:
@@ -5366,15 +5364,16 @@ def _http_approves_text(text: str) -> bool:
 
 def _raw_http_approves(words: list[str]) -> bool:
     """Whether a program's words approve a pull request through raw HTTP (GUARD-SHELL-AC04)."""
-    index = _command_index(words)
-    if index is None:
+    words = list(itertools.dropwhile(ASSIGNMENT.fullmatch, words))
+    if not words:
         return False
+    index = _command_index(words) or 0  # None: read as an option's value
     name = words[index].replace("\\", "/").rsplit("/", 1)[-1].lower()
     if name in TEXT_PROGRAMS or (
         name == "git" and _subcommand("git", words[index + 1 :]) in ("commit", "tag")
     ):
         return False
-    return _http_approves_text(" ".join(words[index:]))
+    return _http_approves_text(" ".join(words))
 
 
 RAW_HTTP_TOOL = re.compile(r"curl|wget", re.IGNORECASE)
