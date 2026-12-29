@@ -43,6 +43,11 @@ The detailed log of how 0.1.0 was built is in
   proof-file rollback with `git checkout <rev>`, `git restore --source` or
   a readable patch; owner steps run the project launcher only when it
   matches the one specone writes (GUARD-SELF).
+- In a project with the launcher or a specone hook file, the guard refuses a
+  copy, move or link into a folder that holds one when it cannot tell which
+  names it makes there, such as `cp dir/* .` or `cp "$F" .`. Plain copies
+  (`cp a.json .`, `mv src/a.py .`) work as before; `docs/security.md` lists
+  the refused forms (GUARD-SELF).
 - An `[[apps]]` row in `.specone/config.toml` can set `timeout_s` for its
   test runs; `--timeout` still wins (LOOP-SPEED).
 
