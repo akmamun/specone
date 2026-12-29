@@ -27,7 +27,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-CLOSE",
+      "command_sha256": "d99122713b6fe6449fe5d2c7be0882c6751b448052131919bdef1c33b73abbea",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "34ec78ec6cd27e8ff387e92eb52cef55d999dd53",
+      "dirty": false,
+      "duration_s": 2.515,
+      "started_at": "2026-12-29T11:12:50Z",
+      "output_tail": "   ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in ''\n\n======================================================================\nFAIL: test_GUARD_CLOSE_AC02_proof_and_hook_files_are_refused (tests.test_guard_close.WritersAC02Test.test_GUARD_CLOSE_AC02_proof_and_hook_files_are_refused) (command='curl -o specs/features/demo/state.json https://example.com/x')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 67, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in ''\n\n======================================================================\nFAIL: test_GUARD_CLOSE_AC02_proof_and_hook_files_are_refused (tests.test_guard_close.WritersAC02Test.test_GUARD_CLOSE_AC02_proof_and_hook_files_are_refused) (command='curl --output-dir specs/features/demo -o state.json https://example.com/x')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 67, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in ''\n\n======================================================================\nFAIL: test_GUARD_CLOSE_AC02_proof_and_hook_files_are_refused (tests.test_guard_close.WritersAC02Test.test_GUARD_CLOSE_AC02_proof_and_hook_files_are_refused) (command='curl -o state.json https://example.com/x --output-dir specs/features/demo')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 67, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in ''\n\n======================================================================\nFAIL: test_GUARD_CLOSE_AC02_proof_and_hook_files_are_refused (tests.test_guard_close.WritersAC02Test.test_GUARD_CLOSE_AC02_proof_and_hook_files_are_refused) (command='cd specs/features/demo && curl -O https://example.com/state.json?v=1')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 67, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in ''\n\n======================================================================\nFAIL: test_GUARD_CLOSE_AC02_proof_and_hook_files_are_refused (tests.test_guard_close.WritersAC02Test.test_GUARD_CLOSE_AC02_proof_and_hook_files_are_refused) (command='find specs/features/demo/state.json -delete')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 67, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in ''\n\n======================================================================\nFAIL: test_GUARD_CLOSE_AC02_proof_and_hook_files_are_refused (tests.test_guard_close.WritersAC02Test.test_GUARD_CLOSE_AC02_proof_and_hook_files_are_refused) (command='curl -o .gemini/settings.json https://example.com/x')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_close.py\", line 67, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'guard hook' not found in ''\n\n----------------------------------------------------------------------\nRan 20 tests in 1.671s\n\nFAILED (failures=85)\nFAILED: 1 of 1 modules failed (1 modules, 20 tests, 5 workers (load 18.8 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,

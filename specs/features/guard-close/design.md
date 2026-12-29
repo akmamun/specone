@@ -39,6 +39,6 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing table tests for every AC and the growth test (covers: GUARD-CLOSE-AC01, GUARD-CLOSE-AC02, GUARD-CLOSE-AC03, GUARD-CLOSE-AC04, GUARD-CLOSE-AC05)
-- [ ] 1.2 The guard rules (covers: GUARD-CLOSE-AC01, GUARD-CLOSE-AC02, GUARD-CLOSE-AC03, GUARD-CLOSE-AC04, GUARD-CLOSE-AC05; reuse: `_self_targets` (plugin/cli/src/specone/guard.py:2924))
-- [ ] 1.3 `docs/security.md` and the moved citations (covers: GUARD-CLOSE-AC05; new pattern: docs only)
+- [x] 1.1 Write failing table tests for every AC and the growth test (covers: GUARD-CLOSE-AC01, GUARD-CLOSE-AC02, GUARD-CLOSE-AC03, GUARD-CLOSE-AC04, GUARD-CLOSE-AC05)
+- [x] 1.2 The guard rules (covers: GUARD-CLOSE-AC01, GUARD-CLOSE-AC02, GUARD-CLOSE-AC03, GUARD-CLOSE-AC04, GUARD-CLOSE-AC05; reuse: `_self_targets` (plugin/cli/src/specone/guard.py:2924))
+- [x] 1.3 `docs/security.md` and the moved citations (covers: GUARD-CLOSE-AC05; new pattern: docs only)
