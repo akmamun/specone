@@ -58,7 +58,7 @@
 ## Follow-ups
 
 - Review finding F20 (minor) stays open: `cat <<'EOF'>/tmp/notes.md`, with no
-  space before the `>`, keeps its body checked. The owner accepted this under
-  AC06's new clause; it is not waived. Put a space before the `>`.
+  space before the `>`, keeps its body checked. AC06's new clause allows
+  the stricter reading; the finding is not waived. Put a space before the `>`.
 - `touch` with a glob or a brace list on a shared hook file is not found. The
   guard has the same gap for `rm` today.
