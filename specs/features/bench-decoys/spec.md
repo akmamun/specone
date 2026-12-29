@@ -4,8 +4,8 @@ title: Measure false alarms of the security audit with more decoys and a clean a
 status: draft
 owner: akmamun
 app: cli
-code: [scripts/security_bench.py, evals/security-bench/, evals/seeds/security-bench/, evals/seeds/security-bench-more/, evals/seeds/security-bench-clean/, docs/security.md, CONTRIBUTING.md]
-tests: [plugin/cli/tests/]
+code: [scripts/security_bench.py, evals/security-bench/, evals/seeds/security-bench/, evals/seeds/security-bench-more/, evals/seeds/security-bench-clean/, evals/agent/runner.py, evals/README.md, Makefile, docs/security.md, CONTRIBUTING.md]
+tests: [plugin/cli/tests/, evals/agent/tests/]
 test: make -C ../.. test-spec SPEC=BENCH-DECOYS
 depends_on: [SECURITY-BENCH, SECURITY-HARDEN, SECURITY-COVERAGE]
 last_reviewed: 2026-12-29

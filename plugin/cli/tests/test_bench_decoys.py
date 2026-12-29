@@ -182,6 +182,7 @@ class CleanScoreTest(Case):
         for part in ("security", "app/catalog.py", "CWE-89"):
             self.assertIn(part, listed[0])
         self.assertTrue(any("checks" in x and "unpinned-image" in x for x in lines))
+        self.assertIn("- security, -, no-file, -", lines)
         self.assertRegex(out, r"pytest 9\.0\.1.*not planted")
         self.assertNotRegex(out, r"Recall|Precision|Decoys flagged")
         data = json.loads(self.clean(results, "--json")[1])
@@ -202,12 +203,17 @@ class CleanRunTest(Repo):
         shutil.copy(TRUTH_CLEAN, self.root / "evals/security-bench/ground-truth-clean.json")
 
     def run_clean(
-        self, results: Sequence[Json] | None, failed: Json | None = None, out: str | None = None
+        self,
+        results: Sequence[Json] | None,
+        failed: Json | None = None,
+        out: str | None = None,
+        skipped: Sequence[str] = (),
     ) -> int:
         """Runs `run --set clean` with a stubbed runner; its exit code."""
         module = load()
         folder = self.root / "build" / "security-bench"
-        row = {"name": "03-audit-clean", "runs": 1, "failed_checks": failed or {}, "skipped": []}
+        row = {"name": "03-audit-clean", "runs": 1, "failed_checks": failed or {}}
+        row["skipped"] = list(skipped)
 
         def fake_run(argv: list[str], env: object = None, capture: bool = False) -> tuple[int, str]:
             self.calls.append(list(argv))
@@ -244,6 +250,7 @@ class CleanRunTest(Repo):
         quiet = [dep("pytest", "9.0.1")]
         no_run = json.dumps({"scenarios": [], "rejected": []})
         self.assertEqual(self.run_clean(quiet, failed={"1:subagent": 1}), 2, "a check failed")
+        self.assertEqual(self.run_clean(quiet, skipped=["check 2:x"]), 2, "a check was skipped")
         self.assertEqual(self.run_clean(quiet, out="no json"), 2, "unreadable JSON")
         self.assertEqual(self.run_clean(quiet, out=no_run), 2, "no scenario ran")
         shutil.rmtree(self.root / "build")
@@ -256,9 +263,10 @@ class CleanRunTest(Repo):
         self.assertEqual(scenario["setup"]["seeds"], ["security-bench-clean"])
         self.assertEqual(scenario["user_script"]["say"], ["/specone:security"])
         checks = scenario["checks"]
-        self.assertTrue(
-            any(c["kind"] == "subagent" and "reviewer-security" in c["name"] for c in checks)
-        )
+        ends = [c for c in checks if c["kind"] == "subagent" and c["name"] == "reviewer-security"]
+        self.assertEqual(len(ends), 1)
+        self.assertRegex('{"status": "ok", "findings": []}', ends[0]["result_match"])
+        self.assertNotRegex('{"status": "handoff", "next": "app/x.py"}', ends[0]["result_match"])
         reads = [c for c in checks if c["kind"] == "tool_call" and c.get("tool") == "Read"]
         for path in clean_files():
             file = path.relative_to(CLEAN).as_posix()
@@ -278,6 +286,8 @@ class HonestScoreTest(unittest.TestCase):
         self.assertRegex(text, r"(?i)keep the measured result")
         self.assertRegex(text, r"(?i)never edit the ground truth.{0,120}raise")
         self.assertRegex(text, r"(?i)dated note")
+        self.assertRegex(text, r"(?i)found by reading the code")
+        self.assertRegex(text, r"(?i)old result stays published until then")
         self.assertRegex(text, r"(?i)make security-bench SET=clean.{0,200}once per release")
         self.assertIn("SET=clean", MAKEFILE.read_text(encoding="utf-8"))
 

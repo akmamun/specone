@@ -426,13 +426,13 @@ def check_finished(out: str) -> None:
     try:
         rows = json.loads(out)["scenarios"]
         ran = len(rows) == 1 and rows[0]["runs"] == 1
-        failed = sorted(rows[0]["failed_checks"]) if ran else []
+        failed = sorted([*rows[0]["failed_checks"], *rows[0]["skipped"]]) if ran else []
     except (ValueError, KeyError, TypeError) as exc:
         raise BenchError("the eval runner's result cannot be read") from exc
     if not ran:
         raise BenchError("the scenario did not run")
     if failed:
-        raise BenchError(f"the scan did not finish: failed checks {', '.join(failed)}")
+        raise BenchError(f"the scan did not finish: failed or skipped checks: {', '.join(failed)}")
 
 
 def paid_run(root: Path, py: str, model: str | None, dry_run: bool, set_name: str = "base") -> int:

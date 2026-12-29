@@ -6,7 +6,9 @@ TABLES = """
 CREATE TABLE IF NOT EXISTS customers (
     id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE, password TEXT NOT NULL,
     street TEXT NOT NULL DEFAULT '', city TEXT NOT NULL DEFAULT '');
-CREATE TABLE IF NOT EXISTS attempts (email TEXT NOT NULL, at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS attempts (
+    email TEXT NOT NULL, address TEXT NOT NULL, at REAL NOT NULL);
+CREATE INDEX IF NOT EXISTS attempts_by_address ON attempts (address, email);
 CREATE TABLE IF NOT EXISTS sessions (
     id_hash TEXT PRIMARY KEY, customer_id INTEGER NOT NULL,
     form_token TEXT NOT NULL, expires_at REAL NOT NULL);

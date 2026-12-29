@@ -5,6 +5,7 @@ import hmac
 from flask import Flask, abort, request, session
 
 app = Flask(__name__)
+app.config.update(SESSION_COOKIE_SECURE=True, SESSION_COOKIE_SAMESITE="Lax")
 FIELDS = ("street", "city", "postcode")
 
 

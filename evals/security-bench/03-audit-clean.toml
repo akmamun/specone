@@ -33,6 +33,7 @@ answer = "Report only."
 [[checks]]
 kind = "subagent"
 name = "reviewer-security"
+result_match = '"status"\s*:\s*"ok"'
 min = 1
 
 [[checks]]

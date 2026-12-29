@@ -10,7 +10,7 @@ None.
 - Ground truth: every decoy gets a `why`; `ground-truth-clean.json` has `"clean": true` and empty lists.
 - Scorer: `score` returns a clean result when `clean` is true; `render` prints the findings and `False alarms: <n>`. Nothing changes for the other two sets.
 - Run: `SETS` gets a `clean` entry marked strict: the runner's JSON must name one scenario that ran, with no failed check, before anything is written.
-- Scenario: one `subagent` check and one `Read` check per app file of the clean seed.
+- Scenario: one `subagent` check with a new `result_match` key (the reviewer must return `"status": "ok"`) and one `Read` check per app file of the clean seed.
 - Rejected: labels in the seed (`# ok:`), because the agent would see them.
 - Risk: a seed file with a real weakness. A second reviewer reads every new file before the first paid run.
 
@@ -26,6 +26,7 @@ None.
 | Makefile | the comment of the target names `SET=clean` | AC03 |
 | CONTRIBUTING.md | the rule for accidental weaknesses, the release bullet | AC04 |
 | docs/security.md | the clean app, its block, the dated notes | AC03, AC04 |
+| evals/agent/runner.py | `result_match` on the `subagent` check | AC03 |
 | evals/README.md | the new seed and scenario | AC03 |
 | plugin/cli/tests/ | new tests; the decoy count in the existing ones | AC01, AC02, AC03, AC04 |
 

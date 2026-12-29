@@ -458,6 +458,21 @@ class RunnerAC04Test(unittest.TestCase):
             RUNNER.evaluate({**check, "name": "other", "min": 0, "summary_max_words": 1}, run)
         )
 
+    def test_BENCH_DECOYS_AC03_result_match_needs_a_finished_answer(self) -> None:
+        # BENCH-DECOYS-AC03: a reviewer that started but gave no answer, or one that
+        # does not match, fails the `subagent` check.
+        run = RUNNER.Run(root=Path("."))
+        start = ("Agent", {"subagent_type": "specone:reviewer-security"}, None)
+        run.turns.append(RUNNER.Turn("go", "ok", [start]))
+        check = {"kind": "subagent", "name": "reviewer-security", "result_match": '"status": "ok"'}
+        for answers, expected in (
+            (['{"status": "ok", "findings": []}'], True),
+            (['{"status": "handoff"}'], False),
+            ([], False),
+        ):
+            run.turns[0].results = [("specone:reviewer-security", text) for text in answers]
+            self.assertEqual(RUNNER.evaluate(dict(check), run), expected, answers)
+
     def test_SKILL_BUILD_AC03_metrics_entries(self) -> None:
         # SKILL-BUILD-AC03 (and SKILL-SPEC): `metrics_entries` counts the entries
         # recorded with `specone metrics add`, by kind, with min/max and

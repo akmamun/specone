@@ -1272,6 +1272,16 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
                 if re.search(name, agent_name)
             ):
                 return False
+        if "result_match" in check:  # each answer the main session got (BENCH-DECOYS-AC03)
+            wanted = re.compile(str(check["result_match"]))
+            answers = [
+                text
+                for t in run.turns
+                for agent_name, text in t.results
+                if re.search(str(check.get("name", "")), agent_name)
+            ]
+            if len(answers) < len(starts) or not all(wanted.search(a) for a in answers):
+                return False
         return _count_ok(len(starts), check, default_min=int(check.get("min", 1)))
     if kind == "questions":
         turns = _questions(run, check.get("before_file"))

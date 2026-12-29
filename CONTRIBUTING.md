@@ -279,9 +279,10 @@ DOCS-PLAIN-AC04 sentence rule fails on a sentence over 40 words, and prints
 - When a benchmark run finds a real weakness that is not in the ground truth,
   keep the measured result as it is. Fix the sample app for the next run. Add a
   dated note under "Weaknesses we did not plan" in `docs/security.md` that
-  names the weakness and the run. Never edit the ground truth, a class rule or
+  names the weakness and the run, or says that it was found by reading the
+  code. Never edit the ground truth, a class rule or
   a published number after a run to raise its score. Such a change counts only
-  from the next paid run.
+  from the next paid run, and the old result stays published until then.
 - After `make release VERSION=X.Y.Z` and before pushing the release pull
   request, run `make release-check` (RELEASE-CHECK). It runs these parts:
   - `make check`, `make mass` and `make tool-check`;

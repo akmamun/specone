@@ -3,6 +3,7 @@
 from flask import Flask, request, session
 
 app = Flask(__name__)
+app.config.update(SESSION_COOKIE_SECURE=True)
 EMAILS: dict[str, str] = {}
 
 

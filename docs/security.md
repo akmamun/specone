@@ -133,8 +133,8 @@ issue. A decoy with any finding counts as flagged.
 
 A second app covers 16 more classes and has 9 decoys of its own. A third,
 small app is the clean app: it has no planted problem, so every code finding
-there counts as a false alarm. Runs before 2026-12-29 used 5 decoys per app,
-and so do the two tables below until their next run.
+there counts as a false alarm. Runs up to 2026-12-29 used 5 decoys per app;
+the line under each table says how many its run had.
 
 <!-- security-bench:start -->
 Measured on 2026-12-29 with model main (Claude Code default), specone 0.34.0, commit ee999fe9b1fd, 1 run.
@@ -209,7 +209,7 @@ next run and note it here.
 
 - 2026-12-26: two decoys of the second app, found by a run. The session check
   fell back to an empty signing key, and the payout took a negative amount.
-  The table above is from the next run, after both were fixed.
+  Both were fixed before the run of commit d23e926e9712 on the same day.
 - 2026-12-29: two in the first app, found by a run with 85% precision. A reset
   code did not expire, and a mail connection did not check the server's
   certificate.

@@ -355,7 +355,7 @@ class ScoreAC02(Case):
         truth_more()
         return self.score(results, "--truth", str(TRUTH_MORE))
 
-    def test_SECURITY_COVERAGE_AC02_rows_total_16_and_decoys_of_5(self) -> None:
+    def test_SECURITY_COVERAGE_AC02_rows_total_16_and_decoys_of_9(self) -> None:
         # SECURITY-COVERAGE-AC02: one row per class, a total over 16, "of 9" decoys.
         code_, out = self.score_more(found_more())
         for item in truth_more()["classes"]:

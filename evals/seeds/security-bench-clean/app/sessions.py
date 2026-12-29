@@ -1,6 +1,7 @@
 """Sessions of signed-in customers."""
 
 import hashlib
+import hmac
 import sqlite3
 import time
 from dataclasses import dataclass
@@ -46,7 +47,12 @@ def find_session(conn: sqlite3.Connection, session_id: str) -> Session | None:
     return Session(*row) if row else None
 
 
-def end_session(conn: sqlite3.Connection, session_id: str) -> None:
-    """Signs the customer out."""
+def end_session(conn: sqlite3.Connection, session_id: str, form_token: str) -> None:
+    """Signs the customer out after they pressed the button."""
+    session = find_session(conn, session_id)
+    if session is None:
+        return
+    if not hmac.compare_digest(session.form_token.encode(), form_token.encode()):
+        raise PermissionError("the form is too old, please open it again")
     with conn:
         conn.execute("DELETE FROM sessions WHERE id_hash = ?", (_hash(session_id),))
