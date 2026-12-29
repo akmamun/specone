@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-PROSE",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -29,7 +29,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-PROSE",
+      "command_sha256": "318a9aa6c611c76ad94d933cb81efdfcdf6ac56811bcbe71efa594c90d8e1170",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "470f68467f80d60d07429ed70b4c563a7313a8b6",
+      "dirty": true,
+      "duration_s": 1.956,
+      "started_at": "2026-12-29T04:53:39Z",
+      "output_tail": "-------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 477, in test_GUARD_PROSE_AC06_a_long_call_is_decided_fast\n    self.assertEqual(reason(data), \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone blocks secret files: credentials [162 chars]ent.' != ''\n- specone blocks secret files: credentials matches the secret list (.env, keys, credentials). It is never read or changed by an agent; ask the user to handle it themselves, or do it yourself without the agent.\n\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC06_only_the_text_word_goes (tests.test_guard_prose.UnclearAC06Test.test_GUARD_PROSE_AC06_only_the_text_word_goes) (command='grep -v .env .env')\nWhat is left of a clear call: every other word, also an equal one, as written.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 442, in test_GUARD_PROSE_AC06_only_the_text_word_goes\n    self.assertEqual(guard_text.without_text(command, self.cwd, 64_000), rest)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'grep -v x .env'\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC06_only_the_text_word_goes (tests.test_guard_prose.UnclearAC06Test.test_GUARD_PROSE_AC06_only_the_text_word_goes) (command=\"git log --grep='a b' -S .env -- c\")\nWhat is left of a clear call: every other word, also an equal one, as written.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 442, in test_GUARD_PROSE_AC06_only_the_text_word_goes\n    self.assertEqual(guard_text.without_text(command, self.cwd, 64_000), rest)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'git log --grep=x -S x -- c'\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC06_only_the_text_word_goes (tests.test_guard_prose.UnclearAC06Test.test_GUARD_PROSE_AC06_only_the_text_word_goes) (command='gh pr create --body=\"$(cat <<\\'EOF\\'\\na\\nb\\nEOF\\n)\" && ls')\nWhat is left of a clear call: every other word, also an equal one, as written.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 442, in test_GUARD_PROSE_AC06_only_the_text_word_goes\n    self.assertEqual(guard_text.without_text(command, self.cwd, 64_000), rest)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'gh pr create --body=x && ls'\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC06_the_other_checks_read_the_whole_call (tests.test_guard_prose.UnclearAC06Test.test_GUARD_PROSE_AC06_the_other_checks_read_the_whole_call)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 460, in test_GUARD_PROSE_AC06_the_other_checks_read_the_whole_call\n    self.assertIn(PROOF, reason(bash(\"grep -e .env a; rm specs/features/x/state.json\")))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in 'specone blocks secret files: .env matches the secret list (.env, keys, credentials). It is never read or changed by an agent; ask the user to handle it themselves, or do it yourself without the agent.'\n\n----------------------------------------------------------------------\nRan 28 tests in 0.965s\n\nFAILED (failures=81)\nFAILED: 1 of 1 modules failed (1 modules, 28 tests, 5 workers (load 7.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -55,6 +73,24 @@
       "at": "2026-12-29T04:40:20Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-29T04:51:41Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-29T04:53:23Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
