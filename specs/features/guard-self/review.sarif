@@ -15,6 +15,21 @@
               "id": "security/bundled-target-flag-bypass"
             },
             {
+              "id": "security/clear-glob-becomes-option"
+            },
+            {
+              "id": "security/clear-nested-link-on-disk"
+            },
+            {
+              "id": "security/clear-parent-project-files"
+            },
+            {
+              "id": "security/clear-windows-junction"
+            },
+            {
+              "id": "security/clear-zsh-chdir-unseen"
+            },
+            {
               "id": "security/cp-long-value-option-target-misread"
             },
             {
@@ -138,6 +153,9 @@
               "id": "spec-compliance/clear-copy-forms-refused"
             },
             {
+              "id": "spec-compliance/docs-any-other-copy-refused"
+            },
+            {
               "id": "spec-compliance/dot-copy-target-allowed"
             },
             {
@@ -148,6 +166,9 @@
             },
             {
               "id": "spec-compliance/folder-targets-reparses-copy"
+            },
+            {
+              "id": "spec-compliance/git-c-mv-brings-link"
             },
             {
               "id": "spec-compliance/glob-source-misses-guarded-name"
@@ -1991,10 +2012,9 @@
         },
         {
           "ruleId": "spec-compliance/mv-target-flag-ordinary-refused",
-          "kind": "pass",
-          "level": "none",
+          "level": "warning",
           "message": {
-            "text": "mv -t . src/a.py was refused because the -t folder counted as a moved source."
+            "text": "mv -t . src/a.py is still refused, as before this change."
           },
           "locations": [
             {
@@ -2003,7 +2023,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 2412
+                  "startLine": 2543
                 }
               }
             }
@@ -2011,29 +2031,24 @@
           "properties": {
             "id": "F37",
             "lens": "spec-compliance",
-            "severity": "major",
+            "severity": "minor",
             "slug": "mv-target-flag-ordinary-refused",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 2412,
+            "line": 2543,
             "ac": "GUARD-SELF-AC01",
-            "summary": "mv -t . src/a.py was refused because the -t folder counted as a moved source.",
-            "evidence": "mv -t . src/a.py (run)",
+            "summary": "mv -t . src/a.py is still refused, as before this change.",
+            "evidence": "mv -t . src/a.py : judged refused; mv src/a.py . works",
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "fixed",
+            "status": "open",
             "first_seen": "2026-12-29T09:40:09Z",
-            "seen_commit": "5f0b5acb1c01debc108c8801727bca317039e58a",
-            "fixed_at": "2026-12-29T09:46:05Z",
-            "fixed_by": {
-              "lens": "spec-compliance",
-              "task": null,
-              "commit": "c565131266125724be50ac3f2031f7c4b0cb9506",
-              "at": "2026-12-29T09:46:05Z"
-            },
+            "seen_commit": "b2a1f1bbae1a353cd12b647115a8e8ede4e338da",
+            "fixed_at": null,
+            "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "f20474215c5ff6e998009e6ad492655c18cd1f526eae5ff88749ad90efe837bd"
+              "file_sha256": "1dcd64571989d3f2a20d47775dd15b3ea42197c515e922c04c031fe0ab6742bb"
             }
           }
         },
@@ -2423,7 +2438,8 @@
         },
         {
           "ruleId": "security/into-made-name-is-link",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Two link forms still pass: a link key made for the folder itself, and a copy in a nested shell string."
           },
@@ -2452,11 +2468,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T09:40:10Z",
             "seen_commit": "12eace2627f6cc3c841934b73af86e96990fe8da",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:29:32Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "b2a1f1bbae1a353cd12b647115a8e8ede4e338da",
+              "at": "2026-12-29T10:29:32Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e921d82b5c0168ce559e40a46c75fa3c2bc6a883dbee6936db8cb297543dd75a"
@@ -2945,7 +2966,8 @@
         },
         {
           "ruleId": "spec-compliance/rm-iv-drops-folder-target",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Bash rm with -iv loses its next word, so removing a guarded folder is allowed."
           },
@@ -2974,11 +2996,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T10:10:19Z",
             "seen_commit": "12eace2627f6cc3c841934b73af86e96990fe8da",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:29:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b2a1f1bbae1a353cd12b647115a8e8ede4e338da",
+              "at": "2026-12-29T10:29:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e921d82b5c0168ce559e40a46c75fa3c2bc6a883dbee6936db8cb297543dd75a"
@@ -2987,7 +3014,8 @@
         },
         {
           "ruleId": "spec-compliance/bracket-with-quoted-close",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A glob set with an escaped ] is cut too early."
           },
@@ -3016,11 +3044,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T10:10:19Z",
             "seen_commit": "12eace2627f6cc3c841934b73af86e96990fe8da",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:29:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b2a1f1bbae1a353cd12b647115a8e8ede4e338da",
+              "at": "2026-12-29T10:29:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e921d82b5c0168ce559e40a46c75fa3c2bc6a883dbee6936db8cb297543dd75a"
@@ -3029,7 +3062,8 @@
         },
         {
           "ruleId": "security/folder-rm-skips-ps-flag-value",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Bash rm with -iv loses its next word, so removing a guarded folder is allowed."
           },
@@ -3058,11 +3092,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T10:10:19Z",
             "seen_commit": "12eace2627f6cc3c841934b73af86e96990fe8da",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:29:32Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "b2a1f1bbae1a353cd12b647115a8e8ede4e338da",
+              "at": "2026-12-29T10:29:32Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e921d82b5c0168ce559e40a46c75fa3c2bc6a883dbee6936db8cb297543dd75a"
@@ -3071,7 +3110,8 @@
         },
         {
           "ruleId": "security/destination-pattern-takes-debug",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "-Debug: is read as -Destination:, which hides the real target."
           },
@@ -3100,11 +3140,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T10:10:19Z",
             "seen_commit": "12eace2627f6cc3c841934b73af86e96990fe8da",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:29:32Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "b2a1f1bbae1a353cd12b647115a8e8ede4e338da",
+              "at": "2026-12-29T10:29:32Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e921d82b5c0168ce559e40a46c75fa3c2bc6a883dbee6936db8cb297543dd75a"
@@ -3113,7 +3158,8 @@
         },
         {
           "ruleId": "security/into-bracket-quoted-close",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A glob set with a quoted ] is cut too early."
           },
@@ -3142,11 +3188,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T10:10:19Z",
             "seen_commit": "12eace2627f6cc3c841934b73af86e96990fe8da",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:29:32Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "b2a1f1bbae1a353cd12b647115a8e8ede4e338da",
+              "at": "2026-12-29T10:29:32Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e921d82b5c0168ce559e40a46c75fa3c2bc6a883dbee6936db8cb297543dd75a"
@@ -3155,7 +3206,8 @@
         },
         {
           "ruleId": "security/into-link-refuses-later-copies",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "After a link to a guarded folder every later copy into a guarded folder in the call is refused."
           },
@@ -3184,11 +3236,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T10:10:19Z",
             "seen_commit": "12eace2627f6cc3c841934b73af86e96990fe8da",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T10:29:32Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "b2a1f1bbae1a353cd12b647115a8e8ede4e338da",
+              "at": "2026-12-29T10:29:32Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e921d82b5c0168ce559e40a46c75fa3c2bc6a883dbee6936db8cb297543dd75a"
@@ -3197,7 +3254,8 @@
         },
         {
           "ruleId": "security/into-link-scan-uncharged",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The link scan of the target folder is not charged to the work limit."
           },
@@ -3226,14 +3284,313 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T10:10:19Z",
             "seen_commit": "12eace2627f6cc3c841934b73af86e96990fe8da",
+            "fixed_at": "2026-12-29T10:29:32Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "b2a1f1bbae1a353cd12b647115a8e8ede4e338da",
+              "at": "2026-12-29T10:29:32Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e921d82b5c0168ce559e40a46c75fa3c2bc6a883dbee6936db8cb297543dd75a"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/git-c-mv-brings-link",
+          "level": "warning",
+          "message": {
+            "text": "git -C <dir> mv may bring a link and does not stop later clear copies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2453
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F64",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "git-c-mv-brings-link",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2453,
+            "ac": "GUARD-SELF-AC02",
+            "summary": "git -C <dir> mv may bring a link and does not stop later clear copies.",
+            "evidence": "git -C . mv payload/z .; cp -R other/z . : judged allowed",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T10:29:31Z",
+            "seen_commit": "b2a1f1bbae1a353cd12b647115a8e8ede4e338da",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "e921d82b5c0168ce559e40a46c75fa3c2bc6a883dbee6936db8cb297543dd75a"
+              "file_sha256": "1dcd64571989d3f2a20d47775dd15b3ea42197c515e922c04c031fe0ab6742bb"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/docs-any-other-copy-refused",
+          "level": "warning",
+          "message": {
+            "text": "The sentence on any other copy is not true for PowerShell -Destination."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/security.md"
+                },
+                "region": {
+                  "startLine": 382
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F65",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "docs-any-other-copy-refused",
+            "file": "docs/security.md",
+            "line": 382,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "The sentence on any other copy is not true for PowerShell -Destination.",
+            "evidence": "Copy-Item -Recurse -Path p/.specone -Destination . (the code gap is older)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T10:29:31Z",
+            "seen_commit": "b2a1f1bbae1a353cd12b647115a8e8ede4e338da",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f4f2e4e44f787d8a35b2b3a40511e2c23c692fb8e87b2264f785d053b841c134"
+            }
+          }
+        },
+        {
+          "ruleId": "security/clear-glob-becomes-option",
+          "level": "error",
+          "message": {
+            "text": "A source that starts with a wildcard can expand to a file named like an option."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2499
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F66",
+            "lens": "security",
+            "severity": "major",
+            "slug": "clear-glob-becomes-option",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2499,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "A source that starts with a wildcard can expand to a file named like an option.",
+            "evidence": "touch -- -rT; cp ??T payload . : judged allowed, refused at 6c751b4d, allowed in v0.33.0",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T10:29:32Z",
+            "seen_commit": "b2a1f1bbae1a353cd12b647115a8e8ede4e338da",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1dcd64571989d3f2a20d47775dd15b3ea42197c515e922c04c031fe0ab6742bb"
+            }
+          }
+        },
+        {
+          "ruleId": "security/clear-zsh-chdir-unseen",
+          "level": "error",
+          "message": {
+            "text": "chdir counts as a known folder change in Bash calls, but the folder rule does not follow it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2447
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F67",
+            "lens": "security",
+            "severity": "major",
+            "slug": "clear-zsh-chdir-unseen",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2447,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "chdir counts as a known folder change in Bash calls, but the folder rule does not follow it.",
+            "evidence": "chdir src; cp -R ../payload/.specone .. : judged allowed, refused at 6c751b4d, allowed in v0.33.0",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T10:29:32Z",
+            "seen_commit": "b2a1f1bbae1a353cd12b647115a8e8ede4e338da",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1dcd64571989d3f2a20d47775dd15b3ea42197c515e922c04c031fe0ab6742bb"
+            }
+          }
+        },
+        {
+          "ruleId": "security/clear-parent-project-files",
+          "level": "error",
+          "message": {
+            "text": "A copy into the folder above a nested project does not check that folder's own guarded files."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2680
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F68",
+            "lens": "security",
+            "severity": "major",
+            "slug": "clear-parent-project-files",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2680,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "A copy into the folder above a nested project does not check that folder's own guarded files.",
+            "evidence": "from a nested project: cp -r payload/.specone .. : judged allowed, refused at 6c751b4d, allowed in v0.33.0",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T10:29:32Z",
+            "seen_commit": "b2a1f1bbae1a353cd12b647115a8e8ede4e338da",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1dcd64571989d3f2a20d47775dd15b3ea42197c515e922c04c031fe0ab6742bb"
+            }
+          }
+        },
+        {
+          "ruleId": "security/clear-nested-link-on-disk",
+          "level": "warning",
+          "message": {
+            "text": "A recursive copy may write through a link one level below the target folder."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2688
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F69",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "clear-nested-link-on-disk",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2688,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "A recursive copy may write through a link one level below the target folder.",
+            "evidence": "cp -R payload/a . with a/x a link to .specone (inferred)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T10:29:32Z",
+            "seen_commit": "b2a1f1bbae1a353cd12b647115a8e8ede4e338da",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1dcd64571989d3f2a20d47775dd15b3ea42197c515e922c04c031fe0ab6742bb"
+            }
+          }
+        },
+        {
+          "ruleId": "security/clear-windows-junction",
+          "level": "warning",
+          "message": {
+            "text": "A Windows junction in the target folder is not seen as a link."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2689
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F70",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "clear-windows-junction",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2689,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "A Windows junction in the target folder is not seen as a link.",
+            "evidence": "is_symlink is false for a junction; _is_link reads it (inferred)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T10:29:32Z",
+            "seen_commit": "b2a1f1bbae1a353cd12b647115a8e8ede4e338da",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1dcd64571989d3f2a20d47775dd15b3ea42197c515e922c04c031fe0ab6742bb"
             }
           }
         }
@@ -3241,13 +3598,13 @@
       "properties": {
         "spec_id": "GUARD-SELF",
         "last_review": {
-          "commit": "12eace2627f6cc3c841934b73af86e96990fe8da",
+          "commit": "b2a1f1bbae1a353cd12b647115a8e8ede4e338da",
           "spec_sha256": "676b5a26802ed04a190b8e6e76cf911f3a65da71b035974eada3b30d6f202350",
           "ac_sha256": "fad07de0fbecea4ab77f4c7057f777f6709c7d78626775524ca2bee0bc84947c",
-          "at": "2026-12-29T10:10:19Z",
+          "at": "2026-12-29T10:29:31Z",
           "lenses": {
-            "spec-compliance": "12eace2627f6cc3c841934b73af86e96990fe8da",
-            "security": "12eace2627f6cc3c841934b73af86e96990fe8da"
+            "spec-compliance": "b2a1f1bbae1a353cd12b647115a8e8ede4e338da",
+            "security": "b2a1f1bbae1a353cd12b647115a8e8ede4e338da"
           },
           "base_from": "last_review",
           "dirty_lenses": []
