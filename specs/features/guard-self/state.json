@@ -556,6 +556,23 @@
       "move_index": 39,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "fe06e0c8ee2153128dacf878bf71a9a4afc16802",
+      "dirty": false,
+      "duration_s": 65.562,
+      "started_at": "2026-12-29T09:40:19Z",
+      "output_tail": "===============================================\nFAIL: test_GUARD_SELF_AC01_ordinary_copies_into_a_folder_are_allowed (tests.test_guard_self_final.CopyIntoFolderTest.test_GUARD_SELF_AC01_ordinary_copies_into_a_folder_are_allowed) (command='mv -t . src/a.py')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 52, in check\n    self.assertEqual(found, \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^\nAssertionError: 'specone: /private/var/folders/_1/rqznkflj[311 chars]ain.' != ''\n- specone: /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmphbvwaxyh/.codex/hooks.json holds the specone guard hook; an agent never removes or changes it, nor the other entries of its hook event, and never writes this file from a shell. Other settings in it may be edited with Edit or Write. The owner may run `specone init` to add the hook again.\n\n\n======================================================================\nFAIL: test_GUARD_SELF_AC01_ordinary_copies_into_a_folder_are_allowed (tests.test_guard_self_final.CopyIntoFolderTest.test_GUARD_SELF_AC01_ordinary_copies_into_a_folder_are_allowed) (command='mv -t .github ci.yml')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 52, in check\n    self.assertEqual(found, \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^\nAssertionError: 'specone: /private/var/folders/_1/rqznkflj[325 chars] it.' != ''\n- specone: /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmphbvwaxyh/.github/hooks/specone.json is part of the specone guard (its launcher, a file in `.specone/bin/` the launcher could load, or its hook file); only `specone init` writes this file, so an agent never writes, moves or removes it. If it must change, the owner may run `specone init` to rewrite it.\n\n\n======================================================================\nFAIL: test_GUARD_SELF_AC01_ordinary_copies_into_a_folder_are_allowed (tests.test_guard_self_final.CopyIntoFolderTest.test_GUARD_SELF_AC01_ordinary_copies_into_a_folder_are_allowed) (command='Move-Item -Path src/a.py -Destination .')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 285, in test_GUARD_SELF_AC01_ordinary_copies_into_a_folder_are_allowed\n    self.assertEqual(reason(call(\"PowerShell\", self.cwd, command=command)), \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone: /private/var/folders/_1/rqznkflj[311 chars]ain.' != ''\n- specone: /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmphbvwaxyh/.codex/hooks.json holds the specone guard hook; an agent never removes or changes it, nor the other entries of its hook event, and never writes this file from a shell. Other settings in it may be edited with Edit or Write. The owner may run `specone init` to add the hook again.\n\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC01_brace_names_count_against_the_work_limit (tests.test_guard_self_final.CopyIntoFolderTest.test_GUARD_SHELL_AC01_brace_names_count_against_the_work_limit)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 410, in test_GUARD_SHELL_AC01_brace_names_count_against_the_work_limit\n    self.assertIn(COMPLEX, self.judge(\"cp {1..250}/a .;\" * 2700))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'too complex' not found in ''\n\n----------------------------------------------------------------------\nRan 21 tests in 63.558s\n\nFAILED (failures=24)\nFAILED: 1 of 5 modules failed (5 modules, 137 tests, 5 workers (load 46.6 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 41,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
