@@ -1314,24 +1314,23 @@ def _git_shield(program: str, root: Path) -> tuple[str, ...] | None:
                 users[key] = value
         elif own and section == "hook":
             settings[f"hook.{name}.enabled"] = "false"
-    # git-lfs starts the programs of `lfs.extension.<name>` itself.
+    # git-lfs starts the programs of `lfs.extension.<name>` itself, so no LFS filter runs.
     extension = any(own and key.startswith("lfs.extension.") for own, key, _value in entries)
-    if extension:  # the user's filter may be unknown here (git before 2.26)
-        filters = {f"filter.lfs.{name}": (True, "git-lfs") for name in _LFS_FILTER} | filters
     for key, (own, value) in filters.items():
         name, _dot, variable = key.rpartition(".")
         standard = name == "filter.lfs" and value in _LFS_FILTER[variable]
         safe = users.get(key, "") if own and not standard else value
-        if extension and "git-lfs" in safe:
+        if extension and (name == "filter.lfs" or "lfs" in safe):
             safe = ""
+        elif own and variable == "process" and not safe and users.get(f"{name}.clean"):
+            return None  # git skips the user's `clean` once `process` is set, even empty
         if safe != value:
-            clean = users.get(f"{name}.clean", "")
-            lfs_off = extension and "git-lfs" in clean
-            if variable == "process" and not safe and clean and not lfs_off:
-                return None  # git skips the user's `clean` once `process` is set, even empty
             settings[key] = safe
             if not safe:
                 settings[f"{name}.required"] = "false"
+    if extension:  # also a user filter this git does not list (before 2.26)
+        settings |= {f"filter.lfs.{variable}": "" for variable in _LFS_FILTER}
+        settings["filter.lfs.required"] = "false"
     if any("=" in key for key in settings):
         return None
     shield = tuple(part for key, value in settings.items() for part in ("-c", f"{key}={value}"))
