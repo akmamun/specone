@@ -15,6 +15,9 @@
               "id": "security/icase-backtick-before-ansi-c"
             },
             {
+              "id": "security/icase-decoded-name-in-rollback-part"
+            },
+            {
               "id": "security/icase-name-built-from-variable"
             },
             {
@@ -1133,18 +1136,60 @@
               "file_sha256": "2602856152ea887eefe660a578447075935d774bc748e668e0f25687344b8522"
             }
           }
+        },
+        {
+          "ruleId": "security/icase-decoded-name-in-rollback-part",
+          "level": "error",
+          "message": {
+            "text": "The decoded-text PATHSPECS check runs on a part only after that part is checked, so a split name in the rollback command itself is missed: env GIT_ICASE_PATH``SPECS=1 git checkout HEAD~1 -- SPECS is allowed while env sets GIT_ICASE_PATHSPECS (fail open, CWE-184; found by the spec sync, reproduced with hook_main)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3014
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F23",
+            "lens": "security",
+            "severity": "major",
+            "slug": "icase-decoded-name-in-rollback-part",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3014,
+            "ac": "GUARD-HINT-AC03",
+            "summary": "The decoded-text PATHSPECS check runs on a part only after that part is checked, so a split name in the rollback command itself is missed: env GIT_ICASE_PATH``SPECS=1 git checkout HEAD~1 -- SPECS is allowed while env sets GIT_ICASE_PATHSPECS (fail open, CWE-184; found by the spec sync, reproduced with hook_main).",
+            "evidence": "_bash_writes applies _names_pathspecs(part) after the segment loop (guard.py:3014); inside the part only shlex words are matched (2996); _segments splits at backticks. Repro: the env call returns no reason; GIT_ICASE_PATH\"\"SPECS=1 git ... is refused.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T03:12:20Z",
+            "seen_commit": "b6fcbe194c0be8be4c211c799d41dbe64c7f44e1",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "be9d7f87ff30bc9e8f3c24da23e7e6cfd77f0487a5ae5d4fbaf933a3a8e463a8"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "GUARD-HINT",
         "last_review": {
-          "commit": "79acb130bf9012c60c5cd2ba67b0deaec7adde3a",
+          "commit": "b6fcbe194c0be8be4c211c799d41dbe64c7f44e1",
           "spec_sha256": "f4dcfddf856ed776cbe7a23e512b15e17396b23822ccfd334dd10aa90b531230",
           "ac_sha256": "58e5536838d2a4681cd12526d295e3c194c3919ce27a1ff6d151b98826d941ec",
-          "at": "2026-12-29T01:54:41Z",
+          "at": "2026-12-29T03:12:19Z",
           "lenses": {
-            "spec-compliance": "567f07834f1964b597daaee37c909d1aca0b09d0",
-            "security": "79acb130bf9012c60c5cd2ba67b0deaec7adde3a"
+            "spec-compliance": "b6fcbe194c0be8be4c211c799d41dbe64c7f44e1",
+            "security": "b6fcbe194c0be8be4c211c799d41dbe64c7f44e1"
           },
           "base_from": "last_review",
           "dirty_lenses": []

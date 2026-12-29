@@ -135,6 +135,10 @@ class IcaseEarlierAC03Test(gaps.TempProject):
                 "PowerShell",
                 'Set-Item "env:GIT_ICASE_PATH`u{53}PECS" 1; git checkout HEAD~1 -- SPECS',
             ),
+            # Review F23: the rollback command itself (its env prefix or path) holds the
+            # name in its decoded text: backticks removed, a backslash dropped.
+            ("Bash", "env GIT_ICASE_PATH``SPECS=1 git checkout HEAD~1 -- SPECS"),
+            ("Bash", 'git checkout HEAD~1 -- "docs/PATH\\SPECS"'),
         ):
             with self.subTest(tool=tool, command=command):
                 got = gaps.reason(gaps.call(tool, self.cwd, command=command))

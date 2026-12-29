@@ -304,7 +304,10 @@ line. After this spec, any runner after such a `#` is read as code.
   reads a name). So ``PATH`SPECS``, ``PA`THSPECS``, ``PATH`u{53}PECS`` and
   the bash ```PATH``SPECS``` (an empty command substitution) all read as
   `PATHSPECS`, even where PowerShell would read a special escape such as
-  `` `t `` (fail closed; owner decision, round 7, review F17, F19). Bash joins a split name such as `PATH""SPECS` before it
+  `` `t `` (fail closed; owner decision, round 7, review F17, F19). The guard may also check other decoded forms
+  that can only add matches, such as the `$'...'` decoding with backticks
+  kept, where bash reads ``$'\c`'`` as a NUL that ends the text (review
+  F22). Bash joins a split name such as `PATH""SPECS` before it
   sets the variable, and PowerShell reads ``PATH`SPECS`` as `PATHSPECS`
   (review F3, F15). Line wraps
   inside the AC examples are spaces, not line breaks, unless the example
