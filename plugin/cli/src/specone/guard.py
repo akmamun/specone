@@ -3010,7 +3010,9 @@ def _bash_writes(
             made = _link_made(words, cwd)
             if made:
                 links[made[0]] = made[1]
-        icase = icase or ICASE_NAME in part.upper()  # also in a comment (GUARD-HINT-AC03)
+        # GUARD-HINT-AC03 (review F17, F19): also decoded, in a comment and in a
+        # backtick substitution that `_segments` splits off (`PATH``SPECS`)
+        icase = icase or _names_pathspecs(part)
     if depth < MAX_NESTING:  # `"$(echo x > <file>)"`: bash runs it (final audit)
         for inner in quoted_substitutions(command):
             # GUARD-HINT-AC03 (review F3): anywhere, also once quotes are gone
@@ -4230,32 +4232,15 @@ def _ps_comment_start(command: str, index: int) -> bool:
 def _ps_unclear_hash(command: str) -> int:
     """The index of the first `#` right after a character that is not a word break, else -1.
 
-    GUARD-HINT-AC05: PowerShell may start a comment there (`$x = 1 +# '`) while
-    the guard reads on; the `#` of `<#`, a `#` inside an open `<#` block and the
-    `#>` that closes it do not count. Any other `#>` counts (review F11: fail closed).
-    A `<#` inside a quoted string opens no block (review F12, F14: fail closed).
+    GUARD-HINT-AC05 (round 7, review F16, F18): PowerShell may start a comment
+    there (`$x = 1 +# '`) while the guard reads on. Every such `#` counts, also
+    the `#` of `<#` and `#>` and one inside a string or comment: no block tracking
+    (fail closed).
     """
-    quoted: list[bool] = []
-    block = False  # whether a `<#` block is open
-    line = False  # whether a `#` line comment is open: a `<#` there opens no block
-    for index, char in enumerate(command):
-        if char == "\n":
-            line = False
-        if char != "#":
-            continue
-        if block:
-            block = command[index + 1 : index + 2] != ">"
-            continue
-        if command[index - 1 : index] == "<" and not line:
-            quoted = quoted or _ps_quoted(command)
-            if quoted[index - 1]:
-                return index  # review F12, F14: `'<#'` is text, so this `#` is unclear
-            block = True
-            continue
-        if not _ps_comment_start(command, index):
-            return index
-        line = True
-    return -1
+    return next(
+        (i for i, char in enumerate(command) if char == "#" and not _ps_comment_start(command, i)),
+        -1,
+    )
 
 
 def _ps_skip(command: str, index: int) -> int:
@@ -4385,13 +4370,25 @@ def _names_specone(text: str) -> bool:
     return "specone" in _decoded(text).lower()
 
 
+PS_CODE_ESCAPE = re.compile("`" + PS_CODE_POINT.pattern)
+
+
+def _code_point(match: re.Match[str]) -> str:
+    """The character a `` `u{hex} `` escape names; an invalid one stays as is (fail closed)."""
+    point = int(match.group(1), 16)
+    if point > sys.maxunicode or 0xD800 <= point <= 0xDFFF:
+        return match.group(0)
+    return chr(point)
+
+
 def _names_pathspecs(text: str) -> bool:
     """Whether text names `PATHSPECS` as is or once decoded (GUARD-HINT-AC03, review F3).
 
-    Review F15: also with every PowerShell backtick gone (`PA`THSPECS`); this only adds matches.
+    Round 7 (review F17, F19), in every call: each `` `u{hex} `` becomes its
+    character, then every backtick goes, then `_decoded` (`$'...'`, quotes).
     """
-    forms = (text, _decoded(text), text.replace("`", ""), _decoded(text.replace("`", "")))
-    return any(ICASE_NAME in form.upper() for form in forms)
+    decoded = _decoded(PS_CODE_ESCAPE.sub(_code_point, text).replace("`", ""))
+    return any(ICASE_NAME in form.upper() for form in (text, decoded))
 
 
 DOTNET_WRITE = re.compile(
