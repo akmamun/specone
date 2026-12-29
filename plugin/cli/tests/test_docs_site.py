@@ -41,7 +41,18 @@ NAV = [
             ("Use cases", "USE_CASES.md"),
         ],
     ),
-    ("Guide", [("Guide", "guide.md"), ("Spec format", "spec-format.md")]),
+    (
+        "Guide",
+        [
+            ("Build a feature", "build-a-feature.md"),
+            ("Fix a bug", "fix-a-bug.md"),
+            ("Existing projects", "existing-project.md"),
+            ("Review pull requests", "review-pull-requests.md"),
+            ("Project knowledge", "knowledge.md"),
+            ("How it works", "guide.md"),
+            ("Spec format", "spec-format.md"),
+        ],
+    ),
     (
         "Reference",
         [

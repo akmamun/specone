@@ -319,11 +319,20 @@ MOVES: dict[tuple[str, str], tuple[str, str]] = {
     ("README.md", "docs/spec-format.md"): ("docs/README.md", "(spec-format.md)"),
     ("README.md", "docs/USE_CASES.md"): ("docs/README.md", "(USE_CASES.md)"),
     ("README.md", "docs/cli-json.md"): ("docs/README.md", "(cli-json.md)"),
+    # DOCS-PLAIN-AC04 (amended 2026-12-29): the text of both CI workflows moved to its own page.
+    ("docs/install.md", "docs/guide.md#weekly-dependency-check"): (
+        "docs/review-pull-requests.md",
+        "## Weekly dependency check",
+    ),
+    ("docs/install.md", "docs/guide.md#pull-request-check"): (
+        "docs/review-pull-requests.md",
+        "## Pull request check",
+    ),
     # DOCS-SITE-TIDY-AC06: the index link list moves to the menu.
     ("docs/index.md", "On this site"): ("mkdocs.yml", "nav:"),
     ("docs/index.md", "docs/concepts.md"): ("mkdocs.yml", "Concepts: concepts.md"),
     ("docs/index.md", "docs/USE_CASES.md"): ("mkdocs.yml", "Use cases: USE_CASES.md"),
-    ("docs/index.md", "docs/guide.md"): ("mkdocs.yml", "Guide: guide.md"),
+    ("docs/index.md", "docs/guide.md"): ("mkdocs.yml", "How it works: guide.md"),
     ("docs/index.md", "docs/spec-format.md"): ("mkdocs.yml", "Spec format: spec-format.md"),
     ("docs/index.md", "docs/cli-json.md"): ("mkdocs.yml", "JSON output: cli-json.md"),
     ("docs/index.md", "docs/contract.md"): ("mkdocs.yml", "Stability: contract.md"),
@@ -838,6 +847,14 @@ class PlainRewriteTest(unittest.TestCase):
                     problems.append(f"{page}: {item!r} moved to {home}, which lacks {phrase!r}")
         self.assertGreater(compared, 0)
         self.assertEqual(problems, [], "\n" + "\n".join(problems))
+
+    def test_DOCS_PLAIN_AC04_install_links_go_straight_to_the_ci_text(self) -> None:
+        # DOCS-PLAIN-AC04 (amended 2026-12-29): install.md links the page that holds the text.
+        links = targets("docs/install.md", read(REPO / "docs/install.md"))
+        for anchor in ("weekly-dependency-check", "pull-request-check"):
+            with self.subTest(anchor=anchor):
+                self.assertIn(f"docs/review-pull-requests.md#{anchor}", links)
+                self.assertNotIn(f"docs/guide.md#{anchor}", links)
 
 
 class ReviewRoundsTest(unittest.TestCase):

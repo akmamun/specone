@@ -29,6 +29,8 @@ Docs written by hand, plus stdlib text tests, as DOCS-SITE, DOCS-SITE-MORE and D
 | docs/commands.md | launcher line, stopped-run line | DOCS-SITE-TIDY-AC02 |
 | docs/guide.md | The idea sentence, fresh agent line | DOCS-SITE-TIDY-AC04, AC13 |
 | docs/concepts.md | Approval link and frozen by hash, Red and green judge line | DOCS-SITE-TIDY-AC13, AC14 |
+| docs/build-a-feature.md, docs/fix-a-bug.md, docs/existing-project.md, docs/review-pull-requests.md, docs/knowledge.md | new task pages in the Guide menu | DOCS-SITE-TIDY-AC07 |
+| docs/README.md | page names as in the menu | DOCS-SITE-TIDY-AC07 |
 | specs/features/docs-site/spec.md | History: Amended by DOCS-SITE-TIDY | DOCS-SITE-TIDY-AC07 |
 | specs/features/docs-site-more/spec.md | History: Amended by DOCS-SITE-TIDY | DOCS-SITE-TIDY-AC06, AC10 |
 | specs/features/docs-plain/spec.md | History: Amended by DOCS-SITE-TIDY | DOCS-SITE-TIDY-AC05, AC06 |
@@ -52,3 +54,5 @@ None.
 - [x] 2.1 Change mkdocs.yml, docs/index.md and the admonitions (covers: DOCS-SITE-TIDY-AC06, DOCS-SITE-TIDY-AC07, DOCS-SITE-TIDY-AC08, DOCS-SITE-TIDY-AC09, DOCS-SITE-TIDY-AC12; reuse: nav layout (mkdocs.yml:62))
 - [x] 2.2 Trim README.md and move each cut fact to its docs home (quickstart, install, security, commands, guide, concepts), title the Quick start blocks, split the tools table, write the History lines (covers: DOCS-SITE-TIDY-AC01, DOCS-SITE-TIDY-AC02, DOCS-SITE-TIDY-AC03, DOCS-SITE-TIDY-AC04, DOCS-SITE-TIDY-AC05, DOCS-SITE-TIDY-AC10, DOCS-SITE-TIDY-AC11, DOCS-SITE-TIDY-AC13, DOCS-SITE-TIDY-AC14; new pattern: a README trim, no helper)
 - [x] 3.1 Final docs review of README.md and the changed pages for plain US English and every moved fact (covers: DOCS-SITE-TIDY-AC05, DOCS-SITE-TIDY-AC12; new pattern: a review pass, no code)
+- [ ] 4.1 Write the failing menu test: `NAV` lists the five task pages and "How it works" (covers: DOCS-SITE-TIDY-AC07; reuse: `NAV` (plugin/cli/tests/test_docs_site.py:33))
+- [ ] 4.2 Change the menu in mkdocs.yml; the home page table and docs/README.md use the menu names (covers: DOCS-SITE-TIDY-AC07, DOCS-SITE-TIDY-AC06, DOCS-SITE-TIDY-AC12; reuse: nav layout (mkdocs.yml:78))
