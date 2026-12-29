@@ -1,9 +1,30 @@
 {
   "schema_version": 1,
   "id": "GUARD-HINT",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "quick",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-29T00:45:27Z",
+    "hash": "2b14c3c1f2d914209a2797c68f695bfc3e376065f08dc96b724102ec8c323059",
+    "ac_hashes": {
+      "GUARD-HINT-AC01": "d72bec7ed4964f82384815fb783fe1eafa5a5f336a58fd03feb07f754fa3ba45",
+      "GUARD-HINT-AC02": "b1065dfd6b1c8ea02f5817d73d06046b66fc48c5baeadddf3cb8d4f3effe53ec",
+      "GUARD-HINT-AC03": "768fe9baba7e4836aa82b7b2c352ec036cc525fd29daa4d1322d822bfd4ba61a",
+      "GUARD-HINT-AC04": "a6e4d0115cd65f93b92acb2195d757af97f1c5b7abce9404cf063db62fe7b177",
+      "GUARD-HINT-AC05": "bb51a78d54455824ab0a14a84d3a8e87ed789f4e23bdd8b2ce9dd287f68e195e"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -409,6 +430,24 @@
       "by": "specone",
       "note": "Owner decision, round 6 (review F15): AC03's decoded text also removes PowerShell backtick escapes in a PowerShell call and its nested iex strings (fail closed).",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-29T00:45:27Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-29T00:45:38Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
       "forced": false
     }
   ],

@@ -127,6 +127,8 @@ class IcaseEarlierAC03Test(gaps.TempProject):
             ("Bash", "export MY_git_icase_pathspecs_X=; git checkout HEAD~1 -- docs"),
             ("PowerShell", "$env:GIT_ICASE_PATHSPECS='1'; git checkout HEAD~1 -- SPECS"),
             ("PowerShell", "Set-Item env:git_icase_pathspecs 1; git checkout HEAD~1 -- SPECS"),
+            # Review F15: a PowerShell backtick is dropped and the next letter kept.
+            ("PowerShell", "$env:GIT_ICASE_PATH`SPECS='1'; git checkout HEAD~1 -- SPECS"),
         ):
             with self.subTest(tool=tool, command=command):
                 got = gaps.reason(gaps.call(tool, self.cwd, command=command))
@@ -156,6 +158,9 @@ class IcaseEarlierAC03Test(gaps.TempProject):
             ("Bash", 'export GIT_ICASE_PATHSPECS=1; echo "$(git checkout HEAD~1 -- SPECS)"'),
             ("Bash", "export GIT_ICASE_PATHSPECS=1; eval 'git checkout HEAD~1 -- SPECS'"),
             ("PowerShell", "$env:GIT_ICASE_PATHSPECS='1'; iex 'git checkout HEAD~1 -- SPECS'"),
+            # Review F15: backtick escapes, also `t (a tab escape: keep the letter).
+            ("PowerShell", "$env:GIT_ICASE_PATH`SPECS='1'; iex 'git checkout HEAD~1 -- SPECS'"),
+            ("PowerShell", "$env:GIT_ICASE_PA`THSPECS='1'; iex 'git checkout HEAD~1 -- SPECS'"),
         ):
             with self.subTest(tool=tool, command=command):
                 got = gaps.reason(gaps.call(tool, self.cwd, command=command))
@@ -179,6 +184,9 @@ class PowerShellUnclearHashAC05Test(unittest.TestCase):
             f"$x = 1 +# '\nWrite-Output a#'\n'; {RUN}",
             # Review F11: a `#>` with no open `<#` block counts as an unclear `#`.
             f"$x = 1 +#> '\n0; {RUN}\n#'",
+            # Review F12/F14: a `<#` inside a string opens no block.
+            "$a = '<#'; $x = 1 +# '\n0; iex ('spec'+'one approve X')\n#'",
+            "$a = \"<#\"; $x = 1 +# '\n0; iex ('spec'+'one approve X')\n#'",
         ):
             with self.subTest(command=command):
                 self.assertIn(HUMAN, reason(ps(command)))
