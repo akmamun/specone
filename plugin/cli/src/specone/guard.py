@@ -156,8 +156,32 @@ def _real(path: str) -> str:
     if len(path) > MAX_KEPT_PATH:
         return os.path.realpath(path)
     if path not in work.real:
-        work.real[path] = os.path.realpath(path)
+        slashes = path.replace("\\", "/") if WINDOWS else path
+        if posixpath.normpath(slashes) != slashes:  # `..`, `.` or `//`: only the real lookup
+            work.real[path] = os.path.realpath(path)
+            return work.real[path]
+        work.real[path] = _below_missing(path, work) or os.path.realpath(path)
+        at, real = path, work.real[path]
+        for _ in range(MAX_PARENTS):  # it and its near parents that do not exist
+            if at in work.missing or os.path.lexists(at):
+                break
+            work.missing.add(at)
+            work.real[at] = real
+            at, real = os.path.dirname(at), os.path.dirname(real)
     return work.real[path]
+
+
+def _below_missing(path: str, work: FolderWork) -> str | None:
+    """The real path when a near parent is known not to exist: no link can be below it."""
+    parent, names = path, []
+    for _ in range(MAX_PARENTS):
+        parent, name = os.path.split(parent)
+        if not name:
+            return None
+        names.append(name)
+        if parent in work.missing:
+            return os.path.normpath(os.path.join(work.real[parent], *reversed(names)))
+    return None
 
 
 def _realpath(path: str, cwd: str = "") -> str | None:
@@ -3729,6 +3753,7 @@ def _link_made(words: list[str], cwd: str) -> tuple[str, str] | None:
 MAX_FOLDER_STEPS = 500_000
 MAX_CHECK_SECONDS = 6.0  # the hook's own limit is 10 s; past that the call would go through
 MAX_HOOK_SECONDS = 7.0  # then `hook_process` refuses, whatever the check is doing
+MAX_PARENTS = 6  # parents looked at for one that does not exist
 MAX_KEPT_PATH = 4096  # a longer path is not kept, so the memory stays small
 TARGET_STEPS = 16  # the least one target costs, so many short names end too (audit N-1)
 
@@ -3751,6 +3776,7 @@ class FolderWork:
     hooks: dict[str, bool] = dataclasses.field(default_factory=dict)  # `_holds_hook` by path
     patch_left: int = dataclasses.field(default_factory=lambda: MAX_PATCHES)
     real: dict[str, str] = dataclasses.field(default_factory=dict)  # `_real` by path
+    missing: set[str] = dataclasses.field(default_factory=set)  # paths of `real` not there
     began: float = dataclasses.field(default_factory=time.monotonic)
 
     def spend(self, steps: int) -> None:

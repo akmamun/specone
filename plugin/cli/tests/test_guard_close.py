@@ -13,9 +13,11 @@ import sys
 import unittest
 from pathlib import Path
 from time import process_time
+from typing import Any
 from unittest import mock
 
 from specone import guard
+from tests import OWN_LIMIT
 from tests.speed import assert_linear, untraced
 from tests.test_guard_self import REPO, SELF_REASON, call, reason, specone_hook
 from tests.test_guard_self_audit import LAUNCHER, PROOF, STATE, AuditCase
@@ -325,6 +327,25 @@ class PatchesAC04Test(CloseCase):
         (Path(self.cwd) / ".gemini/settings.json").write_text("{}", encoding="utf-8")
         self.check("", f"git apply <<'EOF'\n{patch}EOF\n")
 
+    def own_limit(self) -> Any:
+        """The guard's real time limit; `tests/__init__.py` lifts it for the other tests."""
+        return mock.patch.object(guard, "MAX_CHECK_SECONDS", OWN_LIMIT)
+
+    def test_GUARD_CLOSE_AC04_what_is_below_a_missing_folder_is_not_looked_up(self) -> None:
+        with mock.patch("os.path.realpath", wraps=os.path.realpath) as real:
+            self.check("", "(cd packages/web && cp a b)\n" * 160)
+        self.assertLess(real.call_count, 60)
+        root = Path(self.cwd)
+        (root / "real").mkdir()
+        try:
+            (root / "gone").symlink_to("later")  # a link to a missing folder is still a link
+            (root / "real/way").symlink_to("../specs/features/demo")
+        except OSError:
+            self.skipTest("no symlinks here")
+        self.check(
+            PROOF, "cp gone/a x; cp a real/way/state.json", "cp nope/a x; cp a nope/../" + STATE
+        )
+
     def test_GUARD_CLOSE_AC04_a_deep_folder_costs_its_depth(self) -> None:
         # review: the hook's time limit must not run out
         deep = "cd /" + "a/" * 15_000
@@ -333,7 +354,7 @@ class PatchesAC04Test(CloseCase):
             f"{deep} && " + "cd . && " * 3_000 + "git apply ok.patch",
         ):
             begin = process_time()
-            with untraced():
+            with untraced(), self.own_limit():
                 self.check(COMPLEX, command)
             self.assertLess(process_time() - begin, 10)
 
@@ -343,7 +364,7 @@ class PatchesAC04Test(CloseCase):
             text = "".join(f"Index: d{at}x{n}/e{n}/f{n}\n" for n in range(35_000))
             (Path(self.cwd) / f"p{at}.patch").write_text(text, encoding="utf-8")
         begin = process_time()
-        with untraced():
+        with untraced(), self.own_limit():
             self.judge("git apply " + " ".join(f"p{at}.patch" for at in range(8)))
         self.assertLess(process_time() - begin, 10)
 
@@ -351,7 +372,8 @@ class PatchesAC04Test(CloseCase):
         # Windows CI: past the hook's limit the call would go through, so refuse before it
         hooks = json.loads((REPO / "plugin/hooks/hooks.json").read_text(encoding="utf-8"))
         limit = hooks["hooks"]["PreToolUse"][0]["hooks"][0]["timeout"]
-        self.assertLessEqual(guard.MAX_CHECK_SECONDS, limit - 3)
+        self.assertLess(OWN_LIMIT, guard.MAX_HOOK_SECONDS)
+        self.assertLessEqual(guard.MAX_HOOK_SECONDS, limit - 3)
         self.check("", "cp a b")
         with mock.patch.object(guard, "MAX_CHECK_SECONDS", -1.0):
             self.check(COMPLEX, "cp a b", "git apply ok.patch")
@@ -414,7 +436,7 @@ class PatchesAC04Test(CloseCase):
             ("a,{b", ["a", "{b"]),
         ):
             self.assertEqual(guard._glob_list(value), parts)
-        assert_linear(self, guard._glob_list, lambda n: "," * n, 50_000, process_time)
+        assert_linear(self, guard._glob_list, lambda n: "," * n, 200_000, process_time)
 
     def test_GUARD_CLOSE_AC04_a_path_is_looked_up_once_per_call(self) -> None:
         with mock.patch("os.path.realpath", wraps=os.path.realpath) as real:

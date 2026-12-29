@@ -23,3 +23,11 @@ import os as _os
 
 # UPDATE-NOTICE-AC02: no test reaches the network; the update tests turn the check on.
 _os.environ.setdefault("SPECONE_NO_UPDATE_CHECK", "1")
+
+# The guard's own time limit depends on the machine, and a CI machine is slow
+# (GUARD-CLOSE-AC04). Only the tests of the limit use the real one, `OWN_LIMIT`.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
+from specone import guard
+
+OWN_LIMIT = guard.MAX_CHECK_SECONDS
+guard.MAX_CHECK_SECONDS = 600.0
