@@ -1,29 +1,9 @@
 {
   "schema_version": 1,
   "id": "UPDATE-NOTICE",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-26T01:06:31Z",
-    "hash": "49b176fbc73d725157941f56e336a32f0243404de9cae0b5ac7321a8b1fb1201",
-    "ac_hashes": {
-      "UPDATE-NOTICE-AC01": "b99a540d16ffff5b885573c7e01b7ee66e07aae3280537d0e50490db420cd677",
-      "UPDATE-NOTICE-AC02": "a6118dda9a7f0fd2737faf4ec0a54e9e0b99b70917fb9ccbabf4e112cd4a0786",
-      "UPDATE-NOTICE-AC03": "2feffe0d6a01276519b679303e78b8ca439b63da1824f1cf29c4c1d82237391a",
-      "UPDATE-NOTICE-AC04": "91e97aaa06b539628f3ccee3255d62cf9218c38f95cd34dafb35666c4f7204af"
-    },
-    "hash_version": 2,
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -886,12 +866,30 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-29T10:14:54Z",
+      "by": "specone",
+      "note": "v0.34: a check that fails on 3 days is shown in one line with its cause (new AC05), a failed check is retried after 4 hours, and the notice names specone upgrade (UPGRADE-CMD)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-29T10:14:54Z",
+      "by": "specone",
+      "note": "v0.34: a check that fails on 3 days is shown in one line with its cause (new AC05), a failed check is retried after 4 hours, and the notice names specone upgrade (UPGRADE-CMD)",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
     "UPDATE-NOTICE-AC01": "b99a540d16ffff5b885573c7e01b7ee66e07aae3280537d0e50490db420cd677",
     "UPDATE-NOTICE-AC02": "a6118dda9a7f0fd2737faf4ec0a54e9e0b99b70917fb9ccbabf4e112cd4a0786",
-    "UPDATE-NOTICE-AC03": "e992624eade72c0b95eec6b1ddff9fefa659604665620be89c8423fc018860ce",
+    "UPDATE-NOTICE-AC03": "2feffe0d6a01276519b679303e78b8ca439b63da1824f1cf29c4c1d82237391a",
     "UPDATE-NOTICE-AC04": "91e97aaa06b539628f3ccee3255d62cf9218c38f95cd34dafb35666c4f7204af"
   },
   "last_review": {
