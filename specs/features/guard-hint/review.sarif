@@ -1139,7 +1139,8 @@
         },
         {
           "ruleId": "security/icase-decoded-name-in-rollback-part",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The decoded-text PATHSPECS check runs on a part only after that part is checked, so a split name in the rollback command itself is missed: env GIT_ICASE_PATH``SPECS=1 git checkout HEAD~1 -- SPECS is allowed while env sets GIT_ICASE_PATHSPECS (fail open, CWE-184; found by the spec sync, reproduced with hook_main)."
           },
@@ -1168,11 +1169,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T03:12:20Z",
             "seen_commit": "b6fcbe194c0be8be4c211c799d41dbe64c7f44e1",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T03:16:09Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "1f53953d63108494f7642426c8ba127edc3d11ec",
+              "at": "2026-12-29T03:16:09Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "be9d7f87ff30bc9e8f3c24da23e7e6cfd77f0487a5ae5d4fbaf933a3a8e463a8"
@@ -1183,13 +1189,13 @@
       "properties": {
         "spec_id": "GUARD-HINT",
         "last_review": {
-          "commit": "b6fcbe194c0be8be4c211c799d41dbe64c7f44e1",
-          "spec_sha256": "f4dcfddf856ed776cbe7a23e512b15e17396b23822ccfd334dd10aa90b531230",
+          "commit": "1f53953d63108494f7642426c8ba127edc3d11ec",
+          "spec_sha256": "8b194568eac24071ec0dbc2b3ab11397d638fff441f9f44d7bb427e8bb6aa5aa",
           "ac_sha256": "58e5536838d2a4681cd12526d295e3c194c3919ce27a1ff6d151b98826d941ec",
-          "at": "2026-12-29T03:12:19Z",
+          "at": "2026-12-29T03:16:09Z",
           "lenses": {
-            "spec-compliance": "b6fcbe194c0be8be4c211c799d41dbe64c7f44e1",
-            "security": "b6fcbe194c0be8be4c211c799d41dbe64c7f44e1"
+            "spec-compliance": "1f53953d63108494f7642426c8ba127edc3d11ec",
+            "security": "1f53953d63108494f7642426c8ba127edc3d11ec"
           },
           "base_from": "last_review",
           "dirty_lenses": []
