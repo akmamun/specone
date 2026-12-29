@@ -212,6 +212,27 @@ git commit -m "chore: add specone"
 - An edited skill copy: `specone init --replace-skills` backs it up and
   places the new one ([troubleshooting](troubleshooting.md)).
 
+## Update check fails
+
+When the check for a new release failed on 3 days, `specone next` shows one
+line with the cause, at most one day a week:
+
+- **Certificate problem:** Python cannot check GitHub's certificate. On macOS
+  with Python from python.org, open the folder `/Applications/Python 3.x`
+  (your version) and run `Install Certificates.command` once. Behind a
+  company proxy with its own certificate, set `SSL_CERT_FILE` to your
+  company's certificate file.
+- **Network problem:** no connection to `api.github.com`, or a slow one. Behind
+  a proxy, set `HTTPS_PROXY`.
+- **GitHub limit:** GitHub refused the request for now. specone asks again
+  after 4 hours.
+- **Other problem:** GitHub's answer could not be read. If it stays, look for
+  a new release at
+  [the releases page](https://github.com/visieai/specone/releases).
+
+To turn the check off, set `SPECONE_NO_UPDATE_CHECK=1` or
+`[updates] check = false` in `.specone/config.toml`.
+
 ## Remove
 
 - **Claude Code plugin:** `claude plugin uninstall specone@specone`, then

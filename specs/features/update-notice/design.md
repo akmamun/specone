@@ -43,7 +43,7 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for the retry, the causes, the failed days and the texts (covers: UPDATE-NOTICE-AC01, UPDATE-NOTICE-AC02, UPDATE-NOTICE-AC03, UPDATE-NOTICE-AC04, UPDATE-NOTICE-AC05)
-- [ ] 1.2 Causes, cache fields and the failure line (covers: UPDATE-NOTICE-AC01, UPDATE-NOTICE-AC02, UPDATE-NOTICE-AC03, UPDATE-NOTICE-AC05; reuse: latest_release (plugin/cli/src/specone/update.py:123))
-- [ ] 1.3 Notice names `specone upgrade` (covers: UPDATE-NOTICE-AC04; reuse: in_plugin (plugin/cli/src/specone/update.py:158))
-- [ ] 1.4 Schema and docs (covers: UPDATE-NOTICE-AC05; reuse: the `update` text (docs/cli-json.md:979))
+- [x] 1.1 Write failing tests for the retry, the causes, the failed days and the texts (covers: UPDATE-NOTICE-AC01, UPDATE-NOTICE-AC02, UPDATE-NOTICE-AC03, UPDATE-NOTICE-AC04, UPDATE-NOTICE-AC05)
+- [x] 1.2 Causes, cache fields and the failure line (covers: UPDATE-NOTICE-AC01, UPDATE-NOTICE-AC02, UPDATE-NOTICE-AC03, UPDATE-NOTICE-AC05; reuse: latest_release (plugin/cli/src/specone/update.py:123))
+- [x] 1.3 Notice names `specone upgrade` (covers: UPDATE-NOTICE-AC04; reuse: in_plugin (plugin/cli/src/specone/update.py:158))
+- [x] 1.4 Schema and docs (covers: UPDATE-NOTICE-AC05; reuse: the `update` text (docs/cli-json.md:979))

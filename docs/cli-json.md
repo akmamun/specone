@@ -978,8 +978,12 @@ nothing to do.
 
 `update` (UPDATE-NOTICE) is null, or `{current, latest, text}` when a newer
 specone release is out: `specone next` asks GitHub at most once a day (2-second
-timeout, no project or user data, silent on any failure; off with
-`SPECONE_NO_UPDATE_CHECK=1`, in CI, or `[updates] check = false`). The text
+timeout, no project or user data; off with
+`SPECONE_NO_UPDATE_CHECK=1`, in CI, or `[updates] check = false`). A failed
+check is silent and tried again after 4 hours. When checks failed on 3 or more
+days with no success in between, `update` has `check_failed` (`certificate`,
+`network`, `github-limit` or `other`), its `latest` is the running version and
+its `text` says so, on one day a week. The text
 output shows `text` as one line directly above the next step; no other field
 changes.
 

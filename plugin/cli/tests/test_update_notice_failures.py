@@ -208,8 +208,9 @@ class HowAC04Test(UpdateCase):
         self.assertEqual(self.how(self.PLUGIN), "`.specone/bin/specone upgrade`")
 
     def test_UPDATE_NOTICE_AC04_project_copy_names_the_launcher(self) -> None:
-        self.launcher("relative")
         where = self.root / "tools" / "specone" / "plugin" / "cli" / "src" / "specone"
+        self.assertEqual(self.how(where), "`specone upgrade`")  # no launcher to run
+        self.launcher("relative")
         self.assertEqual(self.how(where), "`.specone/bin/specone upgrade`")
 
     def test_UPDATE_NOTICE_AC04_other_installs_name_the_command(self) -> None:

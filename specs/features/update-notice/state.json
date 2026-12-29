@@ -510,6 +510,40 @@
       "move_index": 40,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=UPDATE-NOTICE",
+      "command_sha256": "53e34681385ac498ce314c2b6017a3336b12244620242f228ebed08dad641f0c",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "36e43e14a526b6ff31aefe31363b938a375efd25",
+      "dirty": false,
+      "duration_s": 8.133,
+      "started_at": "2026-12-29T10:30:48Z",
+      "output_tail": "cone upgrade`\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`uv tool install --force \"git+https://gith[113 chars].md)' != '`specone upgrade`'\n- `uv tool install --force \"git+https://github.com/visieai/specone.git@v99.0.0#subdirectory=plugin/cli\"`, then `specone init` (pipx and `@dist`: docs/install.md)\n+ `specone upgrade`\n\n\n======================================================================\nFAIL: test_UPDATE_NOTICE_AC04_plugin_found_like_init_finds_it (tests.test_update_notice_failures.HowAC04Test.test_UPDATE_NOTICE_AC04_plugin_found_like_init_finds_it)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_update_notice_failures.py\", line 230, in test_UPDATE_NOTICE_AC04_plugin_found_like_init_finds_it\n    self.assertEqual(self.how(where), self.CLAUDE)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`cla[153 chars]it` (pinned `#dist-v...` install: `claude plug[94 chars]st`)' != '`cla[153 chars]it` (docs/install.md)'\n- `claude plugin marketplace update specone`, then `claude plugin update specone@specone` (`--scope project` for a project install), restart, then `/specone:init` (pinned `#dist-v...` install: `claude plugin marketplace remove specone`, then `/plugin install specone --marketplace visieai/specone#dist`)\n+ `claude plugin marketplace update specone`, then `claude plugin update specone@specone` (`--scope project` for a project install), restart, then `/specone:init` (docs/install.md)\n\n\n======================================================================\nFAIL: test_UPDATE_NOTICE_AC04_plugin_names_the_launcher_only_when_it_runs_it (tests.test_update_notice_failures.HowAC04Test.test_UPDATE_NOTICE_AC04_plugin_names_the_launcher_only_when_it_runs_it)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_update_notice_failures.py\", line 204, in test_UPDATE_NOTICE_AC04_plugin_names_the_launcher_only_when_it_runs_it\n    self.assertEqual(self.how(self.PLUGIN), self.CLAUDE)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`cla[153 chars]it` (pinned `#dist-v...` install: `claude plug[94 chars]st`)' != '`cla[153 chars]it` (docs/install.md)'\n- `claude plugin marketplace update specone`, then `claude plugin update specone@specone` (`--scope project` for a project install), restart, then `/specone:init` (pinned `#dist-v...` install: `claude plugin marketplace remove specone`, then `/plugin install specone --marketplace visieai/specone#dist`)\n+ `claude plugin marketplace update specone`, then `claude plugin update specone@specone` (`--scope project` for a project install), restart, then `/specone:init` (docs/install.md)\n\n\n======================================================================\nFAIL: test_UPDATE_NOTICE_AC04_project_copy_names_the_launcher (tests.test_update_notice_failures.HowAC04Test.test_UPDATE_NOTICE_AC04_project_copy_names_the_launcher)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_update_notice_failures.py\", line 213, in test_UPDATE_NOTICE_AC04_project_copy_names_the_launcher\n    self.assertEqual(self.how(where), \"`.specone/bin/specone upgrade`\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`uv tool install --force \"git+https://gith[113 chars].md)' != '`.specone/bin/specone upgrade`'\n- `uv tool install --force \"git+https://github.com/visieai/specone.git@v99.0.0#subdirectory=plugin/cli\"`, then `specone init` (pipx and `@dist`: docs/install.md)\n+ `.specone/bin/specone upgrade`\n\n\n----------------------------------------------------------------------\nRan 13 tests in 1.585s\n\nFAILED (failures=7, errors=24)\nFAILED: 2 of 4 modules failed (4 modules, 54 tests, 5 workers (load 17.6 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 46,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPDATE-NOTICE",
+      "command_sha256": "53e34681385ac498ce314c2b6017a3336b12244620242f228ebed08dad641f0c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "36e43e14a526b6ff31aefe31363b938a375efd25",
+      "dirty": true,
+      "duration_s": 3.09,
+      "started_at": "2026-12-29T10:32:03Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPDATE-NOTICE\"\nOK: 4 modules, 54 tests, 5 workers (load 22.1 on 10 CPUs)\n",
+      "move_index": 46,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
