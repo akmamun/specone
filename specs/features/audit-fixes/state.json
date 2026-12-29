@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-FIXES",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -395,11 +395,20 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-29T11:24:10Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "f71cf28621fceecb2c80946e634c2a35c9f19b75",
-    "at": "2026-12-29T11:15:13Z"
+    "commit": "89c2508c6896d55671de28bf75de47719d1097ba",
+    "at": "2026-12-29T11:24:02Z"
   },
   "last_sync": {
     "commit": "bf76b043ef5cf01f37e8531056c1daf19718dbe8",

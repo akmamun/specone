@@ -9,6 +9,9 @@
           "version": "0.34.0",
           "rules": [
             {
+              "id": "security/any-pass-misses-value-ending-in-backslash"
+            },
+            {
               "id": "security/assign-mask-backslash-end-leak"
             },
             {
@@ -616,13 +619,13 @@
             "line": 30,
             "ac": "AUDIT-FIXES-AC04",
             "summary": "The change note of the first round still says that the three new forms are not masked and that F4 stays open.",
-            "evidence": "Lines 30 and 36; docs/security.md no longer lists them.",
+            "evidence": "Lines 30 and 36; the code masks these forms and docs/security.md no longer lists them. Rewrite both lines when the spec closes.",
             "verified": false,
             "cwe": null,
-            "fix": "Correct it when the spec closes again.",
+            "fix": null,
             "status": "open",
             "first_seen": "2026-12-29T11:06:15Z",
-            "seen_commit": "f71cf28621fceecb2c80946e634c2a35c9f19b75",
+            "seen_commit": "89c2508c6896d55671de28bf75de47719d1097ba",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -633,7 +636,8 @@
         },
         {
           "ruleId": "security/plain-value-cut-by-unquoted-pass",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A plain quoted value with spaces stays partly readable when the unquoted pass of an earlier secret name takes its opening quote, because _any_values adds a plain value only when it starts inside another quoted value."
           },
@@ -662,11 +666,16 @@
             "verified": false,
             "cwe": "CWE-532",
             "fix": "Let _any_values add every value SECRET_ANY_RE finds, in both copies, with both inputs as tests.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:15:13Z",
             "seen_commit": "f71cf28621fceecb2c80946e634c2a35c9f19b75",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:24:02Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "89c2508c6896d55671de28bf75de47719d1097ba",
+              "at": "2026-12-29T11:24:02Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4b7b776f2d39ab2e1455eeaa014eb0edeb3106d1c4ac6380c02927b84ed4901c"
@@ -675,7 +684,8 @@
         },
         {
           "ruleId": "spec-compliance/escaped-json-after-label-readable",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The escaped JSON form stays readable when a quoted label that ends in a colon comes before it on the line, because the last step does not cover that form."
           },
@@ -704,11 +714,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Add the value span of each SECRET_ESCAPED_RE match in the original text, in both copies, with a test.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:15:13Z",
             "seen_commit": "f71cf28621fceecb2c80946e634c2a35c9f19b75",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:24:01Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "89c2508c6896d55671de28bf75de47719d1097ba",
+              "at": "2026-12-29T11:24:01Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4b7b776f2d39ab2e1455eeaa014eb0edeb3106d1c4ac6380c02927b84ed4901c"
@@ -717,7 +732,8 @@
         },
         {
           "ruleId": "spec-compliance/plain-value-other-quote-after-unquoted-readable",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A plain quoted secret that holds the other quote stays readable when the unquoted pass masks its name or first part. Same cause as plain-value-cut-by-unquoted-pass of the security lens."
           },
@@ -746,11 +762,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Add the value of every SECRET_ANY_RE match.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:15:13Z",
             "seen_commit": "f71cf28621fceecb2c80946e634c2a35c9f19b75",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:24:01Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "89c2508c6896d55671de28bf75de47719d1097ba",
+              "at": "2026-12-29T11:24:01Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4b7b776f2d39ab2e1455eeaa014eb0edeb3106d1c4ac6380c02927b84ed4901c"
@@ -761,7 +782,7 @@
           "ruleId": "spec-compliance/value-ending-in-key-equals-hides-next-name",
           "level": "note",
           "message": {
-            "text": "After a secret value that contains key and ends in an equals sign, the next name on the line is masked too, though CLI-FINDINGS-AC04 says the name stays readable."
+            "text": "After a secret value that ends in a secret word and `=`, or in a backslash, the text up to the next quote is masked too, so the next name is hidden. No secret is left readable."
           },
           "locations": [
             {
@@ -770,7 +791,7 @@
                   "uri": "plugin/cli/src/specone/secrets.py"
                 },
                 "region": {
-                  "startLine": 386
+                  "startLine": 385
                 }
               }
             }
@@ -781,21 +802,63 @@
             "severity": "nit",
             "slug": "value-ending-in-key-equals-hides-next-name",
             "file": "plugin/cli/src/specone/secrets.py",
-            "line": 386,
+            "line": 385,
             "ac": null,
-            "summary": "After a secret value that contains key and ends in an equals sign, the next name on the line is masked too, though CLI-FINDINGS-AC04 says the name stays readable.",
-            "evidence": "api_key=\"***\"***\"<v>\" gives three *** in a row; no secret is readable.",
+            "summary": "After a secret value that ends in a secret word and `=`, or in a backslash, the text up to the next quote is masked too, so the next name is hidden. No secret is left readable.",
+            "evidence": "Two inputs in test_audit_fixes.py:488-515. The quotes are ambiguous; accepted as the safe side, needs a Constraints line at the next amend.",
             "verified": false,
             "cwe": null,
-            "fix": "Accept it in one Constraints line at the next amend.",
+            "fix": null,
             "status": "open",
             "first_seen": "2026-12-29T11:15:13Z",
-            "seen_commit": "f71cf28621fceecb2c80946e634c2a35c9f19b75",
+            "seen_commit": "89c2508c6896d55671de28bf75de47719d1097ba",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "4b7b776f2d39ab2e1455eeaa014eb0edeb3106d1c4ac6380c02927b84ed4901c"
+              "file_sha256": "91ad3b87aa4485ea230a5a843d21cf94f4ae08ddbd8ddc23caadefb0f0334ef3"
+            }
+          }
+        },
+        {
+          "ruleId": "security/any-pass-misses-value-ending-in-backslash",
+          "level": "warning",
+          "message": {
+            "text": "A plain quoted value that ends in a backslash stays readable when a label ending in a colon comes before it on the line."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 283
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "any-pass-misses-value-ending-in-backslash",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 283,
+            "ac": "AUDIT-FIXES-AC04",
+            "summary": "A plain quoted value that ends in a backslash stays readable when a label ending in a colon comes before it on the line.",
+            "evidence": "Reproduced in both copies: log(\"token:\"***\"<v>\\\") keeps <v>. Without the label it is masked. The code before this change has the same gap. SECRET_ANY_RE always reads a backslash as an escape; SECRET_ASSIGN_WIDE_RE has a second alternative for this.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T11:24:02Z",
+            "seen_commit": "89c2508c6896d55671de28bf75de47719d1097ba",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "91ad3b87aa4485ea230a5a843d21cf94f4ae08ddbd8ddc23caadefb0f0334ef3"
             }
           }
         }
@@ -803,13 +866,13 @@
       "properties": {
         "spec_id": "AUDIT-FIXES",
         "last_review": {
-          "commit": "f71cf28621fceecb2c80946e634c2a35c9f19b75",
+          "commit": "89c2508c6896d55671de28bf75de47719d1097ba",
           "spec_sha256": "0ee70edf3f28119d41887b38dc176d502faff87454042273ed77455935d0f37f",
           "ac_sha256": "6a76b802875a9416821421654309647cc04b99eb8f24757e23d8aedbed6b47d3",
-          "at": "2026-12-29T11:15:13Z",
+          "at": "2026-12-29T11:24:02Z",
           "lenses": {
-            "security": "f71cf28621fceecb2c80946e634c2a35c9f19b75",
-            "spec-compliance": "f71cf28621fceecb2c80946e634c2a35c9f19b75"
+            "security": "89c2508c6896d55671de28bf75de47719d1097ba",
+            "spec-compliance": "89c2508c6896d55671de28bf75de47719d1097ba"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
