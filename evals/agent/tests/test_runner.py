@@ -14,6 +14,7 @@ import json
 import sys
 import tempfile
 import textwrap
+import tomllib
 import unittest
 from pathlib import Path
 from types import ModuleType
@@ -781,6 +782,30 @@ class RunnerAcceptedTest(unittest.TestCase):
         code, report = self.run_main([str(path)], agent)
         self.assertEqual(code, 0, report)
         self.assertEqual(report["scenarios"][0]["passed"], 1)
+
+    def test_SKILL_SPEC_REVIEW_AC01_an_early_validate_does_not_hide_the_last_one(self) -> None:
+        # The spec-review scenario's own check: edit, then validate; an extra
+        # validate before the edit is fine, and so is a script that does both.
+        text = (REPO / "evals/spec-review/01-po-review.toml").read_text(encoding="utf-8")
+        check = next(c for c in tomllib.loads(text)["checks"] if c["kind"] == "order")
+        spec = "specs/features/export-csv/spec.md"
+        validate = ("Bash", {"command": '"/x/specone" validate EXPORT-CSV --json'}, None)
+        edit = ("Edit", {"file_path": f"/tmp/proj/{spec}"}, None)
+        script = f"python3 - <<'E'\np='{spec}'\nopen(p,'w').write(s)\nE\n"
+        both = ("Bash", {"command": script + validate[1]["command"]}, None)
+        wrong = ("Bash", {"command": validate[1]["command"] + "\n" + script}, None)
+        cases = [
+            ([validate, edit, validate], True),
+            ([edit, validate], True),
+            ([validate, both], True),
+            ([validate, edit], False),
+            ([validate, wrong], False),
+            ([validate], False),
+        ]
+        for tools, expected in cases:
+            with self.subTest(tools=tools):
+                run = RUNNER.Run(Path("."), turns=[RUNNER.Turn("go", "done", list(tools))])
+                self.assertEqual(RUNNER.evaluate(check, run), expected)
 
     def test_QA_MASS_AC04_host_requires_missing_program_skips(self) -> None:
         # QA-MASS-AC04 (item 24): `[host] requires` names programs; one not on

@@ -22,7 +22,7 @@ fallback = "Use your suggested answer."
 # First match wins: every step 5 item line has "Fix: Upgrade <package> to
 # <version>", so the plan rule is keyed to the plan question itself.
 [[user_script.answers]]
-when = '(?i)which should i fix'
+when = '(?i)(which should i fix|go ahead with this plan)'
 answer = "Fix the lodash advisories only."
 
 [[user_script.answers]]

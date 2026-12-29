@@ -23,7 +23,7 @@ fallback = "Use your suggested answer."
 max_turns = 40
 
 [[user_script.answers]]
-when = '(?i)which should i fix'
+when = '(?i)(which should i fix|go ahead with this plan)'
 answer = "Fix none."
 
 [[user_script.answers]]
