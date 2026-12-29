@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SELF",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -641,6 +641,23 @@
       "move_index": 45,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0ca5d8c5d6913ec6cbc9f45c42f580783f1620b7",
+      "dirty": false,
+      "duration_s": 23.938,
+      "started_at": "2026-12-29T10:24:14Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SELF\"\nOK: 5 modules, 139 tests, 5 workers (load 11.0 on 10 CPUs)\n",
+      "move_index": 45,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -1047,6 +1064,15 @@
       "by": "specone",
       "note": "third round: clear copies by a strict allowlist",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T10:24:39Z",
+      "by": "specone",
+      "note": "green, strict allowlist",
+      "rework": false,
       "forced": false
     }
   ],
