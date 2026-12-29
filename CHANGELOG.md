@@ -25,6 +25,11 @@ The detailed log of how 0.1.0 was built is in
   tools: writes to proof files and reads of secret files are refused (best
   effort). `docs/install.md` and `docs/security.md` list, per tool, what is
   checked and what is not (HOST-FILE-TOOLS).
+- When the Codex, Copilot CLI or Gemini CLI guard hook cannot run, it warns
+  and lets the call go on. The Claude Code plugin hook still blocks the
+  call. `specone init` updates an older specone hook in those tools' files
+  in place and warns `guard_hook_local` when the launcher is not in git
+  (HOST-FILE-TOOLS).
 - `specone init --tools codex` writes seven Codex custom agent roles
   (`.codex/agents/specone-<role>.toml`); the Codex skills hand each step to
   its role when delegation is allowed, else run it inline. A repeat run
@@ -66,10 +71,6 @@ The detailed log of how 0.1.0 was built is in
 - A spec's uncommitted record files (`review.sarif`, `pr.md`, change
   notes) no longer mark other specs in the same worktree as dirty, and
   `specone map --fill` never adds files from the specs folder (SHARED-TREE).
-- A guard hook that cannot run now warns and lets the call go on instead of
-  blocking every call; `specone init` updates an older specone hook in
-  place and warns `guard_hook_local` when the launcher is not in git
-  (HOST-FILE-TOOLS).
 - The README is trimmed to at most 1,200 words; details move to the docs site. The site opens on what
   specone is, how to install it and the first command, with a short
   "Get started" menu, previous and next links, callout boxes and a tools
@@ -116,7 +117,7 @@ The detailed log of how 0.1.0 was built is in
   keys, XML elements, `Authorization` headers, passwords in URLs, private
   keys with no end line and secret-named environment variables. A test run
   masks its whole output before it keeps the tail (SECRET-MASK).
-- The built-in secret list grows from 45 to 53 patterns, including
+- The built-in secret list grows from 45 to 55 patterns, including
   `*.env`, `.dev.vars`, `local.settings.json`, Google application default
   credentials and `.codex/auth.json`; allow a harmless file with `!<path>`
   in `[secrets] files` (SECRET-MASK).

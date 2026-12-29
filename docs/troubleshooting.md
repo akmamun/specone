@@ -184,9 +184,11 @@ refusal code says why:
   `skills_duplicated`.
 - In a git repository init warns `tools_ignored` when a `.gitignore` rule
   hides the skills, `.specone` or `AGENTS.md`.
-- When your project already has an `AGENTS.md`, init prints the specone
-  section to add. Keep the line `<!-- specone -->` in it, so a later init
-  knows the section is there.
+- When your project already has an `AGENTS.md`, init adds the specone
+  section at the end and changes nothing else in it. Keep the line
+  `<!-- specone -->`, so a later init knows the section is there. When init
+  cannot change the file safely (for example, it is a link), it prints the
+  section for you to add.
 - A linked skill is specone's own file. To customize one, replace the link
   with a copy first.
 
@@ -235,15 +237,26 @@ First uninstall the plugin or the CLI
 uninstall with `--scope project` inside the project). Then, in the project:
 
 - delete `.specone/` (config, knowledge, launcher, local state and reports);
-- delete the skill folders `.claude/skills/specone-*/` and
-  `.agents/skills/specone-*/`;
+- delete the skill folders `.claude/skills/specone-*/`,
+  `.agents/skills/specone-*/` and `.cline/skills/specone-*/`;
+- delete the Codex role files `.codex/agents/specone-*.toml`, the Copilot
+  CLI hook file `.github/hooks/specone.json` (unless you added hooks of
+  your own to it: then delete only specone's), and the workflows
+  `.github/workflows/specone-audit.yml` and
+  `.github/workflows/specone-check.yml`;
+- in `.codex/hooks.json` and `.gemini/settings.json`, delete only the hook
+  entry whose command has `guard --host`; keep your own hooks and
+  settings. If specone created the file and nothing else is in it, delete
+  it. A hook left behind warns on each call it checks;
 - in `CLAUDE.md` (or `.claude/CLAUDE.md`), delete only the block from
   `<!-- specone:rule -->` to `<!-- /specone:rule -->`; if specone created
   the file, delete it;
-- in an `AGENTS.md` you already had, delete only the `## specone` section;
-  if specone created it, delete it;
+- in an `AGENTS.md` you already had, delete only the `## specone` section
+  (init puts it between `<!-- specone -->` and `<!-- /specone -->`); if
+  specone created the file, delete it;
 - in `.claude/settings.json`, delete only the specone deny rules (the ones
-  that keep secret files out of reach); keep your own settings.
+  that keep secret files out of reach) and, if you do not want it,
+  `promptSuggestionEnabled`; keep your own settings;
 - in `.gitattributes`, delete only the `merge=specone-state` line; if
   specone created the file, delete it; then run
   `git config --local --remove-section merge.specone-state`.

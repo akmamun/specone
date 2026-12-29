@@ -8,11 +8,11 @@ Nothing here changes anything until accepted.
 ## Open now (2026-12-28)
 
 - [2026-12-27-skills-directory-rescan.md](2026-12-27-skills-directory-rescan.md): DRAFT, not sent; only the owner sends it, after the v0.34.0 tag.
-- [2026-12-28-env-regex-and-pathspec.md](2026-12-28-env-regex-and-pathspec.md): proposed for v0.35 (the `process.env\.` false refusal, pathspec magic in a rollback, one source for the agents' secret-rule block).
 
 Accepted (owner, 2026-12-28), built in v0.34:
 
 - [2026-12-28-dist-budget.md](2026-12-28-dist-budget.md): dist size budget raised to 2,400 KB.
+- [2026-12-28-env-regex-and-pathspec.md](2026-12-28-env-regex-and-pathspec.md): items 1 and 2 became GUARD-GAPS-THREE, item 3 became SECRET-RULE-ONE.
 
 Accepted (owner, 2026-12-27), built in v0.34:
 

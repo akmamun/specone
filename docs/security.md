@@ -198,7 +198,7 @@ Known limits:
 - One small Python app; no claim about other languages or large codebases.
 - One run per release. The model is not deterministic, so one run is noisy.
 - Matching is by file and class, not by line.
-- Only the 11 classes above are measured.
+- Only the classes in the two tables above are measured.
 - The benchmark is public, so a prompt could be tuned to it.
 - Dependency precision is not scored: an advisory for another pinned
   package is real OSV data, listed as `not planted`.
@@ -293,8 +293,9 @@ Bench set 1 measured 11 classes and one dependency case on 2026-12-24 (see
 are SQL injection, command injection, code injection with `eval`, path
 traversal, XSS, a broken access check, a hardcoded credential, SSRF, weak
 password hashing, a weak random token, unsafe deserialization and one
-known-vulnerable dependency. Bench set 2 (16 classes) is not measured yet;
-the owner runs it with `make security-bench SET=more`.
+known-vulnerable dependency. Bench set 2 measured 16 more classes on
+2026-12-26; the second table lists them. The owner runs it with
+`make security-bench SET=more`.
 
 ### Not covered
 
