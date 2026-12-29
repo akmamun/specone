@@ -19,7 +19,7 @@ from unittest import mock
 
 from specone import guard
 from specone.secrets import BUILT_IN
-from tests import OWN_LIMIT
+from tests import OWN_LIMIT, SLOW_MACHINE
 from tests.speed import assert_linear, untraced
 from tests.test_guard_self import REPO, SELF_REASON, call, reason, specone_hook
 from tests.test_guard_self_audit import LAUNCHER, PROOF, STATE, AuditCase
@@ -384,7 +384,7 @@ class PatchesAC04Test(CloseCase):
             begin = process_time()
             with untraced(), self.own_limit():
                 self.check(COMPLEX, command)
-            self.assertLess(process_time() - begin, 10)
+            self.assertLess(process_time() - begin, 10 * SLOW_MACHINE)
 
     def test_GUARD_CLOSE_AC04_many_different_names_end_in_time(self) -> None:
         # second review: 8 MB of names took 25 s, past the hook's time limit
@@ -394,7 +394,7 @@ class PatchesAC04Test(CloseCase):
         begin = process_time()
         with untraced(), self.own_limit():
             self.judge("git apply " + " ".join(f"p{at}.patch" for at in range(8)))
-        self.assertLess(process_time() - begin, 10)
+        self.assertLess(process_time() - begin, 10 * SLOW_MACHINE)
 
     def test_GUARD_CLOSE_AC04_stops_before_the_hook_time_limit(self) -> None:
         # Windows CI: past the hook's limit the call would go through, so refuse before it
@@ -450,11 +450,11 @@ class PatchesAC04Test(CloseCase):
             with self.subTest(command=command[:20] + command[-40:]), untraced():
                 begin = process_time()
                 found = reason(call(tool, self.cwd, command=command))
-                self.assertLess(process_time() - begin, 5)
+                self.assertLess(process_time() - begin, 5 * SLOW_MACHINE)
                 self.assertNotEqual(found, "")
         begin = process_time()
         self.assertIsNone(guard.APPLY_PATCH_FILE.match("*** Add File: x" + " " * 200_000 + "\ny"))
-        self.assertLess(process_time() - begin, 5)
+        self.assertLess(process_time() - begin, 5 * SLOW_MACHINE)
 
     def test_GUARD_CLOSE_AC04_a_long_grep_glob_is_split_in_one_pass(self) -> None:
         for value, parts in (

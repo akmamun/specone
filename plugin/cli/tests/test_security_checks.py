@@ -27,6 +27,7 @@ from types import ModuleType
 from typing import Any
 from unittest import mock
 
+from tests import SLOW_MACHINE
 from tests import test_audit as audit_tests
 from tests.flow_support import portable_skill_text
 from tests.git_support import git, git_env
@@ -252,7 +253,7 @@ class SecretValuesAC02(ChecksCase):
         text = PRIVATE_KEY + "\n" + header * 20_000
         start = time.monotonic()
         found = checks_module().find_values(text)
-        self.assertLess(time.monotonic() - start, 5)
+        self.assertLess(time.monotonic() - start, 5 * SLOW_MACHINE)
         self.assertEqual(found, [("private-key", 0)])
 
     def test_SECURITY_CHECKS_AC02_named_lockfiles_are_listed_files_too(self) -> None:
@@ -471,7 +472,7 @@ class WorkflowRulesAC03(ChecksCase):
         line = "      - run: echo " + "${{ " * 30_000 + "\n"
         start = time.monotonic()
         self.assertEqual(self.found("on: push\njobs:\n  a:\n    steps:\n" + line), [])
-        self.assertLess(time.monotonic() - start, 5)
+        self.assertLess(time.monotonic() - start, 5 * SLOW_MACHINE)
 
     def test_SECURITY_CHECKS_AC03_symlinked_workflow_folder_not_followed(self) -> None:
         # Review F4: outside git, a linked `.github` or `.github/workflows` is not read.

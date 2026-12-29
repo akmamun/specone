@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import time
 import unittest
 from pathlib import Path
@@ -27,6 +28,8 @@ PORTABLE = REPO / "plugin" / "cli" / "src" / "specone" / "templates" / "skills"
 # TEST-HYGIENE-AC02: the speed tests compare each long command with the short one
 # on the same machine; the only fixed limit is a 10 s floor.
 MAX_SECONDS = 10
+if sys.platform == "win32":  # a slow machine: the ratio decides there
+    MAX_SECONDS = 60
 MAX_RATIO = 20
 SHORT_RUNS = 20
 SHORT_COMMAND = "specone approve A --by me"

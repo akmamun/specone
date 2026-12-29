@@ -28,7 +28,8 @@ from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from unittest import mock
 
-from tests.speed import SLOW_MACHINE, assert_linear
+from tests import SLOW_MACHINE
+from tests.speed import assert_linear
 from tests.support import run_cli
 
 REPO = Path(__file__).resolve().parents[3]

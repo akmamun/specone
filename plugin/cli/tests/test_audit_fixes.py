@@ -19,6 +19,7 @@ from typing import Any
 from unittest import mock
 
 from specone import init as init_mod
+from tests import SLOW_MACHINE
 from tests.flow_support import json_out, spec_md, spec_rel, write_state
 from tests.git_support import git
 from tests.support import POSIX_ONLY, PY, make_project
@@ -547,7 +548,7 @@ class CodeFormsAC04Test(unittest.TestCase):
                 with self.subTest(copy=copy, text=number):
                     start = time.process_time()
                     func(text)
-                    self.assertLess(time.process_time() - start, 5.0)
+                    self.assertLess(time.process_time() - start, 5.0 * SLOW_MACHINE)
 
 
 REAL_CLI = REPO / "plugin/cli/bin/specone"

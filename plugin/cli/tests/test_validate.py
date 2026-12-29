@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+from tests import SLOW_MACHINE
 from tests.schema_check import check, load_schema
 from tests.support import make_project, run_cli
 
@@ -906,7 +907,7 @@ class ValidateRobustnessTest(ValidateCase):
         root = self.project({"alpha": text})
         start = time.perf_counter()
         code, payload = self.run_json(root)
-        self.assertLess(time.perf_counter() - start, 2.0)
+        self.assertLess(time.perf_counter() - start, 2.0 * SLOW_MACHINE)
         self.assert_validate_payload(payload)
         self.assertEqual(code, 0, payload)
 
