@@ -157,6 +157,12 @@ The detailed log of how 0.1.0 was built is in
   split or escaped; Codex and Copilot get the `!` hint only for one
   simple command, and a successful approve or waive ends with
   `Next: tell your agent "continue <IDs>"` (GUARD-HINT).
+- The guard no longer refuses a Bash call because a search pattern, a `jq`
+  or `yq` filter, a test selector or a commit or pull request text names a
+  secret-like word, when it can read the whole call for sure; heredoc notes
+  may go to absolute and quoted paths; `touch` on a proof file or a guard
+  file is refused. `docs/security.md` lists what stays refused and what to
+  write instead (GUARD-PROSE).
 
 ### Evals
 
