@@ -4,7 +4,7 @@
 - Date: 2026-12-29
 - Spec: `specs/features/guard-self/spec.md`
 - Commit range: f825bfab..HEAD (merge base with `origin/main`; the branch also holds the other v0.34 work)
-- Review: 73 findings; by severity: blocker 2, major 38, minor 30, nit 3; by lens: security 47, spec-compliance 26; open 3, fixed 68, waived 2. Waived: false-positive 0, accepted-risk 2, wont-fix 0.
+- Review: 73 findings; by severity: blocker 2, major 38, minor 30, nit 3; by lens: security 47, spec-compliance 26; open 0, fixed 68, waived 5. Waived: false-positive 0, accepted-risk 5, wont-fix 0.
 
 ## What changed
 
@@ -37,8 +37,8 @@ This note covers the change after the earlier note `2026-12-28-guard-self.md`.
 
 ## Follow-ups
 
-- F72 (major, open): a `cd` in the condition of a `while` loop is followed once, but the shell runs it on every pass. `docs/security.md` lists it as not caught. An open major stops the done step, so it must be fixed or waived by the owner first.
-- F71 (minor, open): an unquoted command as the source of a copy (`cp $(ls) .`) is not caught. `docs/security.md` lists it.
-- F73 (minor, open): a plain copy into a link to another project that has a launcher is refused.
+- F72 (major, waived by the owner): a `cd` in the condition of a `while` loop is followed once, but the shell runs it on every pass. `docs/security.md` lists it as not caught.
+- F71 (minor, waived by the owner): an unquoted command as the source of a copy (`cp $(ls) .`) is not caught. `docs/security.md` lists it.
+- F73 (minor, waived by the owner): a plain copy into a link to another project that has a launcher is refused.
 - Not caught either, from `docs/security.md`: PowerShell's named `-Destination .` and a link more than one folder below the target.
 - Not tested: Windows. No run on Windows is recorded for this change. The Windows junction fix (F70) and the PowerShell forms have unit tests only.
