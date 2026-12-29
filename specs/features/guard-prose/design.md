@@ -11,8 +11,8 @@ None.
 - `split`: one pass over the characters gives simple commands, words (place, unquoted text, first place the shell may change) and redirects. Anything it is not sure of gives None.
 - Options: one `Rules` row of data per program (or per `gh` and `git` subcommand). One generic reader uses all rows. An option that is not in the row makes the call unclear. The jest, vitest, yq, jq, rg, pytest and gh rows were checked against their source or `--help` on 2026-12-29.
 - Stricter than the AC list where a program can still open a file (AC06: in doubt, every word): a `yq` filter with `load`, `eval` or `system` (they need no parenthesis), `$` or a backtick in an `npx` call (older npm hands the words to `sh` in double quotes), an unquoted word that starts with a glob (it may become an option), and a `grep -e` after an operand.
-- AC05: `_text_heredocs` (guard.py:530) keeps its rules. Before them, `_notes_call` writes the new forms as the old plain ones: an accepted target as `notes.md`, the launcher path as `specone`, and `mkdir`, `wc`, `ls` and `git add` taken out when they may stand there.
-- AC07: `_self_targets` (guard.py:2478) gives the files of `touch`, and `WRITE_TOOLS` (guard.py:2864) lists it for wrappers. Not in `_write_targets`, which the `[secrets]` config check also reads: AC07 does not name the config.
+- AC05: `_text_heredocs` (guard.py:628) keeps its rules. Before them, `_notes_call` writes the new forms as the old plain ones: an accepted target as `notes.md`, the launcher path as `specone`, and `mkdir`, `wc`, `ls` and `git add` taken out when they may stand there.
+- AC07: `_self_targets` (guard.py:2606) gives the files of `touch`, and `WRITE_TOOLS` (guard.py:2864) lists it for wrappers. Not in `_write_targets`, which the `[secrets]` config check also reads: AC07 does not name the config.
 - Rejected: exempting words by value (`grep -v .env .env`); teaching `_bash_secret_words` each exemption (scattered cases).
 - Risks: a shell or program version that reads a word in another way. Covered by the AC06 table, a differential test, a fuzz check against the local shells while building, and the attacker review.
 
@@ -44,6 +44,6 @@ None.
 
 - [x] 1.1 Write failing table tests for every AC, all refused examples, the differential and the speed test (covers: GUARD-PROSE-AC01, GUARD-PROSE-AC02, GUARD-PROSE-AC03, GUARD-PROSE-AC04, GUARD-PROSE-AC05, GUARD-PROSE-AC06, GUARD-PROSE-AC07)
 - [x] 1.2 `guard_text.py` and the second check in `named_secret` (covers: GUARD-PROSE-AC01, GUARD-PROSE-AC02, GUARD-PROSE-AC03, GUARD-PROSE-AC04, GUARD-PROSE-AC06; new pattern: a parser that proves or gives None)
-- [x] 1.3 The wider heredoc forms (covers: GUARD-PROSE-AC05; reuse: `_text_heredocs` (plugin/cli/src/specone/guard.py:530))
-- [x] 1.4 `touch` as a write form (covers: GUARD-PROSE-AC07; reuse: `_self_targets` (plugin/cli/src/specone/guard.py:2478))
+- [x] 1.3 The wider heredoc forms (covers: GUARD-PROSE-AC05; reuse: `_text_heredocs` (plugin/cli/src/specone/guard.py:628))
+- [x] 1.4 `touch` as a write form (covers: GUARD-PROSE-AC07; reuse: `_self_targets` (plugin/cli/src/specone/guard.py:2606))
 - [x] 1.5 `docs/security.md`, `ARCHITECTURE.md` and the moved citations (covers: GUARD-PROSE-AC06, GUARD-PROSE-AC07; new pattern: docs only)
