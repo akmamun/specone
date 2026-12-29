@@ -373,6 +373,34 @@ class WorkflowRulesAC03(ChecksCase):
             ],
         )
 
+    def test_SECURITY_CHECKS_AC03_unpinned_uses_in_flow_style_steps(self) -> None:
+        # SECURITY-CHECKS-AC03: a step or job written as `{...}` counts too.
+        rule = "workflow/unpinned-uses"
+        unpinned = (
+            "- {uses: a/b@v1}",
+            "- { name: x, uses: 'a/b@v1' }",
+            '- {"uses": "a/b@v1", with: {ref: x}}',
+            "steps: [{uses: ./local}, {uses: a/b@v1}]",
+            "call: {uses: org/flows/.github/workflows/w.yml@main}",
+            "- {name: x,\n   uses: a/b@v1}",
+        )
+        for text in unpinned:
+            with self.subTest(unpinned=text):
+                self.assertEqual(self.found(text), [(rule, text.count("\n") + 1)])
+        fine = (
+            f"- {{uses: a/b@{SHA}}}",
+            f"- {{name: x,\n   uses: a/b@{SHA}}}",
+            f"- {{uses: docker://alpine@sha256:{DIGEST}, name: x}}",
+            "- {uses: ./local}  # {uses: a/b@v1}",
+            '- {name: "x, uses: a/b@v1"}',
+            "# - {uses: a/b@v1}",
+            "- run: echo '{uses: a/b@v1}'",
+            "- name: this step, uses: a/b@v1",
+        )
+        for text in fine:
+            with self.subTest(fine=text):
+                self.assertEqual(self.found(text), [])
+
     def test_SECURITY_CHECKS_AC03_pr_target_checkout_of_the_head(self) -> None:
         text = PR_TARGET.format(sha=SHA)
         got = [line for rule, line in self.found(text) if rule == "workflow/pr-target-checkout"]

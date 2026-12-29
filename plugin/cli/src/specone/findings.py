@@ -1629,7 +1629,8 @@ def _older_changed(project: Project, spec: Spec, finding: dict[str, Any]) -> str
         return "close" if _no_git_history(project.root) else "unknown"
     if not secrets.COMMIT_RE.fullmatch(commit):
         return "close"
-    args = ["--literal-pathspecs", "diff", "--name-only", "-z", "--relative", commit, "--"]
+    args = ["--literal-pathspecs", "diff", "--name-only", "-z", "--no-renames", "--relative"]
+    args += [commit, "--"]
     if has_file:
         out = secrets.git(project.root, *args, str(rel))
         if out is None:
@@ -2327,6 +2328,9 @@ def _new_file_diff(root: Path, rel: str) -> str:
 def _range_diff(root: Path, base: str, end: str, files: Sequence[str]) -> str | None:
     """Builds the diff of some files between two commits (CLI-FINDINGS-AC05).
 
+    Rename detection is off, whatever the user's `diff.renames`: a moved file
+    shows as its old path's removed lines and its new path's added lines.
+
     Returns:
         The diff text, or None when `git diff` fails.
     """
@@ -2335,6 +2339,7 @@ def _range_diff(root: Path, base: str, end: str, files: Sequence[str]) -> str | 
         "--literal-pathspecs",
         "diff",
         "--no-color",
+        "--no-renames",
         "--no-ext-diff",
         "--no-textconv",
         base,
@@ -2401,6 +2406,7 @@ def _diff_text(root: Path, base: str | None, files: Sequence[str], has_head: boo
             "--literal-pathspecs",
             "diff",
             "--no-color",
+            "--no-renames",  # as `_range_diff`
             "--no-ext-diff",
             "--no-textconv",
             "--src-prefix=a/",
@@ -2526,7 +2532,8 @@ def _fix_commits(
         return "merge_commit"
     steps: list[tuple[str, str, list[str]]] = []
     for commit, parents in reversed(commits):
-        names = secrets.git(root, "diff", "--name-only", "-z", "--relative", parents[0], commit)
+        args = ["diff", "--name-only", "-z", "--no-renames", "--relative", parents[0], commit]
+        names = secrets.git(root, *args)
         if names is None:
             return "git_failed"
         steps.append((parents[0], commit, [os.fsdecode(r) for r in names.split(b"\0") if r]))
@@ -2881,7 +2888,7 @@ def _kept_files(
     Returns:
         The kept files, in order, and the count of the files left out.
     """
-    from specone.context import _status_paths  # context imports this module
+    from specone.context import _status_paths, rename_origins  # context imports this module
     from specone.spec import load_specs
 
     everything = (list(changed), 0)
@@ -2919,7 +2926,8 @@ def _kept_files(
     status = _status_paths(project, os.fsdecode(prefix or b"").strip())
     if recent is None or prefix is None or status is None:
         return everything
-    marked |= set(status) if keep_uncommitted else set()
+    if keep_uncommitted:  # with the old path of an uncommitted move
+        marked |= status | (rename_origins(project) or set())
     for _merge, subject, files in recent:
         if own in _scope_names(subject):
             marked.update(files)
@@ -3064,7 +3072,8 @@ def _scope(
     else:
         base, end = task_range(project, spec, task)
         base_from = f"task:{task}"
-        names = secrets.git(root, "diff", "--name-only", "-z", "--relative", base, end)
+        args = ["diff", "--name-only", "-z", "--no-renames", "--relative", base, end]
+        names = secrets.git(root, *args)
         found = {os.fsdecode(raw) for raw in (names or b"").split(b"\0") if raw}
         specs = relative(project.specs_dir, root)
         changed = sorted(p for p in found if p != sarif_rel and not not_proof_file(p, specs))

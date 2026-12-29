@@ -13,6 +13,7 @@ from pathlib import Path
 from specone import tools
 from specone.frontmatter import parse_frontmatter
 from specone.secrets import MAX_TEXT_BYTES, read_text_bounded
+from specone.state import write_text_atomic
 
 DIRECTORY = ".codex/agents"
 _ROLES = {
@@ -93,14 +94,30 @@ def _is_link(path: Path) -> bool:
 def rewrite_if_shipped(root: Path, rel: str, content: str) -> bool:
     """Write a planned role update only over a shipped text (CODEX-ROLE-UPGRADE-AC02).
 
-    One handle, opened without following a final link, is read, hashed again,
-    cut and written, so nothing swapped in between the check and the write is
-    followed. False, with the file left as it is, when it is a link or not a
-    regular file, cannot be read or written, or its bytes are no longer a
-    shipped text for its role.
+    The new text goes to a temporary file in the same folder. Then the role
+    file, opened without following a final link, is read and hashed again,
+    and the temporary file is renamed over it, which never follows a link.
+    False, with the file left as it is, when it is a link or not a regular
+    file, cannot be read or written, or its bytes are no longer a shipped
+    text for its role.
     """
     role = Path(rel).stem.removeprefix("specone-")
     path = root / rel
+
+    def check() -> None:
+        if not _is_shipped_file(path, role):
+            raise OSError(f"{path.name} is no shipped text")
+
+    try:
+        mode = stat.S_IMODE(os.lstat(path).st_mode)
+        write_text_atomic(path, content, mode=mode, check=check)
+    except OSError:
+        return False
+    return True
+
+
+def _is_shipped_file(path: Path, role: str) -> bool:
+    """Whether a path is a writable regular file, no link, with a shipped text for its role."""
     if _is_link(path):
         return False
     flags = (
@@ -121,15 +138,7 @@ def rewrite_if_shipped(root: Path, rel: str, content: str) -> bool:
         while size <= MAX_TEXT_BYTES and (chunk := os.read(fd, MAX_TEXT_BYTES + 1 - size)):
             chunks.append(chunk)
             size += len(chunk)
-        if size > MAX_TEXT_BYTES or not shipped(role, b"".join(chunks)):
-            return False
-        data = content.encode("utf-8")
-        os.lseek(fd, 0, os.SEEK_SET)
-        os.ftruncate(fd, 0)
-        view = memoryview(data)
-        while view:
-            view = view[os.write(fd, view) :]
-        return True
+        return size <= MAX_TEXT_BYTES and shipped(role, b"".join(chunks))
     except OSError:
         return False
     finally:

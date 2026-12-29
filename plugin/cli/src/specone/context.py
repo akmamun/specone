@@ -1224,8 +1224,9 @@ def changed_files(
     Args:
         project: The project.
         base: The commit of the last green run, or None.
-        include_config: Whether `.specone/config.toml` counts (review scopes,
-            PROOF-INPUTS-AC04); the quick-lane count leaves it out.
+        include_config: For review scopes: `.specone/config.toml` counts
+            (PROOF-INPUTS-AC04) and a move lists its old and new path. The
+            quick-lane count and the handoff leave both out.
 
     Returns:
         Sorted unique paths relative to the project root, or None outside git.
@@ -1235,8 +1236,14 @@ def changed_files(
         return None
     prefix = os.fsdecode(prefix_raw).strip()
     found: set[str] = set()
-    if base and COMMIT_RE.fullmatch(base):  # never pass a state-file value as a git option
-        diff = git(project.root, "diff", "--name-only", "-z", "--relative", base)
+    # Never pass a state-file value as a git option.
+    start = base if base and COMMIT_RE.fullmatch(base) else None
+    args = ["diff", "--name-only", "-z", "--relative"]
+    if include_config:  # a review also lists the old path of a move, committed or staged
+        args.append("--no-renames")
+        start = start or "HEAD"
+    if start:
+        diff = git(project.root, *args, start)
         if diff is not None:
             found.update(os.fsdecode(raw) for raw in diff.split(b"\0") if raw)
     found.update(_status_paths(project, prefix) or set())

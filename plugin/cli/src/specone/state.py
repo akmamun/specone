@@ -770,12 +770,20 @@ def _umask() -> int:
     return mask
 
 
-def write_text_atomic(path: Path, text: str) -> None:
+def write_text_atomic(
+    path: Path,
+    text: str,
+    *,
+    mode: int | None = None,
+    check: Callable[[], None] | None = None,
+) -> None:
     """Writes a file through a temporary file in the same folder and a rename.
 
     Args:
         path: The target file.
         text: The content.
+        mode: The file mode, or None for a normal new file's mode.
+        check: Called right before the rename; when it raises, nothing changes.
 
     Raises:
         OSError: When writing or renaming fails; the temporary file is removed
@@ -790,7 +798,10 @@ def write_text_atomic(path: Path, text: str) -> None:
             handle.write(text)
             handle.flush()
             os.fsync(handle.fileno())
-        os.chmod(tmp, 0o666 & ~_umask())  # mkstemp gives 0600; match normal files
+        # mkstemp gives 0600; match normal files
+        os.chmod(tmp, 0o666 & ~_umask() if mode is None else mode)
+        if check is not None:
+            check()
         os.replace(tmp, path)
     except BaseException:
         with contextlib.suppress(OSError):

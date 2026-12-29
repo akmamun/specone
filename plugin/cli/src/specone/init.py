@@ -20,7 +20,7 @@ import shlex
 import shutil
 import stat
 import tempfile
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
@@ -30,7 +30,7 @@ from specone import __version__, codex_agents, tools, update
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.modules import Module, render_module, scan_modules
-from specone.project import DEFAULT_CONFIG, Project, load_config
+from specone.project import DEFAULT_CONFIG, Project, load_config, load_toml
 from specone.secrets import (
     ENV_EXAMPLES,
     MAX_TEXT_BYTES,
@@ -53,6 +53,7 @@ from specone.stack.detect import apps_from_config, detect
 from specone.stack.files import ReadError, list_files, read_text
 from specone.stack.model import AppStack, Detection
 from specone.stack.stackmd import render_stack_deps_md, render_stack_md, today
+from specone.state import write_text_atomic
 from specone.upgrade import migrate
 from specone.validate import APP_NAME_RE
 
@@ -1649,38 +1650,99 @@ def _config_file(
     new_apps: Sequence[AppStack] = (),
     schedule_off: bool = False,
     pr_check_off: bool = False,
-) -> PlannedFile:
-    """Plans the config: create, update or skip.
+) -> tuple[PlannedFile, dict[str, Any] | None]:
+    """Plans the config: create, update or skip, with a `config_not_updated` warning.
 
     An existing config gets only its mode line (AC06), its `tools` line
     (INSTALL-ANY-TOOL-AC03), new `[[apps]]` blocks at its end (`--app`,
     AC03) or `[audit] schedule = false` (`--no-audit-schedule`,
     SCHEDULED-AUDIT-AC04) or `[ci] pr_check = false` (`--no-pr-check`,
-    FLOW-SHIP-AC03) changed; every other line stays as it is.
+    FLOW-SHIP-AC03) changed; every other line stays as it is. The new text is
+    parsed here, before anything is written: when one edit would break the
+    file or change another key, the file stays as it is and the warning
+    holds the lines to set by hand.
     """
     planned = _file(root, CONFIG_PATH, render_config(apps, mode, tool_names or ()))
     if planned.action == "create":
         content = planned.content or ""
         content = set_audit_schedule_off(content) if schedule_off else content
         content = set_pr_check_off(content) if pr_check_off else content
-        return dataclasses.replace(planned, content=content)
+        return dataclasses.replace(planned, content=content), None
     if not (set_mode or tool_names or new_apps or schedule_off or pr_check_off):
-        return planned
+        return planned, None
     try:
         text = read_text(root / CONFIG_PATH)
-    except ReadError:
-        return planned
-    new = set_knowledge_mode(text, mode) if set_mode else text
+        config = _parse_config(text)
+    except (ReadError, ValueError):
+        return planned, None
+    # Each edit: whether the config needs it, the change, the config it must give, the line.
+    want: dict[str, Any]
+    edits: list[tuple[bool, Callable[[str], str], dict[str, Any], str]] = []
+    if set_mode:
+        needed = _table(config, "knowledge").get("mode", DEFAULT_KNOWLEDGE_MODE) != mode
+        want = {"knowledge": {**_table(config, "knowledge"), "mode": mode}}
+        line = f"[knowledge] mode = {toml_str(mode)}"
+        edits.append((needed, lambda t: set_knowledge_mode(t, mode), want, line))
     if tool_names:
-        new = set_tools_line(new, tool_names)
+        names = list(tool_names)
+        needed = config.get("tools") != names
+        line = f"{tools_line(names)} (above the first table)"
+        edits.append((needed, lambda t: set_tools_line(t, names), {"tools": names}, line))
     if new_apps:
-        sep = "" if not new or new.endswith("\n") else "\n"
-        new += sep + "".join("\n" + app_block(app) for app in new_apps)
+        blocks = [app_block(app) for app in new_apps]
+        listed = config.get("apps", [])
+        added = [entry for block in blocks for entry in load_toml(block)["apps"]]
+        want = {"apps": [*(listed if isinstance(listed, list) else ()), *added]}
+        line = "; ".join(f"[[apps]] {', '.join(block.splitlines()[1:])}" for block in blocks)
+        edits.append((True, lambda t: _append_blocks(t, blocks), want, line))
     if schedule_off:
-        new = set_audit_schedule_off(new)
+        want = {"audit": {**_table(config, "audit"), "schedule": False}}
+        needed = _table(config, "audit").get("schedule") is not False
+        edits.append((needed, set_audit_schedule_off, want, "[audit] schedule = false"))
     if pr_check_off:
-        new = set_pr_check_off(new)
-    return planned if new == text else PlannedFile(CONFIG_PATH, "update", new, None)
+        want = {"ci": {**_table(config, "ci"), "pr_check": False}}
+        needed = _table(config, "ci").get("pr_check") is not False
+        edits.append((needed, set_pr_check_off, want, "[ci] pr_check = false"))
+    edits = [edit for edit in edits if edit[0]]
+    if not edits:
+        return planned, None
+    new = text
+    for _needed, change, want, _line in edits:
+        new = change(new)
+        config = {**config, **want}
+    try:
+        safe = _parse_config(new) == config
+    except ValueError:
+        safe = False
+    if safe:
+        return PlannedFile(CONFIG_PATH, "update", new, None), None
+    message = (
+        f"{CONFIG_PATH} left as it is: init cannot change it safely in its present form; "
+        f"set by hand: {'; '.join(line for *_edit, line in edits)}"
+    )
+    return planned, {
+        "code": "config_not_updated",
+        "app": None,
+        "files": [CONFIG_PATH],
+        "message": message,
+    }
+
+
+def _parse_config(text: str) -> dict[str, Any]:
+    """Parses a config's text as `load_config` reads it, a leading BOM left out."""
+    return load_toml(text.removeprefix("\ufeff"))
+
+
+def _table(config: Mapping[str, Any], name: str) -> dict[str, Any]:
+    """A table of a parsed config; empty when it is missing or no table."""
+    value = config.get(name)
+    return value if isinstance(value, dict) else {}
+
+
+def _append_blocks(text: str, blocks: Sequence[str]) -> str:
+    """Adds `[[apps]]` blocks at the end of a config's text (CLI-INIT-AC03)."""
+    sep = "" if not text or text.endswith("\n") else "\n"
+    return text + sep + "".join(f"\n{block}" for block in blocks)
 
 
 def existing_modules(root: Path, apps: Sequence[AppStack]) -> dict[str, dict[str, str]]:
@@ -1794,18 +1856,17 @@ def plan_init(
         common knowledge starter files, folders, AGENTS.md, launcher.
     """
     new_apps = [app for app in detection.apps if app.name in append_apps]
-    files = [
-        _config_file(
-            root,
-            detection.apps,
-            mode,
-            set_mode,
-            tool_names,
-            new_apps,
-            audit_schedule == "off",
-            pr_check == "off",
-        )
-    ]
+    config_file, config_kept = _config_file(
+        root,
+        detection.apps,
+        mode,
+        set_mode,
+        tool_names,
+        new_apps,
+        audit_schedule == "off",
+        pr_check == "off",
+    )
+    files = [config_file]
     for app in detection.apps:
         for name in KNOWLEDGE_FILES:
             rel = f".specone/knowledge/apps/{app.name}/{name}"
@@ -1838,6 +1899,7 @@ def plan_init(
     files.append(_windows_launcher_file(root))
     warnings = [w.to_dict() for w in detection.warnings]
     warnings += [launcher_warning] if launcher_warning else []
+    warnings += [config_kept] if config_kept else []
     warnings += scan.warnings if scan else ()
     warnings += _command_warnings(detection.apps, env)
     if audit_schedule == "on":
@@ -1985,24 +2047,32 @@ def skip_links(root: Path, plan: InitPlan) -> InitPlan:
 
 
 def _write_new(path: Path, content: str, create_only: bool, mode: int | None) -> None:
-    """Writes a planned file without following a link at its last part (MINOR-CLEANUP-AC06).
+    """Writes a planned file whole or not at all, never through a link (MINOR-CLEANUP-AC06).
+
+    An existing file is replaced in one step by a temporary file with its
+    mode, so a failed write keeps the old text. A `create_only` file is
+    opened with `O_EXCL` and removed again when the write fails.
 
     Raises:
-        OSError: When the file is a link (also one made after the plan) or
-            cannot be written.
+        OSError: When the file is a link (also one made after the plan),
+            exists although `create_only` is set, or cannot be written.
     """
-    no_follow = getattr(os, "O_NOFOLLOW", 0)
-    if not no_follow and path.is_symlink():  # Windows: check right before the open
+    if path.is_symlink():
         raise OSError(f"{path.name} is a link")
-    flags = os.O_WRONLY | os.O_CREAT | (os.O_EXCL if create_only else os.O_TRUNC) | no_follow
-    fd = os.open(path, flags, 0o666)  # the mode `open()` uses, before the umask
-    with open(fd, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(content)
-        if mode is not None:
-            if hasattr(os, "fchmod"):
-                os.fchmod(handle.fileno(), mode)
-            else:
-                os.chmod(path, mode)
+    if create_only:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)  # before the umask
+        try:
+            with open(fd, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(content)
+        except BaseException:
+            path.unlink(missing_ok=True)
+            raise
+        return
+    if path.exists():
+        if not is_regular_file(path) or not os.access(path, os.W_OK):
+            raise OSError(f"{path.name} is not a writable file")
+        mode = stat.S_IMODE(path.stat().st_mode) if mode is None else mode
+    write_text_atomic(path, content, mode=mode)
 
 
 def apply_plan(root: Path, plan: InitPlan) -> list[str]:

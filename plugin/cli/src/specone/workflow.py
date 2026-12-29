@@ -1717,10 +1717,9 @@ def run_new(args: argparse.Namespace, project: Project) -> Result:
         )
     folder = project.specs_dir / spec_id.lower()
     specs, _failures = load_specs(project)
+    exists = f"spec {spec_id} already exists; run `specone next {spec_id}` or choose another ID"
     if folder.exists() or any(s.id == spec_id for s in specs):
-        raise SpeconeError(
-            f"spec {spec_id} already exists; run `specone next {spec_id}` or choose another ID"
-        )
+        raise SpeconeError(exists)
     if state_path(project, spec_id).exists():
         raise SpeconeError(f"a state file for {spec_id} already exists")
     named = configured_apps(project)
@@ -1746,7 +1745,10 @@ def run_new(args: argparse.Namespace, project: Project) -> Result:
     ):
         text = text.replace("{{" + key + "}}", value)
     path = folder / "spec.md"
-    folder.mkdir(parents=True)
+    try:
+        folder.mkdir(parents=True)
+    except FileExistsError as exc:  # another `specone new` made it since the check
+        raise SpeconeError(exists) from exc
     try:
         path.write_text(text, encoding="utf-8", newline="\n")
         create_state(project, spec_id, by=owner)
@@ -1825,15 +1827,22 @@ def run_lane(args: argparse.Namespace, project: Project) -> Result:
     if args.check:
         return _quick_check(project, spec, data, changed, size_lines)
     if args.lane == "quick":
-        if state["state"] not in QUICK_STATES:
+
+        def too_late(now: str) -> Result:
             refusal = Refusal(
                 "lane_too_late",
-                f"the quick lane is only for specs before implementing; "
-                f"{spec_id} is {state['state']}",
+                f"the quick lane is only for specs before implementing; {spec_id} is {now}",
                 False,
             )
-            data["refusals"] = [refusal.to_dict()]
+            data.update(refusals=[refusal.to_dict()], state=now)
             return _lane_result(data, 1, f"refused: {refusal.message}", size_lines)
+
+        def set_quick(now: StateData) -> None:
+            if now["state"] in QUICK_STATES:  # again, under the state lock
+                _set_lane(now, "quick", args.by)
+
+        if state["state"] not in QUICK_STATES:
+            return too_late(state["state"])
         limits = (
             (
                 "quick.max_acs",
@@ -1860,7 +1869,10 @@ def run_lane(args: argparse.Namespace, project: Project) -> Result:
             data["exceeded"] = exceeded
             lines = [f"exceeded {e['limit']}: {e['actual']} > {e['max']}" for e in exceeded]
             return _lane_result(data, 1, "\n".join(lines), size_lines)
-        written = update_state(project, spec_id, lambda s: _set_lane(s, "quick", args.by))
+        written = update_state(project, spec_id, set_quick)
+        if written["state"] not in QUICK_STATES:
+            data["lane"] = written["lane"]
+            return too_late(written["state"])
         data.update(lane="quick", state=written["state"])
         return _lane_result(data, 0, f"{spec_id}: quick lane", size_lines)
     if previous == "quick" and state["state"] in ("implementing", "verifying"):
@@ -1874,6 +1886,14 @@ def run_lane(args: argparse.Namespace, project: Project) -> Result:
             check_guards=False,
             mutate=lambda s: s.update(lane="full"),
         )
+        if not outcome.moved:  # the state moved on since it was read
+            data.update(
+                lane=outcome.state["lane"],
+                state=outcome.state["state"],
+                refusals=[r.to_dict() for r in outcome.refusals],
+            )
+            why = "; ".join(r.message for r in outcome.refusals)
+            return _lane_result(data, 1, f"refused: {why}", size_lines)
         data.update(lane="full", moved_to="approved", state=outcome.state["state"])
         return _lane_result(
             data, 0, f"{spec_id}: full lane, moved back to approved to plan", size_lines
@@ -2499,7 +2519,10 @@ def _run_notes(state: StateData, record: dict[str, Any], not_run: bool) -> list[
     reds = [
         r
         for r in state.get("runs", [])
-        if r.get("phase") == "red" and r.get("matched") and (r.get("move_index") or 0) >= start
+        if r.get("phase") == "red"
+        and r.get("matched")
+        and isinstance(r.get("move_index"), int)
+        and r["move_index"] >= start
     ]
     if phase == "green" and not reds:
         notes.append(

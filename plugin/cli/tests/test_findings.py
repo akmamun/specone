@@ -903,6 +903,31 @@ class TaskReviewAC05Test(FindingsCase):
             )
             self.assertEqual(code, 2)
 
+    def test_CLI_FINDINGS_AC05_moved_file_shows_both_paths(self) -> None:
+        # CLI-FINDINGS-AC05: a task that moves a file and drops a line lists both
+        # paths, and the diff shows the dropped line whatever `diff.renames` is.
+        import os
+        from unittest import mock
+
+        from tests.git_support import git, git_env
+
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            git(self.root, "init", "-q", "-b", "main")
+            body = "".join(f"line_{n} = {n}\n" for n in range(30))
+            self.commit("base", {"src/old.py": body + "check_admin()\n"})
+            git(self.root, "mv", "src/old.py", "src/new.py")
+            self.commit(f"feat({SPEC}): move\n\nTask: 1.1", {"src/new.py": body})
+            for value in ("unset", "false", "true", "copies"):
+                if value != "unset":
+                    git(self.root, "config", "diff.renames", value)
+                with self.subTest(renames=value):
+                    code, payload = self.scope("--task", "1.1")
+                    self.assertEqual(code, 0, payload)
+                    self.assertEqual(payload["changed_files"], ["src/new.py", "src/old.py"])
+                    diff = (self.root / payload["diff_file"]).read_text(encoding="utf-8")
+                    self.assertIn("-check_admin()", diff)
+                    self.assertIn("--- a/src/old.py", diff)
+
     def test_CLI_FINDINGS_AC05_diff_never_written_through_a_symlink(self) -> None:
         # CLI-FINDINGS-AC05 (security recheck round 1): a cloned repo may ship a
         # symlink at the diff path; the file it points to never changes.

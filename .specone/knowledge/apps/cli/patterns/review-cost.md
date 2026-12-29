@@ -1,6 +1,6 @@
 ## How a fix review narrows and still fails closed
 
 <!-- source: plugin/cli/src/specone/findings.py:2484, updated: 2026-12-29 -->
-- Use: `plugin/cli/src/specone/findings.py:2484` (`_fix_commits`: any doubt gives a `FIX_SCOPE_FALLBACKS` code and the whole task); `_fixcheck` (`plugin/cli/src/specone/findings.py:3195`)
+- Use: `plugin/cli/src/specone/findings.py:2484` (`_fix_commits`: any doubt gives a `FIX_SCOPE_FALLBACKS` code and the whole task); `_fixcheck` (`plugin/cli/src/specone/findings.py:3204`)
 - Helper: a failed git call is `git_failed`, never a pass
 - Paths: `plugin/cli/src/specone/findings.py`

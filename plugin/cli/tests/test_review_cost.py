@@ -133,6 +133,25 @@ class FixCommitsAC01Test(FixScopeCase):
         # Each commit against its own parent, oldest first.
         self.assertLess(diff.index("+a = 2"), diff.index("+c_fix = 1"))
 
+    def test_REVIEW_COST_AC01_moved_file_shows_both_paths(self) -> None:
+        # REVIEW-COST-AC01: a fix commit that moves a file lists both paths and
+        # shows a line dropped on the way, whatever `diff.renames` is.
+        self.commit("base", {"README.md": "x\n"})
+        body = "".join(f"line_{n} = {n}\n" for n in range(30))
+        self.commit(f"feat({SPEC}): a\n\nTask: 1.1", {"src/old.py": body + "check_admin()\n"})
+        self.review_task("1.1")
+        git(self.root, "mv", "src/old.py", "src/new.py")
+        self.commit(f"fix({SPEC}): move\n\nTask: 1.1", {"src/new.py": body})
+        for value in ("unset", "false", "true", "copies"):
+            if value != "unset":
+                git(self.root, "config", "diff.renames", value)
+            with self.subTest(renames=value):
+                code, payload = self.scope("--task", "1.1", "--fixes")
+                self.assertEqual(code, 0, payload)
+                self.assertEqual(payload["base_from"], "task:1.1:fixes")
+                self.assertEqual(payload["changed_files"], ["src/new.py", "src/old.py"])
+                self.assertIn("-check_admin()", self.diff_text(payload))
+
 
 class FallbackAC02Test(FixScopeCase):
     """REVIEW-COST-AC02: the narrow scope falls back to the whole task."""

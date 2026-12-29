@@ -1113,6 +1113,10 @@ or `files` entry when one file is to blame.
   the launcher included, is itself a link to a file inside the project or
   to nothing: it is skipped and named, and the link and its target stay
   unchanged; MINOR-CLEANUP-AC06),
+  `config_not_updated` (`.specone/config.toml` is written in a form init
+  cannot change without breaking it or changing another key, such as a
+  `tools` list over several lines: the file stays as it is and the message
+  holds the lines to set by hand; CLI-INIT-AC03),
   `guard_hook_local` (the launcher is in `absolute` or `plugin` mode and a
   host guard hook was written or kept: the hook works only where
   `specone init` ran, and is off in other clones until init runs there;
