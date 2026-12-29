@@ -259,13 +259,13 @@
       "properties": {
         "spec_id": "CI-CACHE",
         "last_review": {
-          "commit": "31f3e8644776ff87e89aac44423427cd45a17c84",
+          "commit": "410a23172d2736ca5ee9a31d5034c8653c973ec1",
           "spec_sha256": "19b44229a2bcfe9738e1994be09b3b216ff95ae8bb92f9b25e152d1842ce667d",
           "ac_sha256": "7a8219634112eb33954c06630745a5532ae10c7d2fe889650cb12d5375ed9376",
-          "at": "2026-12-29T11:54:05Z",
+          "at": "2026-12-29T11:54:24Z",
           "lenses": {
-            "security": "31f3e8644776ff87e89aac44423427cd45a17c84",
-            "spec-compliance": "31f3e8644776ff87e89aac44423427cd45a17c84"
+            "security": "410a23172d2736ca5ee9a31d5034c8653c973ec1",
+            "spec-compliance": "410a23172d2736ca5ee9a31d5034c8653c973ec1"
           },
           "base_from": "last_review",
           "dirty_lenses": []

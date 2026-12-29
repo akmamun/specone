@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-CACHE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -602,6 +602,15 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-29T11:54:27Z",
+      "by": "specone",
+      "note": "review clean, sync clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "24394cbc489ca107c0b7964c1486809572afdd04",
@@ -610,8 +619,8 @@
     "CI-CACHE-AC02": "892c9b5e1c45db90566e536d67c1b83f78a3becd88fc9375472535581226e0b4"
   },
   "last_review": {
-    "commit": "31f3e8644776ff87e89aac44423427cd45a17c84",
-    "at": "2026-12-29T11:54:05Z"
+    "commit": "410a23172d2736ca5ee9a31d5034c8653c973ec1",
+    "at": "2026-12-29T11:54:24Z"
   },
   "knowledge": {
     "at": "2026-12-26T06:07:54Z",
@@ -622,9 +631,9 @@
     "move_index": 18
   },
   "last_sync": {
-    "commit": "373ee8e3ab611823653ce47980d133fc0ef83bc3",
-    "ac_sha256": "32185f627af96da98c9845f287dd6ed3cf84f1eb57faafd7cd6876b1ed49bfd6",
-    "at": "2026-12-26T06:03:51Z"
+    "commit": "410a23172d2736ca5ee9a31d5034c8653c973ec1",
+    "ac_sha256": "7a8219634112eb33954c06630745a5532ae10c7d2fe889650cb12d5375ed9376",
+    "at": "2026-12-29T11:54:26Z"
   },
   "previous_hash_version": 2
 }
