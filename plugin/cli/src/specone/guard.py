@@ -39,7 +39,7 @@ import shlex
 import stat
 import sys
 import tomllib
-from collections.abc import Callable, Container, Iterable
+from collections.abc import Callable, Container, Iterable, Iterator
 from pathlib import Path
 from typing import IO, Any
 
@@ -1681,12 +1681,16 @@ def _substitutions(command: str, body: bool = False) -> list[str]:
     return found
 
 
-def _segments(part: str) -> list[tuple[list[str], list[str]]] | None:
+def _segments(
+    part: str, marks: list[str] | None = None
+) -> list[tuple[list[str], list[str]]] | None:
     """Splits one command part into simple commands and their write targets.
 
     Subshells, substitutions and backticks start a new simple command; a
     redirect's target is taken out of the words (and kept when it is written),
     and comments are dropped. Returns None when the part cannot be split.
+    With `marks`, the group marks (`(`, `)`, a backtick) before each simple
+    command are added to it, then the ones after the last.
     """
     part = PWD_WORD.sub("$PWD", _drop_comment(part))
     spaced = OPERATOR.sub(lambda m: f" {m.group(0)} ", part)
@@ -1695,12 +1699,14 @@ def _segments(part: str) -> list[tuple[list[str], list[str]]] | None:
     except ValueError:
         return None
     segments: list[tuple[list[str], list[str]]] = [([], [])]
+    groups = [""]
     pending: str | None = None
     for token in tokens:
         words, writes = segments[-1]
         if pending is not None and token in ("(", ")", "`", "$("):
             pending = None  # a substitution as the target: its words are its own command
             segments.append(([], []))
+            groups.append(token[-1])
         elif pending is not None:
             if pending in WRITES and not token.startswith("&"):
                 writes.append(token)
@@ -1711,8 +1717,17 @@ def _segments(part: str) -> list[tuple[list[str], list[str]]] | None:
             pending = token
         elif token in ("(", ")", "`", "$("):
             segments.append(([], []))
+            groups.append(token[-1])
         else:
             words.append(token)
+    if marks is not None:
+        before = ""
+        for segment, group in zip(segments, groups, strict=True):
+            before += group
+            if segment[0] or segment[1]:
+                marks.append(before)
+                before = ""
+        marks.append(before)
     return [segment for segment in segments if segment[0] or segment[1]]
 
 
@@ -2535,8 +2550,10 @@ def _restored_guarded(value: str, cwd: str) -> str | None:
         return path
     full = posixpath.normpath(_join(cwd.replace("\\", "/"), path) if cwd else path)
     glob = any(char in path for char in GLOB_CHARS)
-    for guarded in _guarded_files(cwd):
-        if guarded == full or guarded.startswith(full.rstrip("/") + "/"):
+    files, below = _guarded_files(cwd), full.rstrip("/") + "/"
+    _folder_work().spend(len(files) // (2 if glob else 8))  # each one is compared
+    for guarded in files:
+        if guarded == full or guarded.startswith(below):
             return path
         if glob and fnmatch.fnmatchcase(guarded, full):  # git's pathspec `*` spans folders
             return path
@@ -3056,12 +3073,113 @@ WRITE_TOOLS = frozenset(
 )
 
 
+# Each wrapper's short options: the plain ones, then the ones that take a value.
+WRAPPER_OPTIONS = {
+    "command": ("pvV", ""),
+    "doas": ("Lns", "uC"),
+    "env": ("i0v", "uCP"),
+    "exec": ("cl", "a"),
+    "nice": ("", "n"),
+    "nohup": ("", ""),
+    "sudo": ("AbBEHiKklnNPsSVv", "ugpCDRTUrtac"),
+    "time": ("alpqvV", "fo"),
+    "timeout": ("fpv", "ks"),
+    "xargs": ("0oprtx", "adEIJLnPRSs"),
+}
+WRAPPER_FLAGS = frozenset({"--foreground", "--ignore-environment", "--non-interactive", "--null"})
+# Programs that run another program named in their words.
+RUNNERS = frozenset(
+    {"busybox", "caffeinate", "chroot", "find", "flock", "ionice", "parallel", "pipx", "poetry"}
+    | {"setsid", "stdbuf", "strace", "unshare", "uv", "watch"}
+    | {"arch", "chrt", "direnv", "fakeroot", "gnice", "gtime", "gtimeout", "ltrace", "mise"}
+    | {"npx", "nsenter", "numactl", "perf", "prlimit", "runuser", "script", "setarch", "setpriv"}
+    | {"systemd-run", "taskset", "unbuffer", "valgrind"}
+)
+DURATION = re.compile(r"(?:\d+\.?\d*|\.\d+)[smhd]?")
+
+
+def _past_options(words: list[str], index: int, name: str) -> int | None:
+    """The index after a wrapper's own options, or None when one is not known for sure."""
+    plain, valued = WRAPPER_OPTIONS[name]
+    while index < len(words) and words[index].startswith("-"):
+        word = words[index]
+        index += 1
+        if word == "--":
+            break
+        if word.startswith("--"):
+            split = name == "env" and word.startswith("--s")  # `--split-string=` adds words
+            if split or ("=" not in word and word not in WRAPPER_FLAGS):
+                return None
+            continue
+        if name == "nice" and word[1:].isdigit():
+            continue
+        for at, letter in enumerate(word[1:], 2):
+            if letter in valued:
+                if at == len(word):  # its value is the next word
+                    if index < len(words) and _hidden_program(words[index]):
+                        return None
+                    index += 1
+                break
+            if letter not in plain:
+                return None
+    return index
+
+
+def _hidden_program(word: str) -> bool:
+    """Whether an option's value may be more: `$X` splits, and `nice -n 5 > x rm` loses its 5."""
+    name = word.replace("\\", "/").rsplit("/", 1)[-1].lower()
+    tools = (WRITE_TOOLS, WRAPPERS, RUNNERS, ("chmod", "patch"))
+    return any(char in word for char in "$`") or any(name in group for group in tools)
+
+
+def _program_index(words: list[str], index: int) -> int | None:
+    """The index of the program the wrappers at `index` run, or None when that is not sure."""
+    while index < len(words):
+        word = words[index]
+        name = word.replace("\\", "/").rsplit("/", 1)[-1].lower()
+        if word in KEYWORDS or ASSIGNMENT.fullmatch(word):
+            index += 1
+        elif name in WRAPPER_OPTIONS:
+            after = _past_options(words, index + 1, name)
+            if after is None:
+                return None
+            index = after
+            if name == "timeout" and after < len(words):
+                if not DURATION.fullmatch(words[after]):
+                    return None
+                index += 1
+        elif (
+            word.startswith("-")
+            or name in RUNNERS
+            or name in WRAPPERS
+            or any(char in word for char in "$`=")
+        ):
+            return None
+        else:
+            break
+    return index
+
+
+def _keep_unsure(words: list[str], raw: list[str]) -> list[str]:
+    """`words` (each leading `$` dropped) with a mark when `raw` hides a wrapper's words.
+
+    `sudo $OPTS rm x` must not read `OPTS` as the program: the unknown option
+    `--$` after the wrapper makes `_program_index` unsure.
+    """
+    at = next((i for i, word in enumerate(words) if not ASSIGNMENT.fullmatch(word)), len(words))
+    name = words[at].rsplit("/", 1)[-1].lower() if at < len(words) else ""
+    if name not in WRAPPER_OPTIONS or _program_index(raw, 0) is not None:
+        return words
+    return [*words[: at + 1], "--$", *words[at + 1 :]]
+
+
 def _unwrap(words: list[str], tools: frozenset[str] = WRITE_TOOLS) -> list[str]:
     """The words from the real command on, past assignments and wrappers.
 
     After a wrapper (`sudo`, `doas`, `env`, the FIX-BATCH-FOUR-AC07 list) the
-    words up to the first of `tools` are its options and values, so they are
-    skipped, failing closed (GUARD-GAPS-TWO review F1).
+    program it runs counts (`_program_index`). When that is not sure, the
+    words up to the first of `tools` are taken as options and values, failing
+    closed (GUARD-GAPS-TWO review F1).
     """
     index = 0
     while index < len(words) and ASSIGNMENT.fullmatch(words[index]):
@@ -3069,6 +3187,9 @@ def _unwrap(words: list[str], tools: frozenset[str] = WRITE_TOOLS) -> list[str]:
     name = words[index].replace("\\", "/").rsplit("/", 1)[-1].lower() if index < len(words) else ""
     if name not in WRAPPERS and name != "doas":
         return words[index:]
+    program = _program_index(words, index)
+    if program is not None:
+        return words[program:]
     rest = words[index + 1 :]
     for place, word in enumerate(rest):
         if word.replace("\\", "/").rsplit("/", 1)[-1].lower() in tools:
@@ -3159,6 +3280,7 @@ def _link_made(words: list[str], cwd: str) -> tuple[str, str] | None:
 # call (GUARD-SHELL constraint: one bounded pass). A long run of `cd a; cp b c;` makes
 # each path longer than the last; past this sum the call is too complex.
 MAX_FOLDER_STEPS = 500_000
+TARGET_STEPS = 16  # the least one target costs, so many short names end too (audit N-1)
 
 
 class TooComplexError(Exception):
@@ -3197,6 +3319,137 @@ def _path_steps(path: str) -> int:
     return posixpath.normpath(path).count("/") + path.count("/") // 4 + len(path) // 64
 
 
+# Programs that often make the folder a later `cd` enters, so a missing one is no failed `cd`.
+FOLDER_MAKERS = frozenset(
+    {"cargo", "cp", "gh", "git", "mkdir", "mv", "npm", "npx", "pnpm", "tar", "unzip", "yarn"}
+    | {"bun", "composer", "django-admin", "dotnet", "hg", "poetry", "rails", "rsync", "svn", "uv"}
+)
+MAX_PLACES = 4  # folders kept at once beside the plain reading; the oldest stay
+UNSURE_FOLDER = re.compile(r"[$`*?\[{~]|^-$")  # a folder only the shell knows
+
+
+class _Folders:
+    """The folders a command line may be in, beside a plain reading of each `cd`.
+
+    A `cd` in a group, a pipe or a background list ends with it; after one
+    that can fail, both folders count. The plain reading is always checked
+    too, so a `)` misread in a string never hides a write (audit N-2).
+    """
+
+    def __init__(self, cwd: str) -> None:
+        self.here: tuple[str, ...] = (posixpath.normpath(cwd),) if _absolute(cwd) else ()
+        self.start: tuple[str, ...] = self.here  # before this and-or list
+        self.part: tuple[str, ...] = self.here  # before this part of a pipe
+        # `failed`: left by a `cd` of this list; `lost`: left for a missing folder;
+        # `passed`: where the list goes on when nothing before its `||` failed
+        self.failed: tuple[str, ...] = ()
+        self.lost: tuple[str, ...] = ()
+        self.passed: tuple[str, ...] = ()
+        self.made: set[str] = set()
+        self.piped = False  # this part reads a pipe
+        self.outer: list[tuple[str, dict[str, Any]]] = []
+
+    def places(self, cwd: str) -> list[str]:
+        """The folders to check a target from, `cwd` (the plain reading) first."""
+        return [cwd, *(place for place in self.here if place != posixpath.normpath(cwd))]
+
+    def change(self, folder: str) -> None:
+        """A `cd` to `folder` (one with a `$` is only known to the shell)."""
+        moved = tuple(posixpath.normpath(_join(place, folder)) for place in self.here)
+        _folder_work().spend(sum(map(_path_steps, moved)) // 4)
+        name = folder.rstrip("/").rsplit("/", 1)[-1]
+        if not UNSURE_FOLDER.search(folder) and _stem(name) not in self.made:
+            pairs = zip(self.here, moved, strict=True)
+            self.lost = _merge(self.lost, *(old for old, new in pairs if not os.path.isdir(new)))
+        self.failed = _merge(self.failed, *self.here)
+        self.passed = _merge(self.passed, *moved) if self.passed else ()
+        self.here = moved
+
+    def command(self, words: list[str]) -> None:
+        """A command that is no `cd`: it may make a folder it names; `|| exit` ends the list."""
+        words = words[_program_index(words, 0) or 0 :]
+        if words and words[0] in FOLDER_MAKERS:
+            self.made.update(_stem(part) for word in words[1:] for part in word.split("/"))
+        elif words[:1] and words[0] in ("exit", "return", "continue", "break") and self.passed:
+            self.lost = ()
+
+    def groups(self, marks: str) -> None:
+        """`(` opens a group and `)` ends it, in order; a backtick does either."""
+        for mark in marks:
+            if mark == "(" or (mark == "`" and (not self.outer or self.outer[-1][0] != "`")):
+                scope = ("here", "start", "part", "failed", "lost", "passed", "piped")
+                self.outer.append((mark, {name: getattr(self, name) for name in scope}))
+                self.start = self.part = self.here
+                self.failed, self.lost, self.passed, self.piped = (), (), (), False
+            elif self.outer:
+                vars(self).update(self.outer.pop()[1])
+
+    def separator(self, sep: str) -> None:
+        """The operator after a part: `&&`, `||`, `|`, `&`, or the end of the list."""
+        if sep == "|" or self.piped:
+            self.here = self.part
+        self.piped = sep == "|"
+        if sep == "||":
+            self.passed = self.passed or self.here
+            self.here = _merge(self.failed, *self.here)
+        elif sep not in ("&&", "|"):
+            self.here = self.start if sep == "&" else _merge(self.lost, *(self.passed or self.here))
+            self.start, self.failed, self.lost, self.passed = self.here, (), (), ()
+        self.part = self.here
+
+
+def _stem(name: str) -> str:
+    """A file name up to its first dot: `git clone x/app.git` and `tar xf app.tgz` make `app`."""
+    return name.lstrip(".").split(".", 1)[0]
+
+
+def _merge(folders: tuple[str, ...], *more: str) -> tuple[str, ...]:
+    """The folders without repeats, at most MAX_PLACES."""
+    return tuple(dict.fromkeys(folders + more))[:MAX_PLACES]
+
+
+def _reached_file(
+    reached: list[str],
+    cwd: str,
+    match: Callable[[str, str], str | None],
+    links: dict[str, str],
+    below: int,
+) -> str | None:
+    """The first target `match` picks from `cwd`, also through a link this command made."""
+    work = _folder_work()
+    for target in reached:
+        # a deep target costs as much as a deep folder (review F1)
+        work.spend(TARGET_STEPS + below + _path_steps(target))
+        found = match(target, cwd)
+        if found:
+            return found
+        place = posixpath.normpath(_join(cwd, target)) if links else ""
+        link = place
+        while links and link not in ("", "/", "."):  # each folder above: no pair scan
+            if link in links:
+                work.spend(_path_steps(links[link]))  # a deep source too (review F6)
+                found = match(links[link] + place[len(link) :], "")
+                if found:
+                    return found
+            link = posixpath.dirname(link)
+    return None
+
+
+def _steps(command: str) -> Iterator[tuple[str, str]]:
+    """Each part of a command with the operator after it (`;` at the end)."""
+    seps: list[str] = []
+    parts = _parts(command, seps)
+    seps += [";", ";"]
+    joined = False  # the empty part inside `&&`, `||` or `|&`
+    for index, part in enumerate(parts):
+        if joined:
+            joined = False
+            continue
+        sep, after = seps[index], seps[index + 1]
+        joined = sep in "&|" and after in "&|" and parts[index + 1] == ""
+        yield part, sep * 2 if joined and sep == after else "|" if joined else sep
+
+
 def _bash_writes(
     command: str,
     cwd: str,
@@ -3224,18 +3477,21 @@ def _bash_writes(
     if len(command) > MAX_COMMAND:
         plain = command.replace("\\", "/").lower()  # any case (GUARD-GAPS-TWO-AC02)
         return next((name for name in names if name in plain), None)
-    work, top = _folder_work(), _path_steps(cwd) if top is None else top
+    top = _path_steps(cwd) if top is None else top
     links: dict[str, str] = {}  # links this command makes: link path -> source
     start = icase  # GUARD-HINT-AC03: `PATHSPECS` in an outer call
-    for part in _parts(_ansi_c(command)):  # `$'...'` read as bash does (final audit)
+    folders = _Folders(cwd)
+    for part, sep in _steps(_ansi_c(command)):  # `$'...'` read as bash does (final audit)
         # GUARD-HINT-AC03 (review F17, F19, F23): also decoded, in a comment and in a
         # backtick substitution that `_segments` splits off (`PATH``SPECS`), and
         # before this part's own rollback is read
         icase = icase or _names_pathspecs(part)
-        segments = _segments(part)
+        marks: list[str] = []
+        segments = _segments(part, marks)
         if segments is None:  # bash may accept what shlex cannot split: keep its redirects
             segments = [([], RAW_REDIRECT.findall(part))]
-        for split, split_writes in segments:
+        for (split, split_writes), mark in zip(segments, marks or [""], strict=False):
+            folders.groups(mark)
             # GUARD-HINT-AC03: the rollback's own words count too (fail closed)
             icase = icase or any(ICASE_NAME in w.upper() for w in split)
             # Bash reads `$"x"` as `x`; shlex keeps the `$` (as in `_human_only_words`).
@@ -3243,32 +3499,26 @@ def _bash_writes(
             writes = [w[1:] if w.startswith("$") and len(w) > 1 else w for w in split_writes]
             while words and words[0] in KEYWORDS:  # final audit, third round
                 words = words[1:]
+            words = _keep_unsure(words, split)
             moved = folder(words) if folder else _bash_folder(words)
             if moved:
                 cwd = _join(cwd, moved) if cwd else moved
+                folders.change(moved if words == split[-len(words) :] else "$")
                 continue
+            folders.command(words)
             extra = more(words) if more else []
             if icase:  # GUARD-HINT-AC03: a rollback is case-blind, refused unread (fail closed)
                 extra = [RESTORED + ":(icase)" + t[1:] if t[:1] == RESTORED else t for t in extra]
-            reached = [*writes, *targets(words), *extra]
-            below = _path_steps(cwd) - top if reached else 0
-            for target in reached:
-                work.spend(below + _path_steps(target))  # a deep target costs as much (review F1)
-                found = match(target, cwd)
+            reached = [t for t in (*writes, *targets(words), *extra) if t != "/dev/null"]
+            for here in folders.places(cwd) if reached else ():
+                found = _reached_file(reached, here, match, links, _path_steps(here) - top)
                 if found:
                     return found
-                place = posixpath.normpath(_join(cwd, target)) if links else ""
-                link = place
-                while links and link not in ("", "/", "."):  # each folder above: no pair scan
-                    if link in links:
-                        work.spend(_path_steps(links[link]))  # a deep source too (review F6)
-                        found = match(links[link] + place[len(link) :], "")
-                        if found:
-                            return found
-                    link = posixpath.dirname(link)
             made = _link_made(words, cwd)
             if made:
                 links[made[0]] = made[1]
+        folders.groups(marks[-1] if marks else "")
+        folders.separator(sep)
     if depth < MAX_NESTING:  # `"$(echo x > <file>)"`: bash runs it (final audit)
         inners = quoted_substitutions(command)
         # GUARD-HINT-AC03 (review F3): anywhere, also once quotes are gone; read once
@@ -3526,6 +3776,7 @@ def _powershell_targets(words: list[str]) -> list[str]:
     if tool in PS_COPIES:
         targets = named.get("destination") or (plain if sources else plain[1:])
         froms = [*sources, *plain]
+        _folder_work().spend(len(targets) * len(froms))  # before the join (final review)
         joined = [
             posixpath.join(t, posixpath.basename(f)) for t in targets for f in froms if f != t
         ]
@@ -3540,6 +3791,7 @@ def _powershell_targets(words: list[str]) -> list[str]:
         folders = [posixpath.dirname(file) for file in files]
     else:
         folders = files
+    _folder_work().spend(len(folders) * len(names))  # before the join (final review)
     joined = [posixpath.join(f, n) for f in folders for n in names]
     return [*files, *names, *joined]
 
@@ -3598,6 +3850,7 @@ def _config_changes(words: list[str]) -> list[str]:
         # `git -C <dir> restore config.toml`: a path is taken from that folder too, each
         # `-C` from the one before it (one join, not one per folder: audit review F2).
         where = _git_folder(words[1:])[0]
+        _folder_work().spend(len(args) * _path_steps(where))  # before the join (audit N-7)
         return [HOLDS + a for a in (*args, *(posixpath.join(where, a) for a in args if where))]
     return []
 
