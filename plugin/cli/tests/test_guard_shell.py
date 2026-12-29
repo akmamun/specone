@@ -602,7 +602,12 @@ class ReviewFixesSevenTest(unittest.TestCase):
     def test_GUARD_SHELL_AC06_code_name_only_at_the_end(self) -> None:
         # review F30: a code name in the middle of a word is not exempt.
         env = "." + "env"
-        for command in (f"cat 'a=process.env=/../{env}'", f"cat process.env=/../{env}"):
+        for command in (
+            f"cat 'a=process.env=/../{env}'",
+            f"cat process.env=/../{env}",
+            f"git show process.env:{env}",  # SECRETS-HARDEN-TWO review: a git ref, then a file
+            f"git show process.env.:{env}",
+        ):
             with self.subTest(command=command):
                 self.assertIn(REFUSED_FILE, reason(bash(command, self.folder)))
 

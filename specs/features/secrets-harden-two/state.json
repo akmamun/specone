@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRETS-HARDEN-TWO",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -265,6 +265,23 @@
       "move_index": 26,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECRETS-HARDEN-TWO",
+      "command_sha256": "d43b750c67f9fe143772cbf7aa834200a6cf1881afd0b2f5f68839a293929cb5",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "72be4efbbde5cfbd17cdc30f367923983bd0bee6",
+      "dirty": true,
+      "duration_s": 13.284,
+      "started_at": "2026-12-29T06:49:44Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECRETS-HARDEN-TWO\"\n==== FAILED cli: tests.test_secrets_harden_two (exit 1) ====\n.........F........FF........\n======================================================================\nFAIL: test_SECRETS_HARDEN_TWO_AC05_git_config_variable_fails_closed (tests.test_secrets_harden_two.GitCommandsTest.test_SECRETS_HARDEN_TWO_AC05_git_config_variable_fails_closed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_secrets_harden_two.py\", line 271, in test_SECRETS_HARDEN_TWO_AC05_git_config_variable_fails_closed\n    self.assertIsNone(self.look()[0])\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nAssertionError: b'' is not None\n\n======================================================================\nFAIL: test_SECRETS_HARDEN_TWO_AC05_own_lfs_extension_turns_lfs_off (tests.test_secrets_harden_two.GitCommandsTest.test_SECRETS_HARDEN_TWO_AC05_own_lfs_extension_turns_lfs_off)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_secrets_harden_two.py\", line 311, in test_SECRETS_HARDEN_TWO_AC05_own_lfs_extension_turns_lfs_off\n    self.assertFalse(ran.exists())\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: True is not false\n\n======================================================================\nFAIL: test_SECRETS_HARDEN_TWO_AC05_own_process_never_drops_the_user_clean (tests.test_secrets_harden_two.GitCommandsTest.test_SECRETS_HARDEN_TWO_AC05_own_process_never_drops_the_user_clean)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_secrets_harden_two.py\", line 262, in test_SECRETS_HARDEN_TWO_AC05_own_process_never_drops_the_user_clean\n    self.assertIsNone(self.look()[0])\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nAssertionError: b'' is not None\n\n----------------------------------------------------------------------\nRan 28 tests in 12.288s\n\nFAILED (failures=3)\nFAILED: 1 of 2 modules failed (2 modules, 55 tests, 5 workers (load 12.6 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 28,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -513,12 +530,21 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T06:49:43Z",
+      "by": "specone",
+      "note": "review fixes: two majors, four minors, two nits",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "280b4a1cd3b87fc290a9776f09c91d9e6b2b5317",
   "last_review": {
-    "commit": "a04247022aaf1b8bf7d5d4cbf7b00a181c6da349",
-    "at": "2026-12-28T08:50:04Z"
+    "commit": "72be4efbbde5cfbd17cdc30f367923983bd0bee6",
+    "at": "2026-12-29T06:49:38Z"
   },
   "previous_ac_hashes": {
     "SECRETS-HARDEN-TWO-AC01": "1c567c519cfcbc1ebc1ef25ee9f0256ee7a1ec0c30dbb733d809144218b23e05",
