@@ -43,9 +43,9 @@ CI-FAST turned on the pip cache, but CI then no longer ran on `main`, so every c
 
 ## Constraints and non-goals
 
-- Owner decision 2026-12-19: this replaces the part of CI-FAST-AC03 that meant "no workflow runs on push to main" for cache warming only; `ci.yml` itself keeps `on:` with only `pull_request` and `merge_group`. Superseded by CI-QUEUE-LINUX (owner, 2026-12-25): `ci.yml` also runs on a push to `main`, for the real macOS tests; `cache-warm.yml` stays unchanged.
+- Owner decision 2026-12-19: this replaces the part of CI-FAST-AC03 that meant "no workflow runs on push to main" for cache warming only; `ci.yml` itself keeps `on:` with only `pull_request` and `merge_group`. Superseded by CI-QUEUE-LINUX (owner, 2026-12-25): `ci.yml` also runs on a push to `main`, for the real macOS tests; `cache-warm.yml` did not change then; on 2026-12-29 its macOS entry was removed.
 - The warm job runs no tests, lint or builds, so it is not a duplicate CI run; each entry takes about a minute.
-- The matrix must change whenever `ci.yml` caches another Python setup; the AC02 test compares the two files.
+- The matrix must change whenever `ci.yml` caches another Python setup (except macOS); the AC02 test compares the two files.
 - After the merge, the first pull request's `check` and `os-tests` logs are checked for a pip cache hit and the result is noted in `docs/PROGRESS.md` (owner decision 2026-12-19; not an AC, because it can only be seen after the merge).
 - The warm job sets `timeout-minutes: 10` and `strategy.fail-fast: false`, as `ci.yml` does: a stuck run stops, and one failed platform does not cancel the others (owner, 2026-12-19, spec sync).
 - No new dependency and no new action: the same pinned `actions/checkout` and `actions/setup-python` as `ci.yml`.

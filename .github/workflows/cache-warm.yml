@@ -4,8 +4,8 @@ name: cache-warm
 # refs no other run can read. This job saves them on main, where every pull
 # request and merge-queue run can restore them. Since CI-QUEUE-LINUX, ci.yml
 # also runs on a push to main and saves the same keys; this job fills them
-# without the tests. macOS is left out: only the push run of ci.yml uses that
-# cache and saves it itself, and a second macOS job would compete with
+# without the tests. macOS is left out: only the push and manual runs of ci.yml
+# use that cache and save it themselves, and a second macOS job would compete with
 # `os-tests (macos-latest)`, which a release needs. The job installs the
 # development tools and runs nothing else: no tests, no lint.
 on:
