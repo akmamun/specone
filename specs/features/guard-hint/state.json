@@ -282,6 +282,23 @@
       "move_index": 28,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-HINT",
+      "command_sha256": "d6f08bac645155271f14eb282c9967a19b473035e87cfee68b6e1622372170e7",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
+      "dirty": false,
+      "duration_s": 4.197,
+      "started_at": "2026-12-29T01:08:16Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-HINT\"\nOK: 2 modules, 48 tests, 3 workers\n",
+      "move_index": 28,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -536,6 +553,24 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-29T01:08:20Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-29T01:11:20Z",
+      "by": "specone",
+      "note": "review fixes round 7: F20 code-point check shared, F21 stale AC05 tests, F22 keep _decoded(text) form",
+      "rework": true,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -547,7 +582,7 @@
   },
   "previous_hash_version": 2,
   "last_review": {
-    "commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
-    "at": "2026-12-29T00:51:57Z"
+    "commit": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
+    "at": "2026-12-29T01:11:20Z"
   }
 }

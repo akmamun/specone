@@ -167,6 +167,12 @@ class IcaseEarlierAC03Test(gaps.TempProject):
             # Review F15: backtick escapes, also `t (a tab escape: keep the letter).
             ("PowerShell", "$env:GIT_ICASE_PATH`SPECS='1'; iex 'git checkout HEAD~1 -- SPECS'"),
             ("PowerShell", "$env:GIT_ICASE_PA`THSPECS='1'; iex 'git checkout HEAD~1 -- SPECS'"),
+            # Review F22: bash reads $'\c`' as NUL, which ends the $'...' text, so
+            # the name joins to GIT_ICASE_PATHSPECS.
+            (
+                "Bash",
+                "export GIT_ICASE_PATH$'\\c`'SPECS=1; bash -c \"git checkout HEAD~1 -- SPECS\"",
+            ),
         ):
             with self.subTest(tool=tool, command=command):
                 got = gaps.reason(gaps.call(tool, self.cwd, command=command))
@@ -192,9 +198,6 @@ class PowerShellUnclearHashAC05Test(unittest.TestCase):
             f"$x = 1 +#> '\n0; {RUN}\n#'",
             f'<# note #> $s = "0; {RUN}"',
             f"$a = 1 `<# b; $x = 1 +# '\n0; {RUN}\n#'",
-            # Review F12/F14: a `<#` inside a string opens no block.
-            "$a = '<#'; $x = 1 +# '\n0; iex ('spec'+'one approve X')\n#'",
-            "$a = \"<#\"; $x = 1 +# '\n0; iex ('spec'+'one approve X')\n#'",
         ):
             with self.subTest(command=command):
                 self.assertIn(HUMAN, reason(ps(command)))
