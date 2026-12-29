@@ -1,9 +1,32 @@
 {
   "schema_version": 1,
   "id": "GUARD-SELF",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-29T09:11:39Z",
+    "hash": "5ee1144441104a271d7b3f1d8902a76be4c3b6417fd89441c8a7f864b71d72c8",
+    "ac_hashes": {
+      "GUARD-SELF-AC01": "a3a6224ad261fca8112902ad64cdae14d88b72a1fa6c354c2e3102041630b41c",
+      "GUARD-SELF-AC02": "bb3a2239709a2eac14c97bd042c4c47990e27d9426eb6c7bc69273832dff6038",
+      "GUARD-SELF-AC03": "7460127b81143d39b1008c625c8a93bcef2310cedd5eda91598e40dae557f1c1",
+      "GUARD-SELF-AC04": "1f6b001e0b24c25f64202b9ff3b07b121f714430e54f1dfc8eed5fa17f0917e5",
+      "GUARD-SELF-AC05": "2763b8e304bb1c4d7094462a4d7f529a4ce48de8f1ac95a71e7829114cbf7ec0",
+      "GUARD-SELF-AC06": "d610022f44943ae5670cefcb368b43b4de980a4b9ae9ac1d156d2ef14679e679",
+      "GUARD-SELF-AC07": "5bf1f2d574773ee4b1eea3dfff70ca71e666247fe2169d70010397c0f61eb656"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -806,6 +829,15 @@
       "at": "2026-12-29T09:00:34Z",
       "by": "specone",
       "note": "AC01, AC02: a plain copy or move into a folder counts by the paths it makes there, so cp x . is allowed again (false refusal found before the v0.34 release)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-29T09:11:40Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
