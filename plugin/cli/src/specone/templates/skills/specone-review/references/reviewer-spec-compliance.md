@@ -107,7 +107,9 @@ each list in the findings format with its own `"lens"`.
 
 When the caller says "task", the diff file covers one plan task. Check
 items 1, 2 and 5 for the ACs the task covers, plus any obvious security
-problem. Use `"lens": "task"` in every finding.
+problem. Use `"lens": "task"` in every finding. With open findings given,
+check each open finding at its file and line, reading that file. Report it
+again with `same_as` while the problem is still there.
 
 ## Sync mode (review and verify steps)
 

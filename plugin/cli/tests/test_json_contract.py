@@ -255,6 +255,8 @@ class CommandMatrixTests(Case):
             ("findings", ["findings", "list", SPEC], ""),
             ("findings-scope", ["findings", "scope", SPEC], ""),
             ("findings-sync", ["findings", "synced", SPEC], ""),
+            # REVIEW-COST-AC04: since = HEAD (set below); DEMO is not implementing.
+            ("findings-fixcheck", ["findings", "fixcheck", SPEC, "--since"], ""),
             ("version", ["--version"], ""),  # INPUT-ROBUST-AC07
         ]
         spec = self.root / spec_rel(SPEC)
@@ -266,6 +268,8 @@ class CommandMatrixTests(Case):
             if name == "findings-sync":  # a sync needs the spec's files committed
                 git(self.root, "add", "-A")
                 git(self.root, "commit", "-qm", "c")
+            if name == "findings-fixcheck":  # a real commit for `--since`
+                argv = [*argv, git(self.root, "rev-parse", "HEAD")]
             with self.subTest(schema=name):
                 _code, payload = self.cli(argv, stdin)
                 if name == "owner":  # prints the payload of the command it runs

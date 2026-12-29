@@ -33,7 +33,7 @@ SHIPPED_ROLES: dict[str, frozenset[str]] = {
         {"5d3de0d28b7e576a426ab883b2695dd6992edcf9ee249c6c70225884f33041e3"}  # v0.34.0
     ),
     "implementer": frozenset(
-        {"5765021caff58e94860020cff9fa065a619cbe603691da4d2125231538d5d192"}  # v0.34.0
+        {"e94769e6dade06ba40833a8b0bb3c200d96c87fccaa330af21acc90e9a3183dd"}  # v0.34.0
     ),
     "knowledge-curator": frozenset(
         {"54a80a96cae70d5d6a801667ce51da7048edf6408a67f292e0a516ad1b54b318"}  # v0.34.0
@@ -42,7 +42,7 @@ SHIPPED_ROLES: dict[str, frozenset[str]] = {
         {"d6c0a493234489b69a0dc6c02978a4decb16ee6c630b97b61103e59a1e742181"}  # v0.34.0
     ),
     "reviewer-spec-compliance": frozenset(
-        {"15fe252d2bb1b4acdd86c686d8ac2954a4970d60a49b742a08f99c0c7c385da4"}  # v0.34.0
+        {"961e66a4a6dfeec841de5680264563ed116c23e7f2258aa0a45855872ed66f31"}  # v0.34.0
     ),
     "spec-reviewer": frozenset(
         {"0d04ff158f4ede886f7607fd71f1bece02e332d5a8958ca3c0306751e9552851"}  # v0.34.0

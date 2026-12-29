@@ -43,6 +43,11 @@ The detailed log of how 0.1.0 was built is in
 
 ### Changed
 
+- A task re-review after a fix reads only the fix commits and that task's
+  open findings (`findings scope --task N --fixes`, which falls back to the
+  whole task); one fresh implementer can write a small fix's failing test,
+  then the fix, checked by the new `specone findings fixcheck`; the route
+  size test counts the secret-file list at a fixed size (REVIEW-COST).
 - The question rules ship once per skill tree instead of in every skill,
   which keeps the plugin under its size budget (QUESTIONS-ONCE).
 - Security step 5 shows one recommended plan for all eligible items and
