@@ -58,8 +58,8 @@ CHANGELOG `[Unreleased]` section lists each user-visible change.
 | DOCS-SITE-TIDY | done | merged (`track/v034-docs`) |
 | LOOP-SPEED | done | merged (`track/v034-speed`) |
 | FIX-BATCH-SIX | done | PR #165, merged (`track/v034-pr165`) |
-| SECRETS-HARDEN-TWO | spec_review (AC03, AC05 amended; owner approves) | PR #165, `track/v034-pr165` |
-| DEV-PORTABLE | spec_review (AC02 amended; owner approves) | PR #165, `track/v034-pr165` |
+| SECRETS-HARDEN-TWO | in review (AC03, AC05 amended) | PR #165, `track/v034-pr165` |
+| DEV-PORTABLE | in review (AC02 amended) | PR #165, `track/v034-pr165` |
 
 Integration: branch `track/integrate`, worktree `~/specone-wt/integrate`
 (the coordinator merges finished tracks here). Merged track worktrees can

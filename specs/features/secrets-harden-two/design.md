@@ -31,7 +31,8 @@ the two keep matching.
   --show-scope` once per command and folder and turns each filter command
   and `hook.<name>` of the repository's own into a `-c` setting: the user's
   value, or empty with `required` off. Git before 2.26 falls back to
-  `--local` and `--worktree`. With such a setting, `status` and `diff` get
+  `--local` and `--worktree`. With `GIT_CONFIG` set, or a repository
+  `process` next to only a user `clean`, no git runs. With such a setting, `status` and `diff` get
   `--ignore-submodules=dirty`. `switch` and `worktree add` get none of this.
 
 Rejected: OS-specific path rules (the CLI and the Action must agree); a

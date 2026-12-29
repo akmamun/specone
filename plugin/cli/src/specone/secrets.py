@@ -1294,7 +1294,8 @@ def _git_shield(program: str, root: Path) -> tuple[str, ...] | None:
     A filter command goes back to the user's own value, or to none; then
     `required` goes off too, so git reads the file as it is. The config is
     read once per command and folder. None when it cannot be read, or when
-    a name holds `=`, which `-c` cannot carry: then no git may run.
+    `-c` cannot turn a filter off (a name with `=`, or a `process` next to
+    the user's `clean`): then no git may run.
     """
     if str(root) in _SHIELDS:
         return _SHIELDS[str(root)]
@@ -1315,6 +1316,8 @@ def _git_shield(program: str, root: Path) -> tuple[str, ...] | None:
             settings[f"hook.{name}.enabled"] = "false"
     # git-lfs starts the programs of `lfs.extension.<name>` itself.
     extension = any(own and key.startswith("lfs.extension.") for own, key, _value in entries)
+    if extension:  # the user's filter may be unknown here (git before 2.26)
+        filters = {f"filter.lfs.{name}": (True, "git-lfs") for name in _LFS_FILTER} | filters
     for key, (own, value) in filters.items():
         name, _dot, variable = key.rpartition(".")
         standard = name == "filter.lfs" and value in _LFS_FILTER[variable]
@@ -1322,6 +1325,10 @@ def _git_shield(program: str, root: Path) -> tuple[str, ...] | None:
         if extension and "git-lfs" in safe:
             safe = ""
         if safe != value:
+            clean = users.get(f"{name}.clean", "")
+            lfs_off = extension and "git-lfs" in clean
+            if variable == "process" and not safe and clean and not lfs_off:
+                return None  # git skips the user's `clean` once `process` is set, even empty
             settings[key] = safe
             if not safe:
                 settings[f"{name}.required"] = "false"
@@ -1338,6 +1345,8 @@ def _git_config(program: str, root: Path) -> list[tuple[bool, str, str]] | None:
     Git before 2.26 has no `--show-scope`; then only the repository's own
     config is read. `git config --list` starts no program.
     """
+    if "GIT_CONFIG" in os.environ:  # only `git config` reads that file, so the list is wrong
+        return None
     listing = [program, "config", "--list", "-z", "--includes"]
     result = run_quietly([*listing, "--show-scope"], root)
     scoped = result is not None and result[0] == 0

@@ -260,6 +260,14 @@ class GitCommandsTest(unittest.TestCase):
         self.attribute("mine")
         self.config("filter.mine.process", shell_touch(self.mark))
         self.assertIsNone(self.look()[0])
+        self.config("lfs.extension.evil.clean", shell_touch(self.mark))
+        self.assertIsNone(self.look()[0])
+        self.assertFalse(self.mark.exists())
+        # The user's own `process` takes its place.
+        user = self.base / "USER"
+        self.git(self.root, "config", "--global", "filter.mine.process", shell_touch(user))
+        self.look()
+        self.assertTrue(user.exists())
         self.assertFalse(self.mark.exists())
 
     def test_SECRETS_HARDEN_TWO_AC05_git_config_variable_fails_closed(self) -> None:

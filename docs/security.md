@@ -623,7 +623,8 @@ These gaps remain. Each one has a control that holds when the tool does not.
   read the suggested command before you press Enter.
 - When specone reads a repository with git, it starts no file monitor,
   filter, hook or signature program that the repository's own git config
-  names. Your own filters and the standard Git LFS commands still run. A
+  names. Your own filters and the standard Git LFS commands still run; Git LFS
+  is off when the repository sets an `lfs.extension.` program. A
   file with another filter set only in the repository, such as git-crypt,
   can look changed to specone; set that filter with `git config --global`.
 - These still use the repository's git config as it is: a submodule's own

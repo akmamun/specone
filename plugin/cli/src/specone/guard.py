@@ -755,6 +755,8 @@ def _code_name_word(word: str, cwd: str, rules: SecretRules, dots: bool = True) 
         parts = stem.split()
         name = parts[-1] if parts else ""
         code = windows_name(name)  # `process.env.` ends a sentence (SECRETS-HARDEN-TWO-AC04)
+        if name[len(code) :].strip(". :"):
+            continue  # `process.env:<file>` names a file after a git ref
         if code not in CODE_NAMES or any(  # review F31: the whole word or piece as a file
             os.path.lexists(_full(path, cwd)) for path in (code, name, piece, plain, stem, bare)
         ):
