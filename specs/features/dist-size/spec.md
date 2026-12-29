@@ -8,7 +8,7 @@ code: [scripts/dist.py, scripts/release_check.py, Makefile, docs/install.md, CON
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=DIST-SIZE
 depends_on: [RELEASE-CHECK, INSTALL-DIST]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-29
 ---
 
 # A small install that stays small: a size budget, fewer shipped bytes, a shallow submodule
@@ -72,6 +72,9 @@ one commit per branch tip, not one commit in all); and this spec's tests.
   print the `git fetch` line that gets it and still check the budget.
 - When `make dist` builds the `dist` branch, the system shall leave out
   `plugin/README.md`.
+- When `make dist` builds the `dist` branch, the system shall leave comments
+  and docstrings out of the Python files, and stop when that would change
+  the program.
 - Where docs/install.md shows the team submodule, the system shall clone
   `dist` with `--depth 1`, add that clone as the submodule and record
   `shallow = true` in `.gitmodules`.
@@ -136,6 +139,29 @@ one commit per branch tip, not one commit in all); and this spec's tests.
   builds the URL with `Path.as_uri()` and sets `protocol.file.allow=always`,
   so it runs on Linux, macOS and Windows
 
+### DIST-SIZE-AC06: Shipped Python has no developer text
+
+- **Given** a commit whose Python files under `plugin/` have comments and
+  docstrings
+- **When** `make dist` builds the `dist` tree
+- **Then** in each of these files on `dist`, comments and the docstrings of
+  functions and classes are empty; a `#!` line and the docstring at the top
+  of the file stay
+- **And** every statement keeps its line number, so an error message points
+  to the same line as in the repository
+- **And** before it writes a file, the build compares the program (the
+  Python syntax tree without docstrings) and the line number of every
+  statement with the source file; when they differ or the file cannot be
+  read as Python, it stops with exit 1, names the file and makes no `dist`
+  commit
+- **And** `scripts/dist.py size` measures this tree, and the source files in
+  the repository and on a release tag stay as they are (uv and pipx installs
+  from a tag get them in full)
+- **And** `make dist-test` runs the CLI test suite against the shipped
+  Python files, and `make release-check` runs it as the part `dist-test`
+  after `dist-size`; tests that read the text of the source files are named
+  in one list with a reason each, and are left out
+
 ## Constraints and non-goals
 
 - Changes approved ACs of other specs by an `Amended by DIST-SIZE` History line
@@ -154,7 +180,12 @@ one commit per branch tip, not one commit in all); and this spec's tests.
   docs/install.md. The submodule update line
   (`git submodule update --remote tools/specone`) is unchanged.
 - No change to how `specone init` decides or writes, to the shipped
-  other-tool skill copies, or to the CLI package contents.
+  other-tool skill copies, or to the CLI package that uv and pipx build
+  from a tag.
+- AC06 changes no prompt: skills, agents, templates and other text files
+  ship as they are. The full Python source is on the release tag, and each
+  `dist` commit names the commit it was built from. The budget stays 185
+  files and 2400 KB.
 - Not done (owner, 2026-12-25): trim `skill-releases.json` to a window of
   recent releases, and leave `specone_review/evalsuite/` out of the review
   Action's install. Both stay as they are.
@@ -240,3 +271,4 @@ one commit per branch tip, not one commit in all); and this spec's tests.
 - 2026-12-25: Amended by DIST-COMPLETE-AC02: DIST-SIZE-AC03: on dist, root README links to repository files that do not ship become GitHub links (`https://github.com/visieai/specone/blob/main/<path>`) instead of being removed. AC text unchanged.
 - 2026-12-25: Amended by SUBMODULE-SLIM-AC01: DIST-SIZE-AC05: docs/install.md now shows teammates a shallow clone of dist plus git submodule update --init --depth 1 instead of git clone --recursive, which still works but fetches one commit of every branch tip. The teammate part of the outcome row and the third scenario now point to SUBMODULE-SLIM (only `dist`, about 0.7 MB). AC text unchanged.
 - 2026-12-28: Amended by owner decision 2026-12-28 (docs/proposals/2026-12-28-dist-budget.md): `DIST_MAX_KB` is 2400 KB (was 2250), for the v0.34 guard code; AC text unchanged otherwise.
+- 2026-12-29: DIST-SIZE-AC06 amended: AC06 new: dist ships Python without comments and docstrings, proven to be the same program (about 507 KB less)

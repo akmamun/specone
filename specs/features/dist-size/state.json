@@ -1,28 +1,9 @@
 {
   "schema_version": 1,
   "id": "DIST-SIZE",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-25T05:01:51Z",
-    "hash": "328f3ae0e4701a9207f2428959bd5b696d8c366cfa9cd95e89221e769f9d2205",
-    "ac_hashes": {
-      "DIST-SIZE-AC01": "820812602b0cdd43969290ae623b8c7a71bc676ada0a0830dab445a31a93a791",
-      "DIST-SIZE-AC03": "088d06b9a505be20992a539b3d71b07ff9c7784afbb6e16f4a27e95926bc07b8",
-      "DIST-SIZE-AC05": "8f517a68e8157fe3aa5d4783cdbbdf1a1edb51b20cb8d2749b1991972cac172d"
-    },
-    "hash_version": 2,
-    "test_hash": "dff3f3a4b08f89a468862f4ce6ec6d7c3a96a992c8349494c5e4c1f91652f76e",
-    "test_field_hashes": {
-      "test": "b96ad474832975578f82760c2028a0301aa471c40c15427babf7ddcf8f401954",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -392,11 +373,29 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-29T11:39:28Z",
+      "by": "specone",
+      "note": "AC06 new: dist ships Python without comments and docstrings, proven to be the same program (about 507 KB less)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-29T11:39:28Z",
+      "by": "specone",
+      "note": "AC06 new: dist ships Python without comments and docstrings, proven to be the same program (about 507 KB less)",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "0b061d2396ab94b0c614d3056ffd316e00f8377d",
   "previous_ac_hashes": {
-    "DIST-SIZE-AC01": "248109f59a04e1a59260cf9d3ec89f3a5f50ae3bb3cfe0a1f6beec731376e4aa",
+    "DIST-SIZE-AC01": "820812602b0cdd43969290ae623b8c7a71bc676ada0a0830dab445a31a93a791",
     "DIST-SIZE-AC03": "088d06b9a505be20992a539b3d71b07ff9c7784afbb6e16f4a27e95926bc07b8",
     "DIST-SIZE-AC05": "8f517a68e8157fe3aa5d4783cdbbdf1a1edb51b20cb8d2749b1991972cac172d"
   },
