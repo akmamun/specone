@@ -3013,7 +3013,8 @@ def _bash_writes(
         icase = icase or ICASE_NAME in part.upper()  # also in a comment (GUARD-HINT-AC03)
     if depth < MAX_NESTING:  # `"$(echo x > <file>)"`: bash runs it (final audit)
         for inner in quoted_substitutions(command):
-            on = start or ICASE_NAME in command.upper()  # GUARD-HINT-AC03: anywhere
+            # GUARD-HINT-AC03 (review F3): anywhere, also once quotes are gone
+            on = start or icase or _names_pathspecs(command)
             found = _bash_writes(inner, cwd, match, names, more, depth + 1, targets, folder, on)
             if found:
                 return found
@@ -4230,16 +4231,25 @@ def _ps_unclear_hash(command: str) -> int:
     """The index of the first `#` right after a character that is not a word break, else -1.
 
     GUARD-HINT-AC05: PowerShell may start a comment there (`$x = 1 +# '`) while
-    the guard reads on; the `#` of `<#` and `#>` does not count.
+    the guard reads on; the `#` of `<#`, a `#` inside an open `<#` block and the
+    `#>` that closes it do not count. Any other `#>` counts (review F11: fail closed).
     """
+    block = False  # whether a `<#` block is open
+    line = False  # whether a `#` line comment is open: a `<#` there opens no block
     for index, char in enumerate(command):
-        if (
-            char == "#"
-            and not _ps_comment_start(command, index)
-            and command[index - 1] != "<"
-            and command[index + 1 : index + 2] != ">"
-        ):
+        if char == "\n":
+            line = False
+        if char != "#":
+            continue
+        if block:
+            block = command[index + 1 : index + 2] != ">"
+            continue
+        if command[index - 1 : index] == "<" and not line:
+            block = True
+            continue
+        if not _ps_comment_start(command, index):
             return index
+        line = True
     return -1
 
 
@@ -4364,6 +4374,12 @@ def _names_specone(text: str) -> bool:
     """Whether text names specone once quotes and backslashes are gone (review F14)."""
     plain = DOLLAR_QUOTE.sub("", _ansi_c(text))  # review F14: `spec$'o'ne`
     return "specone" in RAW_QUOTES.sub("", plain).lower()
+
+
+def _names_pathspecs(text: str) -> bool:
+    """Whether text names `PATHSPECS` as is or once quotes are gone (GUARD-HINT-AC03, review F3)."""
+    plain = RAW_QUOTES.sub("", DOLLAR_QUOTE.sub("", _ansi_c(text)))
+    return ICASE_NAME in text.upper() or ICASE_NAME in plain.upper()
 
 
 DOTNET_WRITE = re.compile(
@@ -4660,7 +4676,8 @@ def _decide_nested(
                 return _human_only_deny(command, host, where)(TOO_COMPLEX)
             for inner_tool, text in inner[:room]:
                 # GUARD-HINT-AC03: the text anywhere in the call reaches the nested string.
-                icase = data.get(ICASE_KEY) is True or ICASE_NAME in command.upper()
+                # review F3: also once quotes and backslashes are gone
+                icase = data.get(ICASE_KEY) is True or _names_pathspecs(command)
                 deeper.append((inner_tool, {"command": text, ICASE_KEY: icase}))
             seen += len(inner)
         level = deeper

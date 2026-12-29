@@ -197,6 +197,23 @@
       "move_index": 16,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-HINT",
+      "command_sha256": "d6f08bac645155271f14eb282c9967a19b473035e87cfee68b6e1622372170e7",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "cfb7808c7cb6902352b8009d618f59d3f7a83505",
+      "dirty": false,
+      "duration_s": 4.914,
+      "started_at": "2026-12-29T00:32:31Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-HINT\"\n==== FAILED cli: tests.test_guard_hint (exit 1) ====\n.............FFF....F...\n======================================================================\nFAIL: test_GUARD_HINT_AC03_nested_rollback_name_anywhere_refused (tests.test_guard_hint.IcaseEarlierAC03Test.test_GUARD_HINT_AC03_nested_rollback_name_anywhere_refused) (command='export GIT_ICASE_PATH\"\"SPECS=1; bash -c \"git checkout HEAD~1 -- SPECS\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_hint.py\", line 149, in test_GUARD_HINT_AC03_nested_rollback_name_anywhere_refused\n    self.assertIn(gaps.PROOF, gaps.reason(gaps.bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in ''\n\n======================================================================\nFAIL: test_GUARD_HINT_AC03_nested_rollback_name_anywhere_refused (tests.test_guard_hint.IcaseEarlierAC03Test.test_GUARD_HINT_AC03_nested_rollback_name_anywhere_refused) (command='export GIT_ICASE_PATH\\\\SPECS=1; bash -c \"git checkout HEAD~1 -- SPECS\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_hint.py\", line 149, in test_GUARD_HINT_AC03_nested_rollback_name_anywhere_refused\n    self.assertIn(gaps.PROOF, gaps.reason(gaps.bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in ''\n\n======================================================================\nFAIL: test_GUARD_HINT_AC03_nested_rollback_name_anywhere_refused (tests.test_guard_hint.IcaseEarlierAC03Test.test_GUARD_HINT_AC03_nested_rollback_name_anywhere_refused) (command='export GIT_ICASE_PATH\"\"SPECS=1; eval \\'git checkout HEAD~1 -- SPECS\\'')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_hint.py\", line 149, in test_GUARD_HINT_AC03_nested_rollback_name_anywhere_refused\n    self.assertIn(gaps.PROOF, gaps.reason(gaps.bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in ''\n\n======================================================================\nFAIL: test_GUARD_HINT_AC05_runner_after_unclear_hash_refused (tests.test_guard_hint.PowerShellUnclearHashAC05Test.test_GUARD_HINT_AC05_runner_after_unclear_hash_refused) (command=\"$x = 1 +#> '\\n0; iex ('spec'+'one approve X')\\n#'\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_hint.py\", line 184, in test_GUARD_HINT_AC05_runner_after_unclear_hash_refused\n    self.assertIn(HUMAN, reason(ps(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n----------------------------------------------------------------------\nRan 22 tests in 2.067s\n\nFAILED (failures=4)\nFAILED: 1 of 2 modules failed (2 modules, 48 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 20,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
