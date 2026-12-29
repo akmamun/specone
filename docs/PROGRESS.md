@@ -58,8 +58,8 @@ CHANGELOG `[Unreleased]` section lists each user-visible change.
 | DOCS-SITE-TIDY | done | merged (`track/v034-docs`) |
 | LOOP-SPEED | done | merged (`track/v034-speed`) |
 | FIX-BATCH-SIX | done | PR #165, merged (`track/v034-pr165`) |
-| SECRETS-HARDEN-TWO | done | PR #165, merged (`track/v034-pr165`) |
-| DEV-PORTABLE | done | PR #165, merged (`track/v034-pr165`) |
+| SECRETS-HARDEN-TWO | spec_review (AC03, AC05 amended; owner approves) | PR #165, `track/v034-pr165` |
+| DEV-PORTABLE | spec_review (AC02 amended; owner approves) | PR #165, `track/v034-pr165` |
 
 Integration: branch `track/integrate`, worktree `~/specone-wt/integrate`
 (the coordinator merges finished tracks here). Merged track worktrees can
@@ -113,6 +113,15 @@ be removed once nothing runs in them (`git worktree remove`, `git branch
 - Also open from that review: the Action's `setup-python`
   `update-environment`, OpenAI `max_completion_tokens` and bare URLs in
   `inert`.
+
+### Decisions made 2026-12-29 (PR #165)
+
+- Merged with a merge commit. Our private key rule stays (SECRET-MASK-AC01);
+  double-quoted globs in the Node seeds (D0062); specone's git reads start no
+  program that a repository's own git config names; submodule configs,
+  partial clones and checkouts stay known gaps (SECRETS-HARDEN-TWO-AC05).
+- After the approvals: red and green runs, review and a full verify for both
+  specs. The next review of DEV-PORTABLE must close F8 (fixed, not waived).
 
 ### Decisions made 2026-12-27
 

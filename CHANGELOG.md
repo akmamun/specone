@@ -124,6 +124,8 @@ The detailed log of how 0.1.0 was built is in
 - A failed `specone new` no longer leaves an empty spec folder that blocks
   the ID; two `specone audit waive` runs at once keep both waivers; file
   writes no longer set the process umask to 0 (FIX-BATCH-SIX).
+- The review Action maps a very large pull request in batches, so its job no
+  longer fails on the system's command-line limit (PARTIAL-RUNS).
 - Open minor review findings closed: a lone PowerShell `=#` no longer hides code, init skips file links, the review summary notes text cut at an open key line, and docs, skill and knowledge slips (MINOR-CLEANUP).
 - `specone pr` refuses a `pr.md` that is a link, too large or not UTF-8,
   and masks secret values in the pull request title and body (FLOW-SHIP).
@@ -142,8 +144,10 @@ The detailed log of how 0.1.0 was built is in
 - The secret-file check catches the Windows forms that open a secret file:
   an NTFS stream (`.env::$DATA`) and trailing dots or spaces (`server.pem.`)
   (SECRETS-HARDEN-TWO).
-- specone's git calls turn off `core.fsmonitor`, so a repository's own git
-  config cannot start a program that way (SECRETS-HARDEN-TWO).
+- When specone reads a repository with git, it starts no file monitor,
+  filter, hook or signature program that the repository's own git config
+  names. Your own filters and the standard Git LFS commands still run
+  (SECRETS-HARDEN-TWO).
 - The built-in secret list grows from 45 to 55 patterns, including
   `*.env`, `.dev.vars`, `local.settings.json`, Google application default
   credentials and `.codex/auth.json`; allow a harmless file with `!<path>`
@@ -164,6 +168,12 @@ The detailed log of how 0.1.0 was built is in
   case-blind matching, checks an approval body that curl or wget reads
   from a file inside the project, and treats `service-account*.json` and
   `*-service-account*.json` as secret files (GUARD-GAPS-THREE).
+- The guard reads PowerShell `=#` and any `#` not after a word break as
+  code, so a human-only command after `+#` is refused; it refuses a
+  proof-file rollback when `PATHSPECS` appears before it or in it, also
+  split or escaped; Codex and Copilot get the `!` hint only for one
+  simple command, and a successful approve or waive ends with
+  `Next: tell your agent "continue <IDs>"` (GUARD-HINT).
 
 ### Evals
 
@@ -1979,7 +1989,8 @@ The first release: an early preview.
 - The launchers find Python 3.11 or newer on stock macOS (where `python3`
   is 3.9), and the project launcher works after a uv or pipx install.
 
-[Unreleased]: https://github.com/visieai/specone/compare/v0.33.0...HEAD
+[Unreleased]: https://github.com/visieai/specone/compare/v0.34.0...HEAD
+[0.34.0]: https://github.com/visieai/specone/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/visieai/specone/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/visieai/specone/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/visieai/specone/compare/v0.30.0...v0.31.0

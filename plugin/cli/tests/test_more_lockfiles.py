@@ -8,9 +8,10 @@ names parents. Skill and doc checks match meaning on whitespace-joined text.
 
 from __future__ import annotations
 
+import functools
 import json
+import operator
 import re
-import time
 import unittest
 from pathlib import Path
 from typing import Any
@@ -20,6 +21,7 @@ from specone import audit_checks
 from specone.stack import locks
 from tests.flow_support import with_linked_parts
 from tests.osv_records import FakeOsv
+from tests.speed import assert_linear
 from tests.test_audit_inputs import record
 from tests.test_audit_no_fix import norm, step
 from tests.test_fix_deps_init import Case, sent
@@ -603,12 +605,14 @@ class BrokenAC04(LockCase):
     def test_MORE_LOCKFILES_AC04_hostile_bun_lock_fails_fast(self) -> None:
         # An unterminated string or comment is unreadable, in linear time.
         opener = "/" + "*"  # a comment start, never closed
-        for text in ('"\\' * 8000, (opener + "q") * 8000):
-            with self.subTest(start=text[:3]):
-                started = time.process_time()
-                with self.assertRaises(ValueError):
-                    locks.read_bun_lock(text, "", ["lodash"])
-                self.assertLess(time.process_time() - started, 1.0)
+
+        def read(text: str) -> None:
+            with self.assertRaises(ValueError):
+                locks.read_bun_lock(text, "", ["lodash"])
+
+        for unit in ('"\\', opener + "q"):
+            with self.subTest(start=unit):
+                assert_linear(self, read, functools.partial(operator.mul, unit), 16_000)
 
     def test_MORE_LOCKFILES_AC04_crlf_and_minor_lock_version(self) -> None:
         def detect(crlf: bool) -> dict[str, Any]:

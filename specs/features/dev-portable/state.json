@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "id": "DEV-PORTABLE",
-  "state": "done",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
-    "by": "TanmoyShome",
-    "at": "2026-12-28T08:27:52Z",
-    "hash": "96bb94ed30d36e9e16567abd15a0cd0a7711ebe4280542520aed99b615f428cd",
+    "by": "akmamun",
+    "at": "2026-12-29T06:40:47Z",
+    "hash": "5cf7cd993a9dc96ed8263932d2000c9e968cb63d668bbae5cd701050ef1ea4be",
     "ac_hashes": {
       "DEV-PORTABLE-AC01": "a5c66835355ed4d446027a0f2e580ce592dcf5b9998b40e886aaba77673dbb8a",
-      "DEV-PORTABLE-AC02": "1d4af9f143dcf7ca8ab52c95c4fba0ee0449cab95f6d199d2e646d61a6d7feb4",
+      "DEV-PORTABLE-AC02": "5b2734c88677e63cae82b728e355614e2ee51255cb2116d6674a65a4fe640939",
       "DEV-PORTABLE-AC03": "3dae251f7699371f12c46a31730ac9543df117bcbece59eb9ec2022cd286e933"
     },
     "hash_version": 2,
@@ -19,8 +19,8 @@
       "tests": "03ab908724ba0f330af9949bd78ff3c7265b71c89529c41d3702bc42520b6f0b"
     },
     "git": {
-      "name": "TanmoyShome",
-      "email": "tanmoy10-2099@diu.edu.bd"
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
     }
   },
   "blocked_from": null,
@@ -229,6 +229,40 @@
       "move_index": 27,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DEV-PORTABLE",
+      "command_sha256": "5d235bea049b1244cf7c5af91a1c77015079f8538e7256887121b98d128ffdf0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": false,
+      "commit": "08344f35ae1845247ed7ef7169c6f25a2c719da5",
+      "dirty": false,
+      "duration_s": 39.436,
+      "started_at": "2026-12-29T06:42:00Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEV-PORTABLE\"\nOK: 2 modules, 51 tests, 5 workers (load 12.4 on 10 CPUs)\n",
+      "move_index": 33,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DEV-PORTABLE",
+      "command_sha256": "5d235bea049b1244cf7c5af91a1c77015079f8538e7256887121b98d128ffdf0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "08344f35ae1845247ed7ef7169c6f25a2c719da5",
+      "dirty": false,
+      "duration_s": 36.817,
+      "started_at": "2026-12-29T06:42:40Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEV-PORTABLE\"\nOK: 2 modules, 51 tests, 5 workers (load 14.3 on 10 CPUs)\n",
+      "move_index": 33,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -485,6 +519,61 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-29T02:03:01Z",
+      "by": "specone",
+      "note": "Owner decision 2026-12-29 (merge of PR 165): AC02 uses double-quoted globs, which also work under cmd.exe on Windows (review finding F8; its waiver does not stand), and the reason in the Purpose and D0062 is corrected.",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-29T02:03:01Z",
+      "by": "specone",
+      "note": "Owner decision 2026-12-29 (merge of PR 165): AC02 uses double-quoted globs, which also work under cmd.exe on Windows (review finding F8; its waiver does not stand), and the reason in the Purpose and D0062 is corrected.",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-29T06:40:47Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-29T06:41:58Z",
+      "by": "specone",
+      "note": "amended design",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-29T06:41:59Z",
+      "by": "specone",
+      "note": "start; the amended code and tests are already in",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T06:43:41Z",
+      "by": "specone",
+      "note": "No code change in this round: the AC02 seed scripts and tests were written before this approval (52baa465), so the tests passed on red and no failing red run is recorded",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "6fbbfdf2f7fe2b6fdf6b959b28ea34b0103d6033",
@@ -495,7 +584,7 @@
   "previous_ac_hashes": {
     "DEV-PORTABLE-AC01": "a5c66835355ed4d446027a0f2e580ce592dcf5b9998b40e886aaba77673dbb8a",
     "DEV-PORTABLE-AC02": "1d4af9f143dcf7ca8ab52c95c4fba0ee0449cab95f6d199d2e646d61a6d7feb4",
-    "DEV-PORTABLE-AC03": "42e8ef8f9a697bed0753e4ed0d0752e34e80e55a9e1fc74f38f9053945cd18e0"
+    "DEV-PORTABLE-AC03": "3dae251f7699371f12c46a31730ac9543df117bcbece59eb9ec2022cd286e933"
   },
   "previous_hash_version": 2,
   "last_sync": {

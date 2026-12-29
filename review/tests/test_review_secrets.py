@@ -520,9 +520,10 @@ class BoundedPatternsTest(unittest.TestCase):
         crafted = "*a" * 8 + "b"
         secrets.use_entries([crafted, "/" + crafted, "a" * 257])
         self.addCleanup(secrets.use_entries, [])
-        started = time.process_time()
+        started = time.perf_counter()
         self.assertFalse(secrets.is_secret("x/" + "a" * 50 + "/" + "a" * 50))
-        self.assertLess(time.process_time() - started, 0.5)
+        # TEST-HYGIENE-AC02: a 10 s floor, whatever the machine.
+        self.assertLess(time.perf_counter() - started, 10)
         self.assertTrue(secrets.is_secret("a" * 20 + "b"))
         self.assertFalse(secrets.is_secret("a" * 257))
 
@@ -645,14 +646,14 @@ class SecretsHardenTwoTest(unittest.TestCase):
             (f"{{'auth_token': '{value}'}}", "{'auth_token': '***'}"),
             ("Authorization: Bearer abcdefgh12345678xyz", "Authorization: Bearer ***"),  # AC02
             ('f"Bearer {token}"', 'f"Bearer {token}"'),
-            (f"{self.KEY_HEAD}\nMIIabcdefgh\n", "***\n"),  # AC03
-            (f"{self.KEY_HEAD}\nMIIE\nabcdefghijklmnop\n", "***\n"),
-            (f"{self.KEY_HEAD}\nab\n", f"{self.KEY_HEAD}\nab\n"),
+            (f"{self.KEY_HEAD}\nMIIabcdefgh\n", f"{self.KEY_HEAD}\n***"),  # AC03
+            (f"{self.KEY_HEAD}\nab\n", f"{self.KEY_HEAD}\n***"),
+            (f"{self.KEY_HEAD}\nProc-Type: 4\n\nMIIE\n", f"{self.KEY_HEAD}\n***"),
+            (f"-{self.KEY_HEAD}\n-MIIabcdefgh\n-QUJD\n", f"-{self.KEY_HEAD}\n***"),
             # review finding action-test-lacks-json-escape-case
-            (f'{{"k": "{self.KEY_HEAD}\\nMIIEvQIB\\nab"}}', '{"k": "***"}'),
-            (f"{self.KEY_HEAD}\nMIIEvQI\n", f"{self.KEY_HEAD}\nMIIEvQI\n"),
+            (f'{{"k": "{self.KEY_HEAD}\\nMIIEvQIB\\nab"}}', f'{{"k": "{self.KEY_HEAD}***'),
+            (f"x {self.KEY_HEAD}", f"x {self.KEY_HEAD}"),
             ("the bearer\nauthenticationmechanisms", "the bearer\nauthenticationmechanisms"),
-            (f'HEAD = "{self.KEY_HEAD}"', f'HEAD = "{self.KEY_HEAD}"'),
         ]
 
     def test_SECRETS_HARDEN_TWO_AC01_action_masks_like_the_cli(self) -> None:

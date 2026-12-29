@@ -341,8 +341,16 @@ MOVES: dict[tuple[str, str], tuple[str, str]] = {
 }
 
 
+# The README's logo and badges are HTML (centered); they are a heading and links too.
+HTML_H1 = re.compile(r'<h1\b[^>]*>\s*<img\b[^>]*\balt="([^"]*)"[^>]*>\s*</h1>')
+HTML_TARGET = re.compile(r'<(?:a|img)\b[^>]*\b(?:href|src)="([^"]*)"')
+
+
 def headings(text: str) -> list[str]:
-    """The `#` headings of a page outside fences, the What's new version normalized."""
+    """The `#` headings of a page outside fences, the What's new version normalized.
+
+    An HTML `<h1>` whose only content is an image counts by the image's `alt` text.
+    """
     found: list[str] = []
     fence: str | None = None
     for line in text.splitlines():
@@ -353,13 +361,13 @@ def headings(text: str) -> list[str]:
         heading = re.match(r"^#{1,6}\s+(.*?)\s*#*\s*$", line)
         if heading and not fence:
             found.append(WHATS_NEW.sub(r"\1<version>", heading.group(1)))
-    return found
+    return found + HTML_H1.findall(text)
 
 
 def targets(page: str, text: str) -> set[str]:
     """Link targets of a page, relative ones as repo paths, the What's new anchor normalized."""
     out: set[str] = set()
-    for target in link_targets(text):
+    for target in [*link_targets(text), *HTML_TARGET.findall(text)]:
         target = target.strip()
         if not target:
             continue

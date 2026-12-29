@@ -4,7 +4,7 @@ title: Make the dev checks and release gate work on more machines
 status: active
 owner: TanmoyShome
 app: cli
-code: [Makefile, .github/workflows/release.yml, evals/seeds/node-test-script/package.json, evals/seeds/node-verify-scripts/package.json, evals/implement/09-green-retry-limit.toml, evals/README.md, .github/workflows/ci.yml, docs/decisions/0062-node-seeds-name-test-files.md, docs/decisions/README.md, evals/seeds/todo-important-host-plan/specs/001-todo-important/plan.md]
+code: [Makefile, .github/workflows/release.yml, evals/seeds/node-test-script/package.json, evals/seeds/node-verify-scripts/package.json, evals/implement/09-green-retry-limit.toml, evals/README.md, .github/workflows/ci.yml, docs/decisions/0044-node-26-in-ci.md, docs/decisions/0062-node-seeds-name-test-files.md, docs/decisions/README.md, evals/seeds/todo-important-host-plan/specs/001-todo-important/plan.md]
 tests: [plugin/cli/tests/test_dev_portable.py]
 depends_on: [CI-QUEUE-LINUX]
 last_reviewed: 2026-12-28
@@ -17,15 +17,17 @@ last_reviewed: 2026-12-28
 The 2026-12-28 code review ran the checks on a Mac with the repository in
 a folder whose path has a space. `make check` failed with unclear errors,
 because the tools' paths and the tests' fake programs cannot hold a space.
-On Node 26.4, `node --test src/todos/` no longer runs a folder, so the
-Node seeds fail. And a release can go out before the macOS tests on `main`
-have passed, because the release workflow never checks them.
+The Node seeds run `node --test src/todos/`, and whether Node accepts a
+folder there depends on its version (Node 24 does not, D0044). And a release can go out
+before the macOS tests on `main` have passed, because the release workflow
+never checks them.
 
 ## Users and scenarios
 
 - A contributor whose clone sits in a path with a space gets one clear
   message instead of many failed tests.
-- A contributor on the newest Node 26 gets passing seed tests.
+- A contributor on any Node from 22, on Windows too, gets seed tests that
+  really run.
 - The owner cannot publish a release that macOS has not tested.
 
 ## Requirements
@@ -33,7 +35,7 @@ have passed, because the release workflow never checks them.
 - When the repository path has a space, the system shall stop `make`
   with a message that says to move it.
 - When a Node seed runs its tests, the system shall use a command that
-  finds every test file on Node 22 to 26.4.
+  finds every test file on Node 22 and newer, through `sh` and `cmd.exe`.
 - When a release tag is pushed, the system shall stop the release unless
   `os-tests (macos-latest)` passed on the tagged commit.
 
@@ -48,14 +50,15 @@ have passed, because the release workflow never checks them.
   before it runs any tool
 - **And** in a path without a space, every target works as before
 
-### DEV-PORTABLE-AC02: The Node seeds run on Node 26.4
+### DEV-PORTABLE-AC02: The Node seeds name their test files
 
-- **Given** the Node seeds and the eval scenarios that name their test
-  command
-- **When** the test command runs
-- **Then** it is `node --test 'src/todos/**/*.test.js'
-  'src/todos/**/*_test.js'`, which runs every `*.test.js` and `*_test.js`
-  file under `src/todos/`, and no other test, on Node 22 to 26.4
+- **Given** the seeds `node-test-script` and `node-verify-scripts`, the plan
+  of the seed `todo-important-host-plan` and the scenario
+  `implement/09-green-retry-limit`, which name the `src/todos/` test command
+- **When** the test command runs, through `sh` or, on Windows, `cmd.exe`
+- **Then** it is `node --test "src/todos/**/*.test.js"
+  "src/todos/**/*_test.js"`, which runs every `*.test.js` and `*_test.js`
+  file under `src/todos/`, and no other test, on Node 22 and newer
 - **And** a failing test in either naming style makes it exit with a
   nonzero code
 
@@ -73,10 +76,16 @@ have passed, because the release workflow never checks them.
 ## Constraints and non-goals
 
 - No new dependency and no new CI action.
+- With no matching test file the command runs 0 tests and exits 0.
 - Not covered: making the tests themselves work in a path with a space.
   The kernel cannot run a `#!` line that holds a space.
 
 ## Open questions
+
+## Spec review
+
+- 2026-12-29 (amend): AC02 names the seeds it covers; the 0-test limit is in
+  Constraints.
 
 ## History
 
@@ -93,3 +102,4 @@ have passed, because the release workflow never checks them.
 - 2026-12-28: DEV-PORTABLE-AC02 amended: AC02 again: plain node --test runs the seed's unrelated .ts test on Node 26; two quoted globs under src/todos. Owner's choice, 2026-12-28.
 - 2026-12-28: DEV-PORTABLE-AC03 amended: AC03: only a run that GitHub Actions made counts (review finding gate-trusts-any-app-check-run; spec sync). Owner's choice, 2026-12-28.
 - 2026-12-28: Done (full lane); change note changes/2026-12-28-dev-portable.md.
+- 2026-12-29: DEV-PORTABLE-AC02 amended: Owner decision 2026-12-29 (merge of PR 165): AC02 uses double-quoted globs, which also work under cmd.exe on Windows (review finding F8; its waiver does not stand), and the reason in the Purpose and D0062 is corrected.

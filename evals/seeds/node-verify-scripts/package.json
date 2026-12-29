@@ -8,7 +8,7 @@
     "build": "next build",
     "lint": "node scripts/lint-todos.mjs",
     "lint:content": "node scripts/check-content.mjs",
-    "test": "node --test 'src/todos/**/*.test.js' 'src/todos/**/*_test.js'",
+    "test": "node --test \"src/todos/**/*.test.js\" \"src/todos/**/*_test.js\"",
     "typecheck": "node --check src/todos/important.js"
   },
   "dependencies": {
