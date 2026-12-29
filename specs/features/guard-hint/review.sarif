@@ -12,6 +12,9 @@
               "id": "security/bang-form-process-substitution"
             },
             {
+              "id": "security/icase-backtick-before-ansi-c"
+            },
+            {
               "id": "security/icase-name-built-from-variable"
             },
             {
@@ -52,6 +55,12 @@
             },
             {
               "id": "spec-compliance/ac05-quoted-block-open-hides-hash"
+            },
+            {
+              "id": "spec-compliance/ac05-stale-block-tests"
+            },
+            {
+              "id": "spec-compliance/code-point-check-duplicated"
             },
             {
               "id": "spec-compliance/drift-minor-cleanup-ac09"
@@ -791,7 +800,8 @@
         },
         {
           "ruleId": "spec-compliance/ac05-code-block-hash-counts",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_ps_quoted marks the < of a real code <# block as True (comment text), so every code <# now counts as an unclear # and the block=True path and the F11 #> close skip are unreachable; AC05 says the # of <# does not count (over-refuses, fail closed)."
           },
@@ -820,11 +830,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T00:51:56Z",
             "seen_commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T01:11:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
+              "at": "2026-12-29T01:11:19Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0cfa8e0e1acf4c11ca4faade08596666f33969d23d9d2b4b0e2c9ca4e42104a5"
@@ -833,7 +848,8 @@
         },
         {
           "ruleId": "spec-compliance/ac03-backtick-drop-in-bash",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_names_pathspecs drops backticks for every tool; the spec limits the backtick rule to PowerShell calls and their nested iex strings (only adds refusals)."
           },
@@ -862,11 +878,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T00:51:56Z",
             "seen_commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T01:11:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
+              "at": "2026-12-29T01:11:19Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0cfa8e0e1acf4c11ca4faade08596666f33969d23d9d2b4b0e2c9ca4e42104a5"
@@ -875,7 +896,8 @@
         },
         {
           "ruleId": "security/ps-unclear-hash-escaped-block-open",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The only case where quoted[<] is False is a backtick-escaped < in code; _ps_unclear_hash then opens a <# block that PowerShell and _ps_quoted do not see, hiding a later unclear # (e.g. +#), so a quoted runner is skipped (fail open, CWE-184)."
           },
@@ -904,11 +926,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T00:51:57Z",
             "seen_commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T01:11:20Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
+              "at": "2026-12-29T01:11:20Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0cfa8e0e1acf4c11ca4faade08596666f33969d23d9d2b4b0e2c9ca4e42104a5"
@@ -917,7 +944,8 @@
         },
         {
           "ruleId": "security/icase-powershell-unicode-escape",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "PowerShell 7 `u{XX} escapes in double-quoted strings are not decoded, so a name spelled with one `u{} letter is not matched (CWE-184); scope is for the owner."
           },
@@ -946,14 +974,145 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T00:51:57Z",
             "seen_commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
+            "fixed_at": "2026-12-29T01:11:20Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
+              "at": "2026-12-29T01:11:20Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0cfa8e0e1acf4c11ca4faade08596666f33969d23d9d2b4b0e2c9ca4e42104a5"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/code-point-check-duplicated",
+          "level": "error",
+          "message": {
+            "text": "_code_point repeats the code-point range check ps_unescape already makes for the same PS_CODE_POINT escape."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4376
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F20",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "code-point-check-duplicated",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4376,
+            "ac": "GUARD-HINT-AC03",
+            "summary": "_code_point repeats the code-point range check ps_unescape already makes for the same PS_CODE_POINT escape.",
+            "evidence": "guard.py:4378-4381 vs guard.py:3135-3137 (point > sys.maxunicode / surrogate check written twice).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T01:11:19Z",
+            "seen_commit": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "0cfa8e0e1acf4c11ca4faade08596666f33969d23d9d2b4b0e2c9ca4e42104a5"
+              "file_sha256": "2602856152ea887eefe660a578447075935d774bc748e668e0f25687344b8522"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac05-stale-block-tests",
+          "level": "warning",
+          "message": {
+            "text": "Two AC05 cases test the removed 'a <# inside a string opens no block' rule and now repeat the plain +# case (no repeated cases)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_guard_hint.py"
+                },
+                "region": {
+                  "startLine": 195
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F21",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac05-stale-block-tests",
+            "file": "plugin/cli/tests/test_guard_hint.py",
+            "line": 195,
+            "ac": "GUARD-HINT-AC05",
+            "summary": "Two AC05 cases test the removed 'a <# inside a string opens no block' rule and now repeat the plain +# case (no repeated cases).",
+            "evidence": "test_guard_hint.py:195-197 comment 'Review F12/F14: a <# inside a string opens no block' and the '<#'/\"<#\" cases.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T01:11:19Z",
+            "seen_commit": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "08f4de00651a219ab2f3b95eae8ac815f5a9a4ff053cd7ed12d2df386f33dcbc"
+            }
+          }
+        },
+        {
+          "ruleId": "security/icase-backtick-before-ansi-c",
+          "level": "warning",
+          "message": {
+            "text": "The old _decoded(text) form was dropped; removing backticks before the ANSI-C decode turns bash $'\\c`' (NUL, ends the text) into a kept \\c, so GIT_ICASE_PATH$'\\c`'SPECS misses the cross-level icase check for a nested rollback (CWE-184)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 4390
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F22",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "icase-backtick-before-ansi-c",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 4390,
+            "ac": "GUARD-HINT-AC03",
+            "summary": "The old _decoded(text) form was dropped; removing backticks before the ANSI-C decode turns bash $'\\c`' (NUL, ends the text) into a kept \\c, so GIT_ICASE_PATH$'\\c`'SPECS misses the cross-level icase check for a nested rollback (CWE-184).",
+            "evidence": "guard.py:4390 decoded = _decoded(PS_CODE_ESCAPE.sub(...).replace('`','')); ANSI-C \\cx at 939 and NUL cut at 975; cross-level check at 4689.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T01:11:20Z",
+            "seen_commit": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2602856152ea887eefe660a578447075935d774bc748e668e0f25687344b8522"
             }
           }
         }
@@ -961,13 +1120,13 @@
       "properties": {
         "spec_id": "GUARD-HINT",
         "last_review": {
-          "commit": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
-          "spec_sha256": "cfd73bc5d6f1e7d179b70eb74817c404a6f8e6426bd2fc2000e25fed8cf29507",
-          "ac_sha256": "7ee21e98ff9eda4513905373bf638154ee820bc2a0b714c29eee6960f7ef5d6f",
-          "at": "2026-12-29T00:51:57Z",
+          "commit": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
+          "spec_sha256": "f4dcfddf856ed776cbe7a23e512b15e17396b23822ccfd334dd10aa90b531230",
+          "ac_sha256": "58e5536838d2a4681cd12526d295e3c194c3919ce27a1ff6d151b98826d941ec",
+          "at": "2026-12-29T01:11:20Z",
           "lenses": {
-            "spec-compliance": "b1706556b92c4f8685d965a4fd0b77c72a19db5a",
-            "security": "b1706556b92c4f8685d965a4fd0b77c72a19db5a"
+            "spec-compliance": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a",
+            "security": "a3b7dc8f61a71eb1683454c5ed7d246f06a2cf9a"
           },
           "base_from": "last_review",
           "dirty_lenses": []

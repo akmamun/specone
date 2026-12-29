@@ -3109,6 +3109,18 @@ def _ps_literal(char: str, quote: str) -> str:
     return char
 
 
+def _code_point(match: re.Match[str]) -> str:
+    """The character a ``u{hex}`` escape names; an invalid one stays as is (fail closed).
+
+    The one code-point range check, for `ps_unescape` and `_names_pathspecs`
+    (GUARD-HINT-AC03, review F20).
+    """
+    point = int(match.group(1), 16)
+    if point > sys.maxunicode or 0xD800 <= point <= 0xDFFF:
+        return match.group(0)
+    return chr(point)
+
+
 def ps_unescape(command: str) -> str:
     """A PowerShell command with its backtick escapes read as PowerShell reads them.
 
@@ -3132,9 +3144,9 @@ def ps_unescape(command: str) -> str:
                 i += 3
                 continue
             code = PS_CODE_POINT.match(command, i + 1)
-            point = int(code.group(1), 16) if code else -1
-            if code and point <= sys.maxunicode and not 0xD800 <= point <= 0xDFFF:
-                out.append(_ps_literal(chr(point), quote))
+            named = _code_point(code) if code else ""
+            if code and named != code.group(0):
+                out.append(_ps_literal(named, quote))
                 i = code.end()
                 continue
             plain = "" if following == "\n" else PS_ESCAPES.get(following, following)
@@ -4373,22 +4385,17 @@ def _names_specone(text: str) -> bool:
 PS_CODE_ESCAPE = re.compile("`" + PS_CODE_POINT.pattern)
 
 
-def _code_point(match: re.Match[str]) -> str:
-    """The character a `` `u{hex} `` escape names; an invalid one stays as is (fail closed)."""
-    point = int(match.group(1), 16)
-    if point > sys.maxunicode or 0xD800 <= point <= 0xDFFF:
-        return match.group(0)
-    return chr(point)
-
-
 def _names_pathspecs(text: str) -> bool:
-    """Whether text names `PATHSPECS` as is or once decoded (GUARD-HINT-AC03, review F3).
+    r"""Whether text names `PATHSPECS` as is or once decoded (GUARD-HINT-AC03, review F3).
 
     Round 7 (review F17, F19), in every call: each `` `u{hex} `` becomes its
     character, then every backtick goes, then `_decoded` (`$'...'`, quotes).
+    `_decoded(text)` with backticks kept is a form too, so bash `$'\c`'` still
+    ends the `$'...'` text (review F22); extra forms only add matches.
     """
     decoded = _decoded(PS_CODE_ESCAPE.sub(_code_point, text).replace("`", ""))
-    return any(ICASE_NAME in form.upper() for form in (text, decoded))
+    forms = (text, _decoded(text), decoded)
+    return any(ICASE_NAME in form.upper() for form in forms)
 
 
 DOTNET_WRITE = re.compile(
