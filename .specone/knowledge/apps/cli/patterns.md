@@ -111,7 +111,7 @@
 ## How a spec leaves implementing or is mapped
 
 - Use: `plugin/cli/src/specone/state.py:956` (`no_behavior_change` waives only red/green and needs a green run; never `--force`)
-- Helper: `map --fill` never writes an approved spec's `tests`; new files go to `tests_left_out` (`plugin/cli/src/specone/map.py:498`); `_safe_entry` turns a path with a character in `_UNSAFE_ENTRY` into its nearest safe folder
+- Helper: `map --fill` never writes an approved spec's `tests`; new files go to `tests_left_out` (`plugin/cli/src/specone/map.py:497`); `_safe_entry` turns a path with a character in `_UNSAFE_ENTRY` into its nearest safe folder
 - Paths: `plugin/cli/src/specone/state.py`, `plugin/cli/src/specone/map.py`
 
 ## How JSON output carries fields and error codes
@@ -219,14 +219,14 @@
 
 ## How we add a deterministic audit check
 
-- Use: `plugin/cli/src/specone/audit_checks.py:524` (`run_checks`: one `list_project` listing, secret names never opened, one bounded read per file shared by the value scan and the workflow rules, findings unique by check ID)
+- Use: `plugin/cli/src/specone/audit_checks.py:526` (`run_checks`: one `list_project` listing, secret names never opened, one bounded read per file shared by the value scan and the workflow rules, findings unique by check ID)
 - Helper: `finding()` builds each item; `audit.run` (`plugin/cli/src/specone/audit.py:2948`) runs it during the OSV lookup; `check_finding` gives SARIF; IDs match `CHECK_ID_RE`
 - Paths: `plugin/cli/src/specone/audit_checks.py`, `plugin/cli/src/specone/audit.py`
 
 ## How we search for secret values fast
 
 - Use: `plugin/cli/src/specone/audit_checks.py:206` (`find_values`: each `secrets.SECRET_VALUE_KINDS` pattern searched on its own, leftmost non-overlapping)
-- Helper: add a new secret format to `SECRET_VALUE_KINDS` (`plugin/cli/src/specone/secrets.py:173`) only; never run the joined regex over whole files (19 s here)
+- Helper: add a new secret format to `SECRET_VALUE_KINDS` (`plugin/cli/src/specone/secrets.py:174`) only; never run the joined regex over whole files (19 s here)
 - Paths: `plugin/cli/src/specone/audit_checks.py`, `plugin/cli/src/specone/secrets.py`, `plugin/cli/tests/test_audit_safe_install.py`, `plugin/cli/tests/test_more_lockfiles.py`
 
 ## How we add a security problem class
@@ -298,7 +298,7 @@
 ## How CI stays fast
 
 - Use: `scripts/par_tests.py:141` (`work_list`: one queue, biggest module first, across projects)
-- Helper: Windows shards add `--jobs 8`; `cache-warm.yml` fills the pip cache on main, matching `ci.yml`
+- Helper: Windows shards add `--jobs 8`; `cache-warm.yml` fills the pip cache on main, matching `ci.yml` except macOS
 - Paths: `scripts/par_tests.py`, `.github/workflows/ci.yml`, `.github/workflows/cache-warm.yml`
 
 ## How a test loads a repo script or CI job
@@ -375,7 +375,6 @@
 
 ## How the guard hooks into Codex, Copilot CLI and Gemini CLI
 
-<!-- source: plugin/cli/src/specone/guard.py:5580, updated: 2026-12-29 -->
 - Use: `plugin/cli/src/specone/guard.py:5580` (`host_payloads` maps via `HOST_SHELLS` to Claude Code payloads, one per `apply_patch` path; `host_deny` writes the deny form)
 - Helper: `guard_hook_file` (`plugin/cli/src/specone/init.py:1205`) adds or updates one entry (`GUARD_HOOK_MATCHERS`, fail-open). A new tool needs `HOST_SHELLS`, a matcher, documented fields
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_host_file_tools.py`
