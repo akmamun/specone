@@ -376,13 +376,17 @@ hook's event, or write the file from a shell. It may not remove, move or
 copy over a folder that holds one of these files (such as `.specone`,
 `.github`, `.codex` or `.gemini`). A plain copy or move into such a folder
 (`cp a.json .`) is allowed when none of the names it makes there is, holds or
-links to a guarded file. Only plain calls count: ordinary file names (quotes
-around a whole name are fine), a few options without a value (such as `-r`,
-`-f` and `-v`) before the names, and `*` or `?` in the last part of a name.
-Any other copy into such a folder is refused, for example with a variable, a
-backslash, `{a,b}`, `dir/` or `dir/.`, in a loop, behind `sudo` or `xargs`, or
-after a link made in the same call. Run the copy as its own command then. An
-unquoted `$(...)` before the folder (`cp $(ls) .`) is not caught. These git forms that bring back an old
+links to a guarded file. Only copies the hook can read for sure count:
+ordinary file names (also quoted, from `~/`, or with `*`, `?`, `[1]` or
+`{a,b}` in the last part) after a few options without a value, such as `-r`,
+`-f` and `-v`. Most other copies into such a folder are refused: with a
+variable or a command (`"$F"`, `$(ls)`), from `dir/`, `dir/.` or `dir/*`, with
+a source that starts with `*` or `?` (except `*.json` and the like), with
+`mv -t`, behind `xargs` or `sudo -u`, inside `( )`, in a loop that changes the
+folder, or after a link made in the same call. Write such a copy as its own
+plain command. Known gaps: PowerShell's named `-Destination .` is not checked,
+nor is a link more than one folder below the target.
+These git forms that bring back an old
 proof file or guard file are refused: `git checkout <rev> --` with a path
 (also without `--`), `git restore --source` with a revision, and a readable
 patch (`git apply`, `git am`, `patch`) whose header names one of these

@@ -2380,16 +2380,22 @@ NAMED = "\4"  # a copy, link or move target folder (GUARD-SELF-AC01)
 CLEAR = NAMED + "\6"  # the same for a clear copy: the folder, then a line per name it makes
 
 # A copy is clear only in a call made of these words, strings and separators
-# (GUARD-SELF-AC01); a `$`, backslash, backtick, brace, parenthesis or comment is not.
+# (GUARD-SELF-AC01); a `$`, backslash, backtick, comment or open brace is not.
 CALL_TOKEN = re.compile(
-    r"""[ \t]+|(?P<end>&&|\|\||[;|\n])|(?P<out>[12&]?>>?(?:&[12])?)"""
-    r"""|(?P<word>(?:[^\s'"\\$`(){}<>#;&|\u2018-\u201f]|'[^'\u2018-\u201f]*'"""
+    r"""[ \t]+|(?P<end>&&|\|\||[;|\n()])|(?P<out>[12&]?>>?(?:&[12])?)"""
+    r"""|(?P<word>(?:[^\s'"\\$`(){}<>#;&|\u2018-\u201f]|\{[\w./+,@%=*?-]*,[\w./+,@%=*?-]*\}|'[^'\u2018-\u201f]*'"""
     r"""|"[^"\\$`!\u2018-\u201f]*")+)"""
 )
 NO_OUTPUT = re.compile(r"(?<=\s)(?:[12&]?>>?[ ]?/dev/null|2>&1)(?=[\s;|&]|$)")
-CLEAR_WORD = re.compile(r"[\w.*?/-][\w.*?/+,@%=-]*|'[\w.*?/+,@%= -]*'|\"[\w.*?/+,@%= -]*\"")
+CLEAR_WORD = re.compile(
+    r"(?:~/)?[\w.*?/{-][\w.*?/+,@%={}\[\]-]*|'[\w.*?/+,@%=\[\] -]*'|\"[\w.*?/+,@%=\[\] -]*\""
+)
+CLEAR_SOURCE = re.compile(r"\*\.\w+|(?![*?-])(?:[^*?{\[\]]*/)?(?:[^/{\[\]]|\[\w+\])+")
 CLEAR_FLAGS = {
-    "cp": re.compile(r"-[rRapfinv]+|--(?:recursive|archive|force|interactive|no-clobber|verbose)"),
+    "cp": re.compile(
+        r"-[rRapfinv]+|--(?:recursive|archive|force|interactive|no-clobber|verbose"
+        r"|backup=\w+)"
+    ),
     "mv": re.compile(r"-[finv]+|--(?:force|interactive|no-clobber|verbose)"),
     "ln": re.compile(r"-[sfnv]+|--(?:symbolic|force|no-dereference|verbose)"),
     "git": re.compile(r"-[fknv]+|--(?:force|dry-run|verbose)"),
@@ -2418,36 +2424,55 @@ def _clear_copies(command: str, shell: bool) -> dict[tuple[str, ...], list[str]]
     GUARD-SELF-AC01: a strict allowlist. What it does not know is left out, and
     that command is judged by its target folder. `shell` is on for PowerShell.
     """
-    steps: list[tuple[str, list[str]]] = [("", [])]
+    steps: list[tuple[str, int, list[str]]] = [("", 0, [])]
     text = NO_OUTPUT.sub(" ", command) if len(command) <= MAX_COMMAND else "$"
-    at = 0
+    text = text.replace("\\", "/") if shell else text
+    at = depth = 0
     while at < len(text):
         token = CALL_TOKEN.match(text, at)
         if token is None or "CDPATH" in token.group():
             return {}
         at = token.end()
+        before, _, last = steps[-1]
         if token["end"]:
-            steps.append((token["end"], []))
+            mark = token["end"]
+            depth += (mark == "(") - (mark == ")")
+            if depth < 0 or (mark == "(" and (last or shell or before == ")")):
+                return {}  # a function, a `case` or a PowerShell expression
+            steps.append((mark, depth, []))
         elif token["word"] or token["out"]:
-            steps[-1][1].append(token.group())
+            if before == ")":
+                return {}
+            last.append(token.group())
     clear: dict[tuple[str, ...], list[str]] = {}
-    brought: set[str] = set()  # what an earlier copy made: it may be a link
-    linked = False
-    for before, raw in steps:
+    brought: dict[str, tuple[str, ...]] = {}  # what a copy made (it may be a link), by the copy
+    linked, loops = False, 0
+    again = any(raw[:1] == ["do"] for *_, raw in steps)  # a loop runs its copies after each other
+    for before, depth, raw in steps * (1 + again):
         words = [re.sub("['\"]", "", word) for word in raw]
+        if raw[:1] == ["for"] and raw[2:3] == ["in"] and not shell:
+            continue
+        if raw[:1] in (["do"], ["while"], ["done"]) and not shell:
+            loops += (raw[0] == "do") - (raw[0] == "done")
+            raw, words = raw[1:], words[1:]
         while words and ASSIGNMENT.fullmatch(words[0]):
             words = words[1:]
         if not words:
             continue
+        key = tuple(words)
+        if words[0] == "sudo":
+            words = words[2 if words[1:2] == ["-n"] else 1 :]
+            if not words or words[0].startswith("-") or ASSIGNMENT.fullmatch(words[0]):
+                return {}
         tool = words[0].lower() if shell else words[0]
         paths = [word.casefold() for word in words[1:] if word[:1] != "-"]
         parts = {part for path in paths for part in path.split("/")} - {"", ".", ".."}
         plain = all(map(CLEAR_WORD.fullmatch, raw))
-        glob = any(char in word for word in words for char in "*?")
-        if tool in CD_PROGRAMS:
-            if len(raw) != 2 or not plain or glob or words[1][:1] in ("", "-"):
+        glob = any(char in word for word in words for char in "*?[")
+        if tool in (CD_PROGRAMS if shell else ("cd",)):
+            if len(raw) != 2 or not plain or glob or loops or words[1][:1] in ("", "-", "~"):
                 return {}
-            linked = linked or not brought.isdisjoint(parts)
+            linked = linked or not brought.keys().isdisjoint(parts)
             continue
         args = words[1:]
         if words[:2] == ["git", "mv"]:
@@ -2457,18 +2482,22 @@ def _clear_copies(command: str, shell: bool) -> dict[tuple[str, ...], list[str]]
                 return {}
             program = words[0].rsplit("/", 1)[-1].lower().removesuffix(".exe")
             linked = linked or bool(
-                LINK_PROGRAMS.fullmatch(program) or LINK_TEXT.search(" ".join(words))
+                LINK_PROGRAMS.fullmatch(program)
+                or LINK_TEXT.search(" ".join(words))
+                or (program == "git" and {"-C", "mv"} & set(words))
             )
             continue
-        names = _clear_names(tool, args, shell) if plain and before != "|" else []
-        unsure = bool(brought) and (glob or not brought.isdisjoint(parts))
-        if linked or unsure or not names or len(raw) != len(words):
+        plain = plain and before != "|" and not depth and len(raw) == len(key)
+        names = _clear_names(tool, args, shell) if plain else []
+        others = [name for name, by in brought.items() if by != key]
+        unsure = bool(others) and (glob or not {*parts, *names}.isdisjoint(others))
+        if linked or unsure or not names:
             linked = True
-            clear.pop(tuple(words), None)
+            clear.pop(key, None)
             continue
-        clear[tuple(words)] = names
+        clear[key] = names
         if tool != "cp" or shell or any(re.match("-[a-zA-Z]*[aRr]|--[ar]", w) for w in args):
-            brought |= {*names, *parts}
+            brought.update(dict.fromkeys((*names, *parts), key))
             linked = tool == "ln" or glob
     return clear
 
@@ -2499,11 +2528,12 @@ def _clear_names(tool: str, args: list[str], shell: bool) -> list[str]:
     if len(args) < 2 or any(word[:1] in ("", "-") for word in args):
         return []
     names: list[str] = []
-    for word in args[:-1]:
+    for word in _expand_words(args[:-1], [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS]) or []:
         for part in [word, *word.split(",")] if shell else [word]:  # PowerShell's `a,b`
-            folder, _, name = part.rpartition("/")
-            names.append("" if "*" in folder or "?" in folder else _made_name(name))
-    return names if all(names) and not set("*?") & set(args[-1]) else []
+            plain = CLEAR_SOURCE.fullmatch(part)
+            names.append(_made_name(part.rsplit("/", 1)[-1]) if plain else "")
+    _folder_work().spend(len(names))
+    return names if all(names) and not set("*?[{") & set(args[-1]) else []
 
 
 def _made_name(name: str) -> str:
@@ -2653,45 +2683,82 @@ def _made_file(
     work = _folder_work()
     if (cwd, target, files) not in work.tops:
         found = _held_file(NAMED + target, cwd, files, folders, held)
+        place = posixpath.normpath(_join(cwd, target))
+        own = [file for file in files if held(f"{place}/{file}")]  # another project's too
+        found = found or next((f"{place}/{file}" for file in own), None)
         rels = [file for file in files if found and held(f"{_project_root(cwd)}/{file}")]
-        tops = _guarded_tops(_join(cwd, target), cwd, found, rels) if found else []
+        tops: dict[str, str] = {}
+        with contextlib.suppress(OSError, ValueError):  # not clear: the folder rule counts
+            tops = _guarded_tops(_join(cwd, target), cwd, found, rels) if found else {}
+        tops.update({file.split("/")[0]: "" for file in own if tops})
         work.tops[cwd, target, files] = (found, tops)
     found, tops = work.tops[cwd, target, files]
+    if not found or not tops:
+        return found
     work.spend(len(names) * (1 + len(tops) // 4))
-    hit = not tops or any(_glob_match(top, name) for name in names for top in tops)
-    return found if hit else None
+    for name in names:
+        glob = any(char in name for char in GLOB_CHARS)
+        for top in [top for top in tops if _glob_match(top, name)] if glob else [name]:
+            if top in tops and (not tops[top] or _links_below(tops[top], cwd)):
+                return found
+            tops.pop(top, None)  # an ordinary folder: read once
+    return None
 
 
-def _guarded_tops(place: str, cwd: str, found: str, rels: list[str]) -> list[str]:
-    """The names in the folder `place` that are, hold or link to a guarded file.
+def _guarded_tops(place: str, cwd: str, found: str, rels: list[str]) -> dict[str, str]:
+    """The names in the folder `place` that are, hold or link to a guarded file, each with "".
 
-    None when it is no plain folder: the copy may not land inside it.
+    An ordinary folder is there with its path (`_links_below`). Empty when
+    `place` is no plain folder: the copy may not land inside it.
     """
     root, real = _project_root(cwd), _realpath(place)
-    if not root or not real or not os.path.isdir(real) or os.path.islink(place.rstrip("/")):
-        return []
+    if not root or not real or not os.path.isdir(real) or _is_link(place.rstrip("/")):
+        return {}
     work = _folder_work()
-    home = (_realpath(root) or root).casefold()
-    files = [*rels, "specs/x", *(file[len(root) + 1 :] for file in _guarded_files(cwd))]
-    work.spend(len(files) // 8)
-    above = real.rstrip("/").casefold() + "/"
-    paths = [f"{home}/{file.casefold()}" for file in files]
-    tops = {path[len(above) :].split("/")[0] for path in paths if path.startswith(above)}
-    if found.startswith(posixpath.normpath(place) + "/"):  # another project's folder too
-        tops.add(found[len(posixpath.normpath(place)) + 1 :].casefold().split("/")[0])
-    try:
-        entries = list(os.scandir(real))
-    except OSError:
-        return []
-    work.spend(len(entries) // 8)
-    guarded = {file.split("/")[0] for file in (*SELF_FILES, *SHARED_HOOK_NAMES, "specs")}
+    paths = [f"{_realpath(root) or root}/{file}" for file in rels]
+    for base in {root, _project_root(real)}:  # the project the copy lands in counts too
+        files = ["specs/x", *(file[len(base) + 1 :] for file in _guarded_files(base))]
+        paths += [f"{_realpath(base) or base}/{file}" for file in files]
+    tops: dict[str, str] = {}
+    entries = list(os.scandir(real))
+    work.spend((len(entries) + len(paths)) // 8)
     for entry in entries:
-        if entry.is_symlink():  # a copy may write through it
-            work.spend(TARGET_STEPS)
-            to = (_realpath(entry.path) or home).casefold()
-            if guarded & set(to.split("/")) or f"{home}/".startswith(to.rstrip("/") + "/"):
-                tops.add(_made_name(entry.name))
-    return [*tops, ".."]  # bash before 5.2 expands `.?` to `..`
+        if _entry_link(entry):  # a copy may write through it
+            if _leads_to_guard(entry.path, cwd):
+                tops[_made_name(entry.name)] = ""
+        elif entry.is_dir():
+            tops[_made_name(entry.name)] = entry.path
+    above = real.rstrip("/").casefold() + "/"
+    held = [path.casefold()[len(above) :] for path in paths if path.casefold().startswith(above)]
+    start = posixpath.normpath(place) + "/"
+    held += [found[len(start) :].casefold()] if found.startswith(start) else []
+    # bash before 5.2 expands `.?` to `..`
+    return {**tops, **{path.split("/")[0]: "" for path in held}, "..": ""}
+
+
+def _entry_link(entry: os.DirEntry[str]) -> bool:
+    """`_is_link` for a folder entry; a junction, one more file read, is on Windows only."""
+    return entry.is_symlink() or (WINDOWS and _is_link(entry.path))
+
+
+def _leads_to_guard(link: str, cwd: str) -> bool:
+    """Whether a link ends in a folder with a guarded name, or at or above the project."""
+    _folder_work().spend(TARGET_STEPS)
+    root = _project_root(cwd)
+    home = f"{_realpath(root) or root}/".casefold()
+    to = (_realpath(link) or home).casefold().rstrip("/")
+    guarded = {file.split("/")[0] for file in (*SELF_FILES, *SHARED_HOOK_NAMES, "specs")}
+    return bool(guarded & set(to.split("/"))) or home.startswith(to + "/")
+
+
+def _links_below(folder: str, cwd: str) -> bool:
+    """Whether a link directly in a folder leads to a guarded file, or the folder is unread."""
+    try:
+        entries = list(os.scandir(folder))
+    except OSError:
+        return True
+    _folder_work().spend(len(entries) // 8)
+    return any(_entry_link(entry) and _leads_to_guard(entry.path, cwd) for entry in entries)
 
 
 def _guarded_files(cwd: str) -> list[str]:
@@ -3050,6 +3117,7 @@ def _links_first(path: str) -> str | None:
     return current
 
 
+WINDOWS = os.name == "nt"
 JUNCTION_TAG = 0xA0000003  # IO_REPARSE_TAG_MOUNT_POINT; `stat` has it on Windows only
 
 
@@ -3493,7 +3561,7 @@ class FolderWork:
     patches: set[str] = dataclasses.field(default_factory=set)  # patch files read, no hit
     # the copies of the call that `_clear_copies` can read, with the names they make
     clear: dict[tuple[str, ...], list[str]] = dataclasses.field(default_factory=dict)
-    tops: dict[Any, tuple[str | None, list[str]]] = dataclasses.field(default_factory=dict)
+    tops: dict[Any, tuple[str | None, dict[str, str]]] = dataclasses.field(default_factory=dict)
     hooks: dict[str, bool] = dataclasses.field(default_factory=dict)  # `_holds_hook` by path
     patch_left: int = dataclasses.field(default_factory=lambda: MAX_PATCHES)
 
@@ -3690,7 +3758,9 @@ def _bash_writes(
         segments = _segments(part, marks)
         if segments is None:  # bash may accept what shlex cannot split: keep its redirects
             segments = [([], RAW_REDIRECT.findall(part))]
-        for (split, split_writes), mark in zip(segments, marks or [""], strict=False):
+        cut: list[str] = []  # a copy's words before a substitution
+        ends = [*marks[1:], ""]
+        for (split, split_writes), mark, after in zip(segments, marks or [""], ends, strict=False):
             folders.groups(mark)
             # GUARD-HINT-AC03: the rollback's own words count too (fail closed)
             icase = icase or any(ICASE_NAME in w.upper() for w in split)
@@ -3704,6 +3774,10 @@ def _bash_writes(
             if not moved:
                 folders.command(words)
             extra = more(words) if more and not moved else []
+            if more and cut and mark[-1:] in (")", "`"):  # `cp $(ls) .`: the words after `)`
+                extra += more([*cut, "$", *words])
+            if words[:1] in (["cp"], ["mv"], ["ln"]) and after[:1] in ("(", "`"):
+                cut = words
             if icase:  # GUARD-HINT-AC03: a rollback is case-blind, refused unread (fail closed)
                 extra = [RESTORED + ":(icase)" + t[1:] if t[:1] == RESTORED else t for t in extra]
             written = [] if moved else targets(words)
@@ -5346,7 +5420,10 @@ def _decide(
     command = tool_input.get("command")
     _folder_work().clear = {}  # a nested string (it has ICASE_KEY) has no clear copy
     if tool in COMMAND_TOOLS and isinstance(command, str) and ICASE_KEY not in tool_input:
-        _folder_work().clear = _clear_copies(command, tool == "PowerShell")
+        try:
+            _folder_work().clear = _clear_copies(command, tool == "PowerShell")
+        except Exception:  # no copy is clear: the folder rule counts
+            _folder_work().clear = {}
     checks: list[Callable[[], dict[str, Any] | None]] = [
         lambda: _maybe(named_secret(tool, tool_input, where, rules), decision),
         lambda: _maybe(proof_file_write(tool, tool_input, where), _proof_file_deny),

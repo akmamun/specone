@@ -446,13 +446,14 @@ class CopyIntoFolderTest(FinalCase):
     def test_GUARD_SELF_AC01_a_windows_junction_is_a_link(self) -> None:
         (self.root / "joined").mkdir()
         real = guard._is_link
-        with mock.patch.object(
-            guard, "_is_link", lambda path: path.endswith("joined") or real(path)
-        ):
-            with mock.patch.object(
-                guard, "_realpath", lambda path, cwd="": path.replace("joined", ".codex")
-            ):
-                self.check(("cp -R payload/joined .",), "specone")
+        joined = mock.patch.multiple(
+            guard,
+            WINDOWS=True,
+            _is_link=lambda path: path.endswith("joined") or real(path),
+            _leads_to_guard=lambda path, cwd: path.endswith("joined"),
+        )
+        with joined:
+            self.check(("cp -R payload/joined .",), "specone")
 
     def test_GUARD_SHELL_AC01_links_in_the_target_folder_are_counted(self) -> None:
         for index in range(200):
@@ -467,6 +468,7 @@ class CopyIntoFolderTest(FinalCase):
                 self.check(("cp a.json .",), "specone")
 
     def test_GUARD_SELF_AC01_the_project_a_copy_lands_in_counts(self) -> None:
+        shutil.rmtree(self.root / ".codex")  # only the AC01 files
         for name in ("config.toml", "bin/specone"):
             self.put(f"inner/.specone/{name}", "[specone]\n")
         self.check(("cp -r payload/.specone inner",), SELF_REASON)

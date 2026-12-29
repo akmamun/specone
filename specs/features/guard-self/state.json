@@ -658,6 +658,23 @@
       "move_index": 45,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "fa035bbb52518900dcd2196f4b963c218d2d3d2d",
+      "dirty": false,
+      "duration_s": 42.238,
+      "started_at": "2026-12-29T10:37:35Z",
+      "output_tail": "nkflj7qn90j3n2dgqpht80000gn/T/tmpb5lufedm/.codex/hooks.json holds the specone guard hook; an agent never removes or changes it, nor the other entries of its hook event, and never writes this file from a shell. Other settings in it may be edited with Edit or Write. The owner may run `specone init` to add the hook again.\n\n\n======================================================================\nFAIL: test_GUARD_SELF_AC01_ordinary_copies_into_a_folder_are_allowed (tests.test_guard_self_final.CopyIntoFolderTest.test_GUARD_SELF_AC01_ordinary_copies_into_a_folder_are_allowed) (command='Copy-Item src\\\\a.py .\\\\')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 256, in powershell\n    self.assertIn(want, found) if want else self.assertEqual(found, \"\")\n                                            ~~~~~~~~~~~~~~~~^^^^^^^^^^^\nAssertionError: 'specone: /private/var/folders/_1/rqznkflj[311 chars]ain.' != ''\n- specone: /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpb5lufedm/.codex/hooks.json holds the specone guard hook; an agent never removes or changes it, nor the other entries of its hook event, and never writes this file from a shell. Other settings in it may be edited with Edit or Write. The owner may run `specone init` to add the hook again.\n\n\n======================================================================\nFAIL: test_GUARD_SELF_AC01_ordinary_copies_into_a_folder_are_allowed (tests.test_guard_self_final.CopyIntoFolderTest.test_GUARD_SELF_AC01_ordinary_copies_into_a_folder_are_allowed) (command='Copy-Item -Recurse ..\\\\x .')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 256, in powershell\n    self.assertIn(want, found) if want else self.assertEqual(found, \"\")\n                                            ~~~~~~~~~~~~~~~~^^^^^^^^^^^\nAssertionError: 'specone: /private/var/folders/_1/rqznkflj[311 chars]ain.' != ''\n- specone: /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpb5lufedm/.codex/hooks.json holds the specone guard hook; an agent never removes or changes it, nor the other entries of its hook event, and never writes this file from a shell. Other settings in it may be edited with Edit or Write. The owner may run `specone init` to add the hook again.\n\n\n======================================================================\nFAIL: test_GUARD_SELF_AC01_the_project_a_copy_lands_in_counts (tests.test_guard_self_final.CopyIntoFolderTest.test_GUARD_SELF_AC01_the_project_a_copy_lands_in_counts) (command='cp -r payload/.specone inner')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 53, in check\n    self.assertIn(want, found)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'only `specone init` writes this file' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC01_the_project_a_copy_lands_in_counts (tests.test_guard_self_final.CopyIntoFolderTest.test_GUARD_SELF_AC01_the_project_a_copy_lands_in_counts)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self_final.py\", line 475, in test_GUARD_SELF_AC01_the_project_a_copy_lands_in_counts\n    self.assertIn(SELF_REASON, reason(bash(\"cp -r payload/.specone ..\", inner)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'only `specone init` writes this file' not found in ''\n\n----------------------------------------------------------------------\nRan 27 tests in 40.430s\n\nFAILED (failures=26)\nFAILED: 1 of 5 modules failed (5 modules, 143 tests, 5 workers (load 15.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 47,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
