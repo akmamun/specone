@@ -95,6 +95,22 @@ class SpacePathTest(unittest.TestCase):
                     self.assertIn(message, done.stderr)
                     self.assertEqual([f.name for f in folder.iterdir()], ["Makefile"])
 
+    @unittest.skipIf(os.name == "nt", "a Windows shell reads the path another way")
+    def test_DEV_PORTABLE_AC01_help_never_runs_a_named_makefile_path(self) -> None:
+        # Review finding makefile-list-in-shell: `make -f <path>/Makefile help`.
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        named = root / "q`touch${IFS}ran`"
+        named.mkdir()
+        here = root / "here"
+        here.mkdir()
+        for folder in (named, here):
+            shutil.copy(REPO / "Makefile", folder / "Makefile")
+        argv = ["make", "-f", str(named / "Makefile"), "help"]
+        done = subprocess.run(argv, cwd=here, capture_output=True, text=True, check=False)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("release-check", done.stdout)
+        self.assertEqual([f.name for f in here.iterdir()], ["Makefile"])
+
     def test_DEV_PORTABLE_AC01_every_target_with_the_path_checks_it_first(self) -> None:
         # Asked of make itself: a rule added later that uses the path is caught here.
         text = (REPO / "Makefile").read_text(encoding="utf-8")

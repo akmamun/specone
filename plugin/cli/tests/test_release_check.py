@@ -301,6 +301,7 @@ def sarif(*findings: tuple[str, str, str]) -> str:
                 "lens": "security",
                 "slug": f"slug-{found.lower()}",
                 "summary": "s",
+                **({"waiver": {"by": "po", "reason": "r"}} if status == "waived" else {}),
             }
         }
         for found, severity, status in findings
@@ -318,7 +319,7 @@ class FindingsPart(unittest.TestCase):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         git_run(self.root, "init", "-q")
         write(self.root, "plugin/cli/src/specone/__init__.py", '__version__ = "0.1.0"\n')
-        for folder in ("same", "gone", "stripped", "touched"):
+        for folder in ("same", "gone", "touched"):
             self.spec(folder, "done", sarif(*self.OPEN))
         self.commit()
         git_run(self.root, "tag", "v0.1.0")
@@ -338,9 +339,13 @@ class FindingsPart(unittest.TestCase):
 
     def findings(self) -> subprocess.CompletedProcess[str]:
         self.commit()
+        return self.part()
+
+    def part(self) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             [sys.executable, str(SCRIPT), "--findings"],
             cwd=self.root,
+            env={**os.environ, "GIT_CEILING_DIRECTORIES": str(self.root.parent)},
             capture_output=True,
             text=True,
             timeout=TIMEOUT,
@@ -385,6 +390,7 @@ class FindingsPart(unittest.TestCase):
             (review, "{"),
             (review, "[]"),
             (review, '{"runs": []}'),
+            (review, sarif(("F1", "nit", "waived")).replace('"waiver"', '"other"')),
             (review, '{"runs": [{"results": [{"properties": {"id": "F1"}}]}]}'),
         ]
         for rel, text in cases:
@@ -404,6 +410,11 @@ class FindingsPart(unittest.TestCase):
         proc = self.findings()
         self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
         self.assertIn("'next' is not X.Y.Z", proc.stdout)
+        with self.subTest("git fails"):
+            shutil.move(self.root / ".git", self.root / "moved")
+            proc = self.part()
+            self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+            self.assertIn("not a git repository", proc.stdout)
 
     def test_RELEASE_CHECK_AC05_without_an_earlier_tag_it_says_so_and_passes(self) -> None:
         git_run(self.root, "tag", "-d", "v0.1.0")

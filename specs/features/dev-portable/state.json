@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DEV-PORTABLE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -311,6 +311,23 @@
       "duration_s": 89.593,
       "started_at": "2026-12-29T10:56:50Z",
       "output_tail": "paces' not found in '/bin/sh: /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpkde5h77x/q/.venv/bin/ruff: No such file or directory\\nmake[1]: *** [lint] Error 127\\n'\n\n======================================================================\nFAIL: test_DEV_PORTABLE_AC01_no_target_runs_the_path_as_shell_text (tests.test_dev_portable.SpacePathTest.test_DEV_PORTABLE_AC01_no_target_runs_the_path_as_shell_text) (folder='q`touch ran`', target='format')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 95, in test_DEV_PORTABLE_AC01_no_target_runs_the_path_as_shell_text\n    self.assertIn(message, done.stderr)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'the repository path has a space; move the repository to a path without spaces' not found in '/bin/sh: /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpkde5h77x/q/.venv/bin/ruff: No such file or directory\\nmake[1]: *** [format] Error 127\\n'\n\n======================================================================\nFAIL: test_DEV_PORTABLE_AC01_no_target_runs_the_path_as_shell_text (tests.test_dev_portable.SpacePathTest.test_DEV_PORTABLE_AC01_no_target_runs_the_path_as_shell_text) (folder='q`touch ran`', target='typecheck')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 95, in test_DEV_PORTABLE_AC01_no_target_runs_the_path_as_shell_text\n    self.assertIn(message, done.stderr)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'the repository path has a space; move the repository to a path without spaces' not found in '/bin/sh: line 0: cd: plugin/cli: No such file or directory\\nmake[1]: *** [typecheck] Error 1\\n'\n\n======================================================================\nFAIL: test_DEV_PORTABLE_AC01_no_target_runs_the_path_as_shell_text (tests.test_dev_portable.SpacePathTest.test_DEV_PORTABLE_AC01_no_target_runs_the_path_as_shell_text) (folder='q`touch ran`', target='coverage')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 95, in test_DEV_PORTABLE_AC01_no_target_runs_the_path_as_shell_text\n    self.assertIn(message, done.stderr)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'the repository path has a space; move the repository to a path without spaces' not found in \"/bin/sh: -c: line 0: unexpected EOF while looking for matching ``'\\n/bin/sh: -c: line 1: syntax error: unexpected end of file\\nmake[1]: *** [coverage] Error 2\\n\"\n\n======================================================================\nFAIL: test_DEV_PORTABLE_AC01_no_target_runs_the_path_as_shell_text (tests.test_dev_portable.SpacePathTest.test_DEV_PORTABLE_AC01_no_target_runs_the_path_as_shell_text) (folder='q`touch ran`', target='release-check')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dev_portable.py\", line 95, in test_DEV_PORTABLE_AC01_no_target_runs_the_path_as_shell_text\n    self.assertIn(message, done.stderr)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'the repository path has a space; move the repository to a path without spaces' not found in \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpkde5h77x/q`touch ran`/scripts/release_check.py': [Errno 2] No such file or directory\\nmake[1]: *** [release-check] Error 2\\n\"\n\n----------------------------------------------------------------------\nRan 14 tests in 13.750s\n\nFAILED (failures=37)\nFAILED: 2 of 2 modules failed (2 modules, 57 tests, 5 workers (load 24.6 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 43,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DEV-PORTABLE",
+      "command_sha256": "5d235bea049b1244cf7c5af91a1c77015079f8538e7256887121b98d128ffdf0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9731b7c389a929915aa5eef8c57d4cfa9953cb13",
+      "dirty": false,
+      "duration_s": 92.509,
+      "started_at": "2026-12-29T11:01:43Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEV-PORTABLE\"\nOK: 2 modules, 57 tests, 5 workers (load 39.2 on 10 CPUs)\n",
       "move_index": 43,
       "collection_error": false,
       "scope": "spec"
@@ -707,12 +724,21 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T11:03:39Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "6fbbfdf2f7fe2b6fdf6b959b28ea34b0103d6033",
   "last_review": {
-    "commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
-    "at": "2026-12-29T10:48:18Z"
+    "commit": "9731b7c389a929915aa5eef8c57d4cfa9953cb13",
+    "at": "2026-12-29T11:06:57Z"
   },
   "previous_ac_hashes": {
     "DEV-PORTABLE-AC01": "a5c66835355ed4d446027a0f2e580ce592dcf5b9998b40e886aaba77673dbb8a",

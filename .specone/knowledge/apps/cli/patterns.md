@@ -327,7 +327,7 @@
 
 ## How make check and the commit hook run
 
-- Use: `Makefile:103` (`check_jobs.py` runs five jobs at once, `evals` last, failing logs last)
+- Use: `Makefile:122` (`check_jobs.py` runs five jobs at once, `evals` last, failing logs last)
 - Helper: `make setup` runs `install_hook.py` (rerun after a hook change; keeps another `core.hooksPath`); `dup_check.py` only warns
 - Paths: `Makefile`, `scripts/check_jobs.py`, `scripts/install_hook.py`, `scripts/dup_check.py`
 

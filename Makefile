@@ -33,7 +33,7 @@ no-space:
 	@$(if $(findstring $(SPACE),$(CURDIR)),echo "the repository path has a space; move the repository to a path without spaces" >&2; exit 2,$(if $(BAD_PATH),echo "the repository path has a character that the shell can read as code; move the repository" >&2; exit 2,:))
 
 help:             ## List the make targets with one line each
-	@grep -E '^[a-z][a-z-]*:.*## ' $(firstword $(MAKEFILE_LIST)) | sed 's/:[^#]*## /\t/' | expand -t 22
+	@grep -E '^[a-z][a-z-]*:.*## ' Makefile | sed 's/:[^#]*## /\t/' | expand -t 22
 
 setup: no-space   ## Create .venv with the approved dev tools
 	$(PY) -m venv $(VENV)

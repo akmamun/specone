@@ -103,6 +103,9 @@ be removed once nothing runs in them (`git worktree remove`, `git branch
   N-10 (masking forms, AUDIT-FIXES-AC04 proposal); OWNER-INPUT F4 (only the
   write forms that the guard cannot read are left); and GUARD-SELF F16,
   which the owner accepted without a waiver record.
+- DEV-PORTABLE F16 (nit) needs the owner: the macOS gate cannot see what
+  started a run without the permission `actions: read`, which AC03 does not
+  allow. Waive it or amend AC03.
 - A relative `PATH` entry in the Windows launcher stays: `cmd` gives only the
   first match, so skipping it would hide a real Python later on `PATH`. It
   needs an unsafe `PATH`, set by the user.
