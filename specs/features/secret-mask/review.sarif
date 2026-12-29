@@ -155,6 +155,16 @@
               }
             }
           ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Hiding too much is the safe side",
+              "properties": {
+                "type": "accepted-risk"
+              }
+            }
+          ],
           "properties": {
             "id": "F3",
             "lens": "security",
@@ -168,12 +178,17 @@
             "verified": false,
             "cwe": null,
             "fix": "Limit the mask to the base64 lines after BEGIN, or flag the cut in the review; needs an AC change through a proposal.",
-            "status": "open",
+            "status": "waived",
             "first_seen": "2026-12-27T15:52:49Z",
             "seen_commit": "99c256d64fa7d4bf10aba2bd8ce6086b2595ae98",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "Hiding too much is the safe side",
+              "type": "accepted-risk",
+              "at": "2026-12-29T10:53:02Z"
+            },
             "baseline": {
               "file_sha256": "ad7de431c88354076fb5f813eba64b07cc1fa83471d0d525814997d547ba5201"
             }

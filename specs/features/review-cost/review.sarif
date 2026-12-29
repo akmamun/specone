@@ -808,6 +808,16 @@
               }
             }
           ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Accepted earlier, only counts lines",
+              "properties": {
+                "type": "accepted-risk"
+              }
+            }
+          ],
           "properties": {
             "id": "F16",
             "lens": "security",
@@ -821,12 +831,17 @@
             "verified": false,
             "cwe": "CWE-552",
             "fix": null,
-            "status": "open",
+            "status": "waived",
             "first_seen": "2026-12-28T16:25:29Z",
             "seen_commit": "80cbe425bd348cf8b449eb3dd84f0a6f5ca8c637",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "Accepted earlier, only counts lines",
+              "type": "accepted-risk",
+              "at": "2026-12-29T10:53:03Z"
+            },
             "baseline": {
               "file_sha256": "335804c1d5dfa42d50def1cbc78b2ec11970a0b5f12786a4d5262c0d13f5ad32"
             }

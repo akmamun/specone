@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "DEV-PORTABLE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-29T10:53:02Z",
+    "hash": "9f8ac445e847a899fd456d7f4adbe8285cc659c8622e45f582aa70d310067a3c",
+    "ac_hashes": {
+      "DEV-PORTABLE-AC01": "41f8a526a8f834072350b5abb4c17f7afac1618726417e9722ade7598bc9dbbb",
+      "DEV-PORTABLE-AC02": "5b2734c88677e63cae82b728e355614e2ee51255cb2116d6674a65a4fe640939",
+      "DEV-PORTABLE-AC03": "95dd31d68d80261e3b4f44ae6d092d799cd63088839fa4e0da5c996ac0444013"
+    },
+    "hash_version": 2,
+    "test_hash": "2d53cf100170e831244f18053876495f44362d5a99db07d7fcff32eac224fa58",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "03ab908724ba0f330af9949bd78ff3c7265b71c89529c41d3702bc42520b6f0b"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -642,6 +661,15 @@
       "at": "2026-12-29T10:50:22Z",
       "by": "specone",
       "note": "AC01: also stop on shell characters in the path (review F12); AC03: only a commit main itself pointed to is released (review F11)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-29T10:53:02Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
