@@ -189,6 +189,7 @@
               "guard_hook_not_added",
               "init_path_outside",
               "init_path_link",
+              "config_not_updated",
               "guard_hook_local",
               "launcher_kept"
             ]

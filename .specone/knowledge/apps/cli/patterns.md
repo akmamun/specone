@@ -20,7 +20,7 @@
 
 ## How we check for uncommitted feature files
 
-- Use: `plugin/cli/src/specone/workflow.py:1979` (`dirty_feature_files`)
+- Use: `plugin/cli/src/specone/workflow.py:1999` (`dirty_feature_files`)
 - Helper: wraps `uncommitted_files`; returns `[DIRTY_UNKNOWN]` or `[DIRTY_OTHER_TREE]`, never an empty list, when git state cannot be read; None only outside git. Other specs' record files are left out (`_record_file`)
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/src/specone/context.py`
 
@@ -62,7 +62,7 @@
 
 ## How a multi-step state move stays all or nothing
 
-- Use: `plugin/cli/src/specone/amend.py:113` (each step checked with `allowed_moves` on a copy, then `review_ready_guard`, before any `apply_move`)
+- Use: `plugin/cli/src/specone/amend.py:115` (each step checked with `allowed_moves` on a copy, then `review_ready_guard`, before any `apply_move`)
 - Helper: amend passes the raw note to every move, so a `fix:` note keeps `is_fix` and the `fix/` branch
 - Paths: `plugin/cli/src/specone/amend.py`, `plugin/cli/src/specone/state.py`
 
@@ -86,19 +86,19 @@
 
 ## How runs are matched to a command
 
-- Use: `plugin/cli/src/specone/workflow.py:2979` (`command_sha256` of the raw command, stored beside the masked text)
+- Use: `plugin/cli/src/specone/workflow.py:3002` (`command_sha256` of the raw command, stored beside the masked text)
 - Helper: `same_command`, `same_run`, `run_key`, `green_runs`, `configured_tests`; a bad hash never matches; `masked_mismatch` only adds a hint. Never compare `run["command"]` strings
 - Paths: `plugin/cli/src/specone/workflow.py`
 
 ## How a test run is recorded and counted
 
-- Use: `plugin/cli/src/specone/workflow.py:2824` (`_run_lock_path`: one OS lock per commit, command and folder via `locked`, held until the run record is written)
+- Use: `plugin/cli/src/specone/workflow.py:2847` (`_run_lock_path`: one OS lock per commit, command and folder via `locked`, held until the run record is written)
 - Helper: a shell "not found" counts only with a non-zero exit and no `RUNNER_SUMMARY_RE` line; `failed_verify_stays` counts verify rounds; `ignored_loaders` lists git-ignored files a runner loads
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/src/specone/state.py`, `plugin/cli/src/specone/claims.py`
 
 ## How testrun times out and stops a whole run
 
-- Use: `plugin/cli/src/specone/workflow.py:2167` (`_execute` starts a session marked `SPECONE_TESTRUN_<hex>`; at the timeout `_kill_group` kills it and what `_run_processes` finds)
+- Use: `plugin/cli/src/specone/workflow.py:2187` (`_execute` starts a session marked `SPECONE_TESTRUN_<hex>`; at the timeout `_kill_group` kills it and what `_run_processes` finds)
 - Helper: time runs with `_run_clock` (counts sleep), never `time.monotonic`; keep `KILL_BUDGET_S` plus `OUTPUT_GRACE_S` under 10 s
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/tests/test_testrun_timeout.py`
 
@@ -152,7 +152,7 @@
 
 ## A refusal prints the step `specone next` text prints
 
-- Use: `plugin/cli/src/specone/state.py:1424` (`refusal_step`: `you run: <owner_command>` only when it starts with `/`; else the plain `cli_command`, since `! <cmd>` is not a terminal command)
+- Use: `plugin/cli/src/specone/state.py:1435` (`refusal_step`: `you run: <owner_command>` only when it starts with `/`; else the plain `cli_command`, since `! <cmd>` is not a terminal command)
 - Paths: `plugin/cli/src/specone/state.py`, `plugin/cli/tests/test_e2e_fixes_refusal.py`
 
 ## How the guard reads word forms and drive paths
@@ -229,7 +229,7 @@
 
 ## How we add a deterministic audit check
 
-- Use: `plugin/cli/src/specone/audit_checks.py:511` (`run_checks`: one `list_project` listing, secret names never opened, one bounded read per file shared by the value scan and the workflow rules, findings unique by check ID)
+- Use: `plugin/cli/src/specone/audit_checks.py:524` (`run_checks`: one `list_project` listing, secret names never opened, one bounded read per file shared by the value scan and the workflow rules, findings unique by check ID)
 - Helper: `finding()` builds each item; `audit.run` (`plugin/cli/src/specone/audit.py:2948`) runs it during the OSV lookup; `check_finding` gives SARIF; IDs match `CHECK_ID_RE`
 - Paths: `plugin/cli/src/specone/audit_checks.py`, `plugin/cli/src/specone/audit.py`
 
@@ -383,9 +383,9 @@
 
 ## How init plans and writes Codex roles
 
-<!-- source: plugin/cli/src/specone/codex_agents.py:187, updated: 2026-12-28 -->
-- Use: `plugin/cli/src/specone/codex_agents.py:187` (`plan`: a file whose hash is in `SHIPPED_ROLES` is rewritten (no-follow), else `not_added`)
-- Helper: `unsafe_directory` (`plugin/cli/src/specone/codex_agents.py:170`) is the one real-folder check; `apply_plan` (`plugin/cli/src/specone/init.py:2008`) checks again
+<!-- source: plugin/cli/src/specone/codex_agents.py:196, updated: 2026-12-28 -->
+- Use: `plugin/cli/src/specone/codex_agents.py:196` (`plan`: a file whose hash is in `SHIPPED_ROLES` is rewritten (no-follow), else `not_added`)
+- Helper: `unsafe_directory` (`plugin/cli/src/specone/codex_agents.py:179`) is the one real-folder check; `apply_plan` (`plugin/cli/src/specone/init.py:2078`) checks again
 - Paths: `plugin/cli/src/specone/codex_agents.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_codex_agents.py`
 
 ## How the guard hooks into Codex, Copilot CLI and Gemini CLI
@@ -404,9 +404,9 @@
 
 ## How init writes a planned file without following a link
 
-<!-- source: plugin/cli/src/specone/init.py:1977, updated: 2026-12-28 -->
-- Use: `plugin/cli/src/specone/init.py:1977` (`_write_new`: `O_NOFOLLOW` open; on Windows an `is_symlink` check right before it)
-- Helper: `skip_links` (`plugin/cli/src/specone/init.py:1949`) skips a planned link with one `init_path_link` warning
+<!-- source: plugin/cli/src/specone/init.py:2049, updated: 2026-12-28 -->
+- Use: `plugin/cli/src/specone/init.py:2049` (`_write_new`: refuses a link, then a temporary file renamed over the old one, or an `O_EXCL` open)
+- Helper: `skip_links` (`plugin/cli/src/specone/init.py:2011`) skips a planned link with one `init_path_link` warning
 - Paths: `plugin/cli/src/specone/init.py`
 
 ## How the two secret mask copies stay in step

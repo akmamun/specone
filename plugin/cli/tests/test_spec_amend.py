@@ -227,6 +227,44 @@ class AmendAC01Test(AmendCase):
         self.assertNotIn(secret, self.spec_text(root))
         self.assertIn("***", self.history_lines(root)[-1])
 
+    def test_SPEC_AMEND_AC01_history_line_keeps_crlf(self) -> None:
+        # SPEC-AMEND-AC01: one History line is added; every other line keeps its end.
+        for history in (True, False):
+            with self.subTest(history=history):
+                root = self.late_project("done")
+                self.add_ac3(root)
+                path = root / spec_rel(SPEC)
+                text = self.spec_text(root)
+                if not history:
+                    text = text.split("## History", 1)[0]
+                before = text.replace("\n", "\r\n").encode("utf-8")
+                path.write_bytes(before)
+                code, _out, err = self.amend(root, REASON)
+                self.assertEqual(code, 0, err)
+                after = path.read_bytes()
+                self.assertIn(REASON.encode(), after)
+                self.assertNotIn(b"\n", after.replace(b"\r\n", b""))
+                kept = [line for line in after.splitlines() if REASON.encode() not in line]
+                if history:
+                    self.assertEqual(kept, before.splitlines())
+
+    def test_SPEC_AMEND_AC01_failed_history_write_names_the_line(self) -> None:
+        # SPEC-AMEND-AC01: the state has moved, so a spec.md that cannot be
+        # written gives an error with the exact History line to add by hand.
+        root = self.late_project("done")
+        self.add_ac3(root)
+        before = self.spec_text(root)
+        full = OSError(28, "No space left on device")
+        with mock.patch("specone.amend.write_text_atomic", side_effect=full):
+            code, out, err = self.amend(root, REASON)
+        self.assertEqual(code, 1, out)
+        self.assertNotIn("internal error", err)
+        self.assertRegex(err, rf"- \d{{4}}-\d\d-\d\d: {AC3} amended: {REASON}")
+        self.assertIn(spec_rel(SPEC), err)
+        self.assertIn("spec_review", err)
+        self.assertEqual(self.spec_text(root), before)
+        self.assertEqual(read_state(root, SPEC)["state"], "spec_review")
+
 
 class AmendAC02Test(AmendCase):
     """SPEC-AMEND-AC02: after approval the build resumes."""

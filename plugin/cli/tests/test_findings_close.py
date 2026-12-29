@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 from pathlib import Path
 from typing import Any
 from unittest import mock
@@ -204,6 +205,24 @@ class OlderAC06Test(CloseCase):
             self.add(root, [finding()])
             self.edit_finding(root, baseline=None, first_seen="2099-01-01T00:00:00Z")
             (root / "src/a.py").write_text("x = 3\n", encoding="utf-8")
+            payload = self.add(root, [])
+            self.assertEqual(self.status(payload)["status"], "fixed")
+
+    def test_FINDINGS_CLOSE_AC06_older_moved_out_of_the_code_closes(self) -> None:
+        # FINDINGS-CLOSE-AC06: the old path of a move counts as changed, also when
+        # the new path is a specone file that never counts.
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.repo()
+            item = finding(ac=AC1)
+            del item["file"], item["line"]
+            self.add(root, [item])
+            self.edit_finding(root, baseline=None, first_seen="2098-01-01T00:00:00Z")
+            git(root, "add", "-A")
+            git(root, "commit", "-q", "-m", "review")
+            (root / ".specone/knowledge").mkdir(parents=True, exist_ok=True)
+            git(root, "mv", "src/a.py", ".specone/knowledge/a.md")
+            later = {**os.environ, "GIT_COMMITTER_DATE": "2099-01-01T00:00:00Z"}
+            subprocess.run(["git", "commit", "-qm", "move"], cwd=root, env=later, check=True)
             payload = self.add(root, [])
             self.assertEqual(self.status(payload)["status"], "fixed")
 

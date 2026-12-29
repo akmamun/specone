@@ -100,6 +100,20 @@ class BranchAC09Test(_BranchProject):
         code, out = self.branch(root)
         self.assertEqual((out["branch"], out["action"]), ("specone/cart-total", "switch"))
 
+    def test_CLI_WORKFLOW_AC09_branch_in_another_worktree_is_named(self) -> None:
+        # CLI-WORKFLOW-AC09: the error names the worktree that holds the branch.
+        root = self.project()
+        other = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve() / "other"
+        git(root, "worktree", "add", "-q", "-b", "feat/cart-total", str(other))
+        (other / "b.txt").write_text("y\n")
+        commit_all(other, "work on the branch")
+        code, out = self.branch(root)
+        self.assertEqual(code, 1, out)
+        self.assertIn("checked out in another worktree", out["error"])
+        self.assertIn(other.as_posix(), out["error"])
+        self.assertNotIn("stash", out["error"])
+        self.assertEqual(self.current(root), "main")
+
     def test_CLI_WORKFLOW_AC09_outside_git_exits_1(self) -> None:
         root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         (root / ".specone").mkdir()

@@ -328,6 +328,32 @@ class RoleUpgrade(InitTestCase):
             # The other role, unchanged since the plan, is still rewritten.
             self.assertEqual(rows(result)[f"{AGENTS}/specone-implementer.toml"], "update")
 
+    def test_CODEX_ROLE_UPGRADE_AC02_failed_write_keeps_the_file(self) -> None:
+        # CODEX-ROLE-UPGRADE-AC02: a write that fails leaves the shipped text whole
+        # and no temporary file, so the next init can still upgrade it.
+        full = OSError(28, "No space left on device")
+        with temp_dir() as root:
+            install_fixtures(root, ("architect",))
+            before = (root / ARCHITECT).read_bytes()
+            with (
+                mock.patch("os.write", side_effect=full),
+                mock.patch("os.replace", side_effect=full),
+            ):
+                self.assertFalse(codex_agents.rewrite_if_shipped(root, ARCHITECT, "new\n"))
+            self.assertEqual((root / ARCHITECT).read_bytes(), before)
+            self.assertEqual([p.name for p in (root / AGENTS).iterdir()], [Path(ARCHITECT).name])
+            self.assertTrue(codex_agents.rewrite_if_shipped(root, ARCHITECT, "new\n"))
+            self.assertEqual((root / ARCHITECT).read_bytes(), b"new\n")
+
+    @unittest.skipIf(sys.platform == "win32", "needs POSIX file modes")
+    def test_CODEX_ROLE_UPGRADE_AC01_rewrite_keeps_the_file_mode(self) -> None:
+        # CODEX-ROLE-UPGRADE-AC01: only the text of the role file changes.
+        with temp_dir() as root:
+            install_fixtures(root, ("architect",))
+            (root / ARCHITECT).chmod(0o640)
+            self.assertTrue(codex_agents.rewrite_if_shipped(root, ARCHITECT, "new\n"))
+            self.assertEqual((root / ARCHITECT).stat().st_mode & 0o777, 0o640)
+
     def test_CODEX_ROLE_UPGRADE_AC03_list_holds_current_texts(self) -> None:
         # CODEX-ROLE-UPGRADE-AC03: every role text the CLI renders now is listed.
         for role, skill in codex_agents._ROLES.items():

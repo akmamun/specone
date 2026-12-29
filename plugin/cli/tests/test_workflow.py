@@ -261,6 +261,23 @@ class NewAC01Test(WorkflowCase):
         self.assertEqual(saved["history"][0]["to"], "draft")
         self.assertRegex(saved["history"][0]["at"], ISO_Z)
 
+    def test_CLI_WORKFLOW_AC01_new_at_the_same_time_is_refused(self) -> None:
+        # CLI-WORKFLOW-AC01: a folder another `specone new` made after the check
+        # gives the usual refusal, and its files stay.
+        root = make_project(self.tmp(), {})
+        folder = root / "specs" / "features" / "login"
+
+        def other_new(_root: Path) -> str:
+            folder.mkdir(parents=True)
+            (folder / "spec.md").write_text("other\n", encoding="utf-8")
+            return "anna"
+
+        with mock.patch("specone.workflow._user", side_effect=other_new):
+            code, payload = self.cli(root, "new", "LOGIN", "--title", "Sign in")
+        self.assertEqual(code, 1, payload)
+        self.assertIn("spec LOGIN already exists", payload["error"])
+        self.assertEqual((folder / "spec.md").read_text(encoding="utf-8"), "other\n")
+
     def test_CLI_WORKFLOW_AC01_dotted_id_uses_root_in_ac_heading(self) -> None:
         # CLI-WORKFLOW-AC01 (consistency recheck round 3, D0010): an AC ID uses the
         # spec ID without its `.<n>` suffix, so the template AC validates.
@@ -478,6 +495,46 @@ class LaneAC02Test(WorkflowCase):
                 self.assertEqual(code, 1, payload)
                 self.assertIn("lane_too_late", self.codes(payload["refusals"]))
                 self.assertEqual(path.read_bytes(), before)
+
+    def test_CLI_WORKFLOW_AC02_quick_refused_when_the_state_moves_meanwhile(self) -> None:
+        # CLI-WORKFLOW-AC02: the state is checked again under the state lock.
+        from specone import state
+
+        root = self.project(spec=spec_md(SPEC, acs=1), design=False)
+        write_state(root, SPEC, state="approved", history=path_to("approved"))
+        real = state.update_state
+
+        def racing(*args: Any) -> Any:
+            write_state(root, SPEC, state="implementing", history=path_to("implementing"))
+            return real(*args)
+
+        with mock.patch("specone.workflow.update_state", racing):
+            code, payload = self.cli(root, "lane", SPEC, "quick")
+        self.assertEqual(code, 1, payload)
+        self.assert_schema(payload, "lane-1")
+        self.assertEqual([r["code"] for r in payload["refusals"]], ["lane_too_late"])
+        self.assertEqual((payload["lane"], payload["state"]), ("full", "implementing"))
+        self.assertEqual(read_state(root, SPEC)["lane"], "full")
+
+    def test_CLI_WORKFLOW_AC02_full_reports_a_refused_move(self) -> None:
+        # CLI-WORKFLOW-AC02: a state that moved on meanwhile is not reported as moved back.
+        from specone import state
+
+        root = self.project(spec=spec_md(SPEC, acs=1), design=False)
+        write_state(root, SPEC, state="implementing", lane="quick", history=path_to("implementing"))
+        real = state.apply_move
+
+        def racing(*args: Any, **kwargs: Any) -> Any:
+            write_state(root, SPEC, state="cancelled", lane="quick", history=path_to("approved"))
+            return real(*args, **kwargs)
+
+        with mock.patch("specone.workflow.apply_move", racing):
+            code, payload = self.cli(root, "lane", SPEC, "full")
+        self.assertEqual(code, 1, payload)
+        self.assert_schema(payload, "lane-1")
+        self.assertEqual([r["code"] for r in payload["refusals"]], ["not_allowed"])
+        self.assertEqual((payload["lane"], payload["moved_to"]), ("quick", None))
+        self.assertEqual(payload["state"], "cancelled")
 
     def test_CLI_WORKFLOW_AC02_full_switch_moves_back_to_approved(self) -> None:
         # CLI-WORKFLOW-AC02: full from quick implementing/verifying -> approved, rework.
@@ -2198,6 +2255,22 @@ class RedGreenAC05Test(WorkflowCase):
         self.assertEqual(code, 0, payload)
         code, payload = self.cli(root, "state", "set", SPEC, "reviewing")
         self.assertEqual(code, 0, payload)
+
+    def test_CLI_WORKFLOW_AC05_bad_move_index_is_no_counted_red_run(self) -> None:
+        # CLI-WORKFLOW-AC05: a red run whose `move_index` is no number does not
+        # count, and does not end the green run with an internal error.
+        root = self.project()
+        history = path_to("implementing")
+        command = py_cmd("pass")
+        for bad in ("3", None, [1]):
+            run = {"phase": "red", "command": command, "matched": True, "move_index": bad}
+            write_state(root, SPEC, state="implementing", history=history, runs=[run])
+            with self.subTest(move_index=bad):
+                code, out, err = run_cli(
+                    ["testrun", SPEC, "--phase", "green", "--cmd", command, "--root", str(root)]
+                )
+                self.assertEqual(code, 0, err)
+                self.assertIn("no failing red run yet", out)
 
 
 # --- CLI-WORKFLOW-AC06: status -----------------------------------------------

@@ -103,6 +103,11 @@ The detailed log of how 0.1.0 was built is in
 
 ### Fixed
 
+- A review diff lists both paths of a moved file and shows the lines
+  dropped on the way, whatever the `diff.renames` setting (CLI-FINDINGS).
+- `specone init` no longer breaks a valid `.specone/config.toml` that it
+  cannot edit safely, such as a `tools` list over several lines: it leaves
+  the file as it is and prints the lines to set (CLI-INIT).
 - A `git status` rename no longer hides the next changed file from the
   dirty check (SHARED-TREE).
 - A `\|` in a search pattern is no longer read as a Windows path and
