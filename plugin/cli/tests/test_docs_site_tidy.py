@@ -93,6 +93,11 @@ def table_rows(text: str) -> list[str]:
     return [ln for ln in text.splitlines() if ln.lstrip().startswith("|")]
 
 
+def body_rows(text: str) -> list[list[str]]:
+    """Cells of each table row after the header and the `|---|` line."""
+    return [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in table_rows(text)[2:]]
+
+
 def in_order(text: str, needles: list[str]) -> list[str]:
     """Returns the needles not found after the previous one (empty when in order)."""
     missing: list[str] = []
@@ -408,7 +413,7 @@ class ReadmeWordsAC05(unittest.TestCase):
 
     def test_DOCS_SITE_TIDY_AC05_other_pins(self) -> None:
         # DOCS-SITE-TIDY-AC05: badges, Why, Status, Requirements, suggestions, approve,
-        # tools, comparison, CI checks, Versions and the docs site link.
+        # tools, comparison, CI checks, the task table, Versions and the docs site link.
         self.assertIn("badge.svg?event=merge_group", self.text)
         self.assertIn("python-3.11", self.text)
         self.assertIn("**Why:**", self.text)
@@ -423,6 +428,13 @@ class ReadmeWordsAC05(unittest.TestCase):
         checks = flat(part("Check every pull request"))
         for needle in ("--audit-schedule", "60 days", "pauses"):
             self.assertIn(needle, checks)
+        self.assertIn("What you can do", headings(self.text))
+        tasks = body_rows(part("What you can do"))
+        self.assertTrue(tasks, "the task table has no rows")
+        for task, command in tasks:
+            with self.subTest(task=task):
+                self.assertRegex(task, r"\]\(docs/[\w-]+\.md[#)]")
+                self.assertRegex(command, r"^`(/specone:|specone )[^`]+`$")
         self.assertIn("Versions", headings(self.text))
         self.assertIn(SITE, bases(self.text))
 
@@ -450,7 +462,8 @@ class HomePageAC06(unittest.TestCase):
 
     def test_DOCS_SITE_TIDY_AC06_parts_in_order(self) -> None:
         # DOCS-SITE-TIDY-AC06: opening paragraph, Quick start link, the plugin line, the
-        # other-agents sentence, one /specone:spec line, then Install and Commands links.
+        # other-agents sentence, one /specone:spec line, the Install and Commands links, the
+        # "Choose a task" table with a link in every row, then the README link.
         body = self.text.split("\n", 1)[1] if self.text.startswith("#") else self.text
         paragraphs = [p for p in re.split(r"\n\s*\n", body) if p.strip()]
         # MINOR-CLEANUP-AC03: its one link is the red-and-green limit of the CLI's check.
@@ -466,9 +479,15 @@ class HomePageAC06(unittest.TestCase):
             "/specone:spec ",
             "](install.md",
             "](commands.md",
+            "## Choose a task",
             "https://github.com/visieai/specone#readme",
         ]
         self.assertEqual(in_order(self.text, order), [])
+        tasks = body_rows(section(self.text, "Choose a task"))
+        self.assertTrue(tasks, "the task table has no rows")
+        for row in tasks:
+            with self.subTest(row=row[0]):
+                self.assertTrue(link_targets(row[-1]))
         self.assertEqual(self.text.count("/specone:spec "), 1)
         self.assertIn(PLUGIN_LINE, read(INSTALL))
         self.assertIn(PLUGIN_LINE, readme())

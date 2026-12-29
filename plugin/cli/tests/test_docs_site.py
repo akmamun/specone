@@ -265,8 +265,8 @@ class MenuTest(unittest.TestCase):
 
     def test_DOCS_SITE_AC02_index_is_short_and_links_every_page(self) -> None:
         # DOCS-SITE-AC02: index.md <= 40 non-empty lines. DOCS-SITE-TIDY-AC06 amends
-        # "links every other menu page" to: links Quick start, Install, Commands and
-        # the README; the sidebar lists the rest.
+        # "links every other menu page" to: links Quick start, Install, Commands, the
+        # pages of the "Choose a task" table and the README; the sidebar lists the rest.
         text = read(DOCS / "index.md")
         self.assertLessEqual(len([ln for ln in text.splitlines() if ln.strip()]), 40)
         targets = {t.split("#")[0] for t in link_targets(text)}
