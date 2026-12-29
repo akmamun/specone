@@ -18,7 +18,7 @@ You approve a short spec. Your AI agent builds it. The CLI checks that every
 acceptance criterion has a test that failed first and passes now.
 
 **Why:** AI agents write code fast, but nothing checks that it does what
-you asked. specone checks it by code and asks you only for decisions ([why spec-driven](#why-spec-driven)).
+you asked. specone checks it by code and asks only for decisions ([why spec-driven](#why-spec-driven)).
 
 **Agents:** Claude Code (plugin), plus Codex, Copilot, Cursor and seven more ([what works where](#supported-ai-tools)).
 
@@ -189,12 +189,12 @@ pull request diff shows a changed proof file. It works alongside Spec Kit and Su
 
 ## Security and privacy
 
-The hook that guards [secret files](docs/install.md#secret-files) and
+The hook guarding [secret files](docs/install.md#secret-files) and
 human-only steps is a safety net, not a sandbox. specone has no runtime
-dependencies, pushes only after your yes, and never merges or deploys. It
-sends no telemetry. It checks GitHub for a release at most once a day
-([turn it off](docs/install.md#one-person-uv-or-pipx)), `specone audit` asks
-OSV, and the review Action sends the diff to your LLM provider. Details:
+dependencies, pushes only after your yes, never merges or deploys and sends
+no telemetry. It asks GitHub for releases at most once a day (4 hours after a
+failure; [turn it off](docs/install.md#one-person-uv-or-pipx)), `specone audit`
+asks OSV and the review Action sends the diff to your LLM provider.
 [docs/security.md](docs/security.md), [SECURITY.md](SECURITY.md),
 [performance](docs/security.md#performance), [network use](docs/install.md#network-use), [settings](docs/guide.md#optional-settings).
 

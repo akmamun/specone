@@ -13,6 +13,11 @@ The detailed log of how 0.1.0 was built is in
 
 ### Added
 
+- `specone upgrade` updates specone the way it was installed: the Claude
+  Code plugin, uv, pipx or a git submodule. It prints the commands, runs
+  them and shows what is left to do; `--dry-run` only prints them. When it
+  is not sure, it changes nothing and shows the commands to run by hand.
+  Agents cannot run it (UPGRADE-CMD).
 - Owner steps work in Codex and other tools with a shell mode: copied
   `specone-*` skills show each owner command as `! <command>`, with a hint
   to copy only the line that starts with `!` (no space before it) or drop
@@ -53,6 +58,10 @@ The detailed log of how 0.1.0 was built is in
 
 ### Changed
 
+- When the update check has failed on 3 or more days, `specone next` says so
+  once a week, names the cause and links the fix. A failed check is tried
+  again after 4 hours. The update notice names `specone upgrade`
+  (UPDATE-NOTICE).
 - A task re-review after a fix reads only the fix commits and that task's
   open findings (`findings scope --task N --fixes`, which falls back to the
   whole task); one fresh implementer can write a small fix's failing test,

@@ -984,6 +984,7 @@ HUMAN_ONLY = {
     ("owner",): "owner",  # OWNER-COMMANDS-AC01: the owner skills' own command
     # STATE-MERGE: git runs the merge driver; an agent running it writes any state.json.
     ("state", "merge"): MERGE_DRIVER,
+    ("upgrade",): "upgrade",  # UPGRADE-CMD-AC05
 }
 # OWNER-COMMANDS-AC04: the slash command a person types for each human-only command.
 SLASH_COMMANDS = {
@@ -1007,7 +1008,7 @@ OPERATOR = re.compile(r"<<<|<<|>>|\$\(|[()`<>]")
 REDIRECTS = ("<<<", "<<", ">>", "<", ">")
 WRITES = (">>", ">")
 SPECONE_WORD = re.compile(r"\bspecone\b", re.IGNORECASE)
-RAW_KEYWORD = re.compile(r"\b(approve|waive|accept|owner|state\s+merge)\b|--force(?![\w-])")
+RAW_KEYWORD = re.compile(r"\b(approve|waive|accept|owner|upgrade|state\s+merge)\b|--force(?![\w-])")
 RAW_QUOTES = re.compile(r"[\\\"']")
 RAW_VARIABLE = re.compile(r"\$(?:[A-Za-z_0-9@*]|\{[A-Za-z_0-9@*])")  # GUARD-GAPS-TWO-AC05
 RAW_HUMAN_WORD = re.compile(r"\b(approve|waive|accept|owner|state\s+merge)\b")
@@ -2033,7 +2034,8 @@ COMMAND_NAMES = frozenset(
     {
         "adopt", "amend", "approve", "audit", "branch", "context", "findings", "guard",
         "handoff", "init", "knowledge", "lane", "map", "metrics", "new", "next", "owner",
-        "pr", "stack", "state", "status", "superpowers", "testrun", "trace", "validate",
+        "pr", "stack", "state", "status", "superpowers", "testrun", "trace", "upgrade",
+        "validate",
     }
 )  # fmt: skip
 
@@ -2064,7 +2066,7 @@ def _command_words(words: list[str], start: int, end: int) -> list[tuple[int, st
     return names
 
 
-def _human_only_words(words: list[str]) -> str | None:
+def _human_only_words(words: list[str], named: bool = True) -> str | None:
     """Returns the human-only command one simple command runs, or None."""
     # GUARD-GAPS-TWO-AC05: a command word that is a variable expansion may hold
     # the CLI; its words are read as `specone`'s. Found before the `$` goes.
@@ -2106,9 +2108,9 @@ def _human_only_words(words: list[str]) -> str | None:
     if command is not None and force_from(command) is not None and help_from(command) is None:
         return "--force"  # only the specone command's own `--force` (FIX-BATCH-FOUR-AC07)
     starts = _cli_starts(words)
+    variables = [start for start in variables if start not in starts]
     for start in variables:  # also after a CLI word that was an option value (review F11)
-        if start not in starts:
-            bisect.insort(starts, start)
+        bisect.insort(starts, start)
     for position, start in enumerate(starts):
         end = starts[position + 1] - 1 if position + 1 < len(starts) else len(words)
         names = _command_words(words, start, end)
@@ -2124,6 +2126,8 @@ def _human_only_words(words: list[str]) -> str | None:
             continue
         key = tuple(word for _index, word in names[:2])
         found = HUMAN_ONLY.get(key[:1]) or HUMAN_ONLY.get(key)
+        if found == "upgrade" and start in variables and not named:
+            continue  # UPGRADE-CMD-AC05: `"$BREW" upgrade`
         if found:
             return found
     return None
@@ -2142,13 +2146,14 @@ def human_only(command: str) -> str | None:
 class _CliNames:
     """The CLI variables a call has set so far, over the ones of its outer call (AC05).
 
-    Only `in` and truth are read. A substitution gets a view over the live
+    Only `in`, truth and `named` are read. A substitution gets a view over the live
     set of its call at its own position, so no set is copied (review F15).
     """
 
     def __init__(self, outer: _CliNames | None = None) -> None:
         self.own: set[str] = set()
         self.outer = outer
+        self.named: bool = outer is not None and outer.named  # the call has the word `specone`
 
     def __contains__(self, name: object) -> bool:
         return name in self.own or (self.outer is not None and name in self.outer)
@@ -2183,6 +2188,7 @@ def _human_only(command: str, depth: int = 0, outer: _CliNames | None = None) ->
         return _raw_variable_human_only(command)  # GUARD-GAPS-TWO-AC05 by text
     budget = [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS]  # shared by the command
     cli_names = _CliNames(outer)  # GUARD-GAPS-TWO-AC05: variables assigned the CLI
+    cli_names.named = cli_names.named or SPECONE_WORD.search(command) is not None
     state = [False]  # whether a part runs a CLI variable (AC05)
     checked: dict[str, int] = {}  # substitutions checked in their part, by text
     for part in _parts(_ansi_c(command)):
@@ -2226,6 +2232,11 @@ def _part_human_only(
         return (
             _raw_human_only(part)
             or _raw_variable_human_only(part)
+            or (
+                "upgrade"
+                if cli_names.named and RAW_VARIABLE.search(part) and re.search(r"\bupgrade\b", part)
+                else None
+            )
             or (GH_REVIEW if _raw_gh_review(part) else None)
             or (GH_API if _http_approves_text(part) else None)  # GUARD-SHELL review F15
         )
@@ -2236,7 +2247,7 @@ def _part_human_only(
             return TOO_COMPLEX
         words = split if expanded is None else expanded
         approves = gh_in_part and _gh_review_approves(words, gh_in_part)
-        found = _human_only_words(words) or (GH_REVIEW if approves else None)
+        found = _human_only_words(words, cli_names.named) or (GH_REVIEW if approves else None)
         if found:
             return found
         if _raw_http_approves(words):  # GUARD-SHELL-AC04
@@ -4551,8 +4562,11 @@ def human_only_reason(name: str, command: str, host: str | None = None, cwd: str
         name = "audit waive"  # WAIVER-HUMAN-AC04: an unsplit line names the advisory form
     head = (
         f"specone: `{name}` is a human-only command (approve, findings waive, audit waive, "
-        "owner, --force, approving a pull request with gh); an agent never runs it."
+        "owner, upgrade, --force, approving a pull request with gh); an agent never runs it."
     )
+    if name == "upgrade":  # UPGRADE-CMD-AC05: no slash command
+        form = _host_ask(host or BANG_HOSTS[0], _owner_commands(name, command, cwd))
+        return f"{head} Show the owner the command on the `Next:` line. {form}"
     sub = OWNER_SUB.search(command) if name == "owner" else None
     if sub:  # OWNER-COMMANDS-AC04: `owner <x>` names only its own slash command
         name = sub.group(1) if sub.group(1) == "approve" else f"findings {sub.group(1)}"
@@ -4591,12 +4605,14 @@ OWNER_WORDS = {
     "findings waive": (("findings", "waive"), ("owner", "waive")),
     "findings accept": (("findings", "accept"), ("owner", "accept")),
     "audit waive": (("audit", "waive"),),
+    "upgrade": (("upgrade",),),
 }
 OWNER_TYPED = {
     "approve": ("approve",),
     "findings waive": ("findings", "waive"),
     "findings accept": ("findings", "waive"),  # WAIVE-ONE-AC07: the waive command
     "audit waive": ("audit", "waive"),
+    "upgrade": ("upgrade",),
 }
 MAX_SHOWN = 500
 
@@ -4631,7 +4647,7 @@ def _owner_args(owner: str, command: str) -> list[str]:
 
 def _owner_commands(name: str, command: str, cwd: str) -> list[str]:
     """The launcher commands the owner types for a refused call (OWNER-INPUT-AC06)."""
-    launcher = OWNER_CLI
+    launcher = "specone" if name == "upgrade" else OWNER_CLI
     # The hook process can run elsewhere. Use the host session's working
     # directory, and keep a lookup failure from suppressing the refusal.
     if cwd and os.path.isabs(cwd):

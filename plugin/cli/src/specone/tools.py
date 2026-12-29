@@ -20,6 +20,7 @@ This module defines no `register`: it is not a command; `init` uses it.
 
 from __future__ import annotations
 
+import base64
 import contextlib
 import hashlib
 import json
@@ -592,7 +593,7 @@ def load_releases(path: Path) -> dict[str, list[ReleaseMap]]:
         Skill name to its per-release maps of relative POSIX path to SHA-256;
         `{}` when the file is missing, unreadable, not JSON or the wrong shape,
         so no copy counts as untouched (SKILL-UPGRADE-AC02). A value may be a
-        number: its place in the `#` list, which holds each hash once.
+        number: its place in the `#` list, which holds each hash once, in base64.
     """
     try:
         data = json.loads(path.read_bytes().decode("utf-8"))
@@ -603,7 +604,10 @@ def load_releases(path: Path) -> dict[str, list[ReleaseMap]]:
     table = data.pop("#", [])
     if not isinstance(table, list):
         return {}
-    numbered = dict(enumerate(table))
+    try:
+        numbered = {n: base64.b64decode(f"{h}=", validate=True).hex() for n, h in enumerate(table)}
+    except ValueError:
+        return {}
     for maps in data.values():
         if not isinstance(maps, list):
             return {}
