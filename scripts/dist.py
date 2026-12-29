@@ -1090,6 +1090,18 @@ def skills_main(path: Path, *, check: bool) -> int:
     return 0
 
 
+def releases_text(releases: Mapping[str, Sequence[Mapping[str, str]]]) -> str:
+    """Writes the release hash list as JSON with one line per release.
+
+    The file ships in the dist, so it holds no indentation (DIST-SIZE-AC01).
+    """
+    skills = []
+    for name in sorted(releases):
+        lines = (json.dumps(r, sort_keys=True, separators=(",", ":")) for r in releases[name])
+        skills.append(f"{json.dumps(name)}:[\n" + ",\n".join(lines) + "\n]")
+    return "{\n" + ",\n".join(skills) + "\n}\n"
+
+
 def releases_main(path: Path, *, check: bool) -> int:
     """Runs `make skill-releases` or its `--check` form.
 
@@ -1107,7 +1119,7 @@ def releases_main(path: Path, *, check: bool) -> int:
     except DistError as exc:
         print(f"make skill-releases: {exc}", file=sys.stderr)
         return exc.exit_code
-    want = (json.dumps(releases, sort_keys=True, indent=2) + "\n").encode("utf-8")
+    want = releases_text(releases).encode("utf-8")
     target = repo / RELEASES_FILE
     if check:
         try:

@@ -622,8 +622,8 @@ class SkillReleasesTest(DistTestCase):
     def test_SKILL_UPGRADE_AC01_releases_rerun_is_byte_identical_and_check_passes(
         self,
     ) -> None:
-        # SKILL-UPGRADE-AC01: a rerun writes the same bytes (sorted keys, indent 2,
-        # final newline) and `releases --check` then exits 0 without writing.
+        # SKILL-UPGRADE-AC01: a rerun writes the same bytes (sorted keys, final
+        # newline) and `releases --check` then exits 0 without writing.
         # `--check` reads HEAD's committed list (review F4), so the list is committed
         # first.
         repo = self.tagged_repo()
@@ -633,9 +633,14 @@ class SkillReleasesTest(DistTestCase):
         path = repo / RELEASES
         self.assertTrue(path.is_file(), f"{RELEASES} was not written")
         before = path.read_bytes()
-        self.assertEqual(
-            before, (json.dumps(self.load(repo), sort_keys=True, indent=2) + "\n").encode("utf-8")
-        )
+        # One line per release and no indentation: the file ships in the dist (DIST-SIZE).
+        text = before.decode("utf-8")
+        shown = [n for maps in self.load(repo).values() for r in maps for n in r.values()]
+        self.assertEqual([h for h in re.findall(r"[0-9a-f]{64}", text)], shown)
+        releases = sum(len(maps) for maps in self.load(repo).values())
+        self.assertEqual(sum(line.startswith('{"') for line in text.splitlines()), releases)
+        self.assertNotIn("  ", text)
+        self.assertTrue(text.endswith("}\n"))
         code, out = self.releases(repo)
         self.assertEqual(code, 0, out)
         self.assertEqual(path.read_bytes(), before)
