@@ -30,6 +30,9 @@
               "id": "security/project-tool-check-needs-config"
             },
             {
+              "id": "security/submodule-remote-check-branch-name"
+            },
+            {
               "id": "security/submodule-source-check-gap"
             },
             {
@@ -40,6 +43,9 @@
             },
             {
               "id": "spec-compliance/cli-json-network-stale"
+            },
+            {
+              "id": "spec-compliance/cli-names-docstring-stale"
             },
             {
               "id": "spec-compliance/design-lags-code"
@@ -58,6 +64,9 @@
             },
             {
               "id": "spec-compliance/second-git-text-helper"
+            },
+            {
+              "id": "spec-compliance/security-md-line-only-on-failure"
             },
             {
               "id": "spec-compliance/submodule-refusals-not-in-spec"
@@ -227,7 +236,8 @@
         },
         {
           "ruleId": "spec-compliance/submodule-refusals-not-in-spec",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A submodule that follows `dist` of visieai/specone is still refused for reasons AC03 does not list (a `submodule.<name>.update` setting other than checkout, and now also a second remote or a branch whose remote is not `origin`), and the message then wrongly says it does not follow the `dist` branch."
           },
@@ -256,11 +266,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:12:10Z",
             "seen_commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:42:09Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7",
+              "at": "2026-12-29T11:42:09Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "c40e5d38c156618e1e83a1c03dbb3fe4f4460739c9707476019e217a2ba44291"
@@ -991,7 +1006,8 @@
         },
         {
           "ruleId": "spec-compliance/tool-lookup-wider-than-spec",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The spec says a tool inside the project folder counts as missing, but the code now also leaves out tools anywhere in a parent git repository, makes an exception when that folder holds the home folder, and gives the changed PATH to every program it starts; the spec describes none of this."
           },
@@ -1020,11 +1036,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:25:31Z",
             "seen_commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:42:09Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7",
+              "at": "2026-12-29T11:42:09Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "c40e5d38c156618e1e83a1c03dbb3fe4f4460739c9707476019e217a2ba44291"
@@ -1033,7 +1054,8 @@
         },
         {
           "ruleId": "spec-compliance/design-lags-code",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "design.md does not describe three things the fixes added: the filtered PATH and environment set before any tool starts, the guard's exception for `upgrade` after a shell variable, and the change to docs/troubleshooting.md."
           },
@@ -1062,11 +1084,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:25:31Z",
             "seen_commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:42:09Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7",
+              "at": "2026-12-29T11:42:09Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "465af9bdb78ac9d2d2ab3634b7bcd31e29c626a36ed79fb383aae40aa089bb1e"
@@ -1075,7 +1102,8 @@
         },
         {
           "ruleId": "security/guard-variable-upgrade-allowed",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "An agent can run the person-only `specone upgrade` through a shell variable whenever the guard does not recognise how the variable got the CLI, because the new exception skips `upgrade` after any variable, while `approve` in the same form is still refused."
           },
@@ -1104,11 +1132,16 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Skip `upgrade` after a variable only when the whole call has no `specone` word (SPECONE_WORD). `\"$BREW\" upgrade` then stays allowed and the same-call forms are refused. Name the variable set outside the call as a known gap in docs/security.md.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:25:33Z",
             "seen_commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-29T11:42:11Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7",
+              "at": "2026-12-29T11:42:11Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b6f90c23342011f78ba07e71cc24c1e590cf1aa63db3a9b10ce49db19479c15f"
@@ -1117,7 +1150,8 @@
         },
         {
           "ruleId": "security/linked-tool-into-project-accepted",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A tool that is a link in a PATH folder outside the project but points to a program inside the project is now accepted and run, so files of the repository can supply `git`, `claude`, `uv` or `pipx` in that setup."
           },
@@ -1146,14 +1180,145 @@
             "verified": false,
             "cwe": "CWE-426",
             "fix": "In _missing, also resolve the program that was found and count it as missing when it lies inside one of the folders _safe_path uses.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T11:25:33Z",
             "seen_commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+            "fixed_at": "2026-12-29T11:42:11Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7",
+              "at": "2026-12-29T11:42:11Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c40e5d38c156618e1e83a1c03dbb3fe4f4460739c9707476019e217a2ba44291"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/security-md-line-only-on-failure",
+          "level": "note",
+          "message": {
+            "text": "SECURITY.md now says the update check 'shows a line only when it failed on 3 or more days', which read literally says it never shows the line about a newer release, its main purpose."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                },
+                "region": {
+                  "startLine": 43
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F24",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "security-md-line-only-on-failure",
+            "file": "SECURITY.md",
+            "line": 43,
+            "ac": null,
+            "summary": "SECURITY.md now says the update check 'shows a line only when it failed on 3 or more days', which read literally says it never shows the line about a newer release, its main purpose.",
+            "evidence": "SECURITY.md:40-43: '`specone next` asks GitHub's releases API ... for the latest release at most once a day (4 hours after a failure); it sends no project data (...) and shows a line only when it failed on 3 or more days.' docs/install.md:124 says the notice names a newer release and that `specone upgrade` installs it. The word 'only' was meant for failures.",
+            "verified": false,
+            "cwe": null,
+            "fix": "For example: 'and reports a failure only after it failed on 3 or more days'.",
+            "status": "open",
+            "first_seen": "2026-12-29T11:42:09Z",
+            "seen_commit": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "c40e5d38c156618e1e83a1c03dbb3fe4f4460739c9707476019e217a2ba44291"
+              "file_sha256": "a16a79ca48f3ccf020fa15a2b060ef60465891d51945ddb0fd7acf0bcaa1e349"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/cli-names-docstring-stale",
+          "level": "note",
+          "message": {
+            "text": "The `_CliNames` docstring still says 'Only `in` and truth are read', but the new `named` attribute is now read as well."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2149
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F25",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "cli-names-docstring-stale",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2149,
+            "ac": null,
+            "summary": "The `_CliNames` docstring still says 'Only `in` and truth are read', but the new `named` attribute is now read as well.",
+            "evidence": "plugin/cli/src/specone/guard.py:2149 has the sentence; guard.py:2156 adds `self.named`, which is read at guard.py:2191, 2237 and 2250.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Name `named` in the docstring.",
+            "status": "open",
+            "first_seen": "2026-12-29T11:42:09Z",
+            "seen_commit": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "641f01cb5e82c857e6e14e0244eab51066742188a995ca2880b0dd4601592a35"
+            }
+          }
+        },
+        {
+          "ruleId": "security/submodule-remote-check-branch-name",
+          "level": "warning",
+          "message": {
+            "text": "The submodule source check can read the wrong remote, so with unusual local git config `specone upgrade` can approve `origin` while git fetches and checks out code from another remote, such as a fork."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/self_upgrade.py"
+                },
+                "region": {
+                  "startLine": 362
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F26",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "submodule-remote-check-branch-name",
+            "file": "plugin/cli/src/specone/self_upgrade.py",
+            "line": 362,
+            "ac": "UPGRADE-CMD-AC03",
+            "summary": "The submodule source check can read the wrong remote, so with unusual local git config `specone upgrade` can approve `origin` while git fetches and checks out code from another remote, such as a fork.",
+            "evidence": "Lines 362-363: `branch = secrets.git_text(folder, \"rev-parse\", \"--abbrev-ref\", \"HEAD\")`, then `_config(folder).get(f\"branch.{branch}.remote\", \"origin\")`. (1) `--abbrev-ref` gives the shortest unambiguous name: when a tag has the same name as the branch it prints `heads/<name>`, so `branch.heads/<name>.remote` is not found and the code falls back to `origin`, while git uses `branch.<name>.remote`. (2) On a detached HEAD, the usual submodule state, it prints `HEAD`, so a `branch.HEAD.remote` entry is used although git has no current branch and uses its default remote. In both cases only the wrongly chosen remote's URL is checked at lines 365-368. The code before this diff refused any `branch.*.remote` other than `origin`, so this is new. The git behavior is from knowledge of git, not from a run; the repository's committed files alone cannot set this config.",
+            "verified": false,
+            "cwe": "CWE-345",
+            "fix": "Read the full ref with `git symbolic-ref --quiet HEAD` and strip only `refs/heads/`; when there is no such ref (detached HEAD), do not look up any `branch.*.remote` and use `origin`. Add a test with a tag named like the branch.",
+            "status": "open",
+            "first_seen": "2026-12-29T11:42:11Z",
+            "seen_commit": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1f0052777787a24500796d650da86750800bb390cdcc59427a6bab63924fadc1"
             }
           }
         }
@@ -1161,13 +1326,13 @@
       "properties": {
         "spec_id": "UPGRADE-CMD",
         "last_review": {
-          "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
+          "commit": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7",
           "spec_sha256": "88a462daa8d31a2248957889bc86e30ab097bb6ceb921f742737c7d8b1ca7fa8",
           "ac_sha256": "d4ab70e4d03d4020a217b12a1c5ccc554bc0f2e1eeb6301ea1bd9613bc68e0d9",
-          "at": "2026-12-29T11:25:32Z",
+          "at": "2026-12-29T11:42:10Z",
           "lenses": {
-            "spec-compliance": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
-            "security": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f"
+            "spec-compliance": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7",
+            "security": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7"
           },
           "base_from": "last_review",
           "dirty_lenses": []

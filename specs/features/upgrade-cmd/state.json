@@ -146,6 +146,40 @@
       "move_index": 9,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7",
+      "dirty": true,
+      "duration_s": 60.618,
+      "started_at": "2026-12-29T11:55:20Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\n==== FAILED cli: tests.test_upgrade_cmd (exit 1) ====\n...........FF...................\n======================================================================\nFAIL: test_UPGRADE_CMD_AC03_submodule_that_is_not_ours_or_not_dist (tests.test_upgrade_cmd.NotSureAC03Test.test_UPGRADE_CMD_AC03_submodule_that_is_not_ours_or_not_dist) (key='***')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 461, in test_UPGRADE_CMD_AC03_submodule_that_is_not_ours_or_not_dist\n    self.refused(\"does not follow the `dist` branch\")\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 364, in refused\n    self.assertEqual(self.upgrade_json(\"--dry-run\")[0], 1)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC03_submodule_that_is_not_ours_or_not_dist (tests.test_upgrade_cmd.NotSureAC03Test.test_UPGRADE_CMD_AC03_submodule_that_is_not_ours_or_not_dist)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 467, in test_UPGRADE_CMD_AC03_submodule_that_is_not_ours_or_not_dist\n    self.assertEqual(self.upgrade_json(\"--dry-run\")[0], 0)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0\n\n----------------------------------------------------------------------\nRan 31 tests in 59.428s\n\nFAILED (failures=2)\nFAILED: 1 of 1 modules failed (1 modules, 31 tests, 5 workers (load 32.8 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7",
+      "dirty": true,
+      "duration_s": 100.994,
+      "started_at": "2026-12-29T11:59:50Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\nOK: 1 modules, 31 tests, 5 workers (load 35.2 on 10 CPUs)\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -238,10 +272,28 @@
       "note": "review fixes, round 2, green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-29T11:55:18Z",
+      "by": "specone",
+      "note": "review fixes, round 3",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T12:01:34Z",
+      "by": "specone",
+      "note": "review fixes, round 3, green",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "0848a5e3b424df07f1b3acc5f964ecd4c0cea45f",
-    "at": "2026-12-29T11:25:32Z"
+    "commit": "f62f88df5b7a99799c9a35b2d39dce0143a98ea7",
+    "at": "2026-12-29T11:42:10Z"
   }
 }

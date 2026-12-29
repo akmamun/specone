@@ -2146,7 +2146,7 @@ def human_only(command: str) -> str | None:
 class _CliNames:
     """The CLI variables a call has set so far, over the ones of its outer call (AC05).
 
-    Only `in` and truth are read. A substitution gets a view over the live
+    Only `in`, truth and `named` are read. A substitution gets a view over the live
     set of its call at its own position, so no set is copied (review F15).
     """
 

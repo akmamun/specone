@@ -456,10 +456,14 @@ class NotSureAC03Test(UpgradeCase):
                 self.setUp()
                 folder = self.submodule()
                 git(folder, "checkout", "-q", "-B", "main")
+                git(folder, "tag", "main")  # git still reads `branch.main`
                 git(folder, "config", key, value)
                 self.refused("does not follow the `dist` branch")
         self.setUp()  # a remote git does not fetch from does not matter
-        git(self.submodule(), "remote", "add", "fork", "https://github.com/x/specone.git")
+        folder = self.submodule()
+        git(folder, "remote", "add", "fork", "https://github.com/x/specone.git")
+        git(folder, "checkout", "-q", "--detach")
+        git(folder, "config", "branch.HEAD.remote", "fork")
         self.assertEqual(self.upgrade_json("--dry-run")[0], 0)
         # The clone's own config wins over .gitmodules in git, so it is read too.
         for key, value in (("branch", "main"), ("update", "!touch owned"), ("update", "merge")):

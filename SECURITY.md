@@ -39,9 +39,9 @@ specone is at 0.x, and every documented part is stable
   request and its reviews from GitHub through `gh`, with your `gh` login.
   `specone next` asks GitHub's releases API
   (`https://api.github.com/repos/visieai/specone/releases/latest`) for the
-  latest release at most once a day (4 hours after a failure); it sends no project data (only the
-  header `User-Agent: specone/<version>`) and shows a line only when it failed on 3 or more days. Turn
-  it off with `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false`; it
+  latest release at most once a day (4 hours after a failure). It sends no
+  project data, only the header `User-Agent: specone/<version>`. It reports
+  a failure only after failing on 3 or more days. Turn it off with `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false`; it
   is off in CI. `specone upgrade`, which only a person runs, asks the same
   API, then starts `claude`, `uv`, `pipx` or `git` with fixed arguments to
   download the release. `specone pr`, only after your yes, pushes the spec branch

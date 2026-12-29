@@ -359,8 +359,9 @@ def _submodule_problem(root: Path, folder: Path, rel: str) -> str | None:
     if used.get(f"{key}update", "checkout") != "checkout":
         return "git's `update` setting keeps the submodule from following `dist`"
     # What git fetches: the remote its branch names, with `insteadOf` applied.
-    branch = secrets.git_text(folder, "rev-parse", "--abbrev-ref", "HEAD")
-    remote = _config(folder).get(f"branch.{branch}.remote", "origin")
+    branch = secrets.git_text(folder, "symbolic-ref", "--quiet", "HEAD")  # None: detached
+    name = (branch or "").removeprefix("refs/heads/")
+    remote = _config(folder).get(f"branch.{name}.remote", "origin") if name else "origin"
     lines = (secrets.git_text(folder, "remote", "-v") or "").splitlines()
     urls = [
         line.split()[1] for line in lines if line.startswith(f"{remote}\t") and "(fetch)" in line
