@@ -71,10 +71,10 @@ line. After this spec, any runner after such a `#` is read as code.
 - When `specone guard --host codex|copilot` refuses `--force` or a `gh`
   approval in a command with a shell operator, the system shall show only
   the terminal form.
-- When a call holds the text `PATHSPECS`, in any case, before a rollback from a
-  revision in the same call, or anywhere in the call for a rollback in a
-  nested string, the system shall refuse the call with the proof-file
-  reason.
+- When a call holds the text `PATHSPECS`, in any case and in the raw or
+  decoded text, before a rollback from a revision in the same call, or
+  anywhere in the call for a rollback in a nested string, the system
+  shall refuse the call with the proof-file reason.
 - When a PowerShell call has `#` right after a character that is not a
   word break, the system shall read every runner after it as code, and
   refuse the call with the human-only reason if a runner there runs a
@@ -121,11 +121,12 @@ line. After this spec, any runner after such a `#` is read as code.
 
 - **Given** the guard and a project with proof files (GUARD-GAPS-THREE-AC02)
 - **When** a call runs a rollback from a revision
-- **And** the text `PATHSPECS`, compared case-blind, appears anywhere in
-  the call before the rollback command or in that command itself (a
-  prefix, `env`, a git flag or a path), as any part of the text; examples:
-  the name `GIT_ICASE_PATHSPECS` with any value (also empty), or a name
-  built from parts, such as `${n}_PATHSPECS`
+- **And** the text `PATHSPECS`, compared case-blind, appears in the raw
+  or the decoded text anywhere in the call before the rollback command or
+  in that command itself (a prefix, `env`, a git flag or a path), as any
+  part of the text; examples: the name `GIT_ICASE_PATHSPECS` with any
+  value (also empty), a name built from parts, such as `${n}_PATHSPECS`,
+  or a split name, such as `GIT_ICASE_PATH""SPECS`
 - **Then** the guard refuses the call with the proof-file reason, without
   reading what the path selects (fail closed);
   `export GIT_ICASE_PATHSPECS=1 && git checkout HEAD~1 -- SPECS` is refused
@@ -133,14 +134,19 @@ line. After this spec, any runner after such a `#` is read as code.
   HEAD~1 SPECS`, the same with a line break in place of `;`,
   `env GIT_ICASE_PATHSPECS=1 git checkout HEAD~1 -- SPECS`,
   `n=GIT_ICASE; export ${n}_PATHSPECS=1; git checkout HEAD~1 -- SPECS`, and
-  `git --literal-pathspecs checkout HEAD~1 -- SPECS`, and the PowerShell
+  `git --literal-pathspecs checkout HEAD~1 -- SPECS`,
+  `export GIT_ICASE_PATH""SPECS=1 && git checkout HEAD~1 -- SPECS`, and the PowerShell
   calls `$env:GIT_ICASE_PATHSPECS='1'; git checkout HEAD~1 -- SPECS` and
   `Set-Item env:git_icase_pathspecs 1; git checkout HEAD~1 -- SPECS`
 - **And** a rollback inside a nested string of the call (a `bash -c` or
   `eval` string, a quoted `$(...)`, a PowerShell `iex` string, or any other
   string the guard checks as a nested call) is refused when `PATHSPECS`
   appears anywhere in the whole tool call, before or after it, also inside
-  the nested string itself and at any nesting depth: `bash -c "git
+  the nested string itself and at any nesting depth, in the raw or the
+  decoded text:
+  `export GIT_ICASE_PATH""SPECS=1; bash -c "git checkout HEAD~1 -- SPECS"`,
+  the same with `PATH\SPECS` or with `eval` in place of `bash -c`,
+  `bash -c "git
   checkout HEAD~1 -- docs"; export GIT_ICASE_PATHSPECS=1`, `bash -c "git
   checkout HEAD~1 -- docs; export GIT_ICASE_PATHSPECS=1"` and `echo 'git
   checkout HEAD~1 -- SPECS'; export GIT_ICASE_PATHSPECS=1; bash -c "git
@@ -182,8 +188,8 @@ line. After this spec, any runner after such a `#` is read as code.
 - **When** the call text holds a `#` right after a character that is not
   a word break, with no space between them: after any operator, such as
   `+#`, `-#`, `*#`, `/#`, `!#`, `>#` or `=#`, after a closing quote, such
-  as `'a'#`, or inside a word, such as `a#b` (the `#` of `<#` and `#>`
-  does not count)
+  as `'a'#`, or inside a word, such as `a#b` (the `#` of `<#` does not
+  count, nor a `#>` that closes an open `<#` block; any other `#>` counts)
 - **Then** every PowerShell runner (`iex`, `Invoke-Expression`, `&`, or
   `powershell` or `pwsh` with `-Command`) after that `#` is read as code,
   never as text inside a string or a comment, so a human-only command it
@@ -194,6 +200,9 @@ line. After this spec, any runner after such a `#` is read as code.
 - **And** the three-line call `$x = 1 +# '`, then `Write-Output a#'`,
   then `'; iex ('spec'+'one approve X')` is refused with the human-only
   reason
+- **And** the three-line call `$x = 1 +#> '`, then
+  `0; iex ('spec'+'one approve X')`, then `#'` is refused with the
+  human-only reason
 - **And** a `#` after a word break still starts a comment, as today;
   `Write-Output a#b` and `$x = 1 +# note`, with nothing human-only in
   them, stay allowed
@@ -269,7 +278,15 @@ line. After this spec, any runner after such a `#` is read as code.
   `#` and a `#` that is part of a word, so no single reading is safe.
   Reading every later runner as code can only add refusals (fail closed).
   It may refuse a harmless line whose later quoted text names a runner and
-  a human-only command; that is on purpose.
+  a human-only command; that is on purpose. Only a `#>` that closes an
+  open `<#` block is skipped; a lone `#>` after an operator counts as an
+  unclear `#` (review F11, fail closed).
+- AC03 looks for `PATHSPECS` in the raw text and in the decoded text,
+  read the way `_names_specone` reads a name: each `$'...'` decoded as bash
+  reads it, then quotes and backslashes removed. Bash joins a split name
+  such as `PATH""SPECS` before it sets the variable (review F3). Line wraps
+  inside the AC examples are spaces, not line breaks, unless the example
+  says "line break".
 - AC05 applies to the human-only check of runners, as AC01 does; the
   proof-file checks of a PowerShell call are unchanged by it.
 - Review F6, reproduced with `guard.hook_main` before this change: the
@@ -362,5 +379,14 @@ line. After this spec, any runner after such a `#` is read as code.
   readings (with the mixed example); `<#`/`#>` excluded; Glossary entries
   for word break and runner; Requirement and F6 note reworded; human-only
   runners only.
+- 2026-12-29: Owner decision, round 5 (review F3, F11): AC03's nested
+  check also reads the decoded text (quotes, backslashes and `$'...'`
+  removed); AC05 skips only a `#>` that closes an open `<#` block.
+- 2026-12-29: fresh spec-reviewer pass on the round-5 change, 4 findings
+  (1 major, 2 minor, 1 nit), applied: the decoded text counts for every
+  rollback, not only nested ones (the guard already reads decoded words at
+  the top level), with a top-level split-name example; "decoded" matches
+  `_names_specone`; Requirement updated; line wraps in examples are spaces.
 - 2026-12-28: GUARD-HINT-AC03 amended: Owner decision: add GUARD-HINT-AC03 (GUARD-GAPS-THREE review F7): a rollback from a revision is refused with the proof-file reason when GIT_ICASE_PATHSPECS is named anywhere earlier in the same call; amends GUARD-GAPS-THREE-AC02.
 - 2026-12-28: GUARD-HINT-AC02, GUARD-HINT-AC03 amended: Owner decision on review findings F3-F6: a nested rollback is refused when PATHSPECS appears anywhere in the call (F3 fix a); AC03 matches the text PATHSPECS, also in a built name (F4); AC02 adds <( and >( (F5); F6 noted in Constraints, no code change.
+- 2026-12-29: GUARD-HINT-AC03, GUARD-HINT-AC05 amended: Owner decision, round 5 (review F3, F11): the AC03 nested check also reads the decoded text (quotes, backslashes and $'...' removed); AC05 skips only a #> that closes an open <# block.
