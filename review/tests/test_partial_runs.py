@@ -72,12 +72,13 @@ from specone_review.llm import (
     post_json,
 )
 from specone_review.mapping import AcRef, ReviewMap
-from specone_review.specone_cli import SpeconeCli
+from specone_review.specone_cli import Completed, SpeconeCli, subprocess_runner
 from specone_review.store import PrState, StatusContext, Store, StoreRepo, next_statuses
 from tests.support.ac import ac_id
 from tests.support.fake_git import FakeGit
 from tests.support.fake_specone import FakeSpeconeRunner
 from tests.support.fork_case import seed_compare
+from tests.support.real_specone import SPECONE_ARGV
 from tests.support.spec_project import BASE_SHA, HEAD_SHA, FixtureSpec, commits, payloads
 from tests.support.stub_llm import StubLlm
 from tests.test_action_io import input_env, no_network_no_subprocess, read_outputs
@@ -855,6 +856,40 @@ class CapTest(unittest.TestCase):
     def test_PARTIAL_RUNS_AC03_default_caps_are_300_files_and_5000_lines(self) -> None:
         parsed = parse_inputs(input_env(), "specs/features")
         self.assertEqual((parsed.max_files, parsed.max_diff_lines), (300, 5000))
+
+    def test_PARTIAL_RUNS_AC03_long_file_list_is_mapped_in_batches(self) -> None:
+        # One `specone map` call with every changed path would pass the system's
+        # command-line limit; the merged batches equal one call of the real CLI.
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        (root / ".specone").mkdir()
+        (root / ".specone/config.toml").write_text("", encoding="utf-8")
+        for name, glob in (("beta", "src/b/"), ("alpha", "src/a/")):
+            spec = root / "specs/features" / name / "spec.md"
+            spec.parent.mkdir(parents=True)
+            title = f"### {ac_id(name.upper(), 1)}: Works"
+            spec.write_text(
+                f"---\nid: {name.upper()}\ntitle: T\ncode: [{glob}]\n---\n\n"
+                f"## Acceptance criteria\n\n{title}\n",
+                encoding="utf-8",
+            )
+        files = [f"src/{part}/f{i}.py" for i in range(20) for part in ("b", "a", "other")]
+        files.append("-x.py")
+        calls: list[Sequence[str]] = []
+
+        def runner(argv: Sequence[str], *, cwd: Path, timeout: float) -> Completed:
+            calls.append(argv)
+            return subprocess_runner(argv, cwd=cwd, timeout=timeout)
+
+        cli = SpeconeCli(SPECONE_ARGV, runner)
+        whole = cli.map(root, files)
+        self.assertEqual(len(calls), 1)
+        with mock.patch("specone_review.specone_cli.MAP_ARG_BYTES", 300):
+            batched = cli.map(root, files)
+        self.assertGreater(len(calls), 3)
+        self.assertTrue(all(sum(len(a) + 3 for a in c[5:-1]) <= 300 for c in calls[1:]))
+        assert whole is not None
+        self.assertEqual([len(whole[k]) for k in ("files", "specs", "unmapped")], [40, 2, 21])
+        self.assertEqual(json.dumps(batched), json.dumps(whole))
 
     def test_PARTIAL_RUNS_AC03_within_both_caps_nothing_skipped(self) -> None:
         rmap = one_file_specs("ALPHA", "BETA", lines=5)
