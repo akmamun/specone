@@ -189,7 +189,7 @@
 
 ## How the update check stays off in tests
 
-- Use: `plugin/cli/tests/__init__.py:25` (sets `SPECONE_NO_UPDATE_CHECK` by default)
+- Use: `plugin/cli/tests/__init__.py:46` (sets `SPECONE_NO_UPDATE_CHECK` by default)
 - Helper: `update.py` also skips with `CI` or `[updates] check = false`; only `specone next` and `specone upgrade` (never cached or off) ask GitHub; `fetch_latest` (`plugin/cli/src/specone/update.py:170`) joins a daemon thread with `DEADLINE_S` (tests patch it)
 - Paths: `plugin/cli/src/specone/update.py`
 
