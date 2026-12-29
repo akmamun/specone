@@ -1881,7 +1881,11 @@ def _command_start(words: list[str]) -> int | None:
 
 
 def _command_index(
-    words: list[str], start: int = 0, variables: bool = False, wrapped: bool = False
+    words: list[str],
+    start: int = 0,
+    variables: bool = False,
+    wrapped: bool = False,
+    seen: list[int] | None = None,
 ) -> int | None:
     """The index of a simple command's command word, or None when it has none.
 
@@ -1893,7 +1897,8 @@ def _command_index(
     options, as after `uv ... run` (GUARD-GAPS-TWO-AC05, review
     F9, F10). An expansion where an option value can stand is skipped, but
     is the command word when no expansion, CLI or runner follows, failing
-    closed (`sudo -E "$P" approve`).
+    closed (`sudo -E "$P" approve`). `seen` collects the index of every
+    expansion the scan passed or stopped at.
     """
     index = start
     after_option = duration = False
@@ -1906,6 +1911,8 @@ def _command_index(
         # in the variable scan an option value (`sudo -u specone "$P"`) is no CLI word (review F11)
         value = variables and wrapped and (after_option or duration) and not option
         variable = variables and _variable_name(word)
+        if variable and seen is not None:
+            seen.append(index)
         if (variable and not value) or (not value and (_cli_name(word) or PYTHON.fullmatch(name))):
             return index
         if variable and fallback is None:
@@ -1985,7 +1992,7 @@ RUNNER_PREFIXES = frozenset({"eval", "flock"})
 FLOCK_VALUE_FLAGS = ("-w", "--wait", "--timeout", "-E", "--conflict-exit-code")
 
 
-def _variable_command(words: list[str]) -> int | None:
+def _variable_command(words: list[str], seen: list[int] | None = None) -> int | None:
     """The index of a command word that is a variable expansion, or None (GUARD-GAPS-TWO-AC05).
 
     The command word comes after the assignments, keywords and wrappers that
@@ -1996,7 +2003,7 @@ def _variable_command(words: list[str]) -> int | None:
     other command (`echo "$X" approve`) is not one (review F5). Each step
     moves forward, so this stays one pass.
     """
-    index = _command_index(words, variables=True)
+    index = _command_index(words, variables=True, seen=seen)
     while index is not None:
         if _variable_name(words[index]):
             return index
@@ -2019,7 +2026,7 @@ def _variable_command(words: list[str]) -> int | None:
         else:
             return None
         # run options (`run --frozen "$P"`) are skipped as a wrapper's (review F10)
-        index = _command_index(words, index, variables=True, wrapped=in_run)
+        index = _command_index(words, index, variables=True, wrapped=in_run, seen=seen)
     return None
 
 
@@ -2083,8 +2090,11 @@ def _human_only_words(words: list[str], named: bool = True) -> str | None:
     """Returns the human-only command one simple command runs, or None."""
     # GUARD-GAPS-TWO-AC05: a command word that is a variable expansion may hold
     # the CLI; its words are read as `specone`'s. Found before the `$` goes.
-    variable = _variable_command(words)
-    variables = [] if variable is None else [variable + 1]
+    # Every expansion the scan passed counts, not only the one it took for the command
+    # word: `sudo -u "$U" -E "$P" approve "$ID"` (final review of v0.34).
+    seen: list[int] = []
+    _variable_command(words, seen)
+    variables = [index + 1 for index in seen]
     # Bash reads `$"approve"` as the plain word; shlex keeps the `$` (GUARD-GAPS
     # review F2), so it is dropped before matching. `_ansi_c` already rewrote
     # each closed `$'...'`.

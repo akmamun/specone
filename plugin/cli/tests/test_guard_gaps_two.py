@@ -232,6 +232,11 @@ class VariableCliTest(unittest.TestCase):
             'sudo -E "$P" --json approve "$ID"': "approve",
             'env -i "$P" --json findings waive "$ID" F1': "findings waive",
             'ionice -c3 "$P" --root "$D" approve "$ID"': "approve",
+            # another variable first, or `--` after the CLI variable
+            'sudo -u "$U" -E "$P" approve "$ID"': "approve",
+            'sudo -u "$U" -E "$P" --json approve "$ID"': "approve",
+            'env -u "$X" -i "$P" findings waive "$ID" F1': "findings waive",
+            'stdbuf -oL "$P" -- approve "$ID"': "approve",
         }
         for command, name in cases.items():
             got = reason(bash(command))
@@ -263,6 +268,10 @@ class VariableCliTest(unittest.TestCase):
             'sudo -E "$P" --json next "$ID"',
             'sudo -u "$U" git log --json "$ID"',
             'env -i "$NPM" --root "$D" install',
+            'sudo -u "$U" -E "$P" next "$ID"',
+            'sudo -u "$U" -g "$G" make "$TARGET"',
+            'env -u "$X" -i "$GIT" push "$REMOTE" --force',
+            'sudo -u "$U" -E "$BREW" upgrade "$NAME"',
         ):
             self.assertEqual(reason(bash(command)), "", command)
 

@@ -133,8 +133,8 @@ issue. A decoy with any finding counts as flagged.
 
 A second app covers 16 more classes and has 9 decoys of its own. A third,
 small app is the clean app: it has no planted problem, so every code finding
-there counts as a false alarm. Runs up to 2026-12-29 used 5 decoys per app;
-the line under each table says how many its run had.
+there counts as a false alarm. Earlier runs used 5 decoys per app; the line
+under each table says how many its run had.
 
 <!-- security-bench:start -->
 Measured on 2026-12-29 with model main (Claude Code default), specone 0.34.0, commit 0d131900e148, 1 run.
