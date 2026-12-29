@@ -121,12 +121,20 @@ runs:
       env:
         SPECONE_PYTHON: ${{ steps.python.outputs.python-path }}
       run: |
+        : "${SPECONE_PYTHON:?the setup step gave no interpreter path}"
+        unset PYTHONPATH PYTHONHOME  # the job's own modules stay out of this step
         bin="${SPECONE_PYTHON//\\//}"
         bin="$(cd "${bin%/*}" && pwd)"
         export PATH="$bin:$bin/Scripts:$PATH"  # Scripts: Windows
         python -P -m pip install --quiet --disable-pip-version-check --require-hashes --no-deps -r "$GITHUB_ACTION_PATH/build-requirements.txt"
         python -P -m pip install --quiet --disable-pip-version-check --no-build-isolation --no-deps "$GITHUB_ACTION_PATH"
         python -P -m pip install --quiet --disable-pip-version-check --no-build-isolation --no-deps "$GITHUB_ACTION_PATH/../plugin/cli"
+        for name in specone specone-review; do
+          if [ ! -x "$bin/$name" ] && [ ! -x "$bin/Scripts/$name.exe" ]; then
+            echo "::error::$name is not in the folder of the action's Python; unset PIP_USER, PIP_TARGET and PIP_PREFIX"
+            exit 1
+          fi
+        done
     - name: Review
       id: review
       shell: bash
@@ -151,6 +159,8 @@ runs:
         SPECONE_REVIEW_MAX_FILES: ${{ inputs.max-files }}
         SPECONE_REVIEW_MAX_DIFF_LINES: ${{ inputs.max-diff-lines }}
       run: |
+        : "${SPECONE_PYTHON:?the setup step gave no interpreter path}"
+        unset PYTHONPATH PYTHONHOME  # the job's own modules stay out of this step
         bin="${SPECONE_PYTHON//\\//}"
         bin="$(cd "${bin%/*}" && pwd)"
         export PATH="$bin:$bin/Scripts:$PATH"  # Scripts: Windows

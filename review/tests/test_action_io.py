@@ -416,24 +416,27 @@ class ActionPackagingTest(unittest.TestCase):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         for folder in ("action python", "user"):
             (root / folder).mkdir()
-            for name in ("python", "specone-review"):
+            for name in ("python", "specone-review", "specone"):
                 stub = root / folder / name
-                stub.write_text(f"#!/bin/sh\necho '{folder}' {name}\n", encoding="utf-8")
+                stub.write_text(
+                    f"#!/bin/sh\necho '{folder}' {name}$PYTHONPATH$PYTHONHOME\n", encoding="utf-8"
+                )
                 stub.chmod(0o755)
         env = {
             "PATH": f"{root / 'user'}{os.pathsep}{os.environ['PATH']}",
             "SPECONE_PYTHON": str(root / "action python" / "python"),
             "GITHUB_ACTION_PATH": "/action",
+            "PYTHONPATH": "src",
+            "PYTHONHOME": "home",
         }
         self.assertEqual(
             action_text().count("SPECONE_PYTHON: ${{ steps.python.outputs.python-path }}"), 2
         )
         blocks = run_blocks(action_text())
         self.assertEqual(len(blocks), 2)
-        for block, want in zip(
-            blocks, (["action python python"] * 3, ["action python specone-review"]), strict=True
-        ):
-            done = subprocess.run(
+
+        def bash(block: str) -> subprocess.CompletedProcess[str]:
+            return subprocess.run(
                 ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", textwrap.dedent(block)],
                 env=env,
                 cwd=root,
@@ -441,7 +444,20 @@ class ActionPackagingTest(unittest.TestCase):
                 text=True,
                 check=False,
             )
-            self.assertEqual(done.stdout.splitlines(), want, done.stderr)
+
+        wants = (["action python python"] * 3, ["action python specone-review"])
+        for block, want in zip(blocks, wants, strict=True):
+            done = bash(block)
+            self.assertEqual((done.returncode, done.stdout.splitlines()), (0, want), done.stderr)
+        # Review finding review-tool-by-bare-name: a program that pip put elsewhere is an
+        # error, never the one of the user's job; so is a missing python-path.
+        (root / "action python" / "specone").unlink()
+        self.assertNotEqual(bash(blocks[0]).returncode, 0)
+        env["SPECONE_PYTHON"] = ""
+        for block in blocks:
+            done = bash(block)
+            self.assertNotEqual(done.returncode, 0)
+            self.assertEqual(done.stdout, "")
 
     def test_ACTION_IO_AC01_installs_specone_review_from_action_checkout(self) -> None:
         scripts = "\n".join(run_blocks(action_text()))

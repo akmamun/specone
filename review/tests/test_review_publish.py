@@ -912,10 +912,14 @@ class CommentBodyTest(unittest.TestCase):
         # A bare issue URL or `GH-12` would leave a backlink in that issue.
         text = (
             "see https://github.com/o/r/issues/12 (HTTP://e.test) _www.e.test_ "
-            "ftp://e.test mailto:a@e.test xmpp:a@e.test GH-12 gh-7"
+            "ftp://e.test mailto:a@e.test xmpp:a@e.test GH-12 gh-7 #12 o/r#7 "
+            "1a2b3c4 0123456789abcdef0123456789abcdef01234567"
         )
         for got in (publish.inert(text), summary._cell(text)):
-            self.assertIsNone(re.search(r"(?i)https?:|ftp:|www\.|mailto:|xmpp:|gh-\d", got), got)
+            self.assertIsNone(
+                re.search(r"(?i)https?:|ftp:|www\.|mailto:|xmpp:|gh-\d|#\d", got), got
+            )
+            self.assertIsNone(re.search(r"\b(?:1a2b3c4|[0-9a-f]{40})\b", got), got)
         shown = publish.inert(text).replace("\u200b", "").replace("\\", "")
         self.assertEqual(shown, text)
         plain = "the https check, a GH- prefix and wwwroot stay"
