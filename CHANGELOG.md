@@ -107,6 +107,8 @@ The detailed log of how 0.1.0 was built is in
   dirty check (SHARED-TREE).
 - A `\|` in a search pattern is no longer read as a Windows path and
   refused (GUARD-SHELL).
+- The review Action maps a very large pull request in batches, so its job no
+  longer fails on the system's command-line limit (PARTIAL-RUNS).
 - Open minor review findings closed: a lone PowerShell `=#` no longer hides code, init skips file links, the review summary notes text cut at an open key line, and docs, skill and knowledge slips (MINOR-CLEANUP).
 
 ### Security
@@ -1951,7 +1953,8 @@ The first release: an early preview.
 - The launchers find Python 3.11 or newer on stock macOS (where `python3`
   is 3.9), and the project launcher works after a uv or pipx install.
 
-[Unreleased]: https://github.com/visieai/specone/compare/v0.33.0...HEAD
+[Unreleased]: https://github.com/visieai/specone/compare/v0.34.0...HEAD
+[0.34.0]: https://github.com/visieai/specone/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/visieai/specone/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/visieai/specone/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/visieai/specone/compare/v0.30.0...v0.31.0

@@ -4,7 +4,7 @@
 # site. `mkdocs build --strict` fails on a broken link or anchor.
 site_name: specone
 site_url: https://visieai.github.io/specone/
-site_description: Feature-spec driven development for AI coding agents
+site_description: Spec-driven development with built-in verification for AI coding agents
 repo_url: https://github.com/visieai/specone
 repo_name: visieai/specone
 # DOCS-SITE-TIDY-AC08: the edit button opens the page source on GitHub.

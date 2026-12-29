@@ -14,7 +14,6 @@ import os
 import re
 import sys
 import tempfile
-import time
 import unittest
 from pathlib import Path
 from types import ModuleType
@@ -23,6 +22,7 @@ from unittest import mock
 
 from specone import guard as guard_mod
 from specone import secrets
+from tests.speed import assert_same_cost
 from tests.support import POSIX_ONLY, make_project, run_cli
 from tests.test_secret_list import rule_form, rules_for, temp_root
 
@@ -330,14 +330,15 @@ class BodyFileAC04Test(TempProject):
         body = head + "x" * (MB - len(head) - len(tail)) + tail
         self.assertEqual(len(body.encode("utf-8")), MB)
         self.put("huge.json", body)
+        self.put("tiny.json", head + tail)
         start_text = f"curl {URL}"
         command = start_text + " -d @huge.json" * ((64_000 - len(start_text)) // 14)
         self.assertLessEqual(len(command), 64_000)
         self.assertGreater(command.count("@huge.json"), 4_000)
-        start = time.process_time()
-        found = self.refused(command)
-        self.assertLess(time.process_time() - start, 1.0)
-        self.assertIn(APPROVAL, found)
+        self.assertIn(APPROVAL, self.refused(command))
+        # One read of the 1 MB file costs about what a tiny file costs; one per name does not.
+        tiny = command.replace("@huge.json", "@tiny.json")
+        assert_same_cost(self, lambda text: hook(bash(text, self.cwd)), tiny, command)
 
     def test_GUARD_GAPS_THREE_AC04_one_bounded_pass_for_many_programs_on_1_mb(self) -> None:
         head = '{"event":"COMMENT","pad":"'
@@ -345,14 +346,14 @@ class BodyFileAC04Test(TempProject):
         body = head + "x" * (MB - len(head) - len(tail)) + tail
         self.assertEqual(len(body.encode("utf-8")), MB)
         self.put("c.json", body)
+        self.put("t.json", head + tail)
         program = f"curl -d@c.json {URL};"
         command = program * (64_000 // len(program))
         self.assertLessEqual(len(command), 64_000)
         self.assertGreater(command.count("curl "), 900)
-        start = time.process_time()
-        out = hook(bash(command, self.cwd))
-        self.assertLess(time.process_time() - start, 1.0)
-        self.assertEqual(out, "")
+        self.assertEqual(hook(bash(command, self.cwd)), "")
+        tiny = command.replace("@c.json", "@t.json")
+        assert_same_cost(self, lambda text: hook(bash(text, self.cwd)), tiny, command)
 
     def test_GUARD_GAPS_THREE_AC04_padded_call_past_64000_fails_closed(self) -> None:
         # End-review F6: a body-file approval padded past MAX_COMMAND is still refused.

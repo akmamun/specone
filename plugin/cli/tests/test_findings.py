@@ -13,6 +13,7 @@ import json
 import re
 import tempfile
 import unittest
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +29,7 @@ from tests.flow_support import (
     write_state,
 )
 from tests.schema_check import check, load_schema
+from tests.speed import assert_linear
 from tests.support import make_project, run_cli
 
 SPEC = "DEMO"
@@ -397,15 +399,17 @@ class GenericSecrets(FindingsCase):
         self.assertEqual(mask_secret_values('color = "abcdefghij"'), 'color = "abcdefghij"')
 
     def test_CLI_FINDINGS_AC04_long_input_masks_in_linear_time(self) -> None:
-        import time
-
         from specone.secrets import mask_secret_values
 
-        for text in ("key-" * 25_000, "x" * 100_000 + "_token", "a.b-" * 25_000 + " = 1"):
-            with self.subTest(start=text[:8]):
-                started = time.process_time()
-                self.assertEqual(mask_secret_values(text), text)
-                self.assertLess(time.process_time() - started, 1.0)
+        shapes: tuple[Callable[[int], str], ...] = (
+            lambda n: "key-" * n,
+            lambda n: "x" * 4 * n + "_token",
+            lambda n: "a.b-" * n + " = 1",
+        )
+        for shape in shapes:
+            with self.subTest(start=shape(2)):
+                assert_linear(self, mask_secret_values, shape, 25_000)
+                self.assertEqual(mask_secret_values(shape(25_000)), shape(25_000))
         long_name = "my-" * 30 + "password"
         self.assertEqual(mask_secret_values(f'{long_name} = "abcdefghij"'), f'{long_name} = "***"')
         self.assertEqual(mask_secret_values("x.api_key:'abcdefghij'"), "x.api_key:'***'")
@@ -432,15 +436,16 @@ class UnquotedSecretsAC04Test(unittest.TestCase):
                 self.assertEqual(mask_secret_values(text), want)
 
     def test_CLI_FINDINGS_AC04_unquoted_linear_time(self) -> None:
-        import time
-
         from specone.secrets import mask_secret_values
 
-        for text in ("key=" * 25_000, "token: " * 15_000, "secret=" + "x" * 100_000):
-            with self.subTest(start=text[:8]):
-                started = time.process_time()
-                mask_secret_values(text)
-                self.assertLess(time.process_time() - started, 1.0)
+        shapes: tuple[Callable[[int], str], ...] = (
+            lambda n: "key=" * n,
+            lambda n: "token: " * n,
+            lambda n: "secret=" + "x" * 4 * n,
+        )
+        for shape in shapes:
+            with self.subTest(start=shape(1)):
+                assert_linear(self, mask_secret_values, shape, 25_000)
 
 
 class SarifFile(FindingsCase):
