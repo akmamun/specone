@@ -73,4 +73,4 @@ stored finding it is re-reporting.
 - 2026-12-23: Changed by FIX-FIRST-AC01: FINDING-SAME-AS-AC01 gets an And: `same_as` with `"fixed": true` records a fixed claim instead of a re-report.
 - 2026-12-23: FINDING-SAME-AS-AC01 amended: FIX-FIRST (approved): a reviewer's evidenced fixed claim, confirmed by a full two-lens review at a newer commit, closes an unchanged-file finding; findings store seen_commit and fix_claim; same_as with "fixed": true records a claim.
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-finding-same-as.md.
-- 2026-12-29: Amended by AUDIT-FIXES-AC03: FINDING-SAME-AS-AC02: a `same_as` finding that keeps its own key is accepted also when a waived finding has the same key. AC text unchanged.
+- 2026-12-29: Amended by AUDIT-FIXES-AC03: FINDING-SAME-AS-AC02: a `same_as` finding that keeps its lens, slug and file is accepted also when a waived finding has the new key. AC text unchanged.

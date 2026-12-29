@@ -82,7 +82,9 @@ in Codex, Copilot CLI and Gemini CLI.
   as today
 - **And** when `.specone/config.toml` or the spec's own `spec.md` has an
   uncommitted change, the check gives `run_command` for every run, because
-  the fix could change which command counts
+  the fix could change which command counts; a file that is untracked,
+  git-ignored, or changed while marked skip-worktree or assume-unchanged
+  counts as changed, and so does a failed `git` call
 
 ### AUDIT-FIXES-AC02: The size check leaves out the spec's own review.sarif
 
@@ -108,19 +110,28 @@ in Codex, Copilot CLI and Gemini CLI.
   listed as added, and the move guards count it (an open blocker or major
   refuses `done`, CLI-FINDINGS-AC03)
 - **And** with the same or a lower severity no finding is added and F1 stays
-  waived, as today
+  waived, as today; once the owner has waived F2 too, a report at F2's
+  severity or lower, with any AC, adds nothing
 - **And** no report changes a stored field of a waived finding, whatever its
   severity; so F1 keeps the severity it had when it was waived, and a lower
   report followed by one at F1's severity adds nothing
-- **And** a report is matched in this order: an open or fixed finding with
-  the same lens, slug, file and AC, as today; then, when a waived finding has
-  the same lens, slug and file, the open finding with these three and the
-  lowest ID that no report of this run names by its AC or has taken, which
-  then takes the report's AC and fields; then the waived finding with the same
-  AC; then the waived one of the highest severity. So a second round that
-  reports F2's problem with another AC updates F2 and adds nothing
-- **And** `same_as` naming F2 is accepted when F2's lens, slug, file and AC
-  stay the same, though F1 has the same four
+- **And** a report is matched in this order:
+  1. an open or fixed finding with the same lens, slug, file and AC, as today;
+  2. when waived findings have the same lens, slug and file, F1 is the one of
+     them with the highest severity, whatever its AC, and a report at F1's
+     severity or lower goes to F1 and changes nothing;
+  3. a report with a higher severity goes to the open finding with the same
+     lens, slug, file and task (none for an end review) and the lowest ID,
+     whose severity is not higher than the report's, that no report of this
+     run names by its AC or has taken, and that no fixed claim of this run
+     names; that finding takes the report's AC and fields;
+  4. else the report becomes the new finding F2
+- **And** so a second round that reports F2's problem with another AC updates
+  F2 and adds nothing, and a report that F1's waiver covers never changes an
+  open finding with another AC
+- **And** `same_as` naming F2 is accepted when F2's lens, slug and file stay
+  the same, with the same or another AC, though a waived finding has the new
+  key; the new key of an open or fixed finding is still refused
 
 ### AUDIT-FIXES-AC04: More code assignments are masked
 
@@ -190,8 +201,8 @@ in Codex, Copilot CLI and Gemini CLI.
     the severity it was waived at (AC03). No AC says today how a report
     matches a waived finding; only `docs/cli-json.md` does.
   - FINDING-SAME-AS-AC02: "or would give `F8` the key of another stored
-    finding": no reason to refuse when the other finding is waived and `F8`
-    already has that key (AC03).
+    finding": no reason to refuse when the other finding is waived and has
+    the same lens, slug and file as `F8` (AC03).
   - SECRET-MASK-AC01: its list of forms grows by AC04's forms.
   - GUARD-SELF-AC07: its list of shipped launchers grows by the new one (AC05).
 - **Owner decision 2026-12-29, next to D0034.** D0034 says a waived finding is
@@ -213,7 +224,7 @@ in Codex, Copilot CLI and Gemini CLI.
   `metrics.json`. This is skill text only, with no test of its own. `make
   skills` updates the copy.
 - AC03 keeps `test_CLI_FINDINGS_AC03_waiver_kept_when_reported_with_another_ac`
-  passing, and is the same with and without `--task`. A finding waived by an
+  passing, and the same rules apply with and without `--task`. A finding waived by an
   older specone has the severity its last report gave it; that one is used.
 - Once F2 exists, a report with F2's lens, slug, file and AC goes to F2, also
   at a severity F1's waiver covers. The owner has F2 fixed or waives it.
