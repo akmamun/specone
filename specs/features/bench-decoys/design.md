@@ -34,3 +34,10 @@ None.
 - AC01, AC02: read the seeds and ground truths as text; one regex per guard.
 - AC03: small hand-written SARIF files; a stub runner with a failed check, unreadable JSON and no report.
 - AC04: the text of the two documents.
+
+## Tasks
+
+1. [ ] Decoys and their reasons in both sample apps (BENCH-DECOYS-AC01).
+2. [ ] The clean app and its ground truth (BENCH-DECOYS-AC02).
+3. [ ] Clean scoring, the strict run and scenario 03 (BENCH-DECOYS-AC03).
+4. [ ] The rule in CONTRIBUTING.md and the notes in docs/security.md (BENCH-DECOYS-AC04).
