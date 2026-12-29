@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRETS-HARDEN-TWO",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -669,12 +669,21 @@
       "note": "review fixes green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-29T06:58:45Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "280b4a1cd3b87fc290a9776f09c91d9e6b2b5317",
   "last_review": {
-    "commit": "c0ae0eeb03080092cea31d80ea215b3ecedcbc28",
-    "at": "2026-12-29T06:56:52Z"
+    "commit": "29ce17affbe67335e1562572b708356d1556a640",
+    "at": "2026-12-29T06:58:45Z"
   },
   "previous_ac_hashes": {
     "SECRETS-HARDEN-TWO-AC01": "1c567c519cfcbc1ebc1ef25ee9f0256ee7a1ec0c30dbb733d809144218b23e05",
@@ -685,9 +694,9 @@
   },
   "previous_hash_version": 2,
   "last_sync": {
-    "commit": "3b7971fe03bdb7f99b573788fc8c8a3a64e4ed8f",
-    "ac_sha256": "53b7438f9ab2d625b8519bf303da848c83f02664f9af083c122d6e0b58d14f80",
-    "at": "2026-12-28T08:53:31Z"
+    "commit": "29ce17affbe67335e1562572b708356d1556a640",
+    "ac_sha256": "17af4936ba82aba13ef5fda1e660ae13f3fe55c5b7de4359f2af68780d57abb9",
+    "at": "2026-12-29T06:58:45Z"
   },
   "knowledge": {
     "at": "2026-12-28T08:53:40Z",

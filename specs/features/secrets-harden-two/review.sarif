@@ -21,6 +21,9 @@
               "id": "security/git-config-env-blinds-shield"
             },
             {
+              "id": "security/lfs-command-regex-misses-git-options"
+            },
+            {
               "id": "security/lfs-extension-git-lfs-spelling"
             },
             {
@@ -1044,7 +1047,8 @@
         },
         {
           "ruleId": "spec-compliance/lfs-substring-turns-off-user-filter",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "With an lfs.extension, any user filter whose command only contains the letters lfs is turned off, even when it does not run Git LFS."
           },
@@ -1073,14 +1077,61 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-29T06:56:53Z",
             "seen_commit": "c0ae0eeb03080092cea31d80ea215b3ecedcbc28",
+            "fixed_at": "2026-12-29T06:58:44Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "29ce17affbe67335e1562572b708356d1556a640",
+              "at": "2026-12-29T06:58:44Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "25af7c2c5d1a6861b1e4d60cc78965c59c0b98edfe97310fbdbcc1ec752e25e5"
+            }
+          }
+        },
+        {
+          "ruleId": "security/lfs-command-regex-misses-git-options",
+          "level": "warning",
+          "message": {
+            "text": "With an lfs.extension in the repository's config, a user filter not named lfs that runs Git LFS with git options before lfs, or through a wrapper script, stays on, so Git LFS can start the extension program."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 1287
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F22",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "lfs-command-regex-misses-git-options",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 1287,
+            "ac": "SECRETS-HARDEN-TWO-AC05",
+            "summary": "With an lfs.extension in the repository's config, a user filter not named lfs that runs Git LFS with git options before lfs, or through a wrapper script, stays on, so Git LFS can start the extension program.",
+            "evidence": "secrets.py:1287 needs lfs right after the git word. The filter lfs itself is always off; the user must have such a command under another filter name. Found by reading, not run.",
+            "verified": false,
+            "cwe": "CWE-78",
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-29T06:58:45Z",
+            "seen_commit": "29ce17affbe67335e1562572b708356d1556a640",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "25af7c2c5d1a6861b1e4d60cc78965c59c0b98edfe97310fbdbcc1ec752e25e5"
+              "file_sha256": "149c90b34706701fab8b76a765ee784a620cc7a9b1137fe3574977eb300c684e"
             }
           }
         }
@@ -1088,13 +1139,13 @@
       "properties": {
         "spec_id": "SECRETS-HARDEN-TWO",
         "last_review": {
-          "commit": "c0ae0eeb03080092cea31d80ea215b3ecedcbc28",
+          "commit": "29ce17affbe67335e1562572b708356d1556a640",
           "spec_sha256": "010ba059f46c3764cc1425c1b27fefd5114c95664c9382c306c12c5af6591ccc",
           "ac_sha256": "17af4936ba82aba13ef5fda1e660ae13f3fe55c5b7de4359f2af68780d57abb9",
-          "at": "2026-12-29T06:56:52Z",
+          "at": "2026-12-29T06:58:45Z",
           "lenses": {
-            "spec-compliance": "c0ae0eeb03080092cea31d80ea215b3ecedcbc28",
-            "security": "c0ae0eeb03080092cea31d80ea215b3ecedcbc28"
+            "spec-compliance": "29ce17affbe67335e1562572b708356d1556a640",
+            "security": "29ce17affbe67335e1562572b708356d1556a640"
           },
           "base_from": "last_review",
           "dirty_lenses": []
