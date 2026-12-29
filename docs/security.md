@@ -245,6 +245,8 @@ and the line. No output ever shows a secret value.
   that checks out the pull request's code is `workflow/pr-target-checkout`
   (`high`). An untrusted event field, such as an issue title, put straight
   into a `run:` script is `workflow/template-injection` (`high`).
+  A key written with a YAML escape (`"us\u0065s"`) or a complex key (`? uses`)
+  is not read.
 - **Unchecked ecosystems** (`ecosystem_unchecked`): a warning for each
   Maven or Gradle, Cargo, RubyGems, Composer or NuGet manifest, because
   the audit does not check those dependencies.

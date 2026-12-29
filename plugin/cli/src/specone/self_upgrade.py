@@ -279,8 +279,10 @@ def _plugin(project: Project, latest: str | None) -> Plan:
 
 
 def _venv_tool() -> str | None:
-    """The tool whose environment holds the running package, or None."""
+    """The tool whose `specone` environment holds the running package, or None."""
     prefix = Path(sys.prefix).resolve()
+    if prefix.name != "specone":  # added to another tool's environment
+        return None
     found = [tool for tool, name in VENV_TOOLS.items() if (prefix / name).is_file()]
     return found[0] if len(found) == 1 and PACKAGE.is_relative_to(prefix) else None
 
