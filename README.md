@@ -27,6 +27,17 @@ you asked. specone checks it by code and asks only for decisions ([why spec-driv
 **Contents:** [Quick start](#quick-start) · [Example](#example-one-feature-from-idea-to-pull-request) · [Commands](#commands) ·
 [Security](#security-check) · [CI](#check-every-pull-request) · [Learn more](#learn-more)
 
+## What you can do
+
+| Task | Command |
+|---|---|
+| [Build a feature](docs/build-a-feature.md) | `/specone:spec <idea>` |
+| [Fix a bug](docs/fix-a-bug.md) | `/specone:fix <problem>` |
+| [Check security](docs/security.md#run-the-security-check) | `/specone:security` |
+| [Check pull requests](docs/review-pull-requests.md) | `specone init --pr-check` |
+| [See status](docs/build-a-feature.md#see-where-you-are) | `/specone:status` |
+| [Upgrade](docs/install.md#upgrade) | `specone upgrade` |
+
 ## Quick start
 
 Python, Node and Go projects are each tested end to end in CI on fixture

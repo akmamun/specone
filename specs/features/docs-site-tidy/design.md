@@ -57,4 +57,4 @@ None.
 - [x] 4.1 Write the failing menu test: `NAV` lists the five task pages and "How it works" (covers: DOCS-SITE-TIDY-AC07; reuse: `NAV` (plugin/cli/tests/test_docs_site.py:33))
 - [x] 4.2 Change the menu in mkdocs.yml; the home page table and docs/README.md use the menu names (covers: DOCS-SITE-TIDY-AC07, DOCS-SITE-TIDY-AC06, DOCS-SITE-TIDY-AC12; reuse: nav layout (mkdocs.yml:78))
 - [x] 5.1 Write the failing tests for the two task tables, "What you can do" and "Choose a task" (covers: DOCS-SITE-TIDY-AC05, DOCS-SITE-TIDY-AC06; reuse: `table_rows` (plugin/cli/tests/test_docs_site_tidy.py:93))
-- [ ] 5.2 Keep the README table with a docs link and a command per task, and the home page table with a page link per task (covers: DOCS-SITE-TIDY-AC05, DOCS-SITE-TIDY-AC06; reuse: both tables as built in task 4.2 (docs/index.md:33))
+- [x] 5.2 Keep the README table with a docs link and a command per task, and the home page table with a page link per task (covers: DOCS-SITE-TIDY-AC05, DOCS-SITE-TIDY-AC06; reuse: both tables as built in task 4.2 (docs/index.md:33))
