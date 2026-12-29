@@ -414,6 +414,8 @@ class SkillTextAC02Test(unittest.TestCase):
         self.assertIn("quick lane: the review first", table["verifying"])
         self.assertIn("first task with `done: false` in `design.tasks`", table["implementing"])
         self.assertIn("`state.last_run` is a matched `green` run", table["implementing"])
+        self.assertIn("since the last move into `implementing`", table["implementing"])
+        self.assertIn("Fix mode", table["implementing"])
         self.assertIn("`state.question`", table["blocked"])
         for state in ("draft", "spec_review"):
             self.assertEqual(table[state], "not approved yet: see **Reopen**")

@@ -1,6 +1,7 @@
 # Three small guard and agent fixes for v0.35
 
-Status: proposed (2026-12-28), for v0.35. Found in the v0.34 delta batch
+Status: accepted (owner, 2026-12-28); built in v0.34: items 1 and 2 as
+GUARD-GAPS-THREE, item 3 as SECRET-RULE-ONE. Found in the v0.34 delta batch
 review and the v0.34 dist audit. None of them blocks v0.34.0.
 
 ## 1. `grep 'process.env\.'` is refused

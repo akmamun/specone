@@ -97,6 +97,9 @@ skipped without a message.
 
 ## Fix mode
 
+- In a new session, read the open findings from `open_findings` of
+  `specone findings scope <ID> --json`, and why the spec was sent back from
+  the `note` of its last `history` item (`specone state get <ID> --json`).
 - After each fix, run **Lint and typecheck** above before the green run.
 - A fix that changes behavior: a test that fails without it, red run, fix,
   green run, as in the skill's steps 6 to 8.

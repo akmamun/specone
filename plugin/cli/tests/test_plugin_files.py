@@ -141,6 +141,39 @@ def is_internal(text: str) -> bool:
     return re.search(r"^user-invocable:\s*false\s*$", front, re.MULTILINE) is not None
 
 
+def yaml_problems(text: str) -> list[str]:
+    """Finds front matter values that a strict YAML parser rejects or cuts.
+
+    Hosts such as Copilot CLI use a real YAML parser and do not load a skill
+    that fails it; `parse_frontmatter` is more lenient. A plain (unquoted)
+    value must hold no `: ` and no ` #`, must not end in `:` and must not
+    start with a YAML indicator; a quoted value must end at its closing quote.
+
+    Args:
+        text: The full file text.
+
+    Returns:
+        One `<line number>: <problem>` per bad value; empty when all are fine.
+    """
+    match = FRONT_MATTER_RE.match(text)
+    if match is None:
+        return ["1: no front matter"]
+    problems = []
+    for number, line in enumerate(match.group(1).split("\n"), start=2):
+        value = line.partition(":")[2].strip()
+        if not value or value.startswith("["):
+            continue
+        if value[0] == '"':
+            if not re.fullmatch(r'"(?:[^"\\]|\\.)*"', value):
+                problems.append(f"{number}: broken double-quoted value")
+        elif value[0] == "'":
+            if not re.fullmatch(r"'(?:[^']|'')*'", value):
+                problems.append(f"{number}: broken single-quoted value")
+        elif re.search(r":\s|:$|\s#", value) or re.match(r"[,\]{}#&*!|>%@`]|[-?:](?:\s|$)", value):
+            problems.append(f"{number}: quote this value for YAML: {value}")
+    return problems
+
+
 def skill_fields(text: str) -> tuple[dict[str, Any], dict[str, str]]:
     """Reads a skill's front matter with the CLI's own parser.
 
@@ -516,6 +549,41 @@ class PortableSkillsAC03Test(unittest.TestCase):
                     self.assertTrue(key and value, (key, value))
                 if "user-invocable" in fields:
                     self.assertIn(fields["user-invocable"], ("true", "false"))
+
+    def test_PLUGIN_BASE_AC03_front_matter_is_strict_yaml(self) -> None:
+        # PLUGIN-BASE-AC03: every skill, agent and portable copy has front matter
+        # that a strict YAML parser reads, else a host such as Copilot CLI does
+        # not load it.
+        portable = CLI_DIR / "src" / "specone" / "templates" / "skills"
+        groups = {
+            "skills": sorted(SKILLS.glob("*/SKILL.md")),
+            "agents": sorted((PLUGIN / "agents").glob("*.md")),
+            "copies": sorted(portable.glob("*/SKILL.md")),
+            "copied agents": [
+                path
+                for path in sorted(portable.glob("*/references/*.md"))
+                if (PLUGIN / "agents" / path.name).is_file()
+            ],
+        }
+        for group, paths in groups.items():
+            self.assertTrue(paths, f"no {group} found")
+            for path in paths:
+                with self.subTest(file=str(path.relative_to(REPO))):
+                    self.assertEqual(yaml_problems(path.read_text(encoding="utf-8")), [])
+
+    def test_PLUGIN_BASE_AC03_strict_yaml_check_finds_bad_values(self) -> None:
+        # PLUGIN-BASE-AC03: the check above refuses what YAML refuses or cuts, and
+        # the CLI's own parser drops the quotes of a quoted description.
+        for bad in ("a: b", "a #b", "a:", "@a", "`a`", "- a", '"a" b', '"a', "'it's'"):
+            with self.subTest(bad=bad):
+                self.assertEqual(len(yaml_problems(f"---\ndescription: {bad}\n---\n")), 1)
+        for good in ("a b", "/a:b c#d", '"a: b #c"', "'it''s: a'", "[a, b]"):
+            with self.subTest(good=good):
+                self.assertEqual(yaml_problems(f"---\ndescription: {good}\n---\n"), [])
+        for name in ("spec", "fix"):
+            with self.subTest(skill=name):
+                fields, _metadata = skill_fields(skill_files()[name])
+                self.assertRegex(str(fields["description"]), r"^[A-Z].*: .*\.$")
 
     def test_PLUGIN_BASE_AC03_portable_copy_names_commands_as_skills(self) -> None:
         # PLUGIN-BASE-AC03: outside the plugin the command `/specone:<name>` does not

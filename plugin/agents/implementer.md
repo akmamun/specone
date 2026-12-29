@@ -40,7 +40,9 @@ When the caller says "small fix", it gives the spec ID, one finding (`id`,
 1. Run the quick-lane command of step 1 above (`--role implement`, no task
    number). It gives the AC text and the test command.
 2. Write one failing test for the finding's AC, by the test-writer's test
-   rules (steps 3 to 5 of `test-writer.md`, next to this file).
+   rules: steps 3 to 5 of `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md`, or
+   of `references/test-writer.md` in the `specone-implement` skill's folder
+   (Codex: `.agents/skills/specone-implement/references/test-writer.md`).
 3. Commit only that test file and the spec folder's `state.json`, with the
    subject `test(<ID>): failing test for <finding id>`.
 4. Run `specone testrun <ID> --phase red --json`.

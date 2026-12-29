@@ -104,6 +104,9 @@ The detailed log of how 0.1.0 was built is in
 
 ### Fixed
 
+- Copilot CLI loads the `specone-spec` and `specone-fix` skills again: their
+  descriptions are now quoted, because a strict YAML parser rejected them and
+  the skills were missing (PLUGIN-BASE).
 - A `git status` rename no longer hides the next changed file from the
   dirty check (SHARED-TREE).
 - A `\|` in a search pattern is no longer read as a Windows path and

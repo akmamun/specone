@@ -33,7 +33,7 @@ SHIPPED_ROLES: dict[str, frozenset[str]] = {
         {"5d3de0d28b7e576a426ab883b2695dd6992edcf9ee249c6c70225884f33041e3"}  # v0.34.0
     ),
     "implementer": frozenset(
-        {"e94769e6dade06ba40833a8b0bb3c200d96c87fccaa330af21acc90e9a3183dd"}  # v0.34.0
+        {"f721daf8f0409e405ae7df2fa16e4cce3972f72456d656f247f7e7a06942660e"}  # v0.34.0
     ),
     "knowledge-curator": frozenset(
         {"54a80a96cae70d5d6a801667ce51da7048edf6408a67f292e0a516ad1b54b318"}  # v0.34.0

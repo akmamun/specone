@@ -92,8 +92,11 @@ If unavailable or unauthorized, use its checklist inline.
      `implementing`: write nothing, print the state and the step from
      `specone next --json`, and return.
    - Quick lane in `implementing` and `state.last_run` is a matched `green`
-     run: run no agent and no test;
-     only make the move of step 9.
+     run of this round (its `move_index` is above the 0-based index in
+     `history`, from `specone state get <ID> --json`, of the last move to
+     `implementing` not from `blocked`): run no agent and no test;
+     only make the move of step 9. With an older green run, sent back by review or verify:
+     **Fix mode** with the open findings.
 2. **Branch.** Run `specone branch <ID> --json`. The CLI picks the spec's
    branch (`feat/<id-lower>`, or `fix/<id-lower>` for a fix; an existing
    branch of the spec is reused) and switches to it; never choose or

@@ -147,6 +147,17 @@ class StepTextTest(unittest.TestCase):
         self.assertIn("matched `green` run", steps)
         self.assertIn("only make the move of step 9", steps)
 
+    def test_SKILL_IMPLEMENT_AC06_only_a_green_of_this_round_moves(self) -> None:
+        # SKILL-IMPLEMENT-AC06 (CLI-WORKFLOW-AC05): a green run from before the last
+        # move into `implementing` proves nothing there; the CLI refuses the move,
+        # so a spec that review or verify sent back goes to Fix mode.
+        steps = part("implement", "Steps")
+        rule = steps[steps.index("matched `green` run") : steps.index("2. **Branch.**")]
+        self.assertIn("`move_index`", rule)
+        self.assertIn("`history`", rule)
+        self.assertIn("`specone state get <ID> --json`", rule)
+        self.assertRegex(rule, r"(?i)older green.*\*\*Fix mode\*\*.*open findings")
+
     def test_SKILL_REVIEW_AC01_nothing_to_review_records_zero(self) -> None:
         # SKILL-REVIEW-AC01: with no diff, zero findings are recorded per lens.
         steps = part("review", "Steps")

@@ -12,12 +12,14 @@ import os
 import re
 import shutil
 import tempfile
+import tomllib
 import unittest
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 from unittest import mock
 
+from specone import codex_agents
 from tests.flow_support import json_out, spec_md, spec_rel, state_file, write_state
 from tests.git_support import git, git_env
 from tests.schema_check import check, load_schema
@@ -811,7 +813,7 @@ class OpenFindingTaskAC03Test(FixScopeCase):
             with self.subTest(slug=slug):
                 self.assertIn("task", by_slug[slug], f"{slug}: open_findings item has no task")
                 self.assertEqual(by_slug[slug]["task"], task)
-        check(payload, load_schema("findings-scope-1"))
+        self.assertEqual(check(payload, load_schema("findings-scope-1")), [])
 
     def test_REVIEW_COST_AC03_schema_and_docs_describe_open_finding_task(self) -> None:
         # REVIEW-COST-AC03: the scope schema has `task` (string or null) on
@@ -973,6 +975,24 @@ class SmallFixImplementerTextAC06Test(FixTextCase, unittest.TestCase):
                 )
                 self.assert_has(text, r"assertion", path, "no assertion-failure condition")
                 self.assert_has(text, r"uncommitted", path, "fix not left uncommitted")
+
+    def test_REVIEW_COST_AC06_test_rules_file_has_a_path_that_resolves(self) -> None:
+        # REVIEW-COST-AC06: an agent is not told where its own file is, so the
+        # text names test-writer.md by its plugin path (filled in by Claude Code)
+        # and by its path in the portable copies, which Codex roles use too.
+        portable = "references/test-writer.md"
+        codex = f".agents/skills/specone-implement/{portable}"
+        texts = {str(path): read_flat(path) for path in IMPLEMENTER_COPIES}
+        role = codex_agents._render("implementer", "implement")
+        assert role is not None
+        texts["codex role"] = flat_text(tomllib.loads(role)["developer_instructions"])
+        for name, text in texts.items():
+            with self.subTest(text=name):
+                self.assertIn("${claude_plugin_root}/agents/test-writer.md", text)
+                self.assertIn(codex, text)
+                self.assertNotIn("next to this file", text)
+        self.assertTrue((REPO / "plugin/agents/test-writer.md").is_file())
+        self.assertTrue((PORTABLE_SKILLS / "specone-implement" / portable).is_file())
 
     def test_REVIEW_COST_AC06_no_test_change_after_red_and_normal_rule_kept(self) -> None:
         # REVIEW-COST-AC06: after the red run never change a test file; a test

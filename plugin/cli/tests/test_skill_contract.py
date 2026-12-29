@@ -54,6 +54,7 @@ FIELD_READS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
             "state.lane",
             "state.state",
             "state.last_run",
+            "state.last_run.move_index",
             "app.test",
             "design.tasks",
             "design.tasks[].done",

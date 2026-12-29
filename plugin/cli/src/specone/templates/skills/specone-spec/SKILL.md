@@ -1,6 +1,6 @@
 ---
 name: specone-spec
-description: Turn your feature idea into tested, working code: write the spec, get your OK, then build and review it. Or give a spec ID to pick up where you left off.
+description: "Turn your feature idea into tested, working code: write the spec, get your OK, then build and review it. Or give a spec ID to pick up where you left off."
 argument-hint: "<idea> | <SPEC-ID> | brainstorm: <idea>"
 license: MIT
 metadata:
@@ -133,7 +133,7 @@ work it out yourself. With `step` null, act by state:
 |---|---|
 | `approved` | full lane: plan; quick lane: implement |
 | `planned` | implement |
-| `implementing` | implement, at the first task with `done: false` in `design.tasks` (quick lane: when `state.last_run` is a matched `green` run, implement only makes its move) |
+| `implementing` | implement, at the first task with `done: false` in `design.tasks` (quick lane: when `state.last_run` is a matched `green` run since the last move into `implementing`, implement only makes its move; sent back: its Fix mode) |
 | `reviewing` | review |
 | `verifying` | verify (quick lane: the review first, reused when nothing changed since) |
 | `blocked` | ask `state.question` (see Blocked and outgrown) |
