@@ -27,6 +27,7 @@ import bisect
 import contextlib
 import contextvars
 import dataclasses
+import errno
 import fnmatch
 import functools
 import io
@@ -157,18 +158,35 @@ def _real(path: str) -> str:
         return os.path.realpath(path)
     if path not in work.real:
         slashes = path.replace("\\", "/") if WINDOWS else path
-        if posixpath.normpath(slashes) != slashes:  # `..`, `.` or `//`: only the real lookup
+        if not os.path.isabs(path) or posixpath.normpath(slashes) != slashes:
+            # relative, or with `..`, `.` or `//`: only the real lookup
             work.real[path] = os.path.realpath(path)
             return work.real[path]
         work.real[path] = _below_missing(path, work) or os.path.realpath(path)
         at, real = path, work.real[path]
         for _ in range(MAX_PARENTS):  # it and its near parents that do not exist
-            if at in work.missing or os.path.lexists(at):
+            if at in work.missing or not _is_missing(at, real):
                 break
             work.missing.add(at)
             work.real[at] = real
             at, real = os.path.dirname(at), os.path.dirname(real)
     return work.real[path]
+
+
+def _is_missing(path: str, real: str) -> bool:
+    """Whether nothing is there; a path that may not be read is not missing.
+
+    A path too long for the system counts only when no link in it was followed.
+    """
+    try:
+        os.lstat(path)
+    except (FileNotFoundError, NotADirectoryError):
+        return True
+    except OSError as error:
+        return error.errno == errno.ENAMETOOLONG and path == real
+    except ValueError:
+        return False
+    return False
 
 
 def _below_missing(path: str, work: FolderWork) -> str | None:

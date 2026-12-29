@@ -5,6 +5,7 @@ Each command is judged in process by `guard.hook_main` and never run.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
@@ -345,6 +346,22 @@ class PatchesAC04Test(CloseCase):
         self.check(
             PROOF, "cp gone/a x; cp a real/way/state.json", "cp nope/a x; cp a nope/../" + STATE
         )
+
+    def test_GUARD_CLOSE_AC04_a_kept_lookup_equals_a_new_one(self) -> None:
+        # also a relative path after a missing one, a broken link and what is below it
+        root = Path(self.cwd).resolve()
+        (root / "deep/er").mkdir(parents=True)
+        try:
+            (root / "way").symlink_to("deep/er")
+            (root / "gone").symlink_to("later")
+        except OSError:
+            self.skipTest("no symlinks here")
+        names = ("nofile", "way", "nofile/x/y", "way/a", "gone", "gone/a/b", "way/../x", "no/way/")
+        token = guard.FOLDER_WORK.set(guard.FolderWork())
+        self.addCleanup(guard.FOLDER_WORK.reset, token)
+        with contextlib.chdir(root):
+            for name in (*names, *(f"{root}/{name}" for name in names)):
+                self.assertEqual(guard._real(name), os.path.realpath(name), name)
 
     def test_GUARD_CLOSE_AC04_a_deep_folder_costs_its_depth(self) -> None:
         # review: the hook's time limit must not run out
