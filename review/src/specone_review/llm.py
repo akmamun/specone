@@ -1,7 +1,7 @@
 """The LLM seam: request and reply types, the `LlmClient` protocol and retries.
 
 `post_json` is the one HTTPS helper the provider clients use; it bounds each
-call with a 120 s socket timeout and turns every failure into `LlmError`.
+call with one 120 s deadline and turns every failure into `LlmError`.
 `RetryingClient` retries 5xx, 429 and timeouts (PARTIAL-RUNS-AC01).
 `AnthropicClient` and `OpenAICompatibleClient` map the providers' replies
 to `LlmReply` (COST-NOISE-AC06) and send `system`, then `prefix`, then
@@ -23,6 +23,8 @@ from typing import Any, Protocol, TypeVar
 
 LLM_TIMEOUT_S = 120.0
 """Seconds to wait for a reply before the call counts as failed (PARTIAL-RUNS-AC01)."""
+READ_CHUNK = 1 << 16
+"""Bytes of a reply body read at a time."""
 RETRY_DELAYS_S = (2.0, 4.0, 8.0)
 """Waits before the 1st, 2nd and 3rd retry; a longer `retry-after` wins."""
 MAX_RETRY_AFTER_S = 300.0
@@ -111,8 +113,49 @@ def _seconds(value: str | None) -> float | None:
     return seconds if seconds is not None and math.isfinite(seconds) and seconds >= 0 else None
 
 
+def _read_body(response: Any, deadline: float) -> bytes:
+    """Reads a reply body in chunks until the call's deadline (PARTIAL-RUNS-AC01).
+
+    A socket timeout alone starts again at every read, so a reply that
+    trickles in could hold the run open.
+
+    Args:
+        response: The open `http.client` response.
+        deadline: The `time.monotonic()` value at which the call has failed.
+
+    Returns:
+        The whole body.
+
+    Raises:
+        TimeoutError: The body is not complete at the deadline.
+        http.client.IncompleteRead: The connection closed before the
+            `Content-Length` was reached; `read1` does not report that.
+    """
+    expected = getattr(response, "length", None)
+    body = bytearray()
+    while expected is None or len(body) < expected:
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("the reply was not complete in time")
+        # urllib has no public way to shorten the timeout of an open reply. It is
+        # looked up at each read, as the reply drops its socket when it is done.
+        sock = getattr(getattr(getattr(response, "fp", None), "raw", None), "_sock", None)
+        if sock is not None:
+            sock.settimeout(left)
+        size = READ_CHUNK if expected is None else min(READ_CHUNK, expected - len(body))
+        chunk = response.read1(size)  # at most one read of the socket
+        if not chunk:
+            if expected is not None:
+                raise http.client.IncompleteRead(bytes(body), expected - len(body))
+            break
+        body += chunk
+    return bytes(body)
+
+
 def post_json(url: str, headers: Mapping[str, str], body: Mapping[str, Any]) -> Any:
     """POSTs a JSON body and returns the parsed JSON reply.
+
+    One deadline of `LLM_TIMEOUT_S` covers the call (PARTIAL-RUNS-AC01).
 
     Args:
         url: The HTTPS endpoint.
@@ -139,19 +182,21 @@ def post_json(url: str, headers: Mapping[str, str], body: Mapping[str, Any]) -> 
     )
     for name, value in headers.items():
         request.add_unredirected_header(name, value)
+    deadline = time.monotonic() + LLM_TIMEOUT_S
     try:
         with urllib.request.urlopen(request, timeout=LLM_TIMEOUT_S) as response:  # noqa: S310
             if getattr(response, "url", url) != url:
                 raise _malformed()
-            return json.loads(response.read() or b"null")
+            return json.loads(_read_body(response, deadline) or b"null")
     except urllib.error.HTTPError as err:
         retry_after = err.headers.get("retry-after")
         err.close()
         raise LlmError(err.code, _seconds(retry_after)) from None
-    except (OSError, ValueError, http.client.HTTPException):
+    except (OSError, ValueError, RecursionError, http.client.HTTPException):
         # URLError and TimeoutError are OSErrors; a reset or closed connection
-        # during `read()` is one too, or an `IncompleteRead`/`BadStatusLine`
-        # (HTTPException). JSONDecodeError is a ValueError.
+        # during a read is one too, or an `IncompleteRead`/`BadStatusLine`
+        # (HTTPException). JSONDecodeError is a ValueError; JSON nested too
+        # deeply is a RecursionError on older Pythons.
         raise LlmError(None, None) from None
 
 

@@ -23,6 +23,7 @@ from unittest import mock
 
 from specone.secrets import is_secret
 from tests.schema_check import check, load_schema
+from tests.speed import assert_linear
 from tests.support import POSIX_ONLY, copy_fixture, run_cli
 
 FIXTURES = Path(__file__).resolve().parents[3] / "evals" / "mass" / "fixtures"
@@ -918,16 +919,14 @@ class NodeTest(StackTestCase):
 
     def test_CLI_STACK_AC03_yarn_entry_with_many_specs_reads_in_linear_time(self) -> None:
         # CLI-STACK-AC03: a yarn.lock header naming many specs stays fast.
-        import time
-
         from specone.stack.locks import read_yarn_lock
 
-        specs = ", ".join(f'"a@^1.{n}"' for n in range(5000))
-        text = f'{specs}:\n  version "1.0.0"\n  resolved "https://r/a/-/a-1.0.0.tgz"\n'
-        started = time.process_time()
-        found = read_yarn_lock(text)
-        self.assertLess(time.process_time() - started, 1.0)
-        self.assertEqual(found["a@^1.4999"], "1.0.0")
+        def lock(n: int) -> str:
+            specs = ", ".join(f'"a@^1.{i}"' for i in range(n))
+            return f'{specs}:\n  version "1.0.0"\n  resolved "https://r/a/-/a-1.0.0.tgz"\n'
+
+        self.assertEqual(read_yarn_lock(lock(5000))["a@^1.4999"], "1.0.0")
+        assert_linear(self, read_yarn_lock, lock, 4000)
 
     def test_CLI_STACK_AC03_pnpm_and_yarn_lockfiles(self) -> None:
         # CLI-STACK-AC03: pnpm-lock.yaml (v9) and yarn.lock (v1) resolve

@@ -1,11 +1,15 @@
-# specone
+<h1 align="center">
+  <img src="https://raw.githubusercontent.com/visieai/specone/main/docs/assets/logo.png" alt="specone" width="500">
+</h1>
 
-[![CI](https://github.com/visieai/specone/actions/workflows/ci.yml/badge.svg?event=merge_group)](https://github.com/visieai/specone/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/visieai/specone)](https://github.com/visieai/specone/releases)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](#requirements)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+<p align="center">
+  <a href="https://github.com/visieai/specone/actions/workflows/ci.yml"><img src="https://github.com/visieai/specone/actions/workflows/ci.yml/badge.svg?event=merge_group" alt="CI"></a>
+  <a href="https://github.com/visieai/specone/releases"><img src="https://img.shields.io/github/v/release/visieai/specone" alt="Release"></a>
+  <a href="#requirements"><img src="https://img.shields.io/badge/python-3.11%2B-blue.svg" alt="Python 3.11+"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License-MIT"></a>
+</p>
 
-Spec-driven development for AI coding agents, with tests proven red then green by a CLI.
+Spec-driven development with built-in verification for AI coding agents.
 
 You approve a short spec. Your AI coding agent builds it, and the CLI
 checks that every acceptance criterion has a test that failed first and
@@ -65,7 +69,7 @@ Per-agent notes: [tools table](docs/install.md#supported-ai-tools).
 
 - **Upgrading?** Update the plugin ([how](docs/install.md#upgrade)) and
   restart Claude Code. Then update with `/specone:init`, or `specone init`
-  in a terminal, once in each project; `specone next` tells you when.
+  in a terminal, once per project; `specone next` tells you when.
 - **No AI tool?** Run `specone init` once, then
   `specone new <ID> --title "<title>"` and `specone validate <ID>`.
 
@@ -126,13 +130,13 @@ list in `[secrets] files`. It is not a sandbox
 | Other AI tools (Cursor, Copilot, ...) | ask for the skill `specone-<name>` | "use the skill specone-fix: the total is wrong" |
 | A terminal or CI | `specone <command>` | `specone validate --require-tests` |
 
-The main skills, in their Codex form: `$specone-spec`, `$specone-fix`,
+Main skills, in Codex form: `$specone-spec`, `$specone-fix`,
 `$specone-status`, `$specone-help`, `$specone-security` and `$specone-init`.
 `specone --help` lists every command in three groups: **you use** (`init`,
 `status`, `validate`, `audit`), **you decide** (`approve`) and
 **used by the skills** (the rest, `next` too). `specone approve <ID>` takes
-your git name; use `--by "<name>"` to approve under another name. All of
-them: [docs/commands.md](docs/commands.md).
+your git name; use `--by "<name>"` to approve under another name. All:
+[docs/commands.md](docs/commands.md).
 
 ## Security check
 
@@ -144,9 +148,8 @@ An AI review (read-only by tool limits in Claude Code and by instruction in Code
 ## Supported AI tools
 
 Claude Code is the verified path: its plugin adds the guard hook and the
-owner's slash commands, such as `/specone:approve`. Other
-tools (Codex, Copilot, Cursor and more) get the same skills and
-`AGENTS.md` rules with `specone init --tools <names>`. [Every tool, its
+owner's slash commands, such as `/specone:approve`. Other tools get the same
+skills and `AGENTS.md` rules with `specone init --tools <names>`. [Every tool, its
 skills folder and status](docs/install.md#supported-ai-tools).
 
 ## Why spec-driven
@@ -189,7 +192,7 @@ OSV, and the review Action sends the diff to your LLM provider. Details:
 ## Versions
 
 Releases follow semantic versioning; v0.34.0 is the latest stable.
-Nothing stable breaks without a notice one release ahead
+Nothing stable breaks without notice one release ahead
 ([what is stable](docs/contract.md)).
 
 ## Learn more
@@ -197,6 +200,6 @@ Nothing stable breaks without a notice one release ahead
 - [Docs site](https://visieai.github.io/specone/), with search · [Guide](docs/guide.md) ·
   [Team workflow](docs/guide.md#in-a-team-someone-else-approves-the-spec-engineers-build) ·
   [Troubleshooting](docs/troubleshooting.md) · [All docs](docs/README.md) · [Changelog](CHANGELOG.md)
-- Questions and bugs: [GitHub issues](https://github.com/visieai/specone/issues) (use the issue forms). Report security
+- Questions and bugs: [GitHub issues](https://github.com/visieai/specone/issues). Report security
   problems privately: [SECURITY.md](SECURITY.md). Contributions welcome: [CONTRIBUTING.md](CONTRIBUTING.md).
   License: [MIT](LICENSE).

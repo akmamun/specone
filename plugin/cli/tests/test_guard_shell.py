@@ -13,12 +13,12 @@ import os
 import re
 import subprocess
 import tempfile
-import time
 import unittest
 from pathlib import Path
 from typing import Any
 
 from specone import guard as guard_mod
+from tests.speed import assert_linear
 from tests.support import POSIX_ONLY
 
 REPO = Path(__file__).resolve().parents[3]
@@ -301,13 +301,14 @@ class DocsAndBoundAC07Test(unittest.TestCase):
 
     def test_GUARD_SHELL_AC01_long_nested_command_is_decided_fast(self) -> None:
         # GUARD-SHELL Constraints (AC01 to AC04): one bounded pass for 64,000 characters.
-        nested = "bash -c " + json.dumps("bash -c " + json.dumps("ls " * 5000))
-        command = (nested + "; ")[:32_000] + " ; " + "('a'+" * 5000
-        command = command[:64_000]
-        for data in (bash(command), ps(command)):  # each decision on its own
-            start = time.process_time()
-            hook(data)
-            self.assertLess(time.process_time() - start, 1.0)
+        def command(size: int) -> str:
+            nested = "bash -c " + json.dumps("bash -c " + json.dumps("ls " * (size // 12)))
+            return (nested + " ; " + "('a'+" * size)[:size]
+
+        self.assertEqual(len(command(64_000)), 64_000)
+        for tool in (bash, ps):  # each decision on its own
+            with self.subTest(tool=tool.__name__):
+                assert_linear(self, lambda text, tool=tool: hook(tool(text)), command, 16_000)
 
 
 class ReviewFixesTest(unittest.TestCase):
@@ -351,10 +352,9 @@ class ReviewFixesTest(unittest.TestCase):
 
     def test_GUARD_SHELL_AC02_many_heredocs_are_linear(self) -> None:
         # review F10: many heredocs on one line are read once per line.
-        command = "cat " + "<<A " * 12_000 + "\nA\n"
-        start = time.process_time()
-        hook(bash(command))
-        self.assertLess(time.process_time() - start, 1.0)
+        assert_linear(
+            self, lambda text: hook(bash(text)), lambda n: "cat " + "<<A " * n + "\nA\n", 3000
+        )
 
     def test_GUARD_SHELL_AC03_joined_dotnet_paths(self) -> None:
         # review F16: whole arguments, `+` pieces joined.
@@ -382,10 +382,7 @@ class ReviewFixesTest(unittest.TestCase):
     def test_GUARD_SHELL_AC06_only_search_patterns_and_linear(self) -> None:
         # review F4: only a search program's quoted words; F9: linear on an unclosed quote.
         self.assertIn("secret", reason(bash('grep "a" x; cat ".\\secrets\\|x"')))
-        command = 'grep \\" ' + "\\|" * 20_000
-        start = time.process_time()
-        hook(bash(command))
-        self.assertLess(time.process_time() - start, 1.0)
+        assert_linear(self, lambda text: hook(bash(text)), lambda n: 'grep \\" ' + "\\|" * n, 5000)
 
 
 class ReviewFixesTwoTest(unittest.TestCase):
@@ -424,10 +421,7 @@ class ReviewFixesTwoTest(unittest.TestCase):
     @unittest.skipIf(os.name == "nt", "macOS and Linux only")
     def test_GUARD_SHELL_AC06_separator_runs_are_linear(self) -> None:
         # review F9: many separators with assignments and no spaces stay linear.
-        command = "grep x " + ";a=b" * 15_000
-        start = time.process_time()
-        hook(bash(command))
-        self.assertLess(time.process_time() - start, 1.0)
+        assert_linear(self, lambda text: hook(bash(text)), lambda n: "grep x " + ";a=b" * n, 3750)
 
 
 class ReviewFixesThreeTest(unittest.TestCase):

@@ -23,6 +23,7 @@ from specone import guard as guard_mod
 from specone import init as init_mod
 from tests.flow_support import read_state, write_state
 from tests.git_support import git
+from tests.speed import assert_linear
 from tests.support import make_project, run_cli
 from tests.test_approve import ApproveCase, path_to
 from tests.test_owner_commands_cli import owner, owner_env
@@ -374,13 +375,11 @@ class ReviewFixesTest(unittest.TestCase):
 
     def test_GUARD_SELF_AC03_long_git_line_is_decided_fast(self) -> None:
         # review F8: no quadratic scan for patch tools.
-        import time
+        def line(n: int) -> str:
+            return "git " * n + "specone approve A"
 
-        line = "git " * 8_000 + "specone approve A"
-        start = time.process_time()
-        found = reason(bash(line))
-        self.assertLess(time.process_time() - start, 1.0)
-        self.assertNotEqual(found, "")
+        self.assertNotEqual(reason(bash(line(8_000))), "")
+        assert_linear(self, lambda text: reason(bash(text)), line, 3000)
 
     def test_GUARD_SELF_AC01_new_files_beside_the_launcher_are_refused(self) -> None:
         # review F9: Python puts `.specone/bin/` first on sys.path when it runs the launcher.

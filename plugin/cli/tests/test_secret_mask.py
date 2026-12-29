@@ -13,7 +13,6 @@ import json
 import os
 import sys
 import tempfile
-import time
 import unittest
 from pathlib import Path
 from types import ModuleType
@@ -22,6 +21,7 @@ from unittest import mock
 
 from specone import secrets
 from tests.flow_support import json_out, spec_md, spec_rel, write_state
+from tests.speed import assert_linear
 from tests.support import POSIX_ONLY, PY, make_project, run_cli
 from tests.test_secret_list import rule_form, rules_for, temp_root
 
@@ -155,13 +155,14 @@ class ValueFormsAC01Test(unittest.TestCase):
             '"token":"',
         )
         unit = " ".join(near) + "\n"
-        text = unit * (1_000_000 // len(unit) + 1)
-        text += BEGIN + "\n" + (BEGIN + " ") * 20_000
+
+        def text(size: int) -> str:
+            begins = BEGIN + "\n" + (BEGIN + " ") * (size // 50)
+            return unit * (size // len(unit) + 1) + begins
+
         for name, func in (("cli", mask), ("action", _action_secrets().mask_secret_values)):
             with self.subTest(copy=name):
-                start = time.process_time()
-                func(text)
-                self.assertLess(time.process_time() - start, 1.0)
+                assert_linear(self, func, text, 250_000)
 
 
 class TestrunTailAC02Test(unittest.TestCase):
@@ -174,9 +175,9 @@ class TestrunTailAC02Test(unittest.TestCase):
         filler = "x" * 3_000
         script = (
             "import sys\n"
-            f"sys.stdout.write({'y' * 2_000!r} + '\\n')\n"
-            f"sys.stdout.write({block!r} + '\\n')\n"
-            f"sys.stdout.write({filler!r} + '\\n')\n"
+            f"sys.stdout.buffer.write({b'y' * 2_000!r} + b'\\n')\n"
+            f"sys.stdout.buffer.write({block.encode()!r} + b'\\n')\n"
+            f"sys.stdout.buffer.write({filler.encode()!r} + b'\\n')\n"
             "sys.exit(1)\n"
         )
         root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
@@ -197,7 +198,9 @@ class TestrunTailAC02Test(unittest.TestCase):
 
     def test_SECRET_MASK_AC02_tail_is_the_last_4000_of_the_masked_text(self) -> None:
         value = "envvalue-" + "tail-1234"
-        script = f"import sys\nsys.stdout.write({value!r} * 997 + 'end\\n')\nsys.exit(1)\n"
+        # Bytes: text output ends with CRLF on Windows, which shifts the cut by one.
+        write = f"sys.stdout.buffer.write({value.encode()!r} * 997 + b'end\\n')"
+        script = f"import sys\n{write}\nsys.exit(1)\n"
         root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         make_project(root, {spec_rel("DEMO"): spec_md("DEMO"), "emit.py": script})
         write_state(root, "DEMO", state="implementing")

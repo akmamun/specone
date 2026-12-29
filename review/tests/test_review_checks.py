@@ -692,6 +692,13 @@ class AcImplementedTest(unittest.TestCase):
         self.assertEqual(result.findings, ())
         self.assertEqual(dropped_total(result), 1)
 
+    def test_REVIEW_CHECKS_AC02_too_deeply_nested_reply_is_unreadable(self) -> None:
+        # REVIEW-CHECKS-AC02, REVIEW-CHECKS-AC05: handled as any reply that is not JSON.
+        # Newer Pythons parse deep nesting, so the parser's error is raised here.
+        with mock.patch.object(json, "loads", side_effect=RecursionError("deep")):
+            self.assertEqual(replies.parse_ac_reply("[[", ("H1",)), (replies.UNREADABLE, 1))
+            self.assertEqual(replies.parse_bugs("[[", ("H1",)), ([], 1))
+
     def test_REVIEW_CHECKS_AC02_hunk_ids_follow_path_then_start_line(self) -> None:
         ids = prompts.hunk_ids([HUNK_4, HUNK_2, HUNK_3, HUNK_1])
         self.assertEqual(list(ids), ["H1", "H2", "H3", "H4"])

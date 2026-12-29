@@ -111,6 +111,14 @@ class ReadmeLinkTest(DistTestCase):
             git(repo, "rev-parse", "HEAD:plugin/cli/README.md"),
         )
 
+    def test_DIST_COMPLETE_AC02_readme_images_do_not_need_a_file_that_does_not_ship(self) -> None:
+        # DIST-COMPLETE-AC02: `make dist` rewrites Markdown links, not HTML `src`,
+        # so an image of the root README is an absolute URL.
+        text = (REPO / "README.md").read_text("utf-8")
+        images = re.findall(r'<img\b[^>]*\bsrc="([^"]*)"', text)
+        self.assertTrue(images)
+        self.assertEqual([src for src in images if not src.startswith("https://")], [])
+
     def test_DIST_COMPLETE_AC02_cli_readme_has_no_relative_link_outside_its_folder(self) -> None:
         # DIST-COMPLETE-AC02: the package README in the repository (built by uv
         # and pipx from the source tag) links no file outside plugin/cli/ by a

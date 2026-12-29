@@ -21,10 +21,12 @@ import sys
 import tempfile
 import unittest
 import warnings
+from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from unittest import mock
 
+from tests.speed import assert_linear
 from tests.support import run_cli
 
 REPO = Path(__file__).resolve().parents[3]
@@ -247,6 +249,32 @@ def is_test_file(path: str) -> bool:
     """Says whether a repo-relative path is a test file (under a tests/ folder or test_*.py)."""
     parts = Path(path).parts
     return "tests" in parts[:-1] or (bool(parts) and parts[-1].startswith("test_"))
+
+
+class SpeedHelperTest(unittest.TestCase):
+    """TEST-HYGIENE-AC02: `tests/speed.py` judges the growth, not the machine."""
+
+    def check(self, seconds: Callable[[int], float]) -> str:
+        """Runs `assert_linear` on a fake clock; returns the failure or ""."""
+        now = 0.0
+
+        def func(size: object) -> None:
+            nonlocal now
+            assert isinstance(size, int)
+            now += seconds(size)
+
+        try:
+            assert_linear(self, func, lambda n: n, 1000, timer=lambda: now)
+        except AssertionError as err:
+            return str(err)
+        return ""
+
+    def test_TEST_HYGIENE_AC02_growth_and_10_s_floor_decide(self) -> None:
+        for machine in (1, 30):  # a fast machine and one 30 times slower
+            with self.subTest(machine=machine):
+                self.assertEqual(self.check(lambda n, m=machine: m * n * 1e-6), "")
+                self.assertIn("not less than 8", self.check(lambda n, m=machine: m * n * n * 1e-9))
+        self.assertIn("not less than 10", self.check(lambda n: n * 3e-3))
 
 
 class NoMadeUpAcIdsTest(unittest.TestCase):
