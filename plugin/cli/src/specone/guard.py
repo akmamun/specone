@@ -441,7 +441,6 @@ NOTES_ENDINGS = (".md", ".txt")
 JOINS_NOTES = ("", "&&", ";", "\n")  # what may stand before and after a program beside notes
 NOT_IN_TARGET = re.compile(r"[$`\\*?\[\]{}\x00-\x1f\x7f]")
 PLAIN_NOTES = "notes.md"  # stands for an accepted target
-FD_NUMBER = re.compile(r"[0-9]+")
 TEE_OPTIONS = ("-a", "-i", "--append")
 LAUNCHER_ENDINGS = ("/specone", "/specone.cmd")
 
@@ -607,7 +606,7 @@ def _notes_call(call: str, cwd: str) -> tuple[str, list[bool]]:
         for mark, word in command.redirects:
             if mark in ("<<", "<<-"):
                 reports.append(cli and adds)
-            elif ">" in mark and not (mark == ">&" and FD_NUMBER.fullmatch(word.text)):
+            elif ">" in mark and not (mark == ">&" and guard_text.DIGITS.fullmatch(word.text)):
                 targets.append(word)
         if first is not None and first.raw and first.text == "tee":
             targets += [word for word in command.words[1:] if word.text not in TEE_OPTIONS]

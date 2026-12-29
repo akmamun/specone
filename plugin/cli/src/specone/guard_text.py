@@ -24,7 +24,7 @@ import os
 import re
 
 BLANKS = " \t"
-SOFT = "*?[]~^#"  # what the shell may expand in an unquoted word (zsh: also `^` and `#`)
+SOFT = "*?[]~^"  # what the shell may expand in an unquoted word (`^`: zsh)
 RUN = re.compile(r"[^\s'\"\\$`(){}<>|&;*?\[\]~^#]+")  # plain unquoted characters
 DIGITS = re.compile(r"[0-9]+")  # `isdigit` also takes digits that no shell reads as a number
 QUOTED_RUN = re.compile(r'[^"\\$`]+')
@@ -166,7 +166,7 @@ def _word(call: str, start: int) -> Word | None:
                 return None
             text, index, raw = call[index + 1], index + 2, False
             soft = length if soft < 0 else soft
-        elif call[index] in "$`(){}":
+        elif call[index] in "$`(){}#":  # zsh may read `x#` as a glob for no `x` at all
             return None
         elif call[index] in " \t\n;&|<>":
             break
@@ -191,6 +191,8 @@ def _double_quoted(call: str, index: int) -> tuple[str, int, int] | None:
         elif call[index] == '"':
             return "".join(parts), soft, index + 1
         elif call[index] == "\\":
+            if call[index + 1 : index + 2] in ("", "\n"):
+                return None  # the shell takes both out: an option could start after them
             soft = length if soft < 0 else soft
             parts.append(call[index : index + 2])
             length += len(parts[-1])
@@ -702,8 +704,8 @@ def _read(words: list[Word], rules: Rules) -> Read | None:
                 return None
             joined = ""
         else:
-            if 0 <= word.soft < value:
-                return None
+            if word.soft >= 0 and (word.soft < value or not text.startswith("--")):
+                return None  # `-g*` may become `-g`, which takes the next word
             following, joined = [word], text[:value]
         if names[-1] in rules.text:
             one = following[0]

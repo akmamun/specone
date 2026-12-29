@@ -442,6 +442,7 @@ class UnclearAC06Test(ProseCase):
         'pytest -k .env "\\\n@args.txt"',
         "mkdir ./-g; rg -g* .env .",
         "rg -lg?x .env .",
+        "grep .env ,#-e.",  # zsh: no comma or more, then `-e.`
         # text that git keeps in a file, and a program that may run it
         "git commit -m '// .env' && vitest run --config .git/COMMIT_EDITMSG",
         "git commit -m '.env' && yq .git/COMMIT_EDITMSG a.yml",

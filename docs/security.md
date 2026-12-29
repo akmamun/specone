@@ -515,7 +515,8 @@ secret-like word, even when they are harmless. Write them another way:
 | `grep credentials *.py` | `grep credentials ./*.py`: a file name that starts with `-` would be an option. |
 | `grep src -e credentials` | `grep -e credentials src`: put the pattern first. |
 | `grep --context 3 credentials src` | `grep -C 3 credentials src` |
-| `grep "credentials$" src` | `grep 'credentials$' src`: use single quotes. |
+| `grep "credentials$" src` or `grep ^credentials src` | `grep 'credentials$' src`, `grep '^credentials' src`: use single quotes. |
+| `rg -g*.py credentials` | `rg -g '*.py' credentials` |
 | `npx jest credentials` | `npx jest -t credentials`: a bare name picks files. |
 | `npx jest -t '$5 credentials'` | Leave out `$` and other shell characters: some versions of `npx` pass the words to a shell again. |
 | `yq 'load_str .credentials' a.yml` | Read the key without `load`, `eval` or `system`: they open files or run text. |
