@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DEV-PORTABLE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -261,6 +261,23 @@
       "started_at": "2026-12-29T06:42:40Z",
       "output_tail": "python3 scripts/test_spec.py \"DEV-PORTABLE\"\nOK: 2 modules, 51 tests, 5 workers (load 14.3 on 10 CPUs)\n",
       "move_index": 33,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DEV-PORTABLE",
+      "command_sha256": "5d235bea049b1244cf7c5af91a1c77015079f8538e7256887121b98d128ffdf0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8a23ff321d67ccbd3615bc42f9a8242085375391",
+      "dirty": false,
+      "duration_s": 45.403,
+      "started_at": "2026-12-29T06:51:02Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEV-PORTABLE\"\nOK: 2 modules, 51 tests, 5 workers (load 10.0 on 10 CPUs)\n",
+      "move_index": 35,
       "collection_error": false,
       "scope": "spec"
     }
@@ -583,6 +600,16 @@
       "note": "review fixes F10 F13 F15 (test and docs only)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T06:51:48Z",
+      "by": "specone",
+      "note": "review fixes F10 F13 F15: test and docs only",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "6fbbfdf2f7fe2b6fdf6b959b28ea34b0103d6033",

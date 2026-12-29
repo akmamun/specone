@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRETS-HARDEN-TWO",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -555,6 +555,15 @@
       "by": "specone",
       "note": "review fixes: two majors, four minors, two nits",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-29T06:51:48Z",
+      "by": "specone",
+      "note": "review fixes green",
+      "rework": false,
       "forced": false
     }
   ],
