@@ -11,27 +11,29 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 
 ## Current state (2026-12-30)
 
-- **Batch v0.35: on its release pull request.** Branch `v035` (worktree
-  `~/specone-wt/v035`), one spec: FIX-BATCH-SEVEN (done). It fixes findings 1
-  to 4 of an external review of v0.34.0; finding 5 was already fixed.
-  `make release-check` passed on `e01829be`; `make release-eval` 5 of 5 (Go
-  skipped). Next: merge through the queue, tag v0.35.0, then update the local
-  installs and the pilots (all approved by the owner on 2026-12-30).
+- **Batch v0.35: released.** PR #168 merged as `9675ceee`, tag v0.35.0 on
+  2026-12-30. One spec, FIX-BATCH-SEVEN: findings 1 to 4 of an external review
+  of v0.34.0. `make release-check` 10 of 10, `make release-eval` 5 of 5 (Go
+  skipped). Lessons: push the tag only after the CI run on `main` passed,
+  because the publish job needs its macOS tests; one timing test of
+  MORE-LOCKFILES-AC04 failed once there and passed on a re-run. Next: the owner
+  picks the next batch.
 - **Batch v0.34: released.** PR #163 merged as `17e61fee` (with PR #165 and
   PR #166), tag v0.34.0 on 2026-12-30. `make release-check` passed on the
   release commit (10 of 10 parts), `make release-eval` 5 of 5 (Go skipped).
   The benchmark found 12 of 12 with 100% precision and 0 of 9 decoys flagged;
   0 false alarms on the clean app. Lesson: push the batch branch once in the
   middle too; the first CI run at the end found many Windows-only failures.
-- **Release:** v0.34.0 (2026-12-30, PR #163, tag on `17e61fee`; `dist` and
-  `dist-v0.34.0` pushed by the release workflow; `make install-check` 8 of 8).
+- **Release:** v0.35.0 (2026-12-30, PR #168, tag on `9675ceee`; `dist` and
+  `dist-v0.35.0` pushed by the release workflow; `make install-check` 8 of 8).
   Earlier releases: the [CHANGELOG](../CHANGELOG.md). Exceptions to "tags are
   never moved": the two v0.28.0 re-tags ([archive](archive/PROGRESS-v024-v032.md#current-state-as-of-2026-12-22-re-tags)).
 - **Phase:** the stable 0.x line (ROADMAP "Now"). One release per batch;
   no PyPI (D0049); installs only from the self-hosted marketplace. From
   v0.33.0 on, from one source, `visieai/specone#dist` (INSTALL-DIST).
-- **Installs:** the user plugin scope runs v0.34.0 (from `#dist`). Pilot
-  update PRs are merged: backend #435, website #269.
+- **Installs:** the user plugin scope runs v0.35.0 (from `#dist`), as
+  do the project installs and the terminal CLI. Pilot update PRs to 0.35.0 are
+  open.
 - **Batch:** v0.33.0 released. Late fixes from the release checks:
   GUARD-GAPS-TWO-AC05, SECURITY-COVERAGE (bench data), DONE-LEAN-AC03, the
   DOCS-PLAIN AC05 test, WINDOWS-TESTS (three test modules on Windows, first
