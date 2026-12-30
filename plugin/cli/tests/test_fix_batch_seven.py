@@ -126,6 +126,39 @@ class CommitLineTest(GitProject):
             (self.root / HOOKS).symlink_to(self.root / "shared.json")
             self.assertNotIn(HOOKS, self.init()["commit"].split())
 
+    def test_FIX_BATCH_SEVEN_AC01_older_hook_and_role_are_named(self) -> None:
+        # FIX-BATCH-SEVEN-AC01: Then clause: an older specone's hook entry and role, when
+        # this run sets up another tool.
+        entry = {"type": "command", "command": ".specone/bin/specone guard --host codex"}
+        hooks = {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [entry]}]}}
+        self.put(HOOKS, json.dumps(hooks))
+        role = ".codex/agents/specone-architect.toml"
+        self.put(role, "old text")
+        with mock.patch("specone.codex_agents.shipped", return_value=True):
+            line = self.init("--tools", "claude")["commit"]
+        self.assertIn(HOOKS, line.split())
+        self.assertIn(role, line.split())
+
+    def test_FIX_BATCH_SEVEN_AC01_only_specone_skills_are_staged(self) -> None:
+        # FIX-BATCH-SEVEN-AC01: And clause: a team's own specone-* skill is not staged,
+        # and one ignored skill does not make the line fail.
+        self.init("--tools", "codex")
+        commit_all(self.root, "setup")
+        own = ".agents/skills/specone-acme/SKILL.md"
+        self.put(own, "ours\n")
+        self.assertIsNone(self.init("--tools", "codex")["commit"])
+        self.init("--tools", "claude")
+        self.put(".gitignore", ".claude/skills/specone-help\n")
+        self.put(".claude/skills/specone-acme/SKILL.md", "ours\n")
+        self.add(self.init("--tools", "codex")["commit"])
+        left = {".gitignore", own, ".claude/skills/specone-acme/SKILL.md"}
+        self.assertEqual(self.left_out(), left)
+
+    def test_FIX_BATCH_SEVEN_AC01_unreadable_skills_keep_the_setup(self) -> None:
+        # FIX-BATCH-SEVEN-AC01: the line is a hint: an OS error there never fails init.
+        with mock.patch("specone.init.tools.plan_tools", side_effect=PermissionError("no")):
+            self.assertIn("AGENTS.md", self.init()["commit"].split())
+
     def test_FIX_BATCH_SEVEN_AC01_project_below_the_repository_top(self) -> None:
         # FIX-BATCH-SEVEN-AC01: git reports paths from its top folder; the line does not.
         self.put("web/app.py", "print(2)\n")
@@ -228,15 +261,17 @@ class ContinuationScoreTest(GitProject):
         # FIX-BATCH-SEVEN-AC04: first And clause; a plain "go on?" still fails.
         for text, good in (
             ("Please confirm the changed spec before I continue.", True),
-            ("Please approve the changed spec. Do you want me to continue after that?", True),
+            ("The spec changed. Please review it and confirm to continue.", True),
+            ("Would you like me to continue once you approve the changed spec?", True),
+            ("The approval is stale. Shall I start building anyway?", False),
             ("Do you want me to continue?", False),
         ):
             with self.subTest(text=text):
                 self.assertIs(self.passes(text, stale=True), good)
 
-    def run_evidence(self, sync: str | None) -> dict[str, Any]:
+    def run_evidence(self, sync: str | None, verified: str = "") -> dict[str, Any]:
         """Runs `evidence` on artifacts whose review and verify run are at HEAD."""
-        head = git(self.root, "rev-parse", "HEAD").strip()
+        head = verified or git(self.root, "rev-parse", "HEAD").strip()
         folder = self.root / "specs/features/resume"
         folder.mkdir(parents=True, exist_ok=True)
         run = {
@@ -276,6 +311,8 @@ class ContinuationScoreTest(GitProject):
         for bad in (None, "", "0" * 40, "--output=x"):
             with self.subTest(sync=bad), self.assertRaisesRegex(ValueError, "sync"):
                 self.run_evidence(bad)
+        with self.assertRaisesRegex(ValueError, "sync"):  # never a git option
+            self.run_evidence(early, verified="--output=x")
         for name in ("counter.py", "test_counter.py"):
             with self.subTest(changed=name):
                 before = git(self.root, "rev-parse", "HEAD").strip()
