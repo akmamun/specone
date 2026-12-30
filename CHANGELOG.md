@@ -25,6 +25,19 @@ The detailed log of how 0.1.0 was built is in
 - The owner's live Codex check fails a run that asks a needless "go on?"
   question or has no spec sync of the verified code (FIX-BATCH-SEVEN).
 
+### Evals
+
+Built dist from 5263ae252b3b, 1 run per scenario, a failed scenario run once more, model main.
+
+| Scenario | Result | Agent calls | Previous result | Previous calls | Failed checks |
+|---|---|---|---|---|---|
+| init/01-confirm-stack | pass | 3 | pass | 4 | - |
+| spec/05-valid-draft | pass | 3 | pass | 3 | - |
+| spec-review/01-po-review | pass | 3 | pass | 4 | - |
+| fix/01-new-owning-spec | pass | 2 | pass | 2 | - |
+| secure/01-no-spec-needed | pass | 2 | pass | 2 | - |
+| build/13-go-quick-lane | skipped | 0 | skipped | 0 | - |
+
 ## [0.34.0] - 2026-12-29
 
 ### Added
