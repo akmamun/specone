@@ -8,9 +8,7 @@ names parents. Skill and doc checks match meaning on whitespace-joined text.
 
 from __future__ import annotations
 
-import functools
 import json
-import operator
 import re
 import unittest
 from pathlib import Path
@@ -21,7 +19,7 @@ from specone import audit_checks
 from specone.stack import locks
 from tests.flow_support import with_linked_parts
 from tests.osv_records import FakeOsv
-from tests.speed import assert_linear
+from tests.speed import assert_same_cost
 from tests.test_audit_inputs import record
 from tests.test_audit_no_fix import norm, step
 from tests.test_fix_deps_init import Case, sent
@@ -606,15 +604,17 @@ class BrokenAC04(LockCase):
         # An unterminated string or comment is unreadable, in linear time.
         opener = "/" + "*"  # a comment start, never closed
 
-        def read(text: str) -> None:
-            with self.assertRaises(ValueError):
-                locks.read_bun_lock(text, "", ["lodash"])
+        def read(texts: list[str]) -> None:
+            for text in texts:
+                with self.assertRaises(ValueError):
+                    locks.read_bun_lock(text, "", ["lodash"])
 
+        # The same amount of text, in 32 short files or one long file: linear code
+        # gives about 1, quadratic about 32. Sizes n and 4 * n gave linear code up
+        # to 14 (not 4) on the macOS and Windows runners, too close to 16.
         for unit in ('"\\', opener + "q"):
             with self.subTest(start=unit):
-                # Small on purpose: from 16,000 to 64,000 a macOS runner measured
-                # 10 times the time for linear code, not 4.
-                assert_linear(self, read, functools.partial(operator.mul, unit), 4_000)
+                assert_same_cost(self, read, [unit * 500] * 32, [unit * 16_000])
 
     def test_MORE_LOCKFILES_AC04_crlf_and_minor_lock_version(self) -> None:
         def detect(crlf: bool) -> dict[str, Any]:

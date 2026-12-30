@@ -17,7 +17,7 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   skipped). Lessons: push the tag only after the CI run on `main` passed,
   because the publish job needs its macOS tests, which run only there or on
   a manual run (`gh workflow run ci --ref <branch>`); one timing test of
-  MORE-LOCKFILES-AC04 failed twice there and now uses a smaller input. Next: the
+  MORE-LOCKFILES-AC04 failed twice there and now compares equal amounts of text. Next: the
   owner picks the next batch.
 - **Batch v0.34: released.** PR #163 merged as `17e61fee` (with PR #165 and
   PR #166), tag v0.34.0 on 2026-12-30. `make release-check` passed on the
