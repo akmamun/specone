@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH-SEVEN",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -384,11 +384,20 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-30T08:02:32Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "0da3272f01c17e366985e8e909a10b2bf46dbb37",
-    "at": "2026-12-30T08:02:07Z"
+    "commit": "0b146090919bc970b016e9a271859bd53bf1c7ed",
+    "at": "2026-12-30T08:02:29Z"
   },
   "previous_ac_hashes": {
     "FIX-BATCH-SEVEN-AC01": "8869df004130e0064cce40562c0193569ffe8bfecf369edb7d5bdec34e466535",
@@ -398,9 +407,9 @@
   },
   "previous_hash_version": 2,
   "last_sync": {
-    "commit": "44e756a2bc30423eadadd1a75e47094cb0ef7ecb",
+    "commit": "0b146090919bc970b016e9a271859bd53bf1c7ed",
     "ac_sha256": "d8124ae101cbd31b114989c3b6c9d2e6628573167b1350d79522604e096cb6f0",
-    "at": "2026-12-30T07:05:16Z"
+    "at": "2026-12-30T08:02:29Z"
   },
   "knowledge": {
     "at": "2026-12-30T07:38:33Z",

@@ -476,7 +476,8 @@
         },
         {
           "ruleId": "spec-compliance/constraints-omit-cli-init-ac03",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The Constraints leave out CLI-INIT-AC03, whose test also changed."
           },
@@ -505,11 +506,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-30T08:02:07Z",
             "seen_commit": "0da3272f01c17e366985e8e909a10b2bf46dbb37",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-30T08:02:28Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0b146090919bc970b016e9a271859bd53bf1c7ed",
+              "at": "2026-12-30T08:02:28Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b1a2fe62abaf76b2d047db6ac4609b90fa3ecfbc2364767ea6d6b930d57168aa"
@@ -520,13 +526,13 @@
       "properties": {
         "spec_id": "FIX-BATCH-SEVEN",
         "last_review": {
-          "commit": "0da3272f01c17e366985e8e909a10b2bf46dbb37",
-          "spec_sha256": "b1a2fe62abaf76b2d047db6ac4609b90fa3ecfbc2364767ea6d6b930d57168aa",
+          "commit": "0b146090919bc970b016e9a271859bd53bf1c7ed",
+          "spec_sha256": "8ba72fb9258b50f0e1133d447389f53c3eac6d62426cecbafd766edaca76da2a",
           "ac_sha256": "d8124ae101cbd31b114989c3b6c9d2e6628573167b1350d79522604e096cb6f0",
-          "at": "2026-12-30T08:02:07Z",
+          "at": "2026-12-30T08:02:29Z",
           "lenses": {
-            "security": "44e756a2bc30423eadadd1a75e47094cb0ef7ecb",
-            "spec-compliance": "0da3272f01c17e366985e8e909a10b2bf46dbb37"
+            "security": "0b146090919bc970b016e9a271859bd53bf1c7ed",
+            "spec-compliance": "0b146090919bc970b016e9a271859bd53bf1c7ed"
           },
           "base_from": "last_review",
           "dirty_lenses": []
