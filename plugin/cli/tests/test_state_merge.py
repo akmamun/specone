@@ -401,7 +401,8 @@ class InitTests(unittest.TestCase):
         before = (self.root / ".gitattributes").read_text(encoding="utf-8")
         payload = self.init()
         self.assertIn(".gitattributes", payload["skipped"])
-        self.assertNotIn(".gitattributes", payload["commit"].split())
+        # FIX-BATCH-SEVEN-AC01: not committed yet, so the later run still names it.
+        self.assertIn(".gitattributes", payload["commit"].split())
         self.assertEqual(payload["merge_driver"]["action"], "unchanged")
         self.assertEqual((self.root / ".gitattributes").read_text(encoding="utf-8"), before)
         self.assertFalse({"merge_driver_kept", "merge_driver_not_set"} & self.codes(payload))

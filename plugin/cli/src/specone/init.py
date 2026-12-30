@@ -2196,34 +2196,76 @@ def _app_lines(apps: Sequence[AppStack], plan: InitPlan) -> list[str]:
     return lines
 
 
-def _commit_command(plan: InitPlan, root: Path) -> str | None:
-    """The `git add ...` command for the files init wrote (FLOW-TRIM-AC02).
+def _specone_files(root: Path) -> list[str]:
+    """The setup files on disk that hold specone's text (FIX-BATCH-SEVEN-AC01).
 
-    It names only paths that exist. None outside a git work tree, or when
-    `git status --porcelain` lists none of the named paths (E2E-FIXES-AC02).
+    Any init run may have written them. The checks are the ones that plan each
+    file: "nothing to change, no warning" means the content is there. A link, a
+    team's own file and a workflow from an older version are left out.
     """
-    # Only the specone skills: the tool folders may hold the user's own skills.
-    folders = sorted(
-        {f"{i.path.rsplit('/', 1)[0]}/specone-*" for i in plan.tools if i.method != "conflict"}
-    )
-    add = [".specone"]
+    planned = [claude_md_file(root, True, skills) for skills in (True, False)]
+    planned.append(claude_settings_file(root, True, current_rules()))
+    planned += [_audit_workflow_file(root), _check_workflow_file(root)]
+    planned += [guard_hook_file(root, tool)[::2] for tool in GUARD_HOOK_FILES]
+    found = [f.path for f, warning in planned if f and f.action == "skip" and not warning]
+    found += [a.path for a in codex_agents.plan(root) if not a.content and not a.conflict]
+    with contextlib.suppress(ReadError):
+        lines = read_text(root / GITATTRIBUTES_PATH).splitlines()
+        if any(line.strip().endswith(f"merge={MERGE_DRIVER}") for line in lines):
+            found.append(GITATTRIBUTES_PATH)
+    top = root.resolve()
+    return [p for p in found if (root / p).resolve() == top / p]
+
+
+def _skill_folders(root: Path, launcher: Launcher) -> list[str]:
+    """The tools' skills folders that hold a skill init placed, by any run."""
+    folders = {target.folder: target.name for target in tools.TOOLS}
+    names = [name for folder, name in folders.items() if (root / folder).is_dir()]
+    items = tools.plan_tools(root, names, skills_source(root, launcher), False)
+    placed = [i.path for i in items if i.method in ("unchanged", "update")]
+    return sorted({path.rsplit("/", 1)[0] for path in placed})
+
+
+def _uncommitted(root: Path, paths: Sequence[str]) -> list[str]:
+    """What git lists as new or changed under `paths`, never an ignored file."""
+    out = git(root, "status", "--porcelain", "-z", "-uall", "--no-renames", "--", *paths)
+    prefix = os.fsdecode(git(root, "rev-parse", "--show-prefix") or b"").rstrip("\n")
+    listed = [entry[3:] for entry in os.fsdecode(out or b"").split("\0") if entry]
+    return [path.removeprefix(prefix) for path in listed]
+
+
+def _commit_command(plan: InitPlan, root: Path) -> str | None:
+    """The `git add ...` command for the setup files (FLOW-TRIM-AC02).
+
+    It names the files this run wrote and those an earlier run wrote that are
+    not committed yet (FIX-BATCH-SEVEN-AC01), and only paths that exist and git
+    does not ignore. None outside a git work tree, or when `git status
+    --porcelain` lists none of the named paths (E2E-FIXES-AC02).
+    """
+    placed = {i.path.rsplit("/", 1)[0] for i in plan.tools if i.method != "conflict"}
+    folders = sorted(placed.union(_skill_folders(root, plan.launcher)))
+    files = {f.path for f in plan.files if f.action != "skip"}.union(_specone_files(root))
+    listed = _uncommitted(root, [*sorted(files), *folders])
+    ignored = os.fsdecode(git(root, "check-ignore", "--", ".specone", AGENTS_PATH) or b"")
+    add = [p for p in (".specone", AGENTS_PATH) if p not in ignored.splitlines()]
     excludes: list[str] = []
-    if plan.launcher.mode == "absolute":
+    if plan.launcher.mode == "absolute" and ".specone" in add:
         # launcher_absolute says to keep the launcher out of git (it works only here).
         excludes = [f":(exclude){LAUNCHER_PATH}", f":(exclude){WINDOWS_LAUNCHER_PATH}"]
-    add += [AGENTS_PATH]
-    written = {f.path for f in plan.files if f.action != "skip"}
+    written = files.intersection(listed)
     # INIT-NUDGE-AC01, E2E-FIXES-AC02: name the rule and settings files init wrote.
     add += [p for p in (CLAUDE_MD_PATH, DOT_CLAUDE_MD_PATH, CLAUDE_SETTINGS_PATH) if p in written]
-    add += folders
-    # SCHEDULED-AUDIT-AC01, FLOW-SHIP-AC03: only a workflow init wrote; a kept one is skipped.
+    # Only the specone skills: the tool folders may hold the user's own skills.
+    skills = [f"{folder}/{tools.PREFIX}" for folder in folders]
+    add += [f"{name}*" for name in skills if any(path.startswith(name) for path in listed)]
+    # SCHEDULED-AUDIT-AC01, FLOW-SHIP-AC03: only a workflow init wrote, never a team's own.
     add += [p for p in (AUDIT_WORKFLOW_PATH, CHECK_WORKFLOW_PATH) if p in written]
     add += [GITATTRIBUTES_PATH] if GITATTRIBUTES_PATH in written else []  # STATE-MERGE-AC04
     add += [p for p in GUARD_HOOK_FILES.values() if p in written]  # OWNER-INPUT-AC06
     add += sorted(p for p in written if p.startswith(f"{codex_agents.DIRECTORY}/"))
     if (root / ".gitmodules").is_file():
         add.append(".gitmodules")
-    if not git(root, "status", "--porcelain", "--", *add, *excludes):
+    if not add or not git(root, "status", "--porcelain", "--", *add, *excludes):
         return None
     shown = [add[0], *(f"'{e}'" for e in excludes), *add[1:]]
     return f"git add {' '.join(shown)}"

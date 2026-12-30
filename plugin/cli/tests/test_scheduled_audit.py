@@ -269,13 +269,13 @@ class InitWorkflowTests(init_tests.InitTestCase):
             self.assertEqual((root / WORKFLOW).read_text(encoding="utf-8"), old)
 
     def test_SCHEDULED_AUDIT_AC01_git_add_line_names_the_workflow(self) -> None:
-        # SCHEDULED-AUDIT-AC01: the workflow init wrote, or kept, is in the git add line;
-        # without --audit-schedule it is not.
+        # SCHEDULED-AUDIT-AC01: the workflow init wrote is in the git add line; without
+        # --audit-schedule only when an earlier run wrote it (FIX-BATCH-SEVEN-AC01).
         with init_tests.temp_dir() as tmp:
             root = init_tests.write_files(tmp / "demo", PROJECT)
             git(root, "init", "-q")  # E2E-FIXES-AC02: the step is printed only inside git
-            for extra, listed in ((("--audit-schedule",), True), ((), False)):
-                with self.subTest(extra=extra):
+            for extra, listed in (((), False), (("--audit-schedule",), True), ((), True)):
+                with self.subTest(extra=extra, listed=listed):
                     code, out, _err = run_cli(["--root", str(root), "init", *extra])
                     self.assertEqual(code, 0, out)
                     line = next(ln for ln in out.splitlines() if "commit: git add " in ln)

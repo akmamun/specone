@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "id": "FIX-BATCH-SEVEN",
+  "state": "implementing",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-30T05:47:33Z",
+    "hash": "95dafdc0bce96727669aba53060f1d9918a6ec2374746d33ea420d1e48d8c49a",
+    "ac_hashes": {
+      "FIX-BATCH-SEVEN-AC01": "8869df004130e0064cce40562c0193569ffe8bfecf369edb7d5bdec34e466535",
+      "FIX-BATCH-SEVEN-AC02": "591c71684f75047ea8df888f9201663258095bb050804ae72dd995f5eacbaee6",
+      "FIX-BATCH-SEVEN-AC03": "99bed2df22d36efb27f698f0b0d050ac45e1b61182b6b0c67a3247b6b9c272cf",
+      "FIX-BATCH-SEVEN-AC04": "3c304bf738f1563bf1dbb0ff9d5bb9f5faeef47413a696818c9451350270ed7f"
+    },
+    "hash_version": 2,
+    "test_hash": "aec253a31f5d23d561af386773fc632d92c70366b8a8c15ee80bfd9d336bab5f",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "aeae3aabde673d0f2d06d28b8a945e166e1918646556e3a3c0113e5ff3d88b86"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=FIX-BATCH-SEVEN",
+      "command_sha256": "9e2a9a51b106a9eaeb1b2282accc9d2851428153fafac7825442c51662d78956",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c9cb443cdf8e0d3463b2d614b86329bab56be361",
+      "dirty": true,
+      "duration_s": 29.897,
+      "started_at": "2026-12-30T05:49:30Z",
+      "output_tail": "review\", record `[]` for each lens (step 3) so zero findings are recorded, and go to step 5.'\n\n======================================================================\nFAIL: test_FIX_BATCH_SEVEN_AC02_guide_line_stages_every_file (tests.test_fix_batch_seven.TeamGuideTest.test_FIX_BATCH_SEVEN_AC02_guide_line_stages_every_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_seven.py\", line 155, in test_FIX_BATCH_SEVEN_AC02_guide_line_stages_every_file\n    self.assertEqual(self.left_out(), set())\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the first set but not the second:\n'.codex/agents/specone-implementer.toml'\n'.codex/agents/specone-reviewer-security.toml'\n'.codex/hooks.json'\n'.codex/agents/specone-architect.toml'\n'.codex/agents/specone-test-writer.toml'\n'.codex/agents/specone-reviewer-spec-compliance.toml'\n'.codex/agents/specone-spec-reviewer.toml'\n'.codex/agents/specone-knowledge-curator.toml'\n\n======================================================================\nFAIL: test_FIX_BATCH_SEVEN_AC02_guide_points_to_the_printed_line (tests.test_fix_batch_seven.TeamGuideTest.test_FIX_BATCH_SEVEN_AC02_guide_points_to_the_printed_line)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_seven.py\", line 165, in test_FIX_BATCH_SEVEN_AC02_guide_points_to_the_printed_line\n    self.assertRegex(words, r\"(?i)\\buse (that|its|the printed) line when it names more files\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: '(?i)\\\\buse (that|its|the printed) line when it names more files' not found in 'A submodule pins one specone version for everyone. It uses the slim `dist` branch: only the launcher, the plugin and the CLI. ```sh git clone --depth 1 -b dist https://github.com/visieai/specone.git tools/specone git submodule add -b dist https://github.com/visieai/specone.git tools/specone git config -f .gitmodules submodule.tools/specone.shallow true tools/specone/specone init --tools codex,cursor git add .gitattributes .gitmodules tools/specone .specone AGENTS.md .agents/skills/specone-* git commit -m \"chore: add specone\" ``` - `init` prints the `git add` line for what it wrote, including `.specone/bin/specone`, a launcher that works in every clone. Each skill folder links into `tools/specone` (or is copied), so updating the submodule updates the skills. - Teammates clone your repo, then run these two lines in it: ```sh git clone --depth 1 -b dist https://github.com/visieai/specone.git tools/specone git submodule update --init --depth 1 ``` The two lines are for a fresh clone. If `tools/specone` is already filled, run only `git submodule update --init --depth 1`. - `git clone --recursive <your repo>` also works, but it downloads one commit of every specone branch, not only `dist`. - **Update:** `git submodule update --remote tools/specone`, then `git add tools/specone && git commit -m \"chore: update specone\"` and `.specone/bin/specone init` once. Teammates run `git submodule update --init --depth 1` after they pull. - **specone in a local folder:** git blocks the `file` transport, so use `git clone --depth 1 -b dist file:///path/to/specone tools/specone`, then `git -c protocol.file.allow=always submodule add -b dist file:///path/to/specone tools/specone`. The shallow clone keeps the download to one commit of `dist`. Teammates need the same path and `-c` option: `git clone --depth 1 -b dist file:///path/to/specone tools/specone`, then `git -c protocol.file.allow=always submodule update --init --depth 1`.'\n\n----------------------------------------------------------------------\nRan 11 tests in 7.043s\n\nFAILED (failures=19)\nFAILED: 4 of 4 modules failed (4 modules, 109 tests, 5 workers (load 10.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-30T05:40:07Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-30T05:42:39Z",
+      "by": "specone",
+      "note": "fix: AC ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-30T05:47:33Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-30T05:49:10Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-30T05:49:10Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

@@ -158,12 +158,14 @@ git clone --depth 1 -b dist https://github.com/visieai/specone.git tools/specone
 git submodule add -b dist https://github.com/visieai/specone.git tools/specone
 git config -f .gitmodules submodule.tools/specone.shallow true
 tools/specone/specone init --tools codex,cursor
-git add .gitattributes .gitmodules tools/specone .specone AGENTS.md .agents/skills/specone-*
+git add .gitattributes .gitmodules tools/specone .specone AGENTS.md .agents/skills/specone-* .codex/hooks.json .codex/agents/specone-*.toml
 git commit -m "chore: add specone"
 ```
 
 - `init` prints the `git add` line for what it wrote, including
-  `.specone/bin/specone`, a launcher that works in every clone. Each skill
+  `.specone/bin/specone`, a launcher that works in every clone. Use that line
+  when it names more files, for example in a project with a `.claude/`
+  folder. Each skill
   folder links into `tools/specone` (or is copied), so updating the
   submodule updates the skills.
 - Teammates clone your repo, then run these two lines in it:
