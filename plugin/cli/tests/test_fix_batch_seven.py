@@ -154,6 +154,24 @@ class CommitLineTest(GitProject):
         left = {".gitignore", own, ".claude/skills/specone-acme/SKILL.md"}
         self.assertEqual(self.left_out(), left)
 
+    def test_FIX_BATCH_SEVEN_AC01_edited_skill_and_role_are_left_out(self) -> None:
+        # FIX-BATCH-SEVEN-AC01: And clause: an edited copy is the person's to commit.
+        self.init("--tools", "codex")
+        skill = ".agents/skills/specone-help"
+        role = ".codex/agents/specone-architect.toml"
+        path = self.root / skill
+        if path.is_symlink():
+            path.unlink()
+        self.put(f"{skill}/SKILL.md", "edited\n")
+        self.put(role, "edited\n")
+        result = self.init("--tools", "codex")
+        self.assertIn(role, json.dumps(result["warnings"]))
+        self.assertIn(skill, json.dumps(result["warnings"]))
+        self.add(result["commit"])
+        left = self.left_out()
+        self.assertIn(role, left)
+        self.assertTrue(all(p == role or p.startswith(skill) for p in left), left)
+
     def test_FIX_BATCH_SEVEN_AC01_unreadable_skills_keep_the_setup(self) -> None:
         # FIX-BATCH-SEVEN-AC01: the line is a hint: an OS error there never fails init.
         with mock.patch("specone.init.tools.plan_tools", side_effect=PermissionError("no")):

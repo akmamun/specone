@@ -63,9 +63,10 @@ never recorded a spec sync.
   out, except a file git ignores or a launcher that init says to keep out of git
 - **And** this rule adds no file that is not specone's and no workflow from an
   older specone version, also when this run gives no warning about it (for
-  example a team's own `specone-check.yml` on a plain `init`), no file git
-  ignores and no file git lists as unchanged; `.specone` and `AGENTS.md` are
-  named as before
+  example a team's own `specone-check.yml` on a plain `init`), no skill or
+  Codex role that someone edited after init wrote it (init warns about it when
+  it sets up that tool), no file git ignores and no file git lists as
+  unchanged; `.specone` and `AGENTS.md` are named as before
 
 ### FIX-BATCH-SEVEN-AC02: The team guide commits the Codex files
 
@@ -119,3 +120,4 @@ never recorded a spec sync.
 ## History
 
 - 2026-12-30: Created from the external v0.34.0 review; findings 1 to 4 reproduced on v0.34.0. Finding 5 was already fixed.
+- 2026-12-30: FIX-BATCH-SEVEN-AC01 amended: AC01: an edited skill or Codex role is left out of the commit line (owner's choice)

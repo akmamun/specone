@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH-SEVEN",
-  "state": "implementing",
+  "state": "approved",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-30T05:47:33Z",
-    "hash": "95dafdc0bce96727669aba53060f1d9918a6ec2374746d33ea420d1e48d8c49a",
+    "at": "2026-12-30T07:00:47Z",
+    "hash": "4239f92ccd475d13a5e6f4212c114f6cf75546c786f17764730eb399a165eb07",
     "ac_hashes": {
-      "FIX-BATCH-SEVEN-AC01": "8869df004130e0064cce40562c0193569ffe8bfecf369edb7d5bdec34e466535",
+      "FIX-BATCH-SEVEN-AC01": "534690f2ef945da5455b561f1cf55ddb6c2394667b1793e07baee6072b7d6d07",
       "FIX-BATCH-SEVEN-AC02": "591c71684f75047ea8df888f9201663258095bb050804ae72dd995f5eacbaee6",
       "FIX-BATCH-SEVEN-AC03": "99bed2df22d36efb27f698f0b0d050ac45e1b61182b6b0c67a3247b6b9c272cf",
       "FIX-BATCH-SEVEN-AC04": "3c304bf738f1563bf1dbb0ff9d5bb9f5faeef47413a696818c9451350270ed7f"
@@ -128,6 +128,23 @@
       "move_index": 9,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=FIX-BATCH-SEVEN",
+      "command_sha256": "9e2a9a51b106a9eaeb1b2282accc9d2851428153fafac7825442c51662d78956",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "735a046602bda7c0ed91896e19c9c320b2a3da91",
+      "dirty": false,
+      "duration_s": 50.978,
+      "started_at": "2026-12-30T06:29:35Z",
+      "output_tail": "python3 scripts/test_spec.py \"FIX-BATCH-SEVEN\"\nOK: 5 modules, 240 tests, 5 workers (load 7.2 on 10 CPUs)\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -211,10 +228,35 @@
       "note": "spec sync: AC01 quoted launcher path in a guard hook",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "spec_review",
+      "at": "2026-12-30T06:50:55Z",
+      "by": "specone",
+      "note": "AC01: an edited skill or Codex role is left out of the commit line (owner's choice)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-30T07:00:47Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "06a5b0a769de1d1e269740b751c3049346fb9660",
     "at": "2026-12-30T06:26:19Z"
-  }
+  },
+  "previous_ac_hashes": {
+    "FIX-BATCH-SEVEN-AC01": "8869df004130e0064cce40562c0193569ffe8bfecf369edb7d5bdec34e466535",
+    "FIX-BATCH-SEVEN-AC02": "591c71684f75047ea8df888f9201663258095bb050804ae72dd995f5eacbaee6",
+    "FIX-BATCH-SEVEN-AC03": "99bed2df22d36efb27f698f0b0d050ac45e1b61182b6b0c67a3247b6b9c272cf",
+    "FIX-BATCH-SEVEN-AC04": "3c304bf738f1563bf1dbb0ff9d5bb9f5faeef47413a696818c9451350270ed7f"
+  },
+  "previous_hash_version": 2
 }
