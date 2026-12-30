@@ -202,7 +202,7 @@
 ## How init writes into user files and workflows
 
 - Use: `plugin/cli/src/specone/init.py:1610` (`_workflow_file`: renders a template, never changes an existing file, warns `_exists` or `_outdated`)
-- Helper: list a new setup file in `_specone_files` too, so the `git add` line names it
+- Helper: list a new setup file in `_specone_files` (the `git add` line)
 - Helper: `write_claude_md` uses `O_EXCL` or `os.replace`; workflows install the pinned build backend before specone `--no-build-isolation` (SECURITY-CLAIMS-AC04)
 - Paths: `plugin/cli/src/specone/init.py`
 
@@ -388,7 +388,7 @@
 
 ## How init writes a planned file without following a link
 
-- Use: `plugin/cli/src/specone/init.py:2050` (`_write_new`: refuses a link, then a temporary file renamed over the old one, or an `O_EXCL` open)
+- Use: `plugin/cli/src/specone/init.py:2050` (`_write_new`: refuses a link, then renames a temporary file, or an `O_EXCL` open)
 - Helper: `skip_links` (`plugin/cli/src/specone/init.py:2012`) skips a planned link with one `init_path_link` warning
 - Paths: `plugin/cli/src/specone/init.py`
 
