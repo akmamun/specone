@@ -202,6 +202,7 @@
 ## How init writes into user files and workflows
 
 - Use: `plugin/cli/src/specone/init.py:1610` (`_workflow_file`: renders a template, never changes an existing file, warns `_exists` or `_outdated`)
+- Helper: list a new setup file in `_specone_files` too, so the `git add` line names it
 - Helper: `write_claude_md` uses `O_EXCL` or `os.replace`; workflows install the pinned build backend before specone `--no-build-isolation` (SECURITY-CLAIMS-AC04)
 - Paths: `plugin/cli/src/specone/init.py`
 
@@ -382,7 +383,7 @@
 ## How an app setting becomes a testrun default
 
 - Use: `plugin/cli/src/specone/workflow.py:1567` (`_run_timeout`: `--timeout`, else the app's `timeout_s`, else 900)
-- Helper: `load_config` checks the value at load (`plugin/cli/src/specone/project.py:112`) and names the app and key; add a per-app default the same way, with no CLI flag
+- Helper: `load_config` checks the value at load (`plugin/cli/src/specone/project.py:112`); add a per-app default the same way
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/src/specone/project.py`
 
 ## How init writes a planned file without following a link

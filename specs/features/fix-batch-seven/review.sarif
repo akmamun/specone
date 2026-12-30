@@ -475,13 +475,13 @@
       "properties": {
         "spec_id": "FIX-BATCH-SEVEN",
         "last_review": {
-          "commit": "06a5b0a769de1d1e269740b751c3049346fb9660",
-          "spec_sha256": "43b9a6b4da191d1d8f287d12a2a03a0a1a61856f4a7a7f7f7b809e23500b0199",
-          "ac_sha256": "b38cf238819dc8edab9febb3e6bb6852592cf0ba9e8de0bcac31cdc7cec0f6ba",
-          "at": "2026-12-30T06:26:19Z",
+          "commit": "44e756a2bc30423eadadd1a75e47094cb0ef7ecb",
+          "spec_sha256": "02b0b85f4d57ed3f17cba84b85d5aed5d54678c97afc775c6d21cf5ff23b70a1",
+          "ac_sha256": "d8124ae101cbd31b114989c3b6c9d2e6628573167b1350d79522604e096cb6f0",
+          "at": "2026-12-30T07:05:15Z",
           "lenses": {
-            "security": "06a5b0a769de1d1e269740b751c3049346fb9660",
-            "spec-compliance": "06a5b0a769de1d1e269740b751c3049346fb9660"
+            "security": "44e756a2bc30423eadadd1a75e47094cb0ef7ecb",
+            "spec-compliance": "44e756a2bc30423eadadd1a75e47094cb0ef7ecb"
           },
           "base_from": "last_review",
           "dirty_lenses": []

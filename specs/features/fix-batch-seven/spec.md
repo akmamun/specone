@@ -1,10 +1,10 @@
 ---
 id: FIX-BATCH-SEVEN
 title: Fix the setup commit line, review sync and Codex check from the v0.34 review
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/init.py, docs/install.md, plugin/skills/review/SKILL.md, plugin/cli/src/specone/templates/skills/specone-review/SKILL.md, scripts/codex_continuation.py]
+code: [plugin/cli/src/specone/init.py, docs/install.md, plugin/skills/review/SKILL.md, plugin/cli/src/specone/templates/skills/specone-review/SKILL.md, scripts/codex_continuation.py, CHANGELOG.md, docs/cli-json.md, plugin/cli/src/specone/templates/skill-releases.json]
 tests: [plugin/cli/tests/test_fix_batch_seven.py]
 depends_on: [FLOW-TRIM, E2E-FIXES, DIST-SIZE, EARLY-SYNC, CODEX-AGENTS]
 last_reviewed: 2026-12-30
@@ -121,3 +121,4 @@ never recorded a spec sync.
 
 - 2026-12-30: Created from the external v0.34.0 review; findings 1 to 4 reproduced on v0.34.0. Finding 5 was already fixed.
 - 2026-12-30: FIX-BATCH-SEVEN-AC01 amended: AC01: an edited skill or Codex role is left out of the commit line (owner's choice)
+- 2026-12-30: Done (full lane); change note changes/2026-12-30-fix-batch-seven.md.

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH-SEVEN",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -196,6 +196,23 @@
       "move_index": 13,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "fa2080e22175f6e4b5f6d0b2d5693ddd0e8a352b",
+      "dirty": false,
+      "duration_s": 728.417,
+      "started_at": "2026-12-30T07:05:51Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_knowledge_fresh_repo (exit 1) ====\n..F\n======================================================================\nFAIL: test_ac03_validate_lists_no_pattern_warnings (tests.test_knowledge_fresh_repo.KnowledgeFreshRepoTest.test_ac03_validate_lists_no_pattern_warnings)\nKNOWLEDGE-FRESH-AC03: repo validate has no pattern budget or heading issue.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_knowledge_fresh_repo.py\", line 49, in test_ac03_validate_lists_no_pattern_warnings\n    self.assertEqual(found, [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^\nAssertionError: Lists differ: [{'severity': 'warning', 'code': 'patterns[312 chars]t.'}] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n{'severity': 'warning', 'code': 'patterns_over_budget', 'spec_id': None, 'file': '.specone/knowledge/apps/cli', 'line': None, 'message': '.specone/knowledge/apps/cli pattern files hold 8041 tokens, over [knowledge] patterns_token_budget = 8000', 'hint': 'Merge the per-spec files in patterns/ into patterns.md, then shorten or drop entries until they fit.'}\n\n+ []\n- [{'code': 'patterns_over_budget',\n-   'file': '.specone/knowledge/apps/cli',\n-   'hint': 'Merge the per-spec files in patterns/ into patterns.md, then '\n-           'shorten or drop entries until they fit.',\n-   'line': None,\n-   'message': '.specone/knowledge/apps/cli pattern files hold 8041 tokens, over '\n-              '[knowledge] patterns_token_budget = 8000',\n-   'severity': 'warning',\n-   'spec_id': None}]\n\n----------------------------------------------------------------------\nRan 3 tests in 5.411s\n\nFAILED (failures=1)\nFAILED: 1 of 298 modules failed (298 modules, 6861 tests, 5 workers (load 15.2 on 10 CPUs))\nmake: *** [test] Error 1\n",
+      "move_index": 15,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -324,11 +341,20 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-30T07:05:17Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "06a5b0a769de1d1e269740b751c3049346fb9660",
-    "at": "2026-12-30T06:26:19Z"
+    "commit": "44e756a2bc30423eadadd1a75e47094cb0ef7ecb",
+    "at": "2026-12-30T07:05:15Z"
   },
   "previous_ac_hashes": {
     "FIX-BATCH-SEVEN-AC01": "8869df004130e0064cce40562c0193569ffe8bfecf369edb7d5bdec34e466535",
@@ -336,5 +362,10 @@
     "FIX-BATCH-SEVEN-AC03": "99bed2df22d36efb27f698f0b0d050ac45e1b61182b6b0c67a3247b6b9c272cf",
     "FIX-BATCH-SEVEN-AC04": "3c304bf738f1563bf1dbb0ff9d5bb9f5faeef47413a696818c9451350270ed7f"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "last_sync": {
+    "commit": "44e756a2bc30423eadadd1a75e47094cb0ef7ecb",
+    "ac_sha256": "d8124ae101cbd31b114989c3b6c9d2e6628573167b1350d79522604e096cb6f0",
+    "at": "2026-12-30T07:05:16Z"
+  }
 }
