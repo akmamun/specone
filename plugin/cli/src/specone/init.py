@@ -2228,7 +2228,7 @@ def _placed_skills(root: Path, launcher: Launcher) -> list[str]:
         folders = {target.folder: target.name for target in tools.TOOLS}
         names = [name for folder, name in folders.items() if (root / folder).is_dir()]
         items = tools.plan_tools(root, names, skills_source(root, launcher), False)
-    except OSError:
+    except (OSError, ValueError):  # ValueError: a broken release list
         return []
     return [i.path for i in items if i.method in ("unchanged", "update")]
 
