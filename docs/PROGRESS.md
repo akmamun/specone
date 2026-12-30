@@ -15,9 +15,10 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   2026-12-30. One spec, FIX-BATCH-SEVEN: findings 1 to 4 of an external review
   of v0.34.0. `make release-check` 10 of 10, `make release-eval` 5 of 5 (Go
   skipped). Lessons: push the tag only after the CI run on `main` passed,
-  because the publish job needs its macOS tests; one timing test of
-  MORE-LOCKFILES-AC04 failed once there and passed on a re-run. Next: the owner
-  picks the next batch.
+  because the publish job needs its macOS tests, which run only there or on
+  a manual run (`gh workflow run ci --ref <branch>`); one timing test of
+  MORE-LOCKFILES-AC04 failed twice there and now uses a smaller input. Next: the
+  owner picks the next batch.
 - **Batch v0.34: released.** PR #163 merged as `17e61fee` (with PR #165 and
   PR #166), tag v0.34.0 on 2026-12-30. `make release-check` passed on the
   release commit (10 of 10 parts), `make release-eval` 5 of 5 (Go skipped).
@@ -33,7 +34,7 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   v0.33.0 on, from one source, `visieai/specone#dist` (INSTALL-DIST).
 - **Installs:** the user plugin scope runs v0.35.0 (from `#dist`), as
   do the project installs and the terminal CLI. Pilot update PRs to 0.35.0 are
-  open.
+  merged and deployed.
 - **Batch:** v0.33.0 released. Late fixes from the release checks:
   GUARD-GAPS-TWO-AC05, SECURITY-COVERAGE (bench data), DONE-LEAN-AC03, the
   DOCS-PLAIN AC05 test, WINDOWS-TESTS (three test modules on Windows, first

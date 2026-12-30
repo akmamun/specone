@@ -612,7 +612,9 @@ class BrokenAC04(LockCase):
 
         for unit in ('"\\', opener + "q"):
             with self.subTest(start=unit):
-                assert_linear(self, read, functools.partial(operator.mul, unit), 16_000)
+                # Small on purpose: from 16,000 to 64,000 a macOS runner measured
+                # 10 times the time for linear code, not 4.
+                assert_linear(self, read, functools.partial(operator.mul, unit), 4_000)
 
     def test_MORE_LOCKFILES_AC04_crlf_and_minor_lock_version(self) -> None:
         def detect(crlf: bool) -> dict[str, Any]:
