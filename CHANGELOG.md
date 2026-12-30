@@ -9,6 +9,20 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Fixed
+
+- The `git add` line at the end of setup names every setup file that is not
+  committed yet, also when an earlier `specone init` wrote it: the two GitHub
+  workflows, `.gitattributes`, the skills, and the Codex guard and roles. It
+  leaves out files git ignores, a team's own files and copies someone edited
+  (FIX-BATCH-SEVEN).
+- The team submodule guide also commits the Codex guard and the seven Codex
+  roles (FIX-BATCH-SEVEN).
+- The review step always checks that code and spec agree, also when it reuses
+  an earlier review or has nothing to review (FIX-BATCH-SEVEN).
+- The owner's live Codex check fails a run that asks a needless "go on?"
+  question or has no spec sync of the verified code (FIX-BATCH-SEVEN).
+
 ## [0.34.0] - 2026-12-29
 
 ### Added

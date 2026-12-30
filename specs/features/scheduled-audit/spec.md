@@ -86,3 +86,4 @@ last_reviewed: 2026-12-24
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-scheduled-audit.md.
 - 2026-12-27: Amended by SECURITY-CLAIMS: SCHEDULED-AUDIT-AC02: the workflow installs the hash-pinned build backend of `review/build-requirements.txt` first, then specone with `pip install --no-build-isolation --no-deps "git+https://github.com/visieai/specone.git@v<version>#subdirectory=plugin/cli"` (SECURITY-CLAIMS-AC04). AC text unchanged.
 - 2026-12-27: Amended by SECURITY-CLAIMS: the constraint "Release tags `v*` cannot be moved or deleted" holds for everyone but repository admins, who can bypass the ruleset (SECURITY-CLAIMS-AC05); no AC changed. Constraint text unchanged.
+- 2026-12-30: Amended by FIX-BATCH-SEVEN: SCHEDULED-AUDIT-AC01: a later `init` without the flag still names the uncommitted workflow in its `git add` line (FIX-BATCH-SEVEN-AC01). AC text unchanged.
