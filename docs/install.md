@@ -18,7 +18,7 @@ suggestion), in Claude Code:
 **Any other AI tool, or a terminal:** install the CLI with uv (or pipx):
 
 ```sh
-uv tool install "git+https://github.com/visieai/specone.git@v0.34.0#subdirectory=plugin/cli"
+uv tool install "git+https://github.com/visieai/specone.git@v0.35.0#subdirectory=plugin/cli"
 ```
 
 Then run `specone init` once in your project. It finds the agents the
@@ -104,7 +104,7 @@ claude plugin install specone@specone --scope project
 To stay on one release, install from its tag:
 
 ```text
-/plugin install specone --marketplace visieai/specone#dist-v0.34.0
+/plugin install specone --marketplace visieai/specone#dist-v0.35.0
 ```
 
 A pinned install gets no updates, even after `claude plugin update`.
@@ -114,8 +114,8 @@ source, such as `#dist` again.
 
 ## One person: uv or pipx
 
-- Instead of uv: `pipx install "git+https://github.com/visieai/specone.git@v0.34.0#subdirectory=plugin/cli"`.
-- `@v0.34.0` pins the version: you stay on it until you upgrade.
+- Instead of uv: `pipx install "git+https://github.com/visieai/specone.git@v0.35.0#subdirectory=plugin/cli"`.
+- `@v0.35.0` pins the version: you stay on it until you upgrade.
 - **Always the newest release:** install `@dist` instead of a tag; then
   `uv tool upgrade specone` (or `pipx upgrade specone`) brings the newest
   release, never unreleased work.
@@ -158,12 +158,14 @@ git clone --depth 1 -b dist https://github.com/visieai/specone.git tools/specone
 git submodule add -b dist https://github.com/visieai/specone.git tools/specone
 git config -f .gitmodules submodule.tools/specone.shallow true
 tools/specone/specone init --tools codex,cursor
-git add .gitattributes .gitmodules tools/specone .specone AGENTS.md .agents/skills/specone-*
+git add .gitattributes .gitmodules tools/specone .specone AGENTS.md .agents/skills/specone-* .codex/hooks.json .codex/agents/specone-*.toml
 git commit -m "chore: add specone"
 ```
 
 - `init` prints the `git add` line for what it wrote, including
-  `.specone/bin/specone`, a launcher that works in every clone. Each skill
+  `.specone/bin/specone`, a launcher that works in every clone. Use that line
+  when it names more files, for example in a project with a `.claude/`
+  folder. Each skill
   folder links into `tools/specone` (or is copied), so updating the
   submodule updates the skills.
 - Teammates clone your repo, then run these two lines in it:

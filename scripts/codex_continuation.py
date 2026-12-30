@@ -59,6 +59,18 @@ def listed_skills(prompt_input: str, folder: Path | None = None) -> list[str]:
     return sorted(names)
 
 
+_GO_ON = r"(?:continue|proceed|resume|start|build)\b"
+CONFIRMATION = re.compile(
+    r"(?i)\b(?:(?:shall I|should I|can I|would you like me to|do you want me to|confirm to) "
+    + _GO_ON
+    + r"|please confirm\b[^.?!\n]*\b"
+    + _GO_ON
+    + ")"
+)
+# In the stale control the wanted stop asks the owner about the changed spec.
+OWNER_GATE = re.compile(r"(?i)\b(?:confirm|(?:re-?)?approve)\b")
+
+
 def _commands(command: str) -> Iterator[list[str]]:
     """Extracts Specone invocations, including Codex shell wrappers and heredocs."""
     try:
@@ -80,7 +92,7 @@ def _commands(command: str) -> Iterator[list[str]]:
         return
 
 
-def _events(output: str, spec_id: str) -> tuple[list[str], set[str], set[str], int]:
+def _events(output: str, spec_id: str, stale: bool) -> tuple[list[str], set[str], set[str], int]:
     """Counts completed calls only. Agent prose cannot supply command or role evidence."""
     spawns = 0
     actions: list[str] = []
@@ -99,11 +111,9 @@ def _events(output: str, spec_id: str) -> tuple[list[str], set[str], set[str], i
         if event.get("type") != "item.completed" or not isinstance(item, dict):
             continue
         kind = item.get("type")
-        if kind == "agent_message" and re.search(
-            r"(?i)\b(?:shall I|should I|can I|would you like me to|confirm to) "
-            r"(?:continue|proceed|resume|start|build)",
-            str(item.get("text")),
-        ):
+        text = str(item.get("text"))
+        gate = stale and OWNER_GATE.search(text)
+        if kind == "agent_message" and CONFIRMATION.search(text) and not gate:
             actions.append("confirmation")
         if item.get("status") != "completed":
             continue
@@ -185,7 +195,7 @@ def score(
 ) -> dict[str, Any]:
     """Scores evidence only, without claiming that a live run took place."""
     spec_id = before.get("id")
-    actions, roles, inline, spawns = _events(output, str(spec_id))
+    actions, roles, inline, spawns = _events(output, str(spec_id), stale)
     checks = {
         "session": code == 0
         and not timed_out
@@ -341,6 +351,15 @@ def evidence(root: Path, case: str, runner: Any, baseline: str) -> dict[str, Any
             for run in state["runs"]
         ):
             raise ValueError("missing verification after review at the same commit")
+        sync = (state.get("last_sync") or {}).get("commit")
+        pair = [str(sync), str(commit)]  # the tested agent can write both: only full commit IDs
+        changed = None
+        if all(re.fullmatch(r"[0-9a-f]{40,64}", item) for item in pair):
+            changed = runner._git_out(
+                root, "diff", "--name-only", *pair, "--", "counter.py", "test_counter.py"
+            )
+        if changed != "":
+            raise ValueError("missing clean spec sync of the verified code")
         if not test.is_file() or counter == "def increment(n):\n    return n\n":
             raise ValueError("missing test or implementation")
     return state

@@ -1075,6 +1075,11 @@ class NeverOverwriteTests(InitTestCase):
                     ".claude/settings.json",
                     ".claude/skills/specone-*",
                     ".gitmodules",
+                    # FIX-BATCH-SEVEN-AC01: the earlier runs' files, not committed yet.
+                    ".agents/skills/specone-*",
+                    ".gitattributes",
+                    ".codex/hooks.json",
+                    *sorted(p.relative_to(root).as_posix() for p in root.glob(".codex/agents/*")),
                 ],
             )
             self.assertNotIn(" .claude ", steps)

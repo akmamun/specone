@@ -11,13 +11,18 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 
 ## Current state (2026-12-30)
 
+- **Batch v0.35: on its release pull request.** Branch `v035` (worktree
+  `~/specone-wt/v035`), one spec: FIX-BATCH-SEVEN (done). It fixes findings 1
+  to 4 of an external review of v0.34.0; finding 5 was already fixed.
+  `make release-check` passed on `e01829be`; `make release-eval` 5 of 5 (Go
+  skipped). Next: merge through the queue, tag v0.35.0, then update the local
+  installs and the pilots (all approved by the owner on 2026-12-30).
 - **Batch v0.34: released.** PR #163 merged as `17e61fee` (with PR #165 and
   PR #166), tag v0.34.0 on 2026-12-30. `make release-check` passed on the
   release commit (10 of 10 parts), `make release-eval` 5 of 5 (Go skipped).
   The benchmark found 12 of 12 with 100% precision and 0 of 9 decoys flagged;
   0 false alarms on the clean app. Lesson: push the batch branch once in the
   middle too; the first CI run at the end found many Windows-only failures.
-  Next: the owner picks the next batch.
 - **Release:** v0.34.0 (2026-12-30, PR #163, tag on `17e61fee`; `dist` and
   `dist-v0.34.0` pushed by the release workflow; `make install-check` 8 of 8).
   Earlier releases: the [CHANGELOG](../CHANGELOG.md). Exceptions to "tags are
