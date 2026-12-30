@@ -9,6 +9,8 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-30
+
 ### Fixed
 
 - The `git add` line at the end of setup names every setup file that is not
