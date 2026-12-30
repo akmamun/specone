@@ -11,26 +11,22 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 
 ## Current state (2026-12-30)
 
-- **Batch v0.34: on PR #163, release in progress** (details in the next
-  section). All specs of the batch are `done` and merged into `track/integrate`, with
-  PR #165 and PR #166. The final audit has no open blocker or major.
-  `make release-eval` passed (5 of 5, Go skipped). The benchmark found 12 of
-  12 with 100% precision and 0 of 9 decoys flagged; 0 false alarms on the
-  clean app. The release run is on PR #163: the first CI runs led to
-  a time limit in the guard (GUARD-CLOSE-AC04), one brace fix and longer time
-  limits for the slow Windows machine (TEST-HYGIENE-AC02).
-  Next: CI, `make release-check`, merge queue, tag v0.34.0, then the local
-  installs and the pilot PRs (all approved by the owner on 2026-12-29).
-- **Release:** v0.33.0 (2026-12-27, PR #161, tag on `754c66cf`; `dist` and
-  `dist-v0.33.0` pushed by the release workflow; `make install-check` 8 of 8).
+- **Batch v0.34: released.** PR #163 merged as `17e61fee` (with PR #165 and
+  PR #166), tag v0.34.0 on 2026-12-30. `make release-check` passed on the
+  release commit (10 of 10 parts), `make release-eval` 5 of 5 (Go skipped).
+  The benchmark found 12 of 12 with 100% precision and 0 of 9 decoys flagged;
+  0 false alarms on the clean app. Lesson: push the batch branch once in the
+  middle too; the first CI run at the end found many Windows-only failures.
+  Next: the owner picks the next batch.
+- **Release:** v0.34.0 (2026-12-30, PR #163, tag on `17e61fee`; `dist` and
+  `dist-v0.34.0` pushed by the release workflow; `make install-check` 8 of 8).
   Earlier releases: the [CHANGELOG](../CHANGELOG.md). Exceptions to "tags are
   never moved": the two v0.28.0 re-tags ([archive](archive/PROGRESS-v024-v032.md#current-state-as-of-2026-12-22-re-tags)).
 - **Phase:** the stable 0.x line (ROADMAP "Now"). One release per batch;
   no PyPI (D0049); installs only from the self-hosted marketplace. From
   v0.33.0 on, from one source, `visieai/specone#dist` (INSTALL-DIST).
-- **Installs:** the user plugin scope runs v0.33.0 (from `#dist`). Pilot
-  update PRs are open: backend #427, website #264 (they supersede #426 and
-  #263).
+- **Installs:** the user plugin scope runs v0.34.0 (from `#dist`). Pilot
+  update PRs are merged: backend #435, website #269.
 - **Batch:** v0.33.0 released. Late fixes from the release checks:
   GUARD-GAPS-TWO-AC05, SECURITY-COVERAGE (bench data), DONE-LEAN-AC03, the
   DOCS-PLAIN AC05 test, WINDOWS-TESTS (three test modules on Windows, first
