@@ -111,8 +111,8 @@ never recorded a spec sync.
 - The Codex check stays an owner-only live run; offline tests prove only its
   scoring, never a live pass.
 - The verify step's own spec sync does not change.
-- Tests of SCHEDULED-AUDIT-AC01, FLOW-SHIP-AC03 and STATE-MERGE-AC04 expect an
-  uncommitted setup file to be left out on a later run. AC01 changes that
+- Tests of SCHEDULED-AUDIT-AC01, FLOW-SHIP-AC03, STATE-MERGE-AC04 and
+  CLI-INIT-AC03 expect an uncommitted setup file to be left out on a later run. AC01 changes that
   expectation; the text of those ACs stays the same.
 
 ## Open questions

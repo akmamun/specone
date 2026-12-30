@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.34.0",
+          "version": "0.35.0",
           "rules": [
             {
               "id": "security/git-argument-injection"
@@ -22,6 +22,9 @@
             },
             {
               "id": "spec-compliance/commit-line-drops-older-hook-and-role"
+            },
+            {
+              "id": "spec-compliance/constraints-omit-cli-init-ac03"
             },
             {
               "id": "spec-compliance/plain-init-can-fail-after-writing"
@@ -470,18 +473,60 @@
               "file_sha256": "e833be895e2ee7deaae5cffc2bf8a872ed1032342a8241c739d26e7a67442648"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/constraints-omit-cli-init-ac03",
+          "level": "note",
+          "message": {
+            "text": "The Constraints leave out CLI-INIT-AC03, whose test also changed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/fix-batch-seven/spec.md"
+                },
+                "region": {
+                  "startLine": 114
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "constraints-omit-cli-init-ac03",
+            "file": "specs/features/fix-batch-seven/spec.md",
+            "line": 114,
+            "ac": null,
+            "summary": "The Constraints leave out CLI-INIT-AC03, whose test also changed.",
+            "evidence": "test_init.py expects the earlier runs' files.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-30T08:02:07Z",
+            "seen_commit": "0da3272f01c17e366985e8e909a10b2bf46dbb37",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b1a2fe62abaf76b2d047db6ac4609b90fa3ecfbc2364767ea6d6b930d57168aa"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "FIX-BATCH-SEVEN",
         "last_review": {
-          "commit": "44e756a2bc30423eadadd1a75e47094cb0ef7ecb",
-          "spec_sha256": "02b0b85f4d57ed3f17cba84b85d5aed5d54678c97afc775c6d21cf5ff23b70a1",
+          "commit": "0da3272f01c17e366985e8e909a10b2bf46dbb37",
+          "spec_sha256": "b1a2fe62abaf76b2d047db6ac4609b90fa3ecfbc2364767ea6d6b930d57168aa",
           "ac_sha256": "d8124ae101cbd31b114989c3b6c9d2e6628573167b1350d79522604e096cb6f0",
-          "at": "2026-12-30T07:05:15Z",
+          "at": "2026-12-30T08:02:07Z",
           "lenses": {
             "security": "44e756a2bc30423eadadd1a75e47094cb0ef7ecb",
-            "spec-compliance": "44e756a2bc30423eadadd1a75e47094cb0ef7ecb"
+            "spec-compliance": "0da3272f01c17e366985e8e909a10b2bf46dbb37"
           },
           "base_from": "last_review",
           "dirty_lenses": []
