@@ -14,6 +14,8 @@ docs_dir: docs
 theme:
   name: material
   font: false   # no Google Fonts: the site makes no third-party request
+  logo: assets/logo-icon.png      # the mark of logo.png, white inside: it shows on any header
+  favicon: assets/logo-icon.png
   palette:
     - scheme: default
       toggle:

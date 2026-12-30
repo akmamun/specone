@@ -26,6 +26,7 @@ from specone import init as init_mod
 from specone import secrets as cli_secrets
 from tests.git_support import commit_all, git
 from tests.support import POSIX_ONLY, make_project, run_cli
+from tests.test_docs_site import paragraphs_below_title
 from tests.test_guard_shell import bash, host_call, ps, reason
 
 REPO = Path(__file__).resolve().parents[3]
@@ -117,7 +118,7 @@ class ReadmeLinkAC03Test(unittest.TestCase):
 
     def test_MINOR_CLEANUP_AC03_index_sentence_links_concepts(self) -> None:
         text = (REPO / "docs" / "index.md").read_text(encoding="utf-8")
-        intro = " ".join(text.split("\n\n")[1].split())
+        intro = " ".join(paragraphs_below_title(text)[0].split())
         self.assertIn("not the AI", intro)
         links = re.findall(r"\]\(([^)]+)\)", intro)
         resolved = [os.path.normpath(os.path.join("docs", link)) for link in links]

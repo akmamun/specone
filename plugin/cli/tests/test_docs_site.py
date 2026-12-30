@@ -83,6 +83,13 @@ EXCLUDED_FILES = {
 EXCLUDED_DIRS = {"archive", "decisions", "history", "proposals", "research", "review"}
 
 
+def paragraphs_below_title(text: str) -> list[str]:
+    """The parts of a page below its title; the logo (a part of only images) is no paragraph."""
+    body = text.split("\n", 1)[1] if text.startswith("#") else text
+    parts = re.split(r"\n\s*\n", body)
+    return [p for p in parts if re.sub(r"<img\s[^>]*>", "", p).strip()]
+
+
 def read(path: Path) -> str:
     """Reads a file inside the test, so a missing file fails the test."""
     if not path.is_file():

@@ -1,5 +1,8 @@
 # specone documentation
 
+<img src="assets/logo.png#only-light" alt="specone" width="420">
+<img src="assets/logo-dark.png#only-dark" alt="specone" width="420">
+
 specone brings spec-driven development to AI coding agents. You approve a
 short spec. Then the CLI, not the AI, checks that every acceptance criterion
 has a test that [failed first and passes now](concepts.md#red-and-green-runs).

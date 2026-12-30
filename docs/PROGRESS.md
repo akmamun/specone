@@ -26,7 +26,7 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   no PyPI (D0049); installs only from the self-hosted marketplace. From
   v0.33.0 on, from one source, `visieai/specone#dist` (INSTALL-DIST).
 - **Installs:** the user plugin scope runs v0.34.0 (from `#dist`). Pilot
-  update PRs are open: backend #435, website #269.
+  update PRs are merged: backend #435, website #269.
 - **Batch:** v0.33.0 released. Late fixes from the release checks:
   GUARD-GAPS-TWO-AC05, SECURITY-COVERAGE (bench data), DONE-LEAN-AC03, the
   DOCS-PLAIN AC05 test, WINDOWS-TESTS (three test modules on Windows, first

@@ -22,6 +22,7 @@ from tests.test_docs_site import (
     link_problems,
     nav_entries,
     nav_pages,
+    paragraphs_below_title,
     read,
 )
 from tests.test_docs_site_more import fenced_blocks, flat, headings, non_empty, section
@@ -464,8 +465,7 @@ class HomePageAC06(unittest.TestCase):
         # DOCS-SITE-TIDY-AC06: opening paragraph, Quick start link, the plugin line, the
         # other-agents sentence, one /specone:spec line, the Install and Commands links, the
         # "Choose a task" table with a link in every row, then the README link.
-        body = self.text.split("\n", 1)[1] if self.text.startswith("#") else self.text
-        paragraphs = [p for p in re.split(r"\n\s*\n", body) if p.strip()]
+        paragraphs = paragraphs_below_title(self.text)
         # MINOR-CLEANUP-AC03: its one link is the red-and-green limit of the CLI's check.
         extra = [t for t in link_targets(paragraphs[0]) if t != "concepts.md#red-and-green-runs"]
         self.assertFalse(extra, "the opening paragraph has a link")

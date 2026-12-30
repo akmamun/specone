@@ -22,6 +22,7 @@ from tests.test_docs_site import (
     anchors,
     link_problems,
     nav,
+    paragraphs_below_title,
     read,
 )
 from tests.test_smoke_docs import FENCE, link_targets
@@ -240,10 +241,7 @@ class MenuMoreTest(unittest.TestCase):
 
     def test_DOCS_SITE_MORE_AC01_index_sends_new_users_to_quickstart_first(self) -> None:
         # DOCS-SITE-MORE-AC01: the first link after the opening paragraph is quickstart.md.
-        text = read(DOCS / "index.md")
-        body = text.split("\n", 1)[1] if text.startswith("#") else text
-        paragraphs = [p for p in re.split(r"\n\s*\n", body) if p.strip()]
-        after = "\n\n".join(paragraphs[1:])
+        after = "\n\n".join(paragraphs_below_title(read(DOCS / "index.md"))[1:])
         targets = [t.strip() for t in link_targets(after)]
         self.assertTrue(targets, "no link after the opening paragraph")
         self.assertEqual(targets[0].split("#")[0], "quickstart.md")
