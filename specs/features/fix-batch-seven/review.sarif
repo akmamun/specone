@@ -41,7 +41,8 @@
       "results": [
         {
           "ruleId": "security/git-argument-injection",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The review commit reaches git diff without a commit ID check."
           },
@@ -70,11 +71,16 @@
             "verified": false,
             "cwe": "CWE-88",
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-30T06:07:47Z",
             "seen_commit": "a85f21c16afd3f0c447733146f728149c5fd997f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-30T06:26:18Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "06a5b0a769de1d1e269740b751c3049346fb9660",
+              "at": "2026-12-30T06:26:18Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e833be895e2ee7deaae5cffc2bf8a872ed1032342a8241c739d26e7a67442648"
@@ -83,7 +89,8 @@
         },
         {
           "ruleId": "security/skill-glob-stages-kept-folder",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The skills glob can stage a team's own specone-* folder."
           },
@@ -112,11 +119,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-30T06:07:47Z",
             "seen_commit": "a85f21c16afd3f0c447733146f728149c5fd997f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-30T06:26:18Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "06a5b0a769de1d1e269740b751c3049346fb9660",
+              "at": "2026-12-30T06:26:18Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0f544306696e73b780d236195545dae8bab7b15100f820b750ff746ce2c7b792"
@@ -125,7 +137,8 @@
         },
         {
           "ruleId": "spec-compliance/commit-line-drops-older-hook-and-role",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "An uncommitted older guard hook or role of a tool this run does not plan is left out."
           },
@@ -154,11 +167,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-30T06:07:47Z",
             "seen_commit": "a85f21c16afd3f0c447733146f728149c5fd997f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-30T06:26:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "06a5b0a769de1d1e269740b751c3049346fb9660",
+              "at": "2026-12-30T06:26:19Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0f544306696e73b780d236195545dae8bab7b15100f820b750ff746ce2c7b792"
@@ -167,7 +185,8 @@
         },
         {
           "ruleId": "spec-compliance/skills-glob-adds-foreign-or-ignored",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The skills glob can add a foreign skill or an ignored one that makes git add fail."
           },
@@ -196,11 +215,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-30T06:07:47Z",
             "seen_commit": "a85f21c16afd3f0c447733146f728149c5fd997f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-30T06:26:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "06a5b0a769de1d1e269740b751c3049346fb9660",
+              "at": "2026-12-30T06:26:19Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0f544306696e73b780d236195545dae8bab7b15100f820b750ff746ce2c7b792"
@@ -209,7 +233,8 @@
         },
         {
           "ruleId": "spec-compliance/stale-gate-too-wide-and-too-narrow",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The stale exemption passes any message with the word approval and misses 'confirm to continue'."
           },
@@ -238,11 +263,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-30T06:07:47Z",
             "seen_commit": "a85f21c16afd3f0c447733146f728149c5fd997f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-30T06:26:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "06a5b0a769de1d1e269740b751c3049346fb9660",
+              "at": "2026-12-30T06:26:19Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e833be895e2ee7deaae5cffc2bf8a872ed1032342a8241c739d26e7a67442648"
@@ -251,7 +281,8 @@
         },
         {
           "ruleId": "spec-compliance/commit-line-computed-twice",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "init builds the commit line twice."
           },
@@ -280,11 +311,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-30T06:07:47Z",
             "seen_commit": "a85f21c16afd3f0c447733146f728149c5fd997f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-30T06:26:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "06a5b0a769de1d1e269740b751c3049346fb9660",
+              "at": "2026-12-30T06:26:19Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0f544306696e73b780d236195545dae8bab7b15100f820b750ff746ce2c7b792"
@@ -293,7 +329,8 @@
         },
         {
           "ruleId": "spec-compliance/plain-init-can-fail-after-writing",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "An OS error in the skills planner turns a finished setup into an internal error."
           },
@@ -322,11 +359,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-30T06:07:47Z",
             "seen_commit": "a85f21c16afd3f0c447733146f728149c5fd997f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-30T06:26:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "06a5b0a769de1d1e269740b751c3049346fb9660",
+              "at": "2026-12-30T06:26:19Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0f544306696e73b780d236195545dae8bab7b15100f820b750ff746ce2c7b792"
@@ -335,7 +377,8 @@
         },
         {
           "ruleId": "spec-compliance/cli-json-commit-text-stale",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The commit contract text misses the new rule."
           },
@@ -364,11 +407,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-30T06:07:47Z",
             "seen_commit": "a85f21c16afd3f0c447733146f728149c5fd997f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-30T06:26:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "06a5b0a769de1d1e269740b751c3049346fb9660",
+              "at": "2026-12-30T06:26:19Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "1b98e3dfcdcab0afad212a99cb6f170ca9cc486bac8afe92179ccdeba43a3bd5"
@@ -377,7 +425,8 @@
         },
         {
           "ruleId": "spec-compliance/unrelated-reformatting",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Two statements were only re-wrapped."
           },
@@ -406,11 +455,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-30T06:07:47Z",
             "seen_commit": "a85f21c16afd3f0c447733146f728149c5fd997f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-30T06:26:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "06a5b0a769de1d1e269740b751c3049346fb9660",
+              "at": "2026-12-30T06:26:19Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e833be895e2ee7deaae5cffc2bf8a872ed1032342a8241c739d26e7a67442648"
@@ -421,15 +475,15 @@
       "properties": {
         "spec_id": "FIX-BATCH-SEVEN",
         "last_review": {
-          "commit": "a85f21c16afd3f0c447733146f728149c5fd997f",
+          "commit": "06a5b0a769de1d1e269740b751c3049346fb9660",
           "spec_sha256": "43b9a6b4da191d1d8f287d12a2a03a0a1a61856f4a7a7f7f7b809e23500b0199",
           "ac_sha256": "b38cf238819dc8edab9febb3e6bb6852592cf0ba9e8de0bcac31cdc7cec0f6ba",
-          "at": "2026-12-30T06:07:47Z",
+          "at": "2026-12-30T06:26:19Z",
           "lenses": {
-            "security": "a85f21c16afd3f0c447733146f728149c5fd997f",
-            "spec-compliance": "a85f21c16afd3f0c447733146f728149c5fd997f"
+            "security": "06a5b0a769de1d1e269740b751c3049346fb9660",
+            "spec-compliance": "06a5b0a769de1d1e269740b751c3049346fb9660"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }

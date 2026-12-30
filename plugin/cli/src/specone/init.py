@@ -2211,7 +2211,8 @@ def _specone_files(root: Path) -> list[str]:
     found += [a.path for a in codex_agents.plan(root) if not a.conflict]
     for tool, rel in GUARD_HOOK_FILES.items():
         with contextlib.suppress(ReadError):
-            if f"specone guard --host {tool}" in read_text(root / rel):
+            text = read_text(root / rel)
+            if f"guard --host {tool}" in text and "/specone" in text:  # a quote may stand between
                 found.append(rel)
     with contextlib.suppress(ReadError):
         lines = read_text(root / GITATTRIBUTES_PATH).splitlines()

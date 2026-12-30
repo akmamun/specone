@@ -161,10 +161,11 @@ class CommitLineTest(GitProject):
 
     def test_FIX_BATCH_SEVEN_AC01_project_below_the_repository_top(self) -> None:
         # FIX-BATCH-SEVEN-AC01: git reports paths from its top folder; the line does not.
-        self.put("web/app.py", "print(2)\n")
-        self.root = self.root / "web"
+        # The guard hook quotes the launcher path when the folder name has a space.
+        self.put("my app/app.py", "print(2)\n")
+        self.root = self.root / "my app"
         self.init("--tools", "codex")
-        line = self.init("--pr-check")["commit"]
+        line = self.init("--tools", "claude", "--pr-check")["commit"]
         self.assertIn(HOOKS, line.split())
         self.add(line)
         self.assertEqual(self.left_out() - {"app.py"}, set())

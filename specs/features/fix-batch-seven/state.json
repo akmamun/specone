@@ -77,6 +77,40 @@
       "move_index": 7,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=FIX-BATCH-SEVEN",
+      "command_sha256": "9e2a9a51b106a9eaeb1b2282accc9d2851428153fafac7825442c51662d78956",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "06a5b0a769de1d1e269740b751c3049346fb9660",
+      "dirty": false,
+      "duration_s": 50.029,
+      "started_at": "2026-12-30T06:12:47Z",
+      "output_tail": "python3 scripts/test_spec.py \"FIX-BATCH-SEVEN\"\nOK: 5 modules, 240 tests, 5 workers (load 5.2 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=FIX-BATCH-SEVEN",
+      "command_sha256": "9e2a9a51b106a9eaeb1b2282accc9d2851428153fafac7825442c51662d78956",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "06a5b0a769de1d1e269740b751c3049346fb9660",
+      "dirty": true,
+      "duration_s": 55.863,
+      "started_at": "2026-12-30T06:26:28Z",
+      "output_tail": "python3 scripts/test_spec.py \"FIX-BATCH-SEVEN\"\n==== FAILED cli: tests.test_fix_batch_seven (exit 1) ====\n.....F........\n======================================================================\nFAIL: test_FIX_BATCH_SEVEN_AC01_project_below_the_repository_top (tests.test_fix_batch_seven.CommitLineTest.test_FIX_BATCH_SEVEN_AC01_project_below_the_repository_top)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_seven.py\", line 169, in test_FIX_BATCH_SEVEN_AC01_project_below_the_repository_top\n    self.assertIn(HOOKS, line.split())\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '.codex/hooks.json' not found in ['git', 'add', '.specone', \"':(exclude).specone/bin/specone'\", \"':(exclude).specone/bin/specone.cmd'\", 'AGENTS.md', 'CLAUDE.md', '.claude/settings.json', '.agents/skills/specone-*', '.claude/skills/specone-*', '.github/workflows/specone-check.yml', '.gitattributes', '.codex/agents/specone-architect.toml', '.codex/agents/specone-implementer.toml', '.codex/agents/specone-knowledge-curator.toml', '.codex/agents/specone-reviewer-security.toml', '.codex/agents/specone-reviewer-spec-compliance.toml', '.codex/agents/specone-spec-reviewer.toml', '.codex/agents/specone-test-writer.toml']\n\n----------------------------------------------------------------------\nRan 14 tests in 11.986s\n\nFAILED (failures=1)\nFAILED: 1 of 5 modules failed (5 modules, 240 tests, 5 workers (load 11.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -142,10 +176,28 @@
       "note": "review fixes: all open findings; spec sync: AC01 older files and skills, AC04 stale gate",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-30T06:13:37Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-30T06:26:19Z",
+      "by": "specone",
+      "note": "spec sync: AC01 quoted launcher path in a guard hook",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "a85f21c16afd3f0c447733146f728149c5fd997f",
-    "at": "2026-12-30T06:07:47Z"
+    "commit": "06a5b0a769de1d1e269740b751c3049346fb9660",
+    "at": "2026-12-30T06:26:19Z"
   }
 }
